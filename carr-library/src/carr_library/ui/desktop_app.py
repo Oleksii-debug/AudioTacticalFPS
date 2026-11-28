@@ -57,6 +57,8 @@ from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
 from .trust_status import install_trust_actions
+from .about_dialog import install_about_actions
+from .diagnostics_dialog import install_diagnostics_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
@@ -163,10 +165,45 @@ class DesktopSearchPanel(PagedSearchPanel):
             control.Bind(wx.EVT_BUTTON, lambda event, direction=direction: self.on_search(event, direction=direction))
             pages.Add(control, 0, wx.ALL, 4)
         self.GetSizer().Add(pages, 0, wx.ALL, 4)
+        budgets = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
+        budgets.AddGrowableCol(1)
+        for name, label, value in (
+                ('search_timeout', 'Search time allowance in seconds', '300'),
+                ('search_memory', 'Search working memory allowance in MiB', '64'),
+                ('search_disk', 'Search temporary disk allowance in MiB', '2048')):
+            control = wx.TextCtrl(self, value=value)
+            control.SetName(label)
+            setattr(self, name, control)
+            budgets.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            budgets.Add(control, 0, wx.EXPAND)
+            control.Bind(wx.EVT_TEXT, self.on_options_changed)
+        self.GetSizer().Add(budgets, 0, wx.EXPAND | wx.ALL, 4)
         for control in (self.retrieval, self.result_mode, self.collection):
             control.Bind(wx.EVT_CHOICE, self.on_options_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, self.on_options_changed)
+        # Keep the exact current page/controller while keyboard focus scrolls
+        # its full search form at the host's supported minimum window size.
+        children, content = tuple(self.GetChildren()), self.GetSizer()
+        self.SetSizer(None, deleteOld=False)
+        self.search_viewport = wx.ScrolledWindow(self, style=wx.VSCROLL)
+        self.search_viewport.SetScrollRate(0, 20)
+        self.search_viewport.SetMinSize((600, 360))
+        for child in children:
+            if not child.Reparent(self.search_viewport):
+                raise RuntimeError('The search form could not create its scrollable viewport.')
+        self.search_viewport.SetSizer(content)
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(self.search_viewport, 1, wx.EXPAND)
+        self.SetSizer(outer)
+        self._search_closed, self._search_native_id = False, self.GetId()
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._search_destroyed)
+
+    def _search_destroyed(self, event):
+        if event.GetId() == self._search_native_id:
+            self._search_closed = True
+            self._context_epoch += 1
+        event.Skip()
 
     def on_build_query(self, event=None):
         if self.frame.working:
@@ -237,6 +274,8 @@ class DesktopSearchPanel(PagedSearchPanel):
                 control.Enable(enabled and not busy)
 
     def on_search(self, event, *, direction='first'):
+        if getattr(self, '_search_closed', False) or getattr(self.frame, '_closing', False):
+            return
         if self.frame.working:
             self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
             return
@@ -274,6 +313,16 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.collection.SetFocus()
             return
         options['collection'] = self.collection_ids[index]
+        from carr_library.search.ranking import SearchResources
+        try:
+            resources = SearchResources(
+                timeout=float(self.search_timeout.GetValue()),
+                memory_bytes=int(self.search_memory.GetValue()) * 1024**2,
+                disk_bytes=int(self.search_disk.GetValue()) * 1024**2)
+        except (ValueError, TypeError) as exc:
+            self.status.ChangeValue(str(exc))
+            self.status.SetFocus()
+            return
         navigation = self._navigation()
         try:
             continuation = navigation.target(direction)
@@ -288,13 +337,28 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.grid.refresh()
         self.details.ChangeValue('')
         notes = []
+        library, root, topic = self.bound_library, self.bound_library.root, self.bound_topic
         self._paging_controls(busy=True)
 
+        def current():
+            return (not getattr(self, '_search_closed', False)
+                    and not getattr(self.frame, '_closing', False)
+                    and self._context_epoch == epoch and self.model.workspace == workspace
+                    and self.frame.library is library and library.root == root
+                    and self.bound_topic == topic)
+
+        def stopped():
+            return self.frame.cancel_event.is_set() or not current()
+
+        def report(message):
+            if len(notes) < 20:
+                notes.append(str(message)[:1000])
+
         def done(page):
-            if (self._context_epoch != epoch or self.model.workspace != workspace
-                    or self.frame.library is not self.bound_library):
+            if not current():
                 return
-            navigation.accept(direction, continuation, page.next_cursor)
+            navigation.accept(direction, continuation, page.next_cursor,
+                              page_cursor=getattr(page, 'current_cursor', continuation))
             self._paging_controls()
             rows = page.results
             self.results = {r.ref: r for r in rows}
@@ -309,7 +373,7 @@ class DesktopSearchPanel(PagedSearchPanel):
             if rows:
                 info += (' Short source quotations.' if result_mode == 'short' else
                          ' Expanded source excerpts from the matching page or text segment.')
-                info += ' ' + page.ordering
+            info += ' ' + page.ordering
             if notes:
                 info += ' ' + ' '.join(dict.fromkeys(notes))
             if mode == 'advanced':
@@ -326,16 +390,23 @@ class DesktopSearchPanel(PagedSearchPanel):
                 self.status.SetFocus()
 
         def failed(exc):
-            if (self._context_epoch == epoch and self.model.workspace == workspace
-                    and self.frame.library is self.bound_library):
+            if current():
                 self._paging_controls()
                 self.status.ChangeValue(f'Search page failed: {exc}')
                 self.status.SetFocus()
 
-        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(
-            workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
-            authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
-            failed=failed)
+        def load():
+            if stopped():
+                raise InterruptedError('The selected search, library or data folder changed.')
+            if direction == 'first' and library.close_search() is not True:
+                raise RuntimeError('The previous search is still releasing its results. Retry after it settles.')
+            return library.search_page(
+                workspace, query, mode=mode, result_mode=result_mode, cancelled=stopped,
+                authorized_topic=topic, on_status=report, cursor=continuation,
+                ranking_scope='all' if mode in ('thematic', 'semantic') else 'window',
+                resources=resources, **options)
+
+        self.frame.run_job('Searching the selected library', load, done, failed=failed)
 
     def on_more(self, event):
         if self.frame.working:
@@ -668,6 +739,8 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+        install_about_actions(self)
+        install_diagnostics_actions(self)
 
     def build_advanced_query(self, event=None):
         if self.working:
@@ -898,6 +971,16 @@ class DesktopFrame(WorkspaceFrame):
         for i in range(self.menu_bar.GetMenuCount()):
             self.menu_bar.EnableTop(i, True)
 
+    def _drop(self):
+        library = getattr(self, 'library', None)
+        try:
+            if library is not None:
+                # A pending cleanup remains owned by the library. Revocation
+                # must still remove the old authorized view immediately.
+                library.close_search()
+        finally:
+            super()._drop()
+
     def _open_workspace(self, workspace, topic=None):
         self.refresh_scopes()
         if (workspace, topic) in self.scopes:
@@ -910,6 +993,8 @@ class DesktopFrame(WorkspaceFrame):
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
         if not self._confirm():
             return False
+        if self.library.close_search() is not True:
+            raise RuntimeError('The current search is still releasing its results. Retry before changing folders.')
         candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
         if self.remember_data_dir is not None:
             self.remember_data_dir(candidate.root)
@@ -1435,10 +1520,26 @@ class DesktopFrame(WorkspaceFrame):
                 return
         super().on_close(event)
         if not event.GetVeto():
-            self._closing = True
             self.cancel_event.set()
+            try:
+                released = self.library.close_search()
+            except Exception:
+                if event.CanVeto():
+                    event.Veto()
+                    self.report('Search cleanup could not be confirmed. Existing work remains open; retry Close.')
+                    return
+                self._closing = True
+                self.executor.shutdown(wait=False, cancel_futures=True)
+                raise
+            if released is not True and event.CanVeto():
+                event.Veto()
+                self.report('Search cleanup is still running. Retry Close after it settles.')
+                return
+            self._closing = True
             progress = getattr(self, 'operation_progress', None)
-            if progress is not None:
-                progress.close()
-            self.executor.shutdown(wait=False, cancel_futures=True)
+            try:
+                if progress is not None:
+                    progress.close()
+            finally:
+                self.executor.shutdown(wait=False, cancel_futures=True)
 

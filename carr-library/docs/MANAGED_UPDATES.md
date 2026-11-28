@@ -13,6 +13,66 @@ prepares a verified package; applying it requires an external idle maintenance
 host outside the program directory. That host must be supplied by the explicit
 installation integration and must not stop an unrelated application or job.
 
+## Explicit external apply and recover
+
+The public operator entry is
+`packaging/windows_installer/managed_update.py`.
+Run it with a separately installed, reviewed Windows Python environment and its
+matching source checkout. The host interpreter, package, checkout and fixed
+maintenance helpers must all be outside the program, research and recovery
+directories. Parent aliases, junctions, overlapping roots, changed helper files,
+a source-shadowed package or a different installed package are refused.
+
+The normal installed launcher does not yet dispatch this external command.
+The Help download flow ends with a verified package. This external operator
+entry provides apply and recover; it does not establish an integrated,
+single-launcher activation experience.
+
+Prepare the explicit owner update-source configuration used by the current
+download controller. It contains the product/channel/build floor, target,
+independently pinned publisher root, separate transfer cache and selected local
+or HTTPS repository. Review its exact SHA256 and the signed package SHA256.
+The protected vault anchor must already exist with the exact product, profile
+and installation binding. This command refuses a missing anchor and never
+provisions one automatically.
+
+For example, from the independent maintenance environment:
+
+```powershell
+C:\Maintenance\host\Scripts\python.exe -I -B `
+  C:\Maintenance\source\carr-library\packaging\windows_installer\managed_update.py apply `
+  --program C:\Applications\Resonance --data C:\Research\Library `
+  --recovery C:\Recovery\ResonanceUpdate `
+  --configuration C:\UpdateSettings\reviewed-source.json `
+  --configuration-sha256 <reviewed-configuration-sha256> `
+  --package-sha256 <reviewed-signed-package-sha256> `
+  --anchor-profile <existing-profile> --anchor-reference <existing-vault-reference>
+```
+
+Apply reopens the reviewed configuration, verifies the current signed target
+and obtains a new publisher-issued package receipt in that process. A saved
+pathname or checksum alone is not authority to install. The current transaction
+then holds the actual library admission gate, rejects existing library
+operations, holds the library writer and takes the exclusive installed-app
+lease. Its nested backup operations borrow only those same live owners in the
+same process and thread. Ordinary writer/broker callers retain their existing
+non-reentrant behavior. Close the installed application and finish active
+library jobs before retrying a refused admission.
+
+Recovery uses the same explicit program/data/recovery/configuration/anchor
+arguments with `recover` in place of `apply`, and omits
+`--package-sha256`. It reads the existing transaction journal and protected
+anchor; it does not create a transfer client or obtain a new release. Keep the
+retained previous version, backup, journal and protected anchor intact when an
+operation reports incomplete recovery.
+
+Successful commands emit `carr-managed-maintenance/1` followed by
+`carr-maintenance-host-proof/1`. The latter binds unchanged complete
+source/installed package and helper inventories across the operation. Review
+the command exit status and both records; a printed partial record followed by
+an error is not success. These records do not establish publisher production
+readiness, signing, physical accessibility or automatic activation from the GUI.
+
 ## Captured transaction
 
 1. The configured TUF client verifies the independently pinned publisher root,
@@ -91,9 +151,13 @@ races. They do not establish native Inno acceptance.
 setups in an otherwise clean isolated Windows account, the exact prepared B
 directory, a source-bound installed host wheel and the optional hash-locked
 trusted-client dependencies. It installs A, creates an original synthetic
-library, verifies actual app-lease exclusion, applies real B with one explicit
-post-health refusal to prove full A wrapper recovery, applies B successfully,
-verifies/restores its research backup, then uses B's actual Repair and Uninstall.
+library, verifies exact configuration/package digest refusals and actual
+app-lease exclusion through the public external command, applies real B with
+one explicit post-health refusal through the public parser to prove full A
+wrapper recovery, then applies B successfully through the external command.
+It calls public recovery after both rollback and commit, requires three matching
+external host proofs, verifies/restores the research backup, then uses B's
+actual Repair and Uninstall.
 The temporary Windows vault anchor is removed only after the successful native
 flow; an interrupted probe keeps its recovery identity and protected anchor for
 review. Synthetic publisher keys stay in memory and are not production keys.

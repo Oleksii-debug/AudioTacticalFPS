@@ -85,6 +85,10 @@ def _allowed(name):
         return True
     if re.fullmatch('audio/renders/' + _HEX + r'/[^/]+\.(wav|mp3|flac|ogg|opus|aac|m4a|m4b|aiff|wma|srt|vtt|json|ffmeta|mid)', name):
         return True
+    interchange = re.fullmatch('audio/renders/' + _HEX
+        + r'/(?:chapters-([0-9]{4})\.cue|subtitles\.lrc)', name)
+    if interchange and (interchange[1] is None or 1 <= int(interchange[1]) <= 102):
+        return True
     return False
 
 

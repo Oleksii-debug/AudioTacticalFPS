@@ -1,5 +1,5 @@
 """Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only."""
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from contextlib import closing
 from hashlib import sha256
 from io import BytesIO, StringIO
@@ -27,12 +27,14 @@ class _OcrOutputLimit(ValueError):
     pass
 
 
-def _read_ocr_output(path):
+def _read_ocr_output(path, maximum=_MAX_OCR_OUTPUT_BYTES):
     # Match the ingestion checkpoint ceiling before reading an unbounded file.
     # The journal still checks the size of the complete serialized checkpoint.
+    if type(maximum) is not int or not 1 <= maximum <= _MAX_OCR_OUTPUT_BYTES:
+        raise ValueError('Invalid OCR output budget.')
     with path.open('rb') as stream:
-        data = stream.read(_MAX_OCR_OUTPUT_BYTES + 1)
-    if len(data) > _MAX_OCR_OUTPUT_BYTES:
+        data = stream.read(maximum + 1)
+    if len(data) > maximum:
         raise _OcrOutputLimit('OCR output exceeds checkpoint limit')
     return data.decode('utf-8')
 
@@ -79,6 +81,11 @@ class Config:
     model_pack_sha256: str | None = None
     model_profile: str = 'installed'
 
+    @property
+    def automatic_languages(self):
+        # Keep the current nine-field manual wire identity unchanged.
+        return False
+
     def __post_init__(self):
         from .language_manager import validate_pack_selection
         validate_pack_selection(self.model_pack_path, self.model_pack_sha256)
@@ -103,7 +110,80 @@ class Config:
             raise ValueError('invalid resource limit')
 
 
-def extract_page(asset, physical_index, config=Config()):
+@dataclass(frozen=True)
+class ExtendedConfig(Config):
+    """Explicit automatic-language candidates using the current reviewed pool."""
+    automatic_languages: bool = True
+
+    def __post_init__(self):
+        super().__post_init__()
+        if type(self.automatic_languages) is not bool:
+            raise ValueError('Automatic language selection must be boolean.')
+
+
+@dataclass(frozen=True)
+class _LegacyConfig:
+    """Exact pre-pack seven-field wire identity; no saved defaults are inserted."""
+    languages: str = 'eng'
+    dpi: int = 300
+    timeout: int = 30
+    max_pixels: int = 20_000_000
+    orientation: bool = False
+    model_policy: str = 'default'
+    model_profile: str = 'installed'
+
+    @property
+    def model_pack_path(self):
+        return None
+
+    @property
+    def model_pack_sha256(self):
+        return None
+
+    @property
+    def automatic_languages(self):
+        return False
+
+    def __post_init__(self):
+        Config(**{field.name: getattr(self, field.name) for field in fields(_LegacyConfig)})
+
+
+@dataclass(frozen=True)
+class _LegacyAutomaticConfig(_LegacyConfig):
+    automatic_languages: bool = True
+
+    def __post_init__(self):
+        super().__post_init__()
+        if type(self.automatic_languages) is not bool:
+            raise ValueError('Automatic language selection must be boolean.')
+
+
+def config_from_dict(value):
+    """Decode exact released seven/eight or current nine/ten-field settings."""
+    if type(value) is not dict:
+        raise ValueError('OCR configuration must be an object.')
+    if any(type(value.get(key)) is not int for key in ('dpi', 'timeout', 'max_pixels')):
+        raise ValueError('OCR resource limits must be integers.')
+    for kind in (Config, ExtendedConfig, _LegacyConfig, _LegacyAutomaticConfig):
+        if set(value) == {field.name for field in fields(kind)}:
+            return kind(**value)
+    raise ValueError('Unsupported OCR configuration fields.')
+
+
+def reviewed_config(config, **changes):
+    """Apply explicit UI review to current fields without rewriting stored jobs."""
+    values = {field.name: getattr(config, field.name) for field in fields(Config)}
+    automatic = changes.pop('automatic_languages', config.automatic_languages)
+    if type(automatic) is not bool:
+        raise ValueError('Automatic language selection must be boolean.')
+    values.update(changes)
+    kind = ExtendedConfig if automatic else Config
+    if automatic:
+        values['automatic_languages'] = True
+    return kind(**values)
+
+
+def extract_page(asset, physical_index, config=Config(), *, cancelled=lambda: False):
     """Keep the original bounded byte API and its exact extraction semantics."""
     deadline = time.monotonic() + config.timeout
     from pypdf import PdfReader
@@ -114,10 +194,12 @@ def extract_page(asset, physical_index, config=Config()):
         raise ValueError('source too large')
     reader = PdfReader(BytesIO(data))
     with pdfium.PdfDocument(data) as doc:
-        return _extract_page_document(reader, doc, physical_index, config, sha256(data).hexdigest(), deadline=deadline)
+        return _extract_page_document(reader, doc, physical_index, config, sha256(data).hexdigest(),
+                                      deadline=deadline, cancelled=cancelled)
 
 
-def _extract_page_document(reader, doc, physical_index, config, asset_digest, *, deadline=None):
+def _extract_page_document(reader, doc, physical_index, config, asset_digest, *, deadline=None,
+                           cancelled=lambda: False):
     """One current PDF/OCR implementation, reused by a held file-backed source."""
     deadline = time.monotonic() + config.timeout if deadline is None else deadline
     import pypdfium2 as pdfium
@@ -163,83 +245,119 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
             result['warnings'].append('render_limit')
             return result
         with closing(page.render(scale=scale)) as bitmap:
-            image = bitmap.to_pil().convert('RGB')
-            provenance['render_size'] = image.size
-            # Near-white marks can still contain source text. Only an
-            # entirely white raster is eligible for automatic blank status.
-            if all(lo == 255 for lo, hi in image.getextrema()) and not native.strip():
-                result['status'] = 'blank'
-                provenance['method'] = 'render_blank'
-                return result
+            with closing(bitmap.to_pil()) as rendered:
+                image = rendered.convert('RGB')
             try:
-                def remaining():
-                    seconds = deadline - time.monotonic()
-                    if seconds <= 0:
-                        raise subprocess.TimeoutExpired('tesseract', config.timeout)
-                    return seconds
-
-                profile_options = ({'model_profile': config.model_profile}
-                                   if config.model_profile != 'installed' else {})
-                runtime = discover_ocr_runtime('eng' if config.model_pack_path else config.languages,
-                                               orientation=False if config.model_pack_path else config.orientation,
-                                               remaining=remaining, **profile_options)
-                runtime = bind_model_pack(runtime, config.model_pack_path, config.model_pack_sha256,
-                                          languages=config.languages, orientation=config.orientation,
-                                          remaining=remaining)
-                if runtime is None:
-                    result['status'] = 'review_required'
-                    result['warnings'].append('ocr_engine_missing')
+                provenance['render_size'] = image.size
+                # Only a completely white render with no native text is blank.
+                if all(lo == 255 for lo, hi in image.getextrema()) and not native.strip():
+                    result['status'] = 'blank'
+                    provenance['method'] = 'render_blank'
                     return result
-                exe = runtime.executable
-                if runtime.portable or config.model_pack_path or getattr(runtime, 'managed', False):
-                    provenance['ocr_runtime'] = runtime.fingerprint()
+                return _recognize_image(result, image, config, deadline,
+                                        native=native, suspect=suspect, cancelled=cancelled)
+            finally:
+                image.close()
 
-                with tempfile.TemporaryDirectory() as tmp:
-                    def run(args):
-                        return run_ocr(runtime, args, remaining=remaining)
 
-                    model_args = []
-                    if config.model_policy == POLICY:
-                        try:
-                            report = run([exe, '--list-langs']).stdout.decode('utf-8')
-                            model_args, model_provenance = stage_pinned_models(
-                                report, config.languages, Path(tmp) / 'verified-models', remaining)
-                        except (ValueError, OSError, subprocess.SubprocessError):
-                            result['status'] = 'review_required'
-                            result['warnings'].append('pinned_ocr_model_unavailable_or_invalid')
-                            return result
-                        provenance['ocr_model'] = model_provenance
+def _recognize_image(result, image, config, deadline, *, native='', suspect=False,
+                     cancelled=lambda: False):
+    """Run the existing bounded OCR policy on one caller-owned RGB raster.
 
-                    def recognize(raster, name):
-                        inp, out = Path(tmp) / (name + '.png'), Path(tmp) / name
-                        raster.save(inp, dpi=(config.dpi, config.dpi))
-                        run([exe, str(inp), str(out), '-l', config.languages,
-                             '--dpi', str(config.dpi), '--psm', '3', *model_args,
-                             '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'])
-                        return (_read_ocr_output(out.with_suffix('.txt')),
-                                _read_ocr_output(out.with_suffix('.tsv')))
+    Both PDF renders and retained image frames keep the same exact raw outputs,
+    model/runtime checks, optional orientation candidate and review requirement.
+    Container admission and image lifetime remain with the source adapter.
+    """
+    provenance = result['provenance']
+    try:
+        def remaining():
+            if cancelled():
+                raise InterruptedError('OCR extraction cancelled.')
+            seconds = deadline - time.monotonic()
+            if seconds <= 0:
+                raise subprocess.TimeoutExpired('tesseract', config.timeout)
+            return seconds
 
-                    provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]
-                    raw, tsv = recognize(image, 'baseline')
-                    provenance['ocr_coordinate_frame'] = 'source_render_pixels_top_left'
-                    if config.orientation:
-                        from .ocr_orientation_bridge import orientation_candidate
-                        provenance['orientation'] = orientation_candidate(
-                            image, config, exe, remaining, run, recognize,
-                            native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
-                    runtime.assert_unchanged(remaining)
-            except _OcrOutputLimit:
-                result['status'] = 'review_required'
-                result['warnings'].append('ocr_output_limit')
-                return result
-            except OcrRuntimeError:
-                result['status'] = 'review_required'
-                result['warnings'].append('portable_ocr_runtime_unavailable_or_invalid')
-                return result
-            except (OSError, subprocess.SubprocessError, UnicodeError):
-                result['status'] = 'review_required'
-                result['warnings'].append('ocr_failed_or_timed_out')
-                return result
+        profile_options = ({'model_profile': config.model_profile}
+                           if config.model_profile != 'installed' else {})
+        runtime = discover_ocr_runtime('eng' if config.model_pack_path else config.languages,
+                                       orientation=False if config.model_pack_path else config.orientation,
+                                       remaining=remaining, **profile_options)
+        runtime = bind_model_pack(runtime, config.model_pack_path, config.model_pack_sha256,
+                                  languages=config.languages, orientation=config.orientation,
+                                  remaining=remaining)
+        if runtime is None:
+            result['status'] = 'review_required'
+            result['warnings'].append('ocr_engine_missing')
+            return result
+        exe = runtime.executable
+        if runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False):
+            provenance['ocr_runtime'] = runtime.fingerprint()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            def run(args, *, budget=None):
+                return run_ocr(runtime, args, remaining=remaining if budget is None else budget)
+
+            model_args = []
+            if config.model_policy == POLICY:
+                try:
+                    report = run([exe, '--list-langs']).stdout.decode('utf-8')
+                    model_args, model_provenance = stage_pinned_models(
+                        report, config.languages, Path(tmp) / 'verified-models', remaining)
+                except (ValueError, OSError, subprocess.SubprocessError):
+                    result['status'] = 'review_required'
+                    result['warnings'].append('pinned_ocr_model_unavailable_or_invalid')
+                    return result
+                provenance['ocr_model'] = model_provenance
+
+            def recognize(raster, name, *, languages=None, psm=3,
+                          maximum=_MAX_OCR_OUTPUT_BYTES, budget=None):
+                languages = config.languages if languages is None else languages
+                if not set(model_ids(languages)) <= set(model_ids(config.languages)) or psm not in (3, 6):
+                    raise ValueError('A regional OCR pass must use the reviewed model pool.')
+                check = remaining if budget is None else budget
+                check()
+                inp, out = Path(tmp) / (name + '.png'), Path(tmp) / name
+                raster.save(inp, dpi=(config.dpi, config.dpi))
+                run([exe, str(inp), str(out), '-l', languages,
+                     '--dpi', str(config.dpi), '--psm', str(psm), *model_args,
+                     '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'], budget=check)
+                values = (_read_ocr_output(out.with_suffix('.txt'), maximum),
+                          _read_ocr_output(out.with_suffix('.tsv'), maximum))
+                check()
+                return values
+
+            provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]
+            raw, tsv = recognize(image, 'baseline')
+            if config.automatic_languages:
+                from .ocr_regions import language_candidates
+                observations, candidate = language_candidates(
+                    image, raw, tsv, config, remaining, recognize)
+                provenance['language_detection'] = observations
+                result['warnings'].append('automatic_language_candidates_require_review')
+                if candidate is not None:
+                    raw, tsv = candidate
+            provenance['ocr_coordinate_frame'] = 'source_render_pixels_top_left'
+            if config.orientation:
+                from .ocr_orientation_bridge import orientation_candidate
+                provenance['orientation'] = orientation_candidate(
+                    image, config, exe, remaining, run, recognize,
+                    native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
+            runtime.assert_unchanged(remaining)
+    except _OcrOutputLimit:
+        result['status'] = 'review_required'
+        result['warnings'].append('ocr_output_limit')
+        return result
+    except OcrRuntimeError:
+        result['status'] = 'review_required'
+        result['warnings'].append('portable_ocr_runtime_unavailable_or_invalid')
+        return result
+    except InterruptedError:
+        raise
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        result['status'] = 'review_required'
+        result['warnings'].append('ocr_failed_or_timed_out')
+        return result
     provenance.update(method='ocr_candidate', ocr_text=raw, ocr_tsv=tsv, psm=3)
     try:
         result['blocks'] = _ocr_blocks(tsv, provenance['render_size'])

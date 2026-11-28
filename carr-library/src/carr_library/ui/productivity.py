@@ -277,6 +277,22 @@ class NarrationActions:
             self.frame.report(f'Text was not imported: {exc}')
 
 
+    def clipboard(self, event=None):
+        try:
+            from ..reader.narration import NarrationStore, new_project
+            from .clipboard_reading import read_clipboard_text
+            from .narration_editor import open_narration_editor
+            library, active = self._scope()
+            self._guard(library, active)
+            text = read_clipboard_text()
+            self._guard(library, active)
+            project = new_project(text, title='Clipboard reading copy')
+            open_narration_editor(self.frame, NarrationStore(library.root), project,
+                                  guard=lambda: self._guard(library, active))
+        except Exception as exc:
+            self.frame.report(f'Clipboard reading copy was not opened: {exc}')
+
+
 def install_productivity_actions(frame):
     """Install reading/save actions, then use the shared contextual registry.
 
@@ -292,6 +308,7 @@ def install_productivity_actions(frame):
     def append(menu, label, handler):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, handler, item)
+        return item
 
     narration = NarrationActions(frame)
     file_menu = wx.Menu()
@@ -300,6 +317,7 @@ def install_productivity_actions(frame):
     file_menu.AppendSeparator()
     append(file_menu, '&New reading copy...', narration.new)
     append(file_menu, '&Import text as a reading copy...', narration.import_text)
+    clipboard_item = append(file_menu, 'Read &clipboard as a reading copy...', narration.clipboard)
     append(file_menu, '&Open saved reading copy...', narration.reopen)
     frame.menu_bar.Insert(0, file_menu, '&File')
     reading = frame.menu_bar.FindMenu('Reading')
@@ -310,4 +328,8 @@ def install_productivity_actions(frame):
         append(menu, 'Open saved reading copy...', narration.reopen)
 
     frame.narration_actions = narration
-    return install_keyboard_settings(frame)
+    keyboard = install_keyboard_settings(frame)
+    from .command_registry import CommandSpec
+    keyboard.register_menu_command(CommandSpec('reading.clipboard', 'Read clipboard as a reading copy',
+                                               'main', ''), clipboard_item)
+    return keyboard

@@ -1,0 +1,472 @@
+name: Canonical import, storage and automatic OCR review
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-backend-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARR_COMPONENT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  common:
+    name: ${{ matrix.os }} source and isolated installed backend
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the actual current portable package
+        id: install
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync,trusted-client]' 'py3langid @ https://files.pythonhosted.org/packages/69/2d/0eeff2727c970b1d553be70d15ba2d84e3830696c09a79d954c5ae3d5212/py3langid-0.4.0-py3-none-any.whl#sha256=c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616'
+          python -m pip check
+      - name: Prepare the bounded current-owner identity and report helper
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-backend-components
+          cat > ci-backend-components/check.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-backend-components"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          SELECTED = (
+              "application.py",
+              "storage/revisions.py",
+              "storage/schema_identity.py",
+              "operations/_state.py",
+              "operations/_locks.py",
+              "operations/broker.py",
+              "operations/models.py",
+              "pending_backup.py",
+              "backup_files.py",
+              "backup_capacity.py",
+              "library_backup.py",
+              "ingest/source_profiles.py",
+              "ingest/streamed_text.py",
+              "ingest/streamed_ingest.py",
+              "ingest/worker.py",
+              "ingest/batches.py",
+              "ingest/publication_identity.py",
+              "ingest/file_pdf_ingest.py",
+              "ingest/file_pdf.py",
+              "ingest/scan_pages.py",
+              "extract/page_ocr.py",
+              "extract/language_detection.py",
+              "extract/ocr_regions.py",
+              "extract/runtime_identity.py",
+              "extract/ocr_languages.py",
+              "extract/ocr_runtime.py",
+              "extract/ocr_model_store.py",
+              "extract/pinned_tessdata.py",
+              "extract/ocr_model_catalog.py",
+              "ui/ocr_selection.py",
+              "ui/ocr_language_dialog.py",
+              "ui/ocr_options.py",
+              "catalog/intake.py",
+              "citations/text_attestation.py",
+              "audio/capture_types.py",
+              "audio/capture_process.py",
+              "audio/cleanup.py",
+              "audio/jobs.py",
+              "audio/model_manifest.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_COMPONENT_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative == "scripts/about_native_oracle.json"
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              font = None
+              font_path = os.environ.get("CARR_TEST_OCR_FONT")
+              if font_path:
+                  font_bytes = read(Path(font_path), 2 * 1024 * 1024)
+                  if sha(font_bytes) != os.environ["CARR_TEST_OCR_FONT_SHA256"]:
+                      raise AssertionError("The pinned OCR fixture font changed.")
+                  font = dict(path=font_path, bytes=len(font_bytes), sha256=sha(font_bytes))
+              elif os.name == "nt":
+                  raise AssertionError("Windows requires the explicitly pinned original OCR fixture font.")
+              return dict(schema="carr-canonical-backend-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, fixture_font=font,
+                          helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          
+          if __name__ == "__main__":
+              command = sys.argv[1]
+              if command == "identity":
+                  identity(*sys.argv[2:])
+              else:
+                  raise AssertionError("Unknown proof command.")
+          PY
+          python -I -B -m py_compile ci-backend-components/check.py scripts/ci_check.py packaging/prepare_windows_ocr.py packaging/prepare_ffmpeg_runtime.py scripts/prepare_test_ocr_font.py
+      - name: Provision real Linux OCR models for required PDF regressions
+        id: ocr_linux
+        if: runner.os == 'Linux'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk tesseract-ocr-osd fonts-dejavu-core ffmpeg
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        id: audio_windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          New-Item -ItemType Directory -Force 'ci-backend-components' | Out-Null
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-backend-components/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Provision the current locked Windows OCR runtime
+        id: ocr_windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'carr-canonical-backend-ocr'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          $ocr = Join-Path $work 'ocr'
+          python packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive (Join-Path $work 'ocr-source.tar') --download | Tee-Object 'ci-backend-components/ocr-preparation.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          python -c "import sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(sys.argv[1]); runtime.require_languages('eng+ukr+slk', orientation=True); print('PASS: exact prepared OCR runtime contains every required test language and OSD')" $ocr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the pinned original Windows OCR fixture font
+        id: font_windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fontRoot = Join-Path $env:RUNNER_TEMP 'carr-original-ocr-font'
+          New-Item -ItemType Directory $fontRoot | Out-Null
+          $font = Join-Path $fontRoot 'DejaVuSans.ttf'
+          & python -I -B scripts/prepare_test_ocr_font.py --destination $font | Tee-Object 'ci-backend-components/ocr-test-font.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proof = Get-Content -Raw 'ci-backend-components/ocr-test-font.json' | ConvertFrom-Json
+          if ($proof.status -ne 'PASS' -or $proof.path -ne $font -or (Get-FileHash -LiteralPath $font -Algorithm SHA256).Hash.ToLowerInvariant() -ne $proof.sha256) { throw 'Pinned OCR fixture font proof failed.' }
+          "CARR_TEST_OCR_FONT=$font" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TEST_OCR_FONT_SHA256=$($proof.sha256)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require all current source backend contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') && (runner.os != 'Windows' || (steps.audio_windows.conclusion == 'success' && steps.font_windows.conclusion == 'success')) }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci-backend-components/check.py identity source before source
+          result=0
+          suites=(
+            tests/storage/test_state_json_reader.py
+            tests/audio/test_job_integrity.py
+            tests/audio/test_model_snapshot.py
+            tests/audio/test_model_manifest.py
+            tests/storage/test_canonical_index_streaming.py
+            tests/storage/test_revisions.py
+            tests/operations/test_resource_cleanup.py
+            tests/operations/test_resources.py
+            tests/operations/test_state.py
+            tests/operations/test_heavy_admission.py
+            tests/storage/test_pending_record_bounds.py
+            tests/storage/test_pending_backup.py
+            tests/storage/test_complete_pending_backup.py
+            tests/storage/test_backup_pending_integration.py
+            tests/storage/test_pending_backup_ocr.py
+            tests/ingest/test_original_text_profile.py
+            tests/ingest/test_streamed_text.py
+            tests/ingest/test_streamed_ingest.py
+            tests/ingest/test_large_source_profiles.py
+            tests/e2e/test_streamed_source_import.py
+            tests/storage/test_streamed_source_backup.py
+            tests/citations/test_streamed_text_attestation.py
+            tests/extract/test_language_detection.py
+            tests/extract/test_automatic_ocr_native.py
+            tests/extract/test_automatic_ocr_configuration.py
+            tests/extract/test_page_ocr.py
+            tests/extract/test_ocr_evidence_fidelity.py
+            tests/extract/test_ocr_languages.py
+            tests/extract/test_ocr_profile_union.py
+            tests/extract/test_ocr_runtime.py
+            tests/extract/test_ocr_packs.py
+            tests/extract/test_ocr_model_ids.py
+            tests/ui/test_ocr_language_dialog.py
+            tests/ui/test_ocr_selection.py
+            tests/ui/test_ocr_options.py
+            tests/ui/test_ocr_profile_options.py
+          )
+          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py tests/storage/test_state_json_reader_posix.py); fi
+          python scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-backend-components/source-tests.txt || result=$?
+          python ci-backend-components/check.py identity source after source
+          exit "$result"
+      - name: Require all current installed backend contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') && (runner.os != 'Windows' || (steps.audio_windows.conclusion == 'success' && steps.font_windows.conclusion == 'success')) }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B ci-backend-components/check.py identity installed before installed
+          result=0
+          suites=(
+            tests/storage/test_state_json_reader.py
+            tests/audio/test_job_integrity.py
+            tests/audio/test_model_snapshot.py
+            tests/audio/test_model_manifest.py
+            tests/storage/test_canonical_index_streaming.py
+            tests/storage/test_revisions.py
+            tests/operations/test_resource_cleanup.py
+            tests/operations/test_resources.py
+            tests/operations/test_state.py
+            tests/operations/test_heavy_admission.py
+            tests/storage/test_pending_record_bounds.py
+            tests/storage/test_pending_backup.py
+            tests/storage/test_complete_pending_backup.py
+            tests/storage/test_backup_pending_integration.py
+            tests/storage/test_pending_backup_ocr.py
+            tests/ingest/test_original_text_profile.py
+            tests/ingest/test_streamed_text.py
+            tests/ingest/test_streamed_ingest.py
+            tests/ingest/test_large_source_profiles.py
+            tests/e2e/test_streamed_source_import.py
+            tests/storage/test_streamed_source_backup.py
+            tests/citations/test_streamed_text_attestation.py
+            tests/extract/test_language_detection.py
+            tests/extract/test_automatic_ocr_native.py
+            tests/extract/test_automatic_ocr_configuration.py
+            tests/extract/test_page_ocr.py
+            tests/extract/test_ocr_evidence_fidelity.py
+            tests/extract/test_ocr_languages.py
+            tests/extract/test_ocr_profile_union.py
+            tests/extract/test_ocr_runtime.py
+            tests/extract/test_ocr_packs.py
+            tests/extract/test_ocr_model_ids.py
+            tests/ui/test_ocr_language_dialog.py
+            tests/ui/test_ocr_selection.py
+            tests/ui/test_ocr_options.py
+            tests/ui/test_ocr_profile_options.py
+          )
+          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py tests/storage/test_state_json_reader_posix.py); fi
+          python -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-backend-components/installed-tests.txt || result=$?
+          python -I -B ci-backend-components/check.py identity installed after installed
+          exit "$result"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-backend-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-backend-components/
+          if-no-files-found: error
+          retention-days: 14
+

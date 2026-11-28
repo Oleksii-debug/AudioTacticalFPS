@@ -1,8 +1,13 @@
 """Explicit preview/apply/undo using the current reading controller and executor."""
 from dataclasses import dataclass, field
 from pathlib import Path
+from hashlib import sha256
+from bisect import bisect_right
+from time import perf_counter
 
-from ..reader.narration import NarrationProject
+from ..reader.narration import (
+    NarrationProject, NarrationChange, changed_spans, MAX_CHANGES, MAX_HISTORY,
+)
 from ..reader.speech_normalization import (
     SpeechOptions, SpeechPreview, prepare_speech, validate_preview,
 )
@@ -16,6 +21,9 @@ class SpeechSelection:
     selection: tuple[int, int]
     owner: object = field(compare=False, repr=False)
     project: NarrationProject = field(compare=False, repr=False)
+    language: str = ''
+    voice_id: str = ''
+    protected: tuple[tuple[int, int], ...] = ()
 
     def __post_init__(self):
         if (type(self.identity) is not int or self.identity != id(self.owner)
@@ -25,6 +33,19 @@ class SpeechSelection:
                 or any(type(value) is not int for value in self.selection)
                 or not 0 <= self.selection[0] <= self.selection[1] <= len(self.text)):
             raise ValueError('Capture the exact current reading copy and selection.')
+        if (type(self.language) is not str or len(self.language) > 128
+                or type(self.voice_id) is not str or len(self.voice_id) > 2048
+                or any(ord(char) < 32 for char in self.language + self.voice_id)
+                or type(self.protected) is not tuple
+                or len(self.protected) > MAX_CHANGES + MAX_HISTORY):
+            raise ValueError('Capture the current pronunciation language, voice and derivative spans.')
+        position = 0
+        for span in self.protected:
+            if (type(span) is not tuple or len(span) != 2
+                    or any(type(value) is not int for value in span)
+                    or not position <= span[0] < span[1] <= len(self.text)):
+                raise ValueError('Capture ordered current derivative spans.')
+            position = span[1]
 
 
 @dataclass(frozen=True)
@@ -34,13 +55,14 @@ class SpeechProposal:
     result: SpeechPreview
 
 
-def capture_speech(controller, selection):
+def capture_speech(controller, selection, *, language='', voice_id=''):
     from .narration_editor import NarrationController
     if not isinstance(controller, NarrationController):
         raise TypeError('Use the existing reading-copy controller.')
     controller.guard()
     return SpeechSelection(id(controller), id(controller.project), controller.pending_text,
-                           selection, controller, controller.project)
+                           selection, controller, controller.project, language, voice_id,
+                           changed_spans(controller.candidate()))
 
 
 def _bounds(snapshot, bounds):
@@ -52,16 +74,49 @@ def _bounds(snapshot, bounds):
 
 def prepare_selection(snapshot, bounds, options, *, cancelled=lambda: False, timeout=2.0):
     _bounds(snapshot, bounds)
-    return SpeechProposal(snapshot, bounds, prepare_speech(
-        snapshot.text[bounds[0]:bounds[1]], options, cancelled=cancelled, timeout=timeout))
+    started = perf_counter()
+    result = prepare_speech(snapshot.text[bounds[0]:bounds[1]], options,
+                            cancelled=cancelled, timeout=timeout)
+    # The parser has now validated the deadline's exact public type and range.
+    deadline = started + timeout
+    def check():
+        if cancelled():
+            raise InterruptedError('Speech preparation cancelled; no reading text was applied.')
+        if perf_counter() >= deadline:
+            raise TimeoutError('Speech preparation exceeded its complete preview deadline.')
+    ends = tuple(end for _, end in snapshot.protected)
+    edits, protected_count = [], 0
+    for edit in result.edits:
+        check()
+        index = bisect_right(ends, bounds[0] + edit.start)
+        if index < len(ends) and snapshot.protected[index][0] < bounds[0] + edit.end:
+            protected_count += 1
+        else:
+            edits.append(edit)
+    if protected_count:
+        pieces, position = [], 0
+        for edit in edits:
+            check()
+            pieces.extend((result.source[position:edit.start], edit.after))
+            position = edit.end
+        pieces.append(result.source[position:])
+        output = ''.join(pieces)
+        result = SpeechPreview(result.source_sha256, sha256(output.encode('utf-8')).hexdigest(),
+            result.source, output, result.options, tuple(edits), result.notices + (
+                'Previously edited or pronunciation-adjusted spans were kept exactly. '
+                'Use the existing pronunciation action after preparation for explicit overrides.',))
+    validate_preview(result)
+    check()
+    return SpeechProposal(snapshot, bounds, result)
 
 
 def _current(controller, snapshot, current):
     from .narration_editor import NarrationController
     if (not isinstance(controller, NarrationController) or not isinstance(snapshot, SpeechSelection)
             or current != snapshot or controller is not snapshot.owner
-            or controller.project is not snapshot.project or controller.pending_text != snapshot.text):
-        raise ValueError('The reading copy, revision or selection changed. Preview speech preparation again.')
+            or controller.project is not snapshot.project or controller.pending_text != snapshot.text
+            or changed_spans(controller.candidate()) != current.protected):
+        raise ValueError('The reading copy, revision, selection, language or voice changed. Preview again.')
     controller.guard()
 
 
@@ -76,8 +131,16 @@ def apply_speech(controller, proposal, current):
         raise ValueError('The selected passage no longer matches this speech preview.')
     if not preview.changed:
         return False
-    controller.apply(current.text[:start] + preview.text + current.text[end:],
-                     label='Reviewed speech preparation — ' + preview.options.locale)
+    changes = []
+    ends = tuple(right for _, right in current.protected)
+    for edit in preview.edits:
+        begin, finish = start + edit.start, start + edit.end
+        index = bisect_right(ends, begin)
+        if index < len(ends) and current.protected[index][0] < finish:
+            raise ValueError('The proposal would overwrite an accepted manual or pronunciation change.')
+        changes.append(NarrationChange(begin, finish, edit.before, edit.after))
+    controller.apply_changes(tuple(changes),
+        label='Reviewed speech preparation — ' + preview.options.locale)
     return True
 
 
@@ -118,7 +181,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 box = wx.BoxSizer(wx.VERTICAL)
                 notice = wx.StaticText(panel, label=
                     'Prepare only this separate reading copy. Verbatim preserves exact text. '
-                    'Choose Ukrainian or English explicitly for finite speech rules; unknown or ambiguous forms '
+                    'Choose Ukrainian, Slovak or English explicitly for finite speech rules; unknown or ambiguous forms '
                     'stay literal. Read the proposed text before Apply. Foreign names use the existing '
                     'reviewed pronunciation dictionary. No voice or recording is started.')
                 notice.Wrap(900)
@@ -133,7 +196,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
 
                 self.mode = field('Preparation &mode', choices=['Verbatim — exact source', 'Explicit speech rules'])
                 self.mode.SetSelection(0)
-                self.locale = field('Speech &language', choices=['Choose a locale', 'Ukrainian — uk-UA', 'English — en-US'])
+                self.locale = field('Speech &language', choices=['Choose a locale', 'Ukrainian — uk-UA', 'English — en-US', 'Slovak — sk-SK'])
                 self.locale.SetSelection(0)
                 self.scope = field('Text &scope', choices=['Whole reading copy', 'Current selected passage'])
                 self.scope.SetSelection(int(initial.selection[0] != initial.selection[1]))
@@ -146,7 +209,10 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 self.expansions = {}
                 for key, label in (('numbers', 'Expand numbers'), ('dates', 'Expand dates'),
                         ('units', 'Expand listed units'), ('abbreviations', 'Expand listed abbreviations'),
-                        ('math', 'Read numeric arithmetic operators'), ('symbols', 'Read listed symbols')):
+                        ('math', 'Read numeric arithmetic operators'), ('symbols', 'Read listed symbols'),
+                        ('capitalize_paragraphs', 'Capitalize plain paragraph beginnings'),
+                        ('join_soft_hyphens', 'Join explicit soft-hyphen line breaks'),
+                        ('join_wrapped_lines', 'Join reviewed wrapped plain lines')):
                     control = wx.CheckBox(panel, label=label)
                     control.SetName(label)
                     self.expansions[key] = control
@@ -232,19 +298,19 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
 
         def options(self, form):
             mode, locale, scope, numbers, decimal, dates, expansions, structures = form
-            for value, count in ((mode, 2), (locale, 3), (scope, 2), (numbers, 2), (decimal, 3), (dates, 2)):
+            for value, count in ((mode, 2), (locale, 4), (scope, 2), (numbers, 2), (decimal, 3), (dates, 2)):
                 if type(value) is not int or not 0 <= value < count:
                     raise ValueError('Choose the explicit preparation mode, language, scope and formats.')
             if mode == 0:
                 return SpeechOptions()
             if locale == 0:
-                raise ValueError('Choose Ukrainian or English explicitly; no fallback language is selected.')
+                raise ValueError('Choose Ukrainian, Slovak or English explicitly; no fallback language is selected.')
             selected_structures = {}
             for key, index in structures:
                 if type(index) is not int or not 0 <= index < 3:
                     raise ValueError('Choose keep, read or skip for each supported structure.')
                 selected_structures[key] = ('keep', 'read', 'skip')[index]
-            return SpeechOptions(mode='speech', locale=('', 'uk-UA', 'en-US')[locale],
+            return SpeechOptions(mode='speech', locale=('', 'uk-UA', 'en-US', 'sk-SK')[locale],
                 number_style=('cardinal', 'digits')[numbers], decimal_mark=('locale', '.', ',')[decimal],
                 date_format=('iso', 'locale')[dates], **dict(expansions), **selected_structures)
 

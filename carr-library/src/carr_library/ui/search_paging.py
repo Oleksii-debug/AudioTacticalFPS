@@ -2,6 +2,9 @@
 from collections import deque
 
 
+_UNSET = object()
+
+
 class SearchNavigation:
     def __init__(self):
         self.history = deque(maxlen=128)
@@ -23,7 +26,7 @@ class SearchNavigation:
             return self.history[-1]
         raise ValueError('That search page is unavailable. Start a new search.')
 
-    def accept(self, direction, used_cursor, next_cursor):
+    def accept(self, direction, used_cursor, next_cursor, *, page_cursor=_UNSET):
         if self.target(direction) != used_cursor:
             raise ValueError('Search navigation changed before completion.')
         if direction == 'first':
@@ -35,4 +38,5 @@ class SearchNavigation:
         else:
             self.history.pop()
             self.number -= 1
-        self.cursor, self.next_cursor = used_cursor, next_cursor
+        self.cursor = used_cursor if page_cursor is _UNSET else page_cursor
+        self.next_cursor = next_cursor

@@ -9,6 +9,10 @@ from .command_registry import CommandSpec
 from .keyboard_settings import register_menu_command
 
 
+def _live(window):
+    return bool(window) and not window.IsBeingDeleted() and not getattr(window, '_closing', False)
+
+
 class GrantReviewDialog(wx.Dialog):
     def __init__(self, parent, review):
         super().__init__(parent, title='Review signed permission', size=(750, 600),
@@ -38,6 +42,8 @@ class TrustStatusDialog(wx.Dialog):
         super().__init__(frame, title='License and signed updates', size=(700, 450),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.frame, self.controller = frame, controller
+        self._alive, self._native_id = True, self.GetId()
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
         layout = wx.BoxSizer(wx.VERTICAL)
         # A configured store may call the OS vault. Its snapshot is prepared
         # by the existing job executor before this native dialog is shown.
@@ -61,22 +67,33 @@ class TrustStatusDialog(wx.Dialog):
         if controller.refresh is not None:
             add('Check renewal now', self.on_refresh)
         if controller.updates is not None:
-            add('Check offline update repository', self.on_update)
+            add('Check for signed updates', self.on_update)
         actions.Add(wx.Button(self, wx.ID_CANCEL, label='Close'), 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
         self.text.SetFocus()
 
     def on_status(self, event=None):
+        if not self._alive or not _live(self.frame):
+            return
         self.EndModal(wx.ID_OK)
         _read_status(self.frame, self.controller)
 
     def on_import(self, event=None):
-        with wx.FileDialog(self, 'Choose the signed permission file', wildcard='JSON documents (*.json)|*.json',
-                           style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as chooser:
-            if chooser.ShowModal() != wx.ID_OK:
+        if not self._alive or not _live(self.frame):
+            return
+        chooser = wx.FileDialog(self, 'Choose the signed permission file', wildcard='JSON documents (*.json)|*.json',
+                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            result = chooser.ShowModal()
+            if not self._alive or not _live(self.frame) or not _live(chooser) or result != wx.ID_OK:
                 return
             path = chooser.GetPath()
+        finally:
+            if _live(chooser):
+                chooser.Destroy()
+        if not self._alive or not _live(self.frame):
+            return
         self.EndModal(wx.ID_OK)
         self.frame.run_job('Verify signed permission file',
             lambda: self.controller.preview_file(path),
@@ -84,6 +101,8 @@ class TrustStatusDialog(wx.Dialog):
             failed=lambda error: self.frame.report('The signed permission could not be verified. Check its publisher, product, device, validity and matching terms.'))
 
     def on_refresh(self, event=None):
+        if not self._alive or not _live(self.frame):
+            return
         self.EndModal(wx.ID_OK)
         self.frame.run_job('Check signed renewal',
             lambda: self.controller.check_renewal(cancelled=self.frame.cancel_event.is_set),
@@ -91,20 +110,39 @@ class TrustStatusDialog(wx.Dialog):
             failed=lambda error: self.frame.report('Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.'))
 
     def on_update(self, event=None):
-        with wx.DirDialog(self, 'Choose the signed offline repository folder') as chooser:
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            repository = chooser.GetPath()
+        if not self._alive or not _live(self.frame):
+            return
+        frame, controller = self.frame, self.controller
         self.EndModal(wx.ID_OK)
-        self.frame.run_job('Check signed offline update',
-            lambda: self.controller.check_repository(repository, cancelled=self.frame.cancel_event.is_set),
-            done=lambda release: show_update_review(self.frame, self.controller, repository, release))
+        check_updates(frame, controller=controller)
+
+    def Destroy(self):
+        if getattr(self, '_destroy_requested', False) or not self:
+            return False
+        self._destroy_requested = True
+        self._alive = False
+        return super().Destroy()
+
+    def _destroyed(self, event):
+        if event.GetId() == self._native_id:
+            self._destroy_requested = True
+            self._alive = False
+        event.Skip()
 
 
 def show_permission_review(frame, controller, review):
-    with GrantReviewDialog(frame, review) as dialog:
-        if dialog.ShowModal() != wx.ID_OK or not dialog.accepted.GetValue():
+    if not _live(frame):
+        return
+    dialog = GrantReviewDialog(frame, review)
+    try:
+        result = dialog.ShowModal()
+        if not _live(frame) or not _live(dialog) or result != wx.ID_OK or not dialog.accepted.GetValue():
             return
+    finally:
+        if _live(dialog):
+            dialog.Destroy()
+    if not _live(frame):
+        return
     frame.run_job('Import reviewed signed permission',
         lambda: controller.import_review(review, accepted=True, cancelled=frame.cancel_event.is_set),
         done=lambda grant: frame.report('The reviewed signed permission was imported. Use Help, License and signed updates to read its current status.'),
@@ -112,36 +150,126 @@ def show_permission_review(frame, controller, review):
 
 
 def show_update_review(frame, controller, repository, release):
-    dialog = wx.Dialog(frame, title='Review signed update', size=(740, 540),
+    if _live(frame):
+        from .update_download import show_download
+        show_download(frame, controller, repository, release)
+
+
+def _check_source(frame, controller, repository):
+    if not _live(frame):
+        return
+    frame.run_job('Check signed update source',
+        lambda: controller.check_repository(repository, cancelled=frame.cancel_event.is_set),
+        done=lambda release: show_update_review(frame, controller, repository, release),
+        failed=lambda error: frame.report(
+            'The update source could not be verified. Check its publisher root, product, '
+            'channel, validity and connection. Existing work remains available.'))
+
+
+def _review_configuration(frame, configuration):
+    if not _live(frame):
+        return
+    library, root = frame.library, frame.library.root
+    dialog = wx.Dialog(frame, title='Review owner update source', size=(780, 610),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(dialog, value=release_text(release), style=wx.TE_MULTILINE | wx.TE_READONLY)
-    text.SetName('Verified update details')
-    layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
+    details = wx.TextCtrl(dialog, value=configuration.description,
+                         style=wx.TE_MULTILINE | wx.TE_READONLY)
+    details.SetName('Owner update source and independent publisher trust')
+    layout.Add(details, 1, wx.EXPAND | wx.ALL, 8)
     buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-    dialog.FindWindow(wx.ID_OK).SetLabel('Download verified package')
-    dialog.FindWindow(wx.ID_OK).SetName('Download verified package')
+    dialog.FindWindow(wx.ID_OK).SetLabel('Use this source and check signed metadata')
+    dialog.FindWindow(wx.ID_OK).SetName('Use this source and check signed metadata')
     layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
     dialog.SetSizer(layout)
-    text.SetFocus()
+    details.SetFocus()
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        result = dialog.ShowModal()
+        if (not _live(frame) or not _live(dialog) or result != wx.ID_OK
+                or frame.library is not library or library.root != root):
             return
     finally:
-        dialog.Destroy()
-    frame.run_job('Prepare signed update package',
-        lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),
-        done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)
-            + '\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))
+        if _live(dialog):
+            dialog.Destroy()
+    if not _live(frame) or frame.library is not library or library.root != root:
+        return
+
+    def check():
+        if frame.cancel_event.is_set():
+            raise InterruptedError('Update source review cancelled before client creation.')
+        controller = configuration.controller()
+        release = controller.check_repository(configuration.repository,
+                                                cancelled=frame.cancel_event.is_set)
+        return controller, release
+
+    def complete(value):
+        if _live(frame) and frame.library is library and library.root == root:
+            controller, release = value
+            show_update_review(frame, controller, configuration.repository, release)
+    frame.run_job('Check reviewed owner update source', check, done=complete,
+        failed=lambda error: frame.report(
+            'The reviewed update source could not be verified. No package was activated.'))
+
+
+def check_updates(frame, *, controller=None):
+    if not _live(frame):
+        return
+    if frame.working:
+        frame.report('Finish or cancel the current operation before checking updates.')
+        return
+    controller = controller or getattr(frame, 'trust_controller', None)
+    library, root = frame.library, frame.library.root
+    if controller is None or controller.updates is None:
+        chooser = wx.FileDialog(frame, 'Choose the owner-supplied update source configuration',
+                                wildcard='JSON documents (*.json)|*.json',
+                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            result = chooser.ShowModal()
+            if (not _live(frame) or not _live(chooser) or result != wx.ID_OK
+                    or frame.library is not library or library.root != root):
+                return
+            path = chooser.GetPath()
+        finally:
+            if _live(chooser):
+                chooser.Destroy()
+        if not _live(frame) or frame.library is not library or library.root != root:
+            return
+        from ..security.update_configuration import read_configuration
+        frame.run_job('Read owner update source', lambda: read_configuration(path),
+            done=lambda value: (_review_configuration(frame, value)
+                if _live(frame) and frame.library is library and library.root == root else None),
+            failed=lambda error: frame.report(
+                'The owner update configuration is invalid or unavailable. No endpoint was contacted.'))
+        return
+    from ..security.https import HTTPSRepositoryClient
+    if type(controller.updates) is HTTPSRepositoryClient:
+        repository = controller.updates.repository
+    else:
+        chooser = wx.DirDialog(frame, 'Choose the signed offline repository folder')
+        try:
+            result = chooser.ShowModal()
+            if (not _live(frame) or not _live(chooser) or result != wx.ID_OK
+                    or frame.library is not library or library.root != root):
+                return
+            repository = chooser.GetPath()
+        finally:
+            if _live(chooser):
+                chooser.Destroy()
+    if _live(frame) and frame.library is library and library.root == root:
+        _check_source(frame, controller, repository)
 
 
 def _display_status(frame, controller, value=None):
+    if not _live(frame):
+        return
     previous = wx.Window.FindFocus()
+    dialog = TrustStatusDialog(frame, controller, status_text=value)
     try:
-        with TrustStatusDialog(frame, controller, status_text=value) as dialog:
-            dialog.ShowModal()
+        dialog.ShowModal()
     finally:
-        if previous is not None:
+        if _live(dialog):
+            dialog.Destroy()
+        if _live(frame) and previous is not None:
             try:
                 if previous.IsShown() and previous.IsEnabled():
                     previous.SetFocus()
@@ -150,12 +278,16 @@ def _display_status(frame, controller, value=None):
 
 
 def _read_status(frame, controller):
+    if not _live(frame):
+        return
     frame.run_job('Read signed client status', controller.status_text,
         done=lambda value: _display_status(frame, controller, value),
         failed=lambda error: frame.report('Signed client status is unavailable. Reading, saving, export, backup and recovery remain available.'))
 
 
 def show_trust_status(frame):
+    if not _live(frame):
+        return
     controller = getattr(frame, 'trust_controller', None) or TrustController()
     if controller.entitlement is None:
         _display_status(frame, controller)
@@ -175,6 +307,10 @@ def install_trust_actions(frame):
     frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), item)
     register_menu_command(frame, CommandSpec('delivery.trust_status',
                           'License and signed updates', 'main', ''), item)
+    update_item = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, 'Check for updates / Update')
+    frame.Bind(wx.EVT_MENU, lambda event: check_updates(frame), update_item)
+    register_menu_command(frame, CommandSpec('delivery.check_updates',
+                          'Check for updates / Update', 'main', ''), update_item)
     frame._trust_actions_installed = True
     controller = getattr(frame, 'trust_controller', None)
     if controller is None or controller.refresh is None:

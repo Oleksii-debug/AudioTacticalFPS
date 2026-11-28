@@ -57,13 +57,14 @@ class TextProfile:
 
 
 def profile_from_value(value):
-    from .source_profiles import LargeTextProfile, SCHEMA as LARGE_SCHEMA
-    if isinstance(value, LargeTextProfile):
+    from .source_profiles import (LargeTextProfile, OriginalTextProfile,
+                                  SCHEMA as LARGE_SCHEMA, ORIGINAL_TEXT_SCHEMA)
+    if isinstance(value, (LargeTextProfile, OriginalTextProfile)):
         return value
-    if type(value) is dict and value.get('schema') == LARGE_SCHEMA:
+    if type(value) is dict and value.get('schema') in (LARGE_SCHEMA, ORIGINAL_TEXT_SCHEMA):
         from .source_profiles import profile_from_value as large_profile
         result = large_profile(value)
-        if not isinstance(result, LargeTextProfile):
+        if not isinstance(result, (LargeTextProfile, OriginalTextProfile)):
             raise ValueError('A text reader cannot use a PDF source profile.')
         return result
     if isinstance(value, TextProfile):
@@ -78,8 +79,8 @@ def profile_from_config(value):
     """Dispatch without interpreting unknown or historical adapters as this one."""
     if isinstance(value, str):
         value = json.loads(value)
-    from .source_profiles import TEXT_ADAPTER, profile_from_config as large_config
-    if isinstance(value, dict) and value.get('adapter') == TEXT_ADAPTER:
+    from .source_profiles import TEXT_ADAPTER, ORIGINAL_TEXT_ADAPTER, profile_from_config as large_config
+    if isinstance(value, dict) and value.get('adapter') in (TEXT_ADAPTER, ORIGINAL_TEXT_ADAPTER):
         return large_config(value)
     if not isinstance(value, dict) or value.get('adapter') != ADAPTER:
         return None
@@ -196,6 +197,35 @@ def _fragments(chunks, cancelled, *, maximum_fragments=MAX_FRAGMENTS):
         raise ValueError('Streamed UTF-8 text has no non-whitespace content.')
 
 
+def _original_fragments(chunks, profile, cancelled):
+    """Preserve empty fields and exact source ordinals with one bounded buffer."""
+    parts, size, field, nonempty = [], 0, 1, False
+
+    def checked():
+        nonlocal nonempty
+        check_cancelled(cancelled)
+        if field > profile.maximum_segments:
+            raise ValueError('Original UTF-8 text exceeds its logical-segment limit.')
+        text = ''.join(parts)
+        nonempty = nonempty or bool(text.strip())
+        return Fragment(text, field, 0)
+
+    for chunk in chunks:
+        check_cancelled(cancelled)
+        fields = chunk.split('\f')
+        for index, part in enumerate(fields):
+            size += len(part.encode('utf-8'))
+            if size > profile.maximum_segment_bytes:
+                raise ValueError('An original UTF-8 segment exceeds its selected byte limit.')
+            parts.append(part)
+            if index != len(fields) - 1:
+                yield checked()
+                parts, size, field = [], 0, field + 1
+    yield checked()
+    if not nonempty:
+        raise ValueError('Original UTF-8 text has no non-whitespace content.')
+
+
 def fragments(path, profile, *, expected_digest=None, expected_size=None,
               expected_identity=None, cancelled=lambda: False, _summary=None):
     """Yield bounded exact fragments, then verify the complete source identity.
@@ -215,8 +245,13 @@ def fragments(path, profile, *, expected_digest=None, expected_size=None,
     with verified_reader(path, expected_identity=identity) as stream:
         from ..native_file_metadata import stream_change_time
         change_time = stream_change_time(stream)
-        yield from _fragments(_decoded(stream, profile, hashed, cancelled), cancelled,
-                             maximum_fragments=profile.maximum_fragments)
+        from .source_profiles import OriginalTextProfile
+        chunks = _decoded(stream, profile, hashed, cancelled)
+        if isinstance(profile, OriginalTextProfile):
+            yield from _original_fragments(chunks, profile, cancelled)
+        else:
+            yield from _fragments(chunks, cancelled,
+                                 maximum_fragments=profile.maximum_fragments)
         if stream.tell() != info.st_size or os.fstat(stream.fileno()).st_nlink != 1:
             raise ValueError('The streamed original changed while it was read.')
         actual = hashed.hexdigest()

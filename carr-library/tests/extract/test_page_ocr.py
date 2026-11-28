@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import shutil
 
 import pytest
@@ -8,6 +9,20 @@ from reportlab.lib.utils import ImageReader
 from carr_library.extract.page_ocr import Config, extract_page
 
 
+@pytest.fixture(autouse=True)
+def developer_runtime(monkeypatch):
+    # These existing engine-unavailable/timeout controls deliberately exercise
+    # developer PATH discovery; portable bundle authority has its own suite.
+    monkeypatch.delenv("CARR_OCR_DIR", raising=False)
+
+
+def fixture_font():
+    # Keep the original glyph fixture. Windows CI supplies the pinned upstream
+    # font explicitly; local/Linux runs retain the original DejaVu lookup.
+    name = os.environ.get("CARR_TEST_OCR_FONT", "DejaVuSans.ttf")
+    return ImageFont.truetype(name, 72)
+
+
 @pytest.fixture
 def mixed_pdf(tmp_path):
     path = tmp_path / 'mixed.pdf'
@@ -15,7 +30,7 @@ def mixed_pdf(tmp_path):
     c.drawString(72, 700, 'Native railway')
     c.showPage()
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = fixture_font()
     ImageDraw.Draw(image).text((30, 70), 'Railway bridge', font=font, fill='black')
     c.drawImage(ImageReader(image), 50, 500, 500, 125)
     c.showPage()
@@ -77,7 +92,7 @@ def test_ukrainian_scan(tmp_path):
         pytest.skip('Ukrainian language data unavailable')
     p = tmp_path / 'ukr.pdf'
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = fixture_font()
     ImageDraw.Draw(image).text((30, 70), 'Міст через річку', font=font, fill='black')
     c = Canvas(str(p), pagesize=(612, 792))
     c.drawImage(ImageReader(image), 50, 500, 500, 125)

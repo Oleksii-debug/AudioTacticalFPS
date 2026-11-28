@@ -5,7 +5,7 @@ quality claim. Actual wx/SAPI execution has its own installed Windows probe.
 """
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+from threading import Event, Lock
 from time import monotonic, sleep
 from types import SimpleNamespace
 import os
@@ -149,6 +149,15 @@ def window(tmp_path):
     value.dialog = SimpleNamespace(IsModal=lambda: True, EndModal=lambda code: disposed.append(code),
                                    Destroy=lambda: disposed.append('destroy'))
     value.root, value.source, value.location = tmp_path, 'First. Second!', None
+    value.native_alive = True
+    value._native_id = 41
+    value._native_cleanup = None
+    value._native_cleanup_lock = Lock()
+    value.appearance = None
+    value.repeat_requested = False
+    value.range_a = value.range_b = value.range_binding = None
+    value.sleep_deadline = None
+    value.sleep_expired = False
     value.source_loader, value.ordinal, value.total = None, 1, 1
     value.guard = lambda: None
     value.executor = ThreadPoolExecutor(max_workers=1)

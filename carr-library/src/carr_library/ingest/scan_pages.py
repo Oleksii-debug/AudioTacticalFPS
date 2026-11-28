@@ -154,7 +154,7 @@ def _names(path, after, maximum, expected, check):
 
 def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
               existing_contains=None, file_budget=5000, entry_budget=20000,
-              timeout=60.0, cancelled=lambda: False):
+              timeout=60.0, cancelled=lambda: False, source_profile=None):
     """Reuse original-byte intake with per-page, rather than whole-scan, limits.
 
     Directory order is not a portable offset: enumeration streams into a bounded
@@ -167,6 +167,8 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             or type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 3600
             or not callable(cancelled) or (existing_contains is not None and not callable(existing_contains))):
         raise ValueError('Choose bounded file, entry and scan-time budgets.')
+    from .source_profiles import profile_from_value
+    profile = profile_from_value(source_profile) if source_profile is not None else None
     deadline = monotonic() + timeout
     def check():
         if cancelled():
@@ -175,7 +177,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             raise TimeoutError('Import scan page timed out; retry its unchanged continuation with a larger time budget.')
     roots = selected_paths(paths, recursive, check)
     selected = {os.path.normcase(str(p)) for p in roots}
-    binding = sha256(_canonical([list(map(str, roots)), recursive])).hexdigest()
+    binding = selection_binding(list(map(str, roots)), recursive, source_profile=profile)
     state = validate_cursor(cursor, root_count=len(roots), binding=binding)
     index, stack = (state['root'], state['stack']) if state else (0, [])
     existing = set()
@@ -217,7 +219,14 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             return
         examined += 1
         try:
-            asset = base.planned_snapshot(path)
+            if profile is None:
+                asset = base.planned_snapshot(path)
+            else:
+                from .source_profiles import inspect_source
+                def stopped():
+                    check()
+                    return False
+                asset = inspect_source(path, profile, cancelled=stopped)
             check()
             after = path.lstat()
             base._parents(path)
@@ -337,8 +346,12 @@ _SCAN_KEYS = {'schema', 'roots', 'input_cursor', 'next_cursor', 'page',
               'rejected_entries'}
 
 
-def selection_binding(roots, recursive):
-    return sha256(_canonical([list(roots), recursive])).hexdigest()
+def selection_binding(roots, recursive, *, source_profile=None):
+    value = [list(roots), recursive]
+    if source_profile is not None:
+        from .source_profiles import profile_from_value
+        value.append(profile_from_value(source_profile).to_dict())
+    return sha256(_canonical(value)).hexdigest()
 
 
 def successor_id(parent_id, cursor):
@@ -350,7 +363,7 @@ def successor_id(parent_id, cursor):
     return sha256(_canonical(['carr-import-scan-successor/1', parent_id, cursor])).hexdigest()[:32]
 
 
-def validate_batch_scan(value, *, batch_id, recursive):
+def validate_batch_scan(value, *, batch_id, recursive, source_profile=None):
     """Validate exact archived metadata without opening any selected root."""
     if type(value) is not dict or set(value) != _SCAN_KEYS or value['schema'] != BATCH_SCAN_SCHEMA:
         raise ValueError('Invalid saved import scan metadata.')
@@ -379,7 +392,7 @@ def validate_batch_scan(value, *, batch_id, recursive):
             raise ValueError('Invalid saved import scan counters.')
     if value['examined_files'] > value['scanned_entries']:
         raise ValueError('Saved import scan counters disagree.')
-    binding = selection_binding(roots, recursive)
+    binding = selection_binding(roots, recursive, source_profile=source_profile)
     for name in ('input_cursor', 'next_cursor'):
         validate_cursor(value[name], root_count=len(roots), binding=binding)
     previous = value['previous_batch']
@@ -401,11 +414,14 @@ def validate_batch_scan(value, *, batch_id, recursive):
 
 def validate_scan_successor(parent, child):
     """Correlate saved pages, including the crash-before-parent-link interval."""
-    if parent.get('version') != 2 or child.get('version') != 2:
-        raise ValueError('Saved scan succession requires version-two batches.')
+    if (parent.get('version') not in (2, 3) or child.get('version') != parent['version']
+            or child.get('source_profile') != parent.get('source_profile')):
+        raise ValueError('Saved scan succession requires the same paged batch profile.')
     first, second = parent['scan'], child['scan']
-    validate_batch_scan(first, batch_id=parent['batch_id'], recursive=parent['recursive'])
-    validate_batch_scan(second, batch_id=child['batch_id'], recursive=child['recursive'])
+    validate_batch_scan(first, batch_id=parent['batch_id'], recursive=parent['recursive'],
+                        source_profile=parent.get('source_profile'))
+    validate_batch_scan(second, batch_id=child['batch_id'], recursive=child['recursive'],
+                        source_profile=child.get('source_profile'))
     if (first['next_cursor'] is None
             or child['batch_id'] != successor_id(parent['batch_id'], first['next_cursor'])
             or first['next_batch'] not in (None, child['batch_id'])
@@ -423,9 +439,10 @@ def validate_scan_successor(parent, child):
 def validate_scan_relations(batches):
     """A complete backup carries every linked page; archived cursors stay data."""
     for batch in batches.values():
-        if batch.get('version') != 2:
+        if batch.get('version') not in (2, 3):
             continue
-        scan = validate_batch_scan(batch['scan'], batch_id=batch['batch_id'], recursive=batch['recursive'])
+        scan = validate_batch_scan(batch['scan'], batch_id=batch['batch_id'], recursive=batch['recursive'],
+                                   source_profile=batch.get('source_profile'))
         previous = scan['previous_batch']
         if previous is not None:
             parent = batches.get(previous)

@@ -1,6 +1,7 @@
 """Actual desktop handlers with headless controls; no native NVDA claim."""
 import ast
 from contextlib import nullcontext
+from importlib.util import find_spec
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -14,7 +15,7 @@ from carr_library.search.pagination import SearchPage
 
 @pytest.fixture
 def handlers():
-    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    source = Path(find_spec('carr_library.ui.desktop_app').origin)
     tree = ast.parse(source.read_text(encoding='utf-8'))
     classes = [node for node in tree.body if isinstance(node, ast.ClassDef)
                and node.name in ('DesktopSearchPanel', 'DesktopFrame')]
@@ -48,12 +49,17 @@ def panel(handlers):
     panel.collection = Mock()
     panel.collection.GetSelection.return_value = 0
     panel.collection_ids = [None]
+    for name, value in (('search_timeout', '300'), ('search_memory', '64'), ('search_disk', '2048')):
+        control = Mock()
+        control.GetValue.return_value = value
+        setattr(panel, name, control)
     panel.filters, panel.results = {}, {}
     panel._context_epoch = 0
     panel.grid, panel.details, panel.status = Mock(), Mock(), Mock()
     panel._refresh_details = Mock()
     panel.frame = SimpleNamespace(working=False, cancel_event=Event(), run_job=Mock(),
-        library=SimpleNamespace(search_page=Mock(), semantic_ranker=object()), report=Mock())
+        library=SimpleNamespace(search_page=Mock(), semantic_ranker=object(),
+            root=Path('/captured-test-library'), close_search=Mock(return_value=True)), report=Mock())
     panel.bound_library = panel.frame.library
     return panel
 

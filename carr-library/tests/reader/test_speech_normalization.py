@@ -258,3 +258,98 @@ def test_forged_replacement_invalid_unicode_is_refused_before_publication():
     preview = prepare_speech('12', spoken(numbers=True))
     with pytest.raises(ValueError, match='Unicode'):
         validate_preview(replace(preview, edits=(replace(preview.edits[0], after='\ud800'),)))
+
+
+
+# The complete PR99 EN/UK oracle above is retained. These cases qualify only
+# the additive SK/layout profile, not native pronunciation quality.
+@pytest.mark.parametrize(('source', 'expected'), [
+    ('0 1 2 21 101', 'nula jeden dva dvadsaťjeden stojeden'),
+    ('-5; +2; 1,05.', 'mínus päť; plus dva; jeden čiarka nula päť.'),
+    ('1 kg; 2 kg; 5 kg; 2 s.', 'jeden kilogram; dva kilogramy; päť kilogramov; dve sekundy.'),
+    ('2024-02-29', 'deň dvadsaťdeväť, mesiac dva, rok dvetisícdvadsaťštyri'),
+    ('2+3=5', 'dva plus tri rovná sa päť'),
+    ('napr. 2; t. j. 5', 'napríklad dva; to jest päť'),
+    ('@ € ∞', 'zavináč znak eura nekonečno'),
+])
+def test_slovak_finite_cardinal_and_labelled_forms(source, expected):
+    result = prepare_speech(source, spoken('sk-SK', numbers=True, dates=True,
+        units=True, abbreviations=True, math=True, symbols=True))
+    assert result.text == expected
+    assert validate_preview(result) is result
+
+
+def test_slovak_explicit_decimal_and_calendar_formats_do_not_guess():
+    assert prepare_speech('001,02', spoken('sk-SK', numbers=True, number_style='digits')).text == 'nula nula jeden čiarka nula dva'
+    assert prepare_speech('29.02.2024', spoken('sk-SK', dates=True, date_format='locale')).text == 'deň dvadsaťdeväť, mesiac dva, rok dvetisícdvadsaťštyri'
+    for source in ('02/29/2024', '31.02.2024', '1.234', '001'):
+        result = prepare_speech(source, spoken('sk-SK', dates=True, date_format='locale', numbers=True))
+        assert result.text == source and result.notices
+    assert prepare_speech('1,5 kg', spoken('sk-SK', numbers=True, units=True)).text == 'jeden čiarka päť jednotka kilogram'
+
+
+@pytest.mark.parametrize('locale,expected', [
+    ('en-US', 'Heading level one: Title two\nFootnote a: five\n'),
+    ('uk-UA', 'Заголовок рівня один: Title два\nПримітка a: п\'ять\n'),
+    ('sk-SK', 'Nadpis úrovne jeden: Title dva\nPoznámka a: päť\n'),
+])
+def test_explicit_structure_labels_keep_same_original_offsets_in_three_locales(locale, expected):
+    source = '# Title 2\n[^a]: 5\n'
+    result = prepare_speech(source, spoken(locale, headings='read', footnotes='read', numbers=True))
+    assert result.text == expected
+    assert [(e.start, e.end, e.before) for e in result.edits] == [(0, 10, '# Title 2\n'), (10, 18, '[^a]: 5\n')]
+
+
+def test_layout_choices_preserve_blank_paragraphs_punctuation_and_structures():
+    source = 'hello\r\nworld\r\n\r\nsecond para?\r\n# lower heading\r\n~~~\nlower code\n~~~\n'
+    result = prepare_speech(source, spoken(capitalize_paragraphs=True, join_wrapped_lines=True))
+    assert result.text == 'Hello world\r\n\r\nSecond para?\r\n# lower heading\r\n~~~\nlower code\n~~~\n'
+    assert validate_preview(result) is result
+    assert '?' in result.text and result.text.count('\r\n\r\n') == 1
+
+
+def test_soft_hyphens_are_explicit_and_real_hyphens_or_identifiers_are_preserved():
+    source = 'co\u00ad\r\noperate\nre-\nenter\nhttps://example.org/\nnext\n'
+    result = prepare_speech(source, spoken(join_soft_hyphens=True))
+    assert result.text == 'cooperate\nre-\nenter\nhttps://example.org/\nnext\n'
+    assert len(result.edits) == 1 and result.edits[0].before == '\u00ad\r\n'
+    assert prepare_speech(source, spoken()).text == source
+
+
+def test_capitalization_combines_with_expansion_without_overlapping_spans():
+    source = 'e.g. 2 kg\n\nhttps://example.org\n'
+    result = prepare_speech(source, spoken(numbers=True, units=True, abbreviations=True, capitalize_paragraphs=True))
+    assert result.text == 'For example two kilograms\n\nhttps://example.org\n'
+    assert validate_preview(result) is result
+    assert all(a.end <= b.start for a, b in zip(result.edits, result.edits[1:]))
+
+
+def test_format_choices_cannot_be_hidden_in_verbatim_or_bypass_boolean_validation():
+    for field in ('capitalize_paragraphs', 'join_soft_hyphens', 'join_wrapped_lines'):
+        with pytest.raises(ValueError):
+            SpeechOptions(**{field: True})
+        with pytest.raises(ValueError):
+            spoken(**{field: 1})
+
+
+def test_exact_pinned_slovak_source_closure_and_license_ship_with_the_module():
+    import ast
+    import json
+    from pathlib import Path
+    from hashlib import sha1
+    from carr_library.reader import _vendor_num2words
+    root = Path(_vendor_num2words.__file__).parent
+    record = json.loads((root / 'UPSTREAM.json').read_bytes())
+    assert record['commit'] == '6abe2c64714a38e41de23fe20fa319d0ad2fd845'
+    assert record['license'] == 'LGPL-2.1-or-later'
+    assert set(record['files']) == {'lang_SK.py', 'base.py', 'utils.py', 'compat.py', 'currency.py', 'COPYING'}
+    for name, selected in record['files'].items():
+        raw = (root / name).read_bytes()
+        assert sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == selected['git_blob']
+        if name.endswith('.py'):
+            assert b'GNU Lesser General Public' in raw
+            assert not any(isinstance(node, ast.Import) and any(alias.name == 'docopt' for alias in node.names)
+                           for node in ast.walk(ast.parse(raw)))
+    assert 'GNU Lesser General Public License' in (root / 'COPYING').read_text()
+    assert not any(isinstance(node, (ast.Import, ast.ImportFrom))
+                   for node in ast.walk(ast.parse((root / '__init__.py').read_bytes())))

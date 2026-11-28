@@ -568,6 +568,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    from .interchange import INTERCHANGE_REVISION
+    run_settings['interchange_revision'] = INTERCHANGE_REVISION
     if plan.schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
@@ -968,6 +970,22 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
             atomic_json(staged_output / 'timeline.json', {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline})
+            # Derivative editor/player navigation shares the current staged
+            # output and complete artifact receipt, never a separate publisher.
+            from .interchange import chapter_cues, measured_lrc
+            measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
+                'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
+            cue_files, cue_report = chapter_cues(plan, measured_timeline, cancelled=cancelled)
+            lrc_files, lrc_report = measured_lrc(plan, measured_timeline, cancelled=cancelled)
+            for filename, payload in (*cue_files, *lrc_files):
+                check_cancelled(cancelled)
+                with (staged_output / filename).open('xb') as output:
+                    output.write(payload)
+                    output.flush()
+                    os.fsync(output.fileno())
+            atomic_json(staged_output / 'interchange.json', {
+                'schema': 'carr-measured-audio-interchange/1',
+                'source_sha256': plan.source_sha256, 'cue': cue_report, 'lrc': lrc_report})
             metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
             for chapter in chapters:
                 metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',

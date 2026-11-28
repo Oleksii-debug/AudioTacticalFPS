@@ -25,7 +25,7 @@ from .catalog.intake import MAX_BYTES, classify
 from .backup_files import local_path, regular, sync_directory
 from .extract.page_ocr import Config
 from .ingest.batch_scan import planned_snapshot
-from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _BATCH_V2_KEYS, _ROW_KEYS
+from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _BATCH_V2_KEYS, _BATCH_V3_KEYS, _ROW_KEYS
 from .ingest.pipeline import canonical, digest
 from .ingest.retained_assets import SUFFIXES
 from .ingest.source_profiles import (profile_from_value, profile_from_config,
@@ -320,8 +320,9 @@ def _request(record, request_id, data_dir, db):
 
 def _batch(record, batch_id, data_dir, db):
     if (not isinstance(record, dict)
-            or set(record) != (_BATCH_KEYS if record.get('version') == 1 else _BATCH_V2_KEYS)
-            or type(record['version']) is not int or record['version'] not in (1, 2)
+            or set(record) != (_BATCH_KEYS if record.get('version') == 1 else
+                               _BATCH_V2_KEYS if record.get('version') == 2 else _BATCH_V3_KEYS)
+            or type(record['version']) is not int or record['version'] not in (1, 2, 3)
             or record['batch_id'] != batch_id or not _id(batch_id) or record['data_dir'] != data_dir
             or record['state'] not in ('queued', 'running', 'paused', 'attention', 'complete')
             or type(record['recursive']) is not bool
@@ -333,9 +334,11 @@ def _batch(record, batch_id, data_dir, db):
         raise ValueError('Invalid pending batch schema or data-directory binding.')
     _workspace(db, record['workspace'])
     _config(record['config'])
-    if record['version'] == 2:
+    profile = profile_from_value(record['source_profile']) if record['version'] == 3 else None
+    if record['version'] in (2, 3):
         from .ingest.scan_pages import validate_batch_scan
-        validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'])
+        validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'],
+                            source_profile=profile)
     seen = {key: set() for key in ('row_id', 'work_id', 'edition_id', 'request_id')}
     sources = {}
     for row in record['rows']:
@@ -354,7 +357,7 @@ def _batch(record, batch_id, data_dir, db):
                 raise ValueError('A pending source is missing its planned identity.')
         else:
             _source(row['source'])
-            _manifest(row['manifest'])
+            _manifest(row['manifest'], profile=profile)
             if row['source'] in sources and sources[row['source']] != row['manifest']:
                 raise ValueError('Conflicting pending source location in one batch.')
             sources[row['source']] = row['manifest']
@@ -439,6 +442,9 @@ def _journal(path, catalog, cancelled, *, limits=None):
     if not 0 < regular(path).st_size <= limits['journal']:
         raise ValueError('Pending import journal exceeds its byte budget.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
+    # Bound actual SQLite record delivery independently of the selected whole
+    # journal profile. Decoder limits and finite row/key overhead stay fixed.
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_PAYLOAD + 1024*1024)
     deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
     db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
     try:
@@ -449,6 +455,13 @@ def _journal(path, catalog, cancelled, *, limits=None):
         if (db.execute('SELECT count(*) FROM job').fetchone()[0] > MAX_JOBS
                 or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > limits['checkpoints']):
             raise ValueError('Pending import journal exceeds its row budget.')
+        if db.execute('SELECT 1 FROM job WHERE length(CAST(config AS BLOB)) > ? '
+                'OR length(CAST(error AS BLOB)) > ? LIMIT 1',
+                (4*128_000, 4*4000)).fetchone() is not None:
+            raise ValueError('Pending job text exceeds its fixed record allowance.')
+        if db.execute('SELECT 1 FROM checkpoint WHERE length(CAST(payload AS BLOB)) > ? LIMIT 1',
+                (MAX_PAYLOAD,)).fetchone() is not None:
+            raise ValueError('Pending checkpoint exceeds its fixed payload allowance.')
         db.row_factory = sqlite3.Row
         jobs = {}
         for item in db.execute('SELECT * FROM job ORDER BY id'):
@@ -628,7 +641,8 @@ def _relations(requests, batches, reviews, jobs, journal):
                     raise ValueError('Pending batch is missing its prepared import request.')
                 continue
             expected = dict(workspace=batch['workspace'], source=row['source'], config=batch['config'],
-                            expected_manifest=row['manifest'], metadata=dict(title=row['title'], authors=[], language=None,
+                            expected_manifest=row['manifest'], source_profile=batch.get('source_profile'),
+                            metadata=dict(title=row['title'], authors=[], language=None,
                             edition=None, volume=None, collections=batch['collections'], work_id=row['work_id'], edition_id=row['edition_id']))
             if any(request.get(key) != value for key, value in expected.items()):
                 raise ValueError('Pending request differs from its batch identity.')
@@ -668,7 +682,9 @@ def _references(requests, batches):
     for identity, batch in sorted(batches.items()):
         for row in batch['rows']:
             if row['manifest'] is not None:
-                yield 'import-batches/' + identity + '.json', row['row_id'], row['source'], row['manifest'], None, None
+                profile = profile_from_value(batch['source_profile']) if batch['version'] == 3 else None
+                yield ('import-batches/' + identity + '.json', row['row_id'], row['source'],
+                       row['manifest'], None, profile)
 
 
 def _source_checkpoints(asset, original, jobs, journal, cancelled):
@@ -682,17 +698,17 @@ def _source_checkpoints(asset, original, jobs, journal, cancelled):
         if kind == 'logical_segment':
             profile = profile_from_config(job['config'])
             if profile is not None:
-                from .ingest.streamed_ingest import checked_checkpoint, MAX_RECORD_BYTES
+                from .ingest.streamed_ingest import checked_checkpoint, checkpoint_limit
                 plan = inspect_source(original, profile, expected_digest=asset['sha256'],
                                     expected_size=asset['size_bytes'], cancelled=cancelled)
                 if len(plan.fragments) != job['count']:
                     raise ValueError('Pending streamed source count differs from its journal.')
                 for checkpoint in journal.execute('SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))<=? '
                         'THEN payload ELSE NULL END AS payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal',
-                        (MAX_RECORD_BYTES, job['id'])):
+                        (checkpoint_limit(profile), job['id'])):
                     _check(cancelled)
                     checked_checkpoint(checkpoint, job['asset'], plan.fragments[checkpoint['ordinal'] - 1],
-                                       checkpoint['ordinal'])
+                                       checkpoint['ordinal'], profile=profile)
                 continue
             raw = _read(original, MAX_BYTES)
             segments = raw.decode('utf-8-sig').split('\f')
@@ -892,7 +908,7 @@ def _scan_manifest(batches):
                  has_continuation=batch['scan']['next_cursor'] is not None,
                  next_batch=batch['scan']['next_batch'],
                  unscanned_sources='external_not_included', restore_traversal='inactive')
-            for identity, batch in sorted(batches.items()) if batch['version'] == 2]
+            for identity, batch in sorted(batches.items()) if batch['version'] in (2, 3)]
 
 
 def _remember_profile(profiles, asset, profile):
@@ -1171,7 +1187,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     for batch_id, batch in batches.items():
         _check(cancelled)
         batch['data_dir'] = str(new_root)
-        if batch['version'] == 2:
+        if batch['version'] in (2, 3):
             # Saved source locations/cursors are history, never permission to
             # traverse external roots on a different machine or library root.
             batch['scan']['resumable'] = False

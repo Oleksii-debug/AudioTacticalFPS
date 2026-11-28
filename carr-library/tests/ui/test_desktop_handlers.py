@@ -2,6 +2,7 @@
 import ast
 from concurrent.futures import Future
 from contextlib import contextmanager
+from importlib.util import find_spec
 from pathlib import Path
 import sys
 import threading
@@ -32,7 +33,7 @@ class BaseFrame:
 
 @pytest.fixture
 def classes():
-    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    source = Path(find_spec('carr_library.ui.desktop_app').origin)
     parsed = ast.parse(source.read_text(encoding='utf-8'))
     nodes = [node for node in parsed.body if isinstance(node,(ast.ClassDef,ast.FunctionDef)) and
              node.name in {'DesktopFrame','DesktopSearchPanel','format_topic_results'}]
@@ -65,6 +66,7 @@ def frame(classes):
     value.menu_bar.GetMenuCount.return_value = 3
     value.report = Mock()
     value.executor = Mock()
+    value.library = SimpleNamespace(close_search=Mock(return_value=True), semantic_ranker=None)
     return value
 
 
@@ -95,6 +97,11 @@ def panel(classes):
     value.result_mode.GetSelection.return_value = 0
     value.collection.GetSelection.return_value = 0
     value.collection_ids = [None]
+    for name, initial in (('search_timeout', '300'), ('search_memory', '64'), ('search_disk', '2048')):
+        control = Mock()
+        control.GetValue.return_value = initial
+        setattr(value, name, control)
+    value.frame.library.close_search.return_value = True
     value.filters = {}
     value.grid,value.details,value.status = Mock(),Mock(),Mock()
     value._load_context,value._refresh_details = Mock(),Mock()
@@ -132,7 +139,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
         'install_conversion_actions', 'install_transcription_actions',
         'install_engine_settings_actions', 'install_operations_actions', 'install_reading_import_actions',
         'install_trust_actions', 'install_recording_actions', 'install_book_batch_actions',
-        'install_media_overlay_actions', 'install_media_actions')}
+        'install_media_overlay_actions', 'install_media_actions',
+        'install_about_actions', 'install_diagnostics_actions')}
     env.update(installers)
     from carr_library.ui.audio_studio import install_audio_studio_actions
     from carr_library.ui.api_connections import install_api_connection_actions
@@ -284,7 +292,9 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
                 ('engine_settings', 'install_engine_settings_actions'),
                 ('operations_dialog', 'install_operations_actions'),
                 ('reading_import', 'install_reading_import_actions'),
-                ('trust_status', 'install_trust_actions')):
+                ('trust_status', 'install_trust_actions'),
+                ('about_dialog', 'install_about_actions'),
+                ('diagnostics_dialog', 'install_diagnostics_actions')):
             if action_name in menu_globals:
                 module = importlib.import_module('carr_library.ui.' + module_name)
                 if hasattr(module, 'wx'):
@@ -769,7 +779,7 @@ def test_no_pending_review_starts_no_approval(classes):
 
 def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
     f = frame(classes)
-    old = SimpleNamespace(semantic_ranker=None)
+    old = SimpleNamespace(semantic_ranker=None, close_search=Mock(return_value=True))
     f.library = old
     f._confirm = Mock(return_value=True)
     f._drop = Mock()
@@ -785,7 +795,7 @@ def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
 
 def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     f = frame(classes)
-    f.library = SimpleNamespace(semantic_ranker=None)
+    f.library = SimpleNamespace(semantic_ranker=None, close_search=Mock(return_value=True))
     f._confirm = Mock(return_value=True)
     f._drop,f.refresh_scopes = Mock(),Mock()
     f.scopes = []
@@ -1186,3 +1196,38 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         done.assert_called_once_with({'state': 'complete'})
         failed.assert_not_called()
         assert output.read_bytes() == b'One actual publication'
+
+
+@pytest.mark.parametrize('refusal', ['pending', 'failure'])
+def test_native_close_waits_for_actual_search_release_then_retries(classes, refusal):
+    value = frame(classes)
+    owner = value.library.close_search
+    if refusal == 'failure':
+        owner.side_effect = OSError('retained search reader')
+    else:
+        owner.return_value = False
+    event = close_event(True)
+    value.on_close(event)
+    assert event.veto and not value._closing and value.cancel_event.is_set()
+    value.executor.shutdown.assert_not_called()
+    assert 'cleanup' in value.report.call_args.args[0].lower()
+    owner.side_effect, owner.return_value = None, True
+    retried = close_event(True)
+    value.on_close(retried)
+    assert not retried.veto and value._closing
+    value.executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+
+
+def test_folder_switch_refuses_until_the_current_search_has_released(classes, tmp_path):
+    value = frame(classes)
+    previous = value.library
+    previous.close_search.return_value = False
+    value._confirm = Mock(return_value=True)
+    value._drop, value.remember_data_dir = Mock(), Mock()
+    (tmp_path / 'library.sqlite').write_bytes(b'fixture')
+    with pytest.raises(RuntimeError, match='still releasing'):
+        value._open_data_root(tmp_path)
+    assert value.library is previous
+    classes[0]['LibraryApp'].assert_not_called()
+    value._drop.assert_not_called()
+    value.remember_data_dir.assert_not_called()

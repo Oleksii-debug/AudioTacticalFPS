@@ -4,11 +4,10 @@ The existing ordered selector owns installed, managed and verified external
 pack choices, saved presets and missing-engine behavior. There is no second
 profile chooser or inventory process here.
 """
-from dataclasses import replace
 
 from ..extract.ocr_languages import (MAX_REPORT_BYTES, discover_languages,
     model_ids, parse_language_report)
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, reviewed_config
 from ..extract.pinned_tessdata import MODELS, POLICY
 
 PROFILES = (('installed', 'Models installed with the current OCR runtime'),
@@ -65,7 +64,7 @@ def selectable_models(profile, identifiers, *, initial=None):
     return tuple(rows)
 
 
-def selected_config(profile, identifiers, available, *, orientation=False, initial=None):
+def selected_config(profile, identifiers, available, *, orientation=False, initial=None, automatic_languages=None):
     """Validate final native choices and preserve existing resource budgets."""
     if profile not in dict(PROFILES):
         raise ValueError('Choose an OCR model profile.')
@@ -82,8 +81,10 @@ def selected_config(profile, identifiers, available, *, orientation=False, initi
     policy = previous.model_policy
     if policy == POLICY and (profile == 'best' or not set(chosen) <= set(MODELS)):
         policy = 'default'
-    return replace(previous, languages='+'.join(chosen), model_profile=profile,
-                   orientation=orientation, model_policy=policy, model_pack_path=None, model_pack_sha256=None)
+    automatic = previous.automatic_languages if automatic_languages is None else automatic_languages
+    return reviewed_config(previous, languages='+'.join(chosen), model_profile=profile,
+                   orientation=orientation, model_policy=policy, model_pack_path=None,
+                   model_pack_sha256=None, automatic_languages=automatic)
 
 
 def choose_model_config(parent, *, initial=None, preset_root=None):

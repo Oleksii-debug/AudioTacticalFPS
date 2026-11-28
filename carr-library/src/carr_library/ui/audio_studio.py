@@ -627,6 +627,45 @@ class StudioController:
         finally:
             self._render_lock.release()
 
+    def inspect_silence(self, *, threshold_dbfs, minimum_seconds, max_intervals=1000,
+                        cancelled=lambda: False, on_status=lambda message: None):
+        """Read the selected completed master through this existing Studio owner."""
+        from ..audio.silence import inspect_completed_silence, silence_options
+        silence_options(threshold_dbfs, minimum_seconds, max_intervals)
+        if not self._render_lock.acquire(blocking=False):
+            raise RuntimeError('Wait for the current Studio operation before inspecting audio.')
+        try:
+            from ..audio.jobs import read_json
+            captured = _json_text(self.to_dict())
+            source = (self.private_root, self.project_id, self.output_dir, self.title,
+                      self.voice, self.language, self.input_kind, self.draft, self.script)
+            completed = self.result
+            def stopped():
+                if cancelled():
+                    return True
+                if ((self.private_root, self.project_id, self.output_dir, self.title,
+                     self.voice, self.language, self.input_kind, self.draft, self.script) != source
+                        or self.result is not completed):
+                    raise ValueError('The current Studio project changed during silence inspection.')
+                return False
+            if stopped():
+                raise InterruptedError('Silence inspection cancelled before starting.')
+            service = self._publication_service(bind_plan=True, resources=True, cancelled=stopped)
+            result = completed
+            if result is None:
+                result = read_json(service.root / 'render-journal.json', limit=1024 * 1024)
+            run_key = result.get('run_key') if isinstance(result, dict) else None
+            report = inspect_completed_silence(service, run_key, threshold_dbfs=threshold_dbfs,
+                minimum_seconds=minimum_seconds, max_intervals=max_intervals,
+                cancelled=stopped, progress=on_status)
+            # The service performed the last external callback before its final
+            # current-file proof. Only pure owner equality follows that proof.
+            if _json_text(self.to_dict()) != captured:
+                raise ValueError('The current Studio project changed during silence inspection.')
+            return report
+        finally:
+            self._render_lock.release()
+
     def publication_receipts(self, *, cancelled=lambda: False):
         if cancelled():
             raise InterruptedError('Publication receipt discovery cancelled.')
@@ -777,6 +816,18 @@ class AudioStudioDialog:
         self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.plan_text.SetName('Production plan; exact roles, directions and local output')
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
+        silence_row = wx.WrapSizer(wx.HORIZONTAL)
+        silence_row.Add(wx.StaticText(production_page, label='Silence threshold (dBFS)'), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        self.silence_threshold = wx.TextCtrl(production_page, value='-60', size=(80, -1))
+        self.silence_threshold.SetName('Silence inspection threshold in dBFS')
+        silence_row.Add(self.silence_threshold, 0, wx.ALL, 3)
+        silence_row.Add(wx.StaticText(production_page, label='Minimum silence (seconds)'), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        self.silence_minimum = wx.TextCtrl(production_page, value='2', size=(80, -1))
+        self.silence_minimum.SetName('Minimum silence duration in seconds')
+        silence_row.Add(self.silence_minimum, 0, wx.ALL, 3)
+        self.controls.extend((self.silence_threshold, self.silence_minimum))
+        self._button(production_page, silence_row, 'Inspect completed audio for silence', self.inspect_silence)
+        prod_layout.Add(silence_row, 0, wx.EXPAND | wx.ALL, 3)
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, production_buttons, 'Preview plan', self.preview)
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
@@ -1714,9 +1765,31 @@ class AudioStudioDialog:
             def finished(result):
                 self._message('Audio render completed.\nMaster: ' + result['output'] +
                               '\nDuration: ' + str(result.get('duration_seconds', 'see production report')) +
-                              ' seconds.\nChoose Play rendered master to listen.', focus=True)
+                              ' seconds.\nMeasured CUE and LRC availability is recorded in interchange.json beside the master.' +
+                              '\nChoose Play rendered master to listen.', focus=True)
             self._run('Rendering locally. Completed chunks can be reused after cancellation or restart.',
                       lambda: self.controller.render(cancelled=self.cancelled.is_set, on_status=progress), finished)
+        except Exception as exc:
+            self._error(exc)
+
+    def inspect_silence(self, event=None):
+        if self.busy or self.closed:
+            return
+        try:
+            from ..audio.silence import silence_options, silence_report_text
+            threshold, minimum, maximum = silence_options(
+                float(self.silence_threshold.GetValue().strip()),
+                float(self.silence_minimum.GetValue().strip()))
+            self._capture()
+            def progress(message):
+                from ..progress import report_progress
+                report_progress(phase=str(message))
+            self._run('Inspecting the current completed master without changing audio.',
+                lambda: self.controller.inspect_silence(threshold_dbfs=threshold,
+                    minimum_seconds=minimum, max_intervals=maximum,
+                    cancelled=self.cancelled.is_set, on_status=progress),
+                lambda result: self._message(silence_report_text(result), focus=True),
+                stop_playback=False)
         except Exception as exc:
             self._error(exc)
 
