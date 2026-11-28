@@ -12,6 +12,7 @@ on:
       - carr-library/**
       - .github/workflows/canonical-managed-recovery.yml
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -132,7 +133,7 @@ jobs:
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           assert commit == os.environ['CARR_TESTED_SHA']
           paths = sorted(source.rglob('*.py'))
-          assert len(paths) == 370
+          assert len(paths) == 382
           hashes = {}
           for selected in paths:
               relative = selected.relative_to(source)

@@ -187,3 +187,65 @@ def test_actual_semantic_snapshot_survives_concurrent_membership_revocation(rank
     # Removing membership is not deleting the source.
     fresh, = app.search(workspace, query, mode='semantic', title='Railway')
     assert fresh.quote == raw and app.copy(workspace, fresh.ref, fresh.revision, 'quote') == raw
+
+
+def test_actual_corpus_batches_resume_reopen_and_preserve_source_authority(ranker, tmp_path):
+    """Actual approved vectors exercise the new durable adapter, not a quality survey."""
+    from carr_library.operations.broker import ResourceBroker
+    from carr_library.operations.models import ResourceLimits
+    from carr_library.semantic_corpus import CorpusBudget, CorpusIndex
+
+    app = LibraryApp(tmp_path / 'actual-corpus-library', semantic_ranker=ranker)
+    ResourceBroker.for_app(app.root).configure(ResourceLimits(
+        cpu_slots=2, memory_bytes=2 * 1024**3, disk_bytes=1024**3,
+        min_free_disk_bytes=8 * 1024**2))
+    budget = CorpusBudget(max_entries=10_000, max_bytes=64 * 1024**2,
+                          max_results=100, max_result_characters=1_000_000)
+    workspace = app.create_workspace('Actual native corpus adapter')
+    foreign = app.create_workspace('Excluded native scope')
+    collection = app.create_collection(workspace, 'Selected immutable original')
+    raw = '\n'.join(f'Botanical note {number}: flowers grew in a garden.' for number in range(80))
+    raw += '\r\nThe distinct railway archive describes trains connecting industrial cities.'
+    spans = source_windows(ranker.tokenizer, raw)
+    assert len(spans) > 1 and spans[0][0] == 0 and spans[-1][1] == len(raw)
+    imported = app.add_text(workspace, 'Long actual source', raw, collections=(collection,))
+    assert imported['state'] == 'complete'
+    assert app.add_text(workspace, 'Excluded collection source', 'Railway outside this collection.')['state'] == 'complete'
+    assert app.add_text(foreign, 'Excluded library source', 'Railway outside this library.')['state'] == 'complete'
+    originals = {path: path.read_bytes() for path in app.assets_dir.iterdir() if path.is_file()}
+
+    first = app.index_semantic(workspace, collection=collection, budget=budget,
+                               batch_windows=1, max_batches=1, timeout=60)
+    assert first.state == 'building' and first.indexed_sources == 0 and first.indexed_windows == 1
+    assert first.next_position[3] == spans[0][1]
+    assert ranker.cache_statistics['embedded_texts'] == 1
+    index = CorpusIndex(app.root, workspace, app.semantic_cache.model, budget=budget)
+    with index.open() as database:
+        assert database.execute('SELECT count(*) FROM window').fetchone()[0] == 1
+        assert database.execute('SELECT count(*) FROM vector').fetchone()[0] == 1
+
+    reopened = LibraryApp(app.root, semantic_ranker=ranker)
+    with patch.object(ranker.engine, 'embed', wraps=ranker.engine.embed) as actual_inference:
+        complete = reopened.index_semantic(workspace, collection=collection, budget=budget, timeout=60)
+    assert complete.complete and complete.generation == first.generation
+    assert complete.indexed_sources == 1 and complete.indexed_windows == len(spans)
+    assert sum(len(call.args[0]) for call in actual_inference.call_args_list) == len(spans) - 1
+
+    query = 'distinct railway archive'
+    hit, = reopened.search_indexed(workspace, query, collection=collection, budget=budget, timeout=60)
+    assert hit.edition_id == imported['edition'] and hit.verified and 'distinct railway archive' in hit.quote
+    assert hit.quote in raw and reopened.copy(workspace, hit.ref, hit.revision, 'quote') == hit.quote
+    again = LibraryApp(app.root, semantic_ranker=ranker)
+    with patch.object(ranker.engine, 'embed', side_effect=AssertionError('Committed actual corpus/query vectors must be reused')):
+        repeated, = again.search_indexed(workspace, query, collection=collection, budget=budget, timeout=60)
+    assert repeated.quote == hit.quote and repeated.verified
+    assert ranker.cache_statistics['embedded_texts'] == 0
+    assert originals == {path: path.read_bytes() for path in app.assets_dir.iterdir() if path.is_file()}
+
+    with again.catalog_transaction(workspace) as catalog:
+        catalog.remove(collection, imported['edition'])
+    assert again.semantic_index_status(workspace, collection=collection, budget=budget).state == 'stale'
+    with pytest.raises(ValueError, match='exact selected scope'):
+        again.search_indexed(workspace, query, collection=collection, budget=budget)
+    with pytest.raises(ValueError):
+        again.copy(workspace, repeated.ref, repeated.revision, 'quote')
