@@ -1,0 +1,24 @@
+{
+  "schema": "carr-composed-maintenance-fixture-corrections/1",
+  "base_head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "failure_head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "evidence": "c4ff296b66a638872707a99c7e395cd970b3652d",
+  "peer_review": "16cd858ebdc44741b6db01046caba2bf0819c70d",
+  "files": [
+    {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "before": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "after": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9",
+      "change": "Only the deliberate stopped-recovery lambda accepts new optional keyword args; same raised RuntimeError and full original missing-app recovery assertions."
+    },
+    {
+      "path": "carr-library/tests/security/test_activation_outcome_observers.py",
+      "before": "d0f497de834fb77730a04b9e33c6d5098a76c229",
+      "after": "30403225ac38ad4b1be21f682fe58ad7545e5836",
+      "change": "Only the portable isolated-mode sys facade delegates non-flags attributes to actual sys so call-phase stderr remains current; all six real committed/rollback/display/capture tests unchanged."
+    }
+  ],
+  "source_approval": "APPROVED",
+  "runtime": "NOT_RUN on corrected pair",
+  "final_ref_changed": false
+}

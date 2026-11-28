@@ -1,0 +1,37 @@
+{
+  "schema": "carr-actual-job-evidence/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "eb276f084e079e7b4aa9ed07eee7f89d916130d5",
+  "run": 46179942575,
+  "job": 141086991519,
+  "conclusion": "failure",
+  "raw_blob": "a5320c123b1e50301b181ed5fb9f009e80097eb5",
+  "raw_chars": 218980,
+  "actual_stages": [
+    "normal-setup-A",
+    "actual-native-launcher-and-keyboard"
+  ],
+  "failure": {
+    "source": "scripts/windows_activation_keyboard.py",
+    "sha": "04a798b12334d0b18cc5b1de99d381531adb3d4e",
+    "line": 116,
+    "message": "A native peer is outside the retained acceptance Job.",
+    "stack": "probe choose_file -> window find -> enumerated candidate text -> message -> _identity",
+    "boundary": "Read-only title discovery of enumerated HWNDs, before choosing the owner-supplied update configuration.",
+    "cause_limit": "The compound check combines missing thread/destroyed HWND and PID outside the retained Job. The log does not distinguish its failing operand; no application/TUF/activation failure is inferred."
+  },
+  "actual_tests": {
+    "prebuild_pass": 263,
+    "installed_pass": 114,
+    "failures": 0,
+    "skips": 0
+  },
+  "native_criteria": "NOT_QUALIFIED: the native scenario did not produce its required complete result.",
+  "artifact": {
+    "id": 15279826526,
+    "bytes": 60059,
+    "sha256": "404c610fb0fa18d2539999d77bd7daf0b7bb8e47ba73954acaa629ca6214d39d"
+  },
+  "candidate_source": "4de0938fd5c153853045ec318b2d9feaefdaaaaf",
+  "candidate_scope": "Separate already-destroyed discovered peers from live foreign peers. Only passive enumeration/title discovery retries withdrawn HWNDs; selected input/native ownership checks continue to fail."
+}

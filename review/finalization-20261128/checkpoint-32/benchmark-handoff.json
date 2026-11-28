@@ -1,0 +1,38 @@
+{
+  "schema": "carr-source-review-handoff/1",
+  "scope": "Explicit atomic-group adapter for existing 12 actual corpus tiers; no corpus replay is authorized by this source record.",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "producer_head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+  "producer_manifest": "ce998a61c80e252722932fae1228f0ffa2ffd577",
+  "paths": [
+    {
+      "path": "carr-library/scripts/benchmark_library_catalog.py",
+      "sha": "ee509416287da9bb0f1abb92af95a42312757f55",
+      "preimage": "8e7a62521979b02e0f99caa14550e205f6090895"
+    },
+    {
+      "path": "carr-library/tests/scale/test_library_catalog_benchmark.py",
+      "sha": "7e524ee42c6422c05fecce232898411d497a4008",
+      "preimage": "b1abb3614a7bc69b5b09a130870b5ae83dc19934"
+    },
+    {
+      "path": ".github/workflows/carr-library-scale.yml",
+      "sha": "be709a1de30789ebbe4669fc98ff371b9e04bde4",
+      "preimage": "207fadaaff90c81d32d3f162119bccd27edfa348"
+    }
+  ],
+  "component_only": {
+    "path": ".github/workflows/carr-atomic-corpus-contracts-review.yml",
+    "sha": "7f8967d36092d8dd49d19b3f0ab94f7014eabe19",
+    "preimage": null
+  },
+  "declarations": {
+    "matrix": "Unchanged Windows/Linux × 1000/10000/50000 books and 65MiB/129MiB/2GiB exact text; all 4 largest full backups unchanged.",
+    "selection": "Only corpus mode explicitly selects AtomicImportGroup; original-text singleton mode remains ordinary. Authored exit73 uses a genuine max_requests1 group, then saved configured policy resumes.",
+    "limits": "Unchanged 3GiB memory, 512MiB temporary disk, 600s native worker, 14400s 50k resume, all original query/backup deadlines and memory policies.",
+    "group_disk": "Current whole-catalog estimate with declared 64MiB metadata floor +10×actual-source upper bound +2×selected checkpoint allowance +128MiB; fresh real per-group observed admission remains authoritative.",
+    "proof": "Actual prelaunch same-attempt fingerprint and its two real progress hints; actual native Job cleanup/peak/ordered membership; final canonical publication receipt and active revision/current source; no inferred one-source/one-process counts.",
+    "tests": "Entire old suite prefix retained plus 5 genuine cases with multiple tamper subcases; runtime NOT_RUN.",
+    "heavy_publication": "DEFERRED by root: next shared final PR head only; small common gate may publish after finite approval."
+  }
+}

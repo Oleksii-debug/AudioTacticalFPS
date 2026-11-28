@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "SOURCE_APPROVE",
+  "reviewer": "import_recovery_review",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/batch_import_cli.py",
+      "preimage": "02b5524533d95d70e0692ba1ee66e7289c45fcdc",
+      "sha": "7f9ad03292235c0647e7e2c2b1c2202a5b636628"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_batch_cli.py",
+      "preimage": "cc20d1b5b2f2c6fc5bb7c4a9e15259929c96179f",
+      "sha": "0670031061c92ab63b7e5961c6829369864061e0"
+    }
+  ],
+  "superseded_test": "2731e593329ffce37f8656c96d15c1e16b7b8779",
+  "findings": [
+    "CLI source adds only a nested finally requiring the actual current app.close_search() to return True before successful result JSON; original parsing/run/state/exception boundaries remain.",
+    "The newly authored global class-close observer was corrected because it would intercept prelaunch and postchild recovery owners.",
+    "Final fixture delegates the real first current open_existing_library call, immediately restores that function, and wraps only that returned CLI owner's bound close result.",
+    "The real two-source import, all actual parent/child recovery owners and genuine close execute unchanged; only the final observed close result becomes False.",
+    "All original thirteen CLI case bodies and the new fourteenth refusal/committed-data/copy/original oracle are preserved; complete test-body bytes unchanged from2731."
+  ],
+  "runtime": "NOT_RUN for this additive CLI correction; core group execution pending independently."
+}

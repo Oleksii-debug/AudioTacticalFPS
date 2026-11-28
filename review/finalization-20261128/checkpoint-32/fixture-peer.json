@@ -1,0 +1,25 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "recorded_at": "2026-11-28 20:48:07 UTC",
+  "reviewer": "reader_review",
+  "verdict": "SOURCE_APPROVED",
+  "paths": [
+    {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "preimage": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "selected": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9"
+    },
+    {
+      "path": "carr-library/tests/security/test_activation_outcome_observers.py",
+      "preimage": "d0f497de834fb77730a04b9e33c6d5098a76c229",
+      "selected": "30403225ac38ad4b1be21f682fe58ad7545e5836"
+    }
+  ],
+  "scope": [
+    "Full mechanical differences are exactly one fault-lambda signature and one setup sys facade. Reversing these changes reproduces both full preimages.",
+    "The synthetic stopped-recovery fault accepts current additive check_graph keyword arguments, so the intended real missing-app/updating marker recovery scenario reaches the unchanged controlled RuntimeError and all original recovery assertions remain.",
+    "AdmissionSys overrides only isolated admission flag and delegates all other sys attributes at access time to the genuine module. Actual pytest call-phase stderr is therefore observed instead of a stale setup capture stream; global sys and os are not altered.",
+    "All six genuine configured TUF/commit/rollback/outcome/capture test bodies remain byte-exact. No actual transaction result, output assertion, ownership or refusal is removed."
+  ],
+  "runtime": "NOT_RUN; observed predecessor failures and forward qualification remain separate"
+}

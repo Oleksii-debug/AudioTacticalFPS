@@ -1,0 +1,1963 @@
+﻿2026-11-28T20:24:06.8395395Z Current runner version: '2.338.2'
+2026-11-28T20:24:06.8419074Z ##[group]Runner Image Provisioner
+2026-11-28T20:24:06.8420008Z Hosted Compute Agent
+2026-11-28T20:24:06.8420500Z Version: 20261111.635
+2026-11-28T20:24:06.8421071Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T20:24:06.8421728Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T20:24:06.8422297Z Worker ID: {b0193f14-61b6-4a4a-a7cd-21a9e5243af5}
+2026-11-28T20:24:06.8422925Z Region: northcentralus
+2026-11-28T20:24:06.8423409Z Cloud: Azure
+2026-11-28T20:24:06.8423900Z ##[endgroup]
+2026-11-28T20:24:06.8425085Z ##[group]Operating System
+2026-11-28T20:24:06.8425608Z Microsoft Windows Server 2022
+2026-11-28T20:24:06.8426149Z 10.0.20348
+2026-11-28T20:24:06.8426591Z Datacenter
+2026-11-28T20:24:06.8427033Z ##[endgroup]
+2026-11-28T20:24:06.8427501Z ##[group]Runner Image
+2026-11-28T20:24:06.8428008Z Image: windows-2022
+2026-11-28T20:24:06.8428499Z Version: 20261123.376.1
+2026-11-28T20:24:06.8430081Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T20:24:06.8431572Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T20:24:06.8432411Z ##[endgroup]
+2026-11-28T20:24:06.8433419Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T20:24:06.8435308Z Contents: read
+2026-11-28T20:24:06.8435845Z Metadata: read
+2026-11-28T20:24:06.8436302Z ##[endgroup]
+2026-11-28T20:24:06.8438364Z Secret source: Actions
+2026-11-28T20:24:06.8439124Z Cache mode: write
+2026-11-28T20:24:06.8440162Z Prepare workflow directory
+2026-11-28T20:24:06.8947924Z Prepare all required actions
+2026-11-28T20:24:06.9008276Z Getting action download info
+2026-11-28T20:24:07.0932067Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T20:24:07.1965007Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T20:24:07.3215331Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T20:24:07.5252205Z Complete job name: Windows actual current metadata controls
+2026-11-28T20:24:07.6826381Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T20:24:07.6827887Z with:
+2026-11-28T20:24:07.6828376Z   ref: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:07.6829004Z   persist-credentials: false
+2026-11-28T20:24:07.6829553Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:24:07.6833310Z   token: ***
+2026-11-28T20:24:07.6833744Z   ssh-strict: true
+2026-11-28T20:24:07.6834156Z   ssh-user: git
+2026-11-28T20:24:07.6834567Z   clean: true
+2026-11-28T20:24:07.6835004Z   sparse-checkout-cone-mode: true
+2026-11-28T20:24:07.6835504Z   fetch-depth: 1
+2026-11-28T20:24:07.6835902Z   fetch-tags: false
+2026-11-28T20:24:07.6836323Z   show-progress: true
+2026-11-28T20:24:07.6836786Z   lfs: false
+2026-11-28T20:24:07.6837171Z   submodules: false
+2026-11-28T20:24:07.6837634Z   set-safe-directory: true
+2026-11-28T20:24:07.6838101Z   allow-unsafe-pr-checkout: false
+2026-11-28T20:24:07.6838767Z env:
+2026-11-28T20:24:07.6839802Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:07.6840503Z   PYTHONUTF8: 1
+2026-11-28T20:24:07.6841000Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:24:07.6841501Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:24:07.6841996Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:24:07.6842457Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:07.6842939Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:24:07.6843422Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:07.6843894Z   DO_NOT_TRACK: 1
+2026-11-28T20:24:07.6844282Z ##[endgroup]
+2026-11-28T20:24:07.8314616Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:24:07.8317539Z ##[group]Getting Git version info
+2026-11-28T20:24:07.8318863Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T20:24:07.9143209Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T20:24:08.4068518Z git version 2.56.1.windows.1
+2026-11-28T20:24:08.4117002Z ##[endgroup]
+2026-11-28T20:24:08.4134205Z Temporarily overriding HOME='D:\a\_temp\988826a9-36fe-4e13-a84a-aa304e2cad90' before making global git config changes
+2026-11-28T20:24:08.4136556Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:24:08.4146205Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:24:08.4754194Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T20:24:08.4758079Z ##[group]Determining repository object format
+2026-11-28T20:24:08.4760406Z ##[endgroup]
+2026-11-28T20:24:08.4762237Z ##[group]Initializing the repository
+2026-11-28T20:24:08.4770011Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:24:08.5407758Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T20:24:08.5449791Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:24:08.6056125Z ##[endgroup]
+2026-11-28T20:24:08.6057092Z ##[group]Disabling automatic garbage collection
+2026-11-28T20:24:08.6065006Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T20:24:08.6378080Z ##[endgroup]
+2026-11-28T20:24:08.6379679Z ##[group]Setting up auth
+2026-11-28T20:24:08.6380954Z Removing SSH command configuration
+2026-11-28T20:24:08.6389966Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:24:08.6712020Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:24:09.9473932Z Removing HTTP extra header
+2026-11-28T20:24:09.9490531Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:24:09.9784494Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:24:10.4385243Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:24:10.4396289Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:24:10.4740588Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:24:10.9250627Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T20:24:10.9555397Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:10.9857028Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:11.0207277Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:11.0510554Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:11.0856010Z ##[endgroup]
+2026-11-28T20:24:11.0856875Z ##[group]Fetching the repository
+2026-11-28T20:24:11.0867361Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:12.9131444Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:24:12.9133093Z  * branch            31d2a998e537cb5603bf6ea6c5037f5d5ef1138b -> FETCH_HEAD
+2026-11-28T20:24:12.9183782Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b^{object}
+2026-11-28T20:24:12.9507090Z 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:12.9538749Z ##[endgroup]
+2026-11-28T20:24:12.9539354Z ##[group]Determining the checkout info
+2026-11-28T20:24:12.9540023Z ##[endgroup]
+2026-11-28T20:24:12.9547616Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T20:24:12.9879132Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T20:24:13.0169670Z ##[group]Checking out the ref
+2026-11-28T20:24:13.0170330Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:13.3126966Z Note: switching to '31d2a998e537cb5603bf6ea6c5037f5d5ef1138b'.
+2026-11-28T20:24:13.3128172Z 
+2026-11-28T20:24:13.3128501Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T20:24:13.3129084Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T20:24:13.3129637Z state without impacting any branches by switching back to a branch.
+2026-11-28T20:24:13.3129916Z 
+2026-11-28T20:24:13.3130144Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T20:24:13.3130615Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T20:24:13.3130915Z 
+2026-11-28T20:24:13.3131091Z   git switch -c <new-branch-name>
+2026-11-28T20:24:13.3131370Z 
+2026-11-28T20:24:13.3131483Z Or undo this operation with:
+2026-11-28T20:24:13.3131706Z 
+2026-11-28T20:24:13.3131847Z   git switch -
+2026-11-28T20:24:13.3131998Z 
+2026-11-28T20:24:13.3133198Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T20:24:13.3133513Z 
+2026-11-28T20:24:13.3133857Z HEAD is now at 31d2a99 Fix current metadata review folder validation and preserve real owner regressions
+2026-11-28T20:24:13.3239050Z ##[endgroup]
+2026-11-28T20:24:13.3664777Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T20:24:13.3946550Z 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:13.3984532Z ##[group]Removing auth
+2026-11-28T20:24:13.3985110Z Removing SSH command configuration
+2026-11-28T20:24:13.3994272Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:24:13.4292357Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:24:13.9137076Z Removing HTTP extra header
+2026-11-28T20:24:13.9148670Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:24:13.9460772Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:24:14.4142321Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:24:14.4148030Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:24:14.4408024Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:24:14.4409244Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:24:14.4410432Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:24:14.4411028Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:24:14.4460144Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:24:14.4724181Z D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:14.4764523Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-0a40e1f6\-2639\-4672\-a4f1\-96ddce023690\.config
+2026-11-28T20:24:14.5070425Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:24:14.5327139Z D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:14.5365022Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-0a40e1f6\-2639\-4672\-a4f1\-96ddce023690\.config
+2026-11-28T20:24:14.5660971Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:24:14.5930997Z /github/runner_temp/git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:14.5966952Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0a40e1f6\-2639\-4672\-a4f1\-96ddce023690\.config
+2026-11-28T20:24:14.6261224Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:24:14.6511182Z /github/runner_temp/git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config
+2026-11-28T20:24:14.6547219Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0a40e1f6\-2639\-4672\-a4f1\-96ddce023690\.config
+2026-11-28T20:24:14.6837751Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:24:15.1332446Z Removing credentials config 'D:\a\_temp\git-credentials-0a40e1f6-2639-4672-a4f1-96ddce023690.config'
+2026-11-28T20:24:15.1343048Z ##[endgroup]
+2026-11-28T20:24:15.1715300Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T20:24:15.1715843Z with:
+2026-11-28T20:24:15.1716187Z   python-version: 3.11
+2026-11-28T20:24:15.1716496Z   check-latest: false
+2026-11-28T20:24:15.1718728Z   token: ***
+2026-11-28T20:24:15.1719127Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T20:24:15.1719561Z   update-environment: true
+2026-11-28T20:24:15.1719915Z   allow-prereleases: false
+2026-11-28T20:24:15.1720216Z   freethreaded: false
+2026-11-28T20:24:15.1720486Z env:
+2026-11-28T20:24:15.1720817Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:15.1721202Z   PYTHONUTF8: 1
+2026-11-28T20:24:15.1721467Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:24:15.1721809Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:24:15.1722114Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:24:15.1722379Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:15.1722689Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:24:15.1723091Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:15.1723373Z   DO_NOT_TRACK: 1
+2026-11-28T20:24:15.1723655Z ##[endgroup]
+2026-11-28T20:24:15.3104465Z ##[group]Installed versions
+2026-11-28T20:24:15.3223168Z Successfully set up CPython (3.11.9)
+2026-11-28T20:24:15.3223970Z ##[endgroup]
+2026-11-28T20:24:15.3489912Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T20:24:15.3490537Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T20:24:15.3491421Z [36;1m& python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T20:24:15.3492014Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:24:15.3492437Z [36;1m& python -m pip install --no-deps .[0m
+2026-11-28T20:24:15.3492808Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:24:15.3493149Z [36;1m& python -m pip check[0m
+2026-11-28T20:24:15.3493491Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:24:15.3659968Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:24:15.3660467Z env:
+2026-11-28T20:24:15.3660919Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:15.3661363Z   PYTHONUTF8: 1
+2026-11-28T20:24:15.3661689Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:24:15.3662218Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:24:15.3662571Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:24:15.3662927Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:15.3663292Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:24:15.3663619Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:15.3663969Z   DO_NOT_TRACK: 1
+2026-11-28T20:24:15.3664287Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:15.3664869Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:24:15.3665390Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:15.3665895Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:15.3666423Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:15.3666825Z ##[endgroup]
+2026-11-28T20:24:20.1399629Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T20:24:20.3408424Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T20:24:20.4837387Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T20:24:20.4885737Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T20:24:20.8136338Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 6))
+2026-11-28T20:24:20.8239974Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T20:24:20.9306102Z      ---------------------------------------- 4.0/4.0 MB 60.8 MB/s  0:00:00
+2026-11-28T20:24:21.1276085Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 183))
+2026-11-28T20:24:21.1328781Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T20:24:21.2888078Z      ---------------------------------------- 12.6/12.6 MB 87.6 MB/s  0:00:00
+2026-11-28T20:24:21.4865144Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 256))
+2026-11-28T20:24:21.4946823Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T20:24:21.5922195Z      ---------------------------------------- 7.3/7.3 MB 75.4 MB/s  0:00:00
+2026-11-28T20:24:21.6416362Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 340))
+2026-11-28T20:24:21.6478403Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T20:24:21.7031343Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 343))
+2026-11-28T20:24:21.7087195Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T20:24:21.8271441Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 346))
+2026-11-28T20:24:21.8343039Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T20:24:21.9014507Z      ---------------------------------------- 3.9/3.9 MB 46.5 MB/s  0:00:00
+2026-11-28T20:24:21.9447253Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 369))
+2026-11-28T20:24:21.9499565Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T20:24:22.0011020Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 372))
+2026-11-28T20:24:22.0059564Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T20:24:22.0726528Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 375))
+2026-11-28T20:24:22.0852836Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T20:24:22.3139189Z      ---------------------------------------- 16.5/16.5 MB 69.6 MB/s  0:00:00
+2026-11-28T20:24:22.3653819Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 405))
+2026-11-28T20:24:22.3701436Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T20:24:22.4193100Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T20:24:22.4240757Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T20:24:22.4875035Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T20:24:22.4943058Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T20:24:22.7078642Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-11-28T20:24:22.7126850Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T20:24:22.7780170Z      ---------------------------------------- 3.8/3.8 MB 56.5 MB/s  0:00:00
+2026-11-28T20:24:22.8917089Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T20:24:22.8970707Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T20:24:22.9496675Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T20:24:22.9540773Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T20:24:23.0139407Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 421))
+2026-11-28T20:24:23.1252107Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T20:24:23.2007314Z      ---------------------------------------- 4.6/4.6 MB 55.6 MB/s  0:00:00
+2026-11-28T20:24:23.4051451Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, bibtexparser, wxpython, python-docx, py3langid, cffi, cryptography
+2026-11-28T20:24:38.1528118Z 
+2026-11-28T20:24:38.1545207Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T20:24:39.2279109Z Processing .\.
+2026-11-28T20:24:39.2309723Z   Installing build dependencies: started
+2026-11-28T20:24:41.6179705Z   Installing build dependencies: finished with status 'done'
+2026-11-28T20:24:41.6193759Z   Getting requirements to build wheel: started
+2026-11-28T20:24:42.3186738Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T20:24:42.3209688Z   Preparing metadata (pyproject.toml): started
+2026-11-28T20:24:43.0285563Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T20:24:43.0345475Z Building wheels for collected packages: universal-research-library
+2026-11-28T20:24:43.0367012Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T20:24:44.5297734Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T20:24:44.5372862Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2255124 sha256=f21537c59829ebeb490ff222daa93859b23c099654d864ad8cdaf58cb5660864
+2026-11-28T20:24:44.5374504Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-wthoufyi\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T20:24:44.5459097Z Successfully built universal-research-library
+2026-11-28T20:24:44.5720824Z Installing collected packages: universal-research-library
+2026-11-28T20:24:47.7706311Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T20:24:48.2224874Z No broken requirements found.
+2026-11-28T20:24:48.3478387Z ##[group]Run New-Item -ItemType Directory -Force 'ci-media-metadata-native' | Out-Null
+2026-11-28T20:24:48.3479187Z [36;1mNew-Item -ItemType Directory -Force 'ci-media-metadata-native' | Out-Null[0m
+2026-11-28T20:24:48.3479770Z [36;1m$audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'[0m
+2026-11-28T20:24:48.3480251Z [36;1mNew-Item -ItemType Directory -Force $audioRoot | Out-Null[0m
+2026-11-28T20:24:48.3481291Z [36;1m$pin = & python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-11-28T20:24:48.3482375Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:24:48.3482852Z [36;1m$archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'[0m
+2026-11-28T20:24:48.3483323Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-11-28T20:24:48.3484279Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }[0m
+2026-11-28T20:24:48.3485140Z [36;1m$audioBin = Join-Path $audioRoot 'audio-runtime'[0m
+2026-11-28T20:24:48.3485894Z [36;1m& python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-media-metadata-native/audio-runtime.json'[0m
+2026-11-28T20:24:48.3486647Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:24:48.3487169Z [36;1m"CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T20:24:48.3487878Z [36;1m"CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T20:24:48.3488520Z [36;1m$audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-11-28T20:24:48.3526610Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:24:48.3526994Z env:
+2026-11-28T20:24:48.3527412Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:24:48.3527782Z   PYTHONUTF8: 1
+2026-11-28T20:24:48.3528101Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:24:48.3528424Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:24:48.3528736Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:24:48.3529038Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:48.3529338Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:24:48.3529643Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:24:48.3529930Z   DO_NOT_TRACK: 1
+2026-11-28T20:24:48.3530303Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:48.3530811Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:24:48.3531324Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:48.3531793Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:48.3532245Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:24:48.3532606Z ##[endgroup]
+2026-11-28T20:25:03.8954836Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-11-28T20:25:03.9369304Z ##[group]Run set -euo pipefail
+2026-11-28T20:25:03.9370648Z [36;1mset -euo pipefail[0m
+2026-11-28T20:25:03.9371003Z [36;1mmkdir -p ci-media-metadata-native[0m
+2026-11-28T20:25:03.9371410Z [36;1mcat > ci-media-metadata-native/check.py <<'PY'[0m
+2026-11-28T20:25:03.9371835Z [36;1mfrom __future__ import annotations[0m
+2026-11-28T20:25:03.9372178Z [36;1mimport hashlib[0m
+2026-11-28T20:25:03.9372539Z [36;1mimport importlib[0m
+2026-11-28T20:25:03.9372864Z [36;1mimport importlib.metadata as metadata[0m
+2026-11-28T20:25:03.9373227Z [36;1mimport importlib.util[0m
+2026-11-28T20:25:03.9373549Z [36;1mimport json[0m
+2026-11-28T20:25:03.9373824Z [36;1mimport os[0m
+2026-11-28T20:25:03.9374127Z [36;1mfrom pathlib import Path[0m
+2026-11-28T20:25:03.9374430Z [36;1mimport stat[0m
+2026-11-28T20:25:03.9374697Z [36;1mimport subprocess[0m
+2026-11-28T20:25:03.9375008Z [36;1mimport sys[0m
+2026-11-28T20:25:03.9375291Z [36;1mimport sysconfig[0m
+2026-11-28T20:25:03.9375698Z [36;1mimport tomllib[0m
+2026-11-28T20:25:03.9376000Z [36;1m[0m
+2026-11-28T20:25:03.9376324Z [36;1mPROJECT = Path(__file__).resolve().parents[1][0m
+2026-11-28T20:25:03.9376718Z [36;1mOUT = PROJECT / "ci-media-metadata-native"[0m
+2026-11-28T20:25:03.9377060Z [36;1mMAX_FILE = 16 * 1024 * 1024[0m
+2026-11-28T20:25:03.9377402Z [36;1mMAX_TOTAL = 128 * 1024 * 1024[0m
+2026-11-28T20:25:03.9377713Z [36;1mNATIVE = {[0m
+2026-11-28T20:25:03.9378740Z [36;1m    "media-metadata": ("scripts/windows_media_metadata_smoke.py", [], 390),[0m
+2026-11-28T20:25:03.9379189Z [36;1m}[0m
+2026-11-28T20:25:03.9379450Z [36;1mSELECTED = ([0m
+2026-11-28T20:25:03.9379793Z [36;1m    "application.py",[0m
+2026-11-28T20:25:03.9380110Z [36;1m    "backup_files.py",[0m
+2026-11-28T20:25:03.9380413Z [36;1m    "native_file_metadata.py",[0m
+2026-11-28T20:25:03.9380756Z [36;1m    "ui/desktop_app.py",[0m
+2026-11-28T20:25:03.9381074Z [36;1m    "ui/media_metadata.py",[0m
+2026-11-28T20:25:03.9381404Z [36;1m    "ui/media_conversion.py",[0m
+2026-11-28T20:25:03.9381800Z [36;1m    "ui/transcription_dialog.py",[0m
+2026-11-28T20:25:03.9382205Z [36;1m    "ui/command_registry.py",[0m
+2026-11-28T20:25:03.9382545Z [36;1m    "ui/keyboard_settings.py",[0m
+2026-11-28T20:25:03.9382878Z [36;1m    "audio/media_metadata.py",[0m
+2026-11-28T20:25:03.9383214Z [36;1m    "audio/media_conversion.py",[0m
+2026-11-28T20:25:03.9383556Z [36;1m    "audio/media_worker.py",[0m
+2026-11-28T20:25:03.9383932Z [36;1m    "audio/media_types.py",[0m
+2026-11-28T20:25:03.9384273Z [36;1m    "audio/jobs.py",[0m
+2026-11-28T20:25:03.9384568Z [36;1m    "audio/publishing.py",[0m
+2026-11-28T20:25:03.9384882Z [36;1m    "audio/capture_process.py",[0m
+2026-11-28T20:25:03.9385261Z [36;1m    "audio/capture_types.py",[0m
+2026-11-28T20:25:03.9385565Z [36;1m    "audio/cleanup.py",[0m
+2026-11-28T20:25:03.9385889Z [36;1m    "audio/runtime.py",[0m
+2026-11-28T20:25:03.9386192Z [36;1m    "audio/ffmpeg.py",[0m
+2026-11-28T20:25:03.9386499Z [36;1m    "research/export_file.py",[0m
+2026-11-28T20:25:03.9386870Z [36;1m    "operations/broker.py",[0m
+2026-11-28T20:25:03.9387173Z [36;1m    "operations/models.py",[0m
+2026-11-28T20:25:03.9387473Z [36;1m)[0m
+2026-11-28T20:25:03.9387721Z [36;1m[0m
+2026-11-28T20:25:03.9388003Z [36;1mdef stamp(info):[0m
+2026-11-28T20:25:03.9388433Z [36;1m    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,[0m
+2026-11-28T20:25:03.9388999Z [36;1m            info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))[0m
+2026-11-28T20:25:03.9389424Z [36;1m[0m
+2026-11-28T20:25:03.9389690Z [36;1mdef read(path, maximum=MAX_FILE):[0m
+2026-11-28T20:25:03.9390012Z [36;1m    before = path.lstat()[0m
+2026-11-28T20:25:03.9390418Z [36;1m    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1[0m
+2026-11-28T20:25:03.9390921Z [36;1m            or getattr(before, "st_file_attributes", 0) & 0x400[0m
+2026-11-28T20:25:03.9392668Z [36;1m            or not 0 <= before.st_size <= maximum):[0m
+2026-11-28T20:25:03.9393190Z [36;1m        raise AssertionError("Not an admitted regular proof file: " + str(path))[0m
+2026-11-28T20:25:03.9393651Z [36;1m    with path.open("rb") as stream:[0m
+2026-11-28T20:25:03.9394073Z [36;1m        if stamp(os.fstat(stream.fileno())) != stamp(before):[0m
+2026-11-28T20:25:03.9394537Z [36;1m            raise AssertionError("Proof file changed before read.")[0m
+2026-11-28T20:25:03.9394960Z [36;1m        raw = stream.read(maximum + 1)[0m
+2026-11-28T20:25:03.9395371Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-11-28T20:25:03.9395880Z [36;1m    if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:[0m
+2026-11-28T20:25:03.9396471Z [36;1m        raise AssertionError("Proof file changed during read.")[0m
+2026-11-28T20:25:03.9396846Z [36;1m    return raw[0m
+2026-11-28T20:25:03.9397104Z [36;1m[0m
+2026-11-28T20:25:03.9397372Z [36;1mdef git(*arguments):[0m
+2026-11-28T20:25:03.9397797Z [36;1m    result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,[0m
+2026-11-28T20:25:03.9398847Z [36;1m                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)[0m
+2026-11-28T20:25:03.9399321Z [36;1m    if len(result.stdout) > 2 * 1024 * 1024:[0m
+2026-11-28T20:25:03.9399725Z [36;1m        raise AssertionError("Git proof exceeded its bound.")[0m
+2026-11-28T20:25:03.9400261Z [36;1m    return result.stdout[0m
+2026-11-28T20:25:03.9400562Z [36;1m[0m
+2026-11-28T20:25:03.9400830Z [36;1mdef sha(raw):[0m
+2026-11-28T20:25:03.9401158Z [36;1m    return hashlib.sha256(raw).hexdigest()[0m
+2026-11-28T20:25:03.9401483Z [36;1m[0m
+2026-11-28T20:25:03.9401812Z [36;1mdef committed_sources():[0m
+2026-11-28T20:25:03.9402189Z [36;1m    head = git("rev-parse", "HEAD").decode("ascii").strip()[0m
+2026-11-28T20:25:03.9402619Z [36;1m    expected = os.environ["CARR_COMPONENT_HEAD"][0m
+2026-11-28T20:25:03.9403159Z [36;1m    if head != expected or len(head) != 40:[0m
+2026-11-28T20:25:03.9403591Z [36;1m        raise AssertionError("Checkout is not the exact selected event head.")[0m
+2026-11-28T20:25:03.9404052Z [36;1m    tracked = {}[0m
+2026-11-28T20:25:03.9404469Z [36;1m    total = 0[0m
+2026-11-28T20:25:03.9404960Z [36;1m    for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):[0m
+2026-11-28T20:25:03.9405610Z [36;1m        if not record:[0m
+2026-11-28T20:25:03.9405895Z [36;1m            continue[0m
+2026-11-28T20:25:03.9406287Z [36;1m        header, raw_name = record.split(b"\t", 1)[0m
+2026-11-28T20:25:03.9406731Z [36;1m        mode, kind, identity = header.decode("ascii").split(" ")[0m
+2026-11-28T20:25:03.9407137Z [36;1m        name = raw_name.decode("utf-8")[0m
+2026-11-28T20:25:03.9407570Z [36;1m        if kind != "blob":[0m
+2026-11-28T20:25:03.9407899Z [36;1m            continue[0m
+2026-11-28T20:25:03.9408334Z [36;1m        relative = Path(name).relative_to("carr-library").as_posix()[0m
+2026-11-28T20:25:03.9408913Z [36;1m        if not (relative.endswith(".py") or relative == "pyproject.toml"[0m
+2026-11-28T20:25:03.9409419Z [36;1m                or relative == "scripts/about_native_oracle.json"[0m
+2026-11-28T20:25:03.9409994Z [36;1m                or relative.startswith(("src/carr_library/", "bootstrap/"))[0m
+2026-11-28T20:25:03.9410636Z [36;1m                   and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):[0m
+2026-11-28T20:25:03.9411151Z [36;1m            continue[0m
+2026-11-28T20:25:03.9411471Z [36;1m        if mode not in ("100644", "100755"):[0m
+2026-11-28T20:25:03.9411909Z [36;1m            raise AssertionError("Unexpected proof source mode.")[0m
+2026-11-28T20:25:03.9412343Z [36;1m        raw = read(PROJECT / relative)[0m
+2026-11-28T20:25:03.9412684Z [36;1m        total += len(raw)[0m
+2026-11-28T20:25:03.9413681Z [36;1m        if total > MAX_TOTAL or len(tracked) >= 5000:[0m
+2026-11-28T20:25:03.9414138Z [36;1m            raise AssertionError("Source proof exceeded its bound.")[0m
+2026-11-28T20:25:03.9414755Z [36;1m        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T20:25:03.9415250Z [36;1m                              usedforsecurity=False).hexdigest()[0m
+2026-11-28T20:25:03.9415656Z [36;1m        if actual != identity:[0m
+2026-11-28T20:25:03.9416150Z [36;1m            raise AssertionError("Source bytes differ from exact Git head: " + relative)[0m
+2026-11-28T20:25:03.9416625Z [36;1m        tracked[relative] = sha(raw)[0m
+2026-11-28T20:25:03.9417099Z [36;1m    if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:[0m
+2026-11-28T20:25:03.9417755Z [36;1m        raise AssertionError("Source proof lost its checkout identity.")[0m
+2026-11-28T20:25:03.9418180Z [36;1m    return head, tracked[0m
+2026-11-28T20:25:03.9418477Z [36;1m[0m
+2026-11-28T20:25:03.9418741Z [36;1mdef expected_package():[0m
+2026-11-28T20:25:03.9419182Z [36;1m    configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))[0m
+2026-11-28T20:25:03.9419719Z [36;1m    setup = configuration["tool"]["setuptools"][0m
+2026-11-28T20:25:03.9420120Z [36;1m    packages = setup["packages"][0m
+2026-11-28T20:25:03.9420476Z [36;1m    patterns = setup.get("package-data", {})[0m
+2026-11-28T20:25:03.9421028Z [36;1m    if setup.get("include-package-data") is not False or type(packages) is not list:[0m
+2026-11-28T20:25:03.9421724Z [36;1m        raise AssertionError("This gate requires the current explicit package declarations.")[0m
+2026-11-28T20:25:03.9422332Z [36;1m    expected = {"carr_library": {}, "bootstrap": {}}[0m
+2026-11-28T20:25:03.9422746Z [36;1m    for package in packages:[0m
+2026-11-28T20:25:03.9423213Z [36;1m        root, *parts = package.split(".")[0m
+2026-11-28T20:25:03.9423738Z [36;1m        if root not in expected or not all(part.isidentifier() for part in (root, *parts)):[0m
+2026-11-28T20:25:03.9424329Z [36;1m            raise AssertionError("Unexpected package declaration.")[0m
+2026-11-28T20:25:03.9424986Z [36;1m        source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")[0m
+2026-11-28T20:25:03.9425512Z [36;1m        directory = source_root.joinpath(*parts)[0m
+2026-11-28T20:25:03.9425902Z [36;1m        candidates = set(directory.glob("*.py"))[0m
+2026-11-28T20:25:03.9426376Z [36;1m        for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:[0m
+2026-11-28T20:25:03.9426975Z [36;1m            candidates.update(path for path in directory.glob(pattern) if path.is_file())[0m
+2026-11-28T20:25:03.9427504Z [36;1m        for path in candidates:[0m
+2026-11-28T20:25:03.9427922Z [36;1m            relative = path.relative_to(source_root).as_posix()[0m
+2026-11-28T20:25:03.9428344Z [36;1m            expected[root][relative] = sha(read(path))[0m
+2026-11-28T20:25:03.9428741Z [36;1m    if not all(expected.values()):[0m
+2026-11-28T20:25:03.9429188Z [36;1m        raise AssertionError("Missing declared package inventory.")[0m
+2026-11-28T20:25:03.9429742Z [36;1m    return expected[0m
+2026-11-28T20:25:03.9430032Z [36;1m[0m
+2026-11-28T20:25:03.9430312Z [36;1mdef capture(mode):[0m
+2026-11-28T20:25:03.9430782Z [36;1m    if mode not in ("source", "installed"):[0m
+2026-11-28T20:25:03.9431187Z [36;1m        raise AssertionError("Unknown origin mode.")[0m
+2026-11-28T20:25:03.9431619Z [36;1m    head, source = committed_sources()[0m
+2026-11-28T20:25:03.9431981Z [36;1m    expected = expected_package()[0m
+2026-11-28T20:25:03.9432340Z [36;1m    if mode == "source":[0m
+2026-11-28T20:25:03.9432762Z [36;1m        sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)][0m
+2026-11-28T20:25:03.9433155Z [36;1m    roots, inventories = {}, {}[0m
+2026-11-28T20:25:03.9433556Z [36;1m    for name in ("carr_library", "bootstrap"):[0m
+2026-11-28T20:25:03.9434210Z [36;1m        root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent[0m
+2026-11-28T20:25:03.9434845Z [36;1m        source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()[0m
+2026-11-28T20:25:03.9435462Z [36;1m        if mode == "source" and root != source_root:[0m
+2026-11-28T20:25:03.9435972Z [36;1m            raise AssertionError("Source mode imported another package.")[0m
+2026-11-28T20:25:03.9436661Z [36;1m        if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):[0m
+2026-11-28T20:25:03.9437296Z [36;1m            raise AssertionError("Installed mode was source-shadowed.")[0m
+2026-11-28T20:25:03.9437723Z [36;1m        actual = {}[0m
+2026-11-28T20:25:03.9438076Z [36;1m        if mode == "source":[0m
+2026-11-28T20:25:03.9438464Z [36;1m            paths = [root / relative for relative in expected[name]][0m
+2026-11-28T20:25:03.9438850Z [36;1m        else:[0m
+2026-11-28T20:25:03.9439229Z [36;1m            paths = [path for path in root.rglob("*") if path.is_file()[0m
+2026-11-28T20:25:03.9439799Z [36;1m                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")][0m
+2026-11-28T20:25:03.9440273Z [36;1m        for path in paths:[0m
+2026-11-28T20:25:03.9440737Z [36;1m            actual[path.relative_to(root).as_posix()] = sha(read(path))[0m
+2026-11-28T20:25:03.9441147Z [36;1m        if actual != expected[name]:[0m
+2026-11-28T20:25:03.9441731Z [36;1m            raise AssertionError("Declared installed/source package inventory differs: " + name)[0m
+2026-11-28T20:25:03.9442360Z [36;1m        roots[name] = str(root)[0m
+2026-11-28T20:25:03.9442703Z [36;1m        inventories[name] = actual[0m
+2026-11-28T20:25:03.9443190Z [36;1m    selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}[0m
+2026-11-28T20:25:03.9443806Z [36;1m    purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)[0m
+2026-11-28T20:25:03.9444389Z [36;1m    distributions = [d for d in metadata.distributions(path=[str(purelib)])[0m
+2026-11-28T20:25:03.9444942Z [36;1m                     if d.metadata.get("Name") == "universal-research-library"][0m
+2026-11-28T20:25:03.9445408Z [36;1m    if len(distributions) != 1:[0m
+2026-11-28T20:25:03.9446033Z [36;1m        raise AssertionError("Exactly one installed project distribution is required.")[0m
+2026-11-28T20:25:03.9446575Z [36;1m    distribution = distributions[0][0m
+2026-11-28T20:25:03.9446932Z [36;1m    info = {}[0m
+2026-11-28T20:25:03.9447327Z [36;1m    for member in distribution.files or ():[0m
+2026-11-28T20:25:03.9447744Z [36;1m        if ".dist-info/" not in str(member):[0m
+2026-11-28T20:25:03.9448086Z [36;1m            continue[0m
+2026-11-28T20:25:03.9448463Z [36;1m        path = Path(distribution.locate_file(member)).resolve(strict=True)[0m
+2026-11-28T20:25:03.9448968Z [36;1m        if not path.is_relative_to(purelib):[0m
+2026-11-28T20:25:03.9449395Z [36;1m            raise AssertionError("Distribution metadata escaped purelib.")[0m
+2026-11-28T20:25:03.9449876Z [36;1m        info[str(member)] = sha(read(path))[0m
+2026-11-28T20:25:03.9450367Z [36;1m    if not info or not any(name.endswith("/METADATA") for name in info):[0m
+2026-11-28T20:25:03.9450892Z [36;1m        raise AssertionError("Installed distribution metadata is absent.")[0m
+2026-11-28T20:25:03.9451524Z [36;1m    return dict(schema="carr-canonical-media-metadata-native-proof/1", head=head, mode=mode,[0m
+2026-11-28T20:25:03.9452198Z [36;1m                source=source, roots=roots, packages=inventories, selected_files=selected,[0m
+2026-11-28T20:25:03.9452782Z [36;1m                installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))[0m
+2026-11-28T20:25:03.9453355Z [36;1m[0m
+2026-11-28T20:25:03.9453619Z [36;1mdef save(path, value):[0m
+2026-11-28T20:25:03.9454251Z [36;1m    raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-11-28T20:25:03.9454773Z [36;1m    if len(raw) > 8 * 1024 * 1024:[0m
+2026-11-28T20:25:03.9455351Z [36;1m        raise AssertionError("Proof receipt exceeded its bound.")[0m
+2026-11-28T20:25:03.9455926Z [36;1m    with path.open("xb") as stream:[0m
+2026-11-28T20:25:03.9456260Z [36;1m        stream.write(raw)[0m
+2026-11-28T20:25:03.9456604Z [36;1m[0m
+2026-11-28T20:25:03.9456874Z [36;1mdef identity(mode, stage, label):[0m
+2026-11-28T20:25:03.9457238Z [36;1m    actual = capture(mode)[0m
+2026-11-28T20:25:03.9457637Z [36;1m    before = OUT / (label + "-before.json")[0m
+2026-11-28T20:25:03.9458013Z [36;1m    if stage == "before":[0m
+2026-11-28T20:25:03.9458466Z [36;1m        save(before, actual)[0m
+2026-11-28T20:25:03.9458781Z [36;1m    elif stage == "after":[0m
+2026-11-28T20:25:03.9459280Z [36;1m        expected = json.loads(read(before, 8 * 1024 * 1024))[0m
+2026-11-28T20:25:03.9459815Z [36;1m        if actual != expected:[0m
+2026-11-28T20:25:03.9460461Z [36;1m            raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")[0m
+2026-11-28T20:25:03.9461089Z [36;1m        save(OUT / (label + "-after.json"), actual)[0m
+2026-11-28T20:25:03.9461436Z [36;1m    else:[0m
+2026-11-28T20:25:03.9461741Z [36;1m        raise AssertionError("Unknown proof phase.")[0m
+2026-11-28T20:25:03.9462310Z [36;1m    python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)[0m
+2026-11-28T20:25:03.9463102Z [36;1m    print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],[0m
+2026-11-28T20:25:03.9463618Z [36;1m                          package_python_files=python_files,[0m
+2026-11-28T20:25:03.9464091Z [36;1m                          package_entries=sum(map(len, actual["packages"].values())),[0m
+2026-11-28T20:25:03.9464701Z [36;1m                          selected_files=len(actual["selected_files"]),[0m
+2026-11-28T20:25:03.9465147Z [36;1m                          source_files=len(actual["source"]),[0m
+2026-11-28T20:25:03.9465652Z [36;1m                          dist_info_files=len(actual["installed_dist_info"]),[0m
+2026-11-28T20:25:03.9466256Z [36;1m                          inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),[0m
+2026-11-28T20:25:03.9466825Z [36;1m          flush=True)[0m
+2026-11-28T20:25:03.9467112Z [36;1m[0m
+2026-11-28T20:25:03.9467448Z [36;1mdef native_run(name):[0m
+2026-11-28T20:25:03.9467953Z [36;1m    relative, arguments, seconds = NATIVE[name][0m
+2026-11-28T20:25:03.9468557Z [36;1m    specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")[0m
+2026-11-28T20:25:03.9469240Z [36;1m    runner = importlib.util.module_from_spec(specification)[0m
+2026-11-28T20:25:03.9469825Z [36;1m    specification.loader.exec_module(runner)[0m
+2026-11-28T20:25:03.9470208Z [36;1m    return runner._run_test_process([0m
+2026-11-28T20:25:03.9470832Z [36;1m        [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],[0m
+2026-11-28T20:25:03.9471377Z [36;1m        env=dict(os.environ), cwd=PROJECT, timeout=seconds)[0m
+2026-11-28T20:25:03.9471789Z [36;1m[0m
+2026-11-28T20:25:03.9472053Z [36;1mdef native_result(name, path):[0m
+2026-11-28T20:25:03.9472470Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T20:25:03.9472939Z [36;1m    candidates = [][0m
+2026-11-28T20:25:03.9473247Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T20:25:03.9473685Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T20:25:03.9474186Z [36;1m            try:[0m
+2026-11-28T20:25:03.9474496Z [36;1m                value = json.loads(line)[0m
+2026-11-28T20:25:03.9474867Z [36;1m            except ValueError:[0m
+2026-11-28T20:25:03.9475256Z [36;1m                continue[0m
+2026-11-28T20:25:03.9477040Z [36;1m            if isinstance(value, dict) and "actual_native_metadata" in value:[0m
+2026-11-28T20:25:03.9477834Z [36;1m                candidates.append(value)[0m
+2026-11-28T20:25:03.9478398Z [36;1m    if name != "media-metadata" or len(candidates) != 1:[0m
+2026-11-28T20:25:03.9478904Z [36;1m        raise AssertionError("Missing unique actual current metadata report.")[0m
+2026-11-28T20:25:03.9479599Z [36;1m    row = candidates[0][0m
+2026-11-28T20:25:03.9480237Z [36;1m    expected_checks = ["current_tools_command", "typed_review_and_explicit_accept",[0m
+2026-11-28T20:25:03.9480918Z [36;1m        "actual_packets_tags_cover_chapters", "exact_sources_unchanged",[0m
+2026-11-28T20:25:03.9481536Z [36;1m        "one_current_executor", "cancelled_genuine_review_no_grant",[0m
+2026-11-28T20:25:03.9482107Z [36;1m        "closed_observer_committed_export", "native_death_committed_export",[0m
+2026-11-28T20:25:03.9482626Z [36;1m        "genuine_late_callbacks_withdrawn", "current_resource_cleanup",[0m
+2026-11-28T20:25:03.9483188Z [36;1m        "bindings_before_after"][0m
+2026-11-28T20:25:03.9483711Z [36;1m    if (row.get("result") != "PASS" or row.get("checks") != expected_checks[0m
+2026-11-28T20:25:03.9484424Z [36;1m            or type(row.get("native_key_checks")) is not int or row["native_key_checks"] <= 0[0m
+2026-11-28T20:25:03.9485031Z [36;1m            or len(row.get("source_identity", {})) != 23[0m
+2026-11-28T20:25:03.9485608Z [36;1m            or len(row.get("script_identity", {})) != 2[0m
+2026-11-28T20:25:03.9486127Z [36;1m            or len(row.get("processor_identity", {})) != 2[0m
+2026-11-28T20:25:03.9486551Z [36;1m            or any(row.get(flag) != "PASS" for flag in[0m
+2026-11-28T20:25:03.9487097Z [36;1m                   ("actual_native_metadata", "current_service", "exact_packet_hashes", "source_preserved"))[0m
+2026-11-28T20:25:03.9487832Z [36;1m            or any(row.get(flag) != "NOT_RUN" for flag in[0m
+2026-11-28T20:25:03.9488321Z [36;1m                   ("physical_audio", "native_file_picker", "NVDA"))):[0m
+2026-11-28T20:25:03.9488809Z [36;1m        raise AssertionError("Actual current metadata criteria did not pass.")[0m
+2026-11-28T20:25:03.9489358Z [36;1m    save(OUT / ("native-" + name + "-result.json"), row)[0m
+2026-11-28T20:25:03.9489870Z [36;1m    print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],[0m
+2026-11-28T20:25:03.9490397Z [36;1m                          native_key_checks=row["native_key_checks"],[0m
+2026-11-28T20:25:03.9490943Z [36;1m                          firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)[0m
+2026-11-28T20:25:03.9491343Z [36;1m[0m
+2026-11-28T20:25:03.9491632Z [36;1mif __name__ == "__main__":[0m
+2026-11-28T20:25:03.9491946Z [36;1m    command = sys.argv[1][0m
+2026-11-28T20:25:03.9492245Z [36;1m    if command == "identity":[0m
+2026-11-28T20:25:03.9492709Z [36;1m        identity(*sys.argv[2:])[0m
+2026-11-28T20:25:03.9493033Z [36;1m    elif command == "native":[0m
+2026-11-28T20:25:03.9493434Z [36;1m        raise SystemExit(native_run(sys.argv[2]))[0m
+2026-11-28T20:25:03.9493871Z [36;1m    elif command == "result":[0m
+2026-11-28T20:25:03.9494220Z [36;1m        native_result(sys.argv[2], Path(sys.argv[3]))[0m
+2026-11-28T20:25:03.9494772Z [36;1m    else:[0m
+2026-11-28T20:25:03.9495105Z [36;1m        raise AssertionError("Unknown proof command.")[0m
+2026-11-28T20:25:03.9495469Z [36;1mPY[0m
+2026-11-28T20:25:03.9496138Z [36;1mpython -I -B -m py_compile ci-media-metadata-native/check.py scripts/ci_check.py scripts/windows_speech_preparation_smoke.py scripts/windows_media_metadata_smoke.py[0m
+2026-11-28T20:25:03.9509176Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-28T20:25:03.9509600Z env:
+2026-11-28T20:25:03.9509974Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:25:03.9510360Z   PYTHONUTF8: 1
+2026-11-28T20:25:03.9510642Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:25:03.9510981Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:25:03.9511414Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:25:03.9511747Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:25:03.9512059Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:25:03.9512343Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:25:03.9512653Z   DO_NOT_TRACK: 1
+2026-11-28T20:25:03.9512990Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:03.9513482Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:25:03.9513974Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:03.9514415Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:03.9514921Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:03.9515359Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T20:25:03.9515824Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T20:25:03.9516225Z ##[endgroup]
+2026-11-28T20:25:04.2723513Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T20:25:04.2724091Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T20:25:04.2724508Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-11-28T20:25:04.2725163Z [36;1m& python -I -B ci-media-metadata-native/check.py identity installed before native-media-metadata[0m
+2026-11-28T20:25:04.2725778Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }[0m
+2026-11-28T20:25:04.2726524Z [36;1m$helperHash = (Get-FileHash -LiteralPath 'ci-media-metadata-native/check.py' -Algorithm SHA256).Hash[0m
+2026-11-28T20:25:04.2727353Z [36;1m$receiptHash = (Get-FileHash -LiteralPath 'ci-media-metadata-native/native-media-metadata-before.json' -Algorithm SHA256).Hash[0m
+2026-11-28T20:25:04.2727969Z [36;1m$nativeExit = 1[0m
+2026-11-28T20:25:04.2728250Z [36;1mtry {[0m
+2026-11-28T20:25:04.2728973Z [36;1m  & python -I -B ci-media-metadata-native/check.py native media-metadata 2>&1 | Tee-Object 'ci-media-metadata-native/native-media-metadata.txt'[0m
+2026-11-28T20:25:04.2729601Z [36;1m  $nativeExit = $LASTEXITCODE[0m
+2026-11-28T20:25:04.2729968Z [36;1m} finally {[0m
+2026-11-28T20:25:04.2731023Z [36;1m  if ((Get-FileHash -LiteralPath 'ci-media-metadata-native/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-media-metadata-native/native-media-metadata-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }[0m
+2026-11-28T20:25:04.2732352Z [36;1m  & python -I -B ci-media-metadata-native/check.py identity installed after native-media-metadata[0m
+2026-11-28T20:25:04.2732935Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }[0m
+2026-11-28T20:25:04.2733319Z [36;1m}[0m
+2026-11-28T20:25:04.2733633Z [36;1mif ($nativeExit -ne 0) { exit $nativeExit }[0m
+2026-11-28T20:25:04.2734271Z [36;1m& python -I -B ci-media-metadata-native/check.py result media-metadata ci-media-metadata-native/native-media-metadata.txt[0m
+2026-11-28T20:25:04.2734920Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:25:04.2769574Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:25:04.2770056Z env:
+2026-11-28T20:25:04.2770402Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:25:04.2770774Z   PYTHONUTF8: 1
+2026-11-28T20:25:04.2771079Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:25:04.2771401Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:25:04.2771715Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:25:04.2772010Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:25:04.2772396Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:25:04.2772696Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:25:04.2773019Z   DO_NOT_TRACK: 1
+2026-11-28T20:25:04.2773347Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:04.2773857Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:25:04.2774354Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:04.2774806Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:04.2775246Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:25:04.2775675Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T20:25:04.2776186Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T20:25:04.2776571Z ##[endgroup]
+2026-11-28T20:25:14.5717183Z {"status": "PASS", "proof": "native-media-metadata", "phase": "before", "head": "31d2a998e537cb5603bf6ea6c5037f5d5ef1138b", "package_python_files": 407, "package_entries": 479, "selected_files": 23, "source_files": 1163, "dist_info_files": 20, "inventory_sha256": "17bc5282639f604c9b62e5e162ba8b75135a39326340171e2619e736711c21b0"}
+2026-11-28T20:26:13.5991233Z PASS: actual nested-modal failure returns child before parent
+2026-11-28T20:26:13.5995135Z 
+2026-11-28T20:26:13.5999860Z PASS: actual failed modal owners receive one native destruction each
+2026-11-28T20:26:13.6000458Z 
+2026-11-28T20:26:13.6002731Z PASS: the authored root retains its actual ordinary directory identity
+2026-11-28T20:26:13.6004636Z 
+2026-11-28T20:26:13.6007189Z PASS: authored native path entries are exact ASCII paths
+2026-11-28T20:26:13.6007874Z 
+2026-11-28T20:26:13.6010538Z PASS: the actual current fixture has two measured Unicode chapters
+2026-11-28T20:26:13.6012208Z 
+2026-11-28T20:26:13.6014587Z PASS: native metadata menu inventory is finite
+2026-11-28T20:26:13.6016109Z 
+2026-11-28T20:26:13.6018532Z PASS: exactly one actual Tools menu exists
+2026-11-28T20:26:13.6020169Z 
+2026-11-28T20:26:13.6022571Z PASS: the real metadata command is unique
+2026-11-28T20:26:13.6024307Z 
+2026-11-28T20:26:13.6026649Z PASS: native key down
+2026-11-28T20:26:13.6028637Z 
+2026-11-28T20:26:13.6030708Z PASS: native key released
+2026-11-28T20:26:13.6032406Z 
+2026-11-28T20:26:13.6034931Z PASS: native key down
+2026-11-28T20:26:13.6036808Z 
+2026-11-28T20:26:13.6039229Z PASS: native key released
+2026-11-28T20:26:13.6040765Z 
+2026-11-28T20:26:13.6043020Z PASS: native key down
+2026-11-28T20:26:13.6047819Z 
+2026-11-28T20:26:13.6049955Z PASS: native key released
+2026-11-28T20:26:13.6054824Z 
+2026-11-28T20:26:13.6058065Z PASS: native key down
+2026-11-28T20:26:13.6060007Z 
+2026-11-28T20:26:13.6062288Z PASS: native key released
+2026-11-28T20:26:13.6067520Z 
+2026-11-28T20:26:13.6069874Z PASS: native key down
+2026-11-28T20:26:13.6071458Z 
+2026-11-28T20:26:13.6074280Z PASS: native key released
+2026-11-28T20:26:13.6075891Z 
+2026-11-28T20:26:13.6078044Z PASS: native key down
+2026-11-28T20:26:13.6079859Z 
+2026-11-28T20:26:13.6082261Z PASS: native key released
+2026-11-28T20:26:13.6083891Z 
+2026-11-28T20:26:13.6086052Z PASS: native key down
+2026-11-28T20:26:13.6087423Z 
+2026-11-28T20:26:13.6089557Z PASS: native key released
+2026-11-28T20:26:13.6091149Z 
+2026-11-28T20:26:13.6092964Z PASS: native key down
+2026-11-28T20:26:13.6094465Z 
+2026-11-28T20:26:13.6096497Z PASS: native key released
+2026-11-28T20:26:13.6098097Z 
+2026-11-28T20:26:13.6100181Z PASS: native key down
+2026-11-28T20:26:13.6101739Z 
+2026-11-28T20:26:13.6103764Z PASS: native key released
+2026-11-28T20:26:13.6105256Z 
+2026-11-28T20:26:13.6107230Z PASS: native key down
+2026-11-28T20:26:13.6108742Z 
+2026-11-28T20:26:13.6110481Z PASS: native key released
+2026-11-28T20:26:13.6111973Z 
+2026-11-28T20:26:13.6113882Z PASS: native key down
+2026-11-28T20:26:13.6115429Z 
+2026-11-28T20:26:13.6117322Z PASS: native key released
+2026-11-28T20:26:13.6118886Z 
+2026-11-28T20:26:13.6120775Z PASS: native key down
+2026-11-28T20:26:13.6122421Z 
+2026-11-28T20:26:13.6124219Z PASS: native key released
+2026-11-28T20:26:13.6125699Z 
+2026-11-28T20:26:13.6127951Z PASS: native key down
+2026-11-28T20:26:13.6129600Z 
+2026-11-28T20:26:13.6131680Z PASS: native key released
+2026-11-28T20:26:13.6133149Z 
+2026-11-28T20:26:13.6135022Z PASS: native key down
+2026-11-28T20:26:13.6136421Z 
+2026-11-28T20:26:13.6138435Z PASS: native key released
+2026-11-28T20:26:13.6139970Z 
+2026-11-28T20:26:13.6141746Z PASS: native key down
+2026-11-28T20:26:13.6143334Z 
+2026-11-28T20:26:13.6145574Z PASS: native key released
+2026-11-28T20:26:13.6146858Z 
+2026-11-28T20:26:13.6148999Z PASS: native key down
+2026-11-28T20:26:13.6150443Z 
+2026-11-28T20:26:13.6152300Z PASS: native key released
+2026-11-28T20:26:13.6154187Z 
+2026-11-28T20:26:13.6156999Z PASS: native key down
+2026-11-28T20:26:13.6158439Z 
+2026-11-28T20:26:13.6160640Z PASS: native key released
+2026-11-28T20:26:13.6162113Z 
+2026-11-28T20:26:13.6164139Z PASS: native key down
+2026-11-28T20:26:13.6165730Z 
+2026-11-28T20:26:13.6167908Z PASS: native key released
+2026-11-28T20:26:13.6169358Z 
+2026-11-28T20:26:13.6171283Z PASS: native key down
+2026-11-28T20:26:13.6172752Z 
+2026-11-28T20:26:13.6174906Z PASS: native key released
+2026-11-28T20:26:13.6176299Z 
+2026-11-28T20:26:13.6178038Z PASS: native key down
+2026-11-28T20:26:13.6179605Z 
+2026-11-28T20:26:13.6182398Z PASS: native key released
+2026-11-28T20:26:13.6183394Z 
+2026-11-28T20:26:13.6185466Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6186863Z 
+2026-11-28T20:26:13.6188864Z PASS: native modifier down
+2026-11-28T20:26:13.6190360Z 
+2026-11-28T20:26:13.6192225Z PASS: native key down
+2026-11-28T20:26:13.6193613Z 
+2026-11-28T20:26:13.6195574Z PASS: native key released
+2026-11-28T20:26:13.6196992Z 
+2026-11-28T20:26:13.6199193Z PASS: native key released
+2026-11-28T20:26:13.6200780Z 
+2026-11-28T20:26:13.6202563Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6204357Z 
+2026-11-28T20:26:13.6206849Z PASS: native key down
+2026-11-28T20:26:13.6208285Z 
+2026-11-28T20:26:13.6210404Z PASS: native key released
+2026-11-28T20:26:13.6211866Z 
+2026-11-28T20:26:13.6213992Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6215305Z 
+2026-11-28T20:26:13.6217400Z PASS: native modifier down
+2026-11-28T20:26:13.6218861Z 
+2026-11-28T20:26:13.6220666Z PASS: native key down
+2026-11-28T20:26:13.6222215Z 
+2026-11-28T20:26:13.6224188Z PASS: native key released
+2026-11-28T20:26:13.6225792Z 
+2026-11-28T20:26:13.6227866Z PASS: native key released
+2026-11-28T20:26:13.6229192Z 
+2026-11-28T20:26:13.6231190Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6232942Z 
+2026-11-28T20:26:13.6235108Z PASS: native key down
+2026-11-28T20:26:13.6236446Z 
+2026-11-28T20:26:13.6238491Z PASS: native key released
+2026-11-28T20:26:13.6239982Z 
+2026-11-28T20:26:13.6241978Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6243491Z 
+2026-11-28T20:26:13.6245379Z PASS: native modifier down
+2026-11-28T20:26:13.6246944Z 
+2026-11-28T20:26:13.6249103Z PASS: native key down
+2026-11-28T20:26:13.6251147Z 
+2026-11-28T20:26:13.6252706Z PASS: native key released
+2026-11-28T20:26:13.6254301Z 
+2026-11-28T20:26:13.6256153Z PASS: native key released
+2026-11-28T20:26:13.6257757Z 
+2026-11-28T20:26:13.6259705Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6261257Z 
+2026-11-28T20:26:13.6263233Z PASS: native key down
+2026-11-28T20:26:13.6264864Z 
+2026-11-28T20:26:13.6266863Z PASS: native key released
+2026-11-28T20:26:13.6268287Z 
+2026-11-28T20:26:13.6270375Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6271921Z 
+2026-11-28T20:26:13.6274015Z PASS: native key down
+2026-11-28T20:26:13.6275581Z 
+2026-11-28T20:26:13.6277679Z PASS: native key released
+2026-11-28T20:26:13.6279068Z 
+2026-11-28T20:26:13.6281208Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6282764Z 
+2026-11-28T20:26:13.6284880Z PASS: native modifier down
+2026-11-28T20:26:13.6286349Z 
+2026-11-28T20:26:13.6288549Z PASS: native key down
+2026-11-28T20:26:13.6290199Z 
+2026-11-28T20:26:13.6292372Z PASS: native key released
+2026-11-28T20:26:13.6293817Z 
+2026-11-28T20:26:13.6296211Z PASS: native key released
+2026-11-28T20:26:13.6297782Z 
+2026-11-28T20:26:13.6299851Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6301202Z 
+2026-11-28T20:26:13.6303140Z PASS: native key down
+2026-11-28T20:26:13.6304455Z 
+2026-11-28T20:26:13.6306470Z PASS: native key released
+2026-11-28T20:26:13.6308031Z 
+2026-11-28T20:26:13.6309888Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6311509Z 
+2026-11-28T20:26:13.6313418Z PASS: native key down
+2026-11-28T20:26:13.6314967Z 
+2026-11-28T20:26:13.6316942Z PASS: native key released
+2026-11-28T20:26:13.6318448Z 
+2026-11-28T20:26:13.6320459Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6321906Z 
+2026-11-28T20:26:13.6323851Z PASS: native modifier down
+2026-11-28T20:26:13.6325448Z 
+2026-11-28T20:26:13.6327396Z PASS: native key down
+2026-11-28T20:26:13.6328902Z 
+2026-11-28T20:26:13.6331035Z PASS: native key released
+2026-11-28T20:26:13.6332367Z 
+2026-11-28T20:26:13.6334291Z PASS: native key released
+2026-11-28T20:26:13.6335837Z 
+2026-11-28T20:26:13.6337742Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6339353Z 
+2026-11-28T20:26:13.6341734Z PASS: native key down
+2026-11-28T20:26:13.6343059Z 
+2026-11-28T20:26:13.6345116Z PASS: native key released
+2026-11-28T20:26:13.6346607Z 
+2026-11-28T20:26:13.6348638Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6350054Z 
+2026-11-28T20:26:13.6352096Z PASS: native key down
+2026-11-28T20:26:13.6353555Z 
+2026-11-28T20:26:13.6356549Z PASS: native key released
+2026-11-28T20:26:13.6358071Z 
+2026-11-28T20:26:13.6359889Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6361445Z 
+2026-11-28T20:26:13.6363641Z PASS: native modifier down
+2026-11-28T20:26:13.6365068Z 
+2026-11-28T20:26:13.6367122Z PASS: native key down
+2026-11-28T20:26:13.6368514Z 
+2026-11-28T20:26:13.6370439Z PASS: native key released
+2026-11-28T20:26:13.6372016Z 
+2026-11-28T20:26:13.6373816Z PASS: native key released
+2026-11-28T20:26:13.6375274Z 
+2026-11-28T20:26:13.6377054Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6378615Z 
+2026-11-28T20:26:13.6380591Z PASS: native key down
+2026-11-28T20:26:13.6381897Z 
+2026-11-28T20:26:13.6383791Z PASS: native key released
+2026-11-28T20:26:13.6385216Z 
+2026-11-28T20:26:13.6387072Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6388643Z 
+2026-11-28T20:26:13.6390435Z PASS: native key down
+2026-11-28T20:26:13.6391959Z 
+2026-11-28T20:26:13.6393775Z PASS: native key released
+2026-11-28T20:26:13.6395295Z 
+2026-11-28T20:26:13.6397337Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6398849Z 
+2026-11-28T20:26:13.6400721Z PASS: native modifier down
+2026-11-28T20:26:13.6402294Z 
+2026-11-28T20:26:13.6404465Z PASS: native key down
+2026-11-28T20:26:13.6405900Z 
+2026-11-28T20:26:13.6407628Z PASS: native key released
+2026-11-28T20:26:13.6409014Z 
+2026-11-28T20:26:13.6410803Z PASS: native key released
+2026-11-28T20:26:13.6412321Z 
+2026-11-28T20:26:13.6414167Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6415636Z 
+2026-11-28T20:26:13.6417483Z PASS: native key down
+2026-11-28T20:26:13.6418929Z 
+2026-11-28T20:26:13.6420724Z PASS: native key released
+2026-11-28T20:26:13.6422172Z 
+2026-11-28T20:26:13.6424008Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6425454Z 
+2026-11-28T20:26:13.6427271Z PASS: native key down
+2026-11-28T20:26:13.6428786Z 
+2026-11-28T20:26:13.6430564Z PASS: native key released
+2026-11-28T20:26:13.6431985Z 
+2026-11-28T20:26:13.6433771Z PASS: native key down
+2026-11-28T20:26:13.6435403Z 
+2026-11-28T20:26:13.6437294Z PASS: native key released
+2026-11-28T20:26:13.6438689Z 
+2026-11-28T20:26:13.6440427Z PASS: native key down
+2026-11-28T20:26:13.6441862Z 
+2026-11-28T20:26:13.6443666Z PASS: native key released
+2026-11-28T20:26:13.6445197Z 
+2026-11-28T20:26:13.6446952Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6448418Z 
+2026-11-28T20:26:13.6450185Z PASS: native modifier down
+2026-11-28T20:26:13.6451714Z 
+2026-11-28T20:26:13.6453946Z PASS: native key down
+2026-11-28T20:26:13.6455473Z 
+2026-11-28T20:26:13.6457338Z PASS: native key released
+2026-11-28T20:26:13.6458805Z 
+2026-11-28T20:26:13.6460632Z PASS: native key released
+2026-11-28T20:26:13.6462005Z 
+2026-11-28T20:26:13.6463847Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6465375Z 
+2026-11-28T20:26:13.6467229Z PASS: native key down
+2026-11-28T20:26:13.6468752Z 
+2026-11-28T20:26:13.6470552Z PASS: native key released
+2026-11-28T20:26:13.6471971Z 
+2026-11-28T20:26:13.6473892Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6475408Z 
+2026-11-28T20:26:13.6477120Z PASS: native modifier down
+2026-11-28T20:26:13.6478586Z 
+2026-11-28T20:26:13.6480368Z PASS: native key down
+2026-11-28T20:26:13.6481907Z 
+2026-11-28T20:26:13.6483659Z PASS: native key released
+2026-11-28T20:26:13.6485014Z 
+2026-11-28T20:26:13.6486854Z PASS: native key released
+2026-11-28T20:26:13.6488428Z 
+2026-11-28T20:26:13.6490306Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6491766Z 
+2026-11-28T20:26:13.6493750Z PASS: native key down
+2026-11-28T20:26:13.6495354Z 
+2026-11-28T20:26:13.6498004Z PASS: native key released
+2026-11-28T20:26:13.6499503Z 
+2026-11-28T20:26:13.6501530Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6502937Z 
+2026-11-28T20:26:13.6505017Z PASS: native modifier down
+2026-11-28T20:26:13.6506405Z 
+2026-11-28T20:26:13.6508381Z PASS: native key down
+2026-11-28T20:26:13.6509772Z 
+2026-11-28T20:26:13.6511669Z PASS: native key released
+2026-11-28T20:26:13.6513238Z 
+2026-11-28T20:26:13.6515127Z PASS: native key released
+2026-11-28T20:26:13.6516602Z 
+2026-11-28T20:26:13.6518348Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6519898Z 
+2026-11-28T20:26:13.6521612Z PASS: native key down
+2026-11-28T20:26:13.6523206Z 
+2026-11-28T20:26:13.6524875Z PASS: native key released
+2026-11-28T20:26:13.6526293Z 
+2026-11-28T20:26:13.6528186Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6529688Z 
+2026-11-28T20:26:13.6531383Z PASS: native key down
+2026-11-28T20:26:13.6532872Z 
+2026-11-28T20:26:13.6534663Z PASS: native key released
+2026-11-28T20:26:13.6536236Z 
+2026-11-28T20:26:13.6538235Z PASS: actual readonly preview matches the complete typed review
+2026-11-28T20:26:13.6539711Z 
+2026-11-28T20:26:13.6541443Z PASS: current_tools_command
+2026-11-28T20:26:13.6542952Z 
+2026-11-28T20:26:13.6544868Z PASS: typed_review_and_explicit_accept
+2026-11-28T20:26:13.6546343Z 
+2026-11-28T20:26:13.6548073Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6549584Z 
+2026-11-28T20:26:13.6551440Z PASS: native key down
+2026-11-28T20:26:13.6552839Z 
+2026-11-28T20:26:13.6554618Z PASS: native key released
+2026-11-28T20:26:13.6555978Z 
+2026-11-28T20:26:13.6557865Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6559276Z 
+2026-11-28T20:26:13.6561084Z PASS: native key down
+2026-11-28T20:26:13.6562562Z 
+2026-11-28T20:26:13.6564390Z PASS: native key released
+2026-11-28T20:26:13.6565939Z 
+2026-11-28T20:26:13.6567693Z PASS: actual_packets_tags_cover_chapters
+2026-11-28T20:26:13.6569105Z 
+2026-11-28T20:26:13.6570917Z PASS: exact_sources_unchanged
+2026-11-28T20:26:13.6572434Z 
+2026-11-28T20:26:13.6574198Z PASS: one_current_executor
+2026-11-28T20:26:13.6575642Z 
+2026-11-28T20:26:13.6577421Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6578936Z 
+2026-11-28T20:26:13.6580726Z PASS: native key down
+2026-11-28T20:26:13.6582220Z 
+2026-11-28T20:26:13.6583977Z PASS: native key released
+2026-11-28T20:26:13.6585441Z 
+2026-11-28T20:26:13.6587370Z PASS: native metadata menu inventory is finite
+2026-11-28T20:26:13.6588865Z 
+2026-11-28T20:26:13.6590773Z PASS: exactly one actual Tools menu exists
+2026-11-28T20:26:13.6592155Z 
+2026-11-28T20:26:13.6593953Z PASS: the real metadata command is unique
+2026-11-28T20:26:13.6595344Z 
+2026-11-28T20:26:13.6597127Z PASS: native key down
+2026-11-28T20:26:13.6598523Z 
+2026-11-28T20:26:13.6600267Z PASS: native key released
+2026-11-28T20:26:13.6601637Z 
+2026-11-28T20:26:13.6603389Z PASS: native key down
+2026-11-28T20:26:13.6604793Z 
+2026-11-28T20:26:13.6606716Z PASS: native key released
+2026-11-28T20:26:13.6608092Z 
+2026-11-28T20:26:13.6609829Z PASS: native key down
+2026-11-28T20:26:13.6611280Z 
+2026-11-28T20:26:13.6613059Z PASS: native key released
+2026-11-28T20:26:13.6614444Z 
+2026-11-28T20:26:13.6616246Z PASS: native key down
+2026-11-28T20:26:13.6617797Z 
+2026-11-28T20:26:13.6619563Z PASS: native key released
+2026-11-28T20:26:13.6621009Z 
+2026-11-28T20:26:13.6622830Z PASS: native key down
+2026-11-28T20:26:13.6624209Z 
+2026-11-28T20:26:13.6626062Z PASS: native key released
+2026-11-28T20:26:13.6627495Z 
+2026-11-28T20:26:13.6629326Z PASS: native key down
+2026-11-28T20:26:13.6630796Z 
+2026-11-28T20:26:13.6632548Z PASS: native key released
+2026-11-28T20:26:13.6634028Z 
+2026-11-28T20:26:13.6635751Z PASS: native key down
+2026-11-28T20:26:13.6637266Z 
+2026-11-28T20:26:13.6639095Z PASS: native key released
+2026-11-28T20:26:13.6640520Z 
+2026-11-28T20:26:13.6643195Z PASS: native key down
+2026-11-28T20:26:13.6644197Z 
+2026-11-28T20:26:13.6646043Z PASS: native key released
+2026-11-28T20:26:13.6647364Z 
+2026-11-28T20:26:13.6649208Z PASS: native key down
+2026-11-28T20:26:13.6650770Z 
+2026-11-28T20:26:13.6652465Z PASS: native key released
+2026-11-28T20:26:13.6653993Z 
+2026-11-28T20:26:13.6655765Z PASS: native key down
+2026-11-28T20:26:13.6657208Z 
+2026-11-28T20:26:13.6658958Z PASS: native key released
+2026-11-28T20:26:13.6660398Z 
+2026-11-28T20:26:13.6662152Z PASS: native key down
+2026-11-28T20:26:13.6663708Z 
+2026-11-28T20:26:13.6665490Z PASS: native key released
+2026-11-28T20:26:13.6666877Z 
+2026-11-28T20:26:13.6669293Z PASS: native key down
+2026-11-28T20:26:13.6670749Z 
+2026-11-28T20:26:13.6672666Z PASS: native key released
+2026-11-28T20:26:13.6674121Z 
+2026-11-28T20:26:13.6676123Z PASS: native key down
+2026-11-28T20:26:13.6677545Z 
+2026-11-28T20:26:13.6679483Z PASS: native key released
+2026-11-28T20:26:13.6680761Z 
+2026-11-28T20:26:13.6682560Z PASS: native key down
+2026-11-28T20:26:13.6684032Z 
+2026-11-28T20:26:13.6685826Z PASS: native key released
+2026-11-28T20:26:13.6687858Z 
+2026-11-28T20:26:13.6689630Z PASS: native key down
+2026-11-28T20:26:13.6691139Z 
+2026-11-28T20:26:13.6693002Z PASS: native key released
+2026-11-28T20:26:13.6694451Z 
+2026-11-28T20:26:13.6696164Z PASS: native key down
+2026-11-28T20:26:13.6697624Z 
+2026-11-28T20:26:13.6699478Z PASS: native key released
+2026-11-28T20:26:13.6700946Z 
+2026-11-28T20:26:13.6702645Z PASS: native key down
+2026-11-28T20:26:13.6704044Z 
+2026-11-28T20:26:13.6705899Z PASS: native key released
+2026-11-28T20:26:13.6707306Z 
+2026-11-28T20:26:13.6709123Z PASS: native key down
+2026-11-28T20:26:13.6710643Z 
+2026-11-28T20:26:13.6712453Z PASS: native key released
+2026-11-28T20:26:13.6714011Z 
+2026-11-28T20:26:13.6715850Z PASS: native key down
+2026-11-28T20:26:13.6717386Z 
+2026-11-28T20:26:13.6719177Z PASS: native key released
+2026-11-28T20:26:13.6720653Z 
+2026-11-28T20:26:13.6722509Z PASS: native key down
+2026-11-28T20:26:13.6724068Z 
+2026-11-28T20:26:13.6725899Z PASS: native key released
+2026-11-28T20:26:13.6727384Z 
+2026-11-28T20:26:13.6729314Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6730667Z 
+2026-11-28T20:26:13.6732382Z PASS: native modifier down
+2026-11-28T20:26:13.6733784Z 
+2026-11-28T20:26:13.6735544Z PASS: native key down
+2026-11-28T20:26:13.6737023Z 
+2026-11-28T20:26:13.6738800Z PASS: native key released
+2026-11-28T20:26:13.6740265Z 
+2026-11-28T20:26:13.6742025Z PASS: native key released
+2026-11-28T20:26:13.6743398Z 
+2026-11-28T20:26:13.6745282Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6746763Z 
+2026-11-28T20:26:13.6748457Z PASS: native key down
+2026-11-28T20:26:13.6749981Z 
+2026-11-28T20:26:13.6751825Z PASS: native key released
+2026-11-28T20:26:13.6753341Z 
+2026-11-28T20:26:13.6755187Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6756710Z 
+2026-11-28T20:26:13.6758475Z PASS: native modifier down
+2026-11-28T20:26:13.6759920Z 
+2026-11-28T20:26:13.6761795Z PASS: native key down
+2026-11-28T20:26:13.6763266Z 
+2026-11-28T20:26:13.6765012Z PASS: native key released
+2026-11-28T20:26:13.6766546Z 
+2026-11-28T20:26:13.6768277Z PASS: native key released
+2026-11-28T20:26:13.6769758Z 
+2026-11-28T20:26:13.6771579Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6773101Z 
+2026-11-28T20:26:13.6775001Z PASS: native key down
+2026-11-28T20:26:13.6776407Z 
+2026-11-28T20:26:13.6778245Z PASS: native key released
+2026-11-28T20:26:13.6779694Z 
+2026-11-28T20:26:13.6781542Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6782965Z 
+2026-11-28T20:26:13.6784787Z PASS: native modifier down
+2026-11-28T20:26:13.6786290Z 
+2026-11-28T20:26:13.6788070Z PASS: native key down
+2026-11-28T20:26:13.6789625Z 
+2026-11-28T20:26:13.6791375Z PASS: native key released
+2026-11-28T20:26:13.6792849Z 
+2026-11-28T20:26:13.6794592Z PASS: native key released
+2026-11-28T20:26:13.6796154Z 
+2026-11-28T20:26:13.6798473Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6799533Z 
+2026-11-28T20:26:13.6801200Z PASS: native key down
+2026-11-28T20:26:13.6802764Z 
+2026-11-28T20:26:13.6804561Z PASS: native key released
+2026-11-28T20:26:13.6806096Z 
+2026-11-28T20:26:13.6807968Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6809343Z 
+2026-11-28T20:26:13.6811124Z PASS: native key down
+2026-11-28T20:26:13.6812663Z 
+2026-11-28T20:26:13.6814428Z PASS: native key released
+2026-11-28T20:26:13.6815936Z 
+2026-11-28T20:26:13.6817819Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6819194Z 
+2026-11-28T20:26:13.6820978Z PASS: native modifier down
+2026-11-28T20:26:13.6822397Z 
+2026-11-28T20:26:13.6824851Z PASS: native key down
+2026-11-28T20:26:13.6826409Z 
+2026-11-28T20:26:13.6828164Z PASS: native key released
+2026-11-28T20:26:13.6829579Z 
+2026-11-28T20:26:13.6831453Z PASS: native key released
+2026-11-28T20:26:13.6832925Z 
+2026-11-28T20:26:13.6834716Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6836174Z 
+2026-11-28T20:26:13.6837878Z PASS: native key down
+2026-11-28T20:26:13.6839295Z 
+2026-11-28T20:26:13.6841107Z PASS: native key released
+2026-11-28T20:26:13.6842635Z 
+2026-11-28T20:26:13.6844528Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6846045Z 
+2026-11-28T20:26:13.6847909Z PASS: native key down
+2026-11-28T20:26:13.6849391Z 
+2026-11-28T20:26:13.6851246Z PASS: native key released
+2026-11-28T20:26:13.6852834Z 
+2026-11-28T20:26:13.6854618Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6856026Z 
+2026-11-28T20:26:13.6857916Z PASS: native modifier down
+2026-11-28T20:26:13.6859460Z 
+2026-11-28T20:26:13.6861325Z PASS: native key down
+2026-11-28T20:26:13.6862836Z 
+2026-11-28T20:26:13.6864792Z PASS: native key released
+2026-11-28T20:26:13.6866211Z 
+2026-11-28T20:26:13.6868050Z PASS: native key released
+2026-11-28T20:26:13.6869629Z 
+2026-11-28T20:26:13.6871433Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6872890Z 
+2026-11-28T20:26:13.6874763Z PASS: native key down
+2026-11-28T20:26:13.6876245Z 
+2026-11-28T20:26:13.6878051Z PASS: native key released
+2026-11-28T20:26:13.6879517Z 
+2026-11-28T20:26:13.6881866Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6883398Z 
+2026-11-28T20:26:13.6885162Z PASS: native key down
+2026-11-28T20:26:13.6886689Z 
+2026-11-28T20:26:13.6888572Z PASS: native key released
+2026-11-28T20:26:13.6890518Z 
+2026-11-28T20:26:13.6893857Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6895120Z 
+2026-11-28T20:26:13.6897207Z PASS: native modifier down
+2026-11-28T20:26:13.6898607Z 
+2026-11-28T20:26:13.6900658Z PASS: native key down
+2026-11-28T20:26:13.6902103Z 
+2026-11-28T20:26:13.6903857Z PASS: native key released
+2026-11-28T20:26:13.6905375Z 
+2026-11-28T20:26:13.6907095Z PASS: native key released
+2026-11-28T20:26:13.6908562Z 
+2026-11-28T20:26:13.6910396Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6911893Z 
+2026-11-28T20:26:13.6913773Z PASS: native key down
+2026-11-28T20:26:13.6915176Z 
+2026-11-28T20:26:13.6916975Z PASS: native key released
+2026-11-28T20:26:13.6918519Z 
+2026-11-28T20:26:13.6920336Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6921765Z 
+2026-11-28T20:26:13.6923566Z PASS: native key down
+2026-11-28T20:26:13.6924976Z 
+2026-11-28T20:26:13.6926692Z PASS: native key released
+2026-11-28T20:26:13.6928109Z 
+2026-11-28T20:26:13.6930376Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6931778Z 
+2026-11-28T20:26:13.6933518Z PASS: native modifier down
+2026-11-28T20:26:13.6934867Z 
+2026-11-28T20:26:13.6936704Z PASS: native key down
+2026-11-28T20:26:13.6938210Z 
+2026-11-28T20:26:13.6940054Z PASS: native key released
+2026-11-28T20:26:13.6941477Z 
+2026-11-28T20:26:13.6943181Z PASS: native key released
+2026-11-28T20:26:13.6944704Z 
+2026-11-28T20:26:13.6946526Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6948124Z 
+2026-11-28T20:26:13.6949778Z PASS: native key down
+2026-11-28T20:26:13.6951254Z 
+2026-11-28T20:26:13.6952982Z PASS: native key released
+2026-11-28T20:26:13.6954501Z 
+2026-11-28T20:26:13.6956434Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6957965Z 
+2026-11-28T20:26:13.6960462Z PASS: native key down
+2026-11-28T20:26:13.6961926Z 
+2026-11-28T20:26:13.6963796Z PASS: native key released
+2026-11-28T20:26:13.6965345Z 
+2026-11-28T20:26:13.6967289Z PASS: native key down
+2026-11-28T20:26:13.6968750Z 
+2026-11-28T20:26:13.6970548Z PASS: native key released
+2026-11-28T20:26:13.6972082Z 
+2026-11-28T20:26:13.6973981Z PASS: native key down
+2026-11-28T20:26:13.6975474Z 
+2026-11-28T20:26:13.6977225Z PASS: native key released
+2026-11-28T20:26:13.6978766Z 
+2026-11-28T20:26:13.6981096Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.6982632Z 
+2026-11-28T20:26:13.6984397Z PASS: native modifier down
+2026-11-28T20:26:13.6985866Z 
+2026-11-28T20:26:13.6987679Z PASS: native key down
+2026-11-28T20:26:13.6989154Z 
+2026-11-28T20:26:13.6990979Z PASS: native key released
+2026-11-28T20:26:13.6992406Z 
+2026-11-28T20:26:13.6994166Z PASS: native key released
+2026-11-28T20:26:13.6995597Z 
+2026-11-28T20:26:13.6997464Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.6998924Z 
+2026-11-28T20:26:13.7000747Z PASS: native key down
+2026-11-28T20:26:13.7002332Z 
+2026-11-28T20:26:13.7004065Z PASS: native key released
+2026-11-28T20:26:13.7005441Z 
+2026-11-28T20:26:13.7007371Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7008829Z 
+2026-11-28T20:26:13.7010643Z PASS: native modifier down
+2026-11-28T20:26:13.7012196Z 
+2026-11-28T20:26:13.7014018Z PASS: native key down
+2026-11-28T20:26:13.7015615Z 
+2026-11-28T20:26:13.7017342Z PASS: native key released
+2026-11-28T20:26:13.7018820Z 
+2026-11-28T20:26:13.7020601Z PASS: native key released
+2026-11-28T20:26:13.7022054Z 
+2026-11-28T20:26:13.7023831Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7025382Z 
+2026-11-28T20:26:13.7027165Z PASS: native key down
+2026-11-28T20:26:13.7028667Z 
+2026-11-28T20:26:13.7030384Z PASS: native key released
+2026-11-28T20:26:13.7031930Z 
+2026-11-28T20:26:13.7033793Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7035242Z 
+2026-11-28T20:26:13.7036979Z PASS: native modifier down
+2026-11-28T20:26:13.7038424Z 
+2026-11-28T20:26:13.7040212Z PASS: native key down
+2026-11-28T20:26:13.7041685Z 
+2026-11-28T20:26:13.7043587Z PASS: native key released
+2026-11-28T20:26:13.7045015Z 
+2026-11-28T20:26:13.7046885Z PASS: native key released
+2026-11-28T20:26:13.7048317Z 
+2026-11-28T20:26:13.7050179Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7051691Z 
+2026-11-28T20:26:13.7053470Z PASS: native key down
+2026-11-28T20:26:13.7054886Z 
+2026-11-28T20:26:13.7056702Z PASS: native key released
+2026-11-28T20:26:13.7058171Z 
+2026-11-28T20:26:13.7060073Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7061561Z 
+2026-11-28T20:26:13.7063261Z PASS: native key down
+2026-11-28T20:26:13.7064707Z 
+2026-11-28T20:26:13.7066535Z PASS: native key released
+2026-11-28T20:26:13.7067992Z 
+2026-11-28T20:26:13.7069937Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7071425Z 
+2026-11-28T20:26:13.7073252Z PASS: native key down
+2026-11-28T20:26:13.7074783Z 
+2026-11-28T20:26:13.7076487Z PASS: native key released
+2026-11-28T20:26:13.7077885Z 
+2026-11-28T20:26:13.7079786Z PASS: real Cancel precedes release of genuine review result
+2026-11-28T20:26:13.7081314Z 
+2026-11-28T20:26:13.7083163Z PASS: cancelled_genuine_review_no_grant
+2026-11-28T20:26:13.7084556Z 
+2026-11-28T20:26:13.7086378Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7087870Z 
+2026-11-28T20:26:13.7089727Z PASS: native key down
+2026-11-28T20:26:13.7091213Z 
+2026-11-28T20:26:13.7092982Z PASS: native key released
+2026-11-28T20:26:13.7094403Z 
+2026-11-28T20:26:13.7096526Z PASS: native metadata menu inventory is finite
+2026-11-28T20:26:13.7098054Z 
+2026-11-28T20:26:13.7100873Z PASS: exactly one actual Tools menu exists
+2026-11-28T20:26:13.7102119Z 
+2026-11-28T20:26:13.7104140Z PASS: the real metadata command is unique
+2026-11-28T20:26:13.7105465Z 
+2026-11-28T20:26:13.7107474Z PASS: native key down
+2026-11-28T20:26:13.7108965Z 
+2026-11-28T20:26:13.7110733Z PASS: native key released
+2026-11-28T20:26:13.7112164Z 
+2026-11-28T20:26:13.7114008Z PASS: native key down
+2026-11-28T20:26:13.7115468Z 
+2026-11-28T20:26:13.7117380Z PASS: native key released
+2026-11-28T20:26:13.7118903Z 
+2026-11-28T20:26:13.7120775Z PASS: native key down
+2026-11-28T20:26:13.7122167Z 
+2026-11-28T20:26:13.7123983Z PASS: native key released
+2026-11-28T20:26:13.7125512Z 
+2026-11-28T20:26:13.7127270Z PASS: native key down
+2026-11-28T20:26:13.7128716Z 
+2026-11-28T20:26:13.7130544Z PASS: native key released
+2026-11-28T20:26:13.7132053Z 
+2026-11-28T20:26:13.7133766Z PASS: native key down
+2026-11-28T20:26:13.7135304Z 
+2026-11-28T20:26:13.7137416Z PASS: native key released
+2026-11-28T20:26:13.7139339Z 
+2026-11-28T20:26:13.7140992Z PASS: native key down
+2026-11-28T20:26:13.7142938Z 
+2026-11-28T20:26:13.7145270Z PASS: native key released
+2026-11-28T20:26:13.7146570Z 
+2026-11-28T20:26:13.7148424Z PASS: native key down
+2026-11-28T20:26:13.7150045Z 
+2026-11-28T20:26:13.7152522Z PASS: native key released
+2026-11-28T20:26:13.7153964Z 
+2026-11-28T20:26:13.7155802Z PASS: native key down
+2026-11-28T20:26:13.7157337Z 
+2026-11-28T20:26:13.7159182Z PASS: native key released
+2026-11-28T20:26:13.7160704Z 
+2026-11-28T20:26:13.7162525Z PASS: native key down
+2026-11-28T20:26:13.7163967Z 
+2026-11-28T20:26:13.7165724Z PASS: native key released
+2026-11-28T20:26:13.7167187Z 
+2026-11-28T20:26:13.7168997Z PASS: native key down
+2026-11-28T20:26:13.7170370Z 
+2026-11-28T20:26:13.7172169Z PASS: native key released
+2026-11-28T20:26:13.7173545Z 
+2026-11-28T20:26:13.7175258Z PASS: native key down
+2026-11-28T20:26:13.7176800Z 
+2026-11-28T20:26:13.7178601Z PASS: native key released
+2026-11-28T20:26:13.7180030Z 
+2026-11-28T20:26:13.7182017Z PASS: native key down
+2026-11-28T20:26:13.7183510Z 
+2026-11-28T20:26:13.7185296Z PASS: native key released
+2026-11-28T20:26:13.7186769Z 
+2026-11-28T20:26:13.7188598Z PASS: native key down
+2026-11-28T20:26:13.7190048Z 
+2026-11-28T20:26:13.7192004Z PASS: native key released
+2026-11-28T20:26:13.7193356Z 
+2026-11-28T20:26:13.7195146Z PASS: native key down
+2026-11-28T20:26:13.7196582Z 
+2026-11-28T20:26:13.7198452Z PASS: native key released
+2026-11-28T20:26:13.7200013Z 
+2026-11-28T20:26:13.7201808Z PASS: native key down
+2026-11-28T20:26:13.7203243Z 
+2026-11-28T20:26:13.7205085Z PASS: native key released
+2026-11-28T20:26:13.7206584Z 
+2026-11-28T20:26:13.7208402Z PASS: native key down
+2026-11-28T20:26:13.7209807Z 
+2026-11-28T20:26:13.7211588Z PASS: native key released
+2026-11-28T20:26:13.7213001Z 
+2026-11-28T20:26:13.7214734Z PASS: native key down
+2026-11-28T20:26:13.7216222Z 
+2026-11-28T20:26:13.7218027Z PASS: native key released
+2026-11-28T20:26:13.7219428Z 
+2026-11-28T20:26:13.7221222Z PASS: native key down
+2026-11-28T20:26:13.7222738Z 
+2026-11-28T20:26:13.7224535Z PASS: native key released
+2026-11-28T20:26:13.7226011Z 
+2026-11-28T20:26:13.7227740Z PASS: native key down
+2026-11-28T20:26:13.7229233Z 
+2026-11-28T20:26:13.7231098Z PASS: native key released
+2026-11-28T20:26:13.7232465Z 
+2026-11-28T20:26:13.7234273Z PASS: native key down
+2026-11-28T20:26:13.7235790Z 
+2026-11-28T20:26:13.7237562Z PASS: native key released
+2026-11-28T20:26:13.7238994Z 
+2026-11-28T20:26:13.7240851Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7242220Z 
+2026-11-28T20:26:13.7243929Z PASS: native modifier down
+2026-11-28T20:26:13.7245459Z 
+2026-11-28T20:26:13.7247287Z PASS: native key down
+2026-11-28T20:26:13.7248803Z 
+2026-11-28T20:26:13.7250616Z PASS: native key released
+2026-11-28T20:26:13.7252008Z 
+2026-11-28T20:26:13.7253694Z PASS: native key released
+2026-11-28T20:26:13.7255878Z 
+2026-11-28T20:26:13.7257599Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7259500Z 
+2026-11-28T20:26:13.7261622Z PASS: native key down
+2026-11-28T20:26:13.7263000Z 
+2026-11-28T20:26:13.7264982Z PASS: native key released
+2026-11-28T20:26:13.7266410Z 
+2026-11-28T20:26:13.7268267Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7269713Z 
+2026-11-28T20:26:13.7271484Z PASS: native modifier down
+2026-11-28T20:26:13.7273005Z 
+2026-11-28T20:26:13.7274730Z PASS: native key down
+2026-11-28T20:26:13.7276261Z 
+2026-11-28T20:26:13.7277919Z PASS: native key released
+2026-11-28T20:26:13.7279376Z 
+2026-11-28T20:26:13.7281124Z PASS: native key released
+2026-11-28T20:26:13.7282582Z 
+2026-11-28T20:26:13.7284378Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7285746Z 
+2026-11-28T20:26:13.7287552Z PASS: native key down
+2026-11-28T20:26:13.7289011Z 
+2026-11-28T20:26:13.7290818Z PASS: native key released
+2026-11-28T20:26:13.7292117Z 
+2026-11-28T20:26:13.7294462Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7296111Z 
+2026-11-28T20:26:13.7298763Z PASS: native modifier down
+2026-11-28T20:26:13.7299970Z 
+2026-11-28T20:26:13.7301842Z PASS: native key down
+2026-11-28T20:26:13.7303203Z 
+2026-11-28T20:26:13.7305171Z PASS: native key released
+2026-11-28T20:26:13.7306487Z 
+2026-11-28T20:26:13.7308675Z PASS: native key released
+2026-11-28T20:26:13.7310120Z 
+2026-11-28T20:26:13.7312097Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7313628Z 
+2026-11-28T20:26:13.7315824Z PASS: native key down
+2026-11-28T20:26:13.7317162Z 
+2026-11-28T20:26:13.7319080Z PASS: native key released
+2026-11-28T20:26:13.7320636Z 
+2026-11-28T20:26:13.7322491Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7324000Z 
+2026-11-28T20:26:13.7325913Z PASS: native key down
+2026-11-28T20:26:13.7327379Z 
+2026-11-28T20:26:13.7329240Z PASS: native key released
+2026-11-28T20:26:13.7330757Z 
+2026-11-28T20:26:13.7332598Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7333964Z 
+2026-11-28T20:26:13.7335674Z PASS: native modifier down
+2026-11-28T20:26:13.7337133Z 
+2026-11-28T20:26:13.7339052Z PASS: native key down
+2026-11-28T20:26:13.7340898Z 
+2026-11-28T20:26:13.7342682Z PASS: native key released
+2026-11-28T20:26:13.7344434Z 
+2026-11-28T20:26:13.7346538Z PASS: native key released
+2026-11-28T20:26:13.7348096Z 
+2026-11-28T20:26:13.7350137Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7351563Z 
+2026-11-28T20:26:13.7353576Z PASS: native key down
+2026-11-28T20:26:13.7355022Z 
+2026-11-28T20:26:13.7356810Z PASS: native key released
+2026-11-28T20:26:13.7358290Z 
+2026-11-28T20:26:13.7360211Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7361683Z 
+2026-11-28T20:26:13.7363463Z PASS: native key down
+2026-11-28T20:26:13.7365008Z 
+2026-11-28T20:26:13.7366698Z PASS: native key released
+2026-11-28T20:26:13.7368115Z 
+2026-11-28T20:26:13.7369910Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7371405Z 
+2026-11-28T20:26:13.7373215Z PASS: native modifier down
+2026-11-28T20:26:13.7374678Z 
+2026-11-28T20:26:13.7376521Z PASS: native key down
+2026-11-28T20:26:13.7378078Z 
+2026-11-28T20:26:13.7379883Z PASS: native key released
+2026-11-28T20:26:13.7381362Z 
+2026-11-28T20:26:13.7383245Z PASS: native key released
+2026-11-28T20:26:13.7384760Z 
+2026-11-28T20:26:13.7386602Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7388064Z 
+2026-11-28T20:26:13.7389881Z PASS: native key down
+2026-11-28T20:26:13.7391316Z 
+2026-11-28T20:26:13.7393205Z PASS: native key released
+2026-11-28T20:26:13.7394744Z 
+2026-11-28T20:26:13.7396479Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7397943Z 
+2026-11-28T20:26:13.7399795Z PASS: native key down
+2026-11-28T20:26:13.7401257Z 
+2026-11-28T20:26:13.7403031Z PASS: native key released
+2026-11-28T20:26:13.7404528Z 
+2026-11-28T20:26:13.7406660Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7408553Z 
+2026-11-28T20:26:13.7410872Z PASS: native modifier down
+2026-11-28T20:26:13.7412296Z 
+2026-11-28T20:26:13.7414110Z PASS: native key down
+2026-11-28T20:26:13.7415628Z 
+2026-11-28T20:26:13.7417569Z PASS: native key released
+2026-11-28T20:26:13.7418919Z 
+2026-11-28T20:26:13.7420745Z PASS: native key released
+2026-11-28T20:26:13.7422154Z 
+2026-11-28T20:26:13.7424434Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7425874Z 
+2026-11-28T20:26:13.7427742Z PASS: native key down
+2026-11-28T20:26:13.7429264Z 
+2026-11-28T20:26:13.7431477Z PASS: native key released
+2026-11-28T20:26:13.7432874Z 
+2026-11-28T20:26:13.7434903Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7436430Z 
+2026-11-28T20:26:13.7438140Z PASS: native key down
+2026-11-28T20:26:13.7439714Z 
+2026-11-28T20:26:13.7441638Z PASS: native key released
+2026-11-28T20:26:13.7443231Z 
+2026-11-28T20:26:13.7445043Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7446496Z 
+2026-11-28T20:26:13.7449080Z PASS: native modifier down
+2026-11-28T20:26:13.7450980Z 
+2026-11-28T20:26:13.7452982Z PASS: native key down
+2026-11-28T20:26:13.7454495Z 
+2026-11-28T20:26:13.7456400Z PASS: native key released
+2026-11-28T20:26:13.7457894Z 
+2026-11-28T20:26:13.7459751Z PASS: native key released
+2026-11-28T20:26:13.7461384Z 
+2026-11-28T20:26:13.7463220Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7464876Z 
+2026-11-28T20:26:13.7467064Z PASS: native key down
+2026-11-28T20:26:13.7468561Z 
+2026-11-28T20:26:13.7470799Z PASS: native key released
+2026-11-28T20:26:13.7472116Z 
+2026-11-28T20:26:13.7474147Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7475588Z 
+2026-11-28T20:26:13.7477660Z PASS: native key down
+2026-11-28T20:26:13.7479183Z 
+2026-11-28T20:26:13.7481254Z PASS: native key released
+2026-11-28T20:26:13.7482723Z 
+2026-11-28T20:26:13.7484747Z PASS: native key down
+2026-11-28T20:26:13.7486139Z 
+2026-11-28T20:26:13.7488269Z PASS: native key released
+2026-11-28T20:26:13.7489637Z 
+2026-11-28T20:26:13.7491542Z PASS: native key down
+2026-11-28T20:26:13.7492999Z 
+2026-11-28T20:26:13.7494815Z PASS: native key released
+2026-11-28T20:26:13.7496380Z 
+2026-11-28T20:26:13.7498273Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7499729Z 
+2026-11-28T20:26:13.7501575Z PASS: native modifier down
+2026-11-28T20:26:13.7503044Z 
+2026-11-28T20:26:13.7504917Z PASS: native key down
+2026-11-28T20:26:13.7506415Z 
+2026-11-28T20:26:13.7508165Z PASS: native key released
+2026-11-28T20:26:13.7509669Z 
+2026-11-28T20:26:13.7511480Z PASS: native key released
+2026-11-28T20:26:13.7512932Z 
+2026-11-28T20:26:13.7514733Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7516251Z 
+2026-11-28T20:26:13.7518097Z PASS: native key down
+2026-11-28T20:26:13.7519533Z 
+2026-11-28T20:26:13.7521389Z PASS: native key released
+2026-11-28T20:26:13.7522917Z 
+2026-11-28T20:26:13.7525386Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7526390Z 
+2026-11-28T20:26:13.7528187Z PASS: native modifier down
+2026-11-28T20:26:13.7529663Z 
+2026-11-28T20:26:13.7531399Z PASS: native key down
+2026-11-28T20:26:13.7532993Z 
+2026-11-28T20:26:13.7534793Z PASS: native key released
+2026-11-28T20:26:13.7536238Z 
+2026-11-28T20:26:13.7538194Z PASS: native key released
+2026-11-28T20:26:13.7539563Z 
+2026-11-28T20:26:13.7541359Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7542821Z 
+2026-11-28T20:26:13.7544675Z PASS: native key down
+2026-11-28T20:26:13.7546062Z 
+2026-11-28T20:26:13.7547907Z PASS: native key released
+2026-11-28T20:26:13.7549427Z 
+2026-11-28T20:26:13.7551370Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7552844Z 
+2026-11-28T20:26:13.7554711Z PASS: native modifier down
+2026-11-28T20:26:13.7556285Z 
+2026-11-28T20:26:13.7558125Z PASS: native key down
+2026-11-28T20:26:13.7559635Z 
+2026-11-28T20:26:13.7561503Z PASS: native key released
+2026-11-28T20:26:13.7563025Z 
+2026-11-28T20:26:13.7565024Z PASS: native key released
+2026-11-28T20:26:13.7566449Z 
+2026-11-28T20:26:13.7568344Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7569839Z 
+2026-11-28T20:26:13.7571531Z PASS: native key down
+2026-11-28T20:26:13.7572910Z 
+2026-11-28T20:26:13.7574710Z PASS: native key released
+2026-11-28T20:26:13.7576203Z 
+2026-11-28T20:26:13.7577996Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7579490Z 
+2026-11-28T20:26:13.7581268Z PASS: native key down
+2026-11-28T20:26:13.7582836Z 
+2026-11-28T20:26:13.7584638Z PASS: native key released
+2026-11-28T20:26:13.7586098Z 
+2026-11-28T20:26:13.7587915Z PASS: actual readonly preview matches the complete typed review
+2026-11-28T20:26:13.7589669Z 
+2026-11-28T20:26:13.7592514Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7593712Z 
+2026-11-28T20:26:13.7595737Z PASS: native key down
+2026-11-28T20:26:13.7597080Z 
+2026-11-28T20:26:13.7599175Z PASS: native key released
+2026-11-28T20:26:13.7600558Z 
+2026-11-28T20:26:13.7602868Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7604059Z 
+2026-11-28T20:26:13.7606401Z PASS: native key down
+2026-11-28T20:26:13.7607738Z 
+2026-11-28T20:26:13.7609749Z PASS: native key released
+2026-11-28T20:26:13.7611094Z 
+2026-11-28T20:26:13.7612938Z PASS: actual completed export is durable before closing its observer
+2026-11-28T20:26:13.7614271Z 
+2026-11-28T20:26:13.7616120Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7617262Z 
+2026-11-28T20:26:13.7619250Z PASS: native key down
+2026-11-28T20:26:13.7620405Z 
+2026-11-28T20:26:13.7622265Z PASS: native key released
+2026-11-28T20:26:13.7623308Z 
+2026-11-28T20:26:13.7625264Z PASS: actual Close retains the pending real worker and native peer
+2026-11-28T20:26:13.7626581Z 
+2026-11-28T20:26:13.7628379Z PASS: closed_observer_committed_export
+2026-11-28T20:26:13.7629436Z 
+2026-11-28T20:26:13.7631422Z PASS: native metadata menu inventory is finite
+2026-11-28T20:26:13.7632628Z 
+2026-11-28T20:26:13.7634471Z PASS: exactly one actual Tools menu exists
+2026-11-28T20:26:13.7635497Z 
+2026-11-28T20:26:13.7637207Z PASS: the real metadata command is unique
+2026-11-28T20:26:13.7638337Z 
+2026-11-28T20:26:13.7640248Z PASS: native key down
+2026-11-28T20:26:13.7641541Z 
+2026-11-28T20:26:13.7643415Z PASS: native key released
+2026-11-28T20:26:13.7644432Z 
+2026-11-28T20:26:13.7646326Z PASS: native key down
+2026-11-28T20:26:13.7647447Z 
+2026-11-28T20:26:13.7648892Z PASS: native key released
+2026-11-28T20:26:13.7650154Z 
+2026-11-28T20:26:13.7651622Z PASS: native key down
+2026-11-28T20:26:13.7652794Z 
+2026-11-28T20:26:13.7654521Z PASS: native key released
+2026-11-28T20:26:13.7655690Z 
+2026-11-28T20:26:13.7657235Z PASS: native key down
+2026-11-28T20:26:13.7658698Z 
+2026-11-28T20:26:13.7660546Z PASS: native key released
+2026-11-28T20:26:13.7661769Z 
+2026-11-28T20:26:13.7663502Z PASS: native key down
+2026-11-28T20:26:13.7664654Z 
+2026-11-28T20:26:13.7666400Z PASS: native key released
+2026-11-28T20:26:13.7667669Z 
+2026-11-28T20:26:13.7669456Z PASS: native key down
+2026-11-28T20:26:13.7670682Z 
+2026-11-28T20:26:13.7672176Z PASS: native key released
+2026-11-28T20:26:13.7673438Z 
+2026-11-28T20:26:13.7674810Z PASS: native key down
+2026-11-28T20:26:13.7676375Z 
+2026-11-28T20:26:13.7678107Z PASS: native key released
+2026-11-28T20:26:13.7679372Z 
+2026-11-28T20:26:13.7681136Z PASS: native key down
+2026-11-28T20:26:13.7682329Z 
+2026-11-28T20:26:13.7684073Z PASS: native key released
+2026-11-28T20:26:13.7685217Z 
+2026-11-28T20:26:13.7686740Z PASS: native key down
+2026-11-28T20:26:13.7687889Z 
+2026-11-28T20:26:13.7689328Z PASS: native key released
+2026-11-28T20:26:13.7690832Z 
+2026-11-28T20:26:13.7692651Z PASS: native key down
+2026-11-28T20:26:13.7694049Z 
+2026-11-28T20:26:13.7695738Z PASS: native key released
+2026-11-28T20:26:13.7697148Z 
+2026-11-28T20:26:13.7698927Z PASS: native key down
+2026-11-28T20:26:13.7700278Z 
+2026-11-28T20:26:13.7702113Z PASS: native key released
+2026-11-28T20:26:13.7703682Z 
+2026-11-28T20:26:13.7705190Z PASS: native key down
+2026-11-28T20:26:13.7706388Z 
+2026-11-28T20:26:13.7708010Z PASS: native key released
+2026-11-28T20:26:13.7709214Z 
+2026-11-28T20:26:13.7711020Z PASS: native key down
+2026-11-28T20:26:13.7712201Z 
+2026-11-28T20:26:13.7713951Z PASS: native key released
+2026-11-28T20:26:13.7715193Z 
+2026-11-28T20:26:13.7716886Z PASS: native key down
+2026-11-28T20:26:13.7718260Z 
+2026-11-28T20:26:13.7720149Z PASS: native key released
+2026-11-28T20:26:13.7721651Z 
+2026-11-28T20:26:13.7724159Z PASS: native key down
+2026-11-28T20:26:13.7725130Z 
+2026-11-28T20:26:13.7727759Z PASS: native key released
+2026-11-28T20:26:13.7728920Z 
+2026-11-28T20:26:13.7730766Z PASS: native key down
+2026-11-28T20:26:13.7732084Z 
+2026-11-28T20:26:13.7733769Z PASS: native key released
+2026-11-28T20:26:13.7735235Z 
+2026-11-28T20:26:13.7737034Z PASS: native key down
+2026-11-28T20:26:13.7738205Z 
+2026-11-28T20:26:13.7739681Z PASS: native key released
+2026-11-28T20:26:13.7740913Z 
+2026-11-28T20:26:13.7742706Z PASS: native key down
+2026-11-28T20:26:13.7744184Z 
+2026-11-28T20:26:13.7745906Z PASS: native key released
+2026-11-28T20:26:13.7747321Z 
+2026-11-28T20:26:13.7749063Z PASS: native key down
+2026-11-28T20:26:13.7750271Z 
+2026-11-28T20:26:13.7752319Z PASS: native key released
+2026-11-28T20:26:13.7753671Z 
+2026-11-28T20:26:13.7755402Z PASS: native key down
+2026-11-28T20:26:13.7756643Z 
+2026-11-28T20:26:13.7758330Z PASS: native key released
+2026-11-28T20:26:13.7759504Z 
+2026-11-28T20:26:13.7761701Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7763621Z 
+2026-11-28T20:26:13.7765459Z PASS: native modifier down
+2026-11-28T20:26:13.7766951Z 
+2026-11-28T20:26:13.7768840Z PASS: native key down
+2026-11-28T20:26:13.7770411Z 
+2026-11-28T20:26:13.7772143Z PASS: native key released
+2026-11-28T20:26:13.7773427Z 
+2026-11-28T20:26:13.7775108Z PASS: native key released
+2026-11-28T20:26:13.7776370Z 
+2026-11-28T20:26:13.7778165Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7779479Z 
+2026-11-28T20:26:13.7781305Z PASS: native key down
+2026-11-28T20:26:13.7782660Z 
+2026-11-28T20:26:13.7784456Z PASS: native key released
+2026-11-28T20:26:13.7785936Z 
+2026-11-28T20:26:13.7788453Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7789643Z 
+2026-11-28T20:26:13.7791220Z PASS: native modifier down
+2026-11-28T20:26:13.7792479Z 
+2026-11-28T20:26:13.7794444Z PASS: native key down
+2026-11-28T20:26:13.7795579Z 
+2026-11-28T20:26:13.7797117Z PASS: native key released
+2026-11-28T20:26:13.7798346Z 
+2026-11-28T20:26:13.7799780Z PASS: native key released
+2026-11-28T20:26:13.7800961Z 
+2026-11-28T20:26:13.7802493Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7803665Z 
+2026-11-28T20:26:13.7805113Z PASS: native key down
+2026-11-28T20:26:13.7806339Z 
+2026-11-28T20:26:13.7807871Z PASS: native key released
+2026-11-28T20:26:13.7809032Z 
+2026-11-28T20:26:13.7810894Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7812149Z 
+2026-11-28T20:26:13.7813924Z PASS: native modifier down
+2026-11-28T20:26:13.7815064Z 
+2026-11-28T20:26:13.7816782Z PASS: native key down
+2026-11-28T20:26:13.7818215Z 
+2026-11-28T20:26:13.7820013Z PASS: native key released
+2026-11-28T20:26:13.7821486Z 
+2026-11-28T20:26:13.7823212Z PASS: native key released
+2026-11-28T20:26:13.7824482Z 
+2026-11-28T20:26:13.7826017Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7827492Z 
+2026-11-28T20:26:13.7829261Z PASS: native key down
+2026-11-28T20:26:13.7830641Z 
+2026-11-28T20:26:13.7832438Z PASS: native key released
+2026-11-28T20:26:13.7833548Z 
+2026-11-28T20:26:13.7835579Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7836943Z 
+2026-11-28T20:26:13.7838644Z PASS: native key down
+2026-11-28T20:26:13.7840145Z 
+2026-11-28T20:26:13.7841854Z PASS: native key released
+2026-11-28T20:26:13.7843362Z 
+2026-11-28T20:26:13.7845196Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7846784Z 
+2026-11-28T20:26:13.7848661Z PASS: native modifier down
+2026-11-28T20:26:13.7849837Z 
+2026-11-28T20:26:13.7851781Z PASS: native key down
+2026-11-28T20:26:13.7853179Z 
+2026-11-28T20:26:13.7854903Z PASS: native key released
+2026-11-28T20:26:13.7856167Z 
+2026-11-28T20:26:13.7857981Z PASS: native key released
+2026-11-28T20:26:13.7859200Z 
+2026-11-28T20:26:13.7861171Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7862470Z 
+2026-11-28T20:26:13.7864289Z PASS: native key down
+2026-11-28T20:26:13.7865803Z 
+2026-11-28T20:26:13.7867644Z PASS: native key released
+2026-11-28T20:26:13.7868830Z 
+2026-11-28T20:26:13.7870626Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7872068Z 
+2026-11-28T20:26:13.7873835Z PASS: native key down
+2026-11-28T20:26:13.7875064Z 
+2026-11-28T20:26:13.7876847Z PASS: native key released
+2026-11-28T20:26:13.7878067Z 
+2026-11-28T20:26:13.7879856Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7881062Z 
+2026-11-28T20:26:13.7882602Z PASS: native modifier down
+2026-11-28T20:26:13.7883989Z 
+2026-11-28T20:26:13.7885508Z PASS: native key down
+2026-11-28T20:26:13.7886858Z 
+2026-11-28T20:26:13.7888676Z PASS: native key released
+2026-11-28T20:26:13.7890056Z 
+2026-11-28T20:26:13.7891832Z PASS: native key released
+2026-11-28T20:26:13.7893309Z 
+2026-11-28T20:26:13.7894966Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7896519Z 
+2026-11-28T20:26:13.7898221Z PASS: native key down
+2026-11-28T20:26:13.7899565Z 
+2026-11-28T20:26:13.7901307Z PASS: native key released
+2026-11-28T20:26:13.7902726Z 
+2026-11-28T20:26:13.7904360Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7905731Z 
+2026-11-28T20:26:13.7907502Z PASS: native key down
+2026-11-28T20:26:13.7908992Z 
+2026-11-28T20:26:13.7910716Z PASS: native key released
+2026-11-28T20:26:13.7912038Z 
+2026-11-28T20:26:13.7913881Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7915252Z 
+2026-11-28T20:26:13.7917718Z PASS: native modifier down
+2026-11-28T20:26:13.7919161Z 
+2026-11-28T20:26:13.7920891Z PASS: native key down
+2026-11-28T20:26:13.7921998Z 
+2026-11-28T20:26:13.7923969Z PASS: native key released
+2026-11-28T20:26:13.7925322Z 
+2026-11-28T20:26:13.7927083Z PASS: native key released
+2026-11-28T20:26:13.7928281Z 
+2026-11-28T20:26:13.7930221Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7931624Z 
+2026-11-28T20:26:13.7933442Z PASS: native key down
+2026-11-28T20:26:13.7934920Z 
+2026-11-28T20:26:13.7936580Z PASS: native key released
+2026-11-28T20:26:13.7937852Z 
+2026-11-28T20:26:13.7939634Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7940975Z 
+2026-11-28T20:26:13.7942896Z PASS: native key down
+2026-11-28T20:26:13.7943976Z 
+2026-11-28T20:26:13.7945918Z PASS: native key released
+2026-11-28T20:26:13.7947063Z 
+2026-11-28T20:26:13.7948893Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7950240Z 
+2026-11-28T20:26:13.7951729Z PASS: native modifier down
+2026-11-28T20:26:13.7952940Z 
+2026-11-28T20:26:13.7954843Z PASS: native key down
+2026-11-28T20:26:13.7956333Z 
+2026-11-28T20:26:13.7957834Z PASS: native key released
+2026-11-28T20:26:13.7959026Z 
+2026-11-28T20:26:13.7960536Z PASS: native key released
+2026-11-28T20:26:13.7961803Z 
+2026-11-28T20:26:13.7963577Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.7964772Z 
+2026-11-28T20:26:13.7966574Z PASS: native key down
+2026-11-28T20:26:13.7968100Z 
+2026-11-28T20:26:13.7969849Z PASS: native key released
+2026-11-28T20:26:13.7970975Z 
+2026-11-28T20:26:13.7972580Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7973800Z 
+2026-11-28T20:26:13.7975592Z PASS: native key down
+2026-11-28T20:26:13.7976801Z 
+2026-11-28T20:26:13.7978489Z PASS: native key released
+2026-11-28T20:26:13.7979753Z 
+2026-11-28T20:26:13.7981494Z PASS: native key down
+2026-11-28T20:26:13.7982610Z 
+2026-11-28T20:26:13.7984369Z PASS: native key released
+2026-11-28T20:26:13.7985484Z 
+2026-11-28T20:26:13.7987431Z PASS: native key down
+2026-11-28T20:26:13.7988690Z 
+2026-11-28T20:26:13.7990901Z PASS: native key released
+2026-11-28T20:26:13.7992011Z 
+2026-11-28T20:26:13.7993942Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.7995340Z 
+2026-11-28T20:26:13.7997134Z PASS: native modifier down
+2026-11-28T20:26:13.7998567Z 
+2026-11-28T20:26:13.8000046Z PASS: native key down
+2026-11-28T20:26:13.8001311Z 
+2026-11-28T20:26:13.8002967Z PASS: native key released
+2026-11-28T20:26:13.8004309Z 
+2026-11-28T20:26:13.8006111Z PASS: native key released
+2026-11-28T20:26:13.8007297Z 
+2026-11-28T20:26:13.8009311Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.8010656Z 
+2026-11-28T20:26:13.8012521Z PASS: native key down
+2026-11-28T20:26:13.8013818Z 
+2026-11-28T20:26:13.8015652Z PASS: native key released
+2026-11-28T20:26:13.8017126Z 
+2026-11-28T20:26:13.8018863Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.8020145Z 
+2026-11-28T20:26:13.8021933Z PASS: native modifier down
+2026-11-28T20:26:13.8023117Z 
+2026-11-28T20:26:13.8024981Z PASS: native key down
+2026-11-28T20:26:13.8026366Z 
+2026-11-28T20:26:13.8028200Z PASS: native key released
+2026-11-28T20:26:13.8029315Z 
+2026-11-28T20:26:13.8030984Z PASS: native key released
+2026-11-28T20:26:13.8032260Z 
+2026-11-28T20:26:13.8034016Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.8035299Z 
+2026-11-28T20:26:13.8037130Z PASS: native key down
+2026-11-28T20:26:13.8038596Z 
+2026-11-28T20:26:13.8040137Z PASS: native key released
+2026-11-28T20:26:13.8041267Z 
+2026-11-28T20:26:13.8042721Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.8044019Z 
+2026-11-28T20:26:13.8045494Z PASS: native modifier down
+2026-11-28T20:26:13.8046704Z 
+2026-11-28T20:26:13.8048485Z PASS: native key down
+2026-11-28T20:26:13.8049692Z 
+2026-11-28T20:26:13.8051520Z PASS: native key released
+2026-11-28T20:26:13.8052674Z 
+2026-11-28T20:26:13.8054436Z PASS: native key released
+2026-11-28T20:26:13.8055574Z 
+2026-11-28T20:26:13.8057249Z PASS: native ASCII typing accepted
+2026-11-28T20:26:13.8058514Z 
+2026-11-28T20:26:13.8060254Z PASS: native key down
+2026-11-28T20:26:13.8061503Z 
+2026-11-28T20:26:13.8063288Z PASS: native key released
+2026-11-28T20:26:13.8064660Z 
+2026-11-28T20:26:13.8066511Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.8067776Z 
+2026-11-28T20:26:13.8069488Z PASS: native key down
+2026-11-28T20:26:13.8070899Z 
+2026-11-28T20:26:13.8072405Z PASS: native key released
+2026-11-28T20:26:13.8073801Z 
+2026-11-28T20:26:13.8076169Z PASS: actual readonly preview matches the complete typed review
+2026-11-28T20:26:13.8090660Z 
+2026-11-28T20:26:13.8092583Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.8094066Z 
+2026-11-28T20:26:13.8095925Z PASS: native key down
+2026-11-28T20:26:13.8097622Z 
+2026-11-28T20:26:13.8099414Z PASS: native key released
+2026-11-28T20:26:13.8100886Z 
+2026-11-28T20:26:13.8102821Z PASS: named control is alive, visible and enabled
+2026-11-28T20:26:13.8104179Z 
+2026-11-28T20:26:13.8106538Z PASS: native key down
+2026-11-28T20:26:13.8108003Z 
+2026-11-28T20:26:13.8109863Z PASS: native key released
+2026-11-28T20:26:13.8111254Z 
+2026-11-28T20:26:13.8113272Z PASS: direct destruction synchronously withdraws metadata authority
+2026-11-28T20:26:13.8114687Z 
+2026-11-28T20:26:13.8116613Z PASS: native death retains the accepted Desktop future
+2026-11-28T20:26:13.8117990Z 
+2026-11-28T20:26:13.8119791Z PASS: native_death_committed_export
+2026-11-28T20:26:13.8121193Z 
+2026-11-28T20:26:13.8123074Z PASS: genuine_late_callbacks_withdrawn
+2026-11-28T20:26:13.8124666Z 
+2026-11-28T20:26:13.8126527Z PASS: current_resource_cleanup
+2026-11-28T20:26:13.8127733Z 
+2026-11-28T20:26:13.8129350Z PASS: bindings_before_after
+2026-11-28T20:26:13.8130815Z 
+2026-11-28T20:26:13.8156578Z {"result": "PASS", "checks": ["current_tools_command", "typed_review_and_explicit_accept", "actual_packets_tags_cover_chapters", "exact_sources_unchanged", "one_current_executor", "cancelled_genuine_review_no_grant", "closed_observer_committed_export", "native_death_committed_export", "genuine_late_callbacks_withdrawn", "current_resource_cleanup", "bindings_before_after"], "native_key_checks": 634, "actual_native_metadata": "PASS", "current_service": "PASS", "exact_packet_hashes": "PASS", "source_preserved": "PASS", "source_identity": {"carr_library.application": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py", "sha256": "022a7727603338559d28841a79a016ade569366f1bb1c35591fec34447aba415"}, "carr_library.backup_files": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\backup_files.py", "sha256": "9f6c35c983bd98e563e8e3daaee1d2675bad1d678c7897129dba9169b9e4f879"}, "carr_library.native_file_metadata": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\native_file_metadata.py", "sha256": "cabb32f0f8b5a6eb717fba829ffe1e4ab060be59cf12ca911208cf78a79fb4c9"}, "carr_library.ui.desktop_app": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "sha256": "ebe07380db7fa814f4d204db08d39615a910cd38660ee20883a0d94d4953e3cb"}, "carr_library.ui.media_metadata": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\media_metadata.py", "sha256": "001ccf56ec1895dfa2d07a6197477228a7240b6deba5eb02b544846223e588d0"}, "carr_library.ui.media_conversion": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\media_conversion.py", "sha256": "94af19b3222d2b7138194838570a46bd4d3a190928d39552c062bbe4fc783e2d"}, "carr_library.ui.transcription_dialog": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\transcription_dialog.py", "sha256": "5c07b616dabeb1c2803827dd393dea6faf7bae96afcc27be13233d574939cfae"}, "carr_library.ui.command_registry": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\command_registry.py", "sha256": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015"}, "carr_library.ui.keyboard_settings": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\keyboard_settings.py", "sha256": "f47e2061c932e5532db7d81ed5c5035c3fdce2d3505f92a287dfff5427da8a9c"}, "carr_library.audio.media_metadata": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\media_metadata.py", "sha256": "b5bc3c282e8dc2725dad5e514d5c960c116552290a3ddd34a308dd20bf447817"}, "carr_library.audio.media_conversion": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\media_conversion.py", "sha256": "b94c47fbb460017428070e3918f3fb9fd809f33389d5f5a32a8ad8e41a78b944"}, "carr_library.audio.media_worker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\media_worker.py", "sha256": "bb78764ec3d041888a50eea7df9cfa43d6c0e8cdab080fba51c6ad09349632d3"}, "carr_library.audio.media_types": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\media_types.py", "sha256": "cf6f243ba10cc6fce1a4d1b95b49630b2cd8e5316d7f7c25cd36c10001617de8"}, "carr_library.audio.jobs": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py", "sha256": "c657cd7ec40643e4a3e44e56bbb9dfb84d73807ef39e599243cc2bdece04b09d"}, "carr_library.audio.publishing": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\publishing.py", "sha256": "b8e58d35d1936b5049acf8976fe4ff8fa2549fb6ec97efb00cad1543e5183622"}, "carr_library.audio.capture_process": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_process.py", "sha256": "6cf641160ee4341334a8f0951e96dab5fa623b12eae70262b11b60955fa22ca1"}, "carr_library.audio.capture_types": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_types.py", "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"}, "carr_library.audio.cleanup": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\cleanup.py", "sha256": "1fba0984db8ab783040d52804dbb8bd71db835349560d518039346223e395245"}, "carr_library.audio.runtime": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\runtime.py", "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9"}, "carr_library.audio.ffmpeg": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\ffmpeg.py", "sha256": "6166c7891961bd0355188220726e588df83159b16041ce261c662295ad39c16a"}, "carr_library.research.export_file": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\research\\export_file.py", "sha256": "2d7f17f9fa6d521cc3d42a0c87dde46f0d306d1951af69d2d6e8a082fa9c96db"}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "d8f385a9beb3cd5acb890226c8764a4ad403d27bf8c0ff60c5d3ee33a23f84d6"}, "carr_library.operations.models": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\models.py", "sha256": "cb711ae7bde38c77fe039678afe1b57b56bd85d653fb982284fbef43f62b2545"}}, "script_identity": {"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py": "e120dde32582a3c8b82c0aef430960b9bccf419bee69c52b1ae8c5f36f2d0b8a", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_speech_preparation_smoke.py": "3fd8a18c613cc7360a42b3cc17ef59f0d12640564cc0f07c369923a26681d835"}, "processor_identity": {"D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf", "D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffprobe.exe": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "physical_audio": "NOT_RUN", "native_file_picker": "NOT_RUN", "NVDA": "NOT_RUN", "controlled_seams": ["authored audio, chapter metadata and cover pixels", "hold after genuine review and committed export results"]}
+2026-11-28T20:26:13.8176075Z 
+2026-11-28T20:26:23.8795102Z {"status": "PASS", "proof": "native-media-metadata", "phase": "after", "head": "31d2a998e537cb5603bf6ea6c5037f5d5ef1138b", "package_python_files": 407, "package_entries": 479, "selected_files": 23, "source_files": 1163, "dist_info_files": 20, "inventory_sha256": "17bc5282639f604c9b62e5e162ba8b75135a39326340171e2619e736711c21b0"}
+2026-11-28T20:26:23.9843761Z {"status": "PASS", "native": "media-metadata", "checks": ["current_tools_command", "typed_review_and_explicit_accept", "actual_packets_tags_cover_chapters", "exact_sources_unchanged", "one_current_executor", "cancelled_genuine_review_no_grant", "closed_observer_committed_export", "native_death_committed_export", "genuine_late_callbacks_withdrawn", "current_resource_cleanup", "bindings_before_after"], "native_key_checks": 634, "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"}
+2026-11-28T20:26:24.0545637Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T20:26:24.0546137Z with:
+2026-11-28T20:26:24.0546625Z   name: canonical-media-metadata-native-native-31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:26:24.0547185Z   path: carr-library/ci-media-metadata-native/
+2026-11-28T20:26:24.0547533Z   if-no-files-found: error
+2026-11-28T20:26:24.0547818Z   retention-days: 14
+2026-11-28T20:26:24.0548100Z   compression-level: 6
+2026-11-28T20:26:24.0548372Z   overwrite: false
+2026-11-28T20:26:24.0548650Z   include-hidden-files: false
+2026-11-28T20:26:24.0548922Z   archive: true
+2026-11-28T20:26:24.0549174Z env:
+2026-11-28T20:26:24.0549475Z   CARR_COMPONENT_HEAD: 31d2a998e537cb5603bf6ea6c5037f5d5ef1138b
+2026-11-28T20:26:24.0549834Z   PYTHONUTF8: 1
+2026-11-28T20:26:24.0550096Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:26:24.0550383Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:26:24.0550742Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:26:24.0551067Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:26:24.0551392Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:26:24.0551660Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:26:24.0551930Z   DO_NOT_TRACK: 1
+2026-11-28T20:26:24.0552406Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:26:24.0552866Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:26:24.0553375Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:26:24.0553822Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:26:24.0554234Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:26:24.0554692Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T20:26:24.0555122Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T20:26:24.0555507Z ##[endgroup]
+2026-11-28T20:26:24.2278013Z With the provided path, there will be 7 files uploaded
+2026-11-28T20:26:24.2282872Z Artifact name is valid!
+2026-11-28T20:26:24.2284269Z Root directory input is valid!
+2026-11-28T20:26:24.5260658Z Uploading artifact: canonical-media-metadata-native-native-31d2a998e537cb5603bf6ea6c5037f5d5ef1138b.zip
+2026-11-28T20:26:24.5261806Z Beginning upload of artifact content to blob storage
+2026-11-28T20:26:24.7286243Z Uploaded bytes 179228
+2026-11-28T20:26:24.7579715Z Finished uploading artifact content to blob storage!
+2026-11-28T20:26:24.7582111Z SHA256 digest of uploaded artifact is 25d2f746ab8ec17d35cd4b994c425cdc3a271111a65b31bf5de4d5fd621bde88
+2026-11-28T20:26:24.7585134Z Finalizing artifact upload
+2026-11-28T20:26:25.1326338Z Artifact canonical-media-metadata-native-native-31d2a998e537cb5603bf6ea6c5037f5d5ef1138b successfully finalized. Artifact ID 15279747582
+2026-11-28T20:26:25.1328227Z Artifact canonical-media-metadata-native-native-31d2a998e537cb5603bf6ea6c5037f5d5ef1138b has been successfully uploaded! Final size is 179228 bytes. Artifact ID is 15279747582
+2026-11-28T20:26:25.1332810Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177352661/artifacts/15279747582
+2026-11-28T20:26:25.1692182Z Post job cleanup.
+2026-11-28T20:26:25.3438226Z Post job cleanup.
+2026-11-28T20:26:25.5705268Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T20:26:25.6087200Z git version 2.56.1.windows.1
+2026-11-28T20:26:25.6139033Z Temporarily overriding HOME='D:\a\_temp\fd0698c4-4576-4657-b722-aab6454ef589' before making global git config changes
+2026-11-28T20:26:25.6140209Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:26:25.6150020Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:26:25.6503874Z Removing SSH command configuration
+2026-11-28T20:26:25.6517505Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:26:25.6868546Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:26:26.1856896Z Removing HTTP extra header
+2026-11-28T20:26:26.1870164Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:26:26.2179864Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:26:26.6881573Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:26:26.6893034Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:26:26.7203610Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:26:27.2529799Z Cleaning up orphan processes

@@ -1,0 +1,76 @@
+{
+  "schema": "carr-exact-source-overlay/1",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "created_at": "2026-11-28 20:44:59 UTC",
+  "status": "SOURCE_REVIEW_PENDING",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "preimage": "2e03c08c0511287dd5e6dfbbd6f3d3565a928792",
+      "sha": "11f00346bba4fa09491646b59c5e84bbe516e0f9"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "preimage": "f5c7da411569cfabed560530997f77a2f0580740",
+      "sha": "2234e1116322be0eae85c003834d4b9f16f48cdf"
+    },
+    {
+      "path": "carr-library/src/carr_library/batch_import_cli.py",
+      "preimage": null,
+      "sha": "7f9ad03292235c0647e7e2c2b1c2202a5b636628"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center.py",
+      "preimage": "23b2f23724f22f6197419476b01657674df2f793",
+      "sha": "bd14da99a4608f7dfff7bb16e17f8038001e2c26"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "preimage": "7915d2036fec1a49339f641a6f437e99e969fcf5",
+      "sha": "a6ef39101d3e984e4daa8f85df5dec613427f939"
+    },
+    {
+      "path": "carr-library/tests/ui/test_atomic_import_group.py",
+      "preimage": null,
+      "sha": "4a171ff93b47d58c7e5c58a3f2b9d300b95b95cf"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_batch_cli.py",
+      "preimage": null,
+      "sha": "0670031061c92ab63b7e5961c6829369864061e0"
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "preimage": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea",
+      "sha": "9c095595c57d056526fd545e8c183628b73a87d4"
+    }
+  ],
+  "dependencies": {
+    "app": "d4003207d00cfa778e040cf9724ee3ff37889c9e",
+    "publisher": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac",
+    "streamed": "9fadc9808c4a9797e98dea658c473fc2ef21e14e",
+    "policy": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c",
+    "batch": "c8147e8af4cb0360a320f6e6e78505e879a6e98c"
+  },
+  "notes": [
+    "Unchecked by default; checked new plans use existing paged v3 OriginalTextProfile(64MiB,8MiB,256). No durable atomic policy field or automatic conversion.",
+    "Checked Start validates saved exact original-TXT eligibility and captures immutable policy and owner before existing Desktop worker admission; actual backend revalidates saved plans.",
+    "No second worker or library service. CLI only opens an existing library and runs an existing saved batch.",
+    "Current-token duplicate completion now also checks busy before touching controls; real completed-group holds test duplicate done/failed delivery.",
+    "Fifteen authored UI cases and fourteen isolated CLI cases; every previously authored test body is retained. CLI completion is printed only after its current library owner closes.",
+    "Added genuine isolated CLI refusal control delegates a completed two-source import, verifies actual SQL receipts, calls actual close_search, then returns False only at the observed close-result seam. Actual durable completed result and source/copy remain asserted; no successful import result is fabricated.",
+    "Native extension retains the original 90-second ImportCenter scenario and real layout/footer/Tab/reopen actions; adds explicit checkbox and Start keys, actual two-source group in one delegated current worker, old-plan refusal and saved reopen with default opt-in false. Authored folder selection and delegating worker observer are disclosed. This existing source-path native probe does not claim installed mode.",
+    "The CLI close-refusal observer wraps only the real first CLI opener result and restores the actual opener immediately, leaving all prelaunch/postchild recovery LibraryApp owners untouched. The held bound close genuinely executes before returning the controlled False."
+  ],
+  "previous_manifest": "f110b37ab2d49282007f114ef0964bc4db24e1d4",
+  "authored_cases": {
+    "ui": 15,
+    "cli": 14,
+    "collection": "NOT_RUN"
+  },
+  "reviews": {
+    "original_api_tests": "e90f614d63bbb024a94f4ffefb676ad68798b950",
+    "closure_and_native": "SOURCE_REVIEW_PENDING",
+    "native": "cdace2402e423b3d8b4f45d7c90926656f309bb5"
+  }
+}

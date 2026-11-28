@@ -1,0 +1,104 @@
+{
+  "schema": "carr-completed-ci-evidence/1",
+  "recorded_at": "2026-11-28 20:40 UTC",
+  "source_commit": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run_id": 46172162899,
+  "job_id": 141062781258,
+  "scope": "word-windows-state",
+  "outcome": "FAIL",
+  "raw_log_blob": "7db2e904964dacd642a03e58ba5ca6519b511b3d",
+  "raw_readback_exact": true,
+  "summary": {
+    "source_collection_errors": 4,
+    "source_passed": 0,
+    "installed_passed": 37,
+    "installed_suites": 4,
+    "reason": "attempted relative import with no known parent package",
+    "affected_source_suites": [
+      "tests/citations/test_word_com_recovery.py",
+      "tests/citations/test_word_com_documents.py",
+      "tests/citations/test_word_com_datastore.py",
+      "tests/citations/test_word_com_runtime.py"
+    ],
+    "correction": "Genuine citations test package initializer is selected in later 518/910; those later outcomes are not inferred."
+  },
+  "identity_proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 19,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 19,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 19,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 19,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    }
+  ],
+  "native_reports": [],
+  "pytest_summaries": [
+    "2026-11-28T20:26:35.4261539Z ============================== 1 error in 0.55s ===============================\r",
+    "2026-11-28T20:26:35.4420672Z ============================== 1 error in 0.56s ===============================\r",
+    "2026-11-28T20:26:36.3010941Z ============================== 1 error in 0.50s ===============================\r",
+    "2026-11-28T20:26:36.3162930Z ============================== 1 error in 0.51s ===============================\r",
+    "2026-11-28T20:29:26.6691691Z ======================= 12 passed in 157.15s (0:02:37) ========================\r",
+    "2026-11-28T20:31:14.7966695Z ======================== 6 passed in 107.63s (0:01:47) ========================\r",
+    "2026-11-28T20:31:15.4556986Z ============================= 13 passed in 0.18s ==============================\r",
+    "2026-11-28T20:32:07.4026753Z ======================== 6 passed in 317.87s (0:05:17) ========================\r"
+  ],
+  "artifact": {
+    "id": 15279359010,
+    "name": "canonical-word-controls-windows-2022-word-state-4c8689770894a07201e049fc72286fbd7d597f15",
+    "size_in_bytes": 342740,
+    "digest": "sha256:e6f954c2bc2fff8ddf96708ae165f551ceb69c68406945584f49164bfc406eac",
+    "workflow_run": {
+      "id": 46172162899,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/canonical-integrity-finish-20261127",
+      "head_sha": "4c8689770894a07201e049fc72286fbd7d597f15"
+    }
+  },
+  "limits": [
+    "This is evidence for the exact recorded commit only.",
+    "Native controlled authored inputs and genuine-result holds remain disclosed in the actual report.",
+    "No physical listening, native file-picker or NVDA qualification is inferred; Microsoft Word availability is unrelated to metadata-native."
+  ]
+}

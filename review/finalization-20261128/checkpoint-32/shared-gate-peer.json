@@ -1,0 +1,30 @@
+{
+  "schema": "carr-source-review/1",
+  "reviewer": "import_recovery_review",
+  "status": "SOURCE_APPROVE",
+  "recorded_utc": "2026-11-28 20:51:48 UTC",
+  "scope": "Finite shared atomic-import group gate and maintained V3 admission; source only.",
+  "paths": [
+    {
+      "path": ".github/workflows/carr-canonical-atomic-import-groups-review.yml",
+      "before": "bab0b1c84a19e1bb08eb94fb5e865c04ede14774",
+      "after": "f6ef113c427a535570691417ab0ee8b4903f52a1"
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before": "ec75121b8211987e5c0ff7bb4f2bbc02c9d617bb",
+      "after": "6549ee8acee64de2432b0ef8f6d4d27cffb752c5"
+    }
+  ],
+  "public_source_approval": "34c54f87aabecd135853a431e895e2dcdb5f1a94",
+  "findings": [
+    "Full mechanical gate diff adds exactly __main__.py, batch_import_cli.py and ui/import_center.py to the selected inventory (35 unique origins), plus the actual CLI and four suite compile targets.",
+    "Both ordinary-source and isolated-installed lists retain all 19 original suites and append the same four current UI/CLI suites, for 23 unique common suites; the existing Linux-only research capacity POSIX suite is unchanged.",
+    "The current 15-case UI and 14-case CLI suites are included along with both retained ImportCenter and saved-page suites. The exact test/source boundaries were separately reviewed; no native UI qualification is implied.",
+    "Full committed source, package/bootstrap/assets, installed distribution metadata, exact event head and helper before/after proof are retained. Installed execution is still attempted independently after source failure, with the same strict nonempty/no-skip runner, two workers, 12-minute contexts and 35-minute jobs.",
+    "The full V3 diff contains only the explicit new workflow path in push and pull_request path filters and one same-commit reusable call. All 22 prior reusable calls and base gate content remain byte-exact.",
+    "No product, acceptance oracle, worker policy, deadline, package pin or existing gate is removed or weakened."
+  ],
+  "runtime": "NOT_RUN for the shared successor. Core component 3c9dc266f04dde6ae88e320c042305a533d01c4c has its own pending actual run; no PASS is transferred.",
+  "authority": "Root owns shared/final ref publication."
+}
