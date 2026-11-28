@@ -1,0 +1,28 @@
+name: Fixed Linux audio archive inventory
+on:
+  push:
+    branches: [carr/linux-audio-archive-review-20261128]
+permissions:
+  contents: read
+concurrency:
+  group: fixed-linux-audio-inventory-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Inspect exact pinned archive headers without native execution
+        timeout-minutes: 6
+        env:
+          CARR_EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          python -I -B .github/diagnostics/probe_linux_audio_archive.py --expected-head "$CARR_EXPECTED_HEAD"
