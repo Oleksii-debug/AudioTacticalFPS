@@ -2100,8 +2100,9 @@ def protected_post_c31_oracle(source, config, current):
     return current, populations
 
 
-# This finite composition is deliberately UNREADY until the actual collection
-# and final source are reviewed. No caller can supply alternate source pins.
+# These exact source and collection values were independently reconciled at
+# eedbe512b236edceeddaf7b7596490e935841d86. Actual candidate/run/artifact
+# targets remain unbound in the separate input. No caller may replace these pins.
 CANONICAL_OVERLAY_PATH = "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_CANONICAL_20261128.json"
 CANONICAL_WHEEL_PATH = "carr-library/docs/validation/FINAL_MAIN_PUBLIC_WHEEL_READ_CANONICAL_20261128.json"
 CANONICAL_ROOT_ADDITIONS = [
@@ -2158,45 +2159,198 @@ CANONICAL_HISTORY_FILES = [
     }
 ]
 CANONICAL_REVIEWED_BINDINGS = [
-    {"path": ".github/workflows/carr-windows.yml", "blob": None, "sha256": None},
-    {"path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_20261127.json", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/build_windows_bundle.py", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/probe_standard_update_windows.py", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/source_wheel.py", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/spellcheck-sbom.json", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/spellcheck.lock", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/windows-integrated-cp311.lock", "blob": None, "sha256": None},
-    {"path": "carr-library/packaging/windows-integrated-sbom.cdx.json", "blob": None, "sha256": None},
-    {"path": "carr-library/pyproject.toml", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/assistant_interactive_acceptance_oracle.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/ci_check.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/ci_standard_installer.ps1", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/ci_standard_update.ps1", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/ci_watchdog.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/current_source_binding.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/current_source_binding.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/local_translation_acceptance.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/local_translation_oracles.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/qualify_reader_appearance.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/qualify_standard_library.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/r7_native_gate.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/r7_native_oracles.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/reader_appearance_acceptance_oracle.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/reader_interactive_native_gate.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/repack_spellcheck.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/standard_qualification_shell_acceptance.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/translation_scope_acceptance.py", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/translation_scope_oracles.json", "blob": None, "sha256": None},
-    {"path": "carr-library/scripts/v3_acceptance_oracles.json", "blob": None, "sha256": None},
-    {"path": "carr-library/src/carr_library/reader/spellcheck_backend.json", "blob": None, "sha256": None},
-    {"path": "carr-library/tests/loopback/test_local_planning.py", "blob": None, "sha256": None},
+    {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "2122f7a0d126e22bd420966968e01c3279476406",
+        "sha256": "60f08a02d03651c757f16677c56c2ec13347c39173795d2e25d80c59e70a51b7"
+    },
+    {
+        "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_20261127.json",
+        "blob": "955081bda0d4a47d8eff6200a010943da7bd0cf2",
+        "sha256": "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188"
+    },
+    {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "blob": "c1537000fcce4cc7e07f297967c49b6dbd7003c1",
+        "sha256": "4407c54763341669280b58ab1fdd026cc67135a271b11c8a39b8e63a96f484b5"
+    },
+    {
+        "path": "carr-library/packaging/probe_standard_update_windows.py",
+        "blob": "3ac3401e48e937c78142e8d296cb408f32df0429",
+        "sha256": "103c1eff3fa1e6d18dedf0dd588c3024eaef4e79f320a1cf9d9a16c9995cb44e"
+    },
+    {
+        "path": "carr-library/packaging/source_wheel.py",
+        "blob": "bba3d0cda29b475d51347434d832af9187840547",
+        "sha256": "fbac5259cba4dc89269d114482f2f0af8ae464ecac84e2505860263f64375d85"
+    },
+    {
+        "path": "carr-library/packaging/spellcheck-sbom.json",
+        "blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+        "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016"
+    },
+    {
+        "path": "carr-library/packaging/spellcheck.lock",
+        "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+        "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da"
+    },
+    {
+        "path": "carr-library/packaging/windows-integrated-cp311.lock",
+        "blob": "d2ced1652d80b33680a7247ca1afa47fd271d8f4",
+        "sha256": "12d587307f4ca4ebfadc881726ee9f0710b2f58af797fdebd5d4a732cc803edd"
+    },
+    {
+        "path": "carr-library/packaging/windows-integrated-sbom.cdx.json",
+        "blob": "6b6b40dfa5689d3b9a9f2229a36adee29c0ead5a",
+        "sha256": "a8e0dd50c3eeb598c6b33f00057aea9fed4749367b434796be57813eac9e6a79"
+    },
+    {
+        "path": "carr-library/pyproject.toml",
+        "blob": "fbd760b50129533fc3a42e9a0ad88d34c662c68c",
+        "sha256": "c0c05f0eddb51964c9346b1eaa8457f684c1350ac5a1f5c18f314d6a5058fbc4"
+    },
+    {
+        "path": "carr-library/scripts/assistant_interactive_acceptance_oracle.json",
+        "blob": "5dd9328ec9cac5b2d00de3ea38328ddc36b87617",
+        "sha256": "4f416bb58d7931a9c2d2d9042a40fea5c35867c8418cc93eed5925f5cb7fe261"
+    },
+    {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+        "sha256": "ee91d04defed67f22b990ae409779c553b03bf8835668d6259fe8f3aeeae86c8"
+    },
+    {
+        "path": "carr-library/scripts/ci_standard_installer.ps1",
+        "blob": "f1c00bcdb02b520316d2d9832f0ce4ce61bd2905",
+        "sha256": "4f3a33aee06fd2d471f710ee6ed6db57623a2db6fcd644c2c25a4a643e4304d1"
+    },
+    {
+        "path": "carr-library/scripts/ci_standard_update.ps1",
+        "blob": "0c949fa71eb4e3ebc9e542a42f7f4334347f9e5b",
+        "sha256": "0fd46978c914302545533b9d6faa708475f4830b77b9112fa15f6d9ab224fa7a"
+    },
+    {
+        "path": "carr-library/scripts/ci_watchdog.py",
+        "blob": "10482b73dca31ab90796f4c2c2dcc105c20c9969",
+        "sha256": "e02be6a6c3406bdf1d9d4c24673363894d03a1ee7948b3b77d6b20fcc2bfc057"
+    },
+    {
+        "path": "carr-library/scripts/current_source_binding.json",
+        "blob": "18d33e57f6a8916f62ac7cbfd93ec4ea045ce612",
+        "sha256": "2a9262c87131f8a14d39bb5620b0d9a589480b28d7e2187260d1e3326441c4ae"
+    },
+    {
+        "path": "carr-library/scripts/current_source_binding.py",
+        "blob": "88f7f89a900c4f317e85e64fcc3e8ada8255d1cb",
+        "sha256": "1ee4eb2f0620625a41cbb92d2e8ab9607dc1c7f8865db1cacda3aafc96806f91"
+    },
+    {
+        "path": "carr-library/scripts/local_translation_acceptance.py",
+        "blob": "a8b9da58abd0692b4c2d6cfcb93639fe63a7eee9",
+        "sha256": "7c40cb00b44c1c7d9e4bb2abc09ace5eaeebef3f5c355675a0fcb5a8de3b9a96"
+    },
+    {
+        "path": "carr-library/scripts/local_translation_oracles.json",
+        "blob": "1a47e740f1e02a76bc0b92751ccf597d67adfbe7",
+        "sha256": "7f593b89512bb298c145bbfc92da83e5d58272120907b4adaab586850b6a1ec8"
+    },
+    {
+        "path": "carr-library/scripts/qualify_reader_appearance.py",
+        "blob": "ddb136cfe174c4a92b381c14e1d3ce28b93fd0e9",
+        "sha256": "e4a50794feea26348efccc0ef59ce1bc5cd818eff005236f005571a4d680c042"
+    },
+    {
+        "path": "carr-library/scripts/qualify_standard_library.py",
+        "blob": "47e868ebfd69cab27a395cda436a4eece1c60643",
+        "sha256": "2d27dfb2266e8ddccc530066be985e61d267695f48ff32acdae8a87ed9b219a0"
+    },
+    {
+        "path": "carr-library/scripts/r7_native_gate.py",
+        "blob": "29e75a6415eb914894e9aec62b87b315ccb97f16",
+        "sha256": "45fc302646b0c6c4e6fa0783fabe6fafcecf43477360da137286c81af6353a5e"
+    },
+    {
+        "path": "carr-library/scripts/r7_native_oracles.json",
+        "blob": "41ef518188776ad2624b0945f339f50a43bf44a3",
+        "sha256": "0810b01b5b6952a59c634f38fce9c00997fadbbcacc6455bd8e00a7a32fee6ba"
+    },
+    {
+        "path": "carr-library/scripts/reader_appearance_acceptance_oracle.json",
+        "blob": "a63625ec4911c9258927fff5dd8f32e7efe9f665",
+        "sha256": "b9fa9c2723147856c443e46471af52a66541baf549419ec997503017a7bb302f"
+    },
+    {
+        "path": "carr-library/scripts/reader_interactive_native_gate.py",
+        "blob": "7e415972d50ae4851934e60e585b739add6242e4",
+        "sha256": "4d2a23ea94e0fb5c14c3ddf987eaf258cc77e8f4a6f8d913fa485f115dfdac2b"
+    },
+    {
+        "path": "carr-library/scripts/repack_spellcheck.py",
+        "blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+        "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d"
+    },
+    {
+        "path": "carr-library/scripts/standard_qualification_shell_acceptance.py",
+        "blob": "ec240ce21e39f261a09bf4403179be894c548e8d",
+        "sha256": "102db305ff704b743f696aad77df7b4d23ba8328dc310b710dff9b443b083d54"
+    },
+    {
+        "path": "carr-library/scripts/translation_scope_acceptance.py",
+        "blob": "60d841da5b74fde0ee8491899c12aa516b461851",
+        "sha256": "a27bcea6d5570cab5764828c861c033e75e8906d397b3daed1794add82aa3f82"
+    },
+    {
+        "path": "carr-library/scripts/translation_scope_oracles.json",
+        "blob": "2f2f032e4e3b8d3263e1a7bec1e5fe731bfab9d2",
+        "sha256": "d3a99994e83ccf97eb0dd7228fbfd189a8b98b2be29bafda915acb0abb10b046"
+    },
+    {
+        "path": "carr-library/scripts/v3_acceptance_oracles.json",
+        "blob": "5e310a4a3ce5636762dc163b58447f22e7214576",
+        "sha256": "b4f7c9158e2fbcd6a33bb2490335d5e16fefbedf2e515c4d497b57c437ca6a96"
+    },
+    {
+        "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+        "blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+        "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b"
+    },
+    {
+        "path": "carr-library/tests/loopback/test_local_planning.py",
+        "blob": "052f67e286ad8fd6eef5ca3274575dd6c177e9ab",
+        "sha256": "b4bacd663fc19e945db6b6f1fddff758b1993f7310e673357755ab84482dace7"
+    }
 ]
 CANONICAL_POPULATIONS = {
-    "source_modules": None, "source_cases": None, "source_selectors": None,
-    "installed_modules": None, "installed_cases": None, "installed_selectors": None,
+    "source_modules": 548,
+    "source_cases": 13196,
+    "source_selectors": 550,
+    "installed_modules": 421,
+    "installed_cases": 10296,
+    "installed_selectors": 425
 }
-CANONICAL_CENSUS_SHA256 = None
-CANONICAL_COLLECTION_RECEIPTS = []
+CANONICAL_CENSUS_SHA256 = "4f8b368dd6d769044859fe625970bc98608edbb64dd9ab7ca78a8b74f70896d1"
+CANONICAL_COLLECTION_RECEIPTS = [
+    {
+        "path": "carr-library/docs/evidence/canonical-final-selected-census-20261128.json",
+        "blob": "c2e678c76900e1953d4a6e2132ec1b528ac4b2c8",
+        "sha256": "13dffc4288ab90ac4bdacb3b93dcce60d5a02406f40e30fd75f0d9a1c1a8fc8a"
+    },
+    {
+        "path": "carr-library/docs/evidence/canonical-complete-module-functions-20261128.json",
+        "blob": "cbc2a6b6d9204082a039a6c089cbb1b7e05bce61",
+        "sha256": "10078ff739b5e7547f741e381eec0bf2ff20fe2450d149a820bec50b34ba4af9"
+    },
+    {
+        "path": "carr-library/docs/evidence/canonical-complete-qualified-functions-20261128.json",
+        "blob": "ab0d34b978c327b6379a97d051af7e488607483d",
+        "sha256": "a6f1c6a7244f4c5000941dd88bf11b3e926965355099ce476dddeb45db15cd35"
+    },
+    {
+        "path": "carr-library/docs/evidence/canonical-complete-collection-reconciliation-20261128.json",
+        "blob": "aa54dd6a06c89660f19ff3abb6109527be817fba",
+        "sha256": "d4f233b7d829318163a7220720fa1d0f13dbf6f909fe129319ba41d585ed87b7"
+    }
+]
 CANONICAL_METADATA = {}
 CANONICAL_BASE_PLAN_SHA256 = "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188"
 

@@ -1,7 +1,7 @@
 {
   "schema": "carr-canonical-main-inert-reader-design/1",
-  "status": "SOURCE_DRAFT_NOT_EXECUTED",
-  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "status": "SOURCE_AND_COLLECTION_PINNED_EXECUTION_UNREADY",
+  "parent": "3495c55ac94ede6e05e9cad3f07e8e3cf2d80cca",
   "prior_reader": {
     "commit": "d89009aac70edb7892bbbdc69bb3ddbb4a9f5a75",
     "path": "carr-library/scripts/main_artifact_reader.py",
@@ -11,58 +11,161 @@
   },
   "current_reader": {
     "path": "carr-library/scripts/main_artifact_reader.py",
-    "sha256": "dba8a6fb877d82cbb19e94c16bebf12d3f80446ad01a356a532abbf71052bbe6",
-    "bytes": 221074
+    "sha256": "f281191048bf33b521f3b1eb4e1e8f694ae0f8ab4778001363f9e5592cc24a9d",
+    "bytes": 226409
   },
   "source_context": {
-    "main_structural_draft": "f35d2bb5c4977bb6e496ff2227ce327ba58de180",
-    "main_draft_blob": "88beb2f0eb0a4ac7a8faf91225bcc089936d8d15",
-    "main_draft_is_final": false,
-    "actual_partial_collection_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
-    "collection_complete": false,
-    "missing_and_followup_populations": "The repaired media export/UI and managed-health populations plus bootstrap and ASR-boundary followup are not invented. Final exact qualified maps and current source pins remain null.",
-    "actual_census_identity_blocker": {
-      "observed_at": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
-      "modules": 3,
-      "invalid_function_entries": 5,
-      "affected_observed_cases": 8,
-      "cause": "a610 collector split nodeid on :: before removing parameter IDs",
-      "invalid_rows": [
-        {
-          "module": "tests.acquisition.test_acquisition_security",
-          "function": "1]",
-          "count": 4
+    "reviewed_source": "eedbe512b236edceeddaf7b7596490e935841d86",
+    "reviewed_tree": "2522556cab9f2c0fa444e8a9be70e4125bacea21",
+    "main_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+    "v3_blob": "5e310a4a3ce5636762dc163b58447f22e7214576",
+    "actual_main_candidate": "UNBOUND",
+    "collection_complete": true,
+    "collection_provenance_snapshots": [
+      {
+        "path": "carr-library/docs/evidence/canonical-final-selected-census-20261128.json",
+        "blob": "c2e678c76900e1953d4a6e2132ec1b528ac4b2c8",
+        "sha256": "13dffc4288ab90ac4bdacb3b93dcce60d5a02406f40e30fd75f0d9a1c1a8fc8a"
+      },
+      {
+        "path": "carr-library/docs/evidence/canonical-complete-module-functions-20261128.json",
+        "blob": "cbc2a6b6d9204082a039a6c089cbb1b7e05bce61",
+        "sha256": "10078ff739b5e7547f741e381eec0bf2ff20fe2450d149a820bec50b34ba4af9"
+      },
+      {
+        "path": "carr-library/docs/evidence/canonical-complete-qualified-functions-20261128.json",
+        "blob": "ab0d34b978c327b6379a97d051af7e488607483d",
+        "sha256": "a6f1c6a7244f4c5000941dd88bf11b3e926965355099ce476dddeb45db15cd35"
+      },
+      {
+        "path": "carr-library/docs/evidence/canonical-complete-collection-reconciliation-20261128.json",
+        "blob": "aa54dd6a06c89660f19ff3abb6109527be817fba",
+        "sha256": "d4f233b7d829318163a7220720fa1d0f13dbf6f909fe129319ba41d585ed87b7"
+      }
+    ],
+    "collection_runs": [
+      {
+        "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+        "run_id": 46151197822,
+        "job_id": 140998000036,
+        "conclusion": "failure",
+        "payload": {
+          "bytes": 1193402,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "fbb07d3e9ff01da7b68da900344852759f35ef863d2b360bc4774f5da7297026"
         },
-        {
-          "module": "tests.acquisition.test_acquisition_security",
-          "function": "]",
-          "count": 1
+        "log": {
+          "bytes": 1547803,
+          "sha256": "8697a535ca802710a036120a3f30e9a6ff1d563bee0ffb33a3d7dd6dc1943203"
         },
-        {
-          "module": "tests.acquisition.test_acquisition_security",
-          "function": "ffff:127.0.0.1]",
-          "count": 1
-        },
-        {
-          "module": "tests.acquisition.test_providers",
-          "function": "1]/paper.pdf]",
-          "count": 1
-        },
-        {
-          "module": "tests.reader.test_file_export",
-          "function": "$DATA]",
-          "count": 1
+        "artifact": {
+          "id": 15265873987,
+          "bytes": 588965,
+          "digest": "sha256:dc24906d3df83d335e7ccc5390271f156049c56e46106020c4e9da8ac006e652"
         }
-      ],
-      "collector_repair": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
-      "collector_repair_blob": "39945d1dc80f807d5675898033a9b8f7f0fa5e57",
-      "replacement_observed_counters": "PENDING_ACTUAL_COLLECTION",
-      "reader_acceptance_relaxed": false
-    }
+      },
+      {
+        "source_commit": "43b821b5f23fa595f0a33953bf1de5a1016fd2be",
+        "run_id": 46152338368,
+        "job_id": 141001492687,
+        "conclusion": "success",
+        "payload": {
+          "bytes": 6461,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "c1729f1acf7eb700526d6d73eb8e439b1d45996beded1024ce70668ed6569df5"
+        },
+        "log": {
+          "bytes": 269637,
+          "sha256": "3436263148be06cb603b95b1fb46171055ad3ad16827a95b2d4431600b92f5b6"
+        },
+        "artifact": {
+          "id": 15267156697,
+          "bytes": 436336,
+          "digest": "sha256:44dc1c36e9281f1ee4aa0ba77d8334919ae08af5b958b40547d6882077fe746b"
+        }
+      },
+      {
+        "source_commit": "5a53a9f4f2e472e5d2a86be2f03e511527721604",
+        "run_id": 46153998184,
+        "job_id": 141006517593,
+        "conclusion": "success",
+        "payload": {
+          "bytes": 7614,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "d68ba649736355923eb7f341263d16783c1cb4f7967cb55a079f7d5b6cf5e3c4"
+        },
+        "log": {
+          "bytes": 270745,
+          "sha256": "646281711c542bb8d5dae2c404b9f9278b3d7d4240f100cedfa11b4f410cb4fd"
+        },
+        "artifact": {
+          "id": 15266988497,
+          "bytes": 437725,
+          "digest": "sha256:213f9ac8241761ef03b25482d88dfdce65c6c1fb0f00f10db3819b56970d7f36"
+        }
+      },
+      {
+        "source_commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+        "run_id": 46155099359,
+        "job_id": 141009903805,
+        "conclusion": "success",
+        "payload": {
+          "bytes": 11783,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "849748e2ad0acb7be614b5942a41a143d00c78eabea511f77e847dc287e9a1a5"
+        },
+        "log": {
+          "bytes": 275836,
+          "sha256": "b422cd6d166a0c4c6d882cc9313e81bef90af2130e6243d3c41a52106022c753"
+        },
+        "artifact": {
+          "id": 15267403408,
+          "bytes": 439517,
+          "digest": "sha256:45b59bf0949a3d570e54a5561ca04a3c525ae6d3440f95ad49045609fe313a9c"
+        }
+      }
+    ],
+    "selected_census_sha256": "4f8b368dd6d769044859fe625970bc98608edbb64dd9ab7ca78a8b74f70896d1",
+    "observed_population_verification": {
+      "derived": {
+        "source": {
+          "modules": 548,
+          "cases": 13196,
+          "qualifiedOwners": 567,
+          "selectors": 550
+        },
+        "installed": {
+          "modules": 421,
+          "cases": 10296,
+          "qualifiedOwners": 428,
+          "selectors": 425
+        }
+      },
+      "weighted": 14082,
+      "weightedMatches": true,
+      "fullModules": 662,
+      "fullQualified": 681,
+      "fullCases": 14613,
+      "oldDrops": [],
+      "oldNonpopulationChanges": [],
+      "selectedPaths": 553,
+      "selectedPathSetMatches": true,
+      "testBlobIssues": [],
+      "exactSelectedDigest": "4f8b368dd6d769044859fe625970bc98608edbb64dd9ab7ca78a8b74f70896d1",
+      "expectedDigestMatches": true,
+      "sourceSelectorsMatchMain": true,
+      "installedSelectorsMatchMain": true,
+      "correctedRowsMatchAll": true
+    },
+    "runtime_acceptance": "NOT_RUN"
   },
   "scope": {
-    "new_paths": 6,
-    "existing_parent_files_changed": 0,
+    "modified_paths_in_this_successor": 4,
+    "new_paths": 0,
     "application_code_changed": false,
     "workflow_changed": false,
     "oracles_changed": false,
@@ -114,7 +217,7 @@
       "carr-library/tests/loopback/test_local_planning.py"
     ],
     "number": 32,
-    "final_git_and_sha256_pins": "UNBOUND",
+    "final_git_and_sha256_pins": "32 EXACT SOURCE BINDINGS AT eedbe512b236edceeddaf7b7596490e935841d86",
     "historical_declarations": [
       {
         "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_014B_20261128.json",
@@ -158,7 +261,169 @@
       }
     ],
     "base_plan_git_blob": "955081bda0d4a47d8eff6200a010943da7bd0cf2",
-    "base_plan_sha256": "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188"
+    "base_plan_sha256": "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188",
+    "current_source_bindings": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "2122f7a0d126e22bd420966968e01c3279476406",
+        "sha256": "60f08a02d03651c757f16677c56c2ec13347c39173795d2e25d80c59e70a51b7"
+      },
+      {
+        "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_20261127.json",
+        "blob": "955081bda0d4a47d8eff6200a010943da7bd0cf2",
+        "sha256": "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "blob": "c1537000fcce4cc7e07f297967c49b6dbd7003c1",
+        "sha256": "4407c54763341669280b58ab1fdd026cc67135a271b11c8a39b8e63a96f484b5"
+      },
+      {
+        "path": "carr-library/packaging/probe_standard_update_windows.py",
+        "blob": "3ac3401e48e937c78142e8d296cb408f32df0429",
+        "sha256": "103c1eff3fa1e6d18dedf0dd588c3024eaef4e79f320a1cf9d9a16c9995cb44e"
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "blob": "bba3d0cda29b475d51347434d832af9187840547",
+        "sha256": "fbac5259cba4dc89269d114482f2f0af8ae464ecac84e2505860263f64375d85"
+      },
+      {
+        "path": "carr-library/packaging/spellcheck-sbom.json",
+        "blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+        "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016"
+      },
+      {
+        "path": "carr-library/packaging/spellcheck.lock",
+        "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+        "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da"
+      },
+      {
+        "path": "carr-library/packaging/windows-integrated-cp311.lock",
+        "blob": "d2ced1652d80b33680a7247ca1afa47fd271d8f4",
+        "sha256": "12d587307f4ca4ebfadc881726ee9f0710b2f58af797fdebd5d4a732cc803edd"
+      },
+      {
+        "path": "carr-library/packaging/windows-integrated-sbom.cdx.json",
+        "blob": "6b6b40dfa5689d3b9a9f2229a36adee29c0ead5a",
+        "sha256": "a8e0dd50c3eeb598c6b33f00057aea9fed4749367b434796be57813eac9e6a79"
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "blob": "fbd760b50129533fc3a42e9a0ad88d34c662c68c",
+        "sha256": "c0c05f0eddb51964c9346b1eaa8457f684c1350ac5a1f5c18f314d6a5058fbc4"
+      },
+      {
+        "path": "carr-library/scripts/assistant_interactive_acceptance_oracle.json",
+        "blob": "5dd9328ec9cac5b2d00de3ea38328ddc36b87617",
+        "sha256": "4f416bb58d7931a9c2d2d9042a40fea5c35867c8418cc93eed5925f5cb7fe261"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+        "sha256": "ee91d04defed67f22b990ae409779c553b03bf8835668d6259fe8f3aeeae86c8"
+      },
+      {
+        "path": "carr-library/scripts/ci_standard_installer.ps1",
+        "blob": "f1c00bcdb02b520316d2d9832f0ce4ce61bd2905",
+        "sha256": "4f3a33aee06fd2d471f710ee6ed6db57623a2db6fcd644c2c25a4a643e4304d1"
+      },
+      {
+        "path": "carr-library/scripts/ci_standard_update.ps1",
+        "blob": "0c949fa71eb4e3ebc9e542a42f7f4334347f9e5b",
+        "sha256": "0fd46978c914302545533b9d6faa708475f4830b77b9112fa15f6d9ab224fa7a"
+      },
+      {
+        "path": "carr-library/scripts/ci_watchdog.py",
+        "blob": "10482b73dca31ab90796f4c2c2dcc105c20c9969",
+        "sha256": "e02be6a6c3406bdf1d9d4c24673363894d03a1ee7948b3b77d6b20fcc2bfc057"
+      },
+      {
+        "path": "carr-library/scripts/current_source_binding.json",
+        "blob": "18d33e57f6a8916f62ac7cbfd93ec4ea045ce612",
+        "sha256": "2a9262c87131f8a14d39bb5620b0d9a589480b28d7e2187260d1e3326441c4ae"
+      },
+      {
+        "path": "carr-library/scripts/current_source_binding.py",
+        "blob": "88f7f89a900c4f317e85e64fcc3e8ada8255d1cb",
+        "sha256": "1ee4eb2f0620625a41cbb92d2e8ab9607dc1c7f8865db1cacda3aafc96806f91"
+      },
+      {
+        "path": "carr-library/scripts/local_translation_acceptance.py",
+        "blob": "a8b9da58abd0692b4c2d6cfcb93639fe63a7eee9",
+        "sha256": "7c40cb00b44c1c7d9e4bb2abc09ace5eaeebef3f5c355675a0fcb5a8de3b9a96"
+      },
+      {
+        "path": "carr-library/scripts/local_translation_oracles.json",
+        "blob": "1a47e740f1e02a76bc0b92751ccf597d67adfbe7",
+        "sha256": "7f593b89512bb298c145bbfc92da83e5d58272120907b4adaab586850b6a1ec8"
+      },
+      {
+        "path": "carr-library/scripts/qualify_reader_appearance.py",
+        "blob": "ddb136cfe174c4a92b381c14e1d3ce28b93fd0e9",
+        "sha256": "e4a50794feea26348efccc0ef59ce1bc5cd818eff005236f005571a4d680c042"
+      },
+      {
+        "path": "carr-library/scripts/qualify_standard_library.py",
+        "blob": "47e868ebfd69cab27a395cda436a4eece1c60643",
+        "sha256": "2d27dfb2266e8ddccc530066be985e61d267695f48ff32acdae8a87ed9b219a0"
+      },
+      {
+        "path": "carr-library/scripts/r7_native_gate.py",
+        "blob": "29e75a6415eb914894e9aec62b87b315ccb97f16",
+        "sha256": "45fc302646b0c6c4e6fa0783fabe6fafcecf43477360da137286c81af6353a5e"
+      },
+      {
+        "path": "carr-library/scripts/r7_native_oracles.json",
+        "blob": "41ef518188776ad2624b0945f339f50a43bf44a3",
+        "sha256": "0810b01b5b6952a59c634f38fce9c00997fadbbcacc6455bd8e00a7a32fee6ba"
+      },
+      {
+        "path": "carr-library/scripts/reader_appearance_acceptance_oracle.json",
+        "blob": "a63625ec4911c9258927fff5dd8f32e7efe9f665",
+        "sha256": "b9fa9c2723147856c443e46471af52a66541baf549419ec997503017a7bb302f"
+      },
+      {
+        "path": "carr-library/scripts/reader_interactive_native_gate.py",
+        "blob": "7e415972d50ae4851934e60e585b739add6242e4",
+        "sha256": "4d2a23ea94e0fb5c14c3ddf987eaf258cc77e8f4a6f8d913fa485f115dfdac2b"
+      },
+      {
+        "path": "carr-library/scripts/repack_spellcheck.py",
+        "blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+        "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d"
+      },
+      {
+        "path": "carr-library/scripts/standard_qualification_shell_acceptance.py",
+        "blob": "ec240ce21e39f261a09bf4403179be894c548e8d",
+        "sha256": "102db305ff704b743f696aad77df7b4d23ba8328dc310b710dff9b443b083d54"
+      },
+      {
+        "path": "carr-library/scripts/translation_scope_acceptance.py",
+        "blob": "60d841da5b74fde0ee8491899c12aa516b461851",
+        "sha256": "a27bcea6d5570cab5764828c861c033e75e8906d397b3daed1794add82aa3f82"
+      },
+      {
+        "path": "carr-library/scripts/translation_scope_oracles.json",
+        "blob": "2f2f032e4e3b8d3263e1a7bec1e5fe731bfab9d2",
+        "sha256": "d3a99994e83ccf97eb0dd7228fbfd189a8b98b2be29bafda915acb0abb10b046"
+      },
+      {
+        "path": "carr-library/scripts/v3_acceptance_oracles.json",
+        "blob": "5e310a4a3ce5636762dc163b58447f22e7214576",
+        "sha256": "b4f7c9158e2fbcd6a33bb2490335d5e16fefbedf2e515c4d497b57c437ca6a96"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+        "blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+        "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_local_planning.py",
+        "blob": "052f67e286ad8fd6eef5ca3274575dd6c177e9ab",
+        "sha256": "b4bacd663fc19e945db6b6f1fddff758b1993f7310e673357755ab84482dace7"
+      }
+    ]
   },
   "population_rules": [
     "Read the final workflow's complete literal source sequence, including the retained bootstrap module and both directory selectors. Preserve repeated directory/file execution multiplicity; do not deduplicate.",
@@ -278,7 +543,7 @@
   "exact_source_delta": {
     "declared_seams": 25,
     "inverse_reconstructs_prior_reader": true,
-    "new_helper_block_sha256": "6d89124cc50aaa849e334653b070dbd8ed25d9568e2800802f3abbb5a2f6d96b",
+    "new_helper_block_sha256": "9d208013e012d4c7a882cbd2432103a163c30a50c7a57506bb734a4d34d0a376",
     "new_helper_block_removal": "Remove the exact CANONICAL constants/functions block before self_check, then invert the remaining 24 unique-context seams below.",
     "other_inverse_hunks": [
       {
@@ -495,26 +760,26 @@
     }
   },
   "materialization_required": [
-    "Obtain the complete actual collection receipts and exact selected qualified maps after the observed collection repairs/followups.",
-    "Pin all 32 final source blobs and SHA256 values in CANONICAL_REVIEWED_BINDINGS and the canonical declaration; final main and binding config remain root-owned.",
-    "Pin exact observed populations, qualified census digest, test Git map and immutable collection receipt bindings in script constants and the canonical declaration; compare all baseline and added cases, without guessing missing data.",
-    "Materialize all eight historical snapshots at their exact immutable bytes and preserve the old 955 base plan.",
-    "Bind the same final source/tree/run/job/attempt in the canonical config, overlay and wheel selection. Keep artifact metadata null until the completed exact job's actual artifact exists.",
-    "Review and actually run the in-memory 76-refusal/15-positive parser controls before trusting a new parser result; this draft does not claim their execution.",
-    "Only after actual completed metadata and source review, root may finalize all artifact pins and launch the separate inert reader. No launch/ref permission is delegated by this document."
+    "The four collected provenance documents are already in the reviewed final source tree and must remain present at their exact pinned bytes when this reader is materialized there; this four-file update does not duplicate or rewrite them.",
+    "Retain all eight immutable historical reader snapshots and the old 955 base plan. The active main_artifact_reader.json remains a root-owned materialization step.",
+    "Freeze the eventual candidate and bind the same source/tree/run/job/attempt into the active canonical config, canonical overlay and wheel locator. All these target values currently remain null.",
+    "Supply exact completed artifact id/name/bytes/SHA from actual metadata only after the required main execution has completed. Bounds remain unchanged; a measured oversize requires a separate finite review.",
+    "Preserve the source-specific parser-control result once observed; this source/value pinning does not claim a parser run or application execution.",
+    "Root retains all launch/ref/promotion authority."
   ],
   "limits": {
     "syntax_check": "NOT_RUN",
-    "parser_controls": "NOT_RUN",
+    "parser_controls": "PENDING_ROOT_RESULT",
     "artifact_read": "NOT_RUN",
     "application_execution": "NOT_RUN",
     "full_v3": "NOT_QUALIFIED",
     "historical_pass_transfer": false
   },
   "source_review": {
-    "previous_checkpoint": "ed49010b600fc82ca568c0267a4baefe5e13d57e",
-    "capacity_scope": "Qualified census, literal selections and full current source/installed binding; SOURCE_GO_NOT_EXECUTED",
-    "successor_executable_delta": "One pure refusal control for the actual malformed $DATA] leaf with otherwise consistent aggregate and qualified totals; acceptance predicates unchanged.",
-    "spelling_peer_review": "PENDING"
+    "reader_predecessor": "3495c55ac94ede6e05e9cad3f07e8e3cf2d80cca",
+    "capacity": "SOURCE_GO_NOT_EXECUTED for qualified census, literal selections, complete binding receipts and exact malformed-identity control.",
+    "payload": "SOURCE_GO_NOT_EXECUTED for exact spelling/SBOM/runtime/translation bodies and controls.",
+    "this_successor": "Only reviewed literal constants and external JSON declarations are populated. Every acceptance function and all 76 refusal/15 positive controls are unchanged.",
+    "current_actual_parser_controls": "PENDING_ROOT_RESULT"
   }
 }
