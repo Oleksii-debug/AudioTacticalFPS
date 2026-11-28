@@ -15,7 +15,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.audio.capture_types import AudioBudget, AudioCancelled, AudioError
-from carr_library.audio.ffmpeg import resolve_ffmpeg
+from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.audio.media_conversion import MediaConversionService
 from carr_library.audio import media_metadata as metadata
 from carr_library.audio import media_worker
