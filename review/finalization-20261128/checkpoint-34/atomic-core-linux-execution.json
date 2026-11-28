@@ -1,0 +1,557 @@
+{
+  "schema": "carr-review-evidence/1",
+  "recorded_utc": "2026-11-28 21:53:50 UTC",
+  "classification": "ACTUAL_LINUX_ATOMIC_CORE_COMPONENT_PASS",
+  "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+  "run_id": 46187208448,
+  "job_id": 141109671842,
+  "status": "completed",
+  "conclusion": "success",
+  "completed_at": "2026-11-28T21:49:03Z",
+  "raw_log_blob": "6dc67865983bb30670c109c87298a366d5beec04",
+  "contexts": {
+    "source": {
+      "before": {
+        "status": "PASS",
+        "proof": "source",
+        "phase": "before",
+        "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+        "package_python_files": 425,
+        "package_entries": 497,
+        "selected_files": 32,
+        "source_files": 1223,
+        "dist_info_files": 20,
+        "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+      },
+      "suites": [
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_atomic_group_authority.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.62
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_atomic_import_groups.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_batches.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_batch_scan.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.37
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_original_text_profile.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_profiled_batch_pages.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.12
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.73
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_canonical_publication_binding.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.35
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_process_ownership.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.21
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_isolated_launch.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.1
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_publication_boundary.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 19.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_stopped_worker_catalog_recovery.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 33.43
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_worker_publication.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 30.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_complete_pending_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.7
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.95
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_research_backup_capacity.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.27
+        },
+        {
+          "status": "PASS",
+          "path": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.63
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_research_backup_capacity_posix.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.43
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.86
+        }
+      ],
+      "after": {
+        "status": "PASS",
+        "proof": "source",
+        "phase": "after",
+        "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+        "package_python_files": 425,
+        "package_entries": 497,
+        "selected_files": 32,
+        "source_files": 1223,
+        "dist_info_files": 20,
+        "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+      },
+      "counts": {
+        "passed": 383,
+        "failed": 0,
+        "skipped": 0
+      },
+      "suite_count": 20,
+      "unique_suite_count": 20,
+      "failed_suites": []
+    },
+    "installed": {
+      "before": {
+        "status": "PASS",
+        "proof": "installed",
+        "phase": "before",
+        "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+        "package_python_files": 425,
+        "package_entries": 497,
+        "selected_files": 32,
+        "source_files": 1223,
+        "dist_info_files": 20,
+        "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+      },
+      "suites": [
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_atomic_group_authority.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.96
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_batches.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.73
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_atomic_import_groups.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.01
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_batch_scan.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.37
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_original_text_profile.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_profiled_batch_pages.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_canonical_publication_binding.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_process_ownership.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_isolated_launch.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_publication_boundary.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.16
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_worker_publication.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 26.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_stopped_worker_catalog_recovery.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_complete_pending_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.31
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.49
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_research_backup_capacity.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.74
+        },
+        {
+          "status": "PASS",
+          "path": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.57
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_research_backup_capacity_posix.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 26.38
+        }
+      ],
+      "after": {
+        "status": "PASS",
+        "proof": "installed",
+        "phase": "after",
+        "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+        "package_python_files": 425,
+        "package_entries": 497,
+        "selected_files": 32,
+        "source_files": 1223,
+        "dist_info_files": 20,
+        "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+      },
+      "counts": {
+        "passed": 383,
+        "failed": 0,
+        "skipped": 0
+      },
+      "suite_count": 20,
+      "unique_suite_count": 20,
+      "failed_suites": []
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+      "package_python_files": 425,
+      "package_entries": 497,
+      "selected_files": 32,
+      "source_files": 1223,
+      "dist_info_files": 20,
+      "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+      "package_python_files": 425,
+      "package_entries": 497,
+      "selected_files": 32,
+      "source_files": 1223,
+      "dist_info_files": 20,
+      "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+      "package_python_files": 425,
+      "package_entries": 497,
+      "selected_files": 32,
+      "source_files": 1223,
+      "dist_info_files": 20,
+      "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+      "package_python_files": 425,
+      "package_entries": 497,
+      "selected_files": 32,
+      "source_files": 1223,
+      "dist_info_files": 20,
+      "inventory_sha256": "5c2534e3a235db955e3d7cd180058f54680484053e8a9471f05d037d65915dc0"
+    }
+  ],
+  "actual_new_test_case_union": [
+    "tests/ingest/test_atomic_group_authority.py::test_real_group_keeps_every_exact_original_segment_and_distinct_receipt",
+    "tests/ingest/test_atomic_group_authority.py::test_explicit_group_refuses_selected_limit_without_any_catalog_commit[requests]",
+    "tests/ingest/test_atomic_group_authority.py::test_explicit_group_refuses_selected_limit_without_any_catalog_commit[sources]",
+    "tests/ingest/test_atomic_group_authority.py::test_explicit_group_refuses_selected_limit_without_any_catalog_commit[fragments]",
+    "tests/ingest/test_atomic_group_authority.py::test_explicit_group_refuses_selected_limit_without_any_catalog_commit[checkpoints]",
+    "tests/ingest/test_atomic_group_authority.py::test_surviving_later_checkpoints_are_charged_before_earlier_new_writes",
+    "tests/ingest/test_atomic_group_authority.py::test_self_consistent_surviving_checkpoint_still_must_match_source[raw_text]",
+    "tests/ingest/test_atomic_group_authority.py::test_self_consistent_surviving_checkpoint_still_must_match_source[provenance]",
+    "tests/ingest/test_atomic_group_authority.py::test_last_real_cancel_callback_cannot_change_an_earlier_staged_authority[source]",
+    "tests/ingest/test_atomic_group_authority.py::test_last_real_cancel_callback_cannot_change_an_earlier_staged_authority[title]",
+    "tests/ingest/test_atomic_group_authority.py::test_last_real_cancel_callback_cannot_change_an_earlier_staged_authority[attempt]",
+    "tests/ingest/test_atomic_group_authority.py::test_last_real_cancel_callback_cannot_change_an_earlier_staged_authority[historical_origin]",
+    "tests/ingest/test_atomic_group_authority.py::test_last_real_cancel_callback_cannot_change_an_earlier_staged_authority[root]",
+    "tests/ingest/test_atomic_group_authority.py::test_final_complete_graph_check_rolls_back_every_group_member",
+    "tests/ingest/test_atomic_group_authority.py::test_damaged_baseline_is_rejected_before_any_new_source_stage",
+    "tests/ingest/test_atomic_group_authority.py::test_postcommit_journals_recover_only_existing_receipts_without_republication",
+    "tests/ingest/test_atomic_group_authority.py::test_recovery_rechecks_earlier_authorities_after_last_real_source_validation[earlier_source]",
+    "tests/ingest/test_atomic_group_authority.py::test_recovery_rechecks_earlier_authorities_after_last_real_source_validation[earlier_request]",
+    "tests/ingest/test_atomic_import_groups.py::test_one_real_family_per_bounded_group_and_only_committed_progress[1-expected_sizes0]",
+    "tests/ingest/test_atomic_import_groups.py::test_one_real_family_per_bounded_group_and_only_committed_progress[2-expected_sizes1]",
+    "tests/ingest/test_atomic_import_groups.py::test_one_real_family_per_bounded_group_and_only_committed_progress[1000-expected_sizes2]",
+    "tests/ingest/test_atomic_import_groups.py::test_default_route_still_launches_one_original_request_per_source",
+    "tests/ingest/test_atomic_import_groups.py::test_explicit_group_refuses_incompatible_or_oversized_member_before_preparation[ordinary-plan]",
+    "tests/ingest/test_atomic_import_groups.py::test_explicit_group_refuses_incompatible_or_oversized_member_before_preparation[source-bytes]",
+    "tests/ingest/test_atomic_import_groups.py::test_explicit_group_refuses_incompatible_or_oversized_member_before_preparation[fragments]",
+    "tests/ingest/test_atomic_import_groups.py::test_matching_complete_sidecar_cannot_promote_atomic_row_without_receipt",
+    "tests/ingest/test_atomic_import_groups.py::test_actual_broker_constructor_cancellation_preserves_fresh_requests",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[crash-before]",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[crash-after]",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[crash-journal]",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[cancel-before]",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[cancel-after]",
+    "tests/ingest/test_atomic_import_groups.py::test_real_child_death_and_cancel_preserve_atomic_commit_and_same_id_resume[cancel-journal]",
+    "tests/ingest/test_atomic_import_groups.py::test_two_real_members_finish_under_actual_exclusive_cache_spill",
+    "tests/ingest/test_atomic_import_groups.py::test_actual_committed_group_recovers_lost_batch_ack_without_another_child",
+    "tests/ingest/test_atomic_import_groups.py::test_late_progress_owner_rebind_does_not_authorize_another_group"
+  ],
+  "source_bindings": {
+    "policy": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c",
+    "worker": "48bd839be7d9303a32614db35200f860b29b43f3",
+    "batches": "c8147e8af4cb0360a320f6e6e78505e879a6e98c",
+    "application": "d4003207d00cfa778e040cf9724ee3ff37889c9e",
+    "group_publication": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac",
+    "streamed_ingest": "9fadc9808c4a9797e98dea658c473fc2ef21e14e",
+    "native_group_tests": "f85434f46803fa679f6293d07f1c2d1523418d76",
+    "authority_tests": "8dc5f4a5569ee9ac9b470d8c8fcf85e9dcab6c5e",
+    "workflow": "bab0b1c84a19e1bb08eb94fb5e865c04ede14774",
+    "source_review": "cd703e7786e5fa409283a025a3854a2e513b0eec"
+  },
+  "scope": [
+    "20 actual suites per source/installed context: all 19 common suites plus the Linux POSIX research-capacity suite.",
+    "18 real native-group cases and 18 authority cases passed in each context; actual before/after COMMIT and first journal terminal UPDATE process death/cancellation, shared connection cache spill, same-ID receipt recovery, and complete-sidecar refusal remain the authored genuine controls.",
+    "All four full source/package/bootstrap/assets/dist-info/head/helper identity proofs passed."
+  ],
+  "limitations": [
+    "The policy-cap-1000 test actually imported three members; it is not a 1000-source throughput test.",
+    "Windows core job remains queued and has no transferred PASS.",
+    "The public UI/CLI additions are not in this focused core component; they remain selected for same-head maintained gates.",
+    "No 500/1000/10000/50000 corpus or throughput claim; no change to original deadlines, Storage full-check oracle, source proof, or default per-source mode."
+  ]
+}

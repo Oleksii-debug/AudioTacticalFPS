@@ -1,0 +1,21 @@
+{
+  "schema": "carr-reader-peer-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "reader_review",
+  "reviewed_at": "2026-11-28 21:48:11 UTC",
+  "scope": "Finite private diagnostic checkout and branch correction only",
+  "workflow": {
+    "before": "8952ed88eb32214271132079636744ac7d198724",
+    "after": "eeb63e29b3537058c9b07648504415d9b724ccb4"
+  },
+  "script_unchanged": "c30b8adbc8ba6af8556cff8efad802558aeed9fc",
+  "findings": [
+    "Full mechanical diff changes only the owned branch name, checkout action environment with exact string GIT_CONFIG_COUNT=1/core.autocrlf=false, and fetch-depth=2.",
+    "The direct-parent/diff-tree diagnostic contract remains unchanged; depth2 supplies the direct parent needed by that exact contract.",
+    "Git's documented runtime environment configuration is scoped to the checkout action. No explicit global config mutation, product normalization, comparator weakening or third committed file is introduced.",
+    "All scenario, workload, resource/deadline, source/installed proof, child ownership and artifact bytes outside those header/checkout lines remain exact."
+  ],
+  "primary_contract": "https://git-scm.com/docs/git-config#Documentation/git-config.txt-GITCONFIGCOUNT",
+  "runtime": "NOT_RUN by this review. The prior pre-corpus ancestry failure and unobserved workflow-byte conversion cause remain distinct; no performance result is inferred.",
+  "publication": "ON_HOLD by root; source approval does not authorize an independent replay or publication while current group gates take priority."
+}

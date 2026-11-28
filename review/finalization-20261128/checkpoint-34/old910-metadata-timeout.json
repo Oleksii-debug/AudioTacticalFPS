@@ -1,0 +1,451 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:55:33 UTC",
+  "status": "FAIL",
+  "scope": "Windows current media metadata source and isolated installed common contracts",
+  "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890382,
+  "job": {
+    "id": 141093090382,
+    "name": "Current media metadata composition / windows-2022 source and isolated installed media metadata",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T21:30:33Z",
+    "completed_at": "2026-11-28T21:52:19Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T21:30:34Z",
+        "completed_at": "2026-11-28T21:30:35Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T21:30:35Z",
+        "completed_at": "2026-11-28T21:30:43Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T21:30:43Z",
+        "completed_at": "2026-11-28T21:30:43Z"
+      },
+      {
+        "name": "Install the actual current portable package",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T21:30:43Z",
+        "completed_at": "2026-11-28T21:31:37Z"
+      },
+      {
+        "name": "Prepare the pinned current Linux FFmpeg test prerequisite",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5,
+        "started_at": "2026-11-28T21:31:37Z",
+        "completed_at": "2026-11-28T21:31:37Z"
+      },
+      {
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T21:31:37Z",
+        "completed_at": "2026-11-28T21:31:48Z"
+      },
+      {
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T21:31:48Z",
+        "completed_at": "2026-11-28T21:31:48Z"
+      },
+      {
+        "name": "Require current source metadata and media-owner contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 8,
+        "started_at": "2026-11-28T21:31:48Z",
+        "completed_at": "2026-11-28T21:42:01Z"
+      },
+      {
+        "name": "Require current installed metadata and media-owner contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 9,
+        "started_at": "2026-11-28T21:42:01Z",
+        "completed_at": "2026-11-28T21:52:14Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-11-28T21:52:14Z",
+        "completed_at": "2026-11-28T21:52:15Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 19,
+        "started_at": "2026-11-28T21:52:15Z",
+        "completed_at": "2026-11-28T21:52:15Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-11-28T21:52:15Z",
+        "completed_at": "2026-11-28T21:52:17Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-11-28T21:52:17Z",
+        "completed_at": "2026-11-28T21:52:17Z"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "8a76d5d3cce092a389f754e0a534ae2478311b0c",
+    "characters": 251502,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15282911131,
+    "name": "canonical-media-metadata-windows-2022-910bff9d5f8b5804056c3211605fa499cc510748",
+    "size_in_bytes": 363526,
+    "digest": "sha256:f9bfad9f3a52ca57b37c26cd1c3238403ac79a501ce711206359abc98bbe8ac3",
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "run_id": 46181890382
+  },
+  "contexts": {
+    "source": {
+      "completed_suites": 10,
+      "completed_suite_passes": 313,
+      "completed_suite_failures": 0,
+      "completed_suite_skips": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_media_metadata_stream_hash.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.67
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_media_metadata_actions.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 159.56
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 76,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.42
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_media_conversion.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 132.11
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/storage/test_media_conversion_backup.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 99.05
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_media_conversion.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.81
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_transcription_dialog.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.8
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 61.75
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 81.97
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.39
+        }
+      ],
+      "incomplete_suite": "tests/audio/test_media_metadata.py",
+      "collected_cases": 47,
+      "observed_completed_cases_before_timeout": [
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.mp3] PASSED [  2%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.flac] PASSED [  4%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.m4a] PASSED [  6%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.m4b] PASSED [  8%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.mp3] PASSED [ 10%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.flac] PASSED [ 12%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.m4a] PASSED [ 14%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.m4b] PASSED [ 17%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.mp3] PASSED [ 19%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.flac] PASSED [ 21%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.m4b] PASSED [ 23%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[remove-.mp3] PASSED [ 25%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[remove-.flac] PASSED [ 27%]"
+      ],
+      "unfinished_case": "test_existing_cover_and_tag_removal_are_explicit[remove-.m4b]",
+      "error": "ci_check TimeoutExpired after the unchanged 600-second suite limit",
+      "incomplete_suite_pass_claim": false
+    },
+    "installed": {
+      "completed_suites": 10,
+      "completed_suite_passes": 313,
+      "completed_suite_failures": 0,
+      "completed_suite_skips": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_media_metadata_stream_hash.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.69
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_media_metadata_actions.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 154.47
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 76,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_media_conversion.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 131.92
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/storage/test_media_conversion_backup.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 98.11
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_media_conversion.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.88
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_transcription_dialog.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.86
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 61.34
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 82.36
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.94
+        }
+      ],
+      "incomplete_suite": "tests/audio/test_media_metadata.py",
+      "collected_cases": 47,
+      "observed_completed_cases_before_timeout": [
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.mp3] PASSED [  2%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.flac] PASSED [  4%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.m4a] PASSED [  6%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[png-.m4b] PASSED [  8%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.mp3] PASSED [ 10%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.flac] PASSED [ 12%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.m4a] PASSED [ 14%]",
+        "tests/audio/test_media_metadata.py::test_real_current_remux_preserves_packets_chapters_and_exact_sources[jpeg-.m4b] PASSED [ 17%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.mp3] PASSED [ 19%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.flac] PASSED [ 21%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[keep-.m4b] PASSED [ 23%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[remove-.mp3] PASSED [ 25%]",
+        "tests/audio/test_media_metadata.py::test_existing_cover_and_tag_removal_are_explicit[remove-.flac] PASSED [ 27%]"
+      ],
+      "unfinished_case": "test_existing_cover_and_tag_removal_are_explicit[remove-.m4b]",
+      "error": "ci_check TimeoutExpired after the unchanged 600-second suite limit",
+      "incomplete_suite_pass_claim": false
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "pytest_summaries": [
+    "============================= 23 passed in 0.19s ==============================",
+    "======================= 27 passed in 159.11s (0:02:39) ========================",
+    "============================= 76 passed in 6.96s ==============================",
+    "======================= 36 passed in 131.51s (0:02:11) ========================",
+    "======================== 20 passed in 98.45s (0:01:38) ========================",
+    "============================= 19 passed in 0.41s ==============================",
+    "============================= 28 passed in 0.41s ==============================",
+    "======================== 22 passed in 61.12s (0:01:01) ========================",
+    "======================== 14 passed in 81.31s (0:01:21) ========================",
+    "============================= 48 passed in 10.94s =============================",
+    "============================= 23 passed in 0.12s ==============================",
+    "======================= 27 passed in 153.94s (0:02:33) ========================",
+    "============================= 76 passed in 6.55s ==============================",
+    "======================= 36 passed in 131.26s (0:02:11) ========================",
+    "======================== 20 passed in 97.48s (0:01:37) ========================",
+    "============================= 19 passed in 0.41s ==============================",
+    "============================= 28 passed in 0.39s ==============================",
+    "======================== 22 passed in 60.62s (0:01:00) ========================",
+    "======================== 14 passed in 81.67s (0:01:21) ========================",
+    "============================= 48 passed in 10.35s ============================="
+  ],
+  "diagnosis": {
+    "observed": "Only the original monolithic metadata suite times out in both contexts. Thirteen of its 47 cases are printed PASSED before the fourteenth starts; no assertion failure is printed before the timeout.",
+    "selected_later_partition": "a400ff7b030e7714939571b1c47eeacd52b0e1c1",
+    "remaining_risk": "The selected 14+33 partition retains those same first fourteen cases together in test_media_metadata_remux.py (83c03d55dd18715d63d8f5766fb617aa3e5c06b3); its sufficiency is not established by this failed run. Later exact-head partition execution remains required."
+  },
+  "qualification": "This completed job remains FAILED. Other scopes and later heads are not qualified by it; the genuine native metadata PASS on this head is separately recorded."
+}

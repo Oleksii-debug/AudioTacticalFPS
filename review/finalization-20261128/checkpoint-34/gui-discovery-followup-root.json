@@ -1,0 +1,37 @@
+{
+  "schema": "carr-root-passive-native-discovery-review/1",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "base": "4df9362f798fb4357d696c2cb4c2b55a8e765f11",
+  "manifest": "43bbeafc26ded359a384135c76aa3a2dae46c0ca",
+  "peer": "21a72e5b8df82e94f0186860e4273fcb77be513c",
+  "paths": [
+    {
+      "path": "carr-library/scripts/windows_activation_keyboard.py",
+      "preimage": "33fb365742954744605864f8e1f53c2b0bd6c718",
+      "sha": "3b7c4f89f8e54f8387e5209436dc95d3514dd3c7"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "preimage": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+      "sha": "0a0cf068554e3cd09d8360b2d88e72becc481cff"
+    }
+  ],
+  "findings": [
+    "Complete mechanical diffs, full changed native methods and their independent activation-outcome owner context were read against current4df preimages.",
+    "The existing WinDLL uses use_last_error=True. Each unchanged bounded SendMessageTimeoutW read now starts with a cleared private LastError; a failure captures it before another API call.",
+    "Only a fresh actual IsWindow false after failed reading becomes the existing private withdrawal exception. Live errors remain hard OSError, including timeout, zero and numeric1400; no error-number shortcut or generic exception catch exists.",
+    "The exact existing private-type-only passive caption loop is shared by initial window discovery and the final independent outcome discovery. Ambiguity, foreign/reused PID ownership, before/after identities, focus, selected text/input and successful captured-owner exits remain strict.",
+    "All twelve native criteria, real A/B update, retained anchor/Job/process/TUF/backup/source proofs and timeouts remain unchanged. Microsoft and Python primary contracts were read directly."
+  ],
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagetimeoutw",
+    "https://docs.python.org/3.11/library/ctypes.html"
+  ],
+  "actual_evidence": {
+    "record": "f521deff3c6f45b16b9367be91db1a427e371f57",
+    "raw": "7ff5738f8d8bdfe773611be8b9ec803b5d6d981a",
+    "observed": "The prior owned read failed during passive outcome-title discovery.",
+    "qualification": "Its reported1400 did not establish fresh IsWindow false; no specific original failure operand or corrected runtime result is invented."
+  },
+  "runtime": "NOT_RUN_FOR_CORRECTION. Exact final installed GUI acceptance still required."
+}

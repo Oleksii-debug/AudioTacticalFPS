@@ -1,0 +1,117 @@
+{
+  "schema": "carr-review-evidence/1",
+  "recorded_utc": "2026-11-28 21:48:09 UTC",
+  "classification": "ACTUAL_COMPLETED_LARGE_LEGACY_JOB",
+  "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890361,
+  "status": "completed",
+  "conclusion": "success",
+  "completed_at": "2026-11-28T21:30:41Z",
+  "job_id": 141093088296,
+  "raw_sha": "b836225e88ef713f5f76654e451a81ef5d044b3f",
+  "suites": [
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.78
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.74
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 4.3
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_legacy_playlist.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 5.93
+    }
+  ],
+  "counts": {
+    "passed": 70,
+    "failed": 0,
+    "skipped": 0
+  },
+  "report": {
+    "status": "PASS",
+    "fixture": "physically_written_pcm16",
+    "bytes": 537919532,
+    "frames": 268959744,
+    "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+    "selected_mib": 513,
+    "required_free_bytes": 6450839904,
+    "observed_initial_free_bytes": 90472706048,
+    "phases_seconds": {
+      "create_empty_base": 0.047,
+      "write_physical_pcm": 1.14,
+      "hash_original": 0.418,
+      "verify_actual_historical_backup": 1.694,
+      "restore_inert_history": 4.497,
+      "review_retained_history": 1.718,
+      "import_current_managed_queue": 6.261,
+      "verify_current_queue": 0.841,
+      "complete_backup": 12.536,
+      "verify_complete_backup": 4.221,
+      "restore_complete_under_new_root": 6.524,
+      "review_relocated_queue": 0.845,
+      "hash_final_retained_pcm": 0.422
+    },
+    "checks": [
+      "restore leaves historical queue inactive",
+      "restore preserves exact old queue bytes",
+      "actual retained historical input exceeds 512 MiB",
+      "saved order and historical coordinate survive explicit import",
+      "old controls and device do not become current settings",
+      "current project retains exact raw provenance",
+      "current PCM is a separate unaliased retained file",
+      "relocated managed queue preserves exact typed state",
+      "relocated project preserves original provenance bytes",
+      "relocated history preserves raw queue independently",
+      "relocated PCM matches every original byte"
+    ],
+    "historical_backup": "PASS",
+    "explicit_current_import": "PASS",
+    "complete_rebackup": "PASS",
+    "actual_audio_output": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "four_gib_capacity": "NOT_RUN"
+  },
+  "proof_lines": [
+    "2026-11-28T21:29:24.3798669Z 910bff9d5f8b5804056c3211605fa499cc510748",
+    "2026-11-28T21:29:24.5364148Z HEAD is now at 910bff9 Align historical fixtures and maintained native callers with current reviewed contracts",
+    "2026-11-28T21:29:24.5425355Z [command]/usr/bin/git log -1 --format=%H",
+    "2026-11-28T21:29:24.5467164Z 910bff9d5f8b5804056c3211605fa499cc510748",
+    "2026-11-28T21:29:49.9940017Z PASS: isolated installed package bytes match this exact source checkout; 423 declared Python files",
+    "2026-11-28T21:29:50.7327902Z PASS: isolated installed package bytes match this exact source checkout; 423 declared Python files",
+    "2026-11-28T21:29:53.4623504Z PASS: isolated installed package bytes match this exact source checkout; 423 declared Python files",
+    "2026-11-28T21:29:55.1086237Z PASS: isolated installed package bytes match this exact source checkout; 423 declared Python files",
+    "2026-11-28T21:30:37.5528878Z SHA256 digest of uploaded artifact is 1c00b4484129bf97ba18a4a573f899d6bd1517231f3b42c7a257e282ec1c81a3",
+    "2026-11-28T21:30:38.0514968Z Artifact carr-legacy-queue-ubuntu-24.04-910bff9d5f8b5804056c3211605fa499cc510748-1 successfully finalized. Artifact ID 15281816763"
+  ],
+  "limitations": [
+    "This is exact 910 Linux execution only; the same-head Windows job and newer shared-head jobs remain independent.",
+    "70 isolated installed tests and 11 genuine 513 MiB scenario checks passed with the four emitted 423-Python package-byte proofs.",
+    "The exact whole WAV is 537919532 bytes including its header. Physical audio output, NVDA and 4 GiB capacity are explicitly NOT_RUN.",
+    "No atomic import-group or corpus throughput claim."
+  ]
+}

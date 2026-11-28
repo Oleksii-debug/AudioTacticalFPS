@@ -1,0 +1,43 @@
+{
+  "schema": "carr-finite-checkout-policy-proposal/1",
+  "status": "PEER_REVIEW_PENDING",
+  "created_at": "2026-11-28 21:41:02 UTC",
+  "base": {
+    "commit": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+    "tree": "b28a1b3d1a1af61767cb0eb9cd53c7e20842f69b",
+    "complete_tree_verified": true,
+    "leaves": 1541
+  },
+  "paths": [
+    {
+      "path": ".gitattributes",
+      "preimage": null,
+      "blob": "98c60926b68e9223bd74174ac59a468defc0e06b"
+    }
+  ],
+  "exact_scope": [
+    ".github/workflows/carr-audio.yml",
+    ".github/workflows/carr-windows.yml"
+  ],
+  "unchanged": {
+    "audio_workflow": "b576249c004a7e72f1f5f6316574b5741cb347af",
+    "main_workflow": "ce649967e6a4d35367774fca54a599de36107122",
+    "package_attributes": "9f82225a0a9443c12c23170c7c4fb71784bbbb39"
+  },
+  "actual_failure": {
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "run": 46181890468,
+    "job": 141093089004,
+    "raw": "6065b88fda4ccb1119209d1de883f96c21304059",
+    "record": "55c3ac38ba6c979b536d3543f1201a00a58fd82a",
+    "observation": "Strict raw Git-blob comparison refused carr-audio.yml before preparation launched; differing bytes and core.autocrlf were not logged."
+  },
+  "rationale": [
+    "The complete current tree has no root or .github attributes file. Its sole carr-library/.gitattributes rule does not cover either workflow.",
+    "Both precise patterns are relative to the new repository-root attributes file and match only the named paths, with no wildcard.",
+    "Unsetting text prevents Git end-of-line conversion on check-in and checkout for only these paths. Strict existing raw-byte/Git equality remains unchanged; no normalization or ignored mismatch is introduced.",
+    "The two current main adapters use the same strict raw comparison for carr-windows.yml; this is the same concrete source-level checkout gap, with no observed main failure claimed."
+  ],
+  "primary_contract": "https://git-scm.com/docs/gitattributes.html",
+  "validation": "Source and exact-blob readback only. No standalone replay or ref mutation; existing exact-head maintained gates must qualify the future composed head."
+}

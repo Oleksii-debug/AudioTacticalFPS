@@ -1,0 +1,378 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 22:00:49 UTC",
+  "status": "PASS",
+  "scope": "Windows current Word formatting source and isolated installed contracts",
+  "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "job": {
+    "id": 141087764887,
+    "name": "Current Word citation composition / windows-2022 formatting source and isolated installed current Word contracts",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:41:37Z",
+    "completed_at": "2026-11-28T21:58:48Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Install the actual current portable package",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Require all current source current Word citation and document contracts",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Require all current installed current Word citation and document contracts",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "success"
+      },
+      {
+        "number": 15,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "number": 16,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "number": 17,
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "0fd60dd55b4efc848960763eec2568ff5c4531cf",
+    "characters": 344358,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15283001822,
+    "name": "canonical-word-controls-windows-2022-formatting-518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "size_in_bytes": 367183,
+    "digest": "sha256:e15fbc0509e0a7d5c34d1c758d999ff05034cb2418e759e7810c58a0bd2881fc",
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "run_id": 46180185932
+  },
+  "modes": {
+    "source": {
+      "suites": 11,
+      "passed": 522,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_documents.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 121.86
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_regeneration.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 93.94
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_csl.py",
+          "passed": 79,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 83.02
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_csl_contexts.py",
+          "passed": 67,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.97
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_custom_csl.py",
+          "passed": 132,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.5
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_custom_workbench.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.31
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/research/test_academic_library.py",
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 87.25
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/e2e/test_academic_document_export.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.78
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/spelling/test_component.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.36
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_bibliography_workbench.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 474.03
+        }
+      ]
+    },
+    "installed": {
+      "suites": 11,
+      "passed": 522,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_documents.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 120.5
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_regeneration.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 93.5
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_csl.py",
+          "passed": 79,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 83.17
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_csl_contexts.py",
+          "passed": 67,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.97
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_custom_csl.py",
+          "passed": 132,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.59
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_custom_workbench.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.34
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/research/test_academic_library.py",
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 83.34
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/e2e/test_academic_document_export.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.27
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.84
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/spelling/test_component.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.42
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/citations/test_bibliography_workbench.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 470.12
+        }
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "actual_reports": [],
+  "pytest_summaries": [
+    "======================== 9 passed in 121.39s (0:02:01) ========================",
+    "======================== 21 passed in 93.51s (0:01:33) ========================",
+    "======================== 79 passed in 82.64s (0:01:22) ========================",
+    "============================= 67 passed in 2.56s ==============================",
+    "============================= 132 passed in 2.14s =============================",
+    "============================= 20 passed in 1.92s ==============================",
+    "======================= 107 passed in 86.80s (0:01:26) ========================",
+    "============================= 10 passed in 4.77s ==============================",
+    "=================== 28 passed, 21 subtests passed in 1.41s ====================",
+    "============================= 12 passed in 0.94s ==============================",
+    "======================= 37 passed in 473.49s (0:07:53) ========================",
+    "======================== 9 passed in 119.94s (0:01:59) ========================",
+    "======================== 21 passed in 93.03s (0:01:33) ========================",
+    "======================== 79 passed in 82.66s (0:01:22) ========================",
+    "============================= 67 passed in 2.53s ==============================",
+    "============================= 132 passed in 2.12s =============================",
+    "============================= 20 passed in 1.84s ==============================",
+    "======================= 107 passed in 82.80s (0:01:22) ========================",
+    "============================= 10 passed in 4.74s ==============================",
+    "=================== 28 passed, 21 subtests passed in 1.36s ====================",
+    "============================= 12 passed in 0.91s ==============================",
+    "======================= 37 passed in 469.52s (0:07:49) ========================"
+  ],
+  "qualification": "Exact tested commit and named scope only; no entire workflow or later-head PASS transfer. Actual Office/physical/NVDA/picker/editor scopes and controlled seams remain exactly as reported."
+}

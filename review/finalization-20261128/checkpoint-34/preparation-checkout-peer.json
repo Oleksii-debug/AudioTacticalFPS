@@ -1,0 +1,55 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "release_audit",
+  "reviewed_at": "2026-11-28 21:42:31 UTC",
+  "base": {
+    "commit": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+    "tree": "b28a1b3d1a1af61767cb0eb9cd53c7e20842f69b",
+    "untruncated": true,
+    "leaves": 1541
+  },
+  "proposal": "ac9b0da967f6fa2c14cde210518e298611af8190",
+  "paths": [
+    {
+      "path": ".gitattributes",
+      "preimage": null,
+      "blob": "98c60926b68e9223bd74174ac59a468defc0e06b"
+    }
+  ],
+  "exact_bytes": ".github/workflows/carr-audio.yml -text\n.github/workflows/carr-windows.yml -text\n",
+  "unchanged_workflows": {
+    ".github/workflows/carr-audio.yml": "b576249c004a7e72f1f5f6316574b5741cb347af",
+    ".github/workflows/carr-windows.yml": "ce649967e6a4d35367774fca54a599de36107122"
+  },
+  "findings": [
+    "The complete current tree contains only carr-library/.gitattributes9f82225a0a9443c12c23170c7c4fb71784bbbb39; its package-relative rule does not cover either workflow.",
+    "The two new root-relative literal patterns match only the named workflow files and unset only text. No wildcard, filter, global configuration, workflow code, product code or byte comparison changes.",
+    "The actual audio adapter and both main adapters independently compute the raw Git blob identity from held workflow bytes and compare against git ls-tree; all three existing strict comparisons stay unchanged.",
+    "Git's primary contract states that unsetting text disables end-of-line conversion during check-in and checkout, and indexed attributes are considered during checkout. This aligns those two paths with the adapters' byte-exact input requirement."
+  ],
+  "primary_contract": {
+    "url": "https://git-scm.com/docs/gitattributes.html",
+    "retrieved_reference": "turn653062414view0",
+    "sections": [
+      "Description: path scope and attribute precedence",
+      "Checking-out and checking-in: text, Unset"
+    ]
+  },
+  "evidence_boundary": {
+    "actual_old_failure_record": "55c3ac38ba6c979b536d3543f1201a00a58fd82a",
+    "actual_old_failure_raw": "6065b88fda4ccb1119209d1de883f96c21304059",
+    "observed": "Prior audio guard refused workflow raw bytes before launching preparation.",
+    "not_observed": [
+      "The actual differing byte sequence",
+      "That runner's core.autocrlf value",
+      "An actual equivalent main-adapter failure"
+    ],
+    "runtime": "NOT_RUN_FOR_CORRECTION"
+  },
+  "limits": [
+    "This source approval does not establish that checkout conversion caused the prior failure.",
+    "The future exact-head maintained Windows executions must still pass the unchanged before/finally Git/package/input proofs and native criteria.",
+    "No standalone replay, final ref mutation, or active-job cancellation was performed by this review."
+  ]
+}

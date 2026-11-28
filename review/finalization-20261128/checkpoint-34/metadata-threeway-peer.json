@@ -1,0 +1,62 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "release_audit",
+  "at": "2026-11-28T22:04:00Z",
+  "base": "4df9362f798fb4357d696c2cb4c2b55a8e765f11",
+  "tree": "7cf31f435e9fc99dd598aee06d9e78bbd7b17edf",
+  "proposal": "374a011169b09dc6fd43b5fd850212c2400f7e06",
+  "paths": [
+    {
+      "key": "remux",
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "before": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3",
+      "sha": "b96c01ecf580d3ba87b23983e2fbc314adcece15",
+      "characters": 2549
+    },
+    {
+      "key": "cover",
+      "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+      "before": null,
+      "sha": "13bf395958436d585ca8d1d51be73cc0140ec0bb",
+      "characters": 1846
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "before": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+      "sha": "a06f074e435b5c8e6ef68028c9ec336b9c19f7e6",
+      "characters": 24857
+    }
+  ],
+  "scope": "Finite relocation of one complete decorated metadata cover keep/remove test, with no product or helper change.",
+  "independent_checks": {
+    "importPrefix": true,
+    "oldExactReconstructed": true,
+    "workflowExactReversal": true,
+    "addedSelectors": 3,
+    "remuxCases": 8,
+    "coverCases": 6,
+    "authorityFunctions": 12,
+    "combinedFunctions": 14,
+    "authorityLines": 299
+  },
+  "evidence": {
+    "retained_helper": "97379460c96ed5f2f31ec4eccc62ae56a38330b5",
+    "retained_authority_suite": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+    "retained_package_initializer": "eca47a76cb115d76f54050569c5b8b08c4f246ed",
+    "ci_runner": "e5b03c3591431d8478c308ff8e78c8016ea9d753",
+    "actual_prior_failure": "fbcca9dd80589b0775d6b093934912fcbf21c1d1",
+    "raw_log": "8a76d5d3cce092a389f754e0a534ae2478311b0c"
+  },
+  "findings": [
+    "Full final tree is untruncated, and both changed preimages, the untouched helper/authority/initializer, and absence of the new cover path match the proposal.",
+    "New remux bytes followed by the complete moved decorated function exactly reconstruct the previous remux file. New cover has the identical import prefix. All fourteen original test functions and all forty-seven parametrized cases remain: eight remux, six keep/remove, thirty-three authority.",
+    "The imported actual fixture is function-scoped, so moving the complete function does not replace a shared module-scoped native owner or alter fixture lifetime. Current real FFmpeg, MediaConversionService, packet/chapter/source/receipt and cleanup checks are unchanged.",
+    "Removing the three added cover filename tokens exactly restores the prior workflow. Compile plus ordinary source and isolated installed selections include all three suites. Both full before/after identity protocols and independent installed attempt remain byte-identical.",
+    "The current ci_check default is 600 seconds per suite. Workflow still has two workers, twelve minutes per context and thirty-five minutes per job. Existing maintained audio selects the tests/audio directory and therefore discovers the added file.",
+    "The prior Windows failure remains FAILED. Its partial stdout establishes thirteen completed cases followed by the unfinished fourteenth within the same 600-second monolithic workload; it does not establish any individual case duration or prove this new partition will fit."
+  ],
+  "runtime": "NOT_RUN for these three new source blobs; actual same-head qualification remains required.",
+  "mutations": "No branch, job, final reference, workflow deadline, case body, assertion, or product code changed by this review."
+}

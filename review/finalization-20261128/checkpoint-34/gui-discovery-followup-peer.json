@@ -1,0 +1,44 @@
+{
+  "schema": "carr-reader-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "reader_review",
+  "reviewed_at": "2026-11-28 22:09:10 UTC",
+  "manifest": "43bbeafc26ded359a384135c76aa3a2dae46c0ca",
+  "paths": [
+    {
+      "path": "carr-library/scripts/windows_activation_keyboard.py",
+      "before": "33fb365742954744605864f8e1f53c2b0bd6c718",
+      "after": "3b7c4f89f8e54f8387e5209436dc95d3514dd3c7"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "before": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+      "after": "0a0cf068554e3cd09d8360b2d88e72becc481cff"
+    }
+  ],
+  "scope": "Finite read-only native discovery and last-error handling correction; no product or transaction changes.",
+  "findings": [
+    "Mechanical reversal of only message()/discovery extraction and the one outcome-discovery call reproduces both complete preimages exactly.",
+    "The existing user32 WinDLL uses use_last_error=True. ctypes.set_last_error(0) therefore supplies the documented clean LastError before SendMessageTimeoutW, and the failure error is captured before another API call.",
+    "Only a fresh IsWindow false after a failed bounded message read maps to the existing private withdrawn-peer exception. A live window retains hard OSError, including timeout, zero error and numeric 1400; there is no numeric-error or generic-exception swallowing.",
+    "The factored title discovery loop catches only that private withdrawn-peer exception. Ambiguous titles and any live foreign/reused/unidentifiable owner still refuse. Once an HWND is selected, foreground/focus/text/input guards still propagate failure.",
+    "The final independent outcome search now uses the same passive discovery contract. Existing app/launcher successful-exit proof precedes outcome use, and its actual outcome text, native close, retained private Job/process cleanup, twelve criteria and all deadlines remain byte-exact."
+  ],
+  "primary_contracts": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagetimeoutw",
+      "supports": "Failed/timeout calls return zero; error need not be set; ERROR_SUCCESS should be supplied beforehand. Existing SMTO_ERRORONEXIT returns failure when its receiver dies."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/ctypes.html",
+      "supports": "use_last_error exchanges the calling thread's ctypes-private LastError around the foreign call; set_last_error modifies that private value."
+    }
+  ],
+  "evidence_boundary": {
+    "failed_record": "f521deff3c6f45b16b9367be91db1a427e371f57",
+    "failed_raw": "7ff5738f8d8bdfe773611be8b9ec803b5d6d981a",
+    "qualification": "The old reported OSError 1400 alone does not prove a fresh IsWindow-false observation. This review closes the source-supported discovery race without assigning an unobserved operand or claiming runtime success."
+  },
+  "runtime": "NOT_RUN by this source review.",
+  "publication": "HOLD by root remains; no ref update or replay authorized by this receipt."
+}

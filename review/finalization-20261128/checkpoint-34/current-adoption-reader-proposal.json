@@ -1,0 +1,224 @@
+{
+  "schema": "carr-finite-source-proposal/1",
+  "purpose": "Read one immutable completed failed current historical-adoption artifact while the exact enclosing V3 run may remain queued or in progress.",
+  "parent": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "branch": "carr/current-adoption-artifact-review-20261128",
+  "paths": [
+    {
+      "path": ".github/diagnostics/harvest_current_adoption_artifact.py",
+      "sha": "1d54c6b2236fa5f57a8af4a325bc8498f7e9afde",
+      "donor": "f9f0a82943b287020769498d20b66c5f17feab4a",
+      "base_preimage": null
+    },
+    {
+      "path": ".github/diagnostics/current_adoption_artifact.json",
+      "sha": "6cc1b59f22cd180b619304f4912a12bcd65fc202",
+      "donor": null,
+      "base_preimage": null
+    },
+    {
+      "path": ".github/workflows/carr-current-adoption-artifact-review.yml",
+      "sha": "e2beb2c47c8b513ec4b274c672db7bb19f7e6761",
+      "donor": "de56b060e06d8ce8d879ee62d4bf7e6a18a2b73e",
+      "base_preimage": null
+    }
+  ],
+  "exact_metadata_receipt": "17eff746a96e5697f6e6da508b5a8b944aef9ae1",
+  "donor_review": "9549191353248e3a13a678b702724d59bca3de02",
+  "donor_interpretation_review": "633f9e8d013bc66bf19925a05276c2f52ffb57b5",
+  "source_findings": [
+    "All bytes from def require through immediately before def capture are unchanged: existing bounded API/ZIP/token-free redirect/JSON/text parsers, log interpretation, saved proof interpretation, and output helpers.",
+    "capture changes only the extra called-workflow identity in its result. The fixed selected original job is still required completed/failure and artifact SHA/size/head/run exact.",
+    "main reduces four fixed failed jobs/two profiles to one fixed Linux failed job/current profile; separately verifies exact enclosing ec751 V3 and bb8 local called workflow.",
+    "The enclosing run may be queued/in_progress only with null conclusion, or completed/failure. No uncompleted child or incomplete artifact is admitted.",
+    "The embedded proof helper exactly matches f3a4b9473baebc37b8b4e13c21bb4099c2a31b65; both current workflow arrays exactly match 34 common and one Linux POSIX suite; 44 origins.",
+    "All read/output/deadline limits and credentials restrictions remain unchanged. No extraction, application import, tests, corpus, native action, final-ref mutation or original-result rewriting."
+  ],
+  "script_diff": [
+    {
+      "old_line": 1,
+      "new_line": 1,
+      "removed": [
+        "\"\"\"Read four fixed failed contract artifacts; never extract or execute their members.\"\"\""
+      ],
+      "added": [
+        "\"\"\"Read one fixed failed adoption artifact; never extract or execute its members.\"\"\""
+      ]
+    },
+    {
+      "old_line": 21,
+      "new_line": 21,
+      "removed": [
+        "TARGET = \"44aeb930cfd912a1834e6b2b1f266cd90e392675\"",
+        "SELECTION_PATH = \".github/diagnostics/historical_contract_artifacts.json\"",
+        "SELECTION_BLOB = \"81042cb7cc9cda27dd3fc700f757fdf77340cbf2\""
+      ],
+      "added": [
+        "TARGET = \"910bff9d5f8b5804056c3211605fa499cc510748\"",
+        "SELECTION_PATH = \".github/diagnostics/current_adoption_artifact.json\"",
+        "SELECTION_BLOB = \"6cc1b59f22cd180b619304f4912a12bcd65fc202\""
+      ]
+    },
+    {
+      "old_line": 379,
+      "new_line": 379,
+      "removed": [
+        "            workflow_blob=profile[\"workflow_blob\"], helper_blob=profile[\"helper_blob\"],"
+      ],
+      "added": [
+        "            workflow_blob=profile[\"workflow_blob\"],",
+        "            called_workflow_blob=profile[\"called_workflow_blob\"], helper_blob=profile[\"helper_blob\"],"
+      ]
+    },
+    {
+      "old_line": 388,
+      "new_line": 389,
+      "removed": [
+        "    # excerpts may shrink to keep all four original failures within one log cap."
+      ],
+      "added": [
+        "    # excerpts may shrink to keep the original failure within the same log cap."
+      ]
+    },
+    {
+      "old_line": 428,
+      "new_line": 429,
+      "removed": [
+        "            and selection[\"parent\"] == TARGET and set(selection[\"profiles\"]) == {\"bytes\", \"v6\"}",
+        "            and len(selection[\"artifacts\"]) == 4",
+        "            and len({item[\"artifact_id\"] for item in selection[\"artifacts\"]}) == 4,"
+      ],
+      "added": [
+        "            and selection[\"parent\"] == TARGET and set(selection[\"profiles\"]) == {\"current\"}",
+        "            and len(selection[\"artifacts\"]) == 1",
+        "            and len({item[\"artifact_id\"] for item in selection[\"artifacts\"]}) == 1,"
+      ]
+    },
+    {
+      "old_line": 436,
+      "new_line": 437,
+      "removed": [
+        "                and run[\"path\"] == profile[\"workflow_path\"] and run[\"status\"] == \"completed\"",
+        "                and run[\"conclusion\"] == \"failure\",",
+        "                \"Selected original run identity or completed failure changed.\")"
+      ],
+      "added": [
+        "                and run[\"path\"] == profile[\"workflow_path\"]",
+        "                and ((run[\"status\"] in (\"queued\", \"in_progress\") and run[\"conclusion\"] is None)",
+        "                     or (run[\"status\"] == \"completed\" and run[\"conclusion\"] == \"failure\")),",
+        "                \"Selected original orchestration identity or allowed state changed.\")"
+      ]
+    },
+    {
+      "old_line": 441,
+      "new_line": 443,
+      "removed": [
+        "                \"Original workflow blob differs from the exact completed head.\")",
+        "    directory = Path(\"historical-contract-artifact-evidence\")"
+      ],
+      "added": [
+        "                \"Original workflow blob differs from the exact selected head.\")",
+        "        called = api(prefix + \"/contents/\" + profile[\"called_workflow_path\"] + \"?ref=\" + profile[\"head\"])",
+        "        require(called[\"type\"] == \"file\" and called[\"sha\"] == profile[\"called_workflow_blob\"],",
+        "                \"Called adoption workflow differs from the exact selected head.\")",
+        "    directory = Path(\"current-adoption-artifact-evidence\")"
+      ]
+    },
+    {
+      "old_line": 447,
+      "new_line": 452,
+      "removed": [
+        "        require(re.fullmatch(r\"(bytes|v6)-(linux|windows)\", item[\"label\"]),"
+      ],
+      "added": [
+        "        require(re.fullmatch(r\"current-linux\", item[\"label\"]),"
+      ]
+    },
+    {
+      "old_line": 460,
+      "new_line": 465,
+      "removed": [
+        "        print(\"CARR_HISTORICAL_CONTRACT_CAPTURE \" + raw.decode(\"ascii\"), flush=True)"
+      ],
+      "added": [
+        "        print(\"CARR_CURRENT_ADOPTION_CAPTURE \" + raw.decode(\"ascii\"), flush=True)"
+      ]
+    },
+    {
+      "old_line": 469,
+      "new_line": 474,
+      "removed": [
+        "        qualification=\"DIAGNOSTIC_READ_ONLY; all four original jobs remain FAILURE\"))"
+      ],
+      "added": [
+        "        qualification=\"DIAGNOSTIC_READ_ONLY; the original job remains FAILURE\"))"
+      ]
+    }
+  ],
+  "workflow_diff": [
+    {
+      "old_line": 1,
+      "new_line": 1,
+      "removed": [
+        "name: Read fixed failed historical contract artifacts"
+      ],
+      "added": [
+        "name: Read fixed failed current adoption artifact"
+      ]
+    },
+    {
+      "old_line": 4,
+      "new_line": 4,
+      "removed": [
+        "    branches: [carr/historical-contract-artifacts-review-20261128]"
+      ],
+      "added": [
+        "    branches: [carr/current-adoption-artifact-review-20261128]"
+      ]
+    },
+    {
+      "old_line": 9,
+      "new_line": 9,
+      "removed": [
+        "  group: carr-historical-contract-artifacts-20261128"
+      ],
+      "added": [
+        "  group: carr-current-adoption-artifact-20261128"
+      ]
+    },
+    {
+      "old_line": 28,
+      "new_line": 28,
+      "removed": [
+        "      - name: Read only four exact completed contract artifacts"
+      ],
+      "added": [
+        "      - name: Read only the exact completed adoption artifact"
+      ]
+    },
+    {
+      "old_line": 35,
+      "new_line": 35,
+      "removed": [
+        "          python -I -B -X utf8 .github/diagnostics/harvest_historical_contract_artifacts.py"
+      ],
+      "added": [
+        "          python -I -B -X utf8 .github/diagnostics/harvest_current_adoption_artifact.py"
+      ]
+    },
+    {
+      "old_line": 39,
+      "new_line": 39,
+      "removed": [
+        "          name: historical-contract-artifact-evidence",
+        "          path: historical-contract-artifact-evidence/"
+      ],
+      "added": [
+        "          name: current-adoption-artifact-evidence",
+        "          path: current-adoption-artifact-evidence/"
+      ]
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "publication": "HELD_PENDING_SOURCE_REVIEW"
+}

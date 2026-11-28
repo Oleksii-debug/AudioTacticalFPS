@@ -1,0 +1,60 @@
+{
+  "schema": "carr-exact-shared-metadata-native-publication/1",
+  "head": "f5c2a315fd2cd7dac06c5a6142ab563d6aed254e",
+  "tree": "131490e9f3a918e4d5708eb85d05ed395d16538c",
+  "parents": [
+    "4df9362f798fb4357d696c2cb4c2b55a8e765f11"
+  ],
+  "branch": "carr/canonical-integrity-finish-20261127",
+  "pr": 143,
+  "canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "canonical_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "files": 1543,
+  "canonical_overlay_count": 322,
+  "changed_from_previous": [
+    {
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "preimage": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+      "sha": "a06f074e435b5c8e6ef68028c9ec336b9c19f7e6"
+    },
+    {
+      "path": "carr-library/scripts/windows_activation_keyboard.py",
+      "preimage": "33fb365742954744605864f8e1f53c2b0bd6c718",
+      "sha": "3b7c4f89f8e54f8387e5209436dc95d3514dd3c7"
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "preimage": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+      "sha": "0a0cf068554e3cd09d8360b2d88e72becc481cff"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+      "preimage": null,
+      "sha": "13bf395958436d585ca8d1d51be73cc0140ec0bb"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "preimage": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3",
+      "sha": "b96c01ecf580d3ba87b23983e2fbc314adcece15"
+    }
+  ],
+  "verification": [
+    "Fresh full canonical1348-leaf and parent1542-leaf maps checked for every path/mode/type/SHA.",
+    "Complete322-overlay canonical reconstruction equals the1543-leaf target, with exactly five reviewed differences from4df.",
+    "Commit tree and ordered single parent checked before fresh expected-head nonforced CAS; published ref, PR head/base and full1543-leaf tree read back."
+  ],
+  "reviews": {
+    "metadata_root": "1732ba05fe4715b5f23027f4e1d1cd3cf1b964fe",
+    "metadata_peer": "af4935f8c6b82d656d2543e7707c3102e66e6355",
+    "native_root": "836662f96057b8438bc2bfe88b961546b2f6c13f",
+    "native_peer": "21a72e5b8df82e94f0186860e4273fcb77be513c"
+  },
+  "behavior": [
+    "Metadata's47 authored cases remain byte-exact as8+6+33 across three suites. Only three compile/source/installed selector tokens change;600s/12m/two workers/35m and all proofs remain.",
+    "Passive caption discovery shares the existing private withdrawal guard. Failed reads retry only after fresh IsWindow false; live failures and every selected-input/owner rule remain strict. LastError is cleared before and captured immediately after the same bounded native read."
+  ],
+  "retained_previous_publication": "5f038245836c1849b284bf1914a9a1325a7767da",
+  "supporting_core_evidence": "5515158ac4bc0f13fe43c80f73843ca2439f868f",
+  "core_scope": "Exact3c9 core passed Linux383×2 and Windows378×2 with all8 full proofs. That evidence remains separate from this shared head and does not qualify UI/CLI/corpus throughput.",
+  "runtime": "PUBLISHED_RUNTIME_PENDING. All11 maintained public workflows,12actual corpus tiers and four largest backup/verify/fresh-restore cases remain required."
+}

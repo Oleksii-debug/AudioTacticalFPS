@@ -1,0 +1,70 @@
+{
+  "schema": "carr-reader-component-closure/1",
+  "captured_at": "2026-11-28 21:44:59 UTC",
+  "status": "PASS",
+  "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890382,
+  "scope": "Current reader-session clipboard/tray/hotkeys",
+  "common": {
+    "operating_systems": 2,
+    "contexts_per_os": 2,
+    "suites_per_context": 19,
+    "passed_per_context": 528
+  },
+  "native": {
+    "checks": 82,
+    "fixed_criteria": [
+      "actual_clipboard_menu",
+      "actual_collision_rollback",
+      "actual_native_settings",
+      "actual_registered_hotkeys",
+      "actual_sapi_pause_resume_stop",
+      "actual_tray",
+      "exact_player_executor",
+      "preferences_unmodified",
+      "source_preserved",
+      "stale_and_destroyed_owner"
+    ],
+    "reported_origins": 7
+  },
+  "full_before_after": {
+    "package_python_files": 423,
+    "package_entries": 495,
+    "selected_files": 26,
+    "source_files": 1219,
+    "dist_info_files": 20,
+    "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+  },
+  "jobs": [
+    {
+      "id": 141093090428,
+      "evidence": "9f44135a510f9ed7fbf2982f2a2b1073f7a76f1e",
+      "raw": "745e18bcf9f55abae463a5ae5db0e26e4d1b3af1",
+      "artifact": 15282416515
+    },
+    {
+      "id": 141093090420,
+      "evidence": "52f22544eef4a09571700efdfda9e5fc0345f73e",
+      "raw": "80ba1eb955ce0368110cc1904aad58ef7cbb5604",
+      "artifact": 15281468047
+    },
+    {
+      "id": 141093090443,
+      "evidence": "bf90de5be4cd96edc9f5c98845bae9bdfe352ee7",
+      "raw": "141fcf0e27d333ab158be3f0ede38a38ca26e7e9",
+      "artifact": 15282154062
+    }
+  ],
+  "limits": {
+    "physical_audio": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "controlled_seams": [
+      "authored clipboard",
+      "existing editor on_ready observer",
+      "PCM device progress with real file handle",
+      "posted WM_HOTKEY notifications"
+    ]
+  },
+  "qualification": "Exact 910 reader-session component only. The separately failed maintained-audio job and later 6fc/8ce jobs retain their own outcomes."
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "carr-shared-head-release-audit-admission/1",
+  "head": "f5c2a315fd2cd7dac06c5a6142ab563d6aed254e",
+  "tree": "131490e9f3a918e4d5708eb85d05ed395d16538c",
+  "parent": "4df9362f798fb4357d696c2cb4c2b55a8e765f11",
+  "full_tree": {
+    "untruncated": true,
+    "leaves": 1543,
+    "delta": [
+      {
+        "path": ".github/workflows/carr-component-media-metadata.yml",
+        "before": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+        "sha": "a06f074e435b5c8e6ef68028c9ec336b9c19f7e6"
+      },
+      {
+        "path": "carr-library/scripts/windows_activation_keyboard.py",
+        "before": "33fb365742954744605864f8e1f53c2b0bd6c718",
+        "sha": "3b7c4f89f8e54f8387e5209436dc95d3514dd3c7"
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "before": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+        "sha": "0a0cf068554e3cd09d8360b2d88e72becc481cff"
+      },
+      {
+        "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+        "before": null,
+        "sha": "13bf395958436d585ca8d1d51be73cc0140ec0bb"
+      },
+      {
+        "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+        "before": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3",
+        "sha": "b96c01ecf580d3ba87b23983e2fbc314adcece15"
+      }
+    ],
+    "exact_reviewed_delta": true
+  },
+  "source_approvals": {
+    "metadata": "af4935f8c6b82d656d2543e7707c3102e66e6355",
+    "gui_peer": "21a72e5b8df82e94f0186860e4273fcb77be513c",
+    "gui_root": "836662f96057b8438bc2bfe88b961546b2f6c13f"
+  },
+  "all_workflow_count": 11,
+  "initial_total_checks": 77,
+  "scale": {
+    "run_id": 46195577690,
+    "status": "pending",
+    "tier_jobs": "NOT_ISSUED while pending",
+    "workflow_blob": "be709a1de30789ebbe4669fc98ff371b9e04bde4",
+    "required_os": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "required_tiers": [
+      {
+        "name": "books-1000",
+        "generated_books": 1000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-10000",
+        "generated_books": 10000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-50000",
+        "generated_books": 50000,
+        "segments_each": 40,
+        "search_disk_mib": 8192,
+        "mode": "explicit_atomic_group",
+        "complete_backup_roundtrip_required": true
+      },
+      {
+        "name": "text-65m",
+        "whole_source_bytes": 68157613,
+        "original_segments": 17,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-129m",
+        "whole_source_bytes": 135266477,
+        "original_segments": 33,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-2g",
+        "whole_source_bytes": 2147483648,
+        "original_segments": 1000,
+        "search_disk_mib": 16384,
+        "mode": "ordinary_singleton",
+        "complete_backup_roundtrip_required": true
+      }
+    ],
+    "expected_tier_count": 12,
+    "expected_complete_backup_roundtrip_count": 4
+  },
+  "managed": {
+    "run_id": 46195577570,
+    "job_id": 141135880648,
+    "status": "queued",
+    "scope": "Original standard setup16 criteria plus actual immutable-A-created V5/current-B migration12 criteria; separate normal installed GUI12 criteria in V3."
+  },
+  "v3": {
+    "run_id": 46195577785,
+    "jobs": [
+      {
+        "id": 141135882882,
+        "name": "Current installed GUI activation and recovery / Windows x64 / actual installed Help activation A-to-B",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141135883169,
+        "name": "Current installed activation contracts / ubuntu-24.04 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141135883176,
+        "name": "Current installed activation contracts / windows-2022 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141135883326,
+        "name": "Current maintenance composition / windows-2022 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141135883343,
+        "name": "Current maintenance composition / ubuntu-24.04 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      }
+    ]
+  },
+  "prior_scale": {
+    "run_id": 46193915063,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "observed": "GitHub metadata now shows the previously pending run cancelled after the new shared pending run was admitted. This lane made no cancellation request."
+  },
+  "held_harvester": {
+    "script": "ff80d8e3e80abadfa5943b0a72e213c79fb48361",
+    "workflow": "dc2c4456e49c1e46b15c86f2ab01735a9d78fcf2",
+    "selection": "NOT_PREPARED",
+    "publication": "HOLD until actual completed f5c2 jobs/artifacts and exact IDs/sizes/digests are fixed and reviewed"
+  },
+  "existing_diagnostic": {
+    "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+    "status": "FAILED_PRE_CORPUS",
+    "corrected_workflow": "eeb63e29b3537058c9b07648504415d9b724ccb4",
+    "publication_and_replay": "HOLD by root; no performance result"
+  },
+  "limits": [
+    "All actual outcomes pending. No predecessor or component PASS transfers.",
+    "Generated corpus scope is distinct from deliberate foreign-scope controls; complete backup/journal equality retains those controls too.",
+    "Caller resource allowances are not OS process or process-family RSS caps.",
+    "No healthy job or final ref was manually cancelled/changed by this lane."
+  ],
+  "recorded_at": "2026-11-28 22:14:33 UTC"
+}

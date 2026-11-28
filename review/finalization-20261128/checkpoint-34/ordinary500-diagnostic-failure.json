@@ -1,0 +1,195 @@
+{
+  "schema": "carr-current-import-profile-failure/1",
+  "status": "FAILED_BEFORE_CORPUS",
+  "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+  "run_id": 46184212685,
+  "job_id": 141100350497,
+  "raw_log": {
+    "blob": "12ab7fce6061396c358967042653a8e0721361e1",
+    "characters": 74304,
+    "readback": "EXACT",
+    "fetch_count": 1
+  },
+  "actual_failure": {
+    "file": "carr-library/scripts/profile_current_import.py",
+    "script_blob": "c30b8adbc8ba6af8556cff8efad802558aeed9fc",
+    "line": 65,
+    "stage": "binding before generation and actual profiling",
+    "message": "This diagnostic must add only two reviewed files to exact 910."
+  },
+  "actual_checkout": {
+    "fetch_depth": 1,
+    "fetch_command_line": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+    "git_version": "2.56.1.windows.1"
+  },
+  "source_analysis": {
+    "workflow_blob": "8952ed88eb32214271132079636744ac7d198724",
+    "required_parent": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "mechanism": "The unchanged binder requires one visible direct parent and diff-tree additions. Depth-one checkout makes the selected tip a shallow root, so this ancestry proof cannot pass.",
+    "boundary": "The compound assertion does not print its actual parents/changed-path operands; the checkout command and source contract are observed independently."
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 40,
+      "source_files": 1257,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 40,
+      "source_files": 1257,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 40,
+      "source_files": 1257,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 40,
+      "source_files": 1257,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "actual_profile": "NOT_RUN",
+  "actual_import": "NOT_RUN",
+  "actual_generated_corpus": "NOT_RUN",
+  "artifact_from_completed_log": {
+    "id": 15282318462,
+    "bytes": 343570,
+    "sha256": "0113d30c26e43fa049cae95ebcffcc44c46068203b346e197a3386356ff4be69"
+  },
+  "prepared_correction": {
+    "workflow_blob": "eeb63e29b3537058c9b07648504415d9b724ccb4",
+    "preimage": "8952ed88eb32214271132079636744ac7d198724",
+    "script_unchanged": true,
+    "branch": "carr/current-import-profile-parent-review-20261128",
+    "required_direct_parent": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "tree_scope": "The same two additions only; fresh branch, no force rewrite of10e.",
+    "changes": [
+      "Fetch exactly two commits so the unchanged parent/diff-tree proof has its required input.",
+      "Scope core.autocrlf=false through Git runtime environment only to the checkout action, so the unchanged raw diagnostic-workflow comparator has exact Git bytes.",
+      "Change only the push branch name; all scenario, parent/child deadlines, proof bodies and selectors stay exact."
+    ],
+    "publication": "HELD_BY_ROOT"
+  },
+  "primary_contracts": [
+    "https://git-scm.com/docs/shallow",
+    "https://git-scm.com/docs/git-config#ENVIRONMENT"
+  ],
+  "limits": [
+    "No500-book timing, count, hotspot, resource or performance failure was measured.",
+    "The original10e branch and failed outcome remain unchanged.",
+    "This is a prepared source correction, not an actual corrected execution. Final grouped12+4 and core3c qualification retain priority."
+  ],
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-11-28T21:39:49Z",
+      "completed_at": "2026-11-28T21:39:50Z"
+    },
+    {
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-11-28T21:39:50Z",
+      "completed_at": "2026-11-28T21:39:58Z"
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-11-28T21:39:58Z",
+      "completed_at": "2026-11-28T21:39:58Z"
+    },
+    {
+      "name": "Install the unchanged current portable application",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-11-28T21:39:58Z",
+      "completed_at": "2026-11-28T21:40:45Z"
+    },
+    {
+      "name": "Prepare the exact existing full source and installed identity proof",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-11-28T21:40:45Z",
+      "completed_at": "2026-11-28T21:40:45Z"
+    },
+    {
+      "name": "Profile one genuine current import with a ten-minute owned-family bound",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 6,
+      "started_at": "2026-11-28T21:40:45Z",
+      "completed_at": "2026-11-28T21:41:30Z"
+    },
+    {
+      "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-11-28T21:41:30Z",
+      "completed_at": "2026-11-28T21:41:31Z"
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13,
+      "started_at": "2026-11-28T21:41:31Z",
+      "completed_at": "2026-11-28T21:41:31Z"
+    },
+    {
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14,
+      "started_at": "2026-11-28T21:41:31Z",
+      "completed_at": "2026-11-28T21:41:33Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-11-28T21:41:33Z",
+      "completed_at": "2026-11-28T21:41:33Z"
+    }
+  ],
+  "recorded_at": "2026-11-28 21:47:03 UTC"
+}

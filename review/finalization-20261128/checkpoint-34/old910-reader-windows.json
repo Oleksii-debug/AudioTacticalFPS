@@ -1,0 +1,493 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:42:14 UTC",
+  "status": "PASS",
+  "scope": "Windows current reader-session source and isolated installed contracts",
+  "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890382,
+  "job": {
+    "id": 141093090428,
+    "name": "Current reader-session composition / windows-2022 source and isolated installed reader session controls",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:29:15Z",
+    "completed_at": "2026-11-28T21:32:32Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the actual current portable package",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prepare the current portable FFmpeg prerequisite",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current source reading clipboard and session contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current installed reading clipboard and session contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "745e18bcf9f55abae463a5ae5db0e26e4d1b3af1",
+    "characters": 350986,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15282416515,
+    "name": "canonical-reader-session-windows-2022-910bff9d5f8b5804056c3211605fa499cc510748",
+    "size_in_bytes": 367278,
+    "digest": "sha256:2f9f62194843379b6d46887705eebbbb2a4fff87f19065b08cde6cf1dc7c3da2",
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748"
+  },
+  "modes": {
+    "source": {
+      "suites": 19,
+      "passed": 528,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_speech.py",
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.64
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_range_navigation.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.14
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.73
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_live_reading.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.89
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_live_range_controls.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.8
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_playback_controls.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.66
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 18.91
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.17
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/storage/test_live_reading_backup.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.59
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.23
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_devices.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.38
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_recorded_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.06
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_playback_controls.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.86
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_clipboard_reading.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.47
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_background.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.52
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_productivity.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.59
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_command_registry.py",
+          "passed": 110,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.45
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.3
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_processing.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 18.5
+        }
+      ]
+    },
+    "installed": {
+      "suites": 19,
+      "passed": 528,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_speech.py",
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.24
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_range_navigation.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_live_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.06
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_live_reading.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.77
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_live_range_controls.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.73
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_playback_controls.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.8
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 23.75
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/storage/test_live_reading_backup.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.58
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_devices.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.45
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_recorded_playback_controls.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.09
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_playback_controls.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.88
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_clipboard_reading.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.47
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_background.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.52
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_productivity.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.58
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_command_registry.py",
+          "passed": 110,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.52
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.55
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_playback_processing.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 17.49
+        }
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "qualification": "Exact tested commit and common scope only. No native/Office/overall V3 or later-head PASS transfer."
+}

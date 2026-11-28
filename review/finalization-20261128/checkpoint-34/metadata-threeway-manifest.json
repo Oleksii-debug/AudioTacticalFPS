@@ -1,0 +1,101 @@
+{
+  "schema": "carr-finite-metadata-suite-partition/1",
+  "status": "SOURCE_REVIEW_REQUEST",
+  "created_at": "2026-11-28 21:57:29 UTC",
+  "base": "4df9362f798fb4357d696c2cb4c2b55a8e765f11",
+  "parent_tree_with_identical_sources": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+  "paths": [
+    {
+      "key": "remux",
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "before": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3",
+      "sha": "b96c01ecf580d3ba87b23983e2fbc314adcece15",
+      "characters": 2549
+    },
+    {
+      "key": "cover",
+      "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+      "before": null,
+      "sha": "13bf395958436d585ca8d1d51be73cc0140ec0bb",
+      "characters": 1846
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "before": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+      "sha": "a06f074e435b5c8e6ef68028c9ec336b9c19f7e6",
+      "characters": 24857
+    }
+  ],
+  "observed_failure": {
+    "record": "fbcca9dd80589b0775d6b093934912fcbf21c1d1",
+    "raw": "8a76d5d3cce092a389f754e0a534ae2478311b0c",
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "run_id": 46181890382,
+    "job_id": 141093090382,
+    "source": {
+      "start": "2026-11-28T21:31:48Z",
+      "finish": "2026-11-28T21:42:01Z"
+    },
+    "installed": {
+      "start": "2026-11-28T21:42:01Z",
+      "finish": "2026-11-28T21:52:14Z"
+    },
+    "per_context": {
+      "complete_other_suites": 10,
+      "complete_other_passes": 313,
+      "original_suite_collected": 47,
+      "printed_passes_before_timeout": 13,
+      "unfinished_case": "test_existing_cover_and_tag_removal_are_explicit[remove-.m4b]",
+      "timeout_seconds": 600
+    },
+    "timing_limit": "The captured partial stdout has no per-case durations. No inferred case time or performance improvement is claimed."
+  },
+  "preservation": {
+    "helper": "97379460c96ed5f2f31ec4eccc62ae56a38330b5",
+    "package_initializer": "eca47a76cb115d76f54050569c5b8b08c4f246ed",
+    "authority_suite": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+    "original_functions": 14,
+    "original_cases": 47,
+    "partition": {
+      "remux": 8,
+      "cover_keep_remove": 6,
+      "authority": 33
+    },
+    "functions_byte_exact": true,
+    "imports_byte_exact": true,
+    "remux_reconstruction": "new remux bytes + exact moved decorated function bytes == previous remux83c03 bytes",
+    "workflow_reversal": "remove only the three inserted test_media_metadata_cover.py selector tokens to recover 3376c2 byte-exact"
+  },
+  "consumer_scan": {
+    "full_tree": "b28a1b3d1a1af61767cb0eb9cd53c7e20842f69b",
+    "workflow_count": 34,
+    "all_workflows_and_executable_scripts": 102,
+    "explicit_remux_consumers": [
+      {
+        "path": ".github/workflows/carr-component-media-metadata.yml",
+        "sha": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+        "remux": true,
+        "metadata": true,
+        "directory": true,
+        "lines": [
+          "          python -I -B -m py_compile ci-media-metadata-components/check.py scripts/ci_check.py scripts/prepare_test_audio_linux.py tests/audio/__init__.py tests/audio/_media_metadata_fixture.py tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py",
+          "          python scripts/ci_check.py --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/source-tests.txt || result=$?",
+          "          python -I -B scripts/ci_check.py --installed --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/installed-tests.txt || result=$?"
+        ]
+      }
+    ],
+    "maintained_audio": "b576249c004a7e72f1f5f6316574b5741cb347af: unchanged existing tests/audio directory selection discovers all three suites",
+    "maintained_main": "ce649967e6a4d35367774fca54a599de36107122: no explicit remux/monolithic metadata file selector",
+    "v3": "6549ee8acee64de2432b0ef8f6d4d27cffb752c5: unchanged same-commit reusable call"
+  },
+  "unchanged_limits": {
+    "suite_seconds": 600,
+    "context_minutes": 12,
+    "workers": 2,
+    "job_minutes": 35
+  },
+  "scope": "Three source paths only. No product/helper/case/decorator/resource/proof/native change, no new isolated matrix, no ref/job mutation. Actual next-head qualification remains required.",
+  "readback": "PASS",
+  "runtime": "NOT_RUN"
+}

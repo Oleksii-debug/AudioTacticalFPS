@@ -1,0 +1,269 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:42:15 UTC",
+  "status": "PASS",
+  "scope": "Windows current Word interface source and isolated installed contracts",
+  "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "job": {
+    "id": 141087764902,
+    "name": "Current Word citation composition / windows-2022 interface source and isolated installed current Word contracts",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:20:47Z",
+    "completed_at": "2026-11-28T21:30:32Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the actual current portable package",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current source current Word citation and document contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current installed current Word citation and document contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "8b25ea4c14eefa96c571821933715cb988e0b571",
+    "characters": 181008,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15281458630,
+    "name": "canonical-word-controls-windows-2022-interface-518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "size_in_bytes": 351514,
+    "digest": "sha256:7db75f524a31d007bef4c10c8f268c462b5876173481d41fbc7290216a0db7fe",
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac"
+  },
+  "modes": {
+    "source": {
+      "suites": 7,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_citation_styles_jobs.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_academic_library_dialog.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.23
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_academic_export_handler.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 14.74
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_narration_text.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_export_publication_boundary.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.75
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.97
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_word_citations_dialog.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 237.91
+        }
+      ]
+    },
+    "installed": {
+      "suites": 7,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_citation_styles_jobs.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.84
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_academic_library_dialog.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 12.38
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_academic_export_handler.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 19.8
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_narration_text.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.01
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/reader/test_export_publication_boundary.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.78
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.89
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_word_citations_dialog.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 240.89
+        }
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 19,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "qualification": "Exact tested commit and common scope only. No native/Office/overall V3 or later-head PASS transfer."
+}

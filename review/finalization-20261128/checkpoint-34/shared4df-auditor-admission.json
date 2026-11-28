@@ -1,0 +1,139 @@
+{
+  "schema": "carr-release-audit-owned-admission/1",
+  "head": "4df9362f798fb4357d696c2cb4c2b55a8e765f11",
+  "tree": "7cf31f435e9fc99dd598aee06d9e78bbd7b17edf",
+  "parent": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+  "full_tree": {
+    "truncated": false,
+    "leaves": 1542,
+    "exact_delta_from_parent": [
+      {
+        "path": ".gitattributes",
+        "after": {
+          "sha": "98c60926b68e9223bd74174ac59a468defc0e06b",
+          "mode": "100644"
+        }
+      }
+    ]
+  },
+  "all_workflow_count": 11,
+  "initial_total_checks": 77,
+  "scale": {
+    "run_id": 46193915063,
+    "status": "pending",
+    "tier_jobs": "NOT_ISSUED while pending",
+    "workflow_blob": "be709a1de30789ebbe4669fc98ff371b9e04bde4",
+    "required_os": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "required_tiers": [
+      {
+        "name": "books-1000",
+        "generated_books": 1000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-10000",
+        "generated_books": 10000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-50000",
+        "generated_books": 50000,
+        "segments_each": 40,
+        "search_disk_mib": 8192,
+        "mode": "explicit_atomic_group",
+        "complete_backup_roundtrip_required": true
+      },
+      {
+        "name": "text-65m",
+        "whole_source_bytes": 68157613,
+        "original_segments": 17,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-129m",
+        "whole_source_bytes": 135266477,
+        "original_segments": 33,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-2g",
+        "whole_source_bytes": 2147483648,
+        "original_segments": 1000,
+        "search_disk_mib": 16384,
+        "mode": "ordinary_singleton",
+        "complete_backup_roundtrip_required": true
+      }
+    ],
+    "expected_tier_count": 12,
+    "expected_complete_backup_roundtrip_count": 4
+  },
+  "managed": {
+    "run_id": 46193915128,
+    "job_id": 141130696485,
+    "status": "queued",
+    "scope": "Original standard setup16 criteria plus actual immutable-A-created V5/current-B migration12 criteria; separate normal installed GUI12 criteria in V3."
+  },
+  "v3": {
+    "run_id": 46193915248,
+    "jobs": [
+      {
+        "id": 141130699182,
+        "name": "Current installed GUI activation and recovery / Windows x64 / actual installed Help activation A-to-B",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141130698928,
+        "name": "Current maintenance composition / ubuntu-24.04 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141130698910,
+        "name": "Current maintenance composition / windows-2022 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141130698619,
+        "name": "Current installed activation contracts / ubuntu-24.04 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141130698594,
+        "name": "Current installed activation contracts / windows-2022 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      }
+    ]
+  },
+  "held_harvester": {
+    "script": "ff80d8e3e80abadfa5943b0a72e213c79fb48361",
+    "workflow": "dc2c4456e49c1e46b15c86f2ab01735a9d78fcf2",
+    "source_approval": "c8619b04803b4662ddfcc73c3452ff8de69f0b5d",
+    "binding": "Await actual completed4df job/artifact IDs, sizes and digests before rebinding and publication."
+  },
+  "existing_diagnostic": {
+    "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+    "run_id": 46184212685,
+    "job_id": 141100350497,
+    "scope": "Unchanged ordinary-route 500x40 parent profile only; not current atomic-route qualification."
+  },
+  "limits": [
+    "All actual outcomes pending. No predecessor or component PASS transfers.",
+    "Generated corpus scope is distinct from deliberate foreign-scope controls; complete backup/journal equality retains those controls too.",
+    "Caller resource allowances are not OS process or process-family RSS caps.",
+    "No healthy job or final ref was manually cancelled/changed by this lane."
+  ],
+  "recorded_at": "2026-11-28 21:56:02 UTC"
+}
