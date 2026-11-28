@@ -164,7 +164,13 @@ def test_large_pending_aggregate_budget_fails_before_copying_original(tmp_path, 
         original = snapshot_original(root, source.name)
         prepare_request(app.root, workspace, source, _metadata(), Config(),
                         expected_manifest=original.manifest(), pdf_max_bytes=96 * MIB)
-        monkeypatch.setattr(pending, 'MAX_TOTAL', original.size - 1)
+        actual_capacity = pending.capacity
+        def bounded_capacity(profile=None):
+            assert profile is None
+            limits = actual_capacity(profile)
+            limits['pending'] = original.size - 1
+            return limits
+        monkeypatch.setattr(pending, 'capacity', bounded_capacity)
         def forbidden_copy(*args, **kwargs):
             pytest.fail('The aggregate budget must reject before original bytes are copied.')
         monkeypatch.setattr(FileAsset, 'copy_to', forbidden_copy)
@@ -185,7 +191,8 @@ def test_original_view_verification_failure_preserves_a_foreign_copy_replacement
     foreign.write_bytes(b'user-owned replacement')
     observed = []
 
-    def replaced(directory, path, original, *args):
+    def replaced(directory, path, original, *args, cancelled=lambda: False):
+        assert callable(cancelled) and not cancelled()
         assert path.exists()
         path.unlink()
         foreign.rename(path)

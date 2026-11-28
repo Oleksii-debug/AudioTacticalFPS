@@ -22,6 +22,22 @@ def metadata():
                 volume=None, collections=[], work_id='work', edition_id='edition')
 
 
+def _assert_successor_acknowledgement(before_raw, after_raw, child):
+    from carr_library.ingest.batches import validate_saved_scan_successor
+    before, after = json.loads(before_raw), json.loads(after_raw)
+    assert 'published_successor' not in before['scan']
+    acknowledgement = {'version': 1, 'batch_id': child['batch_id'],
+                       'request_sha256': child['scan']['request_sha256']}
+    assert after['scan']['published_successor'] == acknowledgement
+    validate_saved_scan_successor(after, child)
+    expected = json.loads(before_raw)
+    expected['scan']['published_successor'] = acknowledgement
+    assert isinstance(after['updated'], str) and after['updated']
+    expected['updated'] = after['updated']
+    assert after_raw == (json.dumps(expected, ensure_ascii=False, sort_keys=True,
+                                   separators=(',', ':')) + '\n').encode('utf-8')
+
+
 @pytest.mark.parametrize('budget', [None, 1024**2], ids=['historical-default', 'explicit-pdf'])
 def test_legacy_pdf_request_identity_keeps_exact_original_shape(tmp_path, budget):
     root, source = tmp_path / 'library', tmp_path / 'source.pdf'
@@ -138,11 +154,15 @@ def test_small_page_budget_preserves_current_cursor_schema_and_saved_child(tmp_p
     second = app.continue_import_scan(workspace, first['batch_id'], file_budget=1)
     assert second['batch_id'] == selected and second['total'] == 1
     assert second['scan']['previous_batch_id'] == first['batch_id']
-    assert parent.read_bytes() == before
+    acknowledged = parent.read_bytes()
+    _assert_successor_acknowledgement(before, acknowledged, second)
+    child_path = app.root / 'import-batches' / (selected + '.json')
+    child_before = child_path.read_bytes()
     from carr_library.ingest import batch_scan
     monkeypatch.setattr(batch_scan, 'scan_paths_page',
                         lambda *a, **k: pytest.fail('An exact persisted successor must not be rescanned.'))
     assert LibraryApp(app.root).continue_import_scan(workspace, first['batch_id']) == second
+    assert parent.read_bytes() == acknowledged and child_path.read_bytes() == child_before
 
 
 @pytest.mark.parametrize('options', [
@@ -201,8 +221,18 @@ def test_continuation_reconfirms_directory_durability_before_saved_child_acknowl
             app.continue_import_scan(workspace, first['batch_id'], file_budget=1)
         assert child_path.is_file()
         child_before = child_path.read_bytes()
+        assert parent_path.read_bytes() == parent_before
         with pytest.raises(OSError, match='durability'):
             app.continue_import_scan(workspace, first['batch_id'])
+        assert parent_path.read_bytes() == parent_before
+        assert child_path.read_bytes() == child_before
     result = app.continue_import_scan(workspace, first['batch_id'])
     assert result['batch_id'] == child_id
-    assert child_path.read_bytes() == child_before and parent_path.read_bytes() == parent_before
+    assert child_path.read_bytes() == child_before
+    acknowledged = parent_path.read_bytes()
+    _assert_successor_acknowledgement(parent_before, acknowledged, result)
+    from carr_library.ingest import batch_scan
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+                        lambda *a, **k: pytest.fail('The durable saved child must not be rescanned.'))
+    assert app.continue_import_scan(workspace, first['batch_id']) == result
+    assert child_path.read_bytes() == child_before and parent_path.read_bytes() == acknowledged

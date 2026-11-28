@@ -229,6 +229,7 @@ def measure_catalog(app, workspace, books, deadline):
 def measure_search(app, workspace, collection, books, *, page_size, deadline, progress=lambda row: None):
     from carr_library.application import LibraryApp
     cursor, count, pages, times, reopened = None, 0, 0, [], []
+    examined = 0
     reopen_page = max(1, math.ceil(books / page_size) // 2)
     while True:
         deadline.check()
@@ -237,8 +238,11 @@ def measure_search(app, workspace, collection, books, *, page_size, deadline, pr
             limit=page_size, page_budget=1000, timeout=deadline.remaining(60),
             cancelled=deadline.stopped)
         times.append(perf_counter() - started)
-        if page.scope_editions != books or page.scanned_segments > 1000:
+        if (page.total_editions != books
+                or not 0 <= page.source_pages_examined - examined <= 1000
+                or page.source_pages_examined > page.total_source_pages):
             raise ValueError('Search exceeded or changed its exact corpus scope.')
+        examined = page.source_pages_examined
         for row in page.results:
             if (row.workspace != workspace or row.edition_id != book_ids(count)[1]
                     or row.quote != TOKEN or not row.verified):
@@ -551,8 +555,8 @@ def run(args):
         if isolation.get('state') != 'complete':
             raise ValueError('Isolation control import failed.')
         probe = app.search_page(workspace, 'ForeignNeedle', collection=collection,
-            page_budget=1000, limit=25, timeout=deadline.remaining(600), cancelled=deadline.stopped)
-        if probe.results or probe.scope_editions != args.books:
+            page_budget=1000, limit=25, timeout=deadline.remaining(60), cancelled=deadline.stopped)
+        if probe.results or probe.total_editions != args.books:
             raise ValueError('The selected corpus leaked another library.')
         result['scope_isolation'] = 'PASS'
         app, result['search'] = measure_search(app, workspace, collection, args.books,

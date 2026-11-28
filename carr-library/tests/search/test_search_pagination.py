@@ -467,9 +467,11 @@ def test_explicit_character_budget_stops_before_second_source(tmp_path):
     app = LibraryApp(tmp_path / 'private')
     workspace = app.create_workspace('Character budget')
     publish_text_corpus(app, workspace, text='First source.\fSecond source.')
-    first = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13)
+    # Each source must fit individually; their combined 27 characters must
+    # still require a continuation under the explicit 14-character budget.
+    first = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=14)
     assert first.source_pages_examined == 1 and first.next_cursor is not None
-    second = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13,
+    second = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=14,
                              cursor=first.next_cursor)
     assert second.source_pages_examined == 2 and second.next_cursor is None
 

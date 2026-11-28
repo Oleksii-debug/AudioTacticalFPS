@@ -124,7 +124,7 @@ def request_identity(record):
                  workspace=record['workspace'], metadata=record['metadata'],
                  config=record['config'], expected_manifest=record.get('expected_manifest'),
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
-    if record['version'] >= 2:
+    if record['version'] >= 2 or 'source_profile' in record:
         value['source_profile'] = record.get('source_profile')
     if 'pdf_max_bytes' in record:
         value['pdf_max_bytes'] = record['pdf_max_bytes']
