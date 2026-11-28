@@ -839,3 +839,38 @@ def test_pending_final_guard_rechecks_actual_published_record_before_anchor_adva
     assert d.adapter.started == 0
     assert not d.tx.journal.exists()
     _assert_original(d)
+
+
+def test_pending_provider_does_not_require_reentrant_load_inside_its_cas_guard(managed):
+    d = managed
+
+    class SerializedPending(MemoryAnchor):
+        """A protected provider may hold its own non-reentrant lock during guard()."""
+        def __init__(self):
+            super().__init__()
+            self.in_compare = False
+            self.commits = 0
+
+        def load(self):
+            assert not self.in_compare, 'The transaction recursively loaded a locked pending provider.'
+            return super().load()
+
+        def compare_and_set(self, expected, replacement, *, guard=lambda: None):
+            assert not self.in_compare
+            self.in_compare = True
+            try:
+                super().compare_and_set(expected, replacement, guard=guard)
+                self.commits += 1
+            finally:
+                self.in_compare = False
+
+    pending = SerializedPending()
+    transaction = _fresh_managed_recovery(d, pending_anchor=pending)
+    assert transaction.apply(d.package)['status'] == 'complete'
+    assert transaction.adapter.started == 1
+    assert pending.commits == pending.load().sequence and pending.commits >= 4
+    assert d.anchor.load().sequence == d.package.release.build
+    before = _managed_live_state(d)
+    assert _fresh_managed_recovery(d, pending_anchor=pending).recover() == 'complete'
+    assert _managed_live_state(d) == before
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
