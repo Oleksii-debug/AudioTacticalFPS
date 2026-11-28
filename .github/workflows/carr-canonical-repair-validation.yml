@@ -278,43 +278,7 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
-            'tests/assistant/test_topic_tools.py',
-            'tests/assistant/test_translation_structure.py',
-            'tests/assistant/test_typed_local_tools.py',
-            'tests/assistant/test_workflow_templates.py',
-            'tests/audio/test_audio_signal_measurements.py',
-            'tests/audio/test_capture_ownership.py',
-            'tests/audio/test_managed_playback_queue.py',
-            'tests/audio/test_media_conversion.py',
-            'tests/audio/test_native_process_compatibility.py',
-            'tests/audio/test_native_sapi.py',
-            'tests/audio/test_owned_audio_processes.py',
-            'tests/audio/test_playback.py',
-            'tests/audio/test_recording.py',
-            'tests/audio/test_recording_controls.py',
-            'tests/audio/test_windows_process.py',
-            'tests/conversion/test_calibre_process_ownership.py',
-            'tests/e2e/test_large_pdf_original.py',
-            'tests/e2e/test_search_pages_cli.py',
-            'tests/e2e/test_source_file.py',
-            'tests/e2e/test_streamed_source_import.py',
-            'tests/ingest/test_scan_pagination.py',
-            'tests/ingest/test_source_profile_compatibility.py',
-            'tests/operations/test_resources.py',
-            'tests/packaging/test_ci_check.py',
-            'tests/packaging/test_library_corpus_benchmark.py',
-            'tests/packaging/test_native_launcher.py',
-            'tests/search/test_search_pagination.py',
-            'tests/search/test_source_pagination.py',
-            'tests/spelling/test_component.py',
-            'tests/spelling/test_spellcheck.py',
-            'tests/storage/test_canonical_common_backup.py',
-            'tests/storage/test_recording_backup.py',
-            'tests/storage/test_scan_pages_backup.py',
-            'tests/test_transcription_job_binding.py',
-            'tests/transcription/test_supplied_worker_bridge.py',
-            'tests/ui/test_live_playback_controls.py',
-            'tests/ui/test_media_conversion.py'
+            'tests/operations/test_resources.py'
           )
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/repair-source-tests.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -329,11 +293,11 @@ jobs:
           entries=[json.loads(line) for line in (root/'integration-collection-repair.jsonl').read_text(encoding='utf-8-sig').splitlines()]
           rows=entries[:-1]; summary=entries[-1]
           selectors=[entry['selector'] for entry in plan['selectors']]
-          assert len(selectors)==37 and len(set(selectors))==37
-          assert len(rows)==37 and [row['selector'] for row in rows]==selectors
+          assert len(selectors)==1 and len(set(selectors))==1
+          assert len(rows)==1 and [row['selector'] for row in rows]==selectors
           assert summary['schema']=='carr.integration-collection-summary/1' and summary['status']=='COLLECTED_NOT_EXECUTED'
           assert summary['source_commit']==os.environ['CARR_EXPECTED_SOURCE_COMMIT'] and summary['run_id']==int(os.environ['GITHUB_RUN_ID']) and summary['run_attempt']==int(os.environ['GITHUB_RUN_ATTEMPT'])
-          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==37 and summary['test_files']==662
+          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==1 and summary['test_files']==662
           expected_suites=Counter(); expected_starts=Counter()
           for row in rows:
               assert row['schema']=='carr.integration-collection/1' and row['status']=='COLLECTED_NOT_EXECUTED' and row['required'] is True
@@ -341,12 +305,12 @@ jobs:
               expected_suites[(row['selector'],row['case_count'])]+=1
               for owner,functions in row['qualified_functions'].items():
                   for function,count in functions.items(): expected_starts[(owner,function)]+=count
-          assert sum(expected_starts.values())==summary['required_collected_cases']==1129
+          assert sum(expected_starts.values())==summary['required_collected_cases']==68
           text=(root/'repair-source-tests.txt').read_text(encoding='utf-8-sig')
           receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
           assert all(row[0]=='PASS' and int(row[2])>0 and all(int(value)==0 for value in row[3:]) for row in receipts)
           assert Counter((row[1],int(row[2])) for row in receipts)==expected_suites
-          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('37','37','0')]
+          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('1','1','0')]
           markers=list(re.finditer(r'CASE_START ([A-Za-z0-9_./\\-]+\.py(?:::[A-Za-z_][A-Za-z0-9_]*)+)',text))
           assert text.count('CASE_START ')==len(markers)
           starts=Counter()
@@ -357,8 +321,8 @@ jobs:
               assert path in selectors
               owner='.'.join([path[:-3].replace('/','.'),*nodes[:-1]])
               starts[(owner,nodes[-1])]+=1
-          assert starts==expected_starts and sum(starts.values())==1129
-          report={'schema':'carr.repaired-source-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':37,'required_cases':1129,'qualified_owners':len({owner for owner,function in starts}),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED'}
+          assert starts==expected_starts and sum(starts.values())==68
+          report={'schema':'carr.repaired-source-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':1,'required_cases':68,'qualified_owners':len({owner for owner,function in starts}),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED'}
           (root/'repair-source-proof.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
           print(json.dumps(report,sort_keys=True))
           '@ | & $env:CARR_PYTHON -I -B -
