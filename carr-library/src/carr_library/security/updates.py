@@ -21,6 +21,37 @@ from ..storage.revisions import SCHEMAS
 from ._files import TrustError, component, directory, file_info, locked, read_bytes, sync_directory
 
 
+TRUSTED_CLIENT_VERSIONS = {
+    'cryptography': '50.0.2', 'tuf': '7.0.1', 'securesystemslib': '1.6.0',
+    'urllib3': '2.8.0', 'cffi': '2.1.1', 'pycparser': '3.12',
+}
+
+
+def require_update_runtime():
+    """Check the selected runtime only; never construct a client or authority."""
+    from importlib import import_module
+    from importlib.metadata import version
+
+    message = ('The reviewed signed-update runtime is unavailable in this profile. '
+               'Use the supplied complete FULL installer or the independently '
+               'provisioned trusted-client profile; no update source was enabled.')
+    try:
+        actual = {name: version(name) for name in TRUSTED_CLIENT_VERSIONS}
+        if actual != TRUSTED_CLIENT_VERSIONS:
+            raise TrustError(message)
+        for name, entrypoint in (
+                ('cryptography.hazmat.primitives.asymmetric.ed25519', 'Ed25519PublicKey'),
+                ('tuf.ngclient', 'Updater'), ('tuf.ngclient.config', 'UpdaterConfig'),
+                ('tuf.api.metadata', 'Metadata'), ('securesystemslib.signer', 'SSlibKey'),
+                ('urllib3', 'PoolManager'), ('cffi', 'FFI'), ('pycparser', 'CParser')):
+            module = import_module(name)
+            if not callable(getattr(module, entrypoint, None)):
+                raise TrustError(message)
+    except (ImportError, OSError) as error:
+        raise TrustError(message) from error
+    return actual
+
+
 class UpdateCancelled(TrustError):
     pass
 

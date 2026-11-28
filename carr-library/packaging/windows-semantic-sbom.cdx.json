@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "version": 4,
+  "version": 5,
   "serialNumber": "urn:uuid:088bfc82-2a87-4b12-9b37-57ca494d21b7",
   "metadata": {
     "timestamp": "2026-11-27T00:30:52.722541Z",
@@ -36,6 +36,10 @@
       {
         "name": "carr:word-addition",
         "value": "comtypes 1.5.0; reviewed pure Python wheel SHA256 and upstream MIT notice; FULL offline profile only; Microsoft Word remains external; prior uv inventory retained"
+      },
+      {
+        "name": "carr:trusted-client-additions",
+        "value": "tuf 7.0.1 and securesystemslib 1.6.0 from the unchanged reviewed trusted-client lock; existing urllib3, cryptography, cffi and pycparser complete the selected verification runtime; no publisher, entitlement or update authority configured; prior inventory retained"
       }
     ]
   },
@@ -847,6 +851,78 @@
           "value": "https://github.com/enthought/comtypes/tree/7732dc3de25797e658d26f375e78310bd7febbda"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-securesystemslib@1.6.0",
+      "name": "securesystemslib",
+      "version": "1.6.0",
+      "purl": "pkg:pypi/securesystemslib@1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/securesystemslib/1.6.0/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/secure-systems-lab/securesystemslib/tree/040b9a93d50ebfb20aa2780035b9081950e06114"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:target",
+          "value": "CPython 3.11 Windows x64"
+        },
+        {
+          "name": "carr:vendored-notice",
+          "value": "securesystemslib/_vendor/ed25519/LICENSE; CC0-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-tuf@7.0.1",
+      "name": "tuf",
+      "version": "7.0.1",
+      "purl": "pkg:pypi/tuf@7.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/tuf/7.0.1/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/theupdateframework/python-tuf/tree/49eb1da48c58cf0cbb0f2e490f7ad39fbd8c1f15"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:target",
+          "value": "CPython 3.11 Windows x64"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1125,7 +1201,9 @@
         "carr-academic-pylatexenc@2.11",
         "carr-academic-quickjs-ng@0.18.0.2",
         "cryptography-3@50.0.2",
-        "carr-word-comtypes@1.5.0"
+        "carr-word-comtypes@1.5.0",
+        "carr-trusted-tuf@7.0.1",
+        "carr-trusted-securesystemslib@1.6.0"
       ]
     },
     {
@@ -1170,6 +1248,17 @@
     {
       "ref": "carr-word-comtypes@1.5.0",
       "dependsOn": []
+    },
+    {
+      "ref": "carr-trusted-securesystemslib@1.6.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "carr-trusted-tuf@7.0.1",
+      "dependsOn": [
+        "carr-trusted-securesystemslib@1.6.0",
+        "urllib3-45@2.8.0"
+      ]
     }
   ]
 }

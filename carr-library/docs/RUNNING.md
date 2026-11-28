@@ -470,8 +470,10 @@ The application verifies and activates that separate DLL directory before
 loading wxPython or ONNX Runtime, preserving the original Python runtime files.
 
 The FULL Windows profile uses `packaging/windows-semantic-cp311.lock` and
-`packaging/windows-semantic-sbom.cdx.json`. Its 54 dependency pins include
-`comtypes==1.5.0` for the live Word bridge. Download all 54 wheels into a fresh
+`packaging/windows-semantic-sbom.cdx.json`. Its 56 dependency pins include
+`comtypes==1.5.0` for the live Word bridge and the existing reviewed signed-update
+client (`tuf==7.0.1` and `securesystemslib==1.6.0`). Their four supporting
+dependencies were already in the complete profile. Download all 56 wheels into a fresh
 wheelhouse with the same target and `--require-hashes` options shown above,
 then pass that complete lock and `--sbom` to the existing bundler. The reviewed
 Word wheel and its original MIT notice are sealed with the other dependencies.
@@ -479,10 +481,21 @@ The existing bootstrap installs the complete `install.lock` once into its new
 private environment; do not add packages to an already installed environment.
 
 Selecting the separately verified spelling wheel adds one component: the FULL
-acceptance package has 55 runtime SBOM components and 56 wheel files, including
+acceptance package has 57 runtime SBOM components and 58 wheel files, including
 the application wheel. The core lock still contains 17 dependencies, and the
 trusted maintenance profile still contains 20. Neither profile implicitly adds
 the Word client.
+
+The same FULL environment can perform the configured desktop's signed offline
+Check and Download before it hands an explicitly reviewed Apply to the separately
+sealed maintenance host. TUF and its signature-library notices are included in
+the same sealed inventory; the bootstrap checks their reviewed imports and
+versions before declaring installation ready. No post-install package addition
+is required. This includes client code, not a publisher, trust root, credential,
+entitlement, endpoint or permission to activate an update. Without independently
+provisioned owner configuration, Help reports that no signed update source is
+configured. See [managed updates](MANAGED_UPDATES.md) for the external host and
+reviewed Close/Apply/recovery flow, and for the separate transfer-rights boundary.
 
 For semantic search, also pass `--model-dir` and `--model-manifest` to the
 bundler. It applies the application's pinned model verifier both before and

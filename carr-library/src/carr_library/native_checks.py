@@ -21,6 +21,12 @@ MAX_MANIFEST = 8 * 1024 * 1024
 MAX_FILES = 50000
 WORD_WHEEL = 'wheelhouse/comtypes-1.5.0-py3-none-any.whl'
 WORD_SHA256 = 'c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5'
+TRUSTED_WHEELS = {
+    'wheelhouse/tuf-7.0.1-py3-none-any.whl':
+        'd30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c',
+    'wheelhouse/securesystemslib-1.6.0-py3-none-any.whl':
+        '1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e',
+}
 TARGET = 'Windows x64 / CPython 3.11'
 NATIVE_MODULES = (
     ('wx desktop extension', 'wx._core'),
@@ -91,7 +97,9 @@ def check_native_dependencies(bundle_root):
               'python': platform.python_version(), 'windows_execution': 'NOT_RUN',
               'native_gui': 'NOT_RUN', 'windows_nvda': 'NOT_RUN', 'checks': [],
               'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},
-              'word': {'status': 'NOT_INCLUDED', 'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}}
+              'word': {'status': 'NOT_INCLUDED', 'application': 'NOT_RUN', 'user_document': 'NOT_RUN'},
+              'trusted_client': {'status': 'NOT_INCLUDED', 'authority': 'NOT_CONFIGURED',
+                                 'activation': 'NOT_RUN'}}
     component = 'installation manifest'
     _runtime_handle = None
     try:
@@ -102,6 +110,10 @@ def check_native_dependencies(bundle_root):
                        if name.casefold().startswith('wheelhouse/comtypes-')]
         if word_wheels:
             report['word']['status'] = 'NOT_RUN'
+        trusted_wheels = {name: digest for name, digest in manifest['files'].items()
+                          if name.casefold().startswith(('wheelhouse/tuf-', 'wheelhouse/securesystemslib-'))}
+        if trusted_wheels:
+            report['trusted_client']['status'] = 'NOT_RUN'
         for name, flag in (('semantic', 'bundled_model'), ('ocr', 'bundled_ocr')):
             if manifest[flag]:
                 report[name]['status'] = 'NOT_RUN'
@@ -126,6 +138,16 @@ def check_native_dependencies(bundle_root):
             report['checks'].append(component)
             report['word'] = {'status': 'PASS', 'version': '1.5.0',
                               'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}
+        if trusted_wheels:
+            report['trusted_client']['status'] = 'FAIL'
+            component = 'Signed-update client import'
+            if trusted_wheels != TRUSTED_WHEELS:
+                raise ValueError('The update client differs from its sealed reviewed wheels.')
+            updates = import_module('carr_library.security.updates')
+            versions = updates.require_update_runtime()
+            report['checks'].append(component)
+            report['trusted_client'] = {'status': 'PASS', 'versions': versions,
+                                        'authority': 'NOT_CONFIGURED', 'activation': 'NOT_RUN'}
         if manifest['bundled_model']:
             report['semantic']['status'] = 'FAIL'
             component = 'ONNX Runtime offline initialization'

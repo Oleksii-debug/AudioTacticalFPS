@@ -167,3 +167,117 @@ def test_malformed_optional_path_preserves_actual_desktop_startup_boundary(
     assert 'Reading, saving, export, backup and recovery remain available.' in messages[0]
     assert not (configuration.work / 'handoffs').exists()
     assert not list(configuration.root.iterdir()) and not list(configuration.library.iterdir())
+
+
+def _configured_startup_branch(configuration):
+    """Execute the real optional startup branch with a controlled desktop loop."""
+    import ast
+    from importlib.util import find_spec
+    from pathlib import Path
+
+    origin = Path(find_spec('carr_library.__main__').origin)
+    tree = ast.parse(origin.read_text(encoding='utf-8'), filename=str(origin))
+    main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+    branch = [node for node in ast.walk(main) if isinstance(node, ast.If)
+              and isinstance(node.test, ast.Compare)
+              and isinstance(node.test.left, ast.Attribute)
+              and isinstance(node.test.left.value, ast.Name)
+              and node.test.left.value.id == 'args' and node.test.left.attr == 'update_configuration']
+    bridge = [node for node in ast.walk(main) if isinstance(node, ast.Expr)
+              and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
+              and node.value.func.id == 'run_update_aware_desktop']
+    assert len(branch) == len(bridge) == 1
+    messages, opened = [], []
+    library = SimpleNamespace(root=configuration.library)
+    frame = SimpleNamespace(library=library, trust_controller=None, report=messages.append)
+    desktop = object()
+    namespace = dict(__name__='carr_library.__main__', __package__='carr_library',
+        args=SimpleNamespace(update_configuration=configuration.path,
+                             update_configuration_sha256=configuration.sha256),
+        app=library, frame=frame, desktop=desktop,
+        run_update_aware_desktop=lambda app, owner: opened.append((app, owner)))
+    exec(compile(ast.Module(body=[branch[0], bridge[0]], type_ignores=[]), str(origin), 'exec'), namespace)
+    assert opened == [(desktop, frame)]
+    assert frame.library is library and frame.trust_controller is None
+    assert len(messages) == 1 and 'Updates are unavailable' in messages[0]
+    assert 'Reading, saving, export, backup and recovery remain available.' in messages[0]
+    return messages[0]
+
+
+@pytest.mark.parametrize('missing', ['tuf.ngclient', 'securesystemslib.signer'])
+def test_missing_trusted_runtime_refuses_configuration_before_cache_and_preserves_desktop(
+        configuration, monkeypatch, missing):
+    import importlib
+    from carr_library.security import update_handoff
+
+    original = importlib.import_module
+    def selected_import(name, package=None):
+        if name == missing:
+            raise ModuleNotFoundError('Controlled absent optional runtime: ' + missing)
+        return original(name, package)
+    monkeypatch.setattr(importlib, 'import_module', selected_import)
+    monkeypatch.setattr(update_handoff, 'Popen',
+        lambda *a, **k: pytest.fail('Missing runtime must not start an update owner.'))
+    raw = configuration.path.read_bytes()
+    with pytest.raises(TrustError, match='reviewed signed-update runtime'):
+        _controller(configuration)
+    assert 'no update source was enabled' in _configured_startup_branch(configuration)
+    assert configuration.path.read_bytes() == raw
+    assert not (configuration.work / 'download-cache').exists()
+    assert not (configuration.work / 'handoffs').exists()
+    assert not list(configuration.root.iterdir()) and not list(configuration.library.iterdir())
+
+
+@pytest.mark.parametrize('name', ['cryptography', 'tuf', 'securesystemslib', 'urllib3', 'cffi', 'pycparser'])
+def test_changed_trusted_runtime_version_refuses_before_constructing_update_client(
+        configuration, monkeypatch, name):
+    from importlib import metadata
+    from carr_library.security import update_handoff
+
+    original = metadata.version
+    monkeypatch.setattr(metadata, 'version',
+        lambda selected: '0.0' if selected == name else original(selected))
+    monkeypatch.setattr(update_handoff, 'LocalRepositoryClient',
+        lambda *a, **k: pytest.fail('Unreviewed runtime must not construct an update client.'))
+    with pytest.raises(TrustError, match='reviewed signed-update runtime'):
+        _controller(configuration)
+    assert not (configuration.work / 'download-cache').exists()
+    assert not (configuration.work / 'handoffs').exists()
+
+
+def test_real_trusted_runtime_admission_loads_no_authority_or_network(configuration, monkeypatch):
+    import socket
+    from tuf.ngclient import Updater
+    from carr_library.security.updates import require_update_runtime
+
+    def forbidden(*a, **k):
+        pytest.fail('Runtime admission cannot contact a site or construct a TUF updater.')
+    monkeypatch.setattr(socket, 'create_connection', forbidden)
+    monkeypatch.setattr(Updater, '__init__', forbidden)
+    before = configuration.path.read_bytes()
+    assert require_update_runtime() == {
+        'cryptography': '50.0.2', 'tuf': '7.0.1', 'securesystemslib': '1.6.0',
+        'urllib3': '2.8.0', 'cffi': '2.1.1', 'pycparser': '3.12',
+    }
+    assert configuration.path.read_bytes() == before
+    assert not (configuration.work / 'download-cache').exists()
+    assert not (configuration.work / 'managed-activation.json').exists()
+    assert 'No signed update source' in TrustController().status_text()
+
+
+def test_default_private_status_does_not_load_optional_update_dependencies(monkeypatch):
+    import importlib
+    monkeypatch.setattr(importlib, 'import_module',
+        lambda *a, **k: pytest.fail('Unconfigured status cannot load an optional update runtime.'))
+    controller = TrustController()
+    assert controller.updates is None and controller.handoff is None
+    assert 'No signed update source' in controller.status_text()
+
+
+def test_missing_tuf_entrypoint_refuses_before_advertising_configured_updates(configuration, monkeypatch):
+    import tuf.ngclient
+    monkeypatch.setattr(tuf.ngclient, 'Updater', None)
+    with pytest.raises(TrustError, match='reviewed signed-update runtime'):
+        _controller(configuration)
+    assert not (configuration.work / 'download-cache').exists()
+    assert 'No signed update source' in TrustController().status_text()

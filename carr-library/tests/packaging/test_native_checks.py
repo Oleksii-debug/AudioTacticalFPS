@@ -353,3 +353,93 @@ def test_included_word_remains_unexecuted_if_an_earlier_native_dependency_fails(
     report = native_checks.check_native_dependencies(tmp_path)
     assert report['status'] == 'FAIL' and report['word']['status'] == 'NOT_RUN'
     assert 'comtypes' not in events and 'comtypes.client' not in events
+
+
+def trusted_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'].update(native_checks.TRUSTED_WHEELS)
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def test_sealed_trusted_client_requires_runtime_admission_without_authority(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+    versions = {'tuf': '7.0.1', 'securesystemslib': '1.6.0'}
+    def admission():
+        events.append('require_update_runtime')
+        return versions
+    def load(name):
+        if name == 'carr_library.security.updates':
+            events.append(name)
+            return SimpleNamespace(require_update_runtime=admission)
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-2:] == ['carr_library.security.updates', 'require_update_runtime']
+    assert report['trusted_client'] == {'status': 'PASS', 'versions': versions,
+                                       'authority': 'NOT_CONFIGURED', 'activation': 'NOT_RUN'}
+
+
+@pytest.mark.parametrize('kind', [
+    'missing-tuf', 'missing-securesystemslib', 'changed-hash',
+    'foreign-version', 'case-alias', 'extra-version',
+])
+def test_incomplete_or_unreviewed_trust_wheels_refuse_before_client_import(tmp_path, monkeypatch, kind):
+    manifest = trusted_bundle(tmp_path)
+    name = 'wheelhouse/tuf-7.0.1-py3-none-any.whl'
+    if kind == 'missing-tuf':
+        del manifest['files'][name]
+    elif kind == 'missing-securesystemslib':
+        del manifest['files']['wheelhouse/securesystemslib-1.6.0-py3-none-any.whl']
+    elif kind == 'changed-hash':
+        manifest['files'][name] = 'e' * 64
+    elif kind == 'foreign-version':
+        manifest['files'][name.replace('7.0.1', '9.0.0')] = manifest['files'].pop(name)
+    elif kind == 'case-alias':
+        manifest['files'][name.replace('/tuf-', '/TUF-')] = manifest['files'].pop(name)
+    else:
+        manifest['files'][name.replace('7.0.1', '6.0.0')] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['trusted_client']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Signed-update client import'
+    assert 'carr_library.security.updates' not in events
+    assert report['trusted_client']['authority'] == 'NOT_CONFIGURED'
+    assert report['trusted_client']['activation'] == 'NOT_RUN'
+
+
+def test_trusted_admission_failure_keeps_installation_unready_and_closes_runtime(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events,
+        native_handle=SimpleNamespace(close=lambda: events.append('closed')))
+    original = native_checks.import_module
+    def refused():
+        raise RuntimeError('Controlled missing reviewed update dependency.')
+    def load(name):
+        if name == 'carr_library.security.updates':
+            return SimpleNamespace(require_update_runtime=refused)
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['trusted_client']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Signed-update client import'
+    assert 'Controlled missing reviewed update dependency' in report['error']
+    assert events[-1] == 'closed' and events.count('closed') == 1
+    assert report['trusted_client']['authority'] == 'NOT_CONFIGURED'
+    assert report['trusted_client']['activation'] == 'NOT_RUN'
+
+
+def test_trusted_client_stays_unexecuted_after_earlier_native_failure(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['trusted_client']['status'] == 'NOT_RUN'
+    assert 'carr_library.security.updates' not in events

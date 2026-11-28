@@ -18,6 +18,33 @@ setup owner. Foreground commands do not detach children or stop unrelated work; 
 application and resource leases refuse busy admission.
 
 
+## Complete desktop runtime and separate maintenance owner
+
+The existing FULL lock now contains 56 dependency pins. Its single sealed
+installation includes the unchanged six reviewed trusted-client versions,
+including TUF and securesystemslib, as well as the Word client. With the selected
+spelling component the existing builder produces 57 runtime SBOM components and
+58 wheels including the application. Check and Download execute in that actual
+desktop interpreter; the external host does not lend it Python dependencies.
+The ordinary offline bootstrap installs and verifies this complete closure once.
+No package is added to an installed application and no second installer exists.
+
+The core17 installation and separately prepared trusted20 maintenance profile
+remain unchanged. A profile lacking a required reviewed trusted dependency
+refuses the optional configured controller before advertising working checks or
+creating its update cache. Reading, saving, export, backup and recovery remain
+available. Runtime availability alone never enables an update source or creates
+either protected anchor.
+
+The external maintenance environment is still independently provisioned and
+sealed outside the replaceable FULL application. The owner must supply its
+existing trust root, policy, selected repository, two protected identities and
+explicit configuration digest. Current installed-runtime checks verify package
+bytes, versions and retained notices without contacting a publisher or activating
+anything. Actual configured A-to-B execution, manual NVDA, signing and each
+package's transfer rights remain separate acceptance requirements.
+
+
 ## Foreground installed maintenance host
 
 Provision the external Python environment and its exact application wheel through
