@@ -48,6 +48,8 @@ jobs:
         run: |
           git config --global core.longpaths true
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check out the exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,6 +116,31 @@ jobs:
           & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the separate exact code-only spelling component
+        timeout-minutes: 3
+        run: |
+          $spellingRoot = Join-Path $env:RUNNER_TEMP 'carr-reviewed-spelling'
+          $spellingInputs = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object 'ci-results/spelling-component-repack.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SPELLCHECK_WHEEL=$spellingWheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_PYTHON -I -B -c "import json; from carr_library.reader.spellcheck import _backend; b=_backend(lambda:False); print(json.dumps(dict(component=b['version'],verified_source_files=len(b['files']))))" | Tee-Object 'ci-results/installed-spelling-component.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Bind the complete selected source and installed desktop payload
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py before source
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check the installed application through its self-test entrypoint
@@ -703,7 +730,105 @@ jobs:
             'tests/audio/test_dordiai_preservation.py',
             'tests/security/test_standard_health.py',
             'tests/audio/test_studio_controls.py',
-            'tests/ui/test_studio_controls.py'
+            'tests/ui/test_studio_controls.py',
+            'tests/assistant/test_execution_deadline.py',
+            'tests/assistant/test_scheduling.py',
+            'tests/assistant/test_scheduling_cli.py',
+            'tests/assistant/test_scheduling_handlers.py',
+            'tests/assistant/test_transcription_preallocation.py',
+            'tests/assistant/test_translation_structure.py',
+            'tests/assistant/test_typed_local_tools.py',
+            'tests/audio/test_book_batch.py',
+            'tests/audio/test_book_cli.py',
+            'tests/audio/test_book_duration_cli.py',
+            'tests/audio/test_book_plans.py',
+            'tests/audio/test_capture_ownership.py',
+            'tests/audio/test_job_integrity.py',
+            'tests/audio/test_legacy_playlist.py',
+            'tests/audio/test_managed_playback_queue.py',
+            'tests/audio/test_measured_book_audio.py',
+            'tests/audio/test_media_conversion.py',
+            'tests/audio/test_model_inventory.py',
+            'tests/audio/test_native_process_compatibility.py',
+            'tests/audio/test_owned_audio_processes.py',
+            'tests/audio/test_playback_configuration.py',
+            'tests/audio/test_playback_devices.py',
+            'tests/audio/test_publication_cleanup.py',
+            'tests/audio/test_recording_compatibility.py',
+            'tests/audio/test_recording_controls.py',
+            'tests/conversion/test_calibre_process_ownership.py',
+            'tests/conversion/test_calibre_selection.py',
+            'tests/e2e/test_canonical_core_integration.py',
+            'tests/e2e/test_import_scan_pages.py',
+            'tests/e2e/test_large_import_cli.py',
+            'tests/e2e/test_large_source_fixture.py',
+            'tests/e2e/test_search_pages_cli.py',
+            'tests/ingest/test_large_source_profiles.py',
+            'tests/ingest/test_scan_pagination.py',
+            'tests/ingest/test_source_profile_compatibility.py',
+            'tests/ingest/test_worker_process_ownership.py',
+            'tests/language_qualification/test_catalog.py',
+            'tests/language_qualification/test_ui.py',
+            'tests/packaging/test_app_slot_installer.py',
+            'tests/packaging/test_library_corpus_benchmark.py',
+            'tests/packaging/test_local_audio_setup_source_lock.py',
+            'tests/packaging/test_managed_launch_boundary.py',
+            'tests/packaging/test_managed_update_native_policy.py',
+            'tests/packaging/test_native_launcher_bundle.py',
+            'tests/reader/test_book_source.py',
+            'tests/reader/test_live_playback_controls.py',
+            'tests/reader/test_speech_normalization.py',
+            'tests/reader/test_streamed_source_view.py',
+            'tests/search/test_federated_pagination.py',
+            'tests/search/test_source_pagination.py',
+            'tests/security/test_managed_installation.py',
+            'tests/security/test_managed_registration.py',
+            'tests/security/test_windows_vault.py',
+            'tests/spelling/test_component.py',
+            'tests/spelling/test_handlers.py',
+            'tests/spelling/test_reader_hook.py',
+            'tests/spelling/test_session.py',
+            'tests/spelling/test_spellcheck.py',
+            'tests/storage/test_backup_repository.py',
+            'tests/storage/test_book_audio_backup.py',
+            'tests/storage/test_canonical_common_backup.py',
+            'tests/storage/test_incremental_backup_cli.py',
+            'tests/storage/test_large_source_backup.py',
+            'tests/storage/test_legacy_playlist_acceptance.py',
+            'tests/storage/test_legacy_playlist_backup.py',
+            'tests/storage/test_legacy_ui_preferences.py',
+            'tests/storage/test_media_conversion_backup.py',
+            'tests/storage/test_optional_backup_roots.py',
+            'tests/storage/test_publication_migration.py',
+            'tests/storage/test_recording_backup.py',
+            'tests/storage/test_scan_pages_backup.py',
+            'tests/storage/test_scoped_locator_capacity.py',
+            'tests/storage/test_translation_structure_backup.py',
+            'tests/sync/test_cli.py',
+            'tests/sync/test_service.py',
+            'tests/sync/test_service_commit_boundaries.py',
+            'tests/sync/test_vault.py',
+            'tests/test_open_existing_library.py',
+            'tests/test_supplied_transcription_cli.py',
+            'tests/test_transcription_exports.py',
+            'tests/test_transcription_job_binding.py',
+            'tests/test_translation_cli.py',
+            'tests/ui/test_backup_capacity.py',
+            'tests/ui/test_book_batch_dialog.py',
+            'tests/ui/test_desktop_evidence_jobs.py',
+            'tests/ui/test_import_scan_pages.py',
+            'tests/ui/test_incremental_backup_dialog.py',
+            'tests/ui/test_large_source_import.py',
+            'tests/ui/test_legacy_playlist_controls.py',
+            'tests/ui/test_managed_playback_queue.py',
+            'tests/ui/test_measured_book_dialog.py',
+            'tests/ui/test_media_conversion.py',
+            'tests/ui/test_playback_controls.py',
+            'tests/ui/test_reader_playback_controls.py',
+            'tests/ui/test_source_launch.py',
+            'tests/ui/test_speech_preparation.py',
+            'tests/ui/test_speech_preparation_hooks.py',
+            'tests/ui/test_translation_structure.py'
           )
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/integrated-tests.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1014,12 +1139,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $sourceTree = (git rev-parse 'HEAD^{tree}').Trim()
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-integrated-cp311.lock --sbom packaging/windows-integrated-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --audio-dir $env:CARR_CI_AUDIO_DIR --native-launcher "$nativeLauncher/ResearchLibrary.exe" --native-launcher-evidence "$nativeLauncher/build-evidence.json" --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'
+          & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-integrated-cp311.lock --sbom packaging/windows-integrated-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --audio-dir $env:CARR_CI_AUDIO_DIR --native-launcher "$nativeLauncher/ResearchLibrary.exe" --native-launcher-evidence "$nativeLauncher/build-evidence.json" --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'ci-results/full-bundle-native-runtime.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $manifest = Join-Path $bundle 'bundle-manifest.json'
-          $expectedSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'packaging/windows-integrated-sbom.cdx.json').Hash.ToLowerInvariant()
+          & $env:CARR_PYTHON -I -B -c "import hashlib,importlib.util,json,pathlib,sys; spec=importlib.util.spec_from_file_location('_expected_spelling_bundle',pathlib.Path('packaging/build_windows_bundle.py')); helper=importlib.util.module_from_spec(spec); spec.loader.exec_module(helper); base=pathlib.Path('packaging/windows-integrated-sbom.cdx.json').read_bytes(); spelling=helper.spellcheck_snapshot(pathlib.Path(sys.argv[1])); expected=helper.spellcheck_sbom_bytes(json.loads(base.decode('utf-8')),spelling); output=pathlib.Path('ci-results/expected-runtime-sbom.cdx.json'); stream=output.open('xb'); stream.write(expected); stream.close(); print(json.dumps(dict(status='PASS',base_sha256=hashlib.sha256(base).hexdigest(),derived_sha256=hashlib.sha256(expected).hexdigest(),spelling_wheel_sha256=helper.SPELLCHECK_SHA256,base_lock_unchanged=True)))" $env:CARR_SPELLCHECK_WHEEL | Tee-Object 'ci-results/expected-runtime-sbom-proof.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expectedSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'ci-results/expected-runtime-sbom.cdx.json').Hash.ToLowerInvariant()
           $sealedSbom = Join-Path $bundle 'runtime-sbom.cdx.json'
           if (!(Test-Path -LiteralPath $sealedSbom -PathType Leaf)) { throw 'Missing sealed SBOM' }
           $actualSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath $sealedSbom).Hash.ToLowerInvariant()
@@ -1055,6 +1182,10 @@ jobs:
           if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline execution rules do not cover the intended programs.' }
           @{ status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; phase='installation, native desktop, multilingual inference and scanned-source research' } | ConvertTo-Json -Depth 4 | Set-Content 'ci-results/full-bundle-firewall.json'
           & $bundledPython -I -B (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object 'ci-results/core-bundle-install.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B scripts/current_source_binding.py before installed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import json; from carr_library.reader.spellcheck import _backend; backend=_backend(lambda:False); print(json.dumps(dict(status='PASS',component=backend['version'],verified_source_files=len(backend['files']),actual_dictionary='NOT_QUALIFIED')))" | Tee-Object 'ci-results/full-bundle-spelling-component.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1103,7 +1234,7 @@ jobs:
           & $installedPython -I -B scripts/windows_ocr_languages_smoke.py --require-bundled 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-languages-native.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne $manifestBefore) { throw 'Bundle manifest changed during installation or startup.' }
-          & $bundledPython -I -B -c "import importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); manifest=json.loads((root/'bundle-manifest.json').read_text()); assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime'] and manifest['bundled_audio_runtime'] and manifest['bundled_native_launcher']; assert 'runtime-sbom.cdx.json' in manifest['files']; assert (root/'runtime-sbom.cdx.json').read_bytes()==pathlib.Path('packaging/windows-integrated-sbom.cdx.json').read_bytes(); print(json.dumps(dict(status='PASS',runtime_sbom='VERIFIED',python=sys.version,manifest_unchanged=True,sealed_files_verified=True,model='INCLUDED',ocr='INCLUDED',private_native_runtime='INCLUDED',audio_runtime='INCLUDED',native_launcher='INCLUDED',nvda='NOT_RUN')))" $bundle | Tee-Object 'ci-results/full-bundle-verified.json'
+          & $bundledPython -I -B -c "import importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); manifest=json.loads((root/'bundle-manifest.json').read_text()); assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime'] and manifest['bundled_audio_runtime'] and manifest['bundled_native_launcher']; assert 'runtime-sbom.cdx.json' in manifest['files']; assert (root/'runtime-sbom.cdx.json').read_bytes()==pathlib.Path('ci-results/expected-runtime-sbom.cdx.json').read_bytes(); assert all(name in manifest['files'] for name in ('spelling-component.json','notices/spelling/LICENSE','notices/spelling/spellcheck-sbom.json','SetupLocalAudio.cmd','tools/audio-setup/setup_local_audio.py','tools/audio-setup/prepare_ffmpeg_runtime.py','tools/audio-setup/audio-runtime/source-lock.json','LOCAL_AUDIO_SETUP.txt')); print(json.dumps(dict(status='PASS',runtime_sbom='VERIFIED',python=sys.version,manifest_unchanged=True,sealed_files_verified=True,model='INCLUDED',ocr='INCLUDED',private_native_runtime='INCLUDED',audio_runtime='INCLUDED',native_launcher='INCLUDED',nvda='NOT_RUN')))" $bundle | Tee-Object 'ci-results/full-bundle-verified.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_CI_BUNDLE=$bundle" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
@@ -1750,6 +1881,101 @@ jobs:
               'tests/security/test_standard_health.py',
               'tests/audio/test_studio_controls.py',
               'tests/ui/test_studio_controls.py',
+              'tests/assistant/test_execution_deadline.py',
+              'tests/assistant/test_scheduling_cli.py',
+              'tests/assistant/test_scheduling_handlers.py',
+              'tests/assistant/test_scheduling.py',
+              'tests/assistant/test_transcription_preallocation.py',
+              'tests/assistant/test_translation_structure.py',
+              'tests/assistant/test_typed_local_tools.py',
+              'tests/audio/test_book_batch.py',
+              'tests/audio/test_book_cli.py',
+              'tests/audio/test_book_duration_cli.py',
+              'tests/audio/test_book_plans.py',
+              'tests/audio/test_capture_ownership.py',
+              'tests/audio/test_job_integrity.py',
+              'tests/audio/test_legacy_playlist.py',
+              'tests/audio/test_managed_playback_queue.py',
+              'tests/audio/test_measured_book_audio.py',
+              'tests/audio/test_media_conversion.py',
+              'tests/audio/test_model_inventory.py',
+              'tests/audio/test_native_process_compatibility.py',
+              'tests/audio/test_owned_audio_processes.py',
+              'tests/audio/test_playback_configuration.py',
+              'tests/audio/test_playback_devices.py',
+              'tests/audio/test_publication_cleanup.py',
+              'tests/audio/test_recording_compatibility.py',
+              'tests/audio/test_recording_controls.py',
+              'tests/conversion/test_calibre_process_ownership.py',
+              'tests/conversion/test_calibre_selection.py',
+              'tests/e2e/test_canonical_core_integration.py',
+              'tests/e2e/test_import_scan_pages.py',
+              'tests/e2e/test_large_import_cli.py',
+              'tests/e2e/test_large_source_fixture.py',
+              'tests/e2e/test_search_pages_cli.py',
+              'tests/e2e/test_source_file.py',
+              'tests/ingest/test_large_source_profiles.py',
+              'tests/ingest/test_scan_pagination.py',
+              'tests/ingest/test_source_profile_compatibility.py',
+              'tests/ingest/test_worker_process_ownership.py',
+              'tests/reader/test_book_source.py',
+              'tests/reader/test_live_playback_controls.py',
+              'tests/reader/test_speech_normalization.py',
+              'tests/reader/test_streamed_source_view.py',
+              'tests/search/test_federated_pagination.py',
+              'tests/search/test_source_pagination.py',
+              'tests/security/test_managed_installation.py',
+              'tests/security/test_managed_registration.py',
+              'tests/security/test_windows_vault.py',
+              'tests/spelling/test_component.py',
+              'tests/spelling/test_handlers.py',
+              'tests/spelling/test_reader_hook.py',
+              'tests/spelling/test_session.py',
+              'tests/spelling/test_spellcheck.py',
+              'tests/storage/test_backup_repository.py',
+              'tests/storage/test_book_audio_backup.py',
+              'tests/storage/test_canonical_common_backup.py',
+              'tests/storage/test_incremental_backup_cli.py',
+              'tests/storage/test_large_source_backup.py',
+              'tests/storage/test_legacy_playlist_acceptance.py',
+              'tests/storage/test_legacy_playlist_backup.py',
+              'tests/storage/test_legacy_ui_preferences.py',
+              'tests/storage/test_media_conversion_backup.py',
+              'tests/storage/test_optional_backup_roots.py',
+              'tests/storage/test_publication_migration.py',
+              'tests/storage/test_recording_backup.py',
+              'tests/storage/test_scan_pages_backup.py',
+              'tests/storage/test_scoped_locator_capacity.py',
+              'tests/storage/test_translation_structure_backup.py',
+              'tests/sync/test_cli.py',
+              'tests/sync/test_service_commit_boundaries.py',
+              'tests/sync/test_service.py',
+              'tests/sync/test_vault.py',
+              'tests/test_open_existing_library.py',
+              'tests/test_supplied_transcription_cli.py',
+              'tests/test_transcription_exports.py',
+              'tests/test_transcription_job_binding.py',
+              'tests/test_translation_cli.py',
+              'tests/ui/test_api_connections.py',
+              'tests/ui/test_backup_capacity.py',
+              'tests/ui/test_book_batch_dialog.py',
+              'tests/ui/test_command_registry.py',
+              'tests/ui/test_desktop_evidence_jobs.py',
+              'tests/ui/test_import_scan_pages.py',
+              'tests/ui/test_incremental_backup_dialog.py',
+              'tests/ui/test_keyboard_manager.py',
+              'tests/ui/test_large_source_import.py',
+              'tests/ui/test_legacy_playlist_controls.py',
+              'tests/ui/test_managed_playback_queue.py',
+              'tests/ui/test_measured_book_dialog.py',
+              'tests/ui/test_media_conversion.py',
+              'tests/ui/test_playback_controls.py',
+              'tests/ui/test_reader_playback_controls.py',
+              'tests/ui/test_source_launch.py',
+              'tests/ui/test_source_open_handler.py',
+              'tests/ui/test_speech_preparation_hooks.py',
+              'tests/ui/test_speech_preparation.py',
+              'tests/ui/test_translation_structure.py',
           ]
           status = pytest.main([*sys.argv[2:], *contents_suites])
           if status:
@@ -1779,7 +2005,7 @@ jobs:
           cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase'))
           observed={}
           for module,functions in oracle['installed'].items():
-              selected=[case for case in cases if case.get('classname')==module]
+              selected=[case for case in cases if case.get('classname')==module or case.get('classname','').startswith(module+'.')]
               assert selected and all(not any(case.find(kind) is not None for kind in ('failure','error','skipped')) for case in selected), module
               counts=Counter(case.get('name','').split('[',1)[0] for case in selected)
               assert counts==Counter(functions), (module,counts,functions)
@@ -2007,6 +2233,15 @@ jobs:
 
       # Evidence and public source wheel: no model, native DLLs, OCR source payload, or user documents
       # are uploaded. NVDA and final-download identity remain separate acceptance.
+      - name: Require complete selected source and both installed payloads unchanged after all gates
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py after source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verifiedInstalledPython = Join-Path $env:CARR_CI_BUNDLE '.venv/Scripts/python.exe'
+          & $verifiedInstalledPython -I -B scripts/current_source_binding.py after installed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Preserve exact-commit runtime and test evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -2032,6 +2267,14 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
+      - name: Preserve exact source bytes on the native keyboard runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Check out the exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
