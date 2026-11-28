@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from . import library_backup, pending_backup
+from .backup_capacity import capacity, RESEARCH_LIBRARY_PROFILE
 from .data_paths import guard_data_directory
 from .backup_files import local_path, regular
 from .file_publication import publish_directory_no_replace
@@ -46,22 +47,34 @@ def _name(value):
     return PurePosixPath(_relative(value))
 
 
-def _vault(path, *, max_bytes=MAX_BYTES):
-    if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_BYTES:
+def _maximum_bytes(capacity_profile=None):
+    limits = capacity(capacity_profile)
+    if capacity_profile is None:
+        return MAX_BYTES
+    return (limits['database'] + limits['assets'] + library_backup.MAX_SIDECAR_BYTES
+            + limits['pending'] + limits['journal'] + limits['manifest'])
+
+
+def _vault(path, *, max_bytes=None, capacity_profile=None):
+    maximum = _maximum_bytes(capacity_profile)
+    if max_bytes is None:
+        max_bytes = maximum
+    if type(max_bytes) is not int or not 1 <= max_bytes <= maximum:
         raise RestoreError('Choose a finite total snapshot size allowance.')
     return Vault.open_existing(local_path(path, exists=True), max_files=1_000_000,
                                max_total_bytes=max_bytes)
 
 
-def _manifest_bytes(folder):
+def _manifest_bytes(folder, *, capacity_profile=None):
+    maximum = capacity(capacity_profile)['manifest']
     path = local_path(folder / library_backup.MANIFEST, exists=True)
     before = regular(path)
-    if not 0 < before.st_size <= library_backup.MAX_MANIFEST:
+    if not 0 < before.st_size <= maximum:
         raise RestoreError('Complete-backup manifest exceeds its size allowance.')
-    return _read(path, library_backup.MAX_MANIFEST)
+    return _read(path, maximum)
 
 
-def _full(vault, token, destination, cancelled):
+def _full(vault, token, destination, cancelled, *, capacity_profile=None):
     """Authenticate transport bytes, then the exact canonical complete snapshot."""
     _digest(token)
     _check(cancelled)
@@ -72,9 +85,17 @@ def _full(vault, token, destination, cancelled):
         # the complete canonical checks below; no user destination exists yet.
         if exc.destination != destination or exc.transfer_token != token:
             raise
-    digest = sha256(_manifest_bytes(destination)).hexdigest()
+    digest = sha256(_manifest_bytes(destination, capacity_profile=capacity_profile)).hexdigest()
     # The existing validator owns format migration and every typed state namespace.
     # Do not narrow this to a donor branch's format or bypass retained-input checks.
+    _check(cancelled)
+    manifest = library_backup._read_manifest(destination, digest)
+    _check(cancelled)
+    incoming_profile = manifest.get('capacity_profile')
+    if (incoming_profile is not None and capacity_profile is None
+            or incoming_profile == RESEARCH_LIBRARY_PROFILE
+            and capacity_profile != RESEARCH_LIBRARY_PROFILE):
+        raise RestoreError('Select a complete-backup capacity profile covering this snapshot.')
     library_backup.verify_backup(destination, digest, cancelled=cancelled)
     return digest
 
@@ -91,9 +112,10 @@ def _cleanup(temporary, result=None):
         result['staging_cleanup_pending'] = False
 
 
-def initialize_repository(destination, *, cancelled=lambda: False):
+def initialize_repository(destination, *, capacity_profile=None, cancelled=lambda: False):
     """Reserve a new local folder explicitly; all other entrypoints open only."""
     _check(cancelled)
+    maximum = _maximum_bytes(capacity_profile)
     destination = local_path(guard_data_directory(destination, purpose='incremental backup repository'))
     regular(destination.parent, directory=True)
     if os.path.lexists(destination):
@@ -102,7 +124,7 @@ def initialize_repository(destination, *, cancelled=lambda: False):
         raise RestoreError('The backup repository must be outside a library or full backup.')
     destination.mkdir(mode=0o700)
     _check(cancelled)
-    Vault(destination, max_files=1_000_000, max_total_bytes=MAX_BYTES)
+    Vault(destination, max_files=1_000_000, max_total_bytes=maximum)
     _sync_directory(destination.parent)
     return {'path': str(destination), 'transport': 'carr-local-snapshot-vault/1', 'status': 'complete'}
 
@@ -134,12 +156,12 @@ def _admitted(app, cancelled):
 
 
 def create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                    cancelled=lambda: False):
+                    capacity_profile=None, cancelled=lambda: False):
     result = None
     try:
         with _admitted(app, cancelled) as stopped:
             result = _create_snapshot(app, repository, parent=parent, max_bytes=max_bytes,
-                                      cancelled=stopped)
+                                      capacity_profile=capacity_profile, cancelled=stopped)
     except Exception:
         if result is None:
             raise
@@ -151,12 +173,12 @@ def create_snapshot(app, repository, *, parent=None, max_bytes=None,
 
 
 def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                     cancelled=lambda: False):
+                     capacity_profile=None, cancelled=lambda: False):
     """Publish a verified complete directory through the shared chunk transport."""
     _check(cancelled)
     if parent is not None:
         _digest(parent)
-    vault = _vault(repository, max_bytes=MAX_BYTES if max_bytes is None else max_bytes)
+    vault = _vault(repository, max_bytes=max_bytes, capacity_profile=capacity_profile)
     _outside_source(vault, app)
     if vault.head() != parent:
         raise VaultConflict('The repository has a different current snapshot. Review its separately saved token.')
@@ -165,9 +187,11 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
         stage = Path(temporary.name)
         if parent is not None:
             with TemporaryDirectory(prefix='parent-', dir=stage) as parent_stage:
-                _full(vault, parent, Path(parent_stage) / 'full', cancelled)
+                _full(vault, parent, Path(parent_stage) / 'full', cancelled,
+                      capacity_profile=capacity_profile)
         full = stage / 'full'
-        canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled)
+        canonical_digest = library_backup.create_backup(app, full,
+            capacity_profile=capacity_profile, cancelled=cancelled)
         library_backup.verify_backup(full, canonical_digest, cancelled=cancelled)
         stats = dict(new_chunks=0, reused_chunks=0, new_bytes=0, reused_bytes=0)
         completed = 0
@@ -185,7 +209,7 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
     except BaseException:
         _cleanup(temporary)
         raise
-    result = {'snapshot_sha256': receipt.transfer_token,
+    result = {'capacity_profile': capacity_profile, 'snapshot_sha256': receipt.transfer_token,
               'backup_manifest_sha256': canonical_digest, 'parent': receipt.parent,
               'files': receipt.file_count, 'payload_bytes': receipt.total_bytes,
               'published': True, 'durability_confirmed': receipt.durability_confirmed,
@@ -196,7 +220,7 @@ def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
     return result
 
 
-def list_snapshots(repository, *, cancelled=lambda: False):
+def list_snapshots(repository, *, capacity_profile=None, cancelled=lambda: False):
     """List committed HEAD ancestry, without trusting or verifying payloads.
 
     Vault's legacy listing also exposes complete orphan manifests for recovery.
@@ -205,7 +229,7 @@ def list_snapshots(repository, *, cancelled=lambda: False):
     independent of that parent and never replays a chain.
     """
     _check(cancelled)
-    vault = _vault(repository)
+    vault = _vault(repository, capacity_profile=capacity_profile)
     identity = vault.head()
     rows, seen = [], set()
     while identity is not None:
@@ -232,26 +256,29 @@ def list_snapshots(repository, *, cancelled=lambda: False):
     return rows
 
 
-def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False):
+def verify_snapshot(repository, snapshot_sha256, *, capacity_profile=None, cancelled=lambda: False):
     _check(cancelled)
-    vault = _vault(repository)
+    vault = _vault(repository, capacity_profile=capacity_profile)
     with TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent) as temporary:
-        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled)
+        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled,
+                       capacity_profile=capacity_profile)
         value = vault._manifest(snapshot_sha256, snapshot_sha256)
-    return {'snapshot_sha256': snapshot_sha256, 'backup_manifest_sha256': digest,
+    return {'capacity_profile': capacity_profile, 'snapshot_sha256': snapshot_sha256,
+            'backup_manifest_sha256': digest,
             'files': len(value['files']), 'payload_bytes': value['total_bytes'],
             'payloads_verified': True, 'status': 'verified'}
 
 
-def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
+def materialize_snapshot(repository, snapshot_sha256, destination, *, capacity_profile=None,
+                         cancelled=lambda: False):
     """Publish the validated ordinary backup through the shared exclusive rename."""
     _check(cancelled)
-    vault = _vault(repository)
+    vault = _vault(repository, capacity_profile=capacity_profile)
     destination = library_backup._destination(destination, vault.root)
     temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=destination.parent)
     try:
         full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
+        digest = _full(vault, snapshot_sha256, full, cancelled, capacity_profile=capacity_profile)
         _check(cancelled)
         vault._check_root()
         publish_directory_no_replace(full, destination)
@@ -263,28 +290,29 @@ def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=
         _sync_directory(destination.parent)
     except OSError:
         durable = False
-    result = {'path': str(destination), 'snapshot_sha256': snapshot_sha256,
+    result = {'capacity_profile': capacity_profile, 'path': str(destination), 'snapshot_sha256': snapshot_sha256,
               'backup_manifest_sha256': digest, 'published': True,
               'durability_confirmed': durable, 'status': 'complete' if durable else 'attention'}
     _cleanup(temporary, result)
     return result
 
 
-def restore_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
+def restore_snapshot(repository, snapshot_sha256, destination, *, capacity_profile=None,
+                     cancelled=lambda: False):
     """Restore only through canonical restore_backup; never open or resume jobs."""
     _check(cancelled)
-    vault = _vault(repository)
+    vault = _vault(repository, capacity_profile=capacity_profile)
     destination = library_backup._destination(destination, vault.root)
     temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent)
     try:
         full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
+        digest = _full(vault, snapshot_sha256, full, cancelled, capacity_profile=capacity_profile)
         vault._check_root()
         restored = library_backup.restore_backup(full, destination, digest, cancelled=cancelled)
     except BaseException:
         _cleanup(temporary)
         raise
-    result = {'path': str(restored), 'snapshot_sha256': snapshot_sha256,
+    result = {'capacity_profile': capacity_profile, 'path': str(restored), 'snapshot_sha256': snapshot_sha256,
               'backup_manifest_sha256': digest, 'restored': True, 'status': 'complete'}
     _cleanup(temporary, result)
     return result

@@ -370,7 +370,7 @@ def test_parallel_barrier():
         result = self.run_fixture('def test_ok(): assert True\n',
                                   '--allow-loopback', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        self.assertIn('limited to the explicit local planning/translation and signed-update TLS fixtures', result.stdout)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest

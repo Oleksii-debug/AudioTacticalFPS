@@ -124,9 +124,13 @@ def test_v3_saved_successors_use_same_profile_real_workers_and_exact_formfeed_fi
         second = reopened.continue_import_scan(workspace, first['batch_id'])
         assert second['source_profile'] == first['source_profile']
         assert second['scan']['previous_batch'] == first['batch_id']
-        assert second['scan']['next_cursor'] is None
+        assert second['scan']['next_cursor'] is not None
         second = reopened.run_import_batch(workspace, second['batch_id'], timeout=90)
         assert_published(reopened, workspace, second, originals, profile)
+        terminal = reopened.continue_import_scan(workspace, second['batch_id'])
+        assert terminal['rows'] == [] and terminal['scan']['next_cursor'] is None
+        assert terminal['source_profile'] == first['source_profile']
+        assert terminal['scan']['previous_batch'] == second['batch_id']
         again = reopened.run_import_batch(workspace, first['batch_id'], timeout=90)
         assert again['rows'][0]['result'] == first['rows'][0]['result']
         assert (app.root / 'import-requests' /

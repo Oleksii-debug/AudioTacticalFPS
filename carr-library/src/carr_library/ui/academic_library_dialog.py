@@ -942,7 +942,27 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 report(self.status, f'Bibliography import not completed: {exc}')
 
         def on_styles(self, event=None):
-            dialog = None
+            from .word_citations_dialog import _live, show_word_citations
+            parent_id = self.GetId()
+            dialog, dialog_id = None, None
+            handoff = {'returned': False, 'dead': False, 'request': None, 'queued': False}
+
+            def schedule_word():
+                if (handoff['returned'] and handoff['dead'] and handoff['request'] is not None
+                        and not handoff['queued']):
+                    handoff['queued'] = True
+                    request = handoff['request']
+                    def open_after_native_return():
+                        if _live(self, parent_id):
+                            show_word_citations(self, *request)
+                    wx.CallAfter(open_after_native_return)
+
+            def destroyed(event):
+                if event.GetId() == dialog_id:
+                    handoff['dead'] = True
+                    schedule_word()
+                event.Skip()
+
             try:
                 from .citation_styles_dialog import create_citation_styles_dialog
                 try:
@@ -951,13 +971,21 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     identity = None
                 dialog = create_citation_styles_dialog(self, self.controller,
                     selected_identity=identity, executor=self.executor)
+                dialog_id = dialog.GetId()
+                dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
                 dialog.ShowModal()
-                self.references.SetFocus()
+                # Plain Python state remains readable after native destruction.
+                handoff['request'] = getattr(dialog, 'word_request', None)
+                if _live(self, parent_id):
+                    self.references.SetFocus()
             except Exception as exc:
-                report(self.status, f'Citation styles could not be opened: {exc}')
+                if _live(self, parent_id):
+                    report(self.status, f'Citation styles could not be opened: {exc}')
             finally:
-                if dialog is not None:
+                if dialog is not None and _live(dialog, dialog_id):
                     dialog.Destroy()
+                handoff['returned'] = True
+                schedule_word()
 
         def _export_options(self):
             dialog = wx.Dialog(self, title='Export bibliography', size=(560, 320))

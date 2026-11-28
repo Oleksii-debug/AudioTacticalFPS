@@ -57,7 +57,7 @@ _ORIGINS = (
     "application", "catalog.intake", "ingest.batches", "ingest.batch_scan",
     "ingest.scan_pages", "ingest.worker", "ingest.pipeline", "ingest.source_profiles",
     "ingest.streamed_text", "ingest.streamed_ingest", "ingest.publication_identity",
-    "ingest.retained_assets", "ingest.writer_guard", "storage.revisions",
+    "ingest.retained_assets", "ingest.writer_guard", "ingest.snapshot_guard", "storage.revisions",
     "citations.streamed_text_attestation", "search.pagination", "search.ranking",
     "search.ranked_scope", "search.federated", "search.federated_pages",
     "audio.capture_process", "audio.capture_types", "audio.jobs", "audio.cleanup",

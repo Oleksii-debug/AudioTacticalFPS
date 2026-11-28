@@ -145,6 +145,40 @@ def _host(owners):
     return package, helpers, {'package': expected, 'helpers': identity}
 
 
+
+def _loaded_origins(package, inventory):
+    """Bind real namespace portions as well as regular loaded package files."""
+    from importlib.machinery import NamespaceLoader
+
+    for name, module in tuple(sys.modules.items()):
+        if name != 'carr_library' and not name.startswith('carr_library.'):
+            continue
+        origin = getattr(module, '__file__', None)
+        if origin is not None:
+            if not Path(origin).resolve(strict=True).is_relative_to(package):
+                raise RuntimeError('A loaded maintenance module belongs to another package root: ' + name)
+            continue
+        # Several canonical subpackages intentionally have no __init__.py.
+        # Only their one exact, inventoried installed namespace is admitted.
+        parts = name.split('.')
+        spec = getattr(module, '__spec__', None)
+        expected = package.joinpath(*parts[1:])
+        locations = getattr(spec, 'submodule_search_locations', None)
+        module_locations = getattr(module, '__path__', None)
+        prefix = '/'.join(parts[1:]) + '/'
+        if (name == 'carr_library' or any(not part.isidentifier() for part in parts)
+                or spec is None or spec.name != name or spec.origin is not None
+                or not isinstance(spec.loader, NamespaceLoader)
+                or locations is None or module_locations is None
+                or tuple(Path(value).absolute() for value in locations) != (expected,)
+                or tuple(Path(value).absolute() for value in module_locations) != (expected,)
+                or prefix + '__init__.py' in inventory
+                or not any(relative.startswith(prefix) for relative in inventory)):
+            raise RuntimeError('A loaded maintenance namespace differs from its exact installed package: ' + name)
+        _plain(expected, folder=True)
+        if expected.resolve(strict=True) != expected:
+            raise RuntimeError('A loaded maintenance namespace changed its local directory: ' + name)
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv == ['--help'] or argv == ['-h']:
@@ -175,11 +209,7 @@ def main(argv=None):
         after_package, _, after = _host(owners)
         if after_package != package or after != before:
             raise RuntimeError('The independent maintenance host changed during the operation.')
-        for name, module in tuple(sys.modules.items()):
-            if name == 'carr_library' or name.startswith('carr_library.'):
-                origin = getattr(module, '__file__', None)
-                if origin is None or not Path(origin).resolve(strict=True).is_relative_to(package):
-                    raise RuntimeError('A loaded maintenance module belongs to another package root.')
+        _loaded_origins(package, before['package'])
     print(json.dumps({'schema': 'carr-maintenance-host-proof/1',
                       'package_files': len(before['package']),
                       'host_sha256': sha256(json.dumps(before, sort_keys=True,

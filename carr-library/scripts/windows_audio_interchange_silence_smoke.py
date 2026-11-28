@@ -404,14 +404,14 @@ def _native():
         user32.SetForegroundWindow(frame.GetHandle())
         previous = len(state.menu_open)
         raw_key(ord('U'), (wx.WXK_ALT,))
-        pump(lambda: len(state.menu_open) > previous
+        yield waiting(lambda: len(state.menu_open) > previous
              and state.menu_open[-1] == tuple(item.GetId() for item in items),
-             'The actual Audio menu did not open.')
+             'The actual Audio menu did not open.', 8)
         raw_key(wx.WXK_HOME)
         for _ in range(selected[0]):
             raw_key(wx.WXK_DOWN)
-        pump(lambda: state.menu_highlight and state.menu_highlight[-1] == items[selected[0]].GetId(),
-             'The exact Studio menu command was not highlighted.')
+        yield waiting(lambda: state.menu_highlight and state.menu_highlight[-1] == items[selected[0]].GetId(),
+             'The exact Studio menu command was not highlighted.', 8)
         raw_key(wx.WXK_RETURN)
 
     def unchanged():
@@ -426,7 +426,7 @@ def _native():
                 and not state.view.busy and len(state.view.voice_rows) == 1)
 
     def scenario():
-        open_studio()
+        yield from open_studio()
         yield waiting(ready, 'The actual Audio command did not open its current Studio owner.')
         view = state.view
         criterion('current_menu_and_named_controls', view.parent is frame
@@ -459,7 +459,7 @@ def _native():
         before_jobs = len(view._probe_futures)
         enter(view.silence_threshold, 'nan')
         press(inspect_button)
-        yield waiting(lambda: 'finite number' in view.status.GetValue(),
+        yield waiting(lambda: view.status.GetValue() == 'Silence threshold in dBFS is outside the inspection range.',
                       'The actual numeric refusal did not reach the read-only status.')
         criterion('invalid_criteria_before_admission', not view.busy
                   and len(view._probe_futures) == before_jobs and not inspected and unchanged())

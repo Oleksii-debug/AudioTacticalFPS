@@ -156,6 +156,19 @@ class MediaConversionService:
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
         return tuple(result)
 
+    def inspect_metadata(self, source, *, budget=None, cancelled=lambda: False):
+        """Read explicit tags/cover through this service's current admission."""
+        from .media_metadata import inspect_metadata
+        return inspect_metadata(self, source, budget=budget, cancelled=cancelled)
+
+    def review_metadata(self, source, destination, changes, *, budget=None, cancelled=lambda: False):
+        from .media_metadata import review_metadata
+        return review_metadata(self, source, destination, changes, budget=budget, cancelled=cancelled)
+
+    def publish_metadata(self, plan, *, cancelled=lambda: False, progress=None):
+        from .media_metadata import publish_metadata
+        return publish_metadata(self, plan, cancelled=cancelled, progress=progress)
+
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
                 progress=None):
         if (type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS

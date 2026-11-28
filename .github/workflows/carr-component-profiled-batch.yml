@@ -1,4 +1,4 @@
-name: Canonical profiled batch planning and passive recovery review
+name: Canonical profiled batches and research backup ownership review
 
 on:
   workflow_call:
@@ -23,7 +23,7 @@ env:
 
 jobs:
   common:
-    name: ${{ matrix.os }} source and isolated installed profiled batches
+    name: ${{ matrix.os }} source and isolated installed profiled batches and research backups
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:
@@ -104,6 +104,9 @@ jobs:
               "audio/capture_process.py",
               "audio/cleanup.py",
               "reader/context.py",
+              "ingest/snapshot_guard.py",
+              "ingest/writer_guard.py",
+              "ui/backup_capacity.py",
           )
           
           def stamp(info):
@@ -279,8 +282,8 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-profiled-batch-components/check.py scripts/ci_check.py tests/ingest/test_profiled_batch_pages.py tests/ui/test_import_scan_pages.py
-      - name: Require current source profiled batch and recovery contracts
+          python -I -B -m py_compile ci-profiled-batch-components/check.py scripts/ci_check.py tests/ingest/test_profiled_batch_pages.py tests/ui/test_import_scan_pages.py tests/storage/test_research_backup_capacity.py tests/storage/test_research_backup_capacity_posix.py
+      - name: Require current source profiled batch and research backup contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
         shell: bash
@@ -306,11 +309,19 @@ jobs:
             tests/ingest/test_publication_config_compatibility.py
             tests/ingest/test_canonical_publication_binding.py
             tests/operations/test_resources.py
+            tests/storage/test_research_backup_capacity.py
+            tests/storage/test_pending_backup.py
+            tests/storage/test_library_backup.py
+            tests/storage/test_large_source_backup.py
+            tests/storage/test_library_backup_reading_state.py
           )
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            suites+=(tests/storage/test_research_backup_capacity_posix.py)
+          fi
           python scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-profiled-batch-components/source-tests.txt || result=$?
           python ci-profiled-batch-components/check.py identity source after source
           exit "$result"
-      - name: Require current installed profiled batch and recovery contracts
+      - name: Require current installed profiled batch and research backup contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
         shell: bash
@@ -336,7 +347,15 @@ jobs:
             tests/ingest/test_publication_config_compatibility.py
             tests/ingest/test_canonical_publication_binding.py
             tests/operations/test_resources.py
+            tests/storage/test_research_backup_capacity.py
+            tests/storage/test_pending_backup.py
+            tests/storage/test_library_backup.py
+            tests/storage/test_large_source_backup.py
+            tests/storage/test_library_backup_reading_state.py
           )
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            suites+=(tests/storage/test_research_backup_capacity_posix.py)
+          fi
           python -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-profiled-batch-components/installed-tests.txt || result=$?
           python -I -B ci-profiled-batch-components/check.py identity installed after installed
           exit "$result"

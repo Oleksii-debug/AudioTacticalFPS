@@ -1,5 +1,6 @@
 """Shared-worker scope guards with actual local repository operations."""
 from pathlib import Path
+import json
 import sys
 from threading import Event
 from types import SimpleNamespace
@@ -7,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE
 from carr_library import incremental_backup
 from carr_library.ui import incremental_backup_dialog as ui
 
@@ -45,7 +47,8 @@ def frame(tmp_path, monkeypatch):
     return result
 
 
-def select(monkeypatch, command, directories=(), texts=()):
+def select(monkeypatch, command, directories=(), texts=(), *, capacity=(True, None)):
+    monkeypatch.setattr(ui, 'choose_backup_capacity', lambda frame: capacity)
     folders, inputs = iter(directories), iter(texts)
     monkeypatch.setattr(ui, '_action', lambda frame: command)
     monkeypatch.setattr(ui, '_directory', lambda frame, title: next(folders))
@@ -93,13 +96,15 @@ def test_ui_actions_use_real_canonical_repository_and_never_switch_library(frame
     assert 'Open it explicitly' in frame.outputs[-1][1]
 
 
-@pytest.mark.parametrize('stage', ['action', 'repository', 'parent', 'checksum', 'output_parent', 'output_name'])
+@pytest.mark.parametrize('stage', ['action', 'repository', 'capacity', 'parent', 'checksum', 'output_parent', 'output_name'])
 def test_cancelled_selection_does_not_queue_or_write(frame, tmp_path, monkeypatch, stage):
     repository = tmp_path / 'repository'
     if stage == 'action':
         select(monkeypatch, None)
     elif stage == 'repository':
         select(monkeypatch, 'create', [None])
+    elif stage == 'capacity':
+        select(monkeypatch, 'create', [repository], capacity=(False, None))
     elif stage == 'parent':
         select(monkeypatch, 'create', [repository], [None])
     elif stage == 'checksum':
@@ -199,3 +204,48 @@ def test_unknown_durability_and_cleanup_outcomes_remain_truthful():
     message = ui._result_text('restore', dict(path='/new-library', staging_cleanup_pending=True,
         retained_temporary_directory='/retained-private-copy'))
     assert 'operation completed' in message.casefold() and '/retained-private-copy' in message
+
+
+@pytest.mark.parametrize('profile', [LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE])
+def test_selected_capacity_crosses_real_incremental_create_export_restore(frame, tmp_path, monkeypatch, profile):
+    repository = tmp_path / 'repository'
+    incremental_backup.initialize_repository(repository)
+    choice = (True, profile)
+    select(monkeypatch, 'create', [repository], [''], capacity=choice)
+    ui.show_incremental_backup(frame)
+    created = execute(frame)
+    assert created['capacity_profile'] == profile and created['published']
+    assert profile in frame.outputs[-1][1]
+    token = created['snapshot_sha256']
+    select(monkeypatch, 'verify', [repository], [token], capacity=choice)
+    ui.show_incremental_backup(frame)
+    assert execute(frame)['payloads_verified']
+    select(monkeypatch, 'materialize', [repository, tmp_path], [token, 'profiled-full'], capacity=choice)
+    ui.show_incremental_backup(frame)
+    exported = execute(frame)
+    manifest = json.loads((Path(exported['path']) / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['version'] == 6 and manifest['capacity_profile'] == profile
+    select(monkeypatch, 'restore', [repository, tmp_path], [token, 'profiled-restored'], capacity=choice)
+    ui.show_incremental_backup(frame)
+    restored = execute(frame)
+    app = LibraryApp(Path(restored['path']))
+    try:
+        assert app.search(frame.workspace, 'Railway')[0].quote == 'Railway'
+        assert app.import_requests(frame.workspace)
+    finally:
+        assert app.close_search()
+    assert frame.library.root == tmp_path / 'library' and frame.opened == []
+
+
+def test_capacity_review_owner_change_refuses_before_queue(frame, tmp_path, monkeypatch):
+    repository = tmp_path / 'repository'
+    select(monkeypatch, 'create', [repository], [''])
+    original = frame.library
+    def choose(parent):
+        frame.library = LibraryApp(tmp_path / 'replacement')
+        return True, RESEARCH_LIBRARY_PROFILE
+    monkeypatch.setattr(ui, 'choose_backup_capacity', choose)
+    ui.show_incremental_backup(frame)
+    assert frame.library is not original and not frame.queued
+    assert frame.messages and 'changed during capacity review' in frame.messages[-1]
+    assert not repository.exists()

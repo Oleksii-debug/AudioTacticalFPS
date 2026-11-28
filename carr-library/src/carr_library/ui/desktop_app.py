@@ -48,10 +48,12 @@ from .acquisition_dialog import show_acquisition_dialog
 from .assistant_dialog import install_assistant_actions
 from .portable_sync import install_portable_sync_actions
 from .incremental_backup_dialog import install_incremental_backup
+from .research_merge_dialog import install_research_merge_actions
 from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
 from .document_conversion import install_conversion_actions
 from .media_conversion import install_media_actions
+from .media_metadata import install_media_metadata_actions
 from .transcription_dialog import install_transcription_actions
 from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
@@ -732,6 +734,7 @@ class DesktopFrame(WorkspaceFrame):
         install_translation_actions(self)
         install_conversion_actions(self)
         install_media_actions(self)
+        install_media_metadata_actions(self)
         install_transcription_actions(self)
         install_engine_settings_actions(self)
         install_operations_actions(self)
@@ -739,6 +742,7 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+        install_research_merge_actions(self)
         install_about_actions(self)
         install_diagnostics_actions(self)
 

@@ -76,7 +76,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Immutable A: 17 core pins; current B: 18 core pins including the exact OCR detector; B semantic: 54 pins plus the separate vendored source closure'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Immutable A: 17 core pins; current B: 19 core pins including the exact OCR detector and optional Word dependency; B semantic: 55 pins plus the separate vendored source closure'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -154,7 +154,7 @@ jobs:
               & $python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $pins = @(Select-String -Path packaging/windows-cp311.lock -Pattern '^[A-Za-z][A-Za-z0-9_.-]*==')
-              $expectedPins = if ($label -eq 'a') { 17 } else { 18 }
+              $expectedPins = if ($label -eq 'a') { 17 } else { 19 }
               if ($pins.Count -ne $expectedPins) { throw 'The selected A/B source core lock differs from its exact reviewed pin count.' }
               & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $application .
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

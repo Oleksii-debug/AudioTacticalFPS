@@ -16,7 +16,10 @@ from carr_library.ui.citation_styles_dialog import create_citation_styles_dialog
 
 
 class Control:
+    counter = 100
     def __init__(self, *args, **kwargs):
+        Control.counter += 1
+        self.identity = Control.counter
         self.value = kwargs.get('value', '')
         self.label = kwargs.get('label', '')
         self.choices = list(kwargs.get('choices', ()))
@@ -26,6 +29,8 @@ class Control:
         self.bindings = {}
         self.modal_result = None
 
+    def GetId(self): return self.identity
+    def IsBeingDeleted(self): return self.destroyed
     def Bind(self, event, callback): self.bindings[event] = callback
     def SetName(self, value): self.name = value
     def SetValue(self, value): self.value = value
@@ -110,7 +115,7 @@ def form(tmp_path, monkeypatch):
 
 
 def preview(text):
-    return N(explanation=text, result=N(entries=(text,)))
+    return N(explanation=text, style='apa', result=N(entries=(text,)))
 
 
 def test_options_change_invalidates_running_preview_before_new_completion(form):
@@ -180,7 +185,7 @@ def test_closed_or_destroyed_dialog_ignores_late_preview_delivery(form, destroy)
     dialog.workbench.preview.return_value = preview('Late preview must stay hidden')
     dialog.on_preview()
     if destroy:
-        event = N(GetEventObject=lambda: dialog, Skip=Mock())
+        event = N(GetId=lambda: dialog._native_id, Skip=Mock())
         dialog.on_destroy(event)
         event.Skip.assert_called_once_with()
         form.executor.shutdown.assert_not_called()  # The parent owns this executor.

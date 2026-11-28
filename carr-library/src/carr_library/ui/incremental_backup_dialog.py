@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import incremental_backup as repository
+from .backup_capacity import choose_backup_capacity
 
 ACTIONS = (
     ('init', 'Initialize a new local repository'),
@@ -84,7 +85,7 @@ def _result_text(command, result):
     if command == 'init':
         return ('Local backup repository created:\n' + result['path'] +
                 '\n\nChoose Create snapshot to save data. Initialization alone does not back up a library.')
-    lines = []
+    lines = ['Complete-backup capacity profile: ' + (result.get('capacity_profile') or 'ordinary')]
     if command == 'create':
         lines += ['Snapshot published.', 'Snapshot SHA256: ' + result['snapshot_sha256'],
                   'Full backup manifest SHA256: ' + result['backup_manifest_sha256'],
@@ -146,6 +147,11 @@ def show_incremental_backup(frame, event=None):
             selected = _directory(frame, 'Select an existing incremental backup repository')
             if selected is None:
                 return
+            accepted, capacity_profile = choose_backup_capacity(frame)
+            if not accepted:
+                return
+            if not current():
+                raise InterruptedError('The selected library changed during capacity review.')
             if command == 'create':
                 parent = _text(frame, 'Optional parent snapshot',
                     'Paste a separately saved predecessor SHA256, or leave empty for an independent first snapshot. '
@@ -156,9 +162,10 @@ def show_incremental_backup(frame, event=None):
                 if parent is not None:
                     repository._digest(parent)
                 operation = lambda: repository.create_snapshot(library, selected, parent=parent,
-                                                                cancelled=stopped)
+                    capacity_profile=capacity_profile, cancelled=stopped)
             elif command == 'list':
-                operation = lambda: repository.list_snapshots(selected, cancelled=stopped)
+                operation = lambda: repository.list_snapshots(selected,
+                    capacity_profile=capacity_profile, cancelled=stopped)
             else:
                 checksum = _text(frame, 'Independently saved snapshot SHA256',
                     'Paste the snapshot SHA256 retained separately when it was created. '
@@ -168,7 +175,8 @@ def show_incremental_backup(frame, event=None):
                 checksum = checksum.strip()
                 repository._digest(checksum)
                 if command == 'verify':
-                    operation = lambda: repository.verify_snapshot(selected, checksum, cancelled=stopped)
+                    operation = lambda: repository.verify_snapshot(selected, checksum,
+                        capacity_profile=capacity_profile, cancelled=stopped)
                 else:
                     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
                     destination = _new_folder(frame, 'Choose a parent folder for the new destination',
@@ -177,10 +185,10 @@ def show_incremental_backup(frame, event=None):
                         return
                     if command == 'materialize':
                         operation = lambda: repository.materialize_snapshot(selected, checksum, destination,
-                                                                             cancelled=stopped)
+                            capacity_profile=capacity_profile, cancelled=stopped)
                     else:
                         operation = lambda: repository.restore_snapshot(selected, checksum, destination,
-                                                                        cancelled=stopped)
+                            capacity_profile=capacity_profile, cancelled=stopped)
         if not current():
             raise InterruptedError('The selected library changed before the backup operation started.')
 
