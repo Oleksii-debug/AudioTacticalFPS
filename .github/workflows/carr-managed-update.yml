@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='17 pinned core wheels; optional 53-wheel semantic profile unchanged'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='17 pinned core wheels; FULL 54-dependency profile is not used by this core fixture'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -166,7 +166,7 @@ jobs:
               $base = Join-Path $build 'core-base'
               $bundle = Join-Path $build 'core-bundle'
               # No model, OCR or audio acquisition: this lane proves the standard
-              # core installer transaction. Existing full 53-wheel/OCR/audio
+              # core installer transaction. Existing FULL 54-dependency/OCR/audio
               # acceptance lanes remain independently required and unchanged.
               & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
