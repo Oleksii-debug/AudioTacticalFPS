@@ -51,6 +51,63 @@ jobs:
           set -euo pipefail
           python -m pip install '.[test,sync,trusted-client]'
           python -m pip check
+          python -I -B - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import subprocess, sys, tempfile, urllib.request
+          root = Path(tempfile.mkdtemp(prefix="carr-reviewed-spelling-", dir=os.environ["RUNNER_TEMP"]))
+          source = root / "upstream"
+          optional = root / "optional"
+          source.mkdir()
+          optional.mkdir()
+          original = source / "spylls-0.1.7-py2.py3-none-any.whl"
+          url = "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl"
+          with urllib.request.urlopen(url, timeout=60) as response:
+              raw = response.read(1509483)
+          if (len(raw) != 1509482 or hashlib.sha256(raw).hexdigest() !=
+                  "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776"):
+              raise AssertionError("The selected upstream spelling wheel changed.")
+          with original.open("xb") as stream:
+              stream.write(raw)
+          wheel = optional / "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+          subprocess.run([sys.executable, "-I", "-B", "scripts/repack_spellcheck.py",
+                          str(original), str(wheel)], check=True, timeout=60)
+          subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",
+                          "--require-hashes", "--find-links", str(optional),
+                          "-r", "packaging/spellcheck.lock"], check=True, timeout=120)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              environment.write("CARR_SPELLCHECK_WHEEL=" + str(wheel) + "\n")
+          print(json.dumps(dict(status="PASS", spelling_wheel_bytes=wheel.stat().st_size,
+                                spelling_wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())))
+          PY
+          python -m pip check
+      - name: Prepare the current portable FFmpeg prerequisite
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -version
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          New-Item -ItemType Directory -Force 'ci-preparation-components' | Out-Null
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-preparation-components/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Prepare the bounded current-owner identity and report helper
         id: proof
         shell: bash

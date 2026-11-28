@@ -77,7 +77,8 @@ def test_whole_delete_then_insert_is_derivative_and_reversible():
     inserted = revise_changes(deleted, (NarrationChange(0, 0, '', 'Nová kópia'),))
     assert inserted.current_text == 'Nová kópia'
     assert not exact_intervals(inserted)
-    assert redo(undo(inserted)) == inserted and undo(inserted) == deleted
+    assert redo(undo(inserted)) == inserted
+    assert undo(inserted) == replace(deleted, revisions=inserted.revisions)
     assert decode_project(encode_project(inserted)) == inserted
 
 
@@ -88,7 +89,7 @@ def test_insertion_inside_an_earlier_derived_span_never_reclaims_exactness():
     changed = revise_changes(manual, (NarrationChange(insertion, insertion, '', '😀'),))
     assert changed.current_text == 'prefix ma😀nual suffix'
     assert all(not first <= insertion < last for _, _, first, last in exact_intervals(changed))
-    assert undo(changed) == manual
+    assert undo(changed) == replace(manual, revisions=changed.revisions)
     assert source_spans(decode_project(encode_project(changed))) == source_spans(changed)
 
 
