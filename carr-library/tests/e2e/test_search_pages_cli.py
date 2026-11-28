@@ -167,6 +167,8 @@ def test_actual_isolated_semantic_cli_distinguishes_absent_index_and_missing_mod
     app = LibraryApp(tmp_path / 'model-unconfigured')
     workspace = app.create_workspace('Точний scope')
     assert app.add_text(workspace, 'Source', 'Railway source text.')['state'] == 'complete'
+    # Literal search returns the exact matched span, not the surrounding sentence.
+    assert app.search(workspace, 'Railway')[0].quote == 'Railway'
     arguments = {'status': ('--semantic-index-status',),
                  'build': ('--index-semantic',),
                  'search': ('--search', 'Railway', '--search-mode', 'indexed')}[operation]
@@ -178,7 +180,8 @@ def test_actual_isolated_semantic_cli_distinguishes_absent_index_and_missing_mod
     else:
         assert not result.stdout.strip()
         assert 'verified local model' in result.stderr
-    assert app.search(workspace, 'Railway')[0].quote == 'Railway source text.'
+    assert app.search(workspace, 'Railway')[0].quote == 'Railway'
+    assert app.search(workspace, 'Railway source text.')[0].quote == 'Railway source text.'
 
 
 def test_semantic_cli_cancellation_restores_prior_signal_owner_and_does_not_publish_json(monkeypatch, capsys):
