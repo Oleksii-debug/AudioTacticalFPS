@@ -41,6 +41,7 @@ def parser():
 
 
 def main(argv=None, *, trust_controller=None):
+    from .cli import _message
     arguments = parser().parse_args(argv)
     if arguments.command == 'run':
         if not arguments.run:
@@ -92,8 +93,7 @@ def main(argv=None, *, trust_controller=None):
                 # tick performs current root/plan/window checks inside the same
                 # native job lock before its one durable dispatch attempt.
                 report = session.tick(cancelled=cancelled.is_set,
-                    progress=lambda done, total, phase: print(f'{done}/{total}: {phase}',
-                                                              file=sys.stderr, flush=True))
+                    progress=lambda done, total, phase: _message(f'{done}/{total}: {phase}'))
                 if report is not None:
                     break
                 remaining = deadline - monotonic()
@@ -113,10 +113,10 @@ def main(argv=None, *, trust_controller=None):
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         return code
     except (KeyboardInterrupt, InterruptedError):
-        print('Local schedule stopped. Saved plans remain available for explicit review or Resume.', file=sys.stderr)
+        _message('Local schedule stopped. Saved plans remain available for explicit review or Resume.')
         return 130
     except (ValueError, OSError, RuntimeError) as error:
-        print('Local schedule: ' + str(error), file=sys.stderr)
+        _message('Local schedule: ' + str(error))
         return 130 if cancelled.is_set() else 1
     finally:
         if session is not None:
