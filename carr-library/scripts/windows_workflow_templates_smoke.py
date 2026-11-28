@@ -454,6 +454,7 @@ def run(work):
                       and controls['full_backup'].GetValue() is False
                       and controls['budget'].GetValue() == '1024')
                 check('native_loaded_draft_cannot_run_before_preview', not controls['run'].IsEnabled()
+                      and not controls['schedule'].IsEnabled()
                       and service.jobs() == () and 'scope' not in json.loads(controls['instruction'].GetValue()))
                 controls['scope'].SetSelection(next(i + 1 for i, row in enumerate(workspaces) if row.id == second))
                 press(controls['preview'])

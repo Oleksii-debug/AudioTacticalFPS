@@ -1,0 +1,150 @@
+{
+  "schema": "carr-canonical-native-producer-dispositions/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "authority": "Root explicitly retains current coherent search and qualified converter owners; incoming user-facing functionality and meaningful assertions are mapped without treating alternative APIs or source bytes as equivalent.",
+  "dispositions": [
+    {
+      "incoming_path": "carr-library/src/carr_library/search/federated_pages.py",
+      "incoming_blob": "64f2f5161bf9989eb5829d677ca2e6e713ee1696",
+      "decision": "Not activated: its alternate paging owner is replaced by the composed current search.pagination/search.federated contract.",
+      "ledger": {
+        "path": "carr-library/src/carr_library/search/federated_pages.py",
+        "base_blob": null,
+        "ours_blob": null,
+        "incoming_blob": "64f2f5161bf9989eb5829d677ca2e6e713ee1696",
+        "decision": "retain_current_coherent_paged_owner",
+        "retained": [
+          "current PageHistory Previous/Next and bounded cursor history",
+          "source selection invalidation and fresh currentpage handle authority",
+          "current page/federation schemas"
+        ],
+        "incoming_mapped_to": "incoming numeric budgets implemented in current search.pagination and search.federated; alternate owner/cursor not activated",
+        "execution": "NOT_RUN"
+      },
+      "current_component": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+      "coverage": "Current source-bound cursors/PageHistory/current-page selection stay. Explicit source budget1..20000, library budget1..20, default100, at most100 ranked windows and5Mcharacters/60s remain. Root shared CLI aliases and actual-count tests use that owner."
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/conversion/calibre.py",
+      "incoming_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "decision": "Not activated: the requested formats retain explicitly selected qualified families.",
+      "ledger": {
+        "path": "carr-library/src/carr_library/conversion/calibre.py",
+        "base_blob": null,
+        "ours_blob": null,
+        "incoming_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+        "decision": "do_not_activate_parallel_generic_owner",
+        "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+        "retained_owners": {
+          "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+          "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+          "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+        },
+        "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+        "execution": "NOT_RUN"
+      },
+      "current_component": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0"
+    },
+    {
+      "incoming_path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "incoming_blob": "497549f2aead724fc42231594578a6476e69a180",
+      "decision": "Do not add a driver that imports the intentionally unselected generic owner or asserts every format used that one engine.",
+      "incoming_contract": "An isolated installed generic Calibre CLI with one user-supplied fixture per8 suffixes, exact source/text/provenance assertions and native-core snapshot. This particular external-fixture CLI/API is not claimed equivalent or preserved.",
+      "current_owners": [
+        {
+          "path": "carr-library/scripts/legacy_conversion_acceptance.py",
+          "blob": "5f246817726268726ecd37c5641eee5b70236bb8"
+        },
+        {
+          "path": "carr-library/scripts/legacy_conversion_oracles.json",
+          "blob": "97f2435d52b03ad313bbb62c3af592393a76dd17"
+        }
+      ],
+      "current_population": {
+        "calibre": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_calibre_unprotected_format_retains_original_and_bound_text": 6,
+            "test_real_calibre_protected_palm_input_is_refused_without_decryption": 1,
+            "test_real_calibre_output_budget_publishes_nothing": 1,
+            "test_real_calibre_cancel_after_native_text_settles_before_private_cleanup": 1
+          }
+        },
+        "djvu": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_djvulibre_reads_every_embedded_text_page": 2,
+            "test_real_djvu_without_text_layer_is_not_reported_as_ocr": 1,
+            "test_real_djvu_external_reference_is_refused_before_adjacent_content_read": 1
+          }
+        },
+        "chm": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_chm_static_toc_order_does_not_execute_or_read_active_content": 1,
+            "test_real_chm_public_publisher_help_exercises_compressed_container": 1,
+            "test_real_chm_output_budget_keeps_original_and_empty_destination": 1,
+            "test_real_chm_unsafe_member_inventory_is_refused_before_extracting_html": 1
+          }
+        }
+      },
+      "scope": "Per-family qualification retains Calibre6 unprotected formats plus protected-Palm refusal/output budget/cancel controls (9), DjVuLibre embedded pages/no OCR/external-reference controls (4),7-Zip compressed/static CHM/original/budget/unsafe-inventory controls (4), with the current portable236 boundary population per mode. A PASS is valid only for actual current execution of those families, not arbitrary books or the unselected generic alternative."
+    },
+    {
+      "incoming_path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "incoming_blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+      "decision": "Retain the current complete24-check native workflow and add the one incoming Schedule-disabled condition to its existing unapproved-loaded-draft check; no duplicate producer.",
+      "current_path": "carr-library/scripts/windows_workflow_templates_smoke.py",
+      "old_blob": "48a92aacdd1ef9777a7917abd328e30ce54b309f",
+      "sha256": "915c6b949644b8b91c37c794513baad26c070dfd9972f8d2b3b6debf7677410e",
+      "expected_label_counter": {
+        "native_template_controls_named": 1,
+        "native_empty_inventory_no_job": 1,
+        "save_all_observes_pending_settings": 1,
+        "native_save_publishes_inert_draft": 1,
+        "save_all_waits_for_durable_completion": 1,
+        "native_rename_uses_same_identity_revision": 1,
+        "native_update_commits_reviewed_revision": 1,
+        "native_main_template_action_named": 1,
+        "native_original_plan_preview_only": 1,
+        "native_load_clears_previous_permissions": 1,
+        "native_loaded_draft_cannot_run_before_preview": 1,
+        "native_fresh_scope_preview_creates_no_job": 1,
+        "native_explicit_run_completes_current_scope": 1,
+        "native_results_use_only_new_workspace": 1,
+        "actual_selected_template_export": 1,
+        "actual_import_creates_new_inert_identity": 1,
+        "actual_complete_backup_includes_typed_templates": 1,
+        "actual_restore_preserves_exact_inert_templates": 1,
+        "actual_restored_old_job_requires_reapproval": 1,
+        "actual_restored_template_rebind_is_preview_only": 1,
+        "actual_rebackup_preserves_template_inventory": 1,
+        "native_remove_keeps_other_settings_and_jobs": 1,
+        "actual_original_catalog_unchanged": 1,
+        "native_all_settings_writes_settled": 1
+      },
+      "total_checks": 24,
+      "retained": "Every current label, real Save/rename/update/load/fresh scope/Preview/Run, SaveAll, export/import, backup/restore/rebackup, cancellation/cleanup and receipt predicate remains unchanged.",
+      "adopted": "After an inert template is loaded, both Run and Schedule must remain disabled until a fresh Preview. Current scheduling and template sources are e0e3/e9f02 with root9e7 backend.",
+      "native_dependencies": [
+        "e0e3e5d64789f98903d2db9ea97fc4c1e7de01d1",
+        "e9f02c6945962322f445ee6216db314eff5fb50d",
+        "9e7c698c48aec39974f21516fd7d0e757c6c539b"
+      ]
+    }
+  ],
+  "verification": {
+    "exact_inverse_of_single_predicate": true,
+    "all24_label_sites_unchanged": true,
+    "source": "Manual immutable source review only",
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "limits": [
+    "No generic Calibre runtime selection or new process owner.",
+    "No removal of current main/focused template/legacy converter gates.",
+    "No prior runtime PASS transfers to the composed current sources.",
+    "This ledger closes only these four concrete incoming paths; other producer integrations have separate evidence."
+  ]
+}
