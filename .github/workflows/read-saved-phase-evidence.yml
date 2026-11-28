@@ -1,4 +1,4 @@
-name: Read exact df32 final native, installed-test and uninstall evidence
+name: Read four exact canonical large-source reports
 
 on:
   push:
@@ -10,146 +10,47 @@ permissions:
 
 jobs:
   read-saved-public-diagnostics:
+    name: Read ${{ matrix.case }} saved JSON
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [linux-257-129, linux-2048-2048, windows-257-129, windows-2048-2048]
     steps:
       - name: Verify and read the fixed public phase artifact
         env:
           GH_TOKEN: ${{ github.token }}
           GH_HOST: github.com
           GH_PROMPT_DISABLED: "1"
+          FIXED_CASE: ${{ matrix.case }}
         shell: bash
         run: |
           python3 - <<'PY'
           import hashlib
           import io
           import json
+          import os
           from pathlib import PurePosixPath
           import stat
           import subprocess
           import zipfile
 
           REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-          ARTIFACT_ID = 15258836506
-          SOURCE_RUN = 46128645092
-          SOURCE_HEAD = "df32f46eac519251421079ed83db208eb75fd6a9"
-          ZIP_BYTES = 2698858
-          ZIP_SHA256 = "a1fac920fe6c198bb76d6d917a91df99c44e2af0e8ed3d2430e03028708e4ede"
-          MAX_MEMBERS = 192
+          SOURCE_RUN = 46137550945
+          SOURCE_HEAD = "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f"
+          CASE_ARTIFACTS = {
+              "linux-257-129": (15261508941, 5532, "f55e90e55298220d00ab0ff3f526d7353096986a7c557ce013b5b612d17c3f38"),
+              "linux-2048-2048": (15261248699, 5557, "2b43eafbb24fc254b26437829b9ab165cd15311b40ee7c643c3d0079183330e1"),
+              "windows-257-129": (15261941767, 5550, "b458b72daf48f69868f20625a7c204c8c8b9b8c17785cc18283e14d8e9bb79ad"),
+              "windows-2048-2048": (15262516322, 5553, "4450e96da94fa76205506cb0bc1db7e5fa25d8002833b27ae835ac3586899984"),
+          }
+          ARTIFACT_ID, ZIP_BYTES, ZIP_SHA256 = CASE_ARTIFACTS[os.environ["FIXED_CASE"]]
+          MAX_MEMBERS = 128
           MAX_MEMBER_BYTES = 2 * 1024 * 1024
           MAX_TOTAL_BYTES = 16 * 1024 * 1024
           CHUNK_CHARACTERS = 4096
-          REQUIRED_FILES = {"endpoint-evaluation.json", "endpoint-receipt-readback.txt", "endpoint-installed-source.json", "tested-commit.txt"}
-          SELECTED_FILES = {
-              "endpoint-evaluation.json",
-              "endpoint-receipt-readback.txt",
-              "endpoint-installed-source.json",
-              "tested-commit.txt",
-              "endpoint-evaluation.txt",
-              "endpoint-installed-source.txt",
-              "endpoint-source-controls.txt",
-              "audio-services-evaluation.json",
-              "signature-json-ps51.json",
-              "signature-json-ps7.json",
-              "native-windows_clip_editor_smoke.py.txt",
-              "native-windows_recording_smoke.py.txt",
-              "native-windows_publishing_smoke.py.txt",
-              "native-windows_local_planning_smoke.py.txt",
-              "native-windows_translation_v3_smoke.py.txt",
-              "native-windows_translation_local_smoke.py.txt",
-              "native-windows_epub_reading_smoke.py.txt",
-              "native-windows_pronunciation_smoke.py.txt",
-              "native-windows_studio_pronunciation_smoke.py.txt",
-              "native-windows_operations_smoke.py.txt",
-              "native-windows_reader_player_smoke.py.txt",
-              "native-windows_audio_player_smoke.py.txt",
-              "native-windows_effect_chain_smoke.py.txt",
-              "native-windows_reading_presentation_smoke.py.txt",
-              "native-windows_reading_tabs_smoke.py.txt",
-              "native-windows_incremental_backup_smoke.py.txt",
-              "native-windows_import_scan_smoke.py.txt",
-              "full-bundle-windows_clip_editor_smoke.py.txt",
-              "full-bundle-windows_recording_smoke.py.txt",
-              "full-bundle-windows_publishing_smoke.py.txt",
-              "full-bundle-windows_local_planning_smoke.py.txt",
-              "full-bundle-windows_translation_v3_smoke.py.txt",
-              "full-bundle-windows_translation_local_smoke.py.txt",
-              "full-bundle-windows_epub_reading_smoke.py.txt",
-              "full-bundle-windows_pronunciation_smoke.py.txt",
-              "full-bundle-windows_studio_pronunciation_smoke.py.txt",
-              "full-bundle-windows_operations_smoke.py.txt",
-              "full-bundle-windows_reader_player_smoke.py.txt",
-              "full-bundle-windows_audio_player_smoke.py.txt",
-              "full-bundle-windows_effect_chain_smoke.py.txt",
-              "full-bundle-windows_reading_presentation_smoke.py.txt",
-              "full-bundle-windows_reading_tabs_smoke.py.txt",
-              "full-bundle-windows_incremental_backup_smoke.py.txt",
-              "installed-native-v3.txt",
-              "full-bundle-audio-native.txt",
-              "full-bundle-assistant.log",
-              "full-bundle-assistant.json",
-              "full-bundle-automatic-ocr.txt",
-              "full-bundle-audio-metadata.txt",
-              "full-bundle-workflow-templates.txt",
-              "full-bundle-verified.json",
-              "full-bundle-required-exits.json",
-              "full-bundle-required-verdict.json",
-              "core-bundle-install.txt",
-              "core-bundle-self-test.json",
-              "installed-launchers.json",
-              "source-wheel-proof.json",
-              "full-bundle-core-exits.json",
-              "full-bundle-core-verdict.json",
-              "full-bundle-build-verified.json",
-              "standard-installer-build.txt",
-              "standard-installer-native.txt",
-              "union-source-controls.txt",
-              "union-production-controls.txt",
-              "endpoint-output-identities.json",
-              "endpoint-output-identities.txt",
-              "integrated-source-first-plan.json",
-              "integrated-source-first-tests.txt",
-              "integrated-source-first-verdict.json",
-              "standard-installer-inventory.json",
-              "full-bundle-desktop-integration.txt",
-              "installed-epubcheck.json",
-              "installed-daisy-schemas.json",
-              "full-bundle-workflows.json",
-              "full-bundle-workflows.xml",
-              "full-bundle-workflows.txt",
-              "full-bundle-canonical-workflows.json",
-              "full-bundle-owned-lifetime.json",
-          }
-
-          SELECTED_NESTED_FILES = {
-              "standard-installer/shortcuts.json",
-              "standard-installer/inspect-shortcuts.ps1",
-              "standard-installer/shortcuts-process.log",
-              "standard-installer/install.log",
-              "standard-installer/install-process.log",
-              "standard-installer/foreign-shortcut.log",
-              "standard-installer/foreign-shortcut-process.log",
-              "standard-installer/shortcut-inspection.json",
-              "standard-installer/busy-uninstall.log",
-              "standard-installer/busy-uninstall-process.log",
-              "standard-installer/modified-uninstall.log",
-              "standard-installer/modified-uninstall-process.log",
-              "standard-installer/repair.log",
-              "standard-installer/repair-process.log",
-              "standard-installer/uninstall.log",
-              "standard-installer/uninstall-process.log",
-          }
-          REQUIRED_NESTED_FILES = {
-              "standard-installer/shortcuts.json",
-              "standard-installer/inspect-shortcuts.ps1",
-              "standard-installer/shortcuts-process.log",
-              "standard-installer/install.log",
-              "standard-installer/install-process.log",
-          }
-          INSPECTION_SCRIPT = "standard-installer/inspect-shortcuts.ps1"
-          BINARY_NAME = "application-wheel/universal_research_library-0.2.0.dev2-py3-none-any.whl"
-          BINARY_BYTES = 2004547
-          BINARY_SHA256 = "0b8184b1c0c030fc202681b003d8dfb54d226c649f19d3229a9cc58eb538cbc0"
+          REQUIRED_FILES = {"actual-size.json"}
 
           def fixed_get(endpoint, limit):
               result = subprocess.run(
@@ -178,8 +79,8 @@ jobs:
               raise ValueError("Saved phase archive bytes do not match the fixed review.")
 
           decoded = []
-          available, selected_names = [], set()
-          selected_nested, binary_receipts = set(), []
+          available, unread = [], []
+          selected_total = 0
           with zipfile.ZipFile(io.BytesIO(raw), "r") as archive:
               entries = archive.infolist()
               if not entries or len(entries) > MAX_MEMBERS:
@@ -201,57 +102,37 @@ jobs:
                       if entry.file_size != 0 or kind not in (0, stat.S_IFDIR):
                           raise ValueError("Invalid saved phase directory entry.")
                       continue
-                  if (kind not in (0, stat.S_IFREG)
-                          or (path.suffix.lower() not in (".txt", ".log", ".json", ".xml")
-                              and name not in (INSPECTION_SCRIPT, BINARY_NAME))):
+                  if kind not in (0, stat.S_IFREG) or path.suffix.lower() not in (".txt", ".log", ".json", ".xml"):
                       raise ValueError("Saved phase artifact contains an unsupported member.")
                   if not 0 <= entry.file_size <= MAX_MEMBER_BYTES:
                       raise ValueError("Saved phase member exceeds its byte limit.")
                   total += entry.file_size
-                  if total > MAX_TOTAL_BYTES:
-                      raise ValueError("Saved phase text exceeds its aggregate byte limit.")
-                  if path.name in REQUIRED_FILES:
-                      required[path.name] = required.get(path.name, 0) + 1
+                  # The sealed archive contains cumulative checkpoint copies.
+                  # Validate their metadata without decompressing unselected payloads.
+                  available.append({"path": name, "declared_bytes": entry.file_size})
+                  if name not in REQUIRED_FILES:
+                      unread.append(name)
+                      continue
+                  required[name] = required.get(name, 0) + 1
+                  selected_total += entry.file_size
+                  if selected_total > MAX_TOTAL_BYTES:
+                      raise ValueError("Selected pilot text exceeds its aggregate byte limit.")
                   with archive.open(entry, "r") as stream:
                       content = stream.read(entry.file_size + 1)
                   if len(content) != entry.file_size:
                       raise ValueError("Saved phase member length changed during its bounded read.")
-                  if name == BINARY_NAME:
-                      if len(content) != BINARY_BYTES or hashlib.sha256(content).hexdigest() != BINARY_SHA256:
-                          raise ValueError("The saved source wheel differs from its actual build receipt.")
-                      binary_receipts.append({"name": name, "bytes": len(content),
-                                              "sha256": BINARY_SHA256, "scope": "hash-only; not extracted or executed"})
-                      continue
                   text = content.decode("utf-8")
-                  available.append(name)
-                  if name in SELECTED_NESTED_FILES:
-                      selected_nested.add(name)
-                      decoded.append((name, content, text))
-                  elif path.name in SELECTED_FILES:
-                      if path.name in selected_names:
-                          raise ValueError("An explicitly selected phase member is ambiguous.")
-                      selected_names.add(path.name)
-                      decoded.append((name, content, text))
+                  decoded.append((name, content, text))
               if required != {name: 1 for name in REQUIRED_FILES}:
-                  raise ValueError("The required endpoint evaluation receipts are absent or ambiguous.")
-              if not REQUIRED_NESTED_FILES <= selected_nested:
-                  raise ValueError("The required exact native installer receipts are absent.")
-              if len(binary_receipts) != 1:
-                  raise ValueError("The exact saved source wheel is absent.")
+                  raise ValueError("The required exact pilot evidence is absent or ambiguous.")
 
           print(json.dumps({
               "artifact_verified": True, "artifact_id": ARTIFACT_ID,
               "source_run": SOURCE_RUN, "source_head": SOURCE_HEAD,
               "archive_bytes": ZIP_BYTES, "archive_sha256": ZIP_SHA256,
-              "text_members": len(decoded),
-              "text_bytes": sum(len(content) for _, content, _ in decoded),
-              "archive_text_members": len(available),
-              "archive_text_bytes": total - sum(item["bytes"] for item in binary_receipts),
-              "archive_member_bytes": total, "verified_binary_members": binary_receipts,
-              "available_files": sorted(available),
-              "missing_selected_files": sorted(SELECTED_FILES - selected_names),
-              "missing_optional_status": {name: "NO_SAVED_EVIDENCE" for name in sorted(SELECTED_FILES - selected_names)},
-              "missing_nested_status": {name: "NO_SAVED_EVIDENCE" for name in sorted(SELECTED_NESTED_FILES - selected_nested)},
+              "text_members": len(decoded), "text_bytes": selected_total,
+              "archive_text_members": len(available), "archive_declared_text_bytes": total,
+              "available_files": available, "unread_members": sorted(unread),
               "scope": "readback of saved public diagnostics; no application execution"
           }, ensure_ascii=True), flush=True)
           for name, content, text in sorted(decoded, key=lambda item: item[0]):
