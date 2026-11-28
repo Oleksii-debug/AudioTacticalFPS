@@ -67,7 +67,10 @@ absolute path and independently recorded manifest checksum when applicable. Writ
 use the shared library writer lock, a flushed temporary file and atomic replace.
 Replacing a named preset is explicit. The versioned file is bounded and validates
 duplicate keys, names and model selectors; linked or malformed files are never
-silently overwritten. The complete library backup includes this optional sidecar.
+silently overwritten. The complete library backup includes this optional sidecar. An explicit automatic
+language-review choice uses preset version 4; saving manual choices retains the
+existing manual format. The flag does not authorize recognition or quotation by
+itself, and a restored configuration is rechecked against the current runtime.
 
 Existing import plans retain their captured configuration. Changing a dialog
 choice or deleting a preset affects new plans only. A saved preset with missing

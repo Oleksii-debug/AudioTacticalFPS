@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "version": 5,
+  "version": 6,
   "serialNumber": "urn:uuid:088bfc82-2a87-4b12-9b37-57ca494d21b7",
   "metadata": {
     "timestamp": "2026-11-27T00:30:52.722541Z",
@@ -40,6 +40,10 @@
       {
         "name": "carr:trusted-client-additions",
         "value": "tuf 7.0.1 and securesystemslib 1.6.0 from the unchanged reviewed trusted-client lock; existing urllib3, cryptography, cffi and pycparser complete the selected verification runtime; no publisher, entitlement or update authority configured; prior inventory retained"
+      },
+      {
+        "name": "carr:automatic-ocr-addition",
+        "value": "py3langid 0.4.0; independently verified wheel, source and embedded model identities and BSD-3-Clause notice; reuses the unchanged NumPy 2.3.5 dependency; explicit bounded automatic OCR review only; no model quality qualification or uv rerun implied; prior inventory retained"
       }
     ]
   },
@@ -923,6 +927,46 @@
           "value": "CPython 3.11 Windows x64"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-ocr-py3langid@0.4.0",
+      "name": "py3langid",
+      "version": "0.4.0",
+      "purl": "pkg:pypi/py3langid@0.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/py3langid/0.4.0/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/adbar/py3langid/tree/3b99caf00d0dcbc9416a9d06f8e5b690e919a74e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:target",
+          "value": "CPython 3.11 Windows x64"
+        },
+        {
+          "name": "carr:model:sha256",
+          "value": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1203,7 +1247,8 @@
         "cryptography-3@50.0.2",
         "carr-word-comtypes@1.5.0",
         "carr-trusted-tuf@7.0.1",
-        "carr-trusted-securesystemslib@1.6.0"
+        "carr-trusted-securesystemslib@1.6.0",
+        "carr-ocr-py3langid@0.4.0"
       ]
     },
     {
@@ -1258,6 +1303,12 @@
       "dependsOn": [
         "carr-trusted-securesystemslib@1.6.0",
         "urllib3-45@2.8.0"
+      ]
+    },
+    {
+      "ref": "carr-ocr-py3langid@0.4.0",
+      "dependsOn": [
+        "numpy-23@2.3.5"
       ]
     }
   ]

@@ -436,6 +436,24 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
         # Bind the separately reviewed FULL extension, then reconstruct the
         # unchanged 53-dependency baseline checked below. These additions are
         # intentional; they are not a side effect of the development relabel.
+        # First bind this exact reviewed detector extension. Reconstruct the
+        # previous FULL56 bytes before their independent historical oracles.
+        assert _git_blob_identity(raw) == 'f51145317865f100341421b517c13061000f5c12'
+        assert document['version'] == 6 and len(document['components']) == 57
+        detector_ref = 'carr-ocr-py3langid@0.4.0'
+        document['components'] = [row for row in document['components']
+                                  if row['bom-ref'] != detector_ref]
+        document['dependencies'] = [row for row in document['dependencies']
+                                    if row['ref'] != detector_ref]
+        detector_root = next(row for row in document['dependencies']
+                             if row['ref'] == document['metadata']['component']['bom-ref'])
+        detector_root['dependsOn'] = [
+            ref for ref in detector_root['dependsOn'] if ref != detector_ref]
+        document['metadata']['properties'] = [
+            row for row in document['metadata']['properties']
+            if row['name'] != 'carr:automatic-ocr-addition']
+        document['version'] = 5
+        raw = (json.dumps(document, indent=2) + '\n').encode('utf-8')
         assert _git_blob_identity(raw) == 'f5fe6bfc73b2d9d65bbe1155663ac3fb98fa6cfb'
         assert document['version'] == 5
         assert len(document['components']) == 56
@@ -479,6 +497,12 @@ def test_development_version_preserves_exact_runtime_input_pins(relative, origin
     if relative == 'windows-semantic-cp311.lock':
         # The approved FULL append must be exact; all original 53 pins remain
         # independently bound to their unchanged historical blob below.
+        assert _git_blob_identity(raw) == 'e84f00e39ac0eedfb41a322fecaaf4fd88be1de7'
+        raw, detector_marker, detector_pin = raw.rpartition(
+            b'\n# FULL optional automatic OCR; pinned classifier, not recognition quality.\n')
+        assert detector_marker
+        assert detector_pin == (b'py3langid==0.4.0 \\\n'
+                                b'    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\n')
         assert _git_blob_identity(raw) == 'bc0f6d53bd03efe70de25e481839094d5e50eb28'
         raw, marker, _ = raw.partition(
             b'\n# FULL offline Word COM client; does not install Microsoft Word.\n')

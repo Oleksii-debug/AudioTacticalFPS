@@ -20,11 +20,11 @@ application and resource leases refuse busy admission.
 
 ## Complete desktop runtime and separate maintenance owner
 
-The existing FULL lock now contains 56 dependency pins. Its single sealed
+The existing FULL lock now contains 57 dependency pins. Its single sealed
 installation includes the unchanged six reviewed trusted-client versions,
-including TUF and securesystemslib, as well as the Word client. With the selected
-spelling component the existing builder produces 57 runtime SBOM components and
-58 wheels including the application. Check and Download execute in that actual
+including TUF and securesystemslib, as well as the Word client and the bounded automatic OCR language detector. With the selected
+spelling component the existing builder produces 58 runtime SBOM components and
+59 wheels including the application. Check and Download execute in that actual
 desktop interpreter; the external host does not lend it Python dependencies.
 The ordinary offline bootstrap installs and verifies this complete closure once.
 No package is added to an installed application and no second installer exists.

@@ -139,7 +139,9 @@ paths. Existing pinned English/Ukrainian/Slovak policy remains available.
 `Config.model_profile` defaults to `installed`, preserving prior callers;
 `fast` and `best` select managed packs. The Fast pinned policy cannot be combined
 with the Best family. Package data includes both complete upstream notices and
-the versioned catalogue. No additional runtime Python dependency was introduced.
+the versioned catalogue. Model-pack installation itself adds no Python dependency.
+The separate opt-in automatic language review uses the reviewed py3langid and
+NumPy closure described in [AUTOMATIC_OCR.md](AUTOMATIC_OCR.md).
 
 Tests cover exact source identity, real local OCR, aliases, mixed selection,
 portable script discovery, tampering, bounded copying, disk exhaustion,
