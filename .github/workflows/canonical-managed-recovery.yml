@@ -134,7 +134,7 @@ jobs:
           $proof | & $env:CARR_PYTHON -I -B - 2>&1 | Tee-Object 'ci-managed-recovery/installed-source.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Execute unchanged strict managed recovery controls with coherent local tampering
+      - name: Execute strict recovery, resumed download, idle admission and host wheel controls
         timeout-minutes: 12
         run: |
           $controls = @'
@@ -147,6 +147,9 @@ jobs:
           assert runner_sha == 'd9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895'
           suites = {
               'tests/security/test_managed_installation.py': ('managed-installation.xml', 50),
+              'tests/security/test_updates.py': ('resumable-updates.xml', 43),
+              'tests/operations/test_resources.py': ('idle-resource-admission.xml', 57),
+              'tests/packaging/test_source_wheel.py': ('trusted-host-wheel.xml', 58),
           }
           spec = importlib.util.spec_from_file_location('_carr_managed_recovery_ci_check', runner_path)
           runner = importlib.util.module_from_spec(spec)
@@ -205,11 +208,11 @@ jobs:
                   errors.append(dict(receipt_error=type(exc).__name__))
               receipt = dict(schema='carr-managed-recovery-evidence/1',
                   tested_commit=os.environ['GITHUB_SHA'],
-                  source_component_commit='2a22cb1c548df52b1d6b0a5a1137fdb5a2ea7a19',
+                  source_component_commit='ded59b6ea80f249b4352bd1e5bdc439f1da97cfd',
                   ci_check_sha256=runner_sha, strict_runner_exit=exit_code,
                   suites=list(suites), expected_case_counts={key: value[1] for key, value in suites.items()},
                   junit_reports=captured, verdict=verdict, per_suite=per_suite, errors=errors,
-                  scope='Canonical managed recovery regression: genuine TUF and retained files with the existing explicit native-setup fixture; coherent local journal and wrapper replacement must be refused before any restoration. The historical baseline reproduced this regression; the protected checkpoint candidate must retain all original controls and refuse the replacement.')
+                  scope='Canonical delivery follow-through: current managed recovery, genuine local TUF resume, actual cross-process idle admission and exact single-source helper wheel installation. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.')
               with (output / 'source-control-evidence.json').open('x', encoding='utf-8') as stream:
                   json.dump(receipt, stream, ensure_ascii=True, sort_keys=True, allow_nan=False)
                   stream.write('\n')

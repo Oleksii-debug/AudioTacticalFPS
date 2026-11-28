@@ -60,6 +60,13 @@ def main(argv=None):
             check('Actual desktop Help exposes the signed client status', item_id != wx.NOT_FOUND)
             check('Signed status uses the existing configurable keyboard registry',
                   'delivery.trust_status' in frame.keyboard_commands.bindings)
+            update_id = help_menu.FindItem('Check for updates')
+            check('Actual Help exposes a distinct Check for updates alias',
+                  update_id != wx.NOT_FOUND and update_id != item_id)
+            check('Update discovery uses its stable existing-registry command',
+                  'delivery.check_updates' in frame.keyboard_commands.bindings
+                  and frame.keyboard_commands.bindings['delivery.check_updates'].item.GetId() == update_id
+                  and frame.keyboard_commands.registry.get('delivery.check_updates').label == 'Check for updates')
             previous_count = help_menu.GetMenuItemCount()
             ui.install_trust_actions(frame)
             check('Repeated module installation does not duplicate the Help command',
@@ -73,6 +80,14 @@ def main(argv=None):
             finally:
                 ui.show_trust_status = original
             check('Native Help event reaches the status action', calls == [frame])
+            ui.show_trust_status = lambda host: calls.append(host)
+            try:
+                event = wx.CommandEvent(wx.EVT_MENU.typeId, update_id)
+                frame.GetEventHandler().ProcessEvent(event)
+            finally:
+                ui.show_trust_status = original
+            check('Native Check for updates reaches the same signed status action',
+                  calls == [frame, frame])
             default = ui.TrustStatusDialog(frame, TrustController())
             default.Show()
             app.Yield()

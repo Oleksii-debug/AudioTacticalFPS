@@ -6,6 +6,7 @@ repository can only supply metadata and signed targets beneath its own folders.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 import hashlib
 import os
@@ -184,12 +185,113 @@ def _metadata_cache(root):
         raise TrustError('Unbound TUF root alias.')
 
 
-def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
+
+def _download_stamp(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink
+
+
+def _partial_unchanged(resume, stream=None):
+    expected = resume['stamp']
+    if (expected is None or _download_stamp(file_info(resume['path'])) != expected
+            or (stream is not None and _download_stamp(os.fstat(stream.fileno())) != expected)):
+        raise TrustError('The retained update prefix changed. Review the local download cache before retrying.')
+
+
+def _discard_partial(resume):
+    """Remove only the exact ordinary checkpoint owned by this operation."""
+    try:
+        _partial_unchanged(resume)
+    except (OSError, TrustError):
+        return False
+    os.unlink(resume['path'])
+    sync_directory(resume['path'].parent)
+    return True
+
+
+def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resume=None):
     # Lazy optional import preserves the existing private installation.
     from tuf.api.exceptions import DownloadHTTPError
     from tuf.ngclient.fetcher import FetcherInterface
 
     class LocalOnlyFetcher(FetcherInterface):
+        @contextmanager
+        def download_file(self, url, max_length):
+            if not resume or not url.startswith('file:///targets/'):
+                with super().download_file(url, max_length) as stream:
+                    yield stream
+                return
+            if max_length != resume['length']:
+                raise TrustError('The resumed target does not match the current signed length.')
+            path = resume['path']
+            existed = os.path.lexists(path)
+            before = file_info(path) if existed else None
+            if before is not None and before.st_size > max_length:
+                raise TrustError('The retained update prefix exceeds the current signed target.')
+            flags = os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+            if not existed:
+                flags |= os.O_CREAT | os.O_EXCL
+            descriptor = os.open(path, flags, 0o600)
+            keep, appended = False, False
+            try:
+                with os.fdopen(descriptor, 'r+b', buffering=0) as stream:
+                    opened = os.fstat(stream.fileno())
+                    if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                            or getattr(opened, 'st_file_attributes', 0) & 0x400
+                            or (before is not None and _download_stamp(opened) != _download_stamp(before))):
+                        raise TrustError('The retained update prefix changed while opening.')
+                    resume['stamp'] = _download_stamp(opened)
+                    _partial_unchanged(resume, stream)
+                    if not existed:
+                        os.fsync(stream.fileno())
+                        sync_directory(path.parent)
+                    prefix, offset = opened.st_size, 0
+                    chunks = self.fetch(url)
+                    try:
+                        for block in chunks:
+                            _cancel(cancelled)
+                            if offset + len(block) > max_length:
+                                raise TrustError('The source exceeds the current signed target length.')
+                            _partial_unchanged(resume, stream)
+                            retained = min(len(block), max(0, prefix - offset))
+                            if retained and stream.read(retained) != block[:retained]:
+                                raise TrustError('The retained update prefix no longer matches the selected source.')
+                            if retained < len(block):
+                                addition = block[retained:]
+                                appended = True
+                                if stream.write(addition) != len(addition):
+                                    raise OSError('The update prefix could not be written completely.')
+                                stream.flush()
+                                os.fsync(stream.fileno())
+                                after = os.fstat(stream.fileno())
+                                if ((after.st_dev, after.st_ino) != (opened.st_dev, opened.st_ino)
+                                        or after.st_size != offset + len(block) or after.st_nlink != 1):
+                                    raise TrustError('The retained update prefix changed while copying.')
+                                resume['stamp'] = _download_stamp(after)
+                                _partial_unchanged(resume, stream)
+                            offset += len(block)
+                        if offset != max_length:
+                            raise TrustError('The source is shorter than the current signed target length.')
+                        _partial_unchanged(resume, stream)
+                        _cancel(cancelled)
+                        stream.seek(0)
+                        # Updater.download_target still verifies all signed lengths
+                        # and hashes before copying this inert file to its candidate.
+                        yield stream
+                    finally:
+                        chunks.close()
+                    keep = True
+            except (UpdateCancelled, KeyboardInterrupt, SystemExit, OSError):
+                keep = True
+                raise
+            except BaseException:
+                # An unchanged pre-existing prefix is evidence for explicit review.
+                # A newly copied invalid target must not look like resumable success.
+                keep = existed and not appended
+                raise
+            finally:
+                if not keep and resume.get('stamp') is not None:
+                    _discard_partial(resume)
+
         def _fetch(self, url):
             parsed = urlsplit(url)
             if parsed.scheme != 'file' or parsed.netloc or parsed.query or parsed.fragment:
@@ -234,7 +336,7 @@ class LocalRepositoryClient:
         self.metadata = directory(self.cache / 'metadata', create=True)
         self.downloads = directory(self.cache / 'downloads', create=True)
 
-    def _updater(self, repository, cancelled):
+    def _updater(self, repository, cancelled, *, resume=None):
         from tuf.ngclient import Updater
         from tuf.ngclient.config import UpdaterConfig
         repository = directory(repository)
@@ -244,7 +346,8 @@ class LocalRepositoryClient:
             raise TrustError('Update cache and offline repository must be separate.')
         _metadata_cache(self.metadata)
         return Updater(str(self.metadata), 'file:///metadata/', str(self.downloads), 'file:///targets/',
-                       fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes),
+                       fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes,
+                                              resume=resume),
                        config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
                                             snapshot_max_length=2_000_000, targets_max_length=5_000_000),
                        bootstrap=self.policy.bootstrap)
@@ -262,7 +365,8 @@ class LocalRepositoryClient:
     def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False):
         relative_path(target)
         with locked(self.cache):
-            updater = self._updater(repository, cancelled)
+            resume = {}
+            updater = self._updater(repository, cancelled, resume=resume)
             updater.refresh()
             info = updater.get_targetinfo(target)
             if info is None:
@@ -275,10 +379,16 @@ class LocalRepositoryClient:
             if os.path.lexists(destination):
                 file_info(destination)
                 if updater.find_cached_target(info, str(destination)):
+                    _cancel(cancelled)
                     return _verified_package(release, destination)
                 raise TrustError('Cached package is corrupt. Remove it explicitly before retrying.')
-            if shutil.disk_usage(self.cache).free < release.length + 16 * 1024**2:
+            partial = self.downloads / ('.partial-' + release.sha256 + '.zip')
+            retained = file_info(partial).st_size if os.path.lexists(partial) else 0
+            if retained > release.length:
+                raise TrustError('The retained update prefix exceeds the current signed target.')
+            if shutil.disk_usage(self.cache).free < 2 * release.length - retained + 16 * 1024**2:
                 raise TrustError('Not enough free space to prepare the update.')
+            resume.update(path=partial, length=release.length, stamp=None)
             with tempfile.TemporaryDirectory(prefix='.download-', dir=self.downloads) as tmp:
                 candidate = Path(tmp) / 'package.zip'
                 updater.download_target(info, str(candidate))
@@ -286,6 +396,9 @@ class LocalRepositoryClient:
                 with candidate.open('r+b') as stream:
                     info.verify_length_and_hashes(stream)
                     os.fsync(stream.fileno())
+                _cancel(cancelled)
                 os.link(candidate, destination)
                 sync_directory(self.downloads)
+            if not _discard_partial(resume):
+                raise TrustError('The verified package is retained, but its download checkpoint changed. Review the cache.')
             return _verified_package(release, destination)

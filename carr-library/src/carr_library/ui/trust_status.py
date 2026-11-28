@@ -171,10 +171,12 @@ def install_trust_actions(frame):
                        if menu_bar.GetMenuLabel(index).replace('&', '').casefold() == 'help'), None)
     if help_index is None:
         raise ValueError('The host Help menu is unavailable.')
-    item = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, 'License and signed updates')
-    frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), item)
-    register_menu_command(frame, CommandSpec('delivery.trust_status',
-                          'License and signed updates', 'main', ''), item)
+    for identity, label in (
+            ('delivery.trust_status', 'License and signed updates'),
+            ('delivery.check_updates', 'Check for updates')):
+        item = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, label)
+        frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), item)
+        register_menu_command(frame, CommandSpec(identity, label, 'main', ''), item)
     frame._trust_actions_installed = True
     controller = getattr(frame, 'trust_controller', None)
     if controller is None or controller.refresh is None:

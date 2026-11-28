@@ -117,6 +117,12 @@ bootstrap = "bootstrap"
 
 "carr_library.language_qualification" = ["data/*.md"]
 
+[tool.setuptools.data-files]
+"share/resonance-maintenance/packaging/windows_installer" = ["packaging/windows_installer/maintenance.py"]
+"share/resonance-maintenance/packaging" = ["packaging/install_windows.py"]
+"share/resonance-maintenance/src/carr_library" = ["src/carr_library/installation_lease.py", "src/carr_library/managed_installation.py"]
+"share/resonance-maintenance/src/carr_library/audio" = ["src/carr_library/audio/windows_job.py", "src/carr_library/audio/cleanup.py", "src/carr_library/audio/capture_types.py"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests", "bootstrap", "docs/contracts/probes"]
 pythonpath = ["src", "."]

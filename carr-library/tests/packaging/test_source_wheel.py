@@ -215,7 +215,7 @@ def test_metadata_identity_and_entry_points_are_bound_to_committed_project(sourc
         verifier.verify_application_wheel(wheel(tmp_path, payload), repo, first)
 
 
-def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_path):
+def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_path, record_property):
     # Copy only tracked public sources. Never build alongside a user's models,
     # books, recordings or a previous egg-info manifest in their checkout.
     tracked = subprocess.check_output(
@@ -325,6 +325,88 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             assert not excluded.intersection(archive.namelist())
 
 
+        # Install this genuinely built wheel into a separate host prefix. The
+        # helpers remain data, so existing package-origin counts do not change.
+        import json
+        repository = Path(git(ROOT, 'rev-parse', '--show-toplevel'))
+        source_commit = git(ROOT, 'rev-parse', 'HEAD')
+        checked = verifier.verify_application_wheel(wheels[0], repository, source_commit)
+        assert checked['source_commit'] == source_commit
+        prefix = Path(directory) / 'installed-host'
+        with (project / 'host-install.log').open('wb+') as log:
+            result = subprocess.run(
+                [sys.executable, '-I', '-B', '-m', 'pip', '--isolated', 'install',
+                 '--no-index', '--no-deps', '--no-compile', '--ignore-installed',
+                 '--disable-pip-version-check', '--no-input', '--prefix', str(prefix),
+                 str(wheels[0])],
+                cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                timeout=90, check=False,
+            )
+            log.seek(max(0, log.tell() - 8000))
+            assert result.returncode == 0, log.read().decode('utf-8', errors='replace')
+        data_root = prefix / 'share/resonance-maintenance'
+        expected_paths = set(_MAINTENANCE_HELPER_SOURCES.values())
+        actual_paths = {path.relative_to(data_root).as_posix()
+                        for path in data_root.rglob('*') if path.is_file()}
+        assert actual_paths == expected_paths
+        for relative in expected_paths:
+            installed = data_root / relative
+            assert stat.S_ISREG(installed.lstat().st_mode) and not installed.is_symlink()
+            assert installed.read_bytes() == (project / relative).read_bytes()
+
+        # Load the actual installed maintenance module in a fresh interpreter.
+        # Its unchanged HERE fallbacks must select only those installed bytes.
+        code = r'''
+import hashlib, importlib.util, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+expected = json.loads(sys.argv[2])
+path = root / 'packaging/windows_installer/maintenance.py'
+spec = importlib.util.spec_from_file_location('installed_maintenance_fixture', path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+assert set(module.HELPERS) == set(expected)
+rows = {}
+for name, source in module.HELPERS.items():
+    assert source == root / expected[name]
+    rows[name] = {'source': source.relative_to(root).as_posix(),
+                  'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}
+assert pathlib.Path(module.lease_module.__file__) == module.HELPERS['installation_lease.py']
+assert pathlib.Path(module.verifier.__file__) == module.HELPERS['bundle_verifier.py']
+assert pathlib.Path(module.upgrade_protocol.__file__) == module.HELPERS['managed_installation.py']
+assert module.process_source == module.HELPERS['windows_job.py']
+process_api = module._process_api()
+for item, source in ((process_api.JobProcess, 'windows_job.py'),
+                     (process_api.pending_cleanup, 'cleanup.py'),
+                     (process_api.AudioCleanupPending, 'capture_types.py')):
+    loaded = sys.modules[item.__module__]
+    assert pathlib.Path(loaded.__file__) == module.HELPERS[source]
+actual = {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}
+assert actual == set(expected.values())
+print(json.dumps({'helpers': rows, 'helper_count': len(rows)}, sort_keys=True))
+'''
+        raw = subprocess.check_output(
+            [sys.executable, '-I', '-B', '-c', code, str(data_root),
+             json.dumps(_MAINTENANCE_HELPER_SOURCES, sort_keys=True)],
+            cwd=project, env=environment, timeout=30,
+        )
+        assert len(raw) <= 16384
+        loaded = json.loads(raw)
+        assert loaded['helper_count'] == 7
+        for name, relative in _MAINTENANCE_HELPER_SOURCES.items():
+            assert loaded['helpers'][name] == {
+                'source': relative, 'sha256': sha256((project / relative).read_bytes()).hexdigest()}
+        package_only = tomllib.loads((project / 'pyproject.toml').read_text('utf-8'))
+        del package_only['tool']['setuptools']['data-files']
+        _, package_required = verifier._inventory(
+            package_only, {f'carr-library/{name}': None for name in tracked})
+        assert checked['required_runtime_files'] == len(package_required)
+        record_property('installed_maintenance_helpers', json.dumps({
+            'source_commit': source_commit, 'wheel_sha256': checked['wheel_sha256'],
+            'helper_count': loaded['helper_count'], 'helpers': loaded['helpers'],
+            'scope': 'Actual offline prefix installation and unchanged maintenance module loading; no native setup process executed.',
+        }, sort_keys=True))
+
+
 def _git_blob_identity(raw):
     return sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
 
@@ -372,3 +454,157 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
 ], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
 def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
     assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob
+
+
+_MAINTENANCE_HELPER_SOURCES = {
+    'maintenance.py': 'packaging/windows_installer/maintenance.py',
+    'bundle_verifier.py': 'packaging/install_windows.py',
+    'installation_lease.py': 'src/carr_library/installation_lease.py',
+    'managed_installation.py': 'src/carr_library/managed_installation.py',
+    'windows_job.py': 'src/carr_library/audio/windows_job.py',
+    'cleanup.py': 'src/carr_library/audio/cleanup.py',
+    'capture_types.py': 'src/carr_library/audio/capture_types.py',
+}
+
+
+def _maintenance_declaration():
+    result = {}
+    for source in _MAINTENANCE_HELPER_SOURCES.values():
+        directory = 'share/resonance-maintenance/' + Path(source).parent.as_posix()
+        result.setdefault(directory, []).append(source)
+    return result
+
+
+def _data_files_table(declaration):
+    import json
+    return '\n[tool.setuptools.data-files]\n' + ''.join(
+        json.dumps(destination) + ' = ' + json.dumps(sources) + '\n'
+        for destination, sources in declaration.items())
+
+
+def _helper_member(source):
+    return 'fixture_application-1.0.data/data/share/resonance-maintenance/' + source
+
+
+@pytest.fixture
+def source_with_maintenance(source):
+    repo, first, _, original_payload = source
+    git(repo, 'checkout', '--detach', first)
+    project = repo / 'carr-library'
+    configuration = project / 'pyproject.toml'
+    configuration.write_text(
+        configuration.read_text(encoding='utf-8') + _data_files_table(_maintenance_declaration()),
+        encoding='utf-8',
+    )
+    payload = dict(original_payload)
+    for relative in _MAINTENANCE_HELPER_SOURCES.values():
+        actual = (ROOT / relative).read_bytes()
+        path = project / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(actual)
+        payload[_helper_member(relative)] = actual
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Declare the unchanged external maintenance helper sources')
+    return repo, git(repo, 'rev-parse', 'HEAD'), payload
+
+
+def test_exact_helper_data_is_source_bound_without_changing_package_runtime_count(
+        source_with_maintenance, tmp_path):
+    repo, commit, payload = source_with_maintenance
+    candidate = wheel(tmp_path, payload)
+    checked = verifier.verify_application_wheel(candidate, repo, commit)
+    assert checked['source_commit'] == commit
+    assert checked['required_runtime_files'] == 2
+    assert checked['payload_files'] == 3 + 7
+    for source in _MAINTENANCE_HELPER_SOURCES.values():
+        with ZipFile(candidate) as archive:
+            assert archive.read(_helper_member(source)) == (ROOT / source).read_bytes()
+
+
+@pytest.mark.parametrize('name', tuple(_MAINTENANCE_HELPER_SOURCES))
+def test_each_declared_helper_is_required_even_with_a_complete_rewritten_record(
+        source_with_maintenance, tmp_path, name):
+    repo, commit, payload = source_with_maintenance
+    del payload[_helper_member(_MAINTENANCE_HELPER_SOURCES[name])]
+    with pytest.raises(ValueError, match='missing committed package files'):
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo, commit)
+
+
+@pytest.mark.parametrize('name', tuple(_MAINTENANCE_HELPER_SOURCES))
+def test_each_helper_payload_must_equal_its_committed_original(
+        source_with_maintenance, tmp_path, name):
+    repo, commit, payload = source_with_maintenance
+    payload[_helper_member(_MAINTENANCE_HELPER_SOURCES[name])] = b'# foreign helper bytes\n'
+    with pytest.raises(ValueError, match='differs from committed source'):
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo, commit)
+
+
+@pytest.mark.parametrize('change', [
+    'extra-destination', 'missing-helper', 'duplicate-helper', 'foreign-source', 'scalar-list',
+])
+def test_other_data_file_recipes_cannot_grant_payload_authority(
+        source_with_maintenance, tmp_path, change):
+    repo, _, payload = source_with_maintenance
+    declaration = _maintenance_declaration()
+    key = 'share/resonance-maintenance/src/carr_library'
+    if change == 'extra-destination':
+        declaration['share/arbitrary-host-code'] = ['packaging/install_windows.py']
+    elif change == 'missing-helper':
+        declaration[key].pop()
+    elif change == 'duplicate-helper':
+        declaration[key].append(declaration[key][0])
+    elif change == 'foreign-source':
+        declaration[key][0] = 'src/carr_library/other_lease.py'
+    else:
+        declaration[key] = 'src/carr_library/installation_lease.py'
+    path = repo / 'carr-library/pyproject.toml'
+    prefix = path.read_text(encoding='utf-8').partition('[tool.setuptools.data-files]')[0]
+    path.write_text(prefix + _data_files_table(declaration), encoding='utf-8')
+    git(repo, 'add', '.')
+    git(repo, 'commit', '-qm', 'Synthetic unsupported helper data declaration')
+    commit = git(repo, 'rev-parse', 'HEAD')
+    with pytest.raises(ValueError, match='fixed maintenance-helper|exact seven'):
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo, commit)
+
+
+@pytest.mark.parametrize('extra', [
+    'fixture_application-1.0.data/data/share/resonance-maintenance/foreign/maintenance.py',
+    'fixture_application-1.0.data/data/share/resonance-maintenance/packaging/windows_installer/extra.py',
+])
+def test_helper_data_does_not_admit_neighbor_or_same_basename_code(
+        source_with_maintenance, tmp_path, extra):
+    repo, commit, payload = source_with_maintenance
+    payload[extra] = (ROOT / 'packaging/windows_installer/maintenance.py').read_bytes()
+    with pytest.raises(ValueError, match='Undeclared'):
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo, commit)
+
+
+@pytest.mark.parametrize('mutation', ['missing', 'duplicate', 'wrong-hash'])
+def test_helper_data_keeps_the_existing_complete_record_fence(
+        source_with_maintenance, tmp_path, mutation):
+    repo, commit, payload = source_with_maintenance
+    helper = _helper_member('packaging/windows_installer/maintenance.py')
+    def alter(rows):
+        row = next(value for value in rows if value[0] == helper)
+        if mutation == 'missing':
+            rows.remove(row)
+        elif mutation == 'duplicate':
+            rows.append(list(row))
+        else:
+            row[1] = 'sha256=wrong'
+    with pytest.raises(ValueError, match='RECORD'):
+        verifier.verify_application_wheel(
+            wheel(tmp_path, payload, record_mutation=alter), repo, commit)
+
+
+def test_data_helpers_require_regular_committed_source_blobs(
+        source_with_maintenance, tmp_path):
+    repo, _, payload = source_with_maintenance
+    relative = 'carr-library/packaging/windows_installer/maintenance.py'
+    blob = git(repo, 'hash-object', '-w', relative)
+    # An actual Git symlink entry needs no native Windows symlink privilege.
+    git(repo, 'update-index', '--cacheinfo', '120000,' + blob + ',' + relative)
+    git(repo, 'commit', '-qm', 'Synthetic linked helper source in committed inventory')
+    with pytest.raises(ValueError, match='Required regular source file'):
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo,
+                                          git(repo, 'rev-parse', 'HEAD'))
