@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import py_compile
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 import pytest
@@ -269,15 +270,20 @@ def test_fixed_host_requires_its_explicit_runtime_profile(host, monkeypatch, con
     elif condition == 'bytecode-writes':
         host.runtime.dont_write_bytecode = False
     else:
-        cache = host.prefix.parent / 'external-bytecode-cache'
-        host.runtime.pycache_prefix = str(cache)
-        with monkeypatch.context() as runtime:
-            runtime.setattr(sys, 'pycache_prefix', str(cache))
-            source = host.root / HELPERS['installation_lease.py']
-            destination = Path(importlib.util.cache_from_source(str(source)))
-            destination.parent.mkdir(parents=True)
-            py_compile.compile(str(source), cfile=str(destination), doraise=True)
-            assert destination.is_file() and not destination.is_relative_to(host.root)
+        # cache_from_source includes the absolute source directory. Keep the
+        # owned cache prefix short rather than duplicating pytest's long path.
+        with TemporaryDirectory(prefix='c-') as directory:
+            cache = Path(directory)
+            host.runtime.pycache_prefix = str(cache)
+            with monkeypatch.context() as runtime:
+                runtime.setattr(sys, 'pycache_prefix', str(cache))
+                source = host.root / HELPERS['installation_lease.py']
+                destination = Path(importlib.util.cache_from_source(str(source)))
+                destination.parent.mkdir(parents=True)
+                py_compile.compile(str(source), cfile=str(destination), doraise=True)
+                assert destination.is_file() and not destination.is_relative_to(host.root)
+            _refuses_before_helper_execution(host, monkeypatch, 'external maintenance host|bytecode|cache')
+        return
     _refuses_before_helper_execution(host, monkeypatch, 'external maintenance host|bytecode|cache')
 
 
