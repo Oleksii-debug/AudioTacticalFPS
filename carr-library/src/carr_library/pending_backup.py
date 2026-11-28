@@ -150,7 +150,6 @@ def _copy(source, target, entry, cancelled):
     target = local_path(target)
     target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if source.suffix == '.pdf' and entry['size_bytes'] > MAX_BYTES:
-        from .audio.jobs import file_identity
         original = FileAsset.capture(source, cancelled=cancelled,
             expected_manifest=dict(sha256=entry['sha256'], mime='application/pdf', size=entry['size_bytes']),
             expected_identity=file_identity(before))
@@ -179,7 +178,6 @@ def _copy(source, target, entry, cancelled):
 def _entry(path, name, cancelled):
     before = regular(path)
     if Path(path).suffix == '.pdf' and before.st_size > MAX_BYTES:
-        from .audio.jobs import file_identity
         original = FileAsset.capture(path, cancelled=cancelled, expected_identity=file_identity(before))
         return dict(filename=name, size_bytes=original.size, sha256=original.digest)
     hashed, size = sha256(), 0

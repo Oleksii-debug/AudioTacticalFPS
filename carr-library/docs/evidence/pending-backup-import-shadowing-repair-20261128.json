@@ -1,0 +1,382 @@
+{
+  "schema": "carr-pending-backup-import-shadowing-repair/1",
+  "status": "SOURCE_REPAIR_NOT_EXECUTED",
+  "date_utc": "2026-11-28",
+  "parent": {
+    "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048"
+  },
+  "actual_failures": [
+    {
+      "lane": "canonical-native workspaces",
+      "run_id": 46156904691,
+      "attempt": 1,
+      "job": {
+        "id": 141015453755,
+        "run_id": 46156904691,
+        "run_attempt": 1,
+        "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "name": "Windows x64 / CPython 3.11 / workspaces",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-28T14:54:24Z",
+        "completed_at": "2026-11-28T14:55:51Z"
+      },
+      "workflow": {
+        "path": ".github/workflows/carr-canonical-native.yml",
+        "git_blob": "72510f8b15c2ee2b216684587e55982cb5b4bac2"
+      },
+      "failed_step": {
+        "number": 12,
+        "name": "Check the installed application through its self-test entrypoint"
+      },
+      "run_overall_status_at_observation": "queued",
+      "raw_decoded_log": {
+        "characters": 257836,
+        "utf8_bytes": 257838,
+        "sha256": "2def844450ebc706a11237d6b1336bf5ca52c5a33795cccbda523c2899ad19ce",
+        "raw_bytes_preserved_for_hashing": true
+      },
+      "trace": [
+        "Traceback (most recent call last):",
+        "  File \"<frozen runpy>\", line 198, in _run_module_as_main",
+        "  File \"<frozen runpy>\", line 88, in _run_code",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 342, in <module>",
+        "    raise SystemExit(main())",
+        "                     ^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\installation_lease.py\", line 329, in guarded",
+        "    return callback(arguments, *args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 245, in main",
+        "    print(json.dumps(self_test(), ensure_ascii=False))",
+        "                     ^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 49, in self_test",
+        "    checksum = app.backup(backup)",
+        "               ^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\application.py\", line 1365, in backup",
+        "    return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\library_backup.py\", line 1105, in create_backup",
+        "    pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)",
+        "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 810, in snapshot_pending",
+        "    return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 846, in _snapshot_pending",
+        "    files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))",
+        "                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 186, in _entry",
+        "    with verified_reader(path, expected_identity=file_identity(before)) as stream:",
+        "                                                 ^^^^^^^^^^^^^",
+        "UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      ],
+      "observed_before_binding": {
+        "installed_package_files": 498,
+        "phase": "before",
+        "receipt_sha256": "a3da053fc6b596f3bad60da1a539780a12b71b3b20dc41f745abe5f0fc674635",
+        "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+        "status": "PASS",
+        "tracked_files": 2176
+      },
+      "binding_limit": "The raw producer summary is observed; no artifact ZIP/full stored map was independently decoded.",
+      "later_native_probes_and_after_binding": "SKIPPED",
+      "artifact": {
+        "id": 15268256548,
+        "name": "carr-canonical-native-workspaces-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_in_bytes": 249138,
+        "digest": "sha256:a7c34b6ef8bceaef920b3a5e31a0e4098e4571f13a08ee2de29d758844e1e9a1",
+        "expired": false,
+        "created_at": "2026-11-28T14:55:47Z",
+        "workflow_run": {
+          "id": 46156904691,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/v3-final-fixture-424cc-20261128-d3a",
+          "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca"
+        }
+      },
+      "api_matches_uploader": true
+    },
+    {
+      "lane": "large-sources Windows 257 MiB TXT /129 MiB PDF",
+      "run_id": 46156904653,
+      "attempt": 1,
+      "job": {
+        "id": 141015453850,
+        "run_id": 46156904653,
+        "run_attempt": 1,
+        "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-28T14:58:31Z",
+        "completed_at": "2026-11-28T15:00:09Z"
+      },
+      "workflow": {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "git_blob": "48b849be38af6dc2332cb8c60f604786cf7c05c0"
+      },
+      "failed_step": {
+        "number": 7,
+        "name": "Require profile, backup, parser and real fixture contracts"
+      },
+      "run_overall_status_at_observation": "queued",
+      "raw_decoded_log": {
+        "characters": 324143,
+        "utf8_bytes": 324145,
+        "sha256": "cde85104eb904eaefd8540bbc8745b1862ff8f3af5314b1a23bac6d3e691751e"
+      },
+      "actual_suite_receipts": [
+        {
+          "status": "PASS",
+          "selector": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "selector": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "FAIL",
+          "selector": "tests/storage/test_large_source_backup.py",
+          "passed": 7,
+          "failed": 10,
+          "skipped": 0,
+          "pytest_exit": 1
+        },
+        {
+          "status": "FAIL",
+          "selector": "tests/storage/test_pending_backup.py",
+          "passed": 11,
+          "failed": 34,
+          "skipped": 0,
+          "pytest_exit": 1
+        }
+      ],
+      "actual_case_start_counter": {
+        "tests/ingest/test_large_source_profiles.py::test_profile_refuses_unbounded_or_coerced_allowance": 12,
+        "tests/ingest/test_large_source_profiles.py::test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged": 2,
+        "tests/ingest/test_large_source_profiles.py::test_absolute_source_ordinal_is_separate_from_selected_position_count": 1,
+        "tests/ingest/test_large_source_profiles.py::test_request_version_and_profile_cannot_be_crossed": 1,
+        "tests/ingest/test_large_source_profiles.py::test_pdf_parser_cannot_request_one_unbounded_read": 5,
+        "tests/ingest/test_large_source_profiles.py::test_pdf_reader_cancellation_and_zero_length_contract": 1,
+        "tests/ingest/test_large_source_profiles.py::test_current_pdf_parsers_use_independent_held_cursors_and_original_hash": 1,
+        "tests/ingest/test_large_source_profiles.py::test_pdf_complete_hash_rejects_same_size_changed_source": 1,
+        "tests/ingest/test_large_source_profiles.py::test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity": 1,
+        "tests/ingest/test_large_source_profiles.py::test_actual_owned_file_pdf_preserves_review_authority": 1,
+        "tests/ingest/test_large_source_profiles.py::test_original_inspection_cancellation_does_not_enter_native_parser": 1,
+        "tests/ingest/test_large_source_profiles.py::test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval": 1,
+        "tests/ingest/test_large_source_profiles.py::test_actual_pypdf_integer_stream_length_preserves_bounded_read_contract": 1,
+        "tests/e2e/test_large_source_fixture.py::test_streamed_fixture_produces_real_late_source_positions_and_digest": 1,
+        "tests/e2e/test_large_source_fixture.py::test_real_incremental_pdf_fixture_keeps_current_parser_and_render_semantics": 1,
+        "tests/e2e/test_large_source_fixture.py::test_independent_large_pdf_allowance_is_admitted_before_any_fixture": 1,
+        "tests/e2e/test_large_source_fixture.py::test_actual_large_worker_policy_requires_explicit_fixture_admission_and_preserves_other_limits": 1,
+        "tests/e2e/test_large_source_fixture.py::test_pdf_admission_covers_existing_worker_reservation_not_only_copied_originals": 1,
+        "tests/storage/test_large_source_backup.py::test_large_v6_real_restore_resume_keeps_exact_owned_source": 3,
+        "tests/storage/test_large_source_backup.py::test_explicit_v6_with_no_pending_component_has_exact_empty_sidecar_layout": 1,
+        "tests/storage/test_large_source_backup.py::test_default_backup_shapes_and_limits_are_not_widened": 1,
+        "tests/storage/test_large_source_backup.py::test_large_request_requires_its_explicit_backup_profile_even_when_fixture_is_small": 1,
+        "tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract": 5,
+        "tests/storage/test_large_source_backup.py::test_snapshot_cancellation_after_sqlite_progress_keeps_no_final_database": 1,
+        "tests/storage/test_large_source_backup.py::test_snapshot_selected_byte_limit_never_publishes_partial_database": 1,
+        "tests/storage/test_large_source_backup.py::test_owned_retained_link_recovery_finishes_only_its_proven_twin": 1,
+        "tests/storage/test_large_source_backup.py::test_foreign_retained_alias_is_preserved_and_refused": 1,
+        "tests/storage/test_large_source_backup.py::test_prepared_pdf_restores_exact_original_and_current_page_parser": 1,
+        "tests/storage/test_large_source_backup.py::test_retained_recovery_streams_inventory_and_refuses_extra_stage_children": 1,
+        "tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job": 1,
+        "tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt": 1,
+        "tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup": 5,
+        "tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates": 1,
+        "tests/storage/test_pending_backup.py::test_prepared_request_and_running_batch_remain_bound_after_restore": 1,
+        "tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup": 4,
+        "tests/storage/test_pending_backup.py::test_empty_pending_component_and_no_unreferenced_retained_bytes": 1,
+        "tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication": 7,
+        "tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected": 7,
+        "tests/storage/test_pending_backup.py::test_backup_never_follows_symlinked_journal_ancestor": 1,
+        "tests/storage/test_pending_backup.py::test_cancelled_snapshot_and_restore_are_explicit": 1,
+        "tests/storage/test_pending_backup.py::test_noncanonical_and_duplicate_json_are_not_accepted": 1,
+        "tests/storage/test_pending_backup.py::test_manifest_limits_and_exact_source_bindings": 1,
+        "tests/storage/test_pending_backup.py::test_journal_online_backup_includes_committed_wal": 1,
+        "tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source": 3,
+        "tests/storage/test_pending_backup.py::test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot": 1,
+        "tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state": 2,
+        "tests/storage/test_pending_backup.py::test_archive_journal_verifier_does_not_recover_or_modify_hot_database": 1,
+        "tests/storage/test_pending_backup.py::test_live_journal_recovery_holds_actual_root_request_and_batch_guards": 1,
+        "tests/storage/test_pending_backup.py::test_live_recovery_cancellation_never_publishes_a_partial_backup": 2,
+        "tests/storage/test_pending_backup.py::test_live_recovery_admits_selected_journal_byte_limit_before_writable_open": 1,
+        "tests/storage/test_pending_backup.py::test_live_recovery_does_not_admit_an_unknown_committed_schema": 1
+      },
+      "total_case_events": 96,
+      "total_passed": 52,
+      "total_failed": 44,
+      "total_skipped": 0,
+      "failed_case_summaries": [
+        "FAILED tests/storage/test_large_source_backup.py::test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_large_v6_real_restore_resume_keeps_exact_owned_source[partial] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_large_v6_real_restore_resume_keeps_exact_owned_source[complete] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_large_request_requires_its_explicit_backup_profile_even_when_fixture_is_small - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract[legacy-version] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract[unknown-profile] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract[pending-profile] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract[missing-source] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract[larger-source] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_large_source_backup.py::test_prepared_pdf_restores_exact_original_and_current_page_parser - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[attempt] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[revision] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[sha256] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[completed] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[manifest] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_prepared_request_and_running_batch_remain_bound_after_restore - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[schema] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_hash] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_locator] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_text] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[job_identity] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[workspace] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[fake_complete] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[hash] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[size] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[traversal] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[extra] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[symlink] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[foreign_request] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[retarget] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_cancelled_snapshot_and_restore_are_explicit - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_noncanonical_and_duplicate_json_are_not_accepted - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_manifest_limits_and_exact_source_bindings - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_journal_online_backup_includes_committed_wal - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[missing-source] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[hot-rollback] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_complete_backup_recovers_only_committed_crashed_import_state[dirty-wal] - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+        "FAILED tests/storage/test_pending_backup.py::test_live_journal_recovery_holds_actual_root_request_and_batch_guards - UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      ],
+      "actual_failure_kinds": [
+        "E       UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      ],
+      "failed_sites": [
+        "pending_backup.py:160 (_copy)",
+        "pending_backup.py:186 (_entry)"
+      ],
+      "later_actual_retained_byte_step": "SKIPPED",
+      "artifact": {
+        "id": 15268486516,
+        "name": "carr-large-windows-2022-257-129-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_in_bytes": 385207,
+        "digest": "sha256:df831009556b8baff46b105c36cf9346ab17a28045066ef5f1aa6a2c1e693a64",
+        "expired": false,
+        "created_at": "2026-11-28T15:00:06Z",
+        "workflow_run": {
+          "id": 46156904653,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/v3-final-fixture-424cc-20261128-d3a",
+          "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca"
+        }
+      },
+      "api_matches_uploader": true
+    }
+  ],
+  "cause": {
+    "scope": "Exactly the current _copy and _entry functions.",
+    "module_import": "from .audio.jobs import verified_reader, file_identity",
+    "old_module_import_line": 36,
+    "observed_inner_imports": [
+      {
+        "function": "_copy",
+        "old_line": 153
+      },
+      {
+        "function": "_entry",
+        "old_line": 182
+      }
+    ],
+    "mechanism": "A function-local import makes file_identity local throughout that function. The large-PDF branch assigns it, while ordinary files reach the existing verified_reader call without executing that assignment. Both ordinary branches are present in the completed failure logs.",
+    "other_shadowing_in_these_two_scopes": "No other local binding of file_identity is present after removal.",
+    "not_inferred": "No filesystem, process, source asset or test-fixture weakening is inferred from the exception."
+  },
+  "repair": {
+    "path": "carr-library/src/carr_library/pending_backup.py",
+    "old_git_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+    "new_git_blob": "03c87bf27d517f95569451b59e75290dcedffcb1",
+    "old_sha256": "69d9c7f7efb9686e3f3ae34398614d4463379daa0876c48071c0237854196c80",
+    "new_sha256": "2ffe4c3ae091af1c4420eb7f5ca81dd10830c272d865f186c0673517df02fc3b",
+    "lines_removed": 2,
+    "lines_added": 0,
+    "edits": [
+      {
+        "function": "_copy",
+        "before": "def _copy(source, target, entry, cancelled):\n    \"\"\"Bounded stable copy, with the expected size and hash checked before use.\"\"\"\n    source = local_path(source, exists=True)\n    before = regular(source)\n    if before.st_size != entry['size_bytes']:\n        raise ValueError('Pending import backup size mismatch.')\n    target = local_path(target)\n    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)\n    if source.suffix == '.pdf' and entry['size_bytes'] > MAX_BYTES:\n        from .audio.jobs import file_identity\n        original = FileAsset.capture(source, cancelled=cancelled,\n            expected_manifest=dict(sha256=entry['sha256'], mime='application/pdf', size=entry['size_bytes']),\n            expected_identity=file_identity(before))\n        original.copy_to(target, cancelled=cancelled)\n        return\n    hashed, size = sha256(), 0\n    with verified_reader(source, expected_identity=file_identity(before)) as read, target.open('xb') as write:\n        if _stamp(os.fstat(read.fileno())) != _stamp(before):\n            raise ValueError('Pending import backup changed during read.')\n        while block := read.read(1024 * 1024):\n            _check(cancelled)\n            size += len(block)\n            if size > entry['size_bytes']:\n                raise ValueError('Pending import backup grew during read.')\n            hashed.update(block)\n            write.write(block)\n        write.flush()\n        os.fsync(write.fileno())\n        if _stamp(os.fstat(read.fileno())) != _stamp(before):\n            raise ValueError('Pending import backup changed during read.')\n    if (_stamp(regular(source)) != _stamp(before) or size != entry['size_bytes']\n            or hashed.hexdigest() != entry['sha256']):\n        raise ValueError('Pending import backup checksum mismatch.')\n\n",
+        "after": "def _copy(source, target, entry, cancelled):\n    \"\"\"Bounded stable copy, with the expected size and hash checked before use.\"\"\"\n    source = local_path(source, exists=True)\n    before = regular(source)\n    if before.st_size != entry['size_bytes']:\n        raise ValueError('Pending import backup size mismatch.')\n    target = local_path(target)\n    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)\n    if source.suffix == '.pdf' and entry['size_bytes'] > MAX_BYTES:\n        original = FileAsset.capture(source, cancelled=cancelled,\n            expected_manifest=dict(sha256=entry['sha256'], mime='application/pdf', size=entry['size_bytes']),\n            expected_identity=file_identity(before))\n        original.copy_to(target, cancelled=cancelled)\n        return\n    hashed, size = sha256(), 0\n    with verified_reader(source, expected_identity=file_identity(before)) as read, target.open('xb') as write:\n        if _stamp(os.fstat(read.fileno())) != _stamp(before):\n            raise ValueError('Pending import backup changed during read.')\n        while block := read.read(1024 * 1024):\n            _check(cancelled)\n            size += len(block)\n            if size > entry['size_bytes']:\n                raise ValueError('Pending import backup grew during read.')\n            hashed.update(block)\n            write.write(block)\n        write.flush()\n        os.fsync(write.fileno())\n        if _stamp(os.fstat(read.fileno())) != _stamp(before):\n            raise ValueError('Pending import backup changed during read.')\n    if (_stamp(regular(source)) != _stamp(before) or size != entry['size_bytes']\n            or hashed.hexdigest() != entry['sha256']):\n        raise ValueError('Pending import backup checksum mismatch.')\n\n"
+      },
+      {
+        "function": "_entry",
+        "before": "def _entry(path, name, cancelled):\n    before = regular(path)\n    if Path(path).suffix == '.pdf' and before.st_size > MAX_BYTES:\n        from .audio.jobs import file_identity\n        original = FileAsset.capture(path, cancelled=cancelled, expected_identity=file_identity(before))\n        return dict(filename=name, size_bytes=original.size, sha256=original.digest)\n    hashed, size = sha256(), 0\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n        if _stamp(os.fstat(stream.fileno())) != _stamp(before):\n            raise ValueError('Pending import file changed during hashing.')\n        while block := stream.read(1024 * 1024):\n            _check(cancelled)\n            size += len(block)\n            if size > before.st_size:\n                raise ValueError('Pending import file grew during hashing.')\n            hashed.update(block)\n    if _stamp(regular(path)) != _stamp(before) or size != before.st_size:\n        raise ValueError('Pending import file changed during hashing.')\n    return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}\n\n",
+        "after": "def _entry(path, name, cancelled):\n    before = regular(path)\n    if Path(path).suffix == '.pdf' and before.st_size > MAX_BYTES:\n        original = FileAsset.capture(path, cancelled=cancelled, expected_identity=file_identity(before))\n        return dict(filename=name, size_bytes=original.size, sha256=original.digest)\n    hashed, size = sha256(), 0\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n        if _stamp(os.fstat(stream.fileno())) != _stamp(before):\n            raise ValueError('Pending import file changed during hashing.')\n        while block := stream.read(1024 * 1024):\n            _check(cancelled)\n            size += len(block)\n            if size > before.st_size:\n                raise ValueError('Pending import file grew during hashing.')\n            hashed.update(block)\n    if _stamp(regular(path)) != _stamp(before) or size != before.st_size:\n        raise ValueError('Pending import file changed during hashing.')\n    return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}\n\n"
+      }
+    ],
+    "inverse": "Reinsert the exact redundant import in each unchanged large-PDF branch; the full original 73,274-character file is reproduced."
+  },
+  "preserved": [
+    "Existing module-level jobs owner and the exact same file_identity implementation.",
+    "Every expected_identity, verified_reader, FileAsset.capture/copy_to, stamp, size, checksum and cancellation predicate.",
+    "Exact destination exclusive creation, flush/fsync, ownership and publication semantics.",
+    "All test files, function identities, parametrizations, strict counters and workflow bounds."
+  ],
+  "regression_routes": [
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "git_blob": "91ab4da9130032745e5f51a7134b2e0986247a7c"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "950f5a9ed9082eee456d539ea4f5904ca4d3ff54"
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup.py",
+      "git_blob": "d8100fae029c9a49dd1d68614d0cfa5e61c7fd56"
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "git_blob": "6c757e83a84f059834db82864621ca67d75ed661"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+      "git_blob": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f"
+    }
+  ],
+  "scope": {
+    "product_files": 1,
+    "evidence_files": 1,
+    "test_files_changed": 0,
+    "workflow_files_changed": 0,
+    "oracle_files_changed": 0,
+    "refs_changed": false,
+    "runs_started": false
+  },
+  "validation": {
+    "source_inverse_exact": true,
+    "existing_regressions_exercised_failure": true,
+    "repaired_source_execution": "NOT_RUN",
+    "artifact_zip_read": "NOT_RUN",
+    "cohort_completion": "NOT_CLAIMED",
+    "historical_failure_retained": true
+  }
+}
