@@ -8,12 +8,14 @@ Replacing only `app` cannot update or recover that complete installation.
 `security.managed_installation.ManagedUpdateTransaction` uses the existing
 offline TUF client, complete-library backup, protected Windows vault anchor and
 shared owned-process runner. It does not configure a publisher, trust root,
-endpoint, renewal policy or signing key. The normal client review dialog prepares or resumes a verified package.
+endpoint, renewal policy or signing key. The normal client review dialog prepares or resumes a verified package. An explicitly
+configured installation can then review Apply and an optional restart through
+the same external maintenance host and protected transaction described below.
 The existing trust CLI now provides foreground `apply-managed-update` and
 `recover-managed-update` commands in an independently trusted installed host
 outside the program directory. They reuse this same transaction and native
-setup owner. No command detaches a child from the desktop or stops unrelated
-work; actual application and resource leases refuse busy admission.
+setup owner. Foreground commands do not detach children or stop unrelated work; actual
+application and resource leases refuse busy admission.
 
 
 ## Foreground installed maintenance host
@@ -98,6 +100,95 @@ These commands provide the local production entrypoint. Actual publisher service
 configuration, external host provisioning, signing and distribution clearance
 remain independent owner inputs. The running desktop does not silently spawn
 or authorize an update when the user only chooses Download.
+
+## Configured desktop Apply
+
+The desktop accepts a prepared, data-only owner configuration and its independently
+recorded SHA256:
+
+```powershell
+& 'C:\Program\Resonance\app\.venv\Scripts\python.exe' -I -B -X utf8 -m carr_library `
+  --data-dir 'C:\Research\Library' `
+  --update-configuration 'C:\ReviewedOwner\update-host.json' `
+  --update-configuration-sha256 '<independently-recorded-configuration-sha256>'
+```
+
+Both arguments are required together. An invalid configuration disables this
+update route while ordinary reading, saving, export, backup and recovery remain
+available. The configuration must name the already selected library. There is
+no default site, publisher, credential provisioning, host-building command or
+arbitrary helper-module path in this flow.
+
+The exact schema-1 object has these fields:
+
+| Field | Required contents |
+| --- | --- |
+| `kind` | `carr-managed-update-host` |
+| `runtime` | `root`, `manifest`, `sha256`, `python` |
+| `installation` | Existing standard `root` and separate recovery `work` |
+| `library` | The existing current-schema research directory |
+| `publisher` | `product`, `channel`, base64 `bootstrap`, `bootstrap_sha256`, `current_build`, `data_schema`, `max_package_bytes`, `max_unpacked_bytes`, `max_files` |
+| `repository` | `endpoint: null`, signed `target`, `tls_ca_pem: null`, integer `timeout` from 1 to 3600 |
+| `anchors` | Distinct `active` and `pending` objects, each with `reference`, `binding`, `profile_id` |
+| `close_timeout` | Integer seconds from 1 to 300 |
+| `operation_timeout` | Cooperative operation seconds from 60 to 7200; native setup/health caps remain at most 1800 seconds |
+
+The runtime is independently installed and sealed outside the target program,
+research library and recovery work. Its manifest is a separately retained
+`{"schema":1,"files":{"relative/path":"sha256",...}}` object outside every managed
+payload root. The exact complete inventory is bounded to 100,000 files, 4 GiB per
+file and 32 GiB in total. The chosen venv interpreter and all seven installed
+maintenance data files must be included; unsealed files, links, bytecode in the
+fixed helper tree and changed directory identities refuse. The helper layout
+is derived only from the selected venv prefix and the existing seven-file
+loader. On Windows, a venv's independently sealed `pyvenv.cfg` must point to
+its real base interpreter within this same sealed runtime root. The fixed
+supervisor starts that interpreter directly with the reviewed venv route, so
+the READY process ID is the actual owned supervisor rather than a launcher
+which has already exited. No base-runtime path outside the seal is accepted.
+
+Use the existing reviewed Windows runtime and installation/wheel tooling to
+provision this external environment. Install the application wheel with
+`--no-compile`, and run with `-I -B -X utf8` and no external bytecode cache.
+Configuration and seal creation belong to the installation owner; neither
+Update nor Apply copies the running application into a new trust authority.
+
+In Help, Check for updates, choose the offline repository, review the exact
+release and download its verified package. The subsequent Apply dialog shows
+the installation, original library and backup/recovery behavior. Restart is
+unchecked and Cancel is the default. Preparation captures only the freshly
+verified offline metadata/target, launches the fixed installed supervisor and
+requires its exact request digest, release and live process ID in READY.
+READY is not an application change or an activation receipt.
+
+When preparation returns, the original window closes through its normal
+Close event and unsaved-work decisions. A veto or stale/changed library cancels
+and reaps the uncommitted supervisor through the existing desktop executor.
+The original application lease remains held until its event loop and all
+prepared-owner cleanup finish. Only an accepted normal Close publishes the
+exact durable COMMIT. If publication becomes uncertain, the desktop retains
+the supervisor's report location and does not kill a possibly committed owner.
+
+After COMMIT, the supervisor calls the same foreground CLI factory. That factory
+uses the fixed installed helper loader, both already provisioned protected
+stores, same-connection current-schema admission and the real resource broker's
+idle lease. The supervisor then waits for the actual exclusive installation lease
+from that exact returned adapter's helper module. The captured native lease is
+borrowed only in that same process/thread by the exact returned transaction; it is never serialized as recovery authority or relabeled
+for another installation. Backup, activation, complete health, protected commit
+and rollback remain the existing transaction's work. Deadline expiry preserves
+the existing native-family cleanup and protected recovery rather than abandoning
+a live installer.
+
+The bounded `result.json` records the actual result and transaction phase.
+A selected restart rechecks the completed B ownership and interpreter under a
+shared installation lease and supplies the original library and configuration.
+Its spawn receipt says `STARTED_NOT_QUALIFIED`: observing a successful new
+desktop is a separate native acceptance requirement. The foreground recovery
+command above remains available if the desktop or host was interrupted.
+Portable handoff tests use real TUF, files, leases, Futures and owned short-lived
+processes with explicit native setup/credential boundaries; they do not establish
+Windows setup, audible output, NVDA or publisher qualification.
 
 ## Captured transaction
 

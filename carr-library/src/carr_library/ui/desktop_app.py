@@ -888,6 +888,7 @@ class DesktopFrame(WorkspaceFrame):
                         failed(exc)
             wx.CallAfter(apply)
         future.add_done_callback(finish)
+        return future
 
     def _finish_job_controls(self):
         self.working = self.busy = False

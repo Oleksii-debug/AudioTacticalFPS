@@ -27,7 +27,7 @@ class GrantReview:
 
 class TrustController:
     def __init__(self, *, entitlement=None, refresh=None, updates=None, target=None, terms=None,
-                 context=None, automatic_refresh=False):
+                 context=None, automatic_refresh=False, handoff=None):
         if (entitlement is not None or updates is not None) and type(context) is not IntegrationContext:
             raise TrustError('Configured clients require an explicit installation context.')
         if type(automatic_refresh) is not bool or (automatic_refresh and refresh is None):
@@ -36,6 +36,15 @@ class TrustController:
             raise TrustError('Renewal must use this exact entitlement store.')
         if updates is not None and (context.product_id, context.channel) != (updates.policy.product, updates.policy.channel):
             raise TrustError('The update client belongs to another product or channel.')
+        if handoff is not None:
+            from .update_handoff import ManagedUpdateHandoffService
+            if type(handoff) is not ManagedUpdateHandoffService or updates is None:
+                raise TrustError('Apply requires the reviewed configured maintenance service.')
+            if handoff.configuration.policy != updates.policy:
+                raise TrustError('Apply and download must use the same independently trusted publisher policy.')
+        self.handoff = handoff
+        self.update_library = None
+        self.update_directories = None
         self.context, self.automatic_refresh = context, automatic_refresh
         self.entitlement, self.refresh, self.updates, self.target = entitlement, refresh, updates, target
         self.entitlement_provider = ClientEntitlementProvider(context, entitlement) if entitlement is not None else None
@@ -127,13 +136,30 @@ class TrustController:
             raise TrustError('Renewal wait exceeded its time budget. Any already accepted permission remains available.')
         return self.status_text()
 
+    def _update_current(self):
+        if self.update_library is not None:
+            from .update_handoff import _same_directories
+            _same_directories(self.update_directories)
+            if str(self.update_library.root) != self.update_directories[-1][0]:
+                raise TrustError('The update review belongs to another current library.')
+        if self.handoff is not None:
+            self.handoff.configuration.check()
+
+    def prepare_apply(self, repository, package, *, restart=False, cancelled=lambda: False):
+        self._update_current()
+        if self.handoff is None:
+            raise TrustError('An independently configured external update host is required before Apply.')
+        return self.handoff.prepare(repository, package, restart=restart, cancelled=cancelled)
+
     def check_repository(self, repository, *, cancelled=lambda: False):
+        self._update_current()
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
         return ClientUpdateProvider(self.context, self.updates, repository, self.target).check_release(
             self.context, cancelled=cancelled)
 
     def download_review(self, repository, release, *, cancelled=lambda: False):
+        self._update_current()
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
         return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
@@ -148,3 +174,18 @@ def release_text(release):
         '', 'Stopping the download retains an inactive local copy. Review the same release and choose Download again to resume and verify it.',
         '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.',
         '', 'For a standard installation, finish work and close Resonance before running apply-managed-update from the configured trusted external host. Use recover-managed-update there if an earlier activation was interrupted.'))
+
+
+def configured_update_controller(path, expected_sha256, library):
+    """Bind the explicitly hashed prepared host to this selected live library."""
+    from .update_handoff import ManagedUpdateHandoffService, OwnerUpdateConfiguration, _directory_rows
+    configuration = OwnerUpdateConfiguration(path, expected_sha256)
+    if configuration.library != library.root:
+        raise TrustError('This owner update configuration belongs to another selected library.')
+    controller = TrustController(updates=configuration.client(), target=configuration.target,
+        context=IntegrationContext(configuration.policy.product,
+            str(configuration.policy.current_build), configuration.policy.channel),
+        handoff=ManagedUpdateHandoffService(configuration))
+    controller.update_library = library
+    controller.update_directories = _directory_rows(library.root)
+    return controller
