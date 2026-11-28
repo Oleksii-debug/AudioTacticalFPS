@@ -1,0 +1,584 @@
+{
+  "schema": "carr-current-markers-native-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-markers.yml",
+    "workflow_git_blob": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+    "consumer_test_git_blob": "cf641d5009e3d59319875d996eb062007bb89a66",
+    "native_probe_git_blob": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+    "declared_python_files": 409,
+    "source_pin_count": 31,
+    "source_pins": {
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/backup.py": "4737a8abe42f52c46de876912e4c141db811e66c",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+      "src/carr_library/audio/effect_editing.py": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/managed.py": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+      "src/carr_library/audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+      "src/carr_library/audio/mastering.py": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+      "src/carr_library/audio/publishing.py": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/admission.py": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+      "src/carr_library/reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "src/carr_library/research/export_file.py": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+      "src/carr_library/ui/audio_markers.py": "7197106f54b1c9944821c48572f60d3192e98470",
+      "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "tests/audio/test_marker_consumers.py": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "tests/audio/test_markers.py": "79af814f76b2806369176dafb1a16213b826a03a",
+      "tests/ui/test_audio_markers.py": "11e3c73f41ae92b0462c27a7352ed079b2a60b09"
+    },
+    "preflight_line": 237,
+    "verification": "All31 printed preflight pins match exact T. Its409-file map equals the independently retained T search map. Direct checkout/job head, immutable T tree and final source-unchanged verifier agree."
+  },
+  "execution": {
+    "run_id": 46177372307,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141079014055,
+    "job_name": "Windows actual FFmpeg marker rendering and cache preservation source 31 and installed 31",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T20:25:57Z",
+    "completed_at": "2026-11-28T20:28:53Z",
+    "os": "windows-2022",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "log_access": "Only after completed/success metadata."
+  },
+  "tests": {
+    "source": {
+      "line": 464,
+      "suite": "tests/audio/test_marker_consumers.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 56.78
+    },
+    "installed": {
+      "line": 534,
+      "suite": "tests/audio/test_marker_consumers.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 55.69
+    },
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "whole_children": 2,
+    "strict_aggregate_lines": [
+      {
+        "number": 465,
+        "text": "Required suites complete: 1; passed=1; failed=0"
+      },
+      {
+        "number": 535,
+        "text": "Required suites complete: 1; passed=1; failed=0"
+      }
+    ],
+    "installed_409_file_proof": [
+      {
+        "number": 486,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      }
+    ]
+  },
+  "native": {
+    "mode": "isolated installed",
+    "report_line": 623,
+    "report": {
+      "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+      "backup_manifest_sha256": "27789a7eb96ac61e5c43a009a194d87cd9a3c5bd1c3ce2e105192a12a721233e",
+      "checks": [
+        "saved baseline has no marker metadata",
+        "add: owned named controls",
+        "invalid marker position retains modal",
+        "marker numeric field keeps native focus",
+        "add: exact native result",
+        "add: modal Destroy acknowledged",
+        "native add uses one saved draft revision",
+        "edit: owned named controls",
+        "edit: exact native result",
+        "edit: modal Destroy acknowledged",
+        "native edit retains marker identity and one revision",
+        "no-op: owned named controls",
+        "no-op: exact native result",
+        "no-op: modal Destroy acknowledged",
+        "native no-op keeps saved bytes and history",
+        "cancel: owned named controls",
+        "cancel: exact native result",
+        "cancel: modal Destroy acknowledged",
+        "native cancel keeps saved bytes and history",
+        "remove-no: owned named controls",
+        "remove-no: native question defaults to No",
+        "remove-no: explicit native answer",
+        "remove-no: exact native result",
+        "remove-no: modal Destroy acknowledged",
+        "native No keeps saved bytes and history",
+        "remove-yes: owned named controls",
+        "remove-yes: native question defaults to No",
+        "remove-yes: explicit native answer",
+        "remove-yes: exact native result",
+        "remove-yes: modal Destroy acknowledged",
+        "native Yes removes only marker metadata",
+        "normal undo restores the saved marker",
+        "read-only backup verification preserves source project",
+        "complete library restore preserves marker plan and history",
+        "restored: owned named controls",
+        "restored: exact native result",
+        "restored: modal Destroy acknowledged",
+        "restored native form preserves selected marker",
+        "restored current draft undo and redo remain valid",
+        "parent Destroy event and HWND closure acknowledged"
+      ],
+      "desktop_worker_dispatch": "NOT_RUN",
+      "history_entries": 2,
+      "manual_nvda": "NOT_RUN",
+      "native_dialogs": 7,
+      "native_file_picker": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "playback_device_acceptance": "NOT_RUN",
+      "saved_project_sha256": "d3e86692e8b9255a42b2e313ca22e3d53a3ee0629352a45eed02b059900c8a14",
+      "status": "PASS",
+      "synthetic_content": true
+    },
+    "installed_identity_before_after": [
+      {
+        "line": 582,
+        "value": {
+          "status": "PASS",
+          "kind": "installed_native_identity",
+          "phase": "before",
+          "declared_python_count": 409
+        }
+      },
+      {
+        "line": 624,
+        "value": {
+          "status": "PASS",
+          "kind": "installed_native_identity",
+          "phase": "after",
+          "declared_python_count": 409
+        }
+      }
+    ],
+    "selected_ffmpeg": {
+      "line": 396,
+      "value": {
+        "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "directory": "D:\\a\\_temp\\carr-current-crossfade-7c9ff6c2d5014449bfcbccb60cc20564\\audio-runtime",
+        "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+        "native_validation_keys": [
+          "filter_count",
+          "helpers",
+          "license_report",
+          "platform",
+          "required_filters",
+          "status",
+          "version"
+        ],
+        "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+        "status": "PASS"
+      }
+    },
+    "runtime_manifest": {
+      "line": 395,
+      "schema": 1,
+      "name": "FFmpeg Windows full",
+      "version": "9.1",
+      "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+      "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+      "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+      "files": {
+        "FFmpeg-LICENSE.txt": {
+          "bytes": 35147,
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        "FFmpeg-README.txt": {
+          "bytes": 48006,
+          "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"
+        },
+        "doc/bootstrap.min.css": {
+          "bytes": 109483,
+          "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"
+        },
+        "doc/community.html": {
+          "bytes": 13505,
+          "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"
+        },
+        "doc/default.css": {
+          "bytes": 2494,
+          "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"
+        },
+        "doc/developer.html": {
+          "bytes": 65770,
+          "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"
+        },
+        "doc/drawvg-reference.html": {
+          "bytes": 147341,
+          "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"
+        },
+        "doc/faq.html": {
+          "bytes": 63714,
+          "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"
+        },
+        "doc/fate.html": {
+          "bytes": 18768,
+          "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"
+        },
+        "doc/ffmpeg-all.html": {
+          "bytes": 3224525,
+          "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"
+        },
+        "doc/ffmpeg-bitstream-filters.html": {
+          "bytes": 76435,
+          "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"
+        },
+        "doc/ffmpeg-codecs.html": {
+          "bytes": 403895,
+          "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"
+        },
+        "doc/ffmpeg-devices.html": {
+          "bytes": 114015,
+          "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"
+        },
+        "doc/ffmpeg-filters.html": {
+          "bytes": 1730368,
+          "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"
+        },
+        "doc/ffmpeg-formats.html": {
+          "bytes": 348374,
+          "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"
+        },
+        "doc/ffmpeg-protocols.html": {
+          "bytes": 135480,
+          "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"
+        },
+        "doc/ffmpeg-resampler.html": {
+          "bytes": 13818,
+          "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"
+        },
+        "doc/ffmpeg-scaler.html": {
+          "bytes": 12981,
+          "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"
+        },
+        "doc/ffmpeg-utils.html": {
+          "bytes": 55775,
+          "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"
+        },
+        "doc/ffmpeg.html": {
+          "bytes": 222726,
+          "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"
+        },
+        "doc/ffplay-all.html": {
+          "bytes": 2459520,
+          "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"
+        },
+        "doc/ffplay.html": {
+          "bytes": 43483,
+          "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"
+        },
+        "doc/ffprobe-all.html": {
+          "bytes": 2475191,
+          "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"
+        },
+        "doc/ffprobe.html": {
+          "bytes": 59074,
+          "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"
+        },
+        "doc/general.html": {
+          "bytes": 133869,
+          "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"
+        },
+        "doc/git-howto.html": {
+          "bytes": 27737,
+          "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"
+        },
+        "doc/libavcodec.html": {
+          "bytes": 3147,
+          "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"
+        },
+        "doc/libavdevice.html": {
+          "bytes": 3026,
+          "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"
+        },
+        "doc/libavfilter.html": {
+          "bytes": 3092,
+          "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"
+        },
+        "doc/libavformat.html": {
+          "bytes": 3122,
+          "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"
+        },
+        "doc/libavutil.html": {
+          "bytes": 3621,
+          "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"
+        },
+        "doc/libswresample.html": {
+          "bytes": 4005,
+          "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"
+        },
+        "doc/libswscale.html": {
+          "bytes": 3621,
+          "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"
+        },
+        "doc/mailing-list-faq.html": {
+          "bytes": 31209,
+          "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"
+        },
+        "doc/nut.html": {
+          "bytes": 11279,
+          "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"
+        },
+        "doc/platform.html": {
+          "bytes": 18861,
+          "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"
+        },
+        "doc/style.min.css": {
+          "bytes": 6523,
+          "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"
+        },
+        "ffmpeg.exe": {
+          "bytes": 231078400,
+          "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+        },
+        "ffplay.exe": {
+          "bytes": 232610304,
+          "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"
+        },
+        "ffprobe.exe": {
+          "bytes": 230862848,
+          "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+        },
+        "presets/libvpx-1080p.ffpreset": {
+          "bytes": 227,
+          "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"
+        },
+        "presets/libvpx-1080p50_60.ffpreset": {
+          "bytes": 227,
+          "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"
+        },
+        "presets/libvpx-360p.ffpreset": {
+          "bytes": 219,
+          "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"
+        },
+        "presets/libvpx-720p.ffpreset": {
+          "bytes": 227,
+          "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"
+        },
+        "presets/libvpx-720p50_60.ffpreset": {
+          "bytes": 227,
+          "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"
+        }
+      },
+      "native_validation": {
+        "filter_count": 586,
+        "helpers": {
+          "ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers",
+          "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+        },
+        "license_report": "Exact license report remains in the retained raw log.",
+        "platform": "Windows",
+        "required_filters": [
+          "aresample",
+          "atrim",
+          "asetpts",
+          "volume",
+          "highpass",
+          "lowpass",
+          "equalizer",
+          "acompressor",
+          "agate",
+          "afftdn",
+          "aecho",
+          "pan",
+          "aformat",
+          "afade",
+          "anullsrc",
+          "concat",
+          "apad",
+          "amix",
+          "asplit",
+          "anull",
+          "sidechaincompress",
+          "alimiter",
+          "sine",
+          "adelay",
+          "loudnorm",
+          "asetnsamples",
+          "flite"
+        ],
+        "status": "PASS",
+        "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+      }
+    }
+  },
+  "final_verdict": {
+    "line": 722,
+    "value": {
+      "declared_python_count": 409,
+      "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 55.69,
+            "passed": 31,
+            "suite": "tests/audio/test_marker_consumers.py"
+          }
+        ],
+        "native_wx": {
+          "actions": 7,
+          "checks": 40,
+          "installed_identity": [
+            {
+              "declared_python_count": 409,
+              "kind": "installed_native_identity",
+              "phase": "before",
+              "status": "PASS"
+            },
+            {
+              "declared_python_count": 409,
+              "kind": "installed_native_identity",
+              "phase": "after",
+              "status": "PASS"
+            }
+          ],
+          "report": {
+            "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+            "backup_manifest_sha256": "27789a7eb96ac61e5c43a009a194d87cd9a3c5bd1c3ce2e105192a12a721233e",
+            "checks": [
+              "saved baseline has no marker metadata",
+              "add: owned named controls",
+              "invalid marker position retains modal",
+              "marker numeric field keeps native focus",
+              "add: exact native result",
+              "add: modal Destroy acknowledged",
+              "native add uses one saved draft revision",
+              "edit: owned named controls",
+              "edit: exact native result",
+              "edit: modal Destroy acknowledged",
+              "native edit retains marker identity and one revision",
+              "no-op: owned named controls",
+              "no-op: exact native result",
+              "no-op: modal Destroy acknowledged",
+              "native no-op keeps saved bytes and history",
+              "cancel: owned named controls",
+              "cancel: exact native result",
+              "cancel: modal Destroy acknowledged",
+              "native cancel keeps saved bytes and history",
+              "remove-no: owned named controls",
+              "remove-no: native question defaults to No",
+              "remove-no: explicit native answer",
+              "remove-no: exact native result",
+              "remove-no: modal Destroy acknowledged",
+              "native No keeps saved bytes and history",
+              "remove-yes: owned named controls",
+              "remove-yes: native question defaults to No",
+              "remove-yes: explicit native answer",
+              "remove-yes: exact native result",
+              "remove-yes: modal Destroy acknowledged",
+              "native Yes removes only marker metadata",
+              "normal undo restores the saved marker",
+              "read-only backup verification preserves source project",
+              "complete library restore preserves marker plan and history",
+              "restored: owned named controls",
+              "restored: exact native result",
+              "restored: modal Destroy acknowledged",
+              "restored native form preserves selected marker",
+              "restored current draft undo and redo remain valid",
+              "parent Destroy event and HWND closure acknowledged"
+            ],
+            "desktop_worker_dispatch": "NOT_RUN",
+            "history_entries": 2,
+            "manual_nvda": "NOT_RUN",
+            "native_dialogs": 7,
+            "native_file_picker": "NOT_RUN",
+            "physical_keyboard": "NOT_RUN",
+            "playback_device_acceptance": "NOT_RUN",
+            "saved_project_sha256": "d3e86692e8b9255a42b2e313ca22e3d53a3ee0629352a45eed02b059900c8a14",
+            "status": "PASS",
+            "synthetic_content": true
+          }
+        },
+        "selected_ffmpeg": {
+          "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+          "directory": "D:\\a\\_temp\\carr-current-crossfade-7c9ff6c2d5014449bfcbccb60cc20564\\audio-runtime",
+          "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+          "native_validation_keys": [
+            "filter_count",
+            "helpers",
+            "license_report",
+            "platform",
+            "required_filters",
+            "status",
+            "version"
+          ],
+          "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+          "status": "PASS"
+        },
+        "source": [
+          {
+            "elapsed_seconds": 56.78,
+            "passed": 31,
+            "suite": "tests/audio/test_marker_consumers.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "artifact": {
+    "id": 15279548613,
+    "name": "carr-canonical-markers-native-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 30184,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279548613",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279548613/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:28:50Z",
+    "expires_at": "2026-12-05T20:28:49Z",
+    "updated_at": "2026-11-28T20:28:50Z",
+    "digest": "sha256:1d3dbf49ecaf54e2809b61dd0cb4f6bb92b738b933cce03712ba1877cbd6a13d",
+    "workflow_run": {
+      "id": 46177372307,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-markers-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "API archive identity only; archive not independently downloaded. The full native report and final verifier are printed in the closed log."
+  },
+  "raw_log": {
+    "git_blob": "a0020e92674bc46682a8a4d018fe8a0f1eafcf23",
+    "bytes": 143688,
+    "sha256": "0f78fe49cacc5b5a7ba0801988c012df4919715c4ed616ad8ebc7ed6710c7c74",
+    "lines": 789
+  },
+  "limits": [
+    "Actual FFmpeg PCM/cache/preview controls are in the separate31-case consumer whole, not inferred from wx controls.",
+    "Seven actual native forms/40 distinct checks establish the reported synthetic save/edit/no-op/cancel/default-No/remove/history/backup/restore and owned-window closure behavior.",
+    "Physical keyboard, native file picker, Desktop worker dispatch, playback-device acceptance and manual NVDA remain explicitly NOT_RUN.",
+    "No acoustic voice/language quality, physical playback or whole-platform qualification is claimed. Original deadlines are unchanged."
+  ]
+}

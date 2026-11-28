@@ -1,0 +1,774 @@
+{
+  "schema": "carr-current-configured-native-apply-actual/1",
+  "status": "PASS_EXACT_R1_TO_T_NATIVE_CYCLE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_at": "2026-11-28 20:39:44 UTC",
+  "identity": {
+    "run_id": 46177320240,
+    "job_id": 141078849900,
+    "event": "push",
+    "attempt": 1,
+    "branch": "carr/ci-canonical-apply-native-20261128-5a9e",
+    "api_head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "source_a": "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "source_a_tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+    "source_b": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "source_b_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-apply-native.yml",
+    "workflow_git_blob": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+    "native_script": "scripts/windows_current_apply_smoke.py",
+    "native_script_git_blob": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+    "checkout_evidence": [
+      {
+        "line": 105,
+        "text": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      },
+      {
+        "line": 109,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" sparse-checkout disable"
+      },
+      {
+        "line": 112,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" checkout --progress --force 656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      },
+      {
+        "line": 130,
+        "text": "HEAD is now at 656bca8 feat(carr): integrate HTTPS updates, voice profiles and automatic OCR"
+      },
+      {
+        "line": 132,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H"
+      },
+      {
+        "line": 133,
+        "text": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      },
+      {
+        "line": 232,
+        "text": "41feafd87b8fcb5325436c1914b8774efc47d471"
+      },
+      {
+        "line": 236,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" sparse-checkout disable"
+      },
+      {
+        "line": 239,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" checkout --progress --force 41feafd87b8fcb5325436c1914b8774efc47d471"
+      },
+      {
+        "line": 257,
+        "text": "HEAD is now at 41feafd Fix selected converter compatibility and seal trusted desktop profiles"
+      },
+      {
+        "line": 259,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H"
+      },
+      {
+        "line": 260,
+        "text": "41feafd87b8fcb5325436c1914b8774efc47d471"
+      },
+      {
+        "line": 318,
+        "text": "$sourceB = (git rev-parse HEAD).Trim()"
+      },
+      {
+        "line": 321,
+        "text": "$sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()"
+      },
+      {
+        "line": 328,
+        "text": "head = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()"
+      },
+      {
+        "line": 360,
+        "text": "        head = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD'], text=True).strip()"
+      },
+      {
+        "line": 363,
+        "text": "        tree = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD^{tree}'], text=True).strip()"
+      },
+      {
+        "line": 364,
+        "text": "        entries = subprocess.check_output(['git','-C',str(checkout),'ls-tree','-r','-z',head,'--','carr-library']).split(b'\\0')"
+      },
+      {
+        "line": 600,
+        "text": "actual = subprocess.check_output(['git', '-C', str(repository), 'rev-parse', 'HEAD'], text=True).strip()"
+      },
+      {
+        "line": 626,
+        "text": "    $actual = (git rev-parse HEAD).Trim()"
+      },
+      {
+        "line": 635,
+        "text": "assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected"
+      },
+      {
+        "line": 671,
+        "text": "assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected"
+      },
+      {
+        "line": 771,
+        "text": "    source_tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),"
+      },
+      {
+        "line": 1509,
+        "text": "        head = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD'], text=True).strip()"
+      },
+      {
+        "line": 1512,
+        "text": "        tree = subprocess.check_output(['git','-C',str(checkout),'rev-parse','HEAD^{tree}'], text=True).strip()"
+      },
+      {
+        "line": 1513,
+        "text": "        entries = subprocess.check_output(['git','-C',str(checkout),'ls-tree','-r','-z',head,'--','carr-library']).split(b'\\0')"
+      }
+    ]
+  },
+  "job": {
+    "name": "Windows x64 / actual configured Apply and checked restart",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T20:16:02Z",
+    "completed_at": "2026-11-28T20:35:06Z",
+    "elapsed_seconds": 1144,
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177320240/job/141078849900",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:04Z",
+        "completed_at": "2026-11-28T20:16:05Z"
+      },
+      {
+        "number": 2,
+        "name": "Check out exact B source",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:05Z",
+        "completed_at": "2026-11-28T20:16:14Z"
+      },
+      {
+        "number": 3,
+        "name": "Check out immutable reviewed A source",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:14Z",
+        "completed_at": "2026-11-28T20:16:20Z"
+      },
+      {
+        "number": 4,
+        "name": "Set up native x64 build host",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:20Z",
+        "completed_at": "2026-11-28T20:16:20Z"
+      },
+      {
+        "number": 5,
+        "name": "Pin the host profile and record both actual source identities",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:20Z",
+        "completed_at": "2026-11-28T20:16:48Z"
+      },
+      {
+        "number": 6,
+        "name": "Acquire the existing pinned compilers and original Python/native runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:16:48Z",
+        "completed_at": "2026-11-28T20:17:20Z"
+      },
+      {
+        "number": 7,
+        "name": "Build two exact trusted-client distributions and actual standard setups",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:17:20Z",
+        "completed_at": "2026-11-28T20:21:37Z"
+      },
+      {
+        "number": 8,
+        "name": "Require real configured native Apply, full A retention and checked B restart",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:21:37Z",
+        "completed_at": "2026-11-28T20:34:53Z"
+      },
+      {
+        "number": 9,
+        "name": "Require unchanged exact source and installed host payload after native work",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:53Z",
+        "completed_at": "2026-11-28T20:34:56Z"
+      },
+      {
+        "number": 10,
+        "name": "Retain only the bounded public diagnostic contract",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:56Z",
+        "completed_at": "2026-11-28T20:34:56Z"
+      },
+      {
+        "number": 11,
+        "name": "Preserve bounded configured-update text evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:56Z",
+        "completed_at": "2026-11-28T20:34:57Z"
+      },
+      {
+        "number": 20,
+        "name": "Post Set up native x64 build host",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:57Z",
+        "completed_at": "2026-11-28T20:34:57Z"
+      },
+      {
+        "number": 21,
+        "name": "Post Check out immutable reviewed A source",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:57Z",
+        "completed_at": "2026-11-28T20:34:59Z"
+      },
+      {
+        "number": 22,
+        "name": "Post Check out exact B source",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:34:59Z",
+        "completed_at": "2026-11-28T20:35:01Z"
+      },
+      {
+        "number": 23,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:35:01Z",
+        "completed_at": "2026-11-28T20:35:01Z"
+      }
+    ]
+  },
+  "source_and_build": {
+    "preflight_pin_count": 62,
+    "pin_mismatches": [],
+    "preflight_source_pins": {
+      "scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "scripts/windows_managed_update_smoke.py": "76f89c293248411365cfa468011db10d9822502f",
+      "packaging/source_wheel.py": "478de248451d59a44b35784eb808fb2974f0af67",
+      "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+      "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "packaging/add_native_runtime.py": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "packaging/prepare_native_runtime.py": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+      "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "packaging/native-runtime/source-lock.json": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+      "packaging/native-launcher/toolchain.lock.json": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+      "packaging/native-launcher/build_launcher.py": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+      "packaging/native-launcher/probe_pe.py": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+      "packaging/native-launcher/probe_windows.py": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+      "packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "packaging/windows_installer/create_update_target.py": "347846c571030fb30ee809562985ab643c644b6b",
+      "packaging/windows_installer/maintenance.py": "61ce446587afc47802c7a375f5623aad69def497",
+      "packaging/windows_installer/prepare_inno.ps1": "8222437089386c87599299d45bf4ea2ce84f2db9",
+      "packaging/windows_installer/toolchain.lock.json": "5092ad9c032b5b497f00b841295263a997534f9c",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "packaging/windows-sbom.cdx.json": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+      "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+      "packaging/windows-sync-test-cp311.lock": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "scripts/windows_current_apply_smoke.py": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+      "src/carr_library/security/update_handoff.py": "c4bdef33df4ee91b7d7d7a367aa57fd40247d269",
+      "src/carr_library/security/update_host.py": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+      "src/carr_library/security/update_runtime.py": "521353b8e8395351b07aaaa5257114700f4c5e69",
+      "src/carr_library/security/controller.py": "0809224434d59509be150a20cd43d24bc2b56f15",
+      "src/carr_library/ui/trust_status.py": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/anchors.py": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/security/boundary.py": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "src/carr_library/security/installation.py": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "src/carr_library/security/managed_installation.py": "65131da37888860f9027c48dac752da32c8c21e4",
+      "src/carr_library/security/updates.py": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "src/carr_library/security/windows_registration.py": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_runtime.py": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f",
+      "packaging/add_trusted_client.py": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+      "tests/packaging/test_trusted_profile.py": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+      "src/carr_library/native_checks.py": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+      "tests/packaging/test_native_checks.py": "7f34ff51f41599b1dec55b5930e11b938cab1e55"
+    },
+    "source_specific_dependencies": {
+      "A": {
+        "core": 17,
+        "trusted": 6,
+        "shared": 3,
+        "union": 20,
+        "actual_graph_report": {
+          "line": 959,
+          "value": {
+            "dependency_count": 20,
+            "source_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+            "status": "PASS"
+          }
+        }
+      },
+      "B": {
+        "core": 18,
+        "trusted": 6,
+        "shared": 3,
+        "union": 21,
+        "actual_graph_report": {
+          "line": 1153,
+          "value": {
+            "dependency_count": 21,
+            "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+            "status": "PASS"
+          }
+        }
+      }
+    },
+    "source_wheels": {
+      "A": {
+        "line": 1087,
+        "value": {
+          "bundle_manifest_sha256": "4675eadb5a34e8bd33745d5660ad0ab1a9139d4bccce446f37eb4cba03720f4b",
+          "payload_files": 465,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 396,
+          "source_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+          "source_tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+          "wheel_sha256": "59c09ca9b457d941aac8832a1204548493b1d2233ffe1aec74597d2c45448afd"
+        }
+      },
+      "B": {
+        "line": 1281,
+        "value": {
+          "bundle_manifest_sha256": "65577dd2456ee20ea4cab1bf07531fc9630172aaabb63c9d9ab113cc5a0e8003",
+          "payload_files": 480,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 409,
+          "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+          "source_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+          "wheel_sha256": "02cf34ddc4c5fb5b184848fc2803e5085a08201627997e4556826a97caf29c6a"
+        }
+      }
+    },
+    "trusted_profiles": [
+      {
+        "line": 1034,
+        "value": {
+          "application_source_unchanged": true,
+          "dependencies": 20,
+          "manifest_sha256": "ca8fe0866b36d60e0da59462381cb4ea1604157b838f97e6ee2be3468e050e7d",
+          "native_execution": "NOT_RUN",
+          "output": "D:\\a\\_temp\\carr-configured-upgrade-private\\build-a\\trusted-profile",
+          "source_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+          "source_tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+          "status": "PASS",
+          "trusted_dependencies": 6
+        }
+      },
+      {
+        "line": 1228,
+        "value": {
+          "application_source_unchanged": true,
+          "dependencies": 21,
+          "manifest_sha256": "d713a2fa19f31e95fef596118edc35a3d6626c0086256caa6a685aa918650e6c",
+          "native_execution": "NOT_RUN",
+          "output": "D:\\a\\_temp\\carr-configured-upgrade-private\\build-b\\trusted-profile",
+          "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+          "source_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+          "status": "PASS",
+          "trusted_dependencies": 6
+        }
+      }
+    ],
+    "standard_setup_builds": [
+      {
+        "line": 1055,
+        "end_line": 1086,
+        "value": {
+          "schema": 1,
+          "status": "BUILT_NOT_INSTALLED",
+          "source_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+          "bundle_manifest_sha256": "4675eadb5a34e8bd33745d5660ad0ab1a9139d4bccce446f37eb4cba03720f4b",
+          "application_version": "0.2.0.dev3",
+          "managed_upgrade_protocol": "carr-managed-upgrade/1",
+          "template_sha256": "a3237b386037a64da87e1e279280fcd7d1bb31fef7df643a5e72902734ff9e4e",
+          "maintenance_sha256": {
+            "maintenance.py": "1f56a947bd4be29cd458de13fdfc1fd4ac63e27e58f6d2591a4c758d5191ab02",
+            "installation_lease.py": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+            "bundle_verifier.py": "ed6d352de9118fadaa94995844add62f475d1c66bede9918f08f84ea191c44b9",
+            "managed_installation.py": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+            "windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+            "cleanup.py": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+            "capture_types.py": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+          },
+          "release_status": "unsigned-private-candidate",
+          "authenticode_verified": false,
+          "windows_installation_verified": false,
+          "nvda_verified": false,
+          "setup_sha256": "cb2decfd59f74ca91eab47ea22dcb284bd5375ff12abe354abcaee125f0def57",
+          "setup_bytes": 78096094,
+          "toolchain": {
+            "iscc_sha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+            "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+            "version": "6.7.4",
+            "upstream_signature": "Valid",
+            "schema": 1,
+            "publisher": "Pyrsys B.V."
+          }
+        }
+      },
+      {
+        "line": 1249,
+        "end_line": 1280,
+        "value": {
+          "schema": 1,
+          "status": "BUILT_NOT_INSTALLED",
+          "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+          "bundle_manifest_sha256": "65577dd2456ee20ea4cab1bf07531fc9630172aaabb63c9d9ab113cc5a0e8003",
+          "application_version": "0.2.0.dev3",
+          "managed_upgrade_protocol": "carr-managed-upgrade/1",
+          "template_sha256": "613ef1df09bcecfb1df47e126d9bbf3eabd4e9dae6c16294e407033b5a80b81c",
+          "maintenance_sha256": {
+            "maintenance.py": "1f56a947bd4be29cd458de13fdfc1fd4ac63e27e58f6d2591a4c758d5191ab02",
+            "installation_lease.py": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+            "bundle_verifier.py": "ed6d352de9118fadaa94995844add62f475d1c66bede9918f08f84ea191c44b9",
+            "managed_installation.py": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+            "windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+            "cleanup.py": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+            "capture_types.py": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+          },
+          "release_status": "unsigned-private-candidate",
+          "authenticode_verified": false,
+          "windows_installation_verified": false,
+          "nvda_verified": false,
+          "setup_sha256": "aba6c6d48e9475031dc06fabd80074deb85389c5236224b6fe7127f7f6a51572",
+          "setup_bytes": 82797219,
+          "toolchain": {
+            "iscc_sha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+            "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+            "version": "6.7.4",
+            "upstream_signature": "Valid",
+            "schema": 1,
+            "publisher": "Pyrsys B.V."
+          }
+        }
+      }
+    ],
+    "note": "Setup-build reports remain BUILT_NOT_INSTALLED at build time. The subsequent actual configured cycle supplies the separate installation/update/restart/cleanup verdict.",
+    "source_tree_and_installed_payload_guard": {
+      "preflight": "Actual full A/B carr-library trees are freshly compared with each committed Git tree; all62 selected build/source inputs are pinned.",
+      "postflight": "Closed successful step9 compares complete before/after A/B source maps and the actual isolated B installed payload against its exact480-member source wheel.",
+      "A_declared_python": 396,
+      "B_declared_python": 409,
+      "B_wheel_payload_files": 480,
+      "final_stdout": {
+        "line": 1621,
+        "text": "PASS: exact admitted source and any admitted installed payload remain unchanged."
+      }
+    }
+  },
+  "actual": {
+    "final_report": {
+      "line": 1492,
+      "value": {
+        "actual_host_preparation": "PASS",
+        "actual_host_result_sha256": "342051bf048093ffbc9714d6329c6f192f44fdbc1de7570f63afaa087b23ed58",
+        "actual_native_restart": "PASS",
+        "actual_restart": {
+          "actual_image": "D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\runtime\\python.exe",
+          "actual_window": 262560,
+          "actual_window_pid": 744,
+          "configured_status_sha256": "d4e2e91c975432f619ef14a45ab7cfd698307e8a13ff608be7c39e4c175989fc",
+          "normal_close": "PASS",
+          "owned_family": "PASS",
+          "requested_pid": 772,
+          "status": "PASS"
+        },
+        "actual_ui_result_sha256": "4f38e691fa466d0afa0f2ddbb188f814755addc98e1926d8e36367eb479a0610",
+        "actual_update": "PASS",
+        "authenticode": "NOT_CLAIMED",
+        "checks": [
+          "both compiled source receipts and full owned A payload are exact",
+          "temporary actual Windows vault anchor begins at A",
+          "restarted process and window belong to the retained Windows Job",
+          "restarted actual application holds the installation lease",
+          "restarted actual installed entrypoint retains the configured Apply route",
+          "normal restarted Close settles the complete native process family",
+          "real separate host records completed B and protected build two",
+          "complete prior A wrapper and exact original research are retained",
+          "actual backup restores the original synthetic research",
+          "actual standard uninstaller leaves research and prior recovery intact"
+        ],
+        "exact_publisher": "synthetic owned TUF closure",
+        "host_package": "D:\\a\\_temp\\carr-configured-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "picker": "explicit owned synthetic offline-repository selection; no file-picker qualification",
+        "prepared_configuration_sha256": "6588723b192e15d236030f513c3b17ab4e870e9816b8e415d20255e745d9b1df",
+        "production_publisher": "NOT_CONFIGURED",
+        "production_rollout": "NOT_RUN",
+        "real_user_installation": "NOT_RUN",
+        "schema": 1,
+        "setup_a_sha256": "cb2decfd59f74ca91eab47ea22dcb284bd5375ff12abe354abcaee125f0def57",
+        "setup_b_sha256": "aba6c6d48e9475031dc06fabd80074deb85389c5236224b6fe7127f7f6a51572",
+        "source_a": "41feafd87b8fcb5325436c1914b8774efc47d471",
+        "source_b": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "status": "PASS",
+        "target_sha256": "5bffcaa7e738bd519da2c8da8c026c3e0501b3440db6017dca3e18712d7d476c",
+        "ui_checks": [
+          "actual installed A entrypoint owns the selected library and explicit recipe",
+          "actual native updater command is registered exactly once",
+          "offline configuration grants no idle network permission",
+          "preparation question defaults to the actual owned No button",
+          "observed No creates no host or configuration",
+          "explicit native Yes prepares the separate exact A runtime",
+          "prepared controller retains original library and requires explicit review",
+          "native signed release review has exact product build source and target",
+          "downloaded target is verified before the native Apply review",
+          "Apply opens with restart unchecked and Cancel as default",
+          "native Cancel leaves A open and creates no handoff",
+          "explicit native Space selects the optional checked restart",
+          "actual Close precedes the exact durable COMMIT",
+          "source identity remains exact through the real application lease",
+          "actual entrypoint returns after normal Close and shared worker settlement"
+        ],
+        "ui_origin_count": 20,
+        "ui_origins": {
+          "carr_library.__main__": "9dc544f6e0d6372786e57ba775d0a0ec0d9a9d44e2287954edeb015e07105c1b",
+          "carr_library.application": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5",
+          "carr_library.audio.capture_process": "cd1376f3159ac4ec255c1e1d3a6a589d1df944458cc4d35c3c37eed7ca62469b",
+          "carr_library.audio.capture_types": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+          "carr_library.audio.cleanup": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+          "carr_library.audio.windows_job": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+          "carr_library.installation_lease": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+          "carr_library.library_backup": "f0efbdda1eb4e945f099bf8b1a309dc3b5c6c4d4fd4cfe979abc5952d5ddb520",
+          "carr_library.native_runtime": "5145a7f3164c53416bc63f501a37b68699516159d0a6b0ba71d3c91407a5deaf",
+          "carr_library.security.anchors": "56219a0e7b5a88897fc508e137a224d6e4a22601433ccad6f7502e72e7c322cd",
+          "carr_library.security.controller": "aa8a75ed2e1a0358b0e781095366c8c8311c52ab29826d0f054bbb8a136a7dbb",
+          "carr_library.security.credentials": "4c5961bb5e012ea13fe7e2cdd38c9e9a088f4610cde4140ce38f8ecf67b01ff9",
+          "carr_library.security.installation": "f36b52d91b776857e5ab5c56dd08da5a9784a38dfd88dc4832b9a53047ae64c5",
+          "carr_library.security.managed_installation": "cb2fc44f7f601ba83e34d36780014a7ba94e823ce6c7d7d0f5d437ad04521024",
+          "carr_library.security.update_handoff": "2a362899daa4a69aba2fe41310d3b628406e78043da5f1b7580345de177da970",
+          "carr_library.security.update_host": "99422419372fc207b731b57bb6d460edc0a57b0244ac0d3c00141ac3df1e013a",
+          "carr_library.security.update_runtime": "24b100a660a1a8f486d1d7b2e67d78ea2789062fdad4cc648b68852828befee4",
+          "carr_library.security.updates": "1214febd0e4b34450e57e9d0707cdc1db928aca3ed197749315ccf6d6ba48777",
+          "carr_library.ui.desktop_app": "af9a7725ef0578d744ed9681a629fe03b9c589dba28400701e4d39507df7abde",
+          "carr_library.ui.trust_status": "9fb9a1d75ac0c80b2579fbe1af7c86256bcf3f93d945c9e3de94598a9d4f20bf"
+        }
+      }
+    },
+    "ui_checks": 15,
+    "parent_checks": 10,
+    "ui_origins": 20,
+    "compiled_launchers": [
+      {
+        "line": 1011,
+        "end_line": 1032,
+        "value": {
+          "schema": 1,
+          "status": "passed",
+          "checks": [
+            "unicode-spaces-fixed-argv-offline-optional-runtimes",
+            "read-only-ready-probe",
+            "fixed-installation-check",
+            "child-exit-status-propagated",
+            "extra-arguments-rejected",
+            "incomplete-state-preserved-without-reinstall",
+            "missing-runtime-does-not-search-path",
+            "fresh-package-reuses-fixed-offline-installer",
+            "research-data-sentinel-preserved"
+          ],
+          "check_count": 9,
+          "launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+          "synthetic_child_sha256": "728ed3b035141e87a80b23436ef45fdfc8e7d47f633cdbc734cc6741ff8b4bcc",
+          "native_launcher_execution_verified": true,
+          "actual_python_installation_verified": false,
+          "nvda_verified": false,
+          "authenticode_verified": false
+        }
+      },
+      {
+        "line": 1205,
+        "end_line": 1226,
+        "value": {
+          "schema": 1,
+          "status": "passed",
+          "checks": [
+            "unicode-spaces-fixed-argv-offline-optional-runtimes",
+            "read-only-ready-probe",
+            "fixed-installation-check",
+            "child-exit-status-propagated",
+            "extra-arguments-rejected",
+            "incomplete-state-preserved-without-reinstall",
+            "missing-runtime-does-not-search-path",
+            "fresh-package-reuses-fixed-offline-installer",
+            "research-data-sentinel-preserved"
+          ],
+          "check_count": 9,
+          "launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+          "synthetic_child_sha256": "728ed3b035141e87a80b23436ef45fdfc8e7d47f633cdbc734cc6741ff8b4bcc",
+          "native_launcher_execution_verified": true,
+          "actual_python_installation_verified": false,
+          "nvda_verified": false,
+          "authenticode_verified": false
+        }
+      }
+    ],
+    "phases_and_verifiers": [
+      {
+        "line": 427,
+        "text": "Exact native configured-update probe, packaging helpers and all pinned build inputs admitted."
+      },
+      {
+        "line": 897,
+        "text": "PASS: exact source core17 + trusted6 yields20 locked wheels; shared hashes are intersected."
+      },
+      {
+        "line": 1088,
+        "text": "PASS: exact source core18 + trusted6 yields21 locked wheels; shared hashes are intersected."
+      },
+      {
+        "line": 1480,
+        "text": "CONFIGURED_STAGE install-exact-A"
+      },
+      {
+        "line": 1481,
+        "text": "CHECK: both compiled source receipts and full owned A payload are exact"
+      },
+      {
+        "line": 1482,
+        "text": "CHECK: temporary actual Windows vault anchor begins at A"
+      },
+      {
+        "line": 1483,
+        "text": "CONFIGURED_STAGE actual-A-main-prepare-review-cancel-apply-restart"
+      },
+      {
+        "line": 1484,
+        "text": "CHECK: restarted process and window belong to the retained Windows Job"
+      },
+      {
+        "line": 1485,
+        "text": "CHECK: restarted actual application holds the installation lease"
+      },
+      {
+        "line": 1486,
+        "text": "CHECK: restarted actual installed entrypoint retains the configured Apply route"
+      },
+      {
+        "line": 1487,
+        "text": "CHECK: normal restarted Close settles the complete native process family"
+      },
+      {
+        "line": 1488,
+        "text": "CHECK: real separate host records completed B and protected build two"
+      },
+      {
+        "line": 1489,
+        "text": "CHECK: complete prior A wrapper and exact original research are retained"
+      },
+      {
+        "line": 1490,
+        "text": "CHECK: actual backup restores the original synthetic research"
+      },
+      {
+        "line": 1491,
+        "text": "CHECK: actual standard uninstaller leaves research and prior recovery intact"
+      },
+      {
+        "line": 1493,
+        "text": "PASS: exact native UI15 + parent10, installed origins20, checked restart and original qualifiers."
+      },
+      {
+        "line": 1621,
+        "text": "PASS: exact admitted source and any admitted installed payload remain unchanged."
+      }
+    ],
+    "setup_hashes_agree_with_final_report": true,
+    "actual_ui_duration_seconds": 796,
+    "normal_restart_close_and_family": "PASS",
+    "original_A_payload_and_research_retention": "PASS",
+    "synthetic_research_backup_restore": "PASS",
+    "standard_uninstall_research_recovery_retention": "PASS"
+  },
+  "firewall": {
+    "scope": "The unchanged actual native step enables and reads back the three Windows profiles, verifies its exact program rules through ActiveStore, then removes owned rules/restores each captured state and checks readback.",
+    "evidence": "Step8 is CLOSED SUCCESS after both phaseError and cleanupErrors checks. Named public firewall reports are among the bounded retained outputs; their archive bytes were not separately downloaded.",
+    "no_network_trace_claim": true
+  },
+  "evidence": {
+    "raw_log": {
+      "blob": "e5720306069e6c140b9cff1a5ce57bd06c1b3310",
+      "sha256": "c888c2a301dc71aa620210a865a93927cd90197aeded9ea1f6ddf39eb8b1223c",
+      "bytes": 185850,
+      "decoded_lines": 1777,
+      "collection": "Fetched only after completed-success job metadata; no active log was read."
+    },
+    "retained_public_reports": {
+      "line": 1701,
+      "value": {
+        "retained_files": 42,
+        "status": "PASS",
+        "total_bytes": 2296466
+      }
+    },
+    "artifact": {
+      "id": 15279818529,
+      "name": "configured-update-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+      "size_in_bytes": 554830,
+      "digest": "sha256:b129c17d7d51847bef817e127f6a1f4fce791b72792fdf08c4588467589a9d17",
+      "expired": false
+    },
+    "artifact_upload_corroborated": true,
+    "artifact_contents": "Archive not downloaded. Public log/report projections and the API/upload ID,size,SHA256 agree. Retention records42 public files,total2296466 uncompressed bytes.",
+    "private_binaries_or_payload_artifact": "Not claimed; the workflow retains bounded public diagnostics."
+  },
+  "limitations": {
+    "source_scope": "Exact immutable R1 A to exact T B only. X has changed packaged voice discovery and requires its separate current cycle.",
+    "X_required_run": 46187276774,
+    "X_source": "2856de32a2e463dd3a78864191512787af6242b9",
+    "X_status_at_receipt": "QUEUED_NO_RESULT_TRANSFER",
+    "production_publisher": "NOT_CONFIGURED",
+    "exact_publisher": "synthetic owned TUF closure",
+    "production_rollout": "NOT_RUN",
+    "real_user_installation": "NOT_RUN",
+    "authenticode": "NOT_CLAIMED",
+    "nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "picker": "explicit owned synthetic offline-repository selection; no file-picker qualification",
+    "portable_results": "The separate T portable both-OS receipt47c266cdf01d181e73b4058121e465c52af4393d records880 cases; they are not added to these25 native checks.",
+    "no_new_runtime_or_quality_claim": "No actual voice/model, paid provider, language-quality or external updater endpoint qualification is inferred."
+  },
+  "changes": "Evidence only; no ref/source/test/workflow mutation."
+}
