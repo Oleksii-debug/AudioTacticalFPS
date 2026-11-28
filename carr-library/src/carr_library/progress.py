@@ -6,7 +6,7 @@ verification/commit has returned. Unknown totals stay indeterminate. The hub
 keeps a bounded latest snapshot rather than a queue of every worker update.
 It has no wx, audio renderer, network, or speech-engine dependency.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
@@ -69,7 +69,7 @@ class ProgressPreferences:
     def __post_init__(self):
         if self.mode not in MODES:
             raise ValueError('Choose Off, Beep, Speech, or Beep and Speech.')
-        _number(self.interval_seconds, 0.5, 60, 'Notification interval')
+        _number(self.interval_seconds, 0.5, 120, 'Notification interval')
         _number(self.volume, 0, 1, 'Notification volume')
         for key in ('muted', 'quiet', 'background', 'suppress_during_media'):
             if type(getattr(self, key)) is not bool:
@@ -194,15 +194,20 @@ def load_preferences(root):
     return ProgressPreferences() if raw is None else decode_preferences(raw)
 
 
-def save_preferences(root, preferences, *, expected_sha256=_UNSET):
+def save_preferences(root, preferences, *, expected_sha256=_UNSET,
+                     require_absent=False, source_guard=None):
     raw = encode_preferences(preferences)
+    if type(require_absent) is not bool:
+        raise ValueError('An absent-destination preference migration must be explicit.')
     if (expected_sha256 is not _UNSET and expected_sha256 is not None
             and (type(expected_sha256) is not str
                  or re.fullmatch('[0-9a-f]{64}', expected_sha256) is None)):
         raise ValueError('Saved progress settings could not be observed. Reopen settings before saving.')
     path = _checked_path(Path(root) / FILENAME)
-    with exclusive_writer(path.parent):
+    with exclusive_writer(path.parent), (source_guard if source_guard is not None else nullcontext()):
         _, current = preference_snapshot(path.parent)
+        if require_absent and current is not None:
+            raise FileExistsError('Current progress preferences already exist; migration will not replace them.')
         if expected_sha256 is not _UNSET and current != expected_sha256:
             raise ValueError('Progress preferences changed in another window. Reopen settings before saving.')
         temporary = None
@@ -214,7 +219,27 @@ def save_preferences(root, preferences, *, expected_sha256=_UNSET):
                 os.fsync(stream.fileno())  # Writable descriptor, including Windows.
             if preference_snapshot(path.parent)[1] != current:
                 raise ValueError('Progress preferences changed before saving. Reopen settings before saving.')
-            os.replace(temporary, path)
+            if require_absent:
+                from .audio.jobs import publish_noreplace
+                staged = temporary.lstat()
+                try:
+                    publish_noreplace(temporary, path)
+                except OSError:
+                    # A directory flush can fail after the no-replace move.
+                    # Acknowledge only this exact stage's verified publication.
+                    try:
+                        temporary.lstat()
+                    except FileNotFoundError:
+                        published = _checked_path(path).lstat()
+                        if ((published.st_dev, published.st_ino, published.st_size, published.st_mtime_ns)
+                                != (staged.st_dev, staged.st_ino, staged.st_size, staged.st_mtime_ns)
+                                or _read_preference_bytes(path.parent) != raw):
+                            raise
+                        temporary = None
+                    else:
+                        raise
+            else:
+                os.replace(temporary, path)
             temporary = None  # Publication committed; no later cleanup can target this old name.
             if hasattr(os, 'O_DIRECTORY'):
                 try:
