@@ -245,7 +245,11 @@ class ImportBatchStore:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temporary, path)
+            if create:
+                from ..audio.jobs import publish_noreplace
+                publish_noreplace(temporary, path)
+            else:
+                os.replace(temporary, path)
             if os.name != 'nt':
                 directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
                 try:
@@ -292,9 +296,18 @@ class ImportBatchStore:
         return _copy(record)
 
 
+    def plan_page(self, workspace, paths, *, collections=(), recursive=True,
+                  config=None, file_budget=5000, entry_budget=20000,
+                  timeout=60.0, cancelled=lambda: False):
+        """Review one bounded page using the existing version-2 scan contract."""
+        return self._plan_page(workspace, paths, collections=collections,
+            recursive=recursive, config=config, cancelled=cancelled,
+            file_budget=file_budget, entry_budget=entry_budget, timeout=timeout)
+
     def _plan_page(self, workspace, paths, *, collections=(), recursive=True,
                    config=None, cancelled=lambda: False, cursor=None,
-                   batch_id=None, previous=None):
+                   batch_id=None, previous=None, file_budget=None, entry_budget=None,
+                   timeout=120.0):
         from .batch_scan import MAX_EXISTING_ASSETS, scan_paths_page
         if (not isinstance(collections, (list, tuple)) or len(collections) > 128
                 or type(recursive) is not bool or not callable(cancelled)):
@@ -310,7 +323,8 @@ class ImportBatchStore:
                 'SELECT DISTINCT asset FROM catalog_edition WHERE workspace=? LIMIT ?',
                 (workspace, MAX_EXISTING_ASSETS + 1)))
         page = scan_paths_page(paths, recursive=recursive, existing_assets=existing,
-                               cursor=cursor, cancelled=cancelled)
+                               cursor=cursor, cancelled=cancelled, max_files=file_budget,
+                               max_entries=entry_budget, timeout=timeout)
         rows = [dict(row, row_id=uuid4().hex, work_id=uuid4().hex,
                      edition_id=uuid4().hex, request_id=uuid4().hex, result=None)
                 for row in page.rows]
@@ -331,7 +345,8 @@ class ImportBatchStore:
             self._store(record, create=True)
         return _copy(record)
 
-    def continue_scan(self, workspace, batch_id, *, cancelled=lambda: False):
+    def continue_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
+                      timeout=None, cancelled=lambda: False):
         """Publish one next page once; a lost reply reopens that same batch."""
         if not callable(cancelled):
             raise ValueError('A cancellation callback is required.')
@@ -365,11 +380,23 @@ class ImportBatchStore:
                     raise ValueError('The saved continuation belongs to another import scan.')
                 if cancelled():
                     raise InterruptedError('Import scan cancelled.')
+                # A prior no-replace publication may have committed before
+                # directory synchronization failed. Reconfirm durability before
+                # acknowledging the exact saved child on this retry.
+                from ..audio.jobs import _sync_directory
+                _sync_directory(self._path(next_id).parent)
                 return _copy(following)
+            bounds = {}
+            if file_budget is not None:
+                bounds['file_budget'] = file_budget
+            if entry_budget is not None:
+                bounds['entry_budget'] = entry_budget
+            if timeout is not None:
+                bounds['timeout'] = timeout
             return self._plan_page(workspace, scan['roots'],
                 collections=record['collections'], recursive=record['recursive'],
                 config=Config(**record['config']), cancelled=cancelled,
-                cursor=scan['cursor'], batch_id=next_id, previous=batch_id)
+                cursor=scan['cursor'], batch_id=next_id, previous=batch_id, **bounds)
 
     def get(self, workspace, batch_id):
         self._authorize(workspace)

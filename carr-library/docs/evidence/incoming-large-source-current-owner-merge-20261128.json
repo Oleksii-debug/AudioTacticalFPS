@@ -1,0 +1,279 @@
+{
+  "schema": "carr-incoming-large-source-merge/1",
+  "status": "SOURCE_CHECKPOINT_NOT_RUN",
+  "source": {
+    "base": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+    "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "incoming_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "scope": "Current import worker/retained original/batch schema extension; no application/root/UI/workflow/ref edits.",
+  "dependencies": [
+    {
+      "owner": "root",
+      "commit": "1f26f00e79674309fbad63bdf5dc91b8d86d85dc",
+      "paths": [
+        "src/carr_library/application.py",
+        "src/carr_library/__main__.py"
+      ],
+      "contract": "Explicit source_profile import/retention, FilePdfIngest/StreamedTextIngest choice, cancelled review API, plan_import_batch_page and continuation forwarding; import-large entrypoint."
+    },
+    {
+      "owner": "native",
+      "commit": "b8955f4c85b377681208e3e950b68b6f37f795f3",
+      "paths": [
+        "src/carr_library/extract/page_ocr.py",
+        "src/carr_library/reader/legacy_reading.py"
+      ],
+      "contract": "Shared _extract_page_document with retained ordinary FileAsset/cancellation; MAX_SOURCE_ORDINAL65536 independent from MAX_POSITIONS10000."
+    },
+    {
+      "owner": "capacity",
+      "commit": null,
+      "paths": [
+        "src/carr_library/pending_backup.py",
+        "src/carr_library/library_backup.py"
+      ],
+      "contract": "Version3 typed profile replay/backup budgets and explicit large-source backup capacity; preserve current pending-result asset guard and current batch-v2 scan metadata."
+    }
+  ],
+  "resolution": [
+    {
+      "area": "profiles",
+      "decision": "Retain exact TextProfile v1 schema/128MiB/8192 limits; add explicit large TXT/PDF schema, v3 requests and max7200s. Ordinary/default imports stay version1/max600s."
+    },
+    {
+      "area": "originals",
+      "decision": "Keep FileAsset overload, snapshot_original and legacy PDF manifest allowance. Explicit profiles use held streams and exact profile MIME/suffix. Actual native PDF input additionally retains MAX_PDF_BYTES=(1<<32)-1."
+    },
+    {
+      "area": "resources",
+      "decision": "Existing document_request original_bytes behavior unchanged for legacy. New v3 explicit streams use existing request with2GiB memory and bounded scratch at least profile.maximum_bytes*10+128MiB; POSIX child v3 address-space limit also2GiB."
+    },
+    {
+      "area": "publication",
+      "decision": "Current launch attempt, frozen metadata, canonical DB receipt and source-bound reconciliation unchanged. Version3 profile is added to the same exact identity schema."
+    },
+    {
+      "area": "review",
+      "decision": "Add cancellable bounded pending review and file-backed render action; current legacy FileAsset render shape and explicit text conversion encoding shape retained."
+    },
+    {
+      "area": "scan",
+      "decision": "Expose incoming plan_page/optional continuation budgets through current scan_paths_page and existing batch-v2 cursor/next_batch_id/previous_batch_id/request_sha256/review_required/unscanned_sources. Incoming alternate scan_pages namespace/schema is not adopted."
+    },
+    {
+      "area": "durability",
+      "decision": "Batch create uses existing publish_noreplace; reopening an already persisted successor reconfirms its directory durability. Retained-original staging recovery admits only fully accounted private twins with bounded inventory."
+    },
+    {
+      "area": "cli",
+      "decision": "New explicit import-large command preserves prepared request identity and forwards the selected trust_controller to open_existing_library; no ambient authority discovery."
+    }
+  ],
+  "unchanged_worker_boundaries": {
+    "reconciliation": {
+      "identical": true,
+      "before_sha256": "53b66c7d539a5e13873c0ae12bd70b2453b88533fb1ee4494ca8dfd07c499277",
+      "after_sha256": "53b66c7d539a5e13873c0ae12bd70b2453b88533fb1ee4494ca8dfd07c499277"
+    },
+    "runtime_bound_legacy_plan": {
+      "identical": true,
+      "before_sha256": "63f9065fffc2f06d5b4a7f1271124873101441a2af46ae4bd0c8486a2661e23a",
+      "after_sha256": "63f9065fffc2f06d5b4a7f1271124873101441a2af46ae4bd0c8486a2661e23a"
+    },
+    "retained_family": {
+      "identical": true,
+      "before_sha256": "98c28b750a82d94fd35c6ae6315222070c0c282efbd6ee03db19e6bdb844877c",
+      "after_sha256": "98c28b750a82d94fd35c6ae6315222070c0c282efbd6ee03db19e6bdb844877c"
+    },
+    "admission_settlement_before_reconciliation": {
+      "identical": true,
+      "before_sha256": "00c7c3990a4f114f94f48be21b23d7128ffc44d933d941f0ace55354c4cbd78c",
+      "after_sha256": "00c7c3990a4f114f94f48be21b23d7128ffc44d933d941f0ace55354c4cbd78c"
+    },
+    "owned_request_directory_and_invoke": {
+      "identical": true,
+      "before_sha256": "990f583134b8dd70072311411205033f80bb4f33d0a0993a4873d796c1d0917f",
+      "after_sha256": "990f583134b8dd70072311411205033f80bb4f33d0a0993a4873d796c1d0917f"
+    },
+    "legacy_isolated_pdf_renderer": {
+      "identical": true,
+      "before_sha256": "8558e0697eed5739dc98545270fbe0490bd5bbfd7054472bda1425526c965bfd",
+      "after_sha256": "8558e0697eed5739dc98545270fbe0490bd5bbfd7054472bda1425526c965bfd"
+    }
+  },
+  "test_function_counter": {
+    "tests.ingest.test_large_source_profiles": {
+      "test_profile_refuses_unbounded_or_coerced_allowance": 12,
+      "test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged": 2,
+      "test_absolute_source_ordinal_is_separate_from_selected_position_count": 1,
+      "test_request_version_and_profile_cannot_be_crossed": 1,
+      "test_pdf_parser_cannot_request_one_unbounded_read": 5,
+      "test_pdf_reader_cancellation_and_zero_length_contract": 1,
+      "test_current_pdf_parsers_use_independent_held_cursors_and_original_hash": 1,
+      "test_pdf_complete_hash_rejects_same_size_changed_source": 1,
+      "test_actual_owned_large_txt_profile_keeps_exact_crlf_and_frozen_identity": 1,
+      "test_actual_owned_file_pdf_preserves_review_authority": 1,
+      "test_original_inspection_cancellation_does_not_enter_native_parser": 1,
+      "test_cancelled_large_pdf_review_does_not_launch_renderer_or_save_approval": 1,
+      "test_actual_pypdf_integer_stream_length_preserves_bounded_read_contract": 1
+    },
+    "tests.e2e.test_large_import_cli": {
+      "test_cli_import_and_reopened_resume_keep_profile_and_original": 1,
+      "test_invalid_cli_choices_do_not_create_a_library_or_read_a_source": 6,
+      "test_large_source_cli_refuses_a_saved_request_from_another_library": 1
+    },
+    "tests.e2e.test_large_source_fixture": {
+      "test_streamed_fixture_produces_real_late_source_positions_and_digest": 1,
+      "test_real_incremental_pdf_fixture_keeps_current_parser_and_render_semantics": 1,
+      "test_independent_large_pdf_allowance_is_admitted_before_any_fixture": 1,
+      "test_actual_large_worker_policy_requires_explicit_fixture_admission_and_preserves_other_limits": 1,
+      "test_pdf_admission_covers_existing_worker_reservation_not_only_copied_originals": 1
+    },
+    "tests.ingest.test_source_profile_compatibility": {
+      "test_legacy_pdf_request_identity_keeps_exact_original_shape": 2,
+      "test_legacy_text_profile_retains_its_exact_schema_with_explicit_suffix": 1,
+      "test_explicit_profile_never_acquires_legacy_pdf_launch_budget": 3,
+      "test_publication_identity_rejects_crossed_profile_version": 4,
+      "test_legacy_pdf_catalog_admission_does_not_require_new_profile_or_read_configs": 2,
+      "test_large_text_catalog_bytes_still_require_exact_sealed_profile": 2,
+      "test_large_pdf_keeps_existing_native_unsigned_long_byte_ceiling": 1,
+      "test_profiled_retention_cancellation_preserves_original_and_existing_receipt": 3,
+      "test_legacy_file_asset_overload_keeps_original_bytes_and_current_identity": 1,
+      "test_small_page_budget_preserves_current_cursor_schema_and_saved_child": 1,
+      "test_explicit_scan_budgets_fail_before_any_batch_publication": 5,
+      "test_page_create_never_replaces_foreign_target_after_preflight": 1,
+      "test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement": 1
+    }
+  },
+  "authored_cases": 69,
+  "old_tests_retained": true,
+  "fixture_size_claim": "Only source declarations and small synthetic tests are added. The actual multi-GiB acceptance script is retained as an explicit future measurement; no throughput, parser, OCR, Windows or large-size execution claim.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "base_sha": null,
+      "sha256": "61587dac063261194c0e94b9f3dc0529e6cc3c85e137d76a1044479fb57094b0",
+      "reason": "New explicit profiles, exact legacy FileAsset PDF catalog fallback retained; TXT still needs a sealed profile.",
+      "utf8_bytes": 5863
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+      "base_sha": null,
+      "sha256": "d625ac1e8608f5ed91d22cc37626f9beae741db69353def7dab4a13d10fcd000",
+      "reason": "Incoming held dual-reader adapter with existing Windows FPDF uint32 maximum preserved.",
+      "utf8_bytes": 6459
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "base_sha": null,
+      "sha256": "192d6f034895d47d5d6864970103a947d3508e0bda59b7377a21b5896d114714",
+      "reason": "Selected typed file-backed implementation; current legacy schemas/public methods retained; depends on merged worker/review/source profiles.",
+      "utf8_bytes": 12540
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+      "base_sha": "737e9c822a2c64f4533b6d152e29769a532d6cc5",
+      "sha256": "cc76260921a224d422ca2b2252e556a1ba87ab4b63aeea922eb95ffeeae5c53f",
+      "reason": "Selected typed file-backed implementation; current legacy schemas/public methods retained; depends on merged worker/review/source profiles.",
+      "utf8_bytes": 10067
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "base_sha": "b7a22f9eb3859cdc424254526507c3a66b3bbb9e",
+      "sha256": "0cc7c91a2bf47a98833f731437ec3b589d1ed4ac40d0144848b9c31ef1125360",
+      "reason": "Selected typed file-backed implementation; current legacy schemas/public methods retained; depends on merged worker/review/source profiles.",
+      "utf8_bytes": 10313
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "base_sha": "9072f99a3bb142d97a6e822d0cb45b83492bdbc4",
+      "sha256": "5793d33e89077fe3f7dc61e34043484ea054d78d52e83ff834e813ace5c3ef8e",
+      "reason": "Version3 additive profile identity; v1 legacy PDF optional budget and v2 text shape unchanged.",
+      "utf8_bytes": 6759
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "base_sha": "4415ae29843a9f3728a4c68d2726efd6138288f5",
+      "sha256": "abbfde6775105828defe80da2db87dc56103f048572aa14c5f5029927c80a9b8",
+      "reason": "Preserve FileAsset overload/legacy PDF held copy; profile MIME/suffix dispatch and bounded incoming proven-staging recovery.",
+      "utf8_bytes": 17346
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+      "base_sha": "4ff5b16b9dd5c44a0edf4043f0c8a29f4dc782fd",
+      "sha256": "93cf27ff55c421ac9a8c5b7b98382ac1000016acee400c5dbea4ef7eda0776ab",
+      "reason": "Only shared profile dispatcher changes; current FileAsset/cancellation backup/copy branches retained.",
+      "utf8_bytes": 5971
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "base_sha": "8a1c06ab0828ee4519511d62c2c0ab1e2c7b9f82",
+      "sha256": "95d0d9685db93aa354d66908e1354bd8ea5af11b14766da9ecc9269d3475187d",
+      "reason": "Incoming public bounded-page API over unchanged current v2 cursor/restore/child identity schema; no alternate scan namespace.",
+      "utf8_bytes": 28893
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "base_sha": "22ea65b3ed5b6c218cd660d15b78e90aa05de338",
+      "sha256": "e334e2b8fc28507dd77b132a6f2a2c79ea4e120061ba15fc56b7718f044fb997",
+      "reason": "Selected version3/held file render/review hooks; preserve legacyPDF/explicitcodec/owned settlement/admission-release/publication reconciliation.",
+      "utf8_bytes": 62003
+    },
+    {
+      "path": "carr-library/src/carr_library/large_import_cli.py",
+      "base_sha": null,
+      "sha256": "37da19a151ab1ea4b90516563e8b33009db9c216616fbb305ab683dc64a0677b",
+      "reason": "Incoming explicit large-source command preserves prepared-request durability; selected trust controller forwarded to existing-library binding.",
+      "utf8_bytes": 4322
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "base_sha": null,
+      "sha256": "236fbc23762fb376d416c692f5b99cfbc3b399517a71c17e4ff2cb6f866601f2",
+      "incoming_blob": "6c757e83a84f059834db82864621ca67d75ed661",
+      "reason": "Exact incoming bounded source/fixture contract; not executed in this component.",
+      "utf8_bytes": 11857
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_import_cli.py",
+      "base_sha": null,
+      "sha256": "71b34789ef01db4dcdc5b32eb6a21c5ec47dc8466248e32bfb3436ef99df62e3",
+      "incoming_blob": "0e4d85641f3aa0e85cf0b2a53d5d381be4455eb3",
+      "reason": "Exact incoming bounded source/fixture contract; not executed in this component.",
+      "utf8_bytes": 4142
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+      "base_sha": null,
+      "sha256": "0eb54585705a4630f0e48a642c54af3dcd1afe0fab3636751f4e01ae7bcfcffe",
+      "incoming_blob": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+      "reason": "Exact incoming bounded source/fixture contract; not executed in this component.",
+      "utf8_bytes": 5480
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "base_sha": null,
+      "sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978",
+      "incoming_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "reason": "Exact incoming bounded source/fixture contract; not executed in this component.",
+      "utf8_bytes": 16257
+    },
+    {
+      "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+      "base_sha": null,
+      "sha256": "5afd512dd699e7f4a48bf3e2a1260d192c126cf16c771e41dc4719f289c01079",
+      "utf8_bytes": 10820
+    }
+  ],
+  "validation": {
+    "source_transformations": "Exact unique replacements and immutable-body checks completed in JavaScript.",
+    "python_compile": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN",
+    "composed_application": "NOT_RUN",
+    "refs_or_workflows_changed": false
+  },
+  "remaining_incoming_test_mapping": "Incoming alternate scan_pages tests require current-schema adaptation; new27 compatibility cases cover selected API/ownership/budget/replay seams while all existing current scan tests remain. Wider incoming audio/ASR/assistant composition is separate."
+}
