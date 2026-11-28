@@ -67,7 +67,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.office": {
         "relative": "carr_library/conversion/office.py",
-        "git_blob": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d"
+        "git_blob": "d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453"
     },
     "carr_library.conversion.worker": {
         "relative": "carr_library/conversion/worker.py",
@@ -239,19 +239,31 @@ def flat_document(kind, text):
         'ppt': '<office:presentation><draw:page draw:name="Slide1"><draw:frame>'
                '<draw:text-box><text:p>' + escape(text) + '</text:p></draw:text-box>'
                '</draw:frame></draw:page></office:presentation>',
-        'xls': '<office:spreadsheet><table:table table:name="Sheet1"><table:table-row>'
+        'xls': '<office:spreadsheet><table:table table:name="Sheet1" table:style-name="PlainSheet"><table:table-row>'
                '<table:table-cell office:value-type="string"><text:p>' + escape(text)
                + '</text:p></table:table-cell></table:table-row></table:table>'
                '</office:spreadsheet>',
     }[kind]
     mime = {'doc': 'text', 'ppt': 'presentation', 'xls': 'spreadsheet'}[kind]
+    # An explicit empty sheet page style keeps this synthetic plain-table
+    # fixture free of LibreOffice's default retained header/footer text. The
+    # real converter and reader still reject populated hidden page variants.
+    styles = ('''<office:automatic-styles>
+<style:style style:name="PlainSheet" style:family="table" style:master-page-name="PlainPage"/>
+<style:page-layout style:name="PlainLayout"/>
+</office:automatic-styles><office:master-styles>
+<style:master-page style:name="PlainPage" style:page-layout-name="PlainLayout">
+<style:header/><style:header-left/><style:header-first/>
+<style:footer/><style:footer-left/><style:footer-first/>
+</style:master-page></office:master-styles>''' if kind == 'xls' else '')
     return ('''<?xml version="1.0" encoding="UTF-8"?>
 <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
  xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
  office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.'''
-            + mime + '"><office:body>' + body + '</office:body></office:document>').encode('utf-8')
+            + mime + '">' + styles + '<office:body>' + body + '</office:body></office:document>').encode('utf-8')
 
 
 def palmdoc(text):

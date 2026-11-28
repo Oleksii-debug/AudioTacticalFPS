@@ -1,0 +1,275 @@
+{
+  "schema": "carr-current-remote-stt-root-review/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "component": "77e690503b38e19c59ff5f5e686044bd3121ce30",
+  "baseline": {
+    "commit": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "tree": "79c8b66fbd950c70807709b6ee9da51dfe3f3195",
+    "parent": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1425,
+    "live_changes": 5,
+    "records": 6,
+    "changed_paths": 11,
+    "manifest": "3068cd84597b4f6cc456123880a4457debe9c70f",
+    "full_tree_equal": true,
+    "product_python_unchanged": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/transcription_remote.py",
+      "sha": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "preimage": null,
+      "bytes": 31963,
+      "sha256": "cdce464bda0234786a8e12388a64f9075c41bf645b832b423713fb8fa64050bf",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "preimage": "d095586c56423b5ff272a381f5db8bc793277db5",
+      "bytes": 65391,
+      "sha256": "af2c1c9a9623a989dda49ad8962f095ff5f5687f572f15fc1de7dbaa5f820428",
+      "ops": 18,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "sha": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "preimage": "99989c1b4b1b61f8a4b6762de4ef66425c7741e3",
+      "bytes": 6900,
+      "sha256": "43f075c80a98857e6b26f11d83d456a4981d29cba9036eef3e86b80a655fdfaa",
+      "ops": 3,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "sha": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "preimage": "661b2c96204afffb304c7d2ee09fa4896f82cf18",
+      "bytes": 43738,
+      "sha256": "a56e3b361c0370217b1a5827d4f380a50671aca0b435f894999c3932866dbccb",
+      "ops": 5,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "sha": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "preimage": "7669220955adcd4fa03c326af26f426f0f0e7908",
+      "bytes": 50126,
+      "sha256": "f68bb7d215f9631a0ca822ce9f228382b77372043aeb5d87ce778a30d0435300",
+      "ops": 10,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_remote_worker.py",
+      "sha": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "preimage": null,
+      "bytes": 8301,
+      "sha256": "ba76c0a7f050523739369fad7004b23ab90eef9d93184c96f6992656cc463289",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_remote.py",
+      "sha": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "preimage": null,
+      "bytes": 18598,
+      "sha256": "66a47199d131d092a80af6bb5e9e05cb5b3667732dc9d266f0d0a19708efa5d0",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "sha": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "preimage": "867485146bcb90a60fab3ee23163d6c8f5626e8e",
+      "bytes": 35199,
+      "sha256": "a8339f59c0771b49c0c724a20b5b74cd4d57192eb60af3dae747323a66eaa7d3",
+      "ops": 4,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "preimage": "13aa48dfa9d158fd249704c2236947b39e54399a",
+      "bytes": 19532,
+      "sha256": "90d4923d760dcd27bfa08b5a52dc17b509857ab5a8c2b5416a5ef20730b7c00f",
+      "ops": 3,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "sha": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "preimage": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70",
+      "bytes": 9551,
+      "sha256": "0b3902efef6f921384bc5177c29d863d5292523b17871dd4062ff139d2a719e0",
+      "ops": 4,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_provider.py",
+      "sha": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "preimage": null,
+      "bytes": 14061,
+      "sha256": "d55319a45ddc5eda702e43aa9dc4e1037cb595e525a4eab0cf65c5be7e2a0306",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_service.py",
+      "sha": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "preimage": null,
+      "bytes": 27325,
+      "sha256": "960050b68c1b4c5918f1cc0a265def62f4808d0d70239deb7c03a31df41615c4",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_worker.py",
+      "sha": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "preimage": null,
+      "bytes": 17719,
+      "sha256": "d28065b209f0f764eb68d782f4f733929d310b45fbe628baf5e3f8470294a58f",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/tests/ui/test_remote_transcription.py",
+      "sha": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "preimage": null,
+      "bytes": 17385,
+      "sha256": "46cceca59e1b30bd8badaf00c3426eb7f140718ab554d9a9022d652cc44c2721",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/tests/remote_transcription_fixture.py",
+      "sha": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "preimage": null,
+      "bytes": 4907,
+      "sha256": "f39fb5330a4c3f890cc4dc4b5ec2fbdbe66f7f770608e586ca6f0d27d70bc744",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "sha": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "preimage": "d1768c20a857e8a52dea05ce6b6daa382805cf73",
+      "bytes": 19412,
+      "sha256": "d5d6610be634c8ab15dc603760b116485cafa78c9477e2bc35c3b43424d5ba2d",
+      "ops": 1,
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/REMOTE_TRANSCRIPTION.md",
+      "sha": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "preimage": null,
+      "bytes": 7810,
+      "sha256": "76ac5073984bb45a74e3e05f2612e66ed036b0029f74489d71fab09985ee1ccc",
+      "ops": 0,
+      "forward_inverse": "NEW_PATH"
+    }
+  ],
+  "test_proof": {
+    "checks": [
+      {
+        "path": "tests/test_remote_transcription_provider.py",
+        "count": 37,
+        "functions": 11
+      },
+      {
+        "path": "tests/test_remote_transcription_service.py",
+        "count": 52,
+        "functions": 18
+      },
+      {
+        "path": "tests/test_remote_transcription_worker.py",
+        "count": 16,
+        "functions": 9
+      },
+      {
+        "path": "tests/ui/test_remote_transcription.py",
+        "count": 22,
+        "functions": 9
+      },
+      {
+        "path": "tests/e2e/test_provider_gateway.py",
+        "count": 18,
+        "functions": 18
+      },
+      {
+        "path": "tests/e2e/test_provider_ledger_lifetime.py",
+        "count": 2,
+        "functions": 2
+      },
+      {
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "count": 11,
+        "functions": 11
+      },
+      {
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "count": 2,
+        "functions": 2
+      },
+      {
+        "path": "tests/test_transcription_service.py",
+        "count": 49,
+        "functions": 28
+      },
+      {
+        "path": "tests/storage/test_transcription_backup.py",
+        "count": 27,
+        "functions": 16
+      },
+      {
+        "path": "tests/test_transcription_exports.py",
+        "count": 12,
+        "functions": 12
+      },
+      {
+        "path": "tests/ui/test_transcription_dialog.py",
+        "count": 28,
+        "functions": 21
+      },
+      {
+        "path": "tests/ui/test_api_connections.py",
+        "count": 5,
+        "functions": 5
+      }
+    ],
+    "totals": {
+      "suites": 13,
+      "cases": 281,
+      "functions": 162
+    },
+    "pins": 50,
+    "all_literal_names": true,
+    "all_pins_current_overlay": true
+  },
+  "independent_peers": {
+    "provider_child": "e326190c0d1df7d53c5e491748822479a64336f7",
+    "final_text_and_worker_followup": "76cdd3195a33f57152aeb978b4b64c032e475177",
+    "retained_storage_recovery_ui": "a033ecdd41c444ece6490a54c071df0296d1bcf9",
+    "workflow": "448f8dc6809f8e7af33434b819b9375c5008885b"
+  },
+  "findings": [
+    "All 17 exact N preimages also match current N1, and all existing literal operations invert to the full original owners; exact UTF-8 lengths and immutable blob readbacks are verified.",
+    "Current typed request/gateway, exact one-recording review, retained transcription namespace, current process/lock/broker ownership, passive backup/export, and the existing desktop session are preserved. The reviewed route uses no second registry, execution stack, or backup owner.",
+    "The root reviewed provider deltas, local/remote routing and export/backup seams, UI entrypoint and disclosure guide, and read the accepted specialist peers for the bounded transport, owned child, private paid-response adoption and worker lifetime. Those specialist reviews remain separately attributable.",
+    "All 13 complete-suite maps, 281 expanded cases, 162 actual ordered function names, 50 source/test/companion pins and both source/installed commands bind the current overlay. All 24 workflow seed operations and their full inverse are exact.",
+    "The existing local UI fixture changes only an inert remote control member; compatibility suites retain actual local runtime, backup, export and provider behavior. Remote approval and local runtime authority remain separate.",
+    "Recovery requires the original actual completed usage row and exact retained data; it cannot relaunch a child or resend a paid request. Restored passive data conveys no active upload consent."
+  ],
+  "qualification": {
+    "python_or_yaml_execution": "NOT_RUN",
+    "focused_actions": "REQUIRED_AFTER_COMPOSITION",
+    "paid_provider": "NOT_RUN",
+    "production_tls": "NOT_RUN",
+    "recognition_quality": "NOT_RUN",
+    "native_keyboard_or_nvda": "NOT_RUN",
+    "refs_changed": false
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "carr-bounded-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "scope": "Current structured Studio marker schema, parser, metadata editor and render/publishing/admission/effect consumers only",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "before": "9f57f54b1596dd532f7d1cacfea374003eb33579",
+      "after": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "inverse": true,
+      "added": 80,
+      "removed": 10
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before": "5a4257866523115d0eca765fabead80c97eeb29d",
+      "after": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+      "inverse": true,
+      "added": 29,
+      "removed": 8
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "before": "170780d857610ca76d9ca6df385dbf909a1e5347",
+      "after": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+      "inverse": true,
+      "added": 17,
+      "removed": 5
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "before": "934cbdd5bc02b824155d53a658061a70b938b010",
+      "after": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+      "inverse": true,
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "before": "2697282ccd4beb36414c52202d51c795af2fbdb4",
+      "after": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+      "inverse": true,
+      "added": 3,
+      "removed": 1
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/markers.py",
+      "before": null,
+      "after": "09ff6c4be87d143e407babcf8d5620e8c240d013"
+    }
+  ],
+  "findings": [
+    "Version four carries an explicit audio_schema_version 1/2/3. Legacy to_dict removes both marker fields; legacy from_dict rejects hidden marker fields, while existing master/clip constraints are still enforced through the captured audio version.",
+    "Typed markers remain bounded to 1024, closed four-field data, current scene identities and exact sample-grid positions. They add no events, source assets or scene duration. Parser directives leave event numbering and audio settings unchanged.",
+    "The editor preserves untouched script lines and line endings, uses existing parse_script and digest contracts, and compares complete marker-erased audio plans before returning a change. No-op edit returns original script. Retained marker identities cannot silently migrate through ordered-scene changes or duplicate-title ambiguity.",
+    "Production uses render_schema_version for existing audio branches and disk admission; timeline metadata explicitly includes exact typed markers. Publishing rebinds the closed timeline to the same plan, source digest, audio version and each marker.",
+    "Effect editing preserves schema four and advances only its embedded audio version when mastering is introduced. No secondary project, render, backup or worker owner is introduced."
+  ],
+  "limits": {
+    "parser": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "pcm_or_cache_equality": "NOT_RUN",
+    "ui_and_draft_cas": "Outside this source-only peer",
+    "full_consumer_audit": "Author supplied; no claim of independent re-audit of every module",
+    "refs_changed": false
+  }
+}

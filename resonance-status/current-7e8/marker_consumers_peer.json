@@ -1,0 +1,67 @@
+{
+  "schema": "carr-current-studio-marker-tests-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "source_peer": "72b364e2035e22ea8cb661552d55b93b41a69852",
+  "suites": {
+    "tests/audio/test_markers.py": {
+      "git_blob": "41a64967f03193f272879398ff91ba43d90acb5a",
+      "count": 60,
+      "functions": {
+        "test_legacy_wire_is_independent_exact_data_without_marker_fields": 3,
+        "test_version_four_retains_the_exact_old_audio_contract_and_events": 3,
+        "test_closed_marker_wire_refuses_every_unreviewed_shape_or_hidden_audio": 23,
+        "test_direct_construction_cannot_hide_markers_in_legacy_or_literal_projects": 4,
+        "test_marker_directive_is_closed_and_never_becomes_an_event": 10,
+        "test_actual_editor_add_edit_remove_and_noop_preserve_exact_nonmarker_source": 1,
+        "test_marker_edit_preserves_original_cancellation_and_exact_unedited_snapshot": 3,
+        "test_retained_scene_ids_cannot_be_reused_by_an_ambiguous_script_edit": 5,
+        "test_unique_scene_text_edits_and_marker_only_duplicate_changes_remain_explicit": 1,
+        "test_editor_request_cannot_change_an_unselected_scene_or_add_authority": 6,
+        "test_all_supported_sample_grids_and_exact_collection_limit_remain_passive": 1
+      }
+    },
+    "tests/audio/test_marker_consumers.py": {
+      "git_blob": "65e84c8d7584bb417281a9ec159d54ea55c16faa",
+      "count": 29,
+      "functions": {
+        "test_real_pcm_and_all_node_caches_are_exact_across_marker_only_revisions": 3,
+        "test_measured_publication_refuses_unbound_marker_or_audio_metadata": 10,
+        "test_measured_marker_verification_retains_the_original_control_exception": 2,
+        "test_current_effect_editor_keeps_markers_and_the_explicit_audio_schema": 6,
+        "test_resource_admission_uses_the_unchanged_audio_schema_and_ignores_marker_distance": 3,
+        "test_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm": 4,
+        "test_marker_edit_still_reads_current_retained_clip_bytes_before_reusing_cache": 1
+      }
+    }
+  },
+  "companions": [],
+  "current_api_bindings": {
+    "models": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "production": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+    "publishing": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+    "markers": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+    "effects": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+    "admission": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+    "studio_controller": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+    "studio_backup": "4737a8abe42f52c46de876912e4c141db811e66c",
+    "managed": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+    "complete_library_backup": "acc61b61d195a3894bf1cc7e67a17694c65bf899"
+  },
+  "findings": [
+    "Independent exact legacy1/2/3 wire oracles agree with current parse defaults, event IDs and closed embedded schema4. All60 cases retain typed field bounds, sample-grid refusal, no-op/CRLF source identity, distinct markers/scene binding and original cancellation objects.",
+    "The29 consumer cases call actual current render_project, FFmpeg, measured publishing, RoleEffectEditor, production_request, StudioController and both existing backup owners. Their current argument/result/lock/history/restore APIs match the exact sources inspected.",
+    "Three audio schema cases require byte-identical real PCM/subtitles/chapters and hash/size/mtime-identical node cache, while real synthesis/role/clip/master calls are refused after the initial render. Fresh source mutation requires actual clip work; no synthetic cache receipt substitutes for execution.",
+    "Measured marker and clip negatives are checked through actual _segments and original stop objects. Far passive positions do not enter duration/resource estimates.",
+    "Complete-library and studio snapshot tests preserve saved/recovery draft histories, original bytes/cache and relocated outputs through actual independent restore APIs. The exact current controller preparation/acceptance methods, save/recover and render ownership were inspected."
+  ],
+  "limits": {
+    "python_parse": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "ffmpeg": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "cache_runtime": "NOT_RUN"
+  },
+  "refs_changed": false
+}

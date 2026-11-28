@@ -27,8 +27,26 @@ from .conftest import Repository
 from .test_managed_installation import managed, maintenance, _assert_original
 
 
+def _identity_only_vault(monkeypatch):
+    """Portable authority checks never read or provision a Windows credential."""
+    if os.name == 'nt':
+        return
+    from carr_library.security import anchors
+    class NoCredentialAccess:
+        def get(self, *args, **kwargs):
+            pytest.fail('Portable identity validation cannot read a credential.')
+        def put(self, *args, **kwargs):
+            pytest.fail('Portable identity validation cannot provision a credential.')
+        def delete(self, *args, **kwargs):
+            pytest.fail('Portable identity validation cannot delete a credential.')
+    # Keep the actual WindowsVaultAnchor validation and binding calculation.
+    # Only its platform-specific credential constructor is an explicit double.
+    monkeypatch.setattr(anchors, 'WindowsCredentialVault', NoCredentialAccess)
+
+
 @pytest.fixture
-def configuration(tmp_path, repository):
+def configuration(tmp_path, repository, monkeypatch):
+    _identity_only_vault(monkeypatch)
     runtime, root, work, library = [tmp_path / name for name in ('external-host', 'installed', 'work', 'research')]
     for path in (runtime, root, work, library):
         path.mkdir()

@@ -1,0 +1,71 @@
+{
+  "schema": "carr-bounded-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "scope": "Current remote transcription typed request, explicit approval, multipart/Gateway/transport and actual-owned-child fixture/API seams only",
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/transcription_remote.py",
+      "after": "0e0b7bb14b0d02135d7f56cc09999cf53b293f61",
+      "reviewed": "Request/multipart/response and current-profile/directory/retained binding functions used by Gateway and child; complete storage/restore peer remains separate"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "d095586c56423b5ff272a381f5db8bc793277db5",
+      "after": "3b3bf9119d36238370a2524abee75c16645c5ba5"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_remote_worker.py",
+      "after": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "reviewed": "Complete child source"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "after": "4138b96f53e4d44faff50484b0b7fee36d67cadf",
+      "reviewed": "prepare_remote/review_remote/run_remote/control/_admission/_publish_remote actual parent interfaces"
+    }
+  ],
+  "tests": [
+    {
+      "path": "carr-library/tests/test_remote_transcription_provider.py",
+      "sha": "1c5fbf1a24eadfd419eaa07f3933d617058351f6",
+      "cases": 34,
+      "functions": 10
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_worker.py",
+      "sha": "eb34dc613e8142197c06055772ecb0c299a98cb5",
+      "cases": 16,
+      "functions": 9
+    }
+  ],
+  "companions": [
+    {
+      "path": "carr-library/tests/remote_transcription_fixture.py",
+      "sha": "3d65ba3946aa0d5024a5932641098af0220cdac1"
+    }
+  ],
+  "primary_api": {
+    "url": "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
+    "read_date": "2026-11-28",
+    "confirmed": "The official batch API supports multipart selected-file upload, scribe_v2, word timestamps and the explicitly false optional feature flags. Normal logging is explicitly enabled. No account, price or model-quality qualification is derived from the documentation."
+  },
+  "findings": [
+    "Typed transcription is excluded from ordinary text ProviderRequest. Dedicated exact ElevenLabs profile, request fingerprint, one-call APPROVED_REMOTE approval and fresh finite review are required before reading selected audio. No source URL or cloud-storage input is admitted.",
+    "AudioUpload uses the current held reader and fresh regular-file/hard-link checks, bounded 24 MiB size and actual SHA. Multipart contains fixed field names and selected-audio suffix filename, not the private original basename or path. Expiry is rechecked after bytes, before vault and before transmission.",
+    "Gateway preserves existing request fingerprints/routes for other capabilities. Current DirectTransport retains address-pinned HTTPS, global-address requirement, no redirect/proxy/retry, actual total deadline and exact bounded response length/type. Transcription adds only the fixed multipart route/content type and 8 MiB JSON response boundary.",
+    "The complete child binds real library/namespace/job/work identities, exact definition/attempt/profile/ephemeral approval and original current ledger. Parent run_remote retains existing locks, broker lease and owned_tree through actual capture_process settlement, including AudioCleanupPending; ephemeral request disposal follows settlement while failed paid-response publication preserves call-data.",
+    "Provider34 uses actual selected files and SQLite ledger with lowest transport doubles, exact MIME parsing, changed-byte/suffix/hard-link refusal, review-expiry boundaries and uncertain/no-resend output handling. Count expansion is 5+1+8+3+2+8+1+4+1+1.",
+    "Child16 uses current actual capture_process/JobProcess and transparent real constructor observation. Only the child credential/transport boundary is synthetic at the fixed entry point; unchanged -I/-B/-X utf8 bootstrap/argv and 120-second production child budget remain. Tests observe real stream/native-handle/lease settlement, no resend, stop/profile mutation, retained paid data and request/digest/alias rejection. The one-second negative child control is an injected test-only ownership budget; no product timeout is changed.",
+    "Existing current jobs regular/verified_reader, transcription_state regular and Windows JobProcess fields match fixture assertions. No concrete source or fixture/API blocker was found in this bounded seam."
+  ],
+  "limits": {
+    "python_parser": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "paid_provider_requests": "NOT_RUN",
+    "real_acoustic_or_language_quality": "NOT_QUALIFIED",
+    "complete_storage_ui_and_backup": "Separate peer responsibility",
+    "new_ci_gate_and_companion_staging": "Not reviewed here",
+    "refs_changed": false
+  }
+}

@@ -101,8 +101,10 @@ def test_update_check_outage_preserves_reading_permission_and_starts_no_apply(co
 
 @pytest.mark.parametrize('kind', ['prepared', 'recipe'])
 @pytest.mark.parametrize('field', ['endpoint', 'tls_ca_pem'])
-def test_local_apply_never_reinterprets_network_configuration(configuration, recipe, kind, field):
-    selected = configuration if kind == 'prepared' else recipe
+def test_local_apply_never_reinterprets_network_configuration(request, kind, field):
+    # Each variant owns only its intended runtime; the two fixtures deliberately
+    # use the same private destination name and must not coexist in one case.
+    selected = request.getfixturevalue('configuration' if kind == 'prepared' else 'recipe')
     value = json.loads(selected.raw)
     value['repository'][field] = ('https://synthetic.invalid/updates/' if field == 'endpoint'
                                   else 'Unreviewed trust material')

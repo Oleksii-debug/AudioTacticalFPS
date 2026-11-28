@@ -217,16 +217,51 @@ def _runtime_lease(selection):
         yield
 
 
+def _stage_directory(path, *, live=False):
+    """Keep strict path checks; normalize only a proven live disappearance."""
+    try:
+        return checked_directory(path)
+    except ValueError as error:
+        if (not live or type(error) is not ValueError
+                or error.args != ('The project directory does not exist.',)):
+            raise
+        selected = Path(path).absolute()
+        try:
+            selected.lstat()
+        except FileNotFoundError as missing:
+            # A missing child is harmless only below a currently safe ancestor.
+            # Do not turn permissions, links, files or a reappeared name into
+            # absence, and do not modify the strict pre/post native audits.
+            for ancestor in selected.parents:
+                try:
+                    ancestor.lstat()
+                except FileNotFoundError:
+                    continue
+                checked_directory(ancestor)
+                try:
+                    selected.lstat()
+                except FileNotFoundError:
+                    raise missing from error
+                break
+        raise
+
+
 def _stage_file(path, *, live=False):
     """Inspect owned staging without opening a live Windows writer for data."""
     if not live or os.name != 'nt':
-        return regular_file(path)
+        try:
+            return regular_file(path)
+        except ValueError as error:
+            if (live and type(error) is ValueError
+                    and error.args == ('The project directory does not exist.',)):
+                _stage_directory(Path(path).parent, live=True)
+            raise
     from ..audio.jobs import _windows_descriptor
     from ..audio.paths import filename_component
 
     result = Path(path).absolute()
     filename_component(result.name)
-    parent = checked_directory(result.parent)
+    parent = _stage_directory(result.parent, live=live)
     before = parent.stat()
     text = str(result)
     if not text.startswith('\\\\?\\'):
@@ -241,7 +276,7 @@ def _stage_file(path, *, live=False):
     if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
             or getattr(info, 'st_file_attributes', 0) & 0x400):
         raise ValueError('The file must be regular and must not have links or reparse points.')
-    after = checked_directory(result.parent).stat()
+    after = _stage_directory(result.parent, live=live).stat()
     if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
         raise ConversionError('Private LibreOffice staging parent was replaced.')
     return info
@@ -268,7 +303,7 @@ def _stage_usage(stage, maximum, deadline, *, live=False):
                         if stat.S_ISDIR(info.st_mode):
                             if depth >= 16:
                                 raise ConversionError('Selected LibreOffice staging exceeds its depth budget.')
-                            pending.append((checked_directory(entry.path), depth + 1))
+                            pending.append((_stage_directory(entry.path, live=live), depth + 1))
                         else:
                             info = _stage_file(entry.path, live=live)
                             if info.st_nlink != 1:

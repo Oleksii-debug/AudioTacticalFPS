@@ -203,10 +203,13 @@ def show_api_connections(frame):
             elif provider in TRANSLATION_PROVIDERS:
                 local, capabilities = provider == LOCAL_TRANSLATION_PROVIDER, ('translation',)
             else:
-                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])
+                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects',
+                    'Speech transcription (scribe_v2; separate exact audio upload review)'])
                 if cap is None:
                     return
-                local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
+                local, capabilities = False, (('tts', 'music', 'sound_effects', 'transcription')[cap],)
+                if cap == 3:
+                    fields['model'] = 'scribe_v2'
             advanced = provider == 'google-translation-v3'
             key = '' if provider == LOCAL_TRANSLATION_PROVIDER else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
@@ -288,6 +291,11 @@ def show_api_connections(frame):
         def run(self, event):
             try:
                 profile = self.selected()
+                if profile.capabilities == ('transcription',):
+                    from .transcription_remote import show_remote_transcription
+                    self.EndModal(wx.ID_OK)
+                    wx.CallAfter(show_remote_transcription, frame)
+                    return
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
                     self.EndModal(wx.ID_OK)

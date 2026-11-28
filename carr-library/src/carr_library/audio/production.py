@@ -17,7 +17,7 @@ from . import ffmpeg as audio
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
-from .models import (Clip, Effect, Line, MusicCue, Pause, ProductionPlan, Role, Scene,
+from .models import (Clip, Effect, Line, Marker, MusicCue, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
 
 
@@ -40,6 +40,11 @@ Bob: Hello again.
 [sound door.wav gain=0.5 pan=right]
 [clip rain.wav id=rain-bed start=0 trim_start=1 duration=20 gain_db=-18 track=ambience fade_in=1 fade_out=2]
 [duration 25]
+[marker id=review-start scene=scene-000001 position=1.25 label="Review this moment"]
+
+Markers are named, scene-relative metadata aligned to the selected sample rate.
+They preserve the existing audio contract and never add audio or extend a scene.
+Choose an existing scene identity from the plan; up to 1024 markers per project.
 
 Clips overlay the chapter timeline without moving spoken lines. Supported clip
 tracks: sfx, ambience, music, microphone. Clip start and trim are seconds;
@@ -117,6 +122,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     settings = {}
     used_roles = set()
     master_effects, master_configured = [], False
+    markers = []
 
     def event_id():
         nonlocal serial
@@ -198,6 +204,14 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     clip_id = p.pop('id', None) or ('clip-' + event_id())
                     clips.append(Clip(clip_id, parts[1], **p))
                     version = max(version, 2)
+                elif kind == 'marker':
+                    from .models import MAX_MARKERS
+                    if len(markers) >= MAX_MARKERS:
+                        raise ValueError('Choose at most 1024 scene markers.')
+                    p = _options(parts[1:], ('id', 'scene', 'position', 'label'))
+                    if set(p) != {'id', 'scene', 'position', 'label'}:
+                        raise ValueError('A marker needs id, scene, position and label.')
+                    markers.append(Marker(p['id'], p['scene'], float(p['position']), p['label']))
                 elif kind == 'duration' and len(parts) == 2:
                     if minimum_duration:
                         raise ValueError('Set the chapter minimum duration once.')
@@ -260,7 +274,10 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     finish(len(script_lines))
     if version == 3:
         settings['master_effects'] = tuple(master_effects)
-    return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes), schema_version=version, **settings)
+    if markers:
+        settings.update(markers=tuple(markers), audio_schema_version=version)
+    return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes),
+                          schema_version=4 if markers else version, **settings)
 
 
 def add_role_effect(script, role_name, effect, *, voice='sapi5:default', language='en'):
@@ -568,7 +585,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
-    if plan.schema_version >= 3:
+    if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
     run_key = digest(run_settings)
@@ -896,20 +913,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 chapters.append({'id': scene.id, 'title': scene.title, 'start_frame': position,
                                  'end_frame': position + mixed_info['frames'], 'sample_rate': plan.sample_rate})
                 row = {'scene_id': scene.id, 'events': timed}
-                if plan.schema_version >= 2:
+                if plan.render_schema_version >= 2:
                     row['clips'] = clip_timeline
                     row['minimum_duration'] = scene.minimum_duration
                 timeline.append(row)
                 position += mixed_info['frames']
                 checkpoint(f'Chapter {scene_index+1} is complete and saved.')
 
-            cache.reserve(position * 4 * (2 + (4 if plan.schema_version >= 3 else 0) + (plan.output_format != 'wav')
+            cache.reserve(position * 4 * (2 + (4 if plan.render_schema_version >= 3 else 0) + (plan.output_format != 'wav')
                 + (len(role_names) + 2 + (4 if any(s.clips for s in plan.scenes) else 0) if plan.export_stems else 0)) + 1024 ** 2)
             scene_identities = verify_dependencies(scene_audio)
             staged_output = checked_directory(temp / 'finished', create=True)
             master = staged_output / 'master.wav'
             master_report = None
-            if plan.schema_version >= 3:
+            if plan.render_schema_version >= 3:
                 from .mastering import MASTER_REVISION, process_master, split_master
                 assembled, assembled_info = cached({'kind': 'master_assembly',
                     'parts': [info['sha256'] for _, info in scene_audio], 'rate': plan.sample_rate},
@@ -966,8 +983,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
                             item['role'] + ': ' + item['text'], ''])
             _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
-            atomic_json(staged_output / 'timeline.json', {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
-                'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline})
+            timeline_value = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
+                'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
+            if plan.schema_version == 4:
+                timeline_value.update(audio_schema_version=plan.render_schema_version,
+                                      markers=[asdict(marker) for marker in plan.markers])
+            atomic_json(staged_output / 'timeline.json', timeline_value)
             metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
             for chapter in chapters:
                 metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',

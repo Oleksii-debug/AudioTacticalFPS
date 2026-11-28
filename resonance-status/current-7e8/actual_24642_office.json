@@ -1,0 +1,1180 @@
+{
+  "schema": "carr-current-office-actual/1",
+  "status": "PORTABLE_PASS_NATIVE_FAILED",
+  "commit": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+  "tree": "79c8b66fbd950c70807709b6ee9da51dfe3f3195",
+  "workflow": "e230ea90d6b39536c15f4779a55c0d86db97fa58",
+  "run_id": 46147350807,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46147350807",
+  "portable_jobs": [
+    {
+      "job_id": 140986232418,
+      "key": "office-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "bytes": 165020,
+        "sha256": "b656ea8046130919b8e471367c357f7cf3c1b87dccf62b76b8d08e57b00bd88f"
+      },
+      "verdict": {
+        "declared_python_count": 383,
+        "native_converters": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.67,
+              "passed": 38,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 3.2,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.31,
+              "passed": 55,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 1.12,
+              "passed": 38,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 3.35,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.3,
+              "passed": 55,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job_id": 140986232365,
+      "key": "office-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "bytes": 163501,
+        "sha256": "5dbcded7e271ef3a3ca6940eab8b15e55156064186c50d5a9ed64bfa37afb855"
+      },
+      "verdict": {
+        "declared_python_count": 383,
+        "native_converters": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 2.42,
+              "passed": 38,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 20.48,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.45,
+              "passed": 55,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 3.08,
+              "passed": 38,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 12.52,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.42,
+              "passed": 55,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    }
+  ],
+  "native": {
+    "job_id": 140986232174,
+    "status": "completed",
+    "conclusion": "failure",
+    "log": {
+      "bytes": 175665,
+      "sha256": "a8a53e32a0ad7d6d2609b30b331d58091e6992edfaa8ce7b626062cdcb7612ef"
+    },
+    "diagnostics": [
+      {
+        "schema": "carr-current-office-acceptance/1",
+        "result": "FAIL",
+        "mode": "source",
+        "stage": "conversion_xls",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "selected_runtime_before",
+          "selected_runtime_version",
+          "actual_binary_fixture_doc",
+          "conversion_doc",
+          "actual_binary_fixture_ppt",
+          "conversion_ppt",
+          "actual_binary_fixture_xls",
+          "resource_leases_released",
+          "selected_runtime_after",
+          "temporary_files_removed",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "The existing document reader could not produce a complete derivative. ValueError: Hidden document text requires review.",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 814, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 788, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 692, in qualify\n    result = converter.extract(source, 'reading.txt', broker=broker)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\conversion\\service.py\", line 142, in extract\n    return self._extract(source, output, cancelled=lease.cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\conversion\\service.py\", line 229, in _extract\n    raise ConversionError('The existing document reader could not produce a complete derivative. ' +\ncarr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ValueError: Hidden document text requires review.\n",
+          "type": "ConversionError"
+        },
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version",
+            "pid": 2412,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_doc",
+            "pid": 6804,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_doc",
+            "pid": 7652,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_ppt",
+            "pid": 816,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_ppt",
+            "pid": 960,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_xls",
+            "pid": 2088,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_xls",
+            "pid": 748,
+            "request_directory_removed": true,
+            "returncode": 2
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "diagnostic_xls_intermediate",
+            "pid": 752,
+            "request_directory_removed": null,
+            "returncode": 0
+          }
+        ],
+        "xls_intermediate_diagnostic": {
+          "archive": {
+            "bytes": 9948,
+            "git_blob": "e197b28259ab9b0edd30c20eaa886f7f74f550d5",
+            "identity": [
+              3257214654,
+              1125899906867181,
+              33206,
+              1,
+              9948,
+              1795870916947128800,
+              1795870916947128800
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-r1rdwid2\\xls-intermediate-diagnostic\\office-output\\original.ods",
+            "sha256": "716aebc3cf1bee877fe541404b88c5c1ae439127694d53707b8d1eb306a4c96d"
+          },
+          "fixed_input_filter": "MS Excel 97",
+          "fixed_output_filter": "calc8",
+          "native_export_seconds": 40,
+          "private_profile_sha256": "62f2ee49b0ac776364c7e264b82ec853485d22167ead04b5b3c42c836e9e987d",
+          "qualification": "No conversion success or document-visibility approval is inferred.",
+          "source_after": {
+            "bytes": 5632,
+            "git_blob": "8ae422c53f4b38673a24a5d6b3d5f54750b69729",
+            "identity": [
+              3257214654,
+              1688849860288218,
+              33206,
+              1,
+              5632,
+              1795870900517175800,
+              1795870900517175800
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-r1rdwid2\\fixture-xls\\original.xls",
+            "sha256": "3158e7636d0f18cbf0def76a46c8acdec54fbdd69f9551302cc7e442d70f4462"
+          },
+          "source_before": {
+            "bytes": 5632,
+            "git_blob": "8ae422c53f4b38673a24a5d6b3d5f54750b69729",
+            "identity": [
+              3257214654,
+              1688849860288218,
+              33206,
+              1,
+              5632,
+              1795870900517175800,
+              1795870900517175800
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-r1rdwid2\\fixture-xls\\original.xls",
+            "sha256": "3158e7636d0f18cbf0def76a46c8acdec54fbdd69f9551302cc7e442d70f4462"
+          },
+          "status": "OBSERVED_ONLY",
+          "visibility_attribute_reference_git_blob": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+          "xml": {
+            "content.xml": {
+              "bytes": 4639,
+              "complete_utf8_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:rpt=\"http://openoffice.org/2005/report\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:dr3d=\"urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:ooow=\"http://openoffice.org/2004/writer\" xmlns:oooc=\"http://openoffice.org/2004/calc\" xmlns:field=\"urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:xforms=\"http://www.w3.org/2002/xforms\" xmlns:tableooo=\"http://openoffice.org/2009/table\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:drawooo=\"http://openoffice.org/2010/draw\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:math=\"http://www.w3.org/1998/Math/MathML\" xmlns:form=\"urn:oasis:names:tc:opendocument:xmlns:form:1.0\" xmlns:script=\"urn:oasis:names:tc:opendocument:xmlns:script:1.0\" xmlns:dom=\"http://www.w3.org/2001/xml-events\" xmlns:formx=\"urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:grddl=\"http://www.w3.org/2003/g/data-view#\" xmlns:css3t=\"http://www.w3.org/TR/css3-text/\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" office:version=\"1.4\"><office:scripts/><office:font-face-decls><style:font-face style:name=\"Arial\" svg:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Arial1\" svg:font-family=\"Arial\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Microsoft YaHei\" svg:font-family=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Times New Roman\" svg:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/></office:font-face-decls><office:automatic-styles><style:style style:name=\"co1\" style:family=\"table-column\"><style:table-column-properties fo:break-before=\"auto\" style:column-width=\"0.8882in\"/></style:style><style:style style:name=\"ro1\" style:family=\"table-row\"><style:table-row-properties style:row-height=\"0.178in\" fo:break-before=\"auto\" style:use-optimal-row-height=\"false\"/></style:style><style:style style:name=\"ta1\" style:family=\"table\" style:master-page-name=\"PageStyle_5f_Sheet1\"><style:table-properties table:display=\"true\" style:writing-mode=\"lr-tb\"/></style:style><style:style style:name=\"ce1\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:padding=\"0.028in\"/></style:style></office:automatic-styles><office:body><office:spreadsheet><table:calculation-settings table:case-sensitive=\"false\" table:use-regular-expressions=\"false\" table:use-wildcards=\"true\" table:null-year=\"1950\"/><table:table table:name=\"Sheet1\" table:style-name=\"ta1\"><office:forms form:automatic-focus=\"false\" form:apply-design-mode=\"false\"/><table:table-column table:style-name=\"co1\" table:number-columns-repeated=\"257\" table:default-cell-style-name=\"ce1\"/><table:table-column table:style-name=\"co1\" table:number-columns-repeated=\"16127\"/><table:table-row table:style-name=\"ro1\"><table:table-cell office:value-type=\"string\" calcext:value-type=\"string\"><text:p>Synthetic selected-format reading document. Exact source remains separate.</text:p></table:table-cell><table:table-cell table:number-columns-repeated=\"256\"/></table:table-row><table:table-row table:style-name=\"ro1\" table:number-rows-repeated=\"1048574\"><table:table-cell table:number-columns-repeated=\"257\"/></table:table-row><table:table-row table:style-name=\"ro1\"><table:table-cell table:number-columns-repeated=\"257\"/></table:table-row></table:table><table:named-expressions/></office:spreadsheet></office:body></office:document-content>",
+              "observations": {
+                "matching_hidden_attribute_element_count": 0,
+                "nodes": 32,
+                "omitted_rows": 0,
+                "retained_rows": 1,
+                "rows": [
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-content"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}automatic-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}family": "table",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page-name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "ta1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}style"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}display": "true"
+                    },
+                    "hidden_attribute_matches": false,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}display": "true"
+                    },
+                    "node": 14,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}table-properties"
+                  }
+                ],
+                "visibility_attribute_count": 1
+              },
+              "sha256": "6d2e53f8875bb471b942f843f511e3cbb1ef6a4f68a442bdac047e1ac5ef4f4e"
+            },
+            "styles.xml": {
+              "bytes": 24864,
+              "complete_utf8_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-styles xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:rpt=\"http://openoffice.org/2005/report\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:dr3d=\"urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:ooow=\"http://openoffice.org/2004/writer\" xmlns:oooc=\"http://openoffice.org/2004/calc\" xmlns:field=\"urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:tableooo=\"http://openoffice.org/2009/table\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:drawooo=\"http://openoffice.org/2010/draw\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:math=\"http://www.w3.org/1998/Math/MathML\" xmlns:form=\"urn:oasis:names:tc:opendocument:xmlns:form:1.0\" xmlns:script=\"urn:oasis:names:tc:opendocument:xmlns:script:1.0\" xmlns:css3t=\"http://www.w3.org/TR/css3-text/\" xmlns:dom=\"http://www.w3.org/2001/xml-events\" xmlns:grddl=\"http://www.w3.org/2003/g/data-view#\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" office:version=\"1.4\"><office:font-face-decls><style:font-face style:name=\"Arial\" svg:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Arial1\" svg:font-family=\"Arial\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Microsoft YaHei\" svg:font-family=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Times New Roman\" svg:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/></office:font-face-decls><office:styles><style:default-style style:family=\"table-cell\"><style:table-cell-properties fo:wrap-option=\"wrap\"/><style:paragraph-properties style:tab-stop-distance=\"0.5in\"/><style:text-properties style:font-name=\"Arial\" fo:font-size=\"10pt\" fo:language=\"en\" fo:country=\"US\" style:font-name-asian=\"Microsoft YaHei\" style:font-size-asian=\"10pt\" style:language-asian=\"zh\" style:country-asian=\"CN\" style:font-name-complex=\"Arial1\" style:font-size-complex=\"10pt\" style:language-complex=\"hi\" style:country-complex=\"IN\"/></style:default-style><style:default-style style:family=\"graphic\"><style:graphic-properties svg:stroke-color=\"#3465a4\" draw:fill-color=\"#729fcf\" fo:wrap-option=\"no-wrap\" draw:shadow-offset-x=\"0.1181in\" draw:shadow-offset-y=\"0.1181in\" style:writing-mode=\"page\"/><style:paragraph-properties style:text-autospace=\"ideograph-alpha\" style:punctuation-wrap=\"simple\" style:line-break=\"strict\" style:font-independent-line-spacing=\"false\"><style:tab-stops/></style:paragraph-properties><style:text-properties style:use-window-font-color=\"true\" loext:opacity=\"0%\" fo:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"roman\" style:font-pitch=\"variable\" fo:font-size=\"12pt\" fo:language=\"en\" fo:country=\"US\" style:letter-kerning=\"true\" style:font-family-asian=\"&apos;Segoe UI&apos;\" style:font-family-generic-asian=\"system\" style:font-pitch-asian=\"variable\" style:font-size-asian=\"12pt\" style:language-asian=\"zh\" style:country-asian=\"CN\" style:font-family-complex=\"Tahoma\" style:font-family-generic-complex=\"system\" style:font-pitch-complex=\"variable\" style:font-size-complex=\"12pt\" style:language-complex=\"hi\" style:country-complex=\"IN\"/></style:default-style><style:style style:name=\"Default\" style:family=\"graphic\"/><style:style style:name=\"Note\" style:family=\"graphic\" style:parent-style-name=\"Default\"><style:graphic-properties draw:stroke=\"solid\" draw:marker-start=\"Arrowheads_20_1\" draw:marker-start-width=\"0.0787in\" draw:marker-start-center=\"false\" draw:fill=\"solid\" draw:fill-color=\"#ffffc0\" draw:auto-grow-height=\"true\" draw:auto-grow-width=\"false\" fo:padding-top=\"0.0394in\" fo:padding-bottom=\"0.0394in\" fo:padding-left=\"0.0394in\" fo:padding-right=\"0.0394in\" draw:shadow=\"visible\" draw:shadow-offset-x=\"0.0394in\" draw:shadow-offset-y=\"0.0394in\"/><style:text-properties style:font-name=\"Arial\" fo:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\" fo:font-size=\"10pt\" style:font-name-asian=\"Microsoft YaHei\" style:font-family-asian=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic-asian=\"system\" style:font-pitch-asian=\"variable\" style:font-size-asian=\"10pt\" style:font-name-complex=\"Arial1\" style:font-family-complex=\"Arial\" style:font-family-generic-complex=\"system\" style:font-pitch-complex=\"variable\" style:font-size-complex=\"10pt\"/></style:style><number:number-style style:name=\"N0\"><number:number number:min-integer-digits=\"1\"/></number:number-style><number:time-style style:name=\"N129\"><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:time-style style:name=\"N130\" number:truncate-on-overflow=\"false\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:time-style style:name=\"N131\"><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\" number:decimal-places=\"1\"/></number:time-style><number:number-style style:name=\"N132\"><number:scientific-number number:decimal-places=\"1\" number:min-decimal-places=\"1\" number:min-integer-digits=\"1\" number:min-exponent-digits=\"1\" number:exponent-interval=\"3\" number:forced-exponent-sign=\"true\"/></number:number-style><number:date-style style:name=\"N10129\" number:language=\"en\" number:country=\"US\"><number:month/><number:text>/</number:text><number:day/><number:text>/</number:text><number:year number:style=\"long\"/></number:date-style><number:date-style style:name=\"N10130\" number:language=\"en\" number:country=\"US\"><number:day/><number:text>-</number:text><number:month number:textual=\"true\"/><number:text>-</number:text><number:year/></number:date-style><number:date-style style:name=\"N10131\" number:language=\"en\" number:country=\"US\"><number:day/><number:text>-</number:text><number:month number:textual=\"true\"/></number:date-style><number:date-style style:name=\"N10132\" number:language=\"en\" number:country=\"US\"><number:month number:textual=\"true\"/><number:text>-</number:text><number:year/></number:date-style><number:time-style style:name=\"N10133\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text> </number:text><number:am-pm/></number:time-style><number:time-style style:name=\"N10134\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/><number:text> </number:text><number:am-pm/></number:time-style><number:time-style style:name=\"N10135\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/></number:time-style><number:time-style style:name=\"N10136\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:date-style style:name=\"N10137\" number:language=\"en\" number:country=\"US\"><number:month/><number:text>/</number:text><number:day/><number:text>/</number:text><number:year number:style=\"long\"/><number:text> </number:text><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/></number:date-style><number:number-style style:name=\"N10138P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:number-style><number:number-style style:name=\"N10138\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10138P0\"/></number:number-style><number:number-style style:name=\"N10139P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:number-style><number:number-style style:name=\"N10139\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10139P0\"/></number:number-style><number:currency-style style:name=\"N10140P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10140\" number:language=\"en\" number:country=\"US\"><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10140P0\"/></number:currency-style><number:currency-style style:name=\"N10141P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10141\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10141P0\"/></number:currency-style><number:currency-style style:name=\"N10142P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10142\" number:language=\"en\" number:country=\"US\"><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10142P0\"/></number:currency-style><number:currency-style style:name=\"N10143P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10143\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10143P0\"/></number:currency-style><style:style style:name=\"Default\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.028in\" style:rotation-align=\"none\"/><style:text-properties style:use-window-font-color=\"true\" style:font-name=\"Arial\" fo:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\" style:font-name-complex=\"Arial\" style:font-family-complex=\"Arial\" style:font-family-generic-complex=\"swiss\" style:font-pitch-complex=\"variable\"/></style:style><style:style style:name=\"Heading\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"24pt\" fo:font-style=\"normal\" fo:font-weight=\"bold\" style:font-size-asian=\"24pt\" style:font-style-asian=\"normal\" style:font-weight-asian=\"bold\" style:font-size-complex=\"24pt\" style:font-style-complex=\"normal\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Heading_20_1\" style:display-name=\"Heading 1\" style:family=\"table-cell\" style:parent-style-name=\"Heading\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"18pt\" style:font-size-asian=\"18pt\" style:font-size-complex=\"18pt\"/></style:style><style:style style:name=\"Heading_20_2\" style:display-name=\"Heading 2\" style:family=\"table-cell\" style:parent-style-name=\"Heading\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"12pt\" style:font-size-asian=\"12pt\" style:font-size-complex=\"12pt\"/></style:style><style:style style:name=\"Text\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Note\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:background-color=\"#ffffcc\" style:diagonal-bl-tr=\"none\" style:diagonal-tl-br=\"none\" fo:wrap-option=\"no-wrap\" fo:border=\"0.74pt solid #808080\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#333333\"/></style:style><style:style style:name=\"Footnote\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#808080\" fo:font-style=\"italic\" style:font-style-asian=\"italic\" style:font-style-complex=\"italic\"/></style:style><style:style style:name=\"Hyperlink\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#0000ee\" style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"#0000ee\"/></style:style><style:style style:name=\"Status\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Good\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ccffcc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#006600\"/></style:style><style:style style:name=\"Neutral\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ffffcc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#996600\"/></style:style><style:style style:name=\"Bad\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ffcccc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#cc0000\"/></style:style><style:style style:name=\"Warning\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#cc0000\"/></style:style><style:style style:name=\"Error\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#cc0000\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\" fo:font-weight=\"bold\" style:font-weight-asian=\"bold\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Accent\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-weight=\"bold\" style:font-weight-asian=\"bold\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Accent_20_1\" style:display-name=\"Accent 1\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#000000\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\"/></style:style><style:style style:name=\"Accent_20_2\" style:display-name=\"Accent 2\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#808080\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\"/></style:style><style:style style:name=\"Accent_20_3\" style:display-name=\"Accent 3\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#dddddd\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Result\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-style=\"italic\" style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\" fo:font-weight=\"bold\" style:font-style-asian=\"italic\" style:font-weight-asian=\"bold\" style:font-style-complex=\"italic\" style:font-weight-complex=\"bold\"/></style:style><draw:marker draw:name=\"Arrowheads_20_1\" draw:display-name=\"Arrowheads 1\" svg:viewBox=\"0 0 20 30\" svg:d=\"M10 0l-10 30h20z\"/><loext:theme loext:name=\"Office\"><loext:theme-colors loext:name=\"LibreOffice\"><loext:color loext:name=\"dark1\" loext:color=\"#000000\"/><loext:color loext:name=\"light1\" loext:color=\"#ffffff\"/><loext:color loext:name=\"dark2\" loext:color=\"#000000\"/><loext:color loext:name=\"light2\" loext:color=\"#ffffff\"/><loext:color loext:name=\"accent1\" loext:color=\"#18a303\"/><loext:color loext:name=\"accent2\" loext:color=\"#0369a3\"/><loext:color loext:name=\"accent3\" loext:color=\"#a33e03\"/><loext:color loext:name=\"accent4\" loext:color=\"#8e03a3\"/><loext:color loext:name=\"accent5\" loext:color=\"#c99c00\"/><loext:color loext:name=\"accent6\" loext:color=\"#c9211e\"/><loext:color loext:name=\"hyperlink\" loext:color=\"#0000ee\"/><loext:color loext:name=\"followed-hyperlink\" loext:color=\"#551a8b\"/></loext:theme-colors></loext:theme></office:styles><office:automatic-styles><number:number-style style:name=\"N2\"><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\"/></number:number-style><style:page-layout style:name=\"Mpm1\"><style:page-layout-properties style:first-page-number=\"continue\" style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\"/></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\"/></style:footer-style></style:page-layout><style:page-layout style:name=\"Mpm2\"><style:page-layout-properties style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\" fo:border=\"1.5pt solid #000000\" fo:padding=\"0.0071in\" fo:background-color=\"#c0c0c0\"><style:background-image/></style:header-footer-properties></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\" fo:border=\"1.5pt solid #000000\" fo:padding=\"0.0071in\" fo:background-color=\"#c0c0c0\"><style:background-image/></style:header-footer-properties></style:footer-style></style:page-layout><style:page-layout style:name=\"Mpm3\"><style:page-layout-properties style:num-format=\"1\" style:print-orientation=\"portrait\" fo:margin-top=\"0.7874in\" fo:margin-bottom=\"0.7874in\" fo:margin-left=\"0.7874in\" fo:margin-right=\"0.7874in\" style:scale-to=\"100%\" style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\"/></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\"/></style:footer-style></style:page-layout><style:style style:name=\"MT1\" style:family=\"text\"><style:text-properties style:use-window-font-color=\"true\" loext:opacity=\"0%\" style:text-outline=\"false\" style:text-line-through-style=\"none\" style:text-line-through-type=\"none\" style:text-position=\"0% 100%\" style:font-name=\"Times New Roman\" fo:font-size=\"12pt\" fo:font-style=\"normal\" fo:text-shadow=\"none\" style:text-underline-style=\"none\" fo:font-weight=\"normal\" style:font-size-asian=\"12pt\" style:font-style-asian=\"normal\" style:font-weight-asian=\"normal\" style:font-name-complex=\"Times New Roman\" style:font-size-complex=\"12pt\" style:font-style-complex=\"normal\" style:font-weight-complex=\"normal\"/></style:style></office:automatic-styles><office:master-styles><style:master-page style:name=\"Default\" style:page-layout-name=\"Mpm1\"><style:header><text:p><text:sheet-name>???</text:sheet-name></text:p></style:header><style:header-left style:display=\"false\"/><style:header-first style:display=\"false\"/><style:footer><text:p>Page <text:page-number>1</text:page-number></text:p></style:footer><style:footer-left style:display=\"false\"/><style:footer-first style:display=\"false\"/></style:master-page><style:master-page style:name=\"Report\" style:page-layout-name=\"Mpm2\"><style:header><style:region-left><text:p><text:sheet-name>???</text:sheet-name><text:s/>(<text:title>???</text:title>)</text:p></style:region-left><style:region-right><text:p><text:date style:data-style-name=\"N2\" text:date-value=\"2026-11-28\">00/00/0000</text:date>, <text:time>00:00:00</text:time></text:p></style:region-right></style:header><style:header-left style:display=\"false\"/><style:header-first style:display=\"false\"/><style:footer><text:p>Page <text:page-number>1</text:page-number><text:s/>/ <text:page-count>99</text:page-count></text:p></style:footer><style:footer-left style:display=\"false\"/><style:footer-first style:display=\"false\"/></style:master-page><style:master-page style:name=\"PageStyle_5f_Sheet1\" style:display-name=\"PageStyle_Sheet1\" style:page-layout-name=\"Mpm3\"><style:header><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header><style:header-left style:display=\"false\"><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header-left><style:header-first style:display=\"false\"><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header-first><style:footer><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer><style:footer-left style:display=\"false\"><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer-left><style:footer-first style:display=\"false\"><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer-first></style:master-page></office:master-styles></office:document-styles>",
+              "observations": {
+                "matching_hidden_attribute_element_count": 12,
+                "nodes": 306,
+                "omitted_rows": 2,
+                "retained_rows": 10,
+                "rows": [
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 252,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 253,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 257,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 258,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 270,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 271,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 277,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 278,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm3"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 284,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm3"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 288,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  }
+                ],
+                "visibility_attribute_count": 12
+              },
+              "sha256": "1ee865ff283e3afe72eae601e32707a7de6bcfb0166ec3097c4f8e209ec997c4"
+            }
+          },
+          "zip_members": 9
+        },
+        "child_exit": 1,
+        "report_sha256": "2da30d5ed18e4d951da7bf0f6915b04a77cfb7c92920c65d7c7b162db19f9d88"
+      },
+      {
+        "schema": "carr-current-office-acceptance/1",
+        "result": "FAIL",
+        "mode": "installed",
+        "stage": "conversion_xls",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "selected_runtime_before",
+          "selected_runtime_version",
+          "actual_binary_fixture_doc",
+          "conversion_doc",
+          "actual_binary_fixture_ppt",
+          "conversion_ppt",
+          "actual_binary_fixture_xls",
+          "resource_leases_released",
+          "selected_runtime_after",
+          "temporary_files_removed",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "The existing document reader could not produce a complete derivative. ValueError: Hidden document text requires review.",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 814, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 788, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 692, in qualify\n    result = converter.extract(source, 'reading.txt', broker=broker)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 142, in extract\n    return self._extract(source, output, cancelled=lease.cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 229, in _extract\n    raise ConversionError('The existing document reader could not produce a complete derivative. ' +\ncarr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ValueError: Hidden document text requires review.\n",
+          "type": "ConversionError"
+        },
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version",
+            "pid": 2124,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_doc",
+            "pid": 2156,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_doc",
+            "pid": 2568,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_ppt",
+            "pid": 6208,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_ppt",
+            "pid": 7896,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_xls",
+            "pid": 3412,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "conversion_xls",
+            "pid": 1108,
+            "request_directory_removed": true,
+            "returncode": 2
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "diagnostic_xls_intermediate",
+            "pid": 4840,
+            "request_directory_removed": null,
+            "returncode": 0
+          }
+        ],
+        "xls_intermediate_diagnostic": {
+          "archive": {
+            "bytes": 9948,
+            "git_blob": "025421b575fbb110f60e640174c416adda3e27a0",
+            "identity": [
+              3257214654,
+              1970324836999159,
+              33206,
+              1,
+              9948,
+              1795870977193885200,
+              1795870977193885200
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-e6zfatz1\\xls-intermediate-diagnostic\\office-output\\original.ods",
+            "sha256": "c06a3ab51829a7b25a5e5fbcc514a824f4a91a7012d291118ca97da45b8df32e"
+          },
+          "fixed_input_filter": "MS Excel 97",
+          "fixed_output_filter": "calc8",
+          "native_export_seconds": 40,
+          "private_profile_sha256": "62f2ee49b0ac776364c7e264b82ec853485d22167ead04b5b3c42c836e9e987d",
+          "qualification": "No conversion success or document-visibility approval is inferred.",
+          "source_after": {
+            "bytes": 5632,
+            "git_blob": "8ae422c53f4b38673a24a5d6b3d5f54750b69729",
+            "identity": [
+              3257214654,
+              2814749767130852,
+              33206,
+              1,
+              5632,
+              1795870960193573600,
+              1795870960193573600
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-e6zfatz1\\fixture-xls\\original.xls",
+            "sha256": "3158e7636d0f18cbf0def76a46c8acdec54fbdd69f9551302cc7e442d70f4462"
+          },
+          "source_before": {
+            "bytes": 5632,
+            "git_blob": "8ae422c53f4b38673a24a5d6b3d5f54750b69729",
+            "identity": [
+              3257214654,
+              2814749767130852,
+              33206,
+              1,
+              5632,
+              1795870960193573600,
+              1795870960193573600
+            ],
+            "path": "D:\\a\\_temp\\carr-current-office-e6zfatz1\\fixture-xls\\original.xls",
+            "sha256": "3158e7636d0f18cbf0def76a46c8acdec54fbdd69f9551302cc7e442d70f4462"
+          },
+          "status": "OBSERVED_ONLY",
+          "visibility_attribute_reference_git_blob": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+          "xml": {
+            "content.xml": {
+              "bytes": 4639,
+              "complete_utf8_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:rpt=\"http://openoffice.org/2005/report\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:dr3d=\"urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:ooow=\"http://openoffice.org/2004/writer\" xmlns:oooc=\"http://openoffice.org/2004/calc\" xmlns:field=\"urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:xforms=\"http://www.w3.org/2002/xforms\" xmlns:tableooo=\"http://openoffice.org/2009/table\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:drawooo=\"http://openoffice.org/2010/draw\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:math=\"http://www.w3.org/1998/Math/MathML\" xmlns:form=\"urn:oasis:names:tc:opendocument:xmlns:form:1.0\" xmlns:script=\"urn:oasis:names:tc:opendocument:xmlns:script:1.0\" xmlns:dom=\"http://www.w3.org/2001/xml-events\" xmlns:formx=\"urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:grddl=\"http://www.w3.org/2003/g/data-view#\" xmlns:css3t=\"http://www.w3.org/TR/css3-text/\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" office:version=\"1.4\"><office:scripts/><office:font-face-decls><style:font-face style:name=\"Arial\" svg:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Arial1\" svg:font-family=\"Arial\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Microsoft YaHei\" svg:font-family=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Times New Roman\" svg:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/></office:font-face-decls><office:automatic-styles><style:style style:name=\"co1\" style:family=\"table-column\"><style:table-column-properties fo:break-before=\"auto\" style:column-width=\"0.8882in\"/></style:style><style:style style:name=\"ro1\" style:family=\"table-row\"><style:table-row-properties style:row-height=\"0.178in\" fo:break-before=\"auto\" style:use-optimal-row-height=\"false\"/></style:style><style:style style:name=\"ta1\" style:family=\"table\" style:master-page-name=\"PageStyle_5f_Sheet1\"><style:table-properties table:display=\"true\" style:writing-mode=\"lr-tb\"/></style:style><style:style style:name=\"ce1\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:padding=\"0.028in\"/></style:style></office:automatic-styles><office:body><office:spreadsheet><table:calculation-settings table:case-sensitive=\"false\" table:use-regular-expressions=\"false\" table:use-wildcards=\"true\" table:null-year=\"1950\"/><table:table table:name=\"Sheet1\" table:style-name=\"ta1\"><office:forms form:automatic-focus=\"false\" form:apply-design-mode=\"false\"/><table:table-column table:style-name=\"co1\" table:number-columns-repeated=\"257\" table:default-cell-style-name=\"ce1\"/><table:table-column table:style-name=\"co1\" table:number-columns-repeated=\"16127\"/><table:table-row table:style-name=\"ro1\"><table:table-cell office:value-type=\"string\" calcext:value-type=\"string\"><text:p>Synthetic selected-format reading document. Exact source remains separate.</text:p></table:table-cell><table:table-cell table:number-columns-repeated=\"256\"/></table:table-row><table:table-row table:style-name=\"ro1\" table:number-rows-repeated=\"1048574\"><table:table-cell table:number-columns-repeated=\"257\"/></table:table-row><table:table-row table:style-name=\"ro1\"><table:table-cell table:number-columns-repeated=\"257\"/></table:table-row></table:table><table:named-expressions/></office:spreadsheet></office:body></office:document-content>",
+              "observations": {
+                "matching_hidden_attribute_element_count": 0,
+                "nodes": 32,
+                "omitted_rows": 0,
+                "retained_rows": 1,
+                "rows": [
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-content"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}automatic-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}family": "table",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page-name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "ta1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}style"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}display": "true"
+                    },
+                    "hidden_attribute_matches": false,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}display": "true"
+                    },
+                    "node": 14,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}table-properties"
+                  }
+                ],
+                "visibility_attribute_count": 1
+              },
+              "sha256": "6d2e53f8875bb471b942f843f511e3cbb1ef6a4f68a442bdac047e1ac5ef4f4e"
+            },
+            "styles.xml": {
+              "bytes": 24864,
+              "complete_utf8_xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-styles xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:ooo=\"http://openoffice.org/2004/office\" xmlns:fo=\"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:rpt=\"http://openoffice.org/2005/report\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:dr3d=\"urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0\" xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\" xmlns:ooow=\"http://openoffice.org/2004/writer\" xmlns:oooc=\"http://openoffice.org/2004/calc\" xmlns:field=\"urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0\" xmlns:of=\"urn:oasis:names:tc:opendocument:xmlns:of:1.2\" xmlns:tableooo=\"http://openoffice.org/2009/table\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\" xmlns:drawooo=\"http://openoffice.org/2010/draw\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\" xmlns:loext=\"urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0\" xmlns:math=\"http://www.w3.org/1998/Math/MathML\" xmlns:form=\"urn:oasis:names:tc:opendocument:xmlns:form:1.0\" xmlns:script=\"urn:oasis:names:tc:opendocument:xmlns:script:1.0\" xmlns:css3t=\"http://www.w3.org/TR/css3-text/\" xmlns:dom=\"http://www.w3.org/2001/xml-events\" xmlns:grddl=\"http://www.w3.org/2003/g/data-view#\" xmlns:presentation=\"urn:oasis:names:tc:opendocument:xmlns:presentation:1.0\" office:version=\"1.4\"><office:font-face-decls><style:font-face style:name=\"Arial\" svg:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Arial1\" svg:font-family=\"Arial\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Microsoft YaHei\" svg:font-family=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic=\"system\" style:font-pitch=\"variable\"/><style:font-face style:name=\"Times New Roman\" svg:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\"/></office:font-face-decls><office:styles><style:default-style style:family=\"table-cell\"><style:table-cell-properties fo:wrap-option=\"wrap\"/><style:paragraph-properties style:tab-stop-distance=\"0.5in\"/><style:text-properties style:font-name=\"Arial\" fo:font-size=\"10pt\" fo:language=\"en\" fo:country=\"US\" style:font-name-asian=\"Microsoft YaHei\" style:font-size-asian=\"10pt\" style:language-asian=\"zh\" style:country-asian=\"CN\" style:font-name-complex=\"Arial1\" style:font-size-complex=\"10pt\" style:language-complex=\"hi\" style:country-complex=\"IN\"/></style:default-style><style:default-style style:family=\"graphic\"><style:graphic-properties svg:stroke-color=\"#3465a4\" draw:fill-color=\"#729fcf\" fo:wrap-option=\"no-wrap\" draw:shadow-offset-x=\"0.1181in\" draw:shadow-offset-y=\"0.1181in\" style:writing-mode=\"page\"/><style:paragraph-properties style:text-autospace=\"ideograph-alpha\" style:punctuation-wrap=\"simple\" style:line-break=\"strict\" style:font-independent-line-spacing=\"false\"><style:tab-stops/></style:paragraph-properties><style:text-properties style:use-window-font-color=\"true\" loext:opacity=\"0%\" fo:font-family=\"&apos;Times New Roman&apos;\" style:font-family-generic=\"roman\" style:font-pitch=\"variable\" fo:font-size=\"12pt\" fo:language=\"en\" fo:country=\"US\" style:letter-kerning=\"true\" style:font-family-asian=\"&apos;Segoe UI&apos;\" style:font-family-generic-asian=\"system\" style:font-pitch-asian=\"variable\" style:font-size-asian=\"12pt\" style:language-asian=\"zh\" style:country-asian=\"CN\" style:font-family-complex=\"Tahoma\" style:font-family-generic-complex=\"system\" style:font-pitch-complex=\"variable\" style:font-size-complex=\"12pt\" style:language-complex=\"hi\" style:country-complex=\"IN\"/></style:default-style><style:style style:name=\"Default\" style:family=\"graphic\"/><style:style style:name=\"Note\" style:family=\"graphic\" style:parent-style-name=\"Default\"><style:graphic-properties draw:stroke=\"solid\" draw:marker-start=\"Arrowheads_20_1\" draw:marker-start-width=\"0.0787in\" draw:marker-start-center=\"false\" draw:fill=\"solid\" draw:fill-color=\"#ffffc0\" draw:auto-grow-height=\"true\" draw:auto-grow-width=\"false\" fo:padding-top=\"0.0394in\" fo:padding-bottom=\"0.0394in\" fo:padding-left=\"0.0394in\" fo:padding-right=\"0.0394in\" draw:shadow=\"visible\" draw:shadow-offset-x=\"0.0394in\" draw:shadow-offset-y=\"0.0394in\"/><style:text-properties style:font-name=\"Arial\" fo:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\" fo:font-size=\"10pt\" style:font-name-asian=\"Microsoft YaHei\" style:font-family-asian=\"&apos;Microsoft YaHei&apos;\" style:font-family-generic-asian=\"system\" style:font-pitch-asian=\"variable\" style:font-size-asian=\"10pt\" style:font-name-complex=\"Arial1\" style:font-family-complex=\"Arial\" style:font-family-generic-complex=\"system\" style:font-pitch-complex=\"variable\" style:font-size-complex=\"10pt\"/></style:style><number:number-style style:name=\"N0\"><number:number number:min-integer-digits=\"1\"/></number:number-style><number:time-style style:name=\"N129\"><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:time-style style:name=\"N130\" number:truncate-on-overflow=\"false\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:time-style style:name=\"N131\"><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\" number:decimal-places=\"1\"/></number:time-style><number:number-style style:name=\"N132\"><number:scientific-number number:decimal-places=\"1\" number:min-decimal-places=\"1\" number:min-integer-digits=\"1\" number:min-exponent-digits=\"1\" number:exponent-interval=\"3\" number:forced-exponent-sign=\"true\"/></number:number-style><number:date-style style:name=\"N10129\" number:language=\"en\" number:country=\"US\"><number:month/><number:text>/</number:text><number:day/><number:text>/</number:text><number:year number:style=\"long\"/></number:date-style><number:date-style style:name=\"N10130\" number:language=\"en\" number:country=\"US\"><number:day/><number:text>-</number:text><number:month number:textual=\"true\"/><number:text>-</number:text><number:year/></number:date-style><number:date-style style:name=\"N10131\" number:language=\"en\" number:country=\"US\"><number:day/><number:text>-</number:text><number:month number:textual=\"true\"/></number:date-style><number:date-style style:name=\"N10132\" number:language=\"en\" number:country=\"US\"><number:month number:textual=\"true\"/><number:text>-</number:text><number:year/></number:date-style><number:time-style style:name=\"N10133\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text> </number:text><number:am-pm/></number:time-style><number:time-style style:name=\"N10134\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/><number:text> </number:text><number:am-pm/></number:time-style><number:time-style style:name=\"N10135\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/></number:time-style><number:time-style style:name=\"N10136\" number:language=\"en\" number:country=\"US\"><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/><number:text>:</number:text><number:seconds number:style=\"long\"/></number:time-style><number:date-style style:name=\"N10137\" number:language=\"en\" number:country=\"US\"><number:month/><number:text>/</number:text><number:day/><number:text>/</number:text><number:year number:style=\"long\"/><number:text> </number:text><number:hours/><number:text>:</number:text><number:minutes number:style=\"long\"/></number:date-style><number:number-style style:name=\"N10138P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:number-style><number:number-style style:name=\"N10138\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10138P0\"/></number:number-style><number:number-style style:name=\"N10139P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:number-style><number:number-style style:name=\"N10139\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10139P0\"/></number:number-style><number:currency-style style:name=\"N10140P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10140\" number:language=\"en\" number:country=\"US\"><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10140P0\"/></number:currency-style><number:currency-style style:name=\"N10141P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10141\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"0\" number:min-decimal-places=\"0\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10141P0\"/></number:currency-style><number:currency-style style:name=\"N10142P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10142\" number:language=\"en\" number:country=\"US\"><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10142P0\"/></number:currency-style><number:currency-style style:name=\"N10143P0\" style:volatile=\"true\" number:language=\"en\" number:country=\"US\"><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text loext:blank-width-char=\")\"> </number:text></number:currency-style><number:currency-style style:name=\"N10143\" number:language=\"en\" number:country=\"US\"><style:text-properties fo:color=\"#ff0000\"/><number:text>(</number:text><number:currency-symbol/><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\" number:grouping=\"true\"/><number:text>)</number:text><style:map style:condition=\"value()&gt;=0\" style:apply-style-name=\"N10143P0\"/></number:currency-style><style:style style:name=\"Default\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.028in\" style:rotation-align=\"none\"/><style:text-properties style:use-window-font-color=\"true\" style:font-name=\"Arial\" fo:font-family=\"Arial\" style:font-family-generic=\"swiss\" style:font-pitch=\"variable\" style:font-name-complex=\"Arial\" style:font-family-complex=\"Arial\" style:font-family-generic-complex=\"swiss\" style:font-pitch-complex=\"variable\"/></style:style><style:style style:name=\"Heading\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"24pt\" fo:font-style=\"normal\" fo:font-weight=\"bold\" style:font-size-asian=\"24pt\" style:font-style-asian=\"normal\" style:font-weight-asian=\"bold\" style:font-size-complex=\"24pt\" style:font-style-complex=\"normal\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Heading_20_1\" style:display-name=\"Heading 1\" style:family=\"table-cell\" style:parent-style-name=\"Heading\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"18pt\" style:font-size-asian=\"18pt\" style:font-size-complex=\"18pt\"/></style:style><style:style style:name=\"Heading_20_2\" style:display-name=\"Heading 2\" style:family=\"table-cell\" style:parent-style-name=\"Heading\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-size=\"12pt\" style:font-size-asian=\"12pt\" style:font-size-complex=\"12pt\"/></style:style><style:style style:name=\"Text\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Note\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:background-color=\"#ffffcc\" style:diagonal-bl-tr=\"none\" style:diagonal-tl-br=\"none\" fo:wrap-option=\"no-wrap\" fo:border=\"0.74pt solid #808080\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#333333\"/></style:style><style:style style:name=\"Footnote\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#808080\" fo:font-style=\"italic\" style:font-style-asian=\"italic\" style:font-style-complex=\"italic\"/></style:style><style:style style:name=\"Hyperlink\" style:family=\"table-cell\" style:parent-style-name=\"Text\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#0000ee\" style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"#0000ee\"/></style:style><style:style style:name=\"Status\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Good\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ccffcc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#006600\"/></style:style><style:style style:name=\"Neutral\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ffffcc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#996600\"/></style:style><style:style style:name=\"Bad\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#ffcccc\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#cc0000\"/></style:style><style:style style:name=\"Warning\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#cc0000\"/></style:style><style:style style:name=\"Error\" style:family=\"table-cell\" style:parent-style-name=\"Status\"><style:table-cell-properties fo:background-color=\"#cc0000\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\" fo:font-weight=\"bold\" style:font-weight-asian=\"bold\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Accent\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-weight=\"bold\" style:font-weight-asian=\"bold\" style:font-weight-complex=\"bold\"/></style:style><style:style style:name=\"Accent_20_1\" style:display-name=\"Accent 1\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#000000\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\"/></style:style><style:style style:name=\"Accent_20_2\" style:display-name=\"Accent 2\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#808080\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:color=\"#ffffff\"/></style:style><style:style style:name=\"Accent_20_3\" style:display-name=\"Accent 3\" style:family=\"table-cell\" style:parent-style-name=\"Accent\"><style:table-cell-properties fo:background-color=\"#dddddd\" fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/></style:style><style:style style:name=\"Result\" style:family=\"table-cell\" style:parent-style-name=\"Default\"><style:table-cell-properties fo:wrap-option=\"no-wrap\" style:shrink-to-fit=\"false\"/><style:text-properties fo:font-style=\"italic\" style:text-underline-style=\"solid\" style:text-underline-width=\"auto\" style:text-underline-color=\"font-color\" fo:font-weight=\"bold\" style:font-style-asian=\"italic\" style:font-weight-asian=\"bold\" style:font-style-complex=\"italic\" style:font-weight-complex=\"bold\"/></style:style><draw:marker draw:name=\"Arrowheads_20_1\" draw:display-name=\"Arrowheads 1\" svg:viewBox=\"0 0 20 30\" svg:d=\"M10 0l-10 30h20z\"/><loext:theme loext:name=\"Office\"><loext:theme-colors loext:name=\"LibreOffice\"><loext:color loext:name=\"dark1\" loext:color=\"#000000\"/><loext:color loext:name=\"light1\" loext:color=\"#ffffff\"/><loext:color loext:name=\"dark2\" loext:color=\"#000000\"/><loext:color loext:name=\"light2\" loext:color=\"#ffffff\"/><loext:color loext:name=\"accent1\" loext:color=\"#18a303\"/><loext:color loext:name=\"accent2\" loext:color=\"#0369a3\"/><loext:color loext:name=\"accent3\" loext:color=\"#a33e03\"/><loext:color loext:name=\"accent4\" loext:color=\"#8e03a3\"/><loext:color loext:name=\"accent5\" loext:color=\"#c99c00\"/><loext:color loext:name=\"accent6\" loext:color=\"#c9211e\"/><loext:color loext:name=\"hyperlink\" loext:color=\"#0000ee\"/><loext:color loext:name=\"followed-hyperlink\" loext:color=\"#551a8b\"/></loext:theme-colors></loext:theme></office:styles><office:automatic-styles><number:number-style style:name=\"N2\"><number:number number:decimal-places=\"2\" number:min-decimal-places=\"2\" number:min-integer-digits=\"1\"/></number:number-style><style:page-layout style:name=\"Mpm1\"><style:page-layout-properties style:first-page-number=\"continue\" style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\"/></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\"/></style:footer-style></style:page-layout><style:page-layout style:name=\"Mpm2\"><style:page-layout-properties style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\" fo:border=\"1.5pt solid #000000\" fo:padding=\"0.0071in\" fo:background-color=\"#c0c0c0\"><style:background-image/></style:header-footer-properties></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\" fo:border=\"1.5pt solid #000000\" fo:padding=\"0.0071in\" fo:background-color=\"#c0c0c0\"><style:background-image/></style:header-footer-properties></style:footer-style></style:page-layout><style:page-layout style:name=\"Mpm3\"><style:page-layout-properties style:num-format=\"1\" style:print-orientation=\"portrait\" fo:margin-top=\"0.7874in\" fo:margin-bottom=\"0.7874in\" fo:margin-left=\"0.7874in\" fo:margin-right=\"0.7874in\" style:scale-to=\"100%\" style:writing-mode=\"lr-tb\"/><style:header-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-bottom=\"0.0984in\"/></style:header-style><style:footer-style><style:header-footer-properties fo:min-height=\"0.2953in\" fo:margin-left=\"0in\" fo:margin-right=\"0in\" fo:margin-top=\"0.0984in\"/></style:footer-style></style:page-layout><style:style style:name=\"MT1\" style:family=\"text\"><style:text-properties style:use-window-font-color=\"true\" loext:opacity=\"0%\" style:text-outline=\"false\" style:text-line-through-style=\"none\" style:text-line-through-type=\"none\" style:text-position=\"0% 100%\" style:font-name=\"Times New Roman\" fo:font-size=\"12pt\" fo:font-style=\"normal\" fo:text-shadow=\"none\" style:text-underline-style=\"none\" fo:font-weight=\"normal\" style:font-size-asian=\"12pt\" style:font-style-asian=\"normal\" style:font-weight-asian=\"normal\" style:font-name-complex=\"Times New Roman\" style:font-size-complex=\"12pt\" style:font-style-complex=\"normal\" style:font-weight-complex=\"normal\"/></style:style></office:automatic-styles><office:master-styles><style:master-page style:name=\"Default\" style:page-layout-name=\"Mpm1\"><style:header><text:p><text:sheet-name>???</text:sheet-name></text:p></style:header><style:header-left style:display=\"false\"/><style:header-first style:display=\"false\"/><style:footer><text:p>Page <text:page-number>1</text:page-number></text:p></style:footer><style:footer-left style:display=\"false\"/><style:footer-first style:display=\"false\"/></style:master-page><style:master-page style:name=\"Report\" style:page-layout-name=\"Mpm2\"><style:header><style:region-left><text:p><text:sheet-name>???</text:sheet-name><text:s/>(<text:title>???</text:title>)</text:p></style:region-left><style:region-right><text:p><text:date style:data-style-name=\"N2\" text:date-value=\"2026-11-28\">00/00/0000</text:date>, <text:time>00:00:00</text:time></text:p></style:region-right></style:header><style:header-left style:display=\"false\"/><style:header-first style:display=\"false\"/><style:footer><text:p>Page <text:page-number>1</text:page-number><text:s/>/ <text:page-count>99</text:page-count></text:p></style:footer><style:footer-left style:display=\"false\"/><style:footer-first style:display=\"false\"/></style:master-page><style:master-page style:name=\"PageStyle_5f_Sheet1\" style:display-name=\"PageStyle_Sheet1\" style:page-layout-name=\"Mpm3\"><style:header><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header><style:header-left style:display=\"false\"><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header-left><style:header-first style:display=\"false\"><text:p><text:span text:style-name=\"MT1\"><text:sheet-name>???</text:sheet-name></text:span></text:p></style:header-first><style:footer><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer><style:footer-left style:display=\"false\"><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer-left><style:footer-first style:display=\"false\"><text:p><text:span text:style-name=\"MT1\">Page </text:span><text:span text:style-name=\"MT1\"><text:page-number>1</text:page-number></text:span></text:p></style:footer-first></style:master-page></office:master-styles></office:document-styles>",
+              "observations": {
+                "matching_hidden_attribute_element_count": 12,
+                "nodes": 306,
+                "omitted_rows": 2,
+                "retained_rows": 10,
+                "rows": [
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 252,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 253,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 257,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Default",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm1"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 258,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 270,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 271,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 277,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "Report",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm2"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 278,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}footer-first"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm3"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 284,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-left"
+                  },
+                  {
+                    "ancestor_context_truncated": false,
+                    "ancestor_depth": 3,
+                    "ancestors": [
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}document-styles"
+                      },
+                      {
+                        "attributes": {},
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}master-styles"
+                      },
+                      {
+                        "attributes": {
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}name": "PageStyle_5f_Sheet1",
+                          "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}page-layout-name": "Mpm3"
+                        },
+                        "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}master-page"
+                      }
+                    ],
+                    "attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "hidden_attribute_matches": true,
+                    "identity_attributes": {
+                      "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}display": "false"
+                    },
+                    "node": 288,
+                    "tag": "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}header-first"
+                  }
+                ],
+                "visibility_attribute_count": 12
+              },
+              "sha256": "1ee865ff283e3afe72eae601e32707a7de6bcfb0166ec3097c4f8e209ec997c4"
+            }
+          },
+          "zip_members": 9
+        },
+        "child_exit": 1,
+        "report_sha256": "8553f9ebd399d0c6a7ce4e370e017f2392f1a0aa3802b9051b68bbfd014e9b9d"
+      }
+    ]
+  },
+  "interpretation": [
+    "Both source and installed native routes complete actual DOC/PPT fixtures and conversion before the XLS hidden-text refusal.",
+    "Complete bounded synthetic styles.xml contains populated disabled header-left/header-first/footer-left/footer-first on PageStyle_Sheet1. The current strict XML reader correctly refuses that content; the observation does not authorize hidden text.",
+    "A successor synthetic plain-table fixture may specify empty headers explicitly; its successful real export/conversion must be separately observed."
+  ],
+  "qualification": {
+    "portable": "123 source and 123 installed cases per OS",
+    "native_xls": "FAILED",
+    "native_wpd_pdb": "NOT_REACHED",
+    "manual_word": "NOT_RUN",
+    "successor_runtime": "NOT_INFERRED"
+  }
+}

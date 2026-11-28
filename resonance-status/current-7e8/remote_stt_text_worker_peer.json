@@ -1,0 +1,49 @@
+{
+  "schema": "carr-peer-current-remote-transcript-followup/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "prior_peer": "e326190c0d1df7d53c5e491748822479a64336f7",
+  "source": {
+    "protocol": {
+      "preimage": "0e0b7bb14b0d02135d7f56cc09999cf53b293f61",
+      "successor": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "exact_inverse": true,
+      "hunks": 3
+    },
+    "provider_gateway_unchanged": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+    "child_unchanged": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+    "parent_read_for_fixture_api": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac"
+  },
+  "tests": {
+    "provider": {
+      "preimage": "1c5fbf1a24eadfd419eaa07f3933d617058351f6",
+      "successor": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "cases": 37,
+      "functions": 11,
+      "old34_exact_prefix_after_sole_qualified_import_inverse": true,
+      "added_cases": 3
+    },
+    "worker": {
+      "preimage": "eb34dc613e8142197c06055772ecb0c299a98cb5",
+      "successor": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "cases": 16,
+      "functions": 9,
+      "delta": "One qualified fixture import and seven actual local recovery postconditions in the existing failed-publication case; original test bodies/assertions remain."
+    },
+    "fixture": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+    "qualified_imports": "Existing tests package makes these imports coherent with current a384 importlib-installed collection; no path injection is added."
+  },
+  "findings": [
+    "The complete provider transcript string is retained in TXT/JSON; its original provider-text digest remains unchanged. Subtitle payload alone receives HTML escaping after the existing CR/LF and arrow neutralization, so text cannot become a markup tag.",
+    "All request, explicit approval, expiry, transport, upload/response limits, credential and ledger logic remain byte-identical in the reviewed protocol delta.",
+    "The added owned-child postconditions call the actual current recover_remote after a returned-response publication failure. Exact response bytes and original attempt survive; the private wrapper disappears after local publication, and the same observed child-call list must still contain exactly one launch.",
+    "The parent recovery source used by the fixture binds actual completed usage and settled private call-data. Its overall storage/restore authority review remains Locate's separate seam; this verdict covers the test invocation/results and no-new-worker expectation."
+  ],
+  "limits": {
+    "execution": "NOT_RUN",
+    "paid_api": "NOT_RUN",
+    "native_capture": "NOT_RUN",
+    "real_language_quality": "NOT_RUN",
+    "storage_broad_review": "SEPARATE_PEER"
+  }
+}

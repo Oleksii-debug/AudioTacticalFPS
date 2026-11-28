@@ -1,0 +1,74 @@
+{
+  "schema": "carr-current-office-live-disappearance-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "sources": {
+    "office": {
+      "preimage": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d",
+      "git_blob": "d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453"
+    },
+    "tests": {
+      "preimage": "e25cb03ddbe31543b99e7af2baadb46dc31477c8",
+      "git_blob": "fbb11fbbdfcdaf76c72b95ba47304b33ca6553e7"
+    }
+  },
+  "source_operations": [
+    {
+      "before": "def _stage_file(path, *, live=False):",
+      "after": "def _stage_directory(path, *, live=False):\n    \"\"\"Keep strict path checks; normalize only a proven live disappearance.\"\"\"\n    try:\n        return checked_directory(path)\n    except ValueError as error:\n        if (not live or type(error) is not ValueError\n                or error.args != ('The project directory does not exist.',)):\n            raise\n        selected = Path(path).absolute()\n        try:\n            selected.lstat()\n        except FileNotFoundError as missing:\n            # A missing child is harmless only below a currently safe ancestor.\n            # Do not turn permissions, links, files or a reappeared name into\n            # absence, and do not modify the strict pre/post native audits.\n            for ancestor in selected.parents:\n                try:\n                    ancestor.lstat()\n                except FileNotFoundError:\n                    continue\n                checked_directory(ancestor)\n                try:\n                    selected.lstat()\n                except FileNotFoundError:\n                    raise missing from error\n                break\n        raise\n\n\ndef _stage_file(path, *, live=False):"
+    },
+    {
+      "before": "    if not live or os.name != 'nt':\n        return regular_file(path)",
+      "after": "    if not live or os.name != 'nt':\n        try:\n            return regular_file(path)\n        except ValueError as error:\n            if (live and type(error) is ValueError\n                    and error.args == ('The project directory does not exist.',)):\n                _stage_directory(Path(path).parent, live=True)\n            raise"
+    },
+    {
+      "before": "    parent = checked_directory(result.parent)",
+      "after": "    parent = _stage_directory(result.parent, live=live)"
+    },
+    {
+      "before": "    after = checked_directory(result.parent).stat()",
+      "after": "    after = _stage_directory(result.parent, live=live).stat()"
+    },
+    {
+      "before": "pending.append((checked_directory(entry.path), depth + 1))",
+      "after": "pending.append((_stage_directory(entry.path, live=live), depth + 1))"
+    }
+  ],
+  "actual_dependencies": {
+    "audio_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+  },
+  "scope": "Only live staging disappearance normalization and meaningful regression/API coverage; no XML format/parser/filter/helper change or inference that all earlier opaque Office failures share this cause.",
+  "findings": [
+    "Five exact source operations invert to the complete accepted c015 current Office owner. The existing Windows zero-access/share7/noninheritable descriptor and strict file link/type/reparse/parent identity checks are unchanged.",
+    "_stage_directory accepts only live=True and the exact built-in ValueError with the current checked_directory missing-directory argument. It requires a new actual FileNotFoundError, validates the first currently existing ancestor through the unchanged strict directory owner, and requires a second actual absence before reraising that original lookup error chained to the original directory refusal.",
+    "Present/reappeared objects, ValueError subclasses and unrelated messages remain the original failures. Permission, not-directory, symlink/junction and unsafe-ancestor observations are never normalized into absence.",
+    "Only the existing live traversal's missing-transient handling consumes the normalized FileNotFoundError. The staging root and before/after strict audit remain direct checked_directory calls; strict final native-child completion cannot accept this live-only normalization.",
+    "The POSIX regular_file path is adapted only when its strict parent lookup raises that same exact message; Windows parent checks use the new narrow wrapper before and after actual descriptor observation. Current jobs.regular_file and checked_directory source match these call sites.",
+    "All old 38-case source bytes remain an exact prefix. Seven new functions expand to 18 cases through actual directory/file-parent/inventory removals, exact original exception identity, actual permissions/unsafe ancestors/reappearance/root refusal and a real child that exits before the final strict audit fails.",
+    "The real-child fixture delegates to the real global Popen class through a module-local wrapper, retains DEVNULL and both actual diagnostic streams until wait, verifies closed streams, source bytes and original ValueError object, and preserves global Popen/class inheritance."
+  ],
+  "tests": {
+    "old_cases": 38,
+    "old_functions": 15,
+    "added_cases": 18,
+    "added_functions": 7,
+    "whole_cases": 56,
+    "whole_functions": 22,
+    "function_cases": {
+      "test_live_stage_directory_disappearance_requires_actual_missing_metadata": 6,
+      "test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals": 4,
+      "test_live_stage_missing_confirmation_preserves_actual_lookup_errors": 2,
+      "test_live_stage_disappearance_rechecks_the_current_existing_ancestor": 2,
+      "test_missing_stage_root_is_never_an_optional_transient_directory": 2,
+      "test_reappeared_stage_directory_cannot_reuse_an_earlier_absence": 1,
+      "test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit": 1
+    }
+  },
+  "verification": {
+    "full_forward_inverse": "EXACT",
+    "old_test_prefix": "EXACT",
+    "python_or_pytest_execution": "NOT_RUN",
+    "real_LibreOffice_acceptance": "NOT_RUN",
+    "syntax_parse": "NOT_RUN",
+    "refs_changed": false
+  }
+}

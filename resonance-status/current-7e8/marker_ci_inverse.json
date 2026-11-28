@@ -1,0 +1,521 @@
+{
+  "schema": "carr-current-marker-workflow-inverse/1",
+  "workflow": ".github/workflows/carr-canonical-markers.yml",
+  "git_blob": "838d00cd44fd4f56526934a801d9ea07ecaedb2f",
+  "new_file": true,
+  "comparison_seed": "a6b272ac2658d43b7f5967a8cd294566830ee035",
+  "seed_path": ".github/workflows/carr-canonical-studio.yml",
+  "hunks": [
+    {
+      "oldLine": 1,
+      "newLine": 1,
+      "before": [
+        "name: CARR current paired clip regressions"
+      ],
+      "after": [
+        "name: CARR current scene marker regressions"
+      ]
+    },
+    {
+      "oldLine": 5,
+      "newLine": 5,
+      "before": [
+        "    branches: ['carr/ci-canonical-studio-*']"
+      ],
+      "after": [
+        "    branches: ['carr/ci-canonical-markers-*']"
+      ]
+    },
+    {
+      "oldLine": 8,
+      "newLine": 8,
+      "before": [
+        "      - .github/workflows/carr-canonical-studio.yml"
+      ],
+      "after": [
+        "      - .github/workflows/carr-canonical-markers.yml"
+      ]
+    },
+    {
+      "oldLine": 15,
+      "newLine": 15,
+      "before": [
+        "  group: carr-canonical-studio-${{ github.sha }}"
+      ],
+      "after": [
+        "  group: carr-canonical-markers-${{ github.sha }}"
+      ]
+    },
+    {
+      "oldLine": 20,
+      "newLine": 20,
+      "before": [
+        "    name: ${{ matrix.os }} current paired clips source 108 and installed 108"
+      ],
+      "after": [
+        "    name: ${{ matrix.os }} current scene markers source 98 and installed 98"
+      ]
+    },
+    {
+      "oldLine": 50,
+      "newLine": 50,
+      "before": [
+        "      - name: Require exact reviewed source and all three case inventories"
+      ],
+      "after": [
+        "      - name: Require exact reviewed source and both case inventories"
+      ]
+    },
+    {
+      "oldLine": 55,
+      "newLine": 55,
+      "before": [
+        "          mkdir -p canonical-studio-portable-results",
+        "          git rev-parse HEAD > canonical-studio-portable-results/tested-commit.txt",
+        "          git rev-parse 'HEAD^{tree}' > canonical-studio-portable-results/tested-tree.txt",
+        "          python -I -B - <<'PY' | tee canonical-studio-portable-results/before-source.json"
+      ],
+      "after": [
+        "          mkdir -p canonical-markers-portable-results",
+        "          git rev-parse HEAD > canonical-markers-portable-results/tested-commit.txt",
+        "          git rev-parse 'HEAD^{tree}' > canonical-markers-portable-results/tested-tree.txt",
+        "          python -I -B - <<'PY' | tee canonical-markers-portable-results/before-source.json"
+      ]
+    },
+    {
+      "oldLine": 60,
+      "newLine": 60,
+      "before": [
+        "          pins = json.loads(r'''{\"src/carr_library/audio/clips.py\":\"aee91f9edbae17c4651d9d6934d8a8669801bdf5\",\"src/carr_library/ui/audio_clips.py\":\"3e1bbae3c0550bf14035cc5a2b6b86a58b899f21\",\"src/carr_library/audio/models.py\":\"9f57f54b1596dd532f7d1cacfea374003eb33579\",\"src/carr_library/audio/production.py\":\"5a4257866523115d0eca765fabead80c97eeb29d\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/paths.py\":\"232c3ab4368962433fa17c4cc2487776cbf76c8f\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/ui/audio_studio.py\":\"69cef4a5401e8d6701ef3dcc773105895dd0c828\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"scripts/windows_clip_editor_smoke.py\":\"1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_clips.py\":\"00da380019ccb9b6728ac4715ed1de2bb713131e\",\"tests/ui/test_audio_clips.py\":\"713d0bc24e7b6dd1a074dca5e14ffcac4e162399\",\"tests/audio/test_clip_crossfade.py\":\"3ffebd5ff45cc51726a467b45543431264e9a4ec\",\"tests/audio/test_clip_render.py\":\"9b59aee69df12d18aa80dd48547b982874a48a82\",\"tests/audio/test_clip_crossfade_render.py\":\"3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880\"}''')",
+        "          names = json.loads(r'''{\"tests/audio/test_clips.py\":[\"test_version_one_serialization_remains_the_exact_existing_contract\",\"test_version_two_roundtrip_keeps_clip_identity_and_literal_mode_never_parses_it\",\"test_invalid_clip_controls_fail_before_processing\",\"test_clip_count_and_sample_trim_bounds_are_not_silent_clamps\",\"test_editor_retains_independent_pcm_and_preserves_unrelated_crlf_draft\",\"test_cancel_and_alias_refusal_leave_source_and_script_unchanged\",\"test_removing_last_clip_keeps_its_chapter_and_source_asset\",\"test_controller_refuses_stale_edit_and_output_root_then_uses_existing_undo\",\"test_retained_input_retries_post_move_directory_durability_before_acknowledging\",\"test_copy_paste_preserves_retained_bytes_and_saved_controls\",\"test_cut_paste_keeps_empty_chapter_and_original_asset\",\"test_split_then_reverse_selected_join_keeps_exact_source_and_timeline_samples\",\"test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades\",\"test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade\",\"test_paste_requires_the_unchanged_copied_asset_in_its_original_project\",\"test_clipboard_and_split_cannot_bypass_the_existing_scene_limit\",\"test_cancelled_cut_never_changes_the_draft_or_retained_source\",\"test_controller_accepts_clipboard_only_after_stale_draft_guard_and_reuses_undo\",\"test_opening_a_saved_project_clears_the_session_clipboard\"],\"tests/ui/test_audio_clips.py\":[\"test_parameter_form_keeps_explicit_zero_and_optional_duration\",\"test_invalid_native_form_values_are_not_silently_clamped\",\"test_clip_input_references_survive_complete_backup_restore_without_reparsing_narration\",\"test_late_clip_result_cannot_change_replaced_script_or_project_folder\"],\"tests/audio/test_clip_crossfade.py\":[\"test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent\",\"test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent\",\"test_invalid_crossfade_cannot_change_script_or_actual_sources\",\"test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit\",\"test_final_callback_preserves_original_control_exception_and_closes_real_readers\",\"test_cancelled_crossfade_preserves_the_draft_and_actual_audio\",\"test_current_controller_refuses_a_crossfade_delivered_to_changed_project_scope\",\"test_crossfade_uses_existing_draft_undo_save_and_complete_backup_restore\",\"test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values\",\"test_crossfade_form_requires_an_explicit_numeric_duration\"]}''')"
+      ],
+      "after": [
+        "          pins = json.loads(r'''{\"src/carr_library/audio/models.py\":\"62d819fd49d221299204015f416b493ba2b24ae9\",\"src/carr_library/audio/production.py\":\"ee9fe90d633401b678c8beb5d7bc8db975702bb7\",\"src/carr_library/audio/publishing.py\":\"226e840c0fda1d2d614f82c6c9632a373af0d984\",\"src/carr_library/audio/effect_editing.py\":\"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f\",\"src/carr_library/audio/markers.py\":\"09ff6c4be87d143e407babcf8d5620e8c240d013\",\"src/carr_library/operations/admission.py\":\"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/ui/audio_markers.py\":\"7197106f54b1c9944821c48572f60d3192e98470\",\"src/carr_library/audio/backup.py\":\"4737a8abe42f52c46de876912e4c141db811e66c\",\"src/carr_library/audio/managed.py\":\"b574fc7cfbffbd88d7705b325ff471486956d5a6\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/mastering.py\":\"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/research/export_file.py\":\"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_markers.py\":\"41a64967f03193f272879398ff91ba43d90acb5a\",\"tests/ui/test_audio_markers.py\":\"11e3c73f41ae92b0462c27a7352ed079b2a60b09\",\"tests/audio/test_marker_consumers.py\":\"65e84c8d7584bb417281a9ec159d54ea55c16faa\",\"scripts/windows_marker_editor_smoke.py\":\"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062\"}''')",
+        "          names = json.loads(r'''{\"tests/audio/test_markers.py\":[\"test_legacy_wire_is_independent_exact_data_without_marker_fields\",\"test_version_four_retains_the_exact_old_audio_contract_and_events\",\"test_closed_marker_wire_refuses_every_unreviewed_shape_or_hidden_audio\",\"test_direct_construction_cannot_hide_markers_in_legacy_or_literal_projects\",\"test_marker_directive_is_closed_and_never_becomes_an_event\",\"test_actual_editor_add_edit_remove_and_noop_preserve_exact_nonmarker_source\",\"test_marker_edit_preserves_original_cancellation_and_exact_unedited_snapshot\",\"test_retained_scene_ids_cannot_be_reused_by_an_ambiguous_script_edit\",\"test_unique_scene_text_edits_and_marker_only_duplicate_changes_remain_explicit\",\"test_editor_request_cannot_change_an_unselected_scene_or_add_authority\",\"test_all_supported_sample_grids_and_exact_collection_limit_remain_passive\"],\"tests/ui/test_audio_markers.py\":[\"test_marker_changes_use_one_actual_draft_history_and_unchanged_noop_saved_bytes\",\"test_actual_pending_marker_result_cannot_cross_a_changed_draft_scope\",\"test_prepared_marker_cancellation_preserves_real_saved_project_and_history\",\"test_marker_save_retains_current_cas_and_recovery_without_erasing_a_commit\",\"test_controller_and_literal_replace_refuse_marker_scene_retargeting\",\"test_actual_book_plan_and_literal_drafts_refuse_marker_metadata_without_changing_the_plan\",\"test_ui_form_explicitly_quantizes_to_the_existing_sample_grid\",\"test_ui_form_never_clamps_invalid_values_or_passes_control_text\",\"test_actual_form_callback_binds_selected_identity_and_default_no\",\"test_actual_modal_scope_checks_never_return_stale_marker_requests\",\"test_actual_studio_marker_callback_preserves_its_current_owner_through_delivery\",\"test_actual_current_studio_lock_refuses_marker_work_until_render_releases_it\"]}''')"
+      ]
+    },
+    {
+      "oldLine": 102,
+      "newLine": 102,
+      "before": [
+        "          python -m pip list --format=json > canonical-studio-portable-results/installed-packages.json",
+        "      - name: Require all three complete source suites and 108 cases"
+      ],
+      "after": [
+        "          python -m pip list --format=json > canonical-markers-portable-results/installed-packages.json",
+        "      - name: Require both complete source suites and 98 cases"
+      ]
+    },
+    {
+      "oldLine": 108,
+      "newLine": 108,
+      "before": [
+        "          python -B scripts/ci_check.py --jobs 1 tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/audio/test_clip_crossfade.py 2>&1 | tee canonical-studio-portable-results/source.txt",
+        "      - name: Require all three isolated installed suites and 108 cases"
+      ],
+      "after": [
+        "          python -B scripts/ci_check.py --jobs 1 tests/audio/test_markers.py tests/ui/test_audio_markers.py 2>&1 | tee canonical-markers-portable-results/source.txt",
+        "      - name: Require both isolated installed suites and 98 cases"
+      ]
+    },
+    {
+      "oldLine": 115,
+      "newLine": 115,
+      "before": [
+        "          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/audio/test_clip_crossfade.py 2>&1 | tee canonical-studio-portable-results/installed.txt",
+        "      - name: Require 108 cases per mode and unchanged reviewed source"
+      ],
+      "after": [
+        "          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_markers.py tests/ui/test_audio_markers.py 2>&1 | tee canonical-markers-portable-results/installed.txt",
+        "      - name: Require 98 cases per mode and unchanged reviewed source"
+      ]
+    },
+    {
+      "oldLine": 121,
+      "newLine": 121,
+      "before": [
+        "          python -I -B - <<'PY' | tee canonical-studio-portable-results/verdict.json"
+      ],
+      "after": [
+        "          python -I -B - <<'PY' | tee canonical-markers-portable-results/verdict.json"
+      ]
+    },
+    {
+      "oldLine": 123,
+      "newLine": 123,
+      "before": [
+        "          root = pathlib.Path('canonical-studio-portable-results')"
+      ],
+      "after": [
+        "          root = pathlib.Path('canonical-markers-portable-results')"
+      ]
+    },
+    {
+      "oldLine": 125,
+      "newLine": 125,
+      "before": [
+        "          expected = json.loads(r'''{\"tests/audio/test_clips.py\":43,\"tests/ui/test_audio_clips.py\":9,\"tests/audio/test_clip_crossfade.py\":56}''')",
+        "          assert len(expected) == 3 and sum(expected.values()) == 108"
+      ],
+      "after": [
+        "          expected = json.loads(r'''{\"tests/audio/test_markers.py\":60,\"tests/ui/test_audio_markers.py\":38}''')",
+        "          assert len(expected) == 2 and sum(expected.values()) == 98"
+      ]
+    },
+    {
+      "oldLine": 133,
+      "newLine": 133,
+      "before": [
+        "              assert len(rows) == 3 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)",
+        "              assert text.count('Required suites complete: 3; passed=3; failed=0') == 1"
+      ],
+      "after": [
+        "              assert len(rows) == 2 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)",
+        "              assert text.count('Required suites complete: 2; passed=2; failed=0') == 1"
+      ]
+    },
+    {
+      "oldLine": 137,
+      "newLine": 137,
+      "before": [
+        "                  assert len(identity_rows) == 3 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows"
+      ],
+      "after": [
+        "                  assert len(identity_rows) == 2 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows"
+      ]
+    },
+    {
+      "oldLine": 170,
+      "newLine": 170,
+      "before": [
+        "          name: carr-canonical-studio-portable-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}"
+      ],
+      "after": [
+        "          name: carr-canonical-markers-portable-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}"
+      ]
+    },
+    {
+      "oldLine": 172,
+      "newLine": 172,
+      "before": [
+        "            carr-library/canonical-studio-portable-results/tested-commit.txt",
+        "            carr-library/canonical-studio-portable-results/tested-tree.txt",
+        "            carr-library/canonical-studio-portable-results/before-source.json",
+        "            carr-library/canonical-studio-portable-results/installed-packages.json",
+        "            carr-library/canonical-studio-portable-results/source.txt",
+        "            carr-library/canonical-studio-portable-results/installed.txt",
+        "            carr-library/canonical-studio-portable-results/verdict.json"
+      ],
+      "after": [
+        "            carr-library/canonical-markers-portable-results/tested-commit.txt",
+        "            carr-library/canonical-markers-portable-results/tested-tree.txt",
+        "            carr-library/canonical-markers-portable-results/before-source.json",
+        "            carr-library/canonical-markers-portable-results/installed-packages.json",
+        "            carr-library/canonical-markers-portable-results/source.txt",
+        "            carr-library/canonical-markers-portable-results/installed.txt",
+        "            carr-library/canonical-markers-portable-results/verdict.json"
+      ]
+    },
+    {
+      "oldLine": 184,
+      "newLine": 184,
+      "before": [
+        "    name: Windows actual FFmpeg clip rendering source 7 and installed 7"
+      ],
+      "after": [
+        "    name: Windows actual FFmpeg marker rendering and cache preservation source 29 and installed 29"
+      ]
+    },
+    {
+      "oldLine": 210,
+      "newLine": 210,
+      "before": [
+        "      - name: Require exact reviewed source and all two case inventories"
+      ],
+      "after": [
+        "      - name: Require exact reviewed source and the complete consumer inventory"
+      ]
+    },
+    {
+      "oldLine": 215,
+      "newLine": 215,
+      "before": [
+        "          mkdir -p canonical-studio-native-results",
+        "          git rev-parse HEAD > canonical-studio-native-results/tested-commit.txt",
+        "          git rev-parse 'HEAD^{tree}' > canonical-studio-native-results/tested-tree.txt",
+        "          python -I -B - <<'PY' | tee canonical-studio-native-results/before-source.json"
+      ],
+      "after": [
+        "          mkdir -p canonical-markers-native-results",
+        "          git rev-parse HEAD > canonical-markers-native-results/tested-commit.txt",
+        "          git rev-parse 'HEAD^{tree}' > canonical-markers-native-results/tested-tree.txt",
+        "          python -I -B - <<'PY' | tee canonical-markers-native-results/before-source.json"
+      ]
+    },
+    {
+      "oldLine": 220,
+      "newLine": 220,
+      "before": [
+        "          pins = json.loads(r'''{\"src/carr_library/audio/clips.py\":\"aee91f9edbae17c4651d9d6934d8a8669801bdf5\",\"src/carr_library/ui/audio_clips.py\":\"3e1bbae3c0550bf14035cc5a2b6b86a58b899f21\",\"src/carr_library/audio/models.py\":\"9f57f54b1596dd532f7d1cacfea374003eb33579\",\"src/carr_library/audio/production.py\":\"5a4257866523115d0eca765fabead80c97eeb29d\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/paths.py\":\"232c3ab4368962433fa17c4cc2487776cbf76c8f\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/ui/audio_studio.py\":\"69cef4a5401e8d6701ef3dcc773105895dd0c828\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"scripts/windows_clip_editor_smoke.py\":\"1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_clips.py\":\"00da380019ccb9b6728ac4715ed1de2bb713131e\",\"tests/ui/test_audio_clips.py\":\"713d0bc24e7b6dd1a074dca5e14ffcac4e162399\",\"tests/audio/test_clip_crossfade.py\":\"3ffebd5ff45cc51726a467b45543431264e9a4ec\",\"tests/audio/test_clip_render.py\":\"9b59aee69df12d18aa80dd48547b982874a48a82\",\"tests/audio/test_clip_crossfade_render.py\":\"3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880\"}''')",
+        "          names = json.loads(r'''{\"tests/audio/test_clip_render.py\":[\"test_real_trim_pan_gain_and_fades_keep_exact_pcm_samples\",\"test_real_overlay_position_and_background_ducking_are_measured\",\"test_real_clip_render_resume_stems_and_publication_sample_graph\",\"test_clip_only_render_needs_no_speech_and_cancel_reuses_checked_clip\",\"test_preview_and_full_render_share_verified_clip_cache\"],\"tests/audio/test_clip_crossfade_render.py\":[\"test_real_crossfade_preserves_master_frames_complementary_level_and_checked_resume\"]}''')"
+      ],
+      "after": [
+        "          pins = json.loads(r'''{\"src/carr_library/audio/models.py\":\"62d819fd49d221299204015f416b493ba2b24ae9\",\"src/carr_library/audio/production.py\":\"ee9fe90d633401b678c8beb5d7bc8db975702bb7\",\"src/carr_library/audio/publishing.py\":\"226e840c0fda1d2d614f82c6c9632a373af0d984\",\"src/carr_library/audio/effect_editing.py\":\"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f\",\"src/carr_library/audio/markers.py\":\"09ff6c4be87d143e407babcf8d5620e8c240d013\",\"src/carr_library/operations/admission.py\":\"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/ui/audio_markers.py\":\"7197106f54b1c9944821c48572f60d3192e98470\",\"src/carr_library/audio/backup.py\":\"4737a8abe42f52c46de876912e4c141db811e66c\",\"src/carr_library/audio/managed.py\":\"b574fc7cfbffbd88d7705b325ff471486956d5a6\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/mastering.py\":\"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/research/export_file.py\":\"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_markers.py\":\"41a64967f03193f272879398ff91ba43d90acb5a\",\"tests/ui/test_audio_markers.py\":\"11e3c73f41ae92b0462c27a7352ed079b2a60b09\",\"tests/audio/test_marker_consumers.py\":\"65e84c8d7584bb417281a9ec159d54ea55c16faa\",\"scripts/windows_marker_editor_smoke.py\":\"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062\"}''')",
+        "          names = json.loads(r'''{\"tests/audio/test_marker_consumers.py\":[\"test_real_pcm_and_all_node_caches_are_exact_across_marker_only_revisions\",\"test_measured_publication_refuses_unbound_marker_or_audio_metadata\",\"test_measured_marker_verification_retains_the_original_control_exception\",\"test_current_effect_editor_keeps_markers_and_the_explicit_audio_schema\",\"test_resource_admission_uses_the_unchanged_audio_schema_and_ignores_marker_distance\",\"test_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm\",\"test_marker_edit_still_reads_current_retained_clip_bytes_before_reusing_cache\"]}''')"
+      ]
+    },
+    {
+      "oldLine": 264,
+      "newLine": 264,
+      "before": [
+        "          python -m pip list --format=json > canonical-studio-native-results/installed-packages.json"
+      ],
+      "after": [
+        "          python -m pip list --format=json > canonical-markers-native-results/installed-packages.json"
+      ]
+    },
+    {
+      "oldLine": 289,
+      "newLine": 289,
+      "before": [
+        "          '@ | python -I -B - \"$archive\" \"$audioBin\" 2>&1 | Tee-Object canonical-studio-native-results/runtime-native.txt"
+      ],
+      "after": [
+        "          '@ | python -I -B - \"$archive\" \"$audioBin\" 2>&1 | Tee-Object canonical-markers-native-results/runtime-native.txt"
+      ]
+    },
+    {
+      "oldLine": 302,
+      "newLine": 302,
+      "before": [
+        "          '@ | python -I -B - \"$audioBin\" | Tee-Object canonical-studio-native-results/ffmpeg-before.json"
+      ],
+      "after": [
+        "          '@ | python -I -B - \"$audioBin\" | Tee-Object canonical-markers-native-results/ffmpeg-before.json"
+      ]
+    },
+    {
+      "oldLine": 306,
+      "newLine": 306,
+      "before": [
+        "      - name: Require all two complete source suites and 7 cases"
+      ],
+      "after": [
+        "      - name: Require the complete source consumer suite and 29 cases"
+      ]
+    },
+    {
+      "oldLine": 311,
+      "newLine": 311,
+      "before": [
+        "          python -B scripts/ci_check.py --jobs 1 tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py 2>&1 | tee canonical-studio-native-results/source.txt",
+        "      - name: Require all two isolated installed suites and 7 cases"
+      ],
+      "after": [
+        "          python -B scripts/ci_check.py --jobs 1 tests/audio/test_marker_consumers.py 2>&1 | tee canonical-markers-native-results/source.txt",
+        "      - name: Require the complete isolated installed consumer suite and 29 cases"
+      ]
+    },
+    {
+      "oldLine": 318,
+      "newLine": 318,
+      "before": [
+        "          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py 2>&1 | tee canonical-studio-native-results/installed.txt",
+        "      - name: Exercise all 13 actual installed Windows clip dialogs and 29 checks"
+      ],
+      "after": [
+        "          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_marker_consumers.py 2>&1 | tee canonical-markers-native-results/installed.txt",
+        "      - name: Exercise seven actual installed Windows marker dialogs and 40 checks"
+      ]
+    },
+    {
+      "oldLine": 324,
+      "newLine": 324,
+      "before": [
+        "          python -I -B - <<'PY' 2>&1 | tee canonical-studio-native-results/native-wx.txt"
+      ],
+      "after": [
+        "          python -I -B - <<'PY' 2>&1 | tee canonical-markers-native-results/native-wx.txt"
+      ]
+    },
+    {
+      "oldLine": 327,
+      "newLine": 327,
+      "before": [
+        "          spec = importlib.util.spec_from_file_location('_current_clip_wx_ci', source)"
+      ],
+      "after": [
+        "          spec = importlib.util.spec_from_file_location('_current_marker_wx_ci', source)"
+      ]
+    },
+    {
+      "oldLine": 339,
+      "newLine": 339,
+      "before": [
+        "              runpy.run_path(str(source_root / 'scripts/windows_clip_editor_smoke.py'), run_name='__main__')"
+      ],
+      "after": [
+        "              runpy.run_path(str(source_root / 'scripts/windows_marker_editor_smoke.py'), run_name='__main__')"
+      ]
+    },
+    {
+      "oldLine": 352,
+      "newLine": 352,
+      "before": [
+        "      - name: Require 7 cases per mode and unchanged reviewed source"
+      ],
+      "after": [
+        "      - name: Require 29 cases per mode and unchanged reviewed source"
+      ]
+    },
+    {
+      "oldLine": 357,
+      "newLine": 357,
+      "before": [
+        "          python -I -B - <<'PY' | tee canonical-studio-native-results/verdict.json"
+      ],
+      "after": [
+        "          python -I -B - <<'PY' | tee canonical-markers-native-results/verdict.json"
+      ]
+    },
+    {
+      "oldLine": 359,
+      "newLine": 359,
+      "before": [
+        "          root = pathlib.Path('canonical-studio-native-results')"
+      ],
+      "after": [
+        "          root = pathlib.Path('canonical-markers-native-results')"
+      ]
+    },
+    {
+      "oldLine": 361,
+      "newLine": 361,
+      "before": [
+        "          expected = json.loads(r'''{\"tests/audio/test_clip_render.py\":5,\"tests/audio/test_clip_crossfade_render.py\":2}''')",
+        "          assert len(expected) == 2 and sum(expected.values()) == 7"
+      ],
+      "after": [
+        "          expected = json.loads(r'''{\"tests/audio/test_marker_consumers.py\":29}''')",
+        "          assert len(expected) == 1 and sum(expected.values()) == 29"
+      ]
+    },
+    {
+      "oldLine": 369,
+      "newLine": 369,
+      "before": [
+        "              assert len(rows) == 2 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)",
+        "              assert text.count('Required suites complete: 2; passed=2; failed=0') == 1"
+      ],
+      "after": [
+        "              assert len(rows) == 1 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)",
+        "              assert text.count('Required suites complete: 1; passed=1; failed=0') == 1"
+      ]
+    },
+    {
+      "oldLine": 373,
+      "newLine": 373,
+      "before": [
+        "                  assert len(identity_rows) == 2 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows"
+      ],
+      "after": [
+        "                  assert len(identity_rows) == 1 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows"
+      ]
+    },
+    {
+      "oldLine": 414,
+      "newLine": 414,
+      "before": [
+        "          actions = ('edit', 'move', 'duration', 'remove', 'preview', 'copy', 'cut',",
+        "                     'paste', 'split', 'join', 'consolidate', 'crossfade', 'cancel')",
+        "          expected_checks = {action + ': named controls in shown owned modal' for action in actions}",
+        "          expected_checks.update('native ' + action for action in actions)",
+        "          expected_checks.update(('invalid duration retains owned modal',",
+        "              'invalid crossfade duration retains owned modal',",
+        "              'numeric field retains native focus on the next event turn'))",
+        "          assert len(actual[0]['checks']) == 29 and set(actual[0]['checks']) == expected_checks",
+        "          results['native_wx'] = dict(actions=13, checks=29, installed_identity=identities)"
+      ],
+      "after": [
+        "          expected_checks = set(json.loads(r'''[\"add: owned named controls\",\"add: exact native result\",\"add: modal Destroy acknowledged\",\"edit: owned named controls\",\"edit: exact native result\",\"edit: modal Destroy acknowledged\",\"no-op: owned named controls\",\"no-op: exact native result\",\"no-op: modal Destroy acknowledged\",\"cancel: owned named controls\",\"cancel: exact native result\",\"cancel: modal Destroy acknowledged\",\"remove-no: owned named controls\",\"remove-no: exact native result\",\"remove-no: modal Destroy acknowledged\",\"remove-yes: owned named controls\",\"remove-yes: exact native result\",\"remove-yes: modal Destroy acknowledged\",\"restored: owned named controls\",\"restored: exact native result\",\"restored: modal Destroy acknowledged\",\"invalid marker position retains modal\",\"marker numeric field keeps native focus\",\"remove-no: native question defaults to No\",\"remove-no: explicit native answer\",\"remove-yes: native question defaults to No\",\"remove-yes: explicit native answer\",\"saved baseline has no marker metadata\",\"native add uses one saved draft revision\",\"native edit retains marker identity and one revision\",\"native no-op keeps saved bytes and history\",\"native cancel keeps saved bytes and history\",\"native No keeps saved bytes and history\",\"native Yes removes only marker metadata\",\"normal undo restores the saved marker\",\"read-only backup verification preserves source project\",\"complete library restore preserves marker plan and history\",\"restored native form preserves selected marker\",\"restored current draft undo and redo remain valid\",\"parent Destroy event and HWND closure acknowledged\"]'''))",
+        "          assert len(expected_checks) == 40",
+        "          assert len(actual[0]['checks']) == 40 and set(actual[0]['checks']) == expected_checks",
+        "          assert actual[0]['native_dialogs'] == 7 and actual[0]['history_entries'] == 2",
+        "          assert actual[0]['synthetic_content'] is True",
+        "          assert actual[0]['actual_pcm_processing'] == 'SEPARATE_REQUIRED_SUITE'",
+        "          for key in ('native_file_picker', 'desktop_worker_dispatch', 'physical_keyboard',",
+        "                      'manual_nvda', 'playback_device_acceptance'):",
+        "              assert actual[0][key] == 'NOT_RUN', key",
+        "          for key in ('saved_project_sha256', 'backup_manifest_sha256'):",
+        "              assert type(actual[0][key]) is str and re.fullmatch('[0-9a-f]{64}', actual[0][key]), key",
+        "          assert set(actual[0]) == {'status', 'checks', 'native_dialogs', 'history_entries',",
+        "              'synthetic_content', 'actual_pcm_processing', 'native_file_picker',",
+        "              'desktop_worker_dispatch', 'physical_keyboard', 'manual_nvda',",
+        "              'playback_device_acceptance', 'saved_project_sha256', 'backup_manifest_sha256'}",
+        "          results['native_wx'] = dict(actions=7, checks=40, installed_identity=identities, report=actual[0])"
+      ]
+    },
+    {
+      "oldLine": 433,
+      "newLine": 440,
+      "before": [
+        "          name: carr-canonical-studio-native-windows-2022-${{ github.sha }}-${{ github.run_attempt }}"
+      ],
+      "after": [
+        "          name: carr-canonical-markers-native-windows-2022-${{ github.sha }}-${{ github.run_attempt }}"
+      ]
+    },
+    {
+      "oldLine": 435,
+      "newLine": 442,
+      "before": [
+        "            carr-library/canonical-studio-native-results/tested-commit.txt",
+        "            carr-library/canonical-studio-native-results/tested-tree.txt",
+        "            carr-library/canonical-studio-native-results/before-source.json",
+        "            carr-library/canonical-studio-native-results/installed-packages.json",
+        "            carr-library/canonical-studio-native-results/source.txt",
+        "            carr-library/canonical-studio-native-results/installed.txt",
+        "            carr-library/canonical-studio-native-results/verdict.json",
+        "            carr-library/canonical-studio-native-results/runtime-native.txt",
+        "            carr-library/canonical-studio-native-results/ffmpeg-before.json",
+        "            carr-library/canonical-studio-native-results/native-wx.txt"
+      ],
+      "after": [
+        "            carr-library/canonical-markers-native-results/tested-commit.txt",
+        "            carr-library/canonical-markers-native-results/tested-tree.txt",
+        "            carr-library/canonical-markers-native-results/before-source.json",
+        "            carr-library/canonical-markers-native-results/installed-packages.json",
+        "            carr-library/canonical-markers-native-results/source.txt",
+        "            carr-library/canonical-markers-native-results/installed.txt",
+        "            carr-library/canonical-markers-native-results/verdict.json",
+        "            carr-library/canonical-markers-native-results/runtime-native.txt",
+        "            carr-library/canonical-markers-native-results/ffmpeg-before.json",
+        "            carr-library/canonical-markers-native-results/native-wx.txt"
+      ]
+    }
+  ],
+  "inverse_exact": true,
+  "native_source": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+  "native_13144_followup": {
+    "previous": "13144c53f6445bc0426f17b323a7cc4f58528d91",
+    "hunks": [
+      {
+        "oldLine": 30,
+        "newLine": 30,
+        "before": [],
+        "after": [
+          "        self.api.SetActiveWindow.argtypes, self.api.SetActiveWindow.restype = [wintypes.HWND], wintypes.HWND"
+        ]
+      },
+      {
+        "oldLine": 143,
+        "newLine": 144,
+        "before": [],
+        "after": [
+          "        self.api.SetActiveWindow(question)"
+        ]
+      }
+    ]
+  },
+  "validation": "Literal exact inverse only; no YAML/Python execution."
+}

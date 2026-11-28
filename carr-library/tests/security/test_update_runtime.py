@@ -19,10 +19,12 @@ from carr_library.security.update_handoff import OwnerUpdateConfiguration
 from carr_library.security._files import TrustError, json_bytes
 
 from .test_managed_installation import _payload, _bootstrap, maintenance
+from .test_update_handoff import _identity_only_vault
 
 
 @pytest.fixture
-def recipe(tmp_path, repository):
+def recipe(tmp_path, repository, monkeypatch):
+    _identity_only_vault(monkeypatch)
     source = tmp_path / 'pristine-A'
     _payload(source, '3.1.0', '1' * 40)
     for name in ('runtime-sbom.cdx.json', 'trusted-client-dependencies.json'):
@@ -238,7 +240,7 @@ def _recipe_with_runtime_files(tmp_path, repository, monkeypatch, files):
         (root / 'bundle-manifest.json').write_bytes(json_bytes(manifest))
     with monkeypatch.context() as patch:
         patch.setattr(sys.modules[__name__], '_payload', payload)
-        return recipe.__wrapped__(tmp_path, repository)
+        return recipe.__wrapped__(tmp_path, repository, monkeypatch)
 
 
 def _repin_source_recipe(item, *, manifest=None, owner=None):
