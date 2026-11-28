@@ -1,0 +1,128 @@
+{
+  "schema": "carr-current-acceptance-repair-assembly/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "parent_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "parent_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "governing_inputs": {
+    "instructions": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization_project": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_agent_project": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1_body": {
+    "sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84",
+    "bytes": 5003,
+    "updated_at": "2026-11-27T16:44:15Z"
+  },
+  "scope": "Repair the observed native acceptance fixture scheduling and require both retained-source matrices for explicit final assemblies. Application, packaging, dependency and test-suite source bytes are unchanged.",
+  "observed_failure": {
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "run": 46155821024,
+    "job": 141012136976,
+    "evidence_tree": "8580f30fe1f33ad843be647d853825f89104cbb8",
+    "raw_sha256": "73a0b4edb8f8f8371df77771d08c834594bf3abcbeae7e19f010af2f9b294aa4",
+    "raw_bytes": 133859,
+    "observed": "The native effects probe reached its unchanged60-second watchdog after196 PASS lines. The last emitted check concerns native routing child Destroy.",
+    "source_localization": "The fixture scheduled its existing15-second ProcessIdle/deadline chain only after show_effect_editor returned, leaving that chain unavailable during nested-modal waiting. This is an observed fixture control-flow defect, not an exclusive attribution of all native behavior."
+  },
+  "repair": {
+    "component_tree": "8a3c4400fd35043de3bec313b4df5af7c6b6c4a7",
+    "probe_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+    "source_peer_tree": "2534182f4598a3ab1cb478eed5416afa908b4441",
+    "behavior": "Start the same single idle/deadline chain before entering the nested editor; on failure unwind only captured current-identity child and parent modals. Keep the error as failure.",
+    "preserved": {
+      "required_native_checks": 200,
+      "destruction_deadline_seconds": 15,
+      "watchdog_seconds": 60,
+      "existing_assertion_check_lines": 69,
+      "all_parent_destroy_and_unchanged_draft_predicates": true,
+      "all_application_product_bytes": true
+    }
+  },
+  "matrix_admission": {
+    "component_tree": "6afaf50ba9547edc357807b7c6076055b0534281",
+    "peers": [
+      "e7e848c1c5f3a79a0bc6f432bcca6e625c19e445",
+      "f88c524ea2cc09b67d2e0fb22502c6a179891eae"
+    ],
+    "path": "carr-library/review/current-final-source-assembly-*.json",
+    "scope": "Add only a comment and this watched path to each existing push filter. Keep both matrices, every command, permission, limit and concurrency rule unchanged.",
+    "earlier_capacity": "4201 was NOT_RUN_NOT_DISPATCHED; the earlier limitation/source-identity proof is retained and no later trigger changes that result."
+  },
+  "source_preservation": {
+    "application_modules": 376,
+    "declared_installed_python": 391,
+    "all_parent_paths_retained": true,
+    "unchanged_parent_paths": 1523,
+    "selected_paths_before_this_manifest": 12
+  },
+  "execution": {
+    "this_successor": "NOT_RUN",
+    "required": "Execute the exact successor source/installed/native/installer gates and both retained-source matrices. Earlier4201 andd735 results retain their own heads.",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "real_office": "NOT_RUN"
+  },
+  "selected": [
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "before": "f3a57591b79873f9f9e40f48a2509c91a2cf4491",
+      "after": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9"
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before": "b3647912ad39015afe5e7d32f4585c9b24d86386",
+      "after": "087eab1196c1fc25748bc52d54a87c216d41ee82"
+    },
+    {
+      "path": "carr-library/review/current-final-assembly-capacity-trigger-2026-11-28.json",
+      "before": null,
+      "after": "eab91667963db7dda1236c5b8d7abc3cd93a2ba4"
+    },
+    {
+      "path": "carr-library/review/current-final-assembly-capacity-trigger-inverse-2026-11-28.json",
+      "before": null,
+      "after": "2dac398916539def471b2e058509d282d1d63b63"
+    },
+    {
+      "path": "carr-library/review/current-final-assembly-matrix-admission-2026-11-28.json",
+      "before": null,
+      "after": "bb1b5b60c983a0331c6dcb333a0a3eebd02e5a27"
+    },
+    {
+      "path": "carr-library/review/current-final-assembly-matrix-admission-inverse-2026-11-28.json",
+      "before": null,
+      "after": "ab6857fa148a8dde1110448fb95c52342c12a4df"
+    },
+    {
+      "path": "carr-library/review/current-final-capacity-trigger-independent-peer-2026-11-28.json",
+      "before": null,
+      "after": "9fbaa0a43b5e81e0fe20bac2ca9810e69241f031"
+    },
+    {
+      "path": "carr-library/review/current-native-effects-idle-chain-inverse-2026-11-28.json",
+      "before": null,
+      "after": "0216851a289e937bef0686910fd675526f5ed26b"
+    },
+    {
+      "path": "carr-library/review/current-native-effects-idle-chain-repair-2026-11-28.json",
+      "before": null,
+      "after": "4926b3a83b7b4e985238b95f303fa51fc7211f52"
+    },
+    {
+      "path": "carr-library/review/large-final-assembly-trigger-peer-2026-11-28.json",
+      "before": null,
+      "after": "cd5c1cf6691f2a86332a9227d9b0fbc4f0254b98"
+    },
+    {
+      "path": "carr-library/review/native-effects-modal-idle-peer-2026-11-28.json",
+      "before": null,
+      "after": "d23381a97750ee4ebd373ae992b90b17c8a064d5"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before": "8112763f0961a75b776c658fb8a200d2a096951e",
+      "after": "23ff802ec3b5aaccf460e690ce783098d6fa15b3"
+    }
+  ]
+}

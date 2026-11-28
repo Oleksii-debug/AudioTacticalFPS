@@ -1,0 +1,38 @@
+{
+  "schema": "carr-final-assembly-capacity-trigger-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "base_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "path": ".github/workflows/carr-capacity.yml",
+  "before_git_blob": "f3a57591b79873f9f9e40f48a2509c91a2cf4491",
+  "after_git_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9",
+  "purpose": "A reviewed final source assembly declares exact-head retained-corpus acceptance, but the current push path filter does not watch its explicit assembly manifest. Add that manifest family as a real acceptance input.",
+  "added_push_path": "carr-library/review/current-final-source-assembly-*.json",
+  "current_manifest_match": [
+    {
+      "path": "carr-library/review/current-final-source-assembly-2026-11-28.json",
+      "git_blob": "cbbe32847200546598b1876e2b8ec0d357ed111c"
+    }
+  ],
+  "delta": {
+    "added_lines": 2,
+    "comment_lines": 1,
+    "path_lines": 1
+  },
+  "preserved": [
+    "Every original push path in its original order",
+    "Existing branch restrictions and workflow_dispatch",
+    "Both jobs and all six retained-corpus matrix profiles",
+    "All commands, test selectors, dependency setup and artifact handling",
+    "125/15 minute job bounds,7200-second measurement allowance and all underlying operation limits",
+    "Existing exact-head concurrency group and cancel-in-progress:false",
+    "Read-only GitHub permissions"
+  ],
+  "validation": "Removing the two new lines exactly recovers the entire 4201 preimage. The wildcard matches the current committed final source assembly path; no table, command or timeout changes.",
+  "provenance": {
+    "missing_final_run_listing_git_blob": "3d3c1b272524b64a615215e81b00ec480f506a9f",
+    "dispatch_limitation_git_blob": "778c361c0768cf2563c09ef9acf867c899353ef8"
+  },
+  "qualification": "No execution claimed. This HOLD is not dispatched and does not rewrite d735/current4201 evidence.",
+  "ref_changes": false
+}

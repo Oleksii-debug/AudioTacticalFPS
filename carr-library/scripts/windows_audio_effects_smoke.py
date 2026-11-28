@@ -486,14 +486,22 @@ def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root
                     if audio_effects._native_window_current(owner, identity) and owner.IsModal():
                         owner.EndModal(wx.ID_CANCEL)
 
+        def unwind_owned_modals():
+            for window, identity in (*captured, *owners):
+                if audio_effects._native_window_current(window, identity) and window.IsModal():
+                    window.EndModal(wx.ID_CANCEL)
+
         def poll_destroy():
             if not active[0]:
                 return
             if destroyed or failures:
+                if failures:
+                    unwind_owned_modals()
                 if loop.IsRunning():
                     loop.Exit()
             elif monotonic() >= deadline:
                 failures.append('Native extension destruction did not complete within 15 seconds.')
+                unwind_owned_modals()
                 if loop.IsRunning():
                     loop.Exit()
             else:
@@ -502,11 +510,13 @@ def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root
                 loop.ProcessIdle()
                 timers.append(wx.CallLater(10, poll_destroy))
 
+        # The child ShowModal is nested inside the real editor. Keep the same
+        # idle/deadline chain active while either modal is still waiting.
+        timers.append(wx.CallLater(1, poll_destroy))
         try:
             result = audio_effects.show_effect_editor(
                 frame, editor, private_root=private_root, on_ready=ready)
             if not destroyed and not failures:
-                timers.append(wx.CallLater(1, poll_destroy))
                 loop.Run()
             if failures:
                 raise AssertionError(failures[0])

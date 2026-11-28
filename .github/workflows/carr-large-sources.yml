@@ -21,6 +21,8 @@ on:
       - carr-library/tests/storage/test_legacy_playlist*
       - carr-library/tests/audio/test_legacy_playlist.py
       - carr-library/scripts/legacy_playlist_acceptance.py
+      # Reviewed final assemblies require actual large-source evidence on that exact head.
+      - carr-library/review/current-final-source-assembly-*.json
       - .github/workflows/carr-large-sources.yml
   workflow_dispatch:
 
