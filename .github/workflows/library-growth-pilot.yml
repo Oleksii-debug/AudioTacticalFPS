@@ -125,6 +125,7 @@ jobs:
               'tests/catalog/test_intake.py',
               'tests/catalog/test_streaming_intake.py',
               'tests/catalog/test_intake_portability.py',
+              'tests/performance/test_sqlite_call_observer.py',
           ]
           expected_properties = {
               suites[1]: {'source_sql_0', 'source_sql_1', 'source_sql_4'},
@@ -188,6 +189,7 @@ jobs:
                   errors.append(dict(receipt_error='Missing required control report'))
               receipt = dict(schema='carr-growth-control-evidence/1', tested_commit=os.environ['GITHUB_SHA'],
                              application_source_commit='313596afb39557b6718dfc0688e2e46c9b9fa35b',
+                             diagnostic_source_component_commit='42bc4d4183186138065816fc5edc29dc39824519',
                              ci_check_sha256=runner_sha, strict_runner_exit=exit_code,
                              suites=suites, junit_reports=captured, query_properties=profiles, errors=errors,
                              scope='Actual strict source controls and SQL plans; no pilot or ordinary acceptance verdict')
@@ -203,10 +205,10 @@ jobs:
         timeout-minutes: 32
         run: |
           $started = [DateTime]::UtcNow
-          & $env:CARR_PYTHON -I -B scripts/benchmark_library_growth.py --output-dir ci-library-growth --source-proof ci-native-audio-diagnostic/installed-source.json --tested-commit $env:GITHUB_SHA --sizes 100 1000 2>&1 | Tee-Object 'ci-native-audio-diagnostic/library-growth-pilot.txt'
+          & $env:CARR_PYTHON -I -B scripts/benchmark_library_growth.py --output-dir ci-library-growth --source-proof ci-native-audio-diagnostic/installed-source.json --tested-commit $env:GITHUB_SHA --sizes 100 1000 --profile-mode sqlite 2>&1 | Tee-Object 'ci-native-audio-diagnostic/library-growth-pilot.txt'
           $pilotExit = $LASTEXITCODE
           $finished = [DateTime]::UtcNow
-          @{ tested_commit = $env:GITHUB_SHA; baseline_application_commit = '313596afb39557b6718dfc0688e2e46c9b9fa35b'; exit_code = $pilotExit; started_at = $started.ToString('o'); completed_at = $finished.ToString('o'); elapsed_seconds = ($finished - $started).TotalSeconds; child_timeout_seconds = 900; scope = '100/1000 exact real TXT cases with selected current-thread call profiling; timings include instrumentation; incomplete scales remain incomplete; no uninstrumented speed or SQL-only causality claim' } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-native-audio-diagnostic/library-growth-exit.json'
+          @{ tested_commit = $env:GITHUB_SHA; baseline_application_commit = '313596afb39557b6718dfc0688e2e46c9b9fa35b'; profile_mode = 'sqlite'; exit_code = $pilotExit; started_at = $started.ToString('o'); completed_at = $finished.ToString('o'); elapsed_seconds = ($finished - $started).TotalSeconds; child_timeout_seconds = 900; scope = '100/1000 exact real TXT cases with selected current-thread native SQLite import-call intervals and cProfile first-search attribution; execute and explicit fetch are separate, implicit iteration is excluded; timings include instrumentation; incomplete scales remain incomplete; no uninstrumented speed or SQL-only causality claim' } | ConvertTo-Json | Set-Content -Encoding utf8 'ci-native-audio-diagnostic/library-growth-exit.json'
           if ($pilotExit -ne 0) { exit $pilotExit }
 
       - name: Preserve exact measurements and incomplete-case evidence
