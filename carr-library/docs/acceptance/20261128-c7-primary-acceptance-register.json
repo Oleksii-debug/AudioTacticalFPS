@@ -1,9 +1,9 @@
 {
   "schema": "resonance-current-primary-acceptance/1",
-  "recorded_at_utc": "2026-11-28T19:00:11Z",
+  "recorded_at_utc": "2026-11-28 19:24:31 UTC",
   "tested_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
   "source_tree": "7523f1e0eca89ee951b3c8c9de6d6b730611df3c",
-  "qualification": "PARTIAL; ordinary Linux and selected native CHM failures remain open at this snapshot; newer components are not qualified by these jobs.",
+  "qualification": "SOURCE_SPECIFIC_PRIMARY_JOB_EVIDENCE_NOT_FINAL_PLATFORM_ACCEPTANCE",
   "rules": [
     "Every log was fetched in full from its terminal primary job and SHA256-bound.",
     "Case counts describe repeated executions, not unique tests or a platform-completion percentage.",
@@ -9748,6 +9748,1059 @@
         "failed": 1
       },
       "scope": "Complete201suite ordinary Linux gate failed one actual interrupted-worker SQLite read case. Failure retained; later recovery code unqualified.",
+      "source_bindings": {},
+      "stdout_receipts": [],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_vector_windows",
+      "workflow_run": 46168126969,
+      "job_id": 141050181992,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168126969/job/141050181992",
+      "status": "PASS",
+      "started_at": "2026-11-28T18:54:07Z",
+      "completed_at": "2026-11-28T18:55:07Z",
+      "log": {
+        "characters": 61875,
+        "sha256": "18c89fc18bf25646e63dfc4e97f2a20939e372113293d013a2d5f34645eb4812"
+      },
+      "strict_totals": {
+        "suites": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [],
+      "mode_case_counts": {
+        "actual_profiles": [
+          1000,
+          10000,
+          50000
+        ],
+        "checks_per_profile": 11
+      },
+      "scope": "Actual candidate-only synthetic384D vector profiles at1k/10k/50k; production backend remains disabled and actual neural quality is NOT_RUN.",
+      "source_bindings": {},
+      "stdout_receipts": [
+        {
+          "line": 228,
+          "end_line": 228,
+          "raw_json": "{\"declared_python_files\": 397, \"source_pin_count\": 8, \"status\": \"PASS\"}",
+          "sha256": "3a67b1fa55a632074036b01575d011e291daa3d62e414670e8a7138d8280a2f7"
+        },
+        {
+          "line": 338,
+          "end_line": 338,
+          "raw_json": "{\"application_version\": \"0.2.0.dev3\", \"declared_python_files\": 397, \"isolated\": 1, \"status\": \"PASS\"}",
+          "sha256": "7184236b460fcfef7dc24512911927c1a0b01f883735c066d2f10b474b1f5346"
+        },
+        {
+          "line": 375,
+          "end_line": 375,
+          "raw_json": "{\"actual_neural_quality\": \"NOT_RUN\", \"adoption\": \"NOT_ENABLED; measured candidate review required\", \"candidate\": \"sqlite-vec\", \"native_os_network_trace\": \"NOT_RUN\", \"platform\": \"Windows-10-10.0.20348-SP0\", \"profiles\": [{\"cancellation\": {\"after_ready_seconds\": 0.2533509999999808, \"cancelled\": true, \"elapsed_seconds\": 0.3784544000000096, \"owners\": [{\"native_handles_closed\": true, \"pid\": 4612, \"returncode\": 1, \"streams_closed\": true}]}, \"checks\": [\"actual uncommitted native build is discarded and durable cursor survives\", \"fresh installed child resumes every remaining vector and reaches actual EOF\", \"seven native queries agree with the independent streaming cosine oracle\", \"closer foreign-scope duplicates cannot change the selected scope\", \"complete tie cohort has a deterministic explicit identity order\", \"native storage refuses the wrong vector dimension\", \"bound window identities retain their exact source vector bytes\", \"sealed reopen retains exact native query results\", \"changed derived image is refused before native query\", \"active native query worker cancels through the existing complete child owner\", \"cancelled read-only worker leaves the completed native image unchanged\"], \"dimension\": 384, \"exact_baseline\": \"streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py\", \"exact_python_seconds\": {\"observations\": [0.05352829999998221, 0.054220899999990024, 0.0534725999999921, 0.05398790000000986, 0.05404310000000123, 0.05757100000002424, 0.05573939999999311], \"p50\": 0.05404310000000123, \"p95\": 0.05757100000002424}, \"image\": {\"bytes\": 3211264, \"sha256\": \"8083e7db8fc592b3903784fbdc22b655e8014336a47dc412f7c0cf9a9e38a23e\"}, \"interrupted_build\": {\"cancelled\": false, \"elapsed_seconds\": 0.19416380000001254, \"owners\": [{\"native_handles_closed\": true, \"pid\": 5512, \"returncode\": 71, \"streams_closed\": true}]}, \"limitations\": [\"synthetic vectors, not actual model inference or language relevance\", \"warm repeated native query timings; no OS cache eviction\", \"process RSS is per process, not simultaneous aggregate memory\", \"ties beyond requested native k need a production tie policy before adoption\", \"derived fixture image seal is separate from product raw-source authorization\"], \"logical_file_bytes\": 4747321, \"native_candidate\": \"sqlite-vec 0.1.9\", \"native_repeats_per_query\": 5, \"native_seconds\": {\"observations\": [0.0009875000000079126, 0.0008467000000109692, 0.000832500000001346, 0.0008114000000034594, 0.0008128999999996722, 0.0011091000000078566, 0.0008792000000141797, 0.0008243999999990592, 0.0008182999999917229, 0.0008156000000099084, 0.000876000000005206, 0.0008179000000154701, 0.0008055000000126711, 0.0008143000000018219, 0.0008609999999862339, 0.0008876999999927193, 0.0008275000000139698, 0.0008191999999951349, 0.0008157999999980348, 0.0008245000000215441, 0.0008816000000138047, 0.0008233000000075208, 0.0008167000000014468, 0.0008187999999904605, 0.0008195999999998094, 0.0009496999999782929, 0.0008369999999899846, 0.0008224000000041087, 0.0008068000000207576, 0.0008186999999963973, 0.0010426000000052227, 0.0008394999999836728, 0.0008111999999869113, 0.0008210999999960222, 0.0008193000000176198], \"p50\": 0.0008224000000041087, \"p95\": 0.0010426000000052227}, \"parent_peak_rss_bytes\": 35119104, \"queries\": [{\"cutoff_score\": 0.115417409678054, \"exact\": [1, 2, 256, 964, 265, 204, 638, 779, 697, 236], \"exact_identity_recall\": 1.0, \"max_score_error\": 6.379345390827851e-08, \"query\": 0, \"returned\": [1, 2, 256, 964, 265, 204, 638, 779, 697, 236]}, {\"cutoff_score\": 0.13094743345865503, \"exact\": [17, 386, 255, 856, 928, 654, 336, 632, 661, 786], \"exact_identity_recall\": 1.0, \"max_score_error\": 8.724116895564293e-08, \"query\": 1, \"returned\": [17, 386, 255, 856, 928, 654, 336, 632, 661, 786]}, {\"cutoff_score\": 0.11996178392530832, \"exact\": [101, 122, 927, 77, 338, 847, 709, 142, 339, 532], \"exact_identity_recall\": 1.0, \"max_score_error\": 7.806871576976349e-08, \"query\": 2, \"returned\": [101, 122, 927, 77, 338, 847, 709, 142, 339, 532]}, {\"cutoff_score\": 0.12394720465047267, \"exact\": [503, 916, 998, 106, 936, 878, 806, 209, 45, 955], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.2420334821738876e-07, \"query\": 3, \"returned\": [503, 916, 998, 106, 936, 878, 806, 209, 45, 955]}, {\"cutoff_score\": 0.10968031344871139, \"exact\": [991, 874, 22, 364, 430, 346, 340, 950, 130, 952], \"exact_identity_recall\": 1.0, \"max_score_error\": 8.370337362118008e-08, \"query\": 4, \"returned\": [991, 874, 22, 364, 430, 346, 340, 950, 130, 952]}, {\"cutoff_score\": 0.11112609822785456, \"exact\": [382, 828, 341, 608, 903, 559, 707, 775, 223, 560], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.2492942758068892e-07, \"query\": 5, \"returned\": [382, 828, 341, 608, 903, 559, 707, 775, 223, 560]}, {\"cutoff_score\": 0.11285088427593017, \"exact\": [262, 645, 868, 199, 875, 828, 836, 708, 465, 12], \"exact_identity_recall\": 1.0, \"max_score_error\": 9.76453784912179e-08, \"query\": 6, \"returned\": [262, 645, 868, 199, 875, 828, 836, 708, 465, 12]}], \"query_count\": 7, \"resumed_build\": {\"cancelled\": false, \"child\": {\"final\": {\"complete\": true, \"identity\": {\"dimension\": 384, \"native_sha256\": \"fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6\", \"rows\": 1000, \"schema\": 1, \"scope\": 1, \"source_sha256\": \"45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a\", \"version\": \"0.1.9\"}, \"position\": 1000}, \"initial_position\": 256, \"peak_process_rss_bytes\": 26411008, \"seconds\": 0.044731000000012955}, \"elapsed_seconds\": 0.13416639999999802, \"owners\": [{\"native_handles_closed\": true, \"pid\": 5476, \"returncode\": 0, \"streams_closed\": true}]}, \"rows\": 1000, \"score_tolerance\": 3e-06, \"source\": {\"bytes\": 1536000, \"dimension\": 384, \"generation_seconds\": 0.07098869999998669, \"rows\": 1000, \"sha256\": \"45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a\"}, \"status\": \"PASS\"}, {\"cancellation\": {\"after_ready_seconds\": 0.25420979999998394, \"cancelled\": true, \"elapsed_seconds\": 0.37466769999997496, \"owners\": [{\"native_handles_closed\": true, \"pid\": 6892, \"returncode\": 1, \"streams_closed\": true}]}, \"checks\": [\"actual uncommitted native build is discarded and durable cursor survives\", \"fresh installed child resumes every remaining vector and reaches actual EOF\", \"seven native queries agree with the independent streaming cosine oracle\", \"closer foreign-scope duplicates cannot change the selected scope\", \"complete tie cohort has a deterministic explicit identity order\", \"native storage refuses the wrong vector dimension\", \"bound window identities retain their exact source vector bytes\", \"sealed reopen retains exact native query results\", \"changed derived image is refused before native query\", \"active native query worker cancels through the existing complete child owner\", \"cancelled read-only worker leaves the completed native image unchanged\"], \"dimension\": 384, \"exact_baseline\": \"streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py\", \"exact_python_seconds\": {\"observations\": [0.5390940000000057, 0.5367063000000201, 0.5355820999999992, 0.5379199999999855, 0.5425991000000181, 0.5365146999999979, 0.5301905999999974], \"p50\": 0.5367063000000201, \"p95\": 0.5425991000000181}, \"image\": {\"bytes\": 17592320, \"sha256\": \"8a3d1b9fe8ef46f7b236f941217865fb0ba44ed93ab015089483dcec8412fbf0\"}, \"interrupted_build\": {\"cancelled\": false, \"elapsed_seconds\": 0.1173215999999968, \"owners\": [{\"native_handles_closed\": true, \"pid\": 5892, \"returncode\": 71, \"streams_closed\": true}]}, \"limitations\": [\"synthetic vectors, not actual model inference or language relevance\", \"warm repeated native query timings; no OS cache eviction\", \"process RSS is per process, not simultaneous aggregate memory\", \"ties beyond requested native k need a production tie policy before adoption\", \"derived fixture image seal is separate from product raw-source authorization\"], \"logical_file_bytes\": 32952377, \"native_candidate\": \"sqlite-vec 0.1.9\", \"native_repeats_per_query\": 5, \"native_seconds\": {\"observations\": [0.008728500000017902, 0.007865799999990486, 0.007376800000002959, 0.0073380000000042855, 0.007692400000024691, 0.00886150000002317, 0.008125699999993685, 0.007857300000011946, 0.007568099999986089, 0.0075195000000007894, 0.008783699999980854, 0.007922799999988683, 0.007687699999991082, 0.007537799999994377, 0.007380299999994122, 0.00894400000001383, 0.008146199999998771, 0.008185299999979634, 0.008043799999995827, 0.008065100000010261, 0.008849700000013172, 0.00822300000001519, 0.007811699999990651, 0.0076245999999855485, 0.007514799999995603, 0.008853200000004335, 0.008185400000002119, 0.007712400000002617, 0.008305199999995239, 0.007560799999993151, 0.008663500000011481, 0.0077037000000075295, 0.007358799999991561, 0.0072451000000057775, 0.007119100000011258], \"p50\": 0.007857300000011946, \"p95\": 0.00886150000002317}, \"parent_peak_rss_bytes\": 36773888, \"queries\": [{\"cutoff_score\": 0.15427362499972846, \"exact\": [1, 2, 2377, 256, 5758, 9648, 7535, 7485, 8951, 964], \"exact_identity_recall\": 1.0, \"max_score_error\": 6.379345390827851e-08, \"query\": 0, \"returned\": [1, 2, 2377, 256, 5758, 9648, 7535, 7485, 8951, 964]}, {\"cutoff_score\": 0.16651843477511058, \"exact\": [17, 9467, 386, 2138, 4769, 1633, 9550, 1041, 7771, 4750], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.3421750416631184e-07, \"query\": 1, \"returned\": [17, 9467, 386, 2138, 4769, 1633, 9550, 1041, 7771, 4750]}, {\"cutoff_score\": 0.1594509415819819, \"exact\": [101, 1110, 5829, 6210, 6373, 6874, 9166, 3040, 9098, 1792], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.0241579476155671e-07, \"query\": 2, \"returned\": [101, 1110, 5829, 6210, 6373, 6874, 9166, 3040, 9098, 1792]}, {\"cutoff_score\": 0.15460381183226388, \"exact\": [503, 7708, 9721, 9616, 8865, 3502, 916, 3690, 1285, 2172], \"exact_identity_recall\": 1.0, \"max_score_error\": 9.212096016564253e-08, \"query\": 3, \"returned\": [503, 7708, 9721, 9616, 8865, 3502, 916, 3690, 1285, 2172]}, {\"cutoff_score\": 0.15896675479744873, \"exact\": [991, 7390, 874, 7348, 8612, 6591, 9738, 7376, 4492, 4862], \"exact_identity_recall\": 1.0, \"max_score_error\": 9.942173251342723e-08, \"query\": 4, \"returned\": [991, 7390, 874, 7348, 8612, 6591, 9738, 7376, 4492, 4862]}, {\"cutoff_score\": 0.15965164872125517, \"exact\": [1438, 1647, 6910, 5117, 9778, 7376, 4532, 382, 5561, 6582], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.5292546909351223e-07, \"query\": 5, \"returned\": [1438, 1647, 6910, 5117, 9778, 7376, 4532, 382, 5561, 6582]}, {\"cutoff_score\": 0.1527549302292034, \"exact\": [5544, 6336, 4587, 8437, 2110, 3703, 6633, 1903, 262, 6291], \"exact_identity_recall\": 1.0, \"max_score_error\": 6.961194246035696e-08, \"query\": 6, \"returned\": [5544, 6336, 4587, 8437, 2110, 3703, 6633, 1903, 262, 6291]}], \"query_count\": 7, \"resumed_build\": {\"cancelled\": false, \"child\": {\"final\": {\"complete\": true, \"identity\": {\"dimension\": 384, \"native_sha256\": \"fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6\", \"rows\": 10000, \"schema\": 1, \"scope\": 1, \"source_sha256\": \"86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df\", \"version\": \"0.1.9\"}, \"position\": 10000}, \"initial_position\": 256, \"peak_process_rss_bytes\": 28463104, \"seconds\": 0.5035363000000075}, \"elapsed_seconds\": 0.6066502000000185, \"owners\": [{\"native_handles_closed\": true, \"pid\": 860, \"returncode\": 0, \"streams_closed\": true}]}, \"rows\": 10000, \"score_tolerance\": 3e-06, \"source\": {\"bytes\": 15360000, \"dimension\": 384, \"generation_seconds\": 0.7379660000000001, \"rows\": 10000, \"sha256\": \"86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df\"}, \"status\": \"PASS\"}, {\"cancellation\": {\"after_ready_seconds\": 0.2530460000000119, \"cancelled\": true, \"elapsed_seconds\": 0.3728900000000124, \"owners\": [{\"native_handles_closed\": true, \"pid\": 6116, \"returncode\": 1, \"streams_closed\": true}]}, \"checks\": [\"actual uncommitted native build is discarded and durable cursor survives\", \"fresh installed child resumes every remaining vector and reaches actual EOF\", \"seven native queries agree with the independent streaming cosine oracle\", \"closer foreign-scope duplicates cannot change the selected scope\", \"complete tie cohort has a deterministic explicit identity order\", \"native storage refuses the wrong vector dimension\", \"bound window identities retain their exact source vector bytes\", \"sealed reopen retains exact native query results\", \"changed derived image is refused before native query\", \"active native query worker cancels through the existing complete child owner\", \"cancelled read-only worker leaves the completed native image unchanged\"], \"dimension\": 384, \"exact_baseline\": \"streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py\", \"exact_python_seconds\": {\"observations\": [2.4798826999999903, 2.495594600000004, 2.479745500000007, 2.492030199999988, 2.492116699999997, 2.483938299999977, 2.5383715999999765], \"p50\": 2.492030199999988, \"p95\": 2.5383715999999765}, \"image\": {\"bytes\": 79900672, \"sha256\": \"a849780e4e4ad5931617e36ed305716581e073745b3ad8c80d3ce020a37fa0d9\"}, \"interrupted_build\": {\"cancelled\": false, \"elapsed_seconds\": 0.15917369999999664, \"owners\": [{\"native_handles_closed\": true, \"pid\": 7532, \"returncode\": 71, \"streams_closed\": true}]}, \"limitations\": [\"synthetic vectors, not actual model inference or language relevance\", \"warm repeated native query timings; no OS cache eviction\", \"process RSS is per process, not simultaneous aggregate memory\", \"ties beyond requested native k need a production tie policy before adoption\", \"derived fixture image seal is separate from product raw-source authorization\"], \"logical_file_bytes\": 156700729, \"native_candidate\": \"sqlite-vec 0.1.9\", \"native_repeats_per_query\": 5, \"native_seconds\": {\"observations\": [0.03727949999998259, 0.03714320000000271, 0.03738740000000007, 0.03698389999999563, 0.03695999999999344, 0.0371502999999791, 0.037173400000000356, 0.03702769999998168, 0.0367672000000141, 0.03681900000000837, 0.03942530000000488, 0.03803520000002436, 0.037499700000012126, 0.03699069999998983, 0.038103700000021945, 0.03711819999998056, 0.03671560000000795, 0.03653360000001271, 0.036681799999996656, 0.0367881999999895, 0.03710259999999721, 0.03694640000000504, 0.037292300000018486, 0.03700279999998202, 0.03688569999999913, 0.038828999999992675, 0.03722689999997897, 0.03825649999998859, 0.03876520000000028, 0.03882240000001502, 0.03798130000001265, 0.03700889999998935, 0.036734600000016826, 0.036360800000011295, 0.03737209999999891], \"p50\": 0.03711819999998056, \"p95\": 0.038828999999992675}, \"parent_peak_rss_bytes\": 40361984, \"queries\": [{\"cutoff_score\": 0.17877228312034885, \"exact\": [1, 2, 11247, 35772, 34583, 2377, 30399, 15027, 16539, 21655], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.3802588369471458e-07, \"query\": 0, \"returned\": [1, 2, 11247, 35772, 34583, 2377, 30399, 15027, 16539, 21655]}, {\"cutoff_score\": 0.1803394659141791, \"exact\": [17, 32789, 33830, 34302, 25447, 13215, 24455, 9467, 386, 16387], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.0889966367555459e-07, \"query\": 1, \"returned\": [17, 32789, 33830, 34302, 25447, 13215, 24455, 9467, 386, 16387]}, {\"cutoff_score\": 0.17541049347040172, \"exact\": [101, 23132, 27242, 1110, 26316, 17874, 5829, 30123, 25953, 25300], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.1066069918741483e-07, \"query\": 2, \"returned\": [101, 23132, 27242, 1110, 26316, 17874, 5829, 30123, 25953, 25300]}, {\"cutoff_score\": 0.17293337969350112, \"exact\": [503, 43503, 7708, 10589, 31039, 9721, 26526, 46580, 40787, 9616], \"exact_identity_recall\": 1.0, \"max_score_error\": 5.346761514091192e-08, \"query\": 3, \"returned\": [503, 43503, 7708, 10589, 31039, 9721, 26526, 46580, 40787, 9616]}, {\"cutoff_score\": 0.17898814428729656, \"exact\": [991, 35974, 31073, 26848, 7390, 30329, 36079, 32888, 874, 16132], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.8292650691420498e-07, \"query\": 4, \"returned\": [991, 35974, 31073, 26848, 7390, 30329, 36079, 32888, 874, 16132]}, {\"cutoff_score\": 0.17382476425767163, \"exact\": [23497, 1438, 16339, 1647, 6910, 24515, 39472, 34981, 28767, 16760], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.305761735681532e-07, \"query\": 5, \"returned\": [23497, 1438, 16339, 1647, 6910, 24515, 39472, 34981, 28767, 16760]}, {\"cutoff_score\": 0.17924744496134623, \"exact\": [39046, 33962, 38039, 19859, 22805, 13500, 5544, 12311, 19222, 35065], \"exact_identity_recall\": 1.0, \"max_score_error\": 1.1315556661117832e-07, \"query\": 6, \"returned\": [39046, 33962, 38039, 19859, 22805, 13500, 5544, 12311, 19222, 35065]}], \"query_count\": 7, \"resumed_build\": {\"cancelled\": false, \"child\": {\"final\": {\"complete\": true, \"identity\": {\"dimension\": 384, \"native_sha256\": \"fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6\", \"rows\": 50000, \"schema\": 1, \"scope\": 1, \"source_sha256\": \"0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6\", \"version\": \"0.1.9\"}, \"position\": 50000}, \"initial_position\": 256, \"peak_process_rss_bytes\": 34344960, \"seconds\": 2.43126079999999}, \"elapsed_seconds\": 2.5719781999999896, \"owners\": [{\"native_handles_closed\": true, \"pid\": 5648, \"returncode\": 0, \"streams_closed\": true}]}, \"rows\": 50000, \"score_tolerance\": 3e-06, \"source\": {\"bytes\": 76800000, \"dimension\": 384, \"generation_seconds\": 3.5793996000000163, \"rows\": 50000, \"sha256\": \"0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6\"}, \"status\": \"PASS\"}], \"python\": \"3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]\", \"python_network\": \"denied after explicit acquisition\", \"runtime\": {\"acquisition\": \"explicit pinned official release; no runtime dependency or backend enabled\", \"architecture\": \"AMD64\", \"archive_bytes\": 143162, \"archive_members\": 1, \"archive_sha256\": \"51581189d52066b4dfc6631f6d7a3eab7dedc2260656ab09ca97ab3fb8165983\", \"archive_url\": \"https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-loadable-windows-x86_64.tar.gz\", \"license_sha256\": \"6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea\", \"native_bytes\": 289280, \"native_file\": \"vec0.dll\", \"native_sha256\": \"fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6\", \"platform\": \"Windows\", \"schema\": 1, \"upstream_commit\": \"e9f598abfa0c06b328d8fe5da9c3760cce74be10\", \"version\": \"0.1.9\"}, \"schema\": 1, \"sqlite\": \"3.45.1\", \"status\": \"PASS\", \"upstream_commit\": \"e9f598abfa0c06b328d8fe5da9c3760cce74be10\", \"version\": \"0.1.9\"}",
+          "sha256": "01eaeba8fbd0d2484d36eefc8c2fd2cdd4a28567635528f145ef1544bddd948c"
+        },
+        {
+          "line": 413,
+          "end_line": 413,
+          "raw_json": "{\"actual_neural_quality\": \"NOT_RUN\", \"checks_per_profile\": 11, \"production_backend_enabled\": false, \"profiles\": 3, \"qualification\": \"Pinned actual synthetic-vector candidate evaluation on the recorded installed source.\", \"receipt_sha256\": \"d7b07a618f7e40411f6afd181f29333e7fd118ea4b3cc8eb61c5d7506c43dd36\", \"source_unchanged\": true, \"status\": \"PASS\"}",
+          "sha256": "e9ac720fbbb56e57aceb842d769bf9d6b8d1662b4c95f529152d05b9dc35f60e"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_studio_native",
+      "workflow_run": 46168127091,
+      "job_id": 141050182248,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127091/job/141050182248",
+      "status": "PASS",
+      "started_at": "2026-11-28T19:05:38Z",
+      "completed_at": "2026-11-28T19:07:23Z",
+      "log": {
+        "characters": 130164,
+        "sha256": "78855d33c7311cd5c063d8f6812e58e7a7860b50aa749a231cea4c07ad2a2694"
+      },
+      "strict_totals": {
+        "suites": 4,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 435,
+          "timestamp": "2026-11-28T19:06:53.1478824Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_render.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.38
+        },
+        {
+          "line": 455,
+          "timestamp": "2026-11-28T19:06:59.8006941Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_crossfade_render.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.66
+        },
+        {
+          "line": 499,
+          "timestamp": "2026-11-28T19:07:09.2319946Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_render.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.25
+        },
+        {
+          "line": 520,
+          "timestamp": "2026-11-28T19:07:16.5314366Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_crossfade_render.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.3
+        }
+      ],
+      "mode_case_counts": {
+        "source": 7,
+        "installed": 7,
+        "native_checks": 29
+      },
+      "scope": "Actual Windows FFmpeg paired-clip execution and29native controls; physical device, manual picker and NVDA remain separate.",
+      "source_bindings": {
+        "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+        "pyproject.toml": "a18022c687a50f781007a05394a3d92927623448",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "scripts/windows_clip_editor_smoke.py": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+        "src/carr_library/audio/capture_process.py": "28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf",
+        "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+        "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+        "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+        "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "src/carr_library/audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+        "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/reader/narration_text.py": "8c9fcb5d36092b94c380188828b3f23935a2223e",
+        "src/carr_library/ui/audio_clips.py": "3e1bbae3c0550bf14035cc5a2b6b86a58b899f21",
+        "src/carr_library/ui/audio_studio.py": "463ccfb3981db0c7bc1f23c371adf2d5259a4c8d",
+        "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+        "tests/audio/test_clip_crossfade_render.py": "3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880",
+        "tests/audio/test_clip_render.py": "9b59aee69df12d18aa80dd48547b982874a48a82",
+        "tests/audio/test_clips.py": "00da380019ccb9b6728ac4715ed1de2bb713131e",
+        "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399"
+      },
+      "stdout_receipts": [
+        {
+          "line": 393,
+          "end_line": 393,
+          "raw_json": "{\"archive_sha256\": \"f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48\", \"directory\": \"D:\\\\a\\\\_temp\\\\carr-current-crossfade-aead2742f53144d6a7efdfd157392182\\\\audio-runtime\", \"manifest_sha256\": \"2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661\", \"native_validation_keys\": [\"filter_count\", \"helpers\", \"license_report\", \"platform\", \"required_filters\", \"status\", \"version\"], \"source_commit\": \"74e4393595cf2b5857f0da925c4e0dd74ea306e5\", \"status\": \"PASS\"}",
+          "sha256": "f9a57e8457a0ec75e1ae1433df6fee18e94311aeb475ca92c0ea620b6015ea6f"
+        },
+        {
+          "line": 568,
+          "end_line": 568,
+          "raw_json": "{\"status\": \"PASS\", \"kind\": \"installed_native_identity\", \"phase\": \"before\", \"declared_python_count\": 397}",
+          "sha256": "e55e264c7c868326b6dc31f56f33e7f62fbd0b6c3d880639261bec2f44a633e3"
+        },
+        {
+          "line": 598,
+          "end_line": 598,
+          "raw_json": "{\"status\": \"PASS\", \"checks\": [\"edit: named controls in shown owned modal\", \"invalid duration retains owned modal\", \"numeric field retains native focus on the next event turn\", \"native edit\", \"move: named controls in shown owned modal\", \"native move\", \"duration: named controls in shown owned modal\", \"native duration\", \"remove: named controls in shown owned modal\", \"native remove\", \"preview: named controls in shown owned modal\", \"native preview\", \"copy: named controls in shown owned modal\", \"native copy\", \"cut: named controls in shown owned modal\", \"native cut\", \"paste: named controls in shown owned modal\", \"native paste\", \"split: named controls in shown owned modal\", \"native split\", \"join: named controls in shown owned modal\", \"native join\", \"consolidate: named controls in shown owned modal\", \"native consolidate\", \"crossfade: named controls in shown owned modal\", \"invalid crossfade duration retains owned modal\", \"native crossfade\", \"cancel: named controls in shown owned modal\", \"native cancel\"], \"actual_pcm_processing\": \"SEPARATE_STRICT_SUITE\", \"native_file_picker\": \"NOT_RUN\", \"manual_nvda\": \"NOT_RUN\", \"playback_device_acceptance\": \"NOT_RUN\"}",
+          "sha256": "13a0af9c2e0468dc27ccc07f4fe96478609d8341faaeb70ab600b53f5175703d"
+        },
+        {
+          "line": 599,
+          "end_line": 599,
+          "raw_json": "{\"status\": \"PASS\", \"kind\": \"installed_native_identity\", \"phase\": \"after\", \"declared_python_count\": 397}",
+          "sha256": "f201f89244091727f98bfa9613636724f256e6e1fd0d64fede32690beaa64f36"
+        },
+        {
+          "line": 690,
+          "end_line": 690,
+          "raw_json": "{\"declared_python_count\": 397, \"native_ffmpeg_and_wx\": \"REQUIRED_THIS_JOB\", \"nvda\": \"NOT_RUN\", \"physical_audio\": \"NOT_RUN\", \"results\": {\"installed\": [{\"elapsed_seconds\": 9.25, \"passed\": 5, \"suite\": \"tests/audio/test_clip_render.py\"}, {\"elapsed_seconds\": 7.3, \"passed\": 2, \"suite\": \"tests/audio/test_clip_crossfade_render.py\"}], \"native_wx\": {\"actions\": 13, \"checks\": 29, \"installed_identity\": [{\"declared_python_count\": 397, \"kind\": \"installed_native_identity\", \"phase\": \"before\", \"status\": \"PASS\"}, {\"declared_python_count\": 397, \"kind\": \"installed_native_identity\", \"phase\": \"after\", \"status\": \"PASS\"}]}, \"selected_ffmpeg\": {\"archive_sha256\": \"f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48\", \"directory\": \"D:\\\\a\\\\_temp\\\\carr-current-crossfade-aead2742f53144d6a7efdfd157392182\\\\audio-runtime\", \"manifest_sha256\": \"2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661\", \"native_validation_keys\": [\"filter_count\", \"helpers\", \"license_report\", \"platform\", \"required_filters\", \"status\", \"version\"], \"source_commit\": \"74e4393595cf2b5857f0da925c4e0dd74ea306e5\", \"status\": \"PASS\"}, \"source\": [{\"elapsed_seconds\": 9.38, \"passed\": 5, \"suite\": \"tests/audio/test_clip_render.py\"}, {\"elapsed_seconds\": 6.66, \"passed\": 2, \"suite\": \"tests/audio/test_clip_crossfade_render.py\"}]}, \"source_unchanged\": true, \"status\": \"PASS\"}",
+          "sha256": "6ba8792329ef0f8428a150cd8a927782b4d21dc16de08751fa413ca0d9dcd9fc"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_trusted_windows",
+      "workflow_run": 46168127136,
+      "job_id": 141050182566,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127136/job/141050182566",
+      "status": "PASS",
+      "started_at": "2026-11-28T18:47:41Z",
+      "completed_at": "2026-11-28T18:52:23Z",
+      "log": {
+        "characters": 214704,
+        "sha256": "1acc4f84e534261afb92bfd6c148379c9c4d9a7d26a51c83efff922f92d03faf"
+      },
+      "strict_totals": {
+        "suites": 22,
+        "passed": 690,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 467,
+          "timestamp": "2026-11-28T18:48:37.7180422Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.12
+        },
+        {
+          "line": 495,
+          "timestamp": "2026-11-28T18:48:38.8622256Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.26
+        },
+        {
+          "line": 540,
+          "timestamp": "2026-11-28T18:48:38.8992507Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.31
+        },
+        {
+          "line": 588,
+          "timestamp": "2026-11-28T18:48:39.9865708Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.26
+        },
+        {
+          "line": 611,
+          "timestamp": "2026-11-28T18:48:40.1903528Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.3
+        },
+        {
+          "line": 633,
+          "timestamp": "2026-11-28T18:48:40.8197804Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.97
+        },
+        {
+          "line": 698,
+          "timestamp": "2026-11-28T18:48:46.1515628Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_managed_host.py",
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.95
+        },
+        {
+          "line": 753,
+          "timestamp": "2026-11-28T18:48:51.5028330Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.34
+        },
+        {
+          "line": 792,
+          "timestamp": "2026-11-28T18:48:58.5087457Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_installation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.53
+        },
+        {
+          "line": 826,
+          "timestamp": "2026-11-28T18:49:10.4157216Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 11.91
+        },
+        {
+          "line": 862,
+          "timestamp": "2026-11-28T18:49:12.5930824Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.17
+        },
+        {
+          "line": 885,
+          "timestamp": "2026-11-28T18:49:13.6123599Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.01
+        },
+        {
+          "line": 948,
+          "timestamp": "2026-11-28T18:49:22.3869098Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_updates.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.78
+        },
+        {
+          "line": 1039,
+          "timestamp": "2026-11-28T18:49:34.6853441Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.3
+        },
+        {
+          "line": 1125,
+          "timestamp": "2026-11-28T18:49:55.8878548Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 64.39
+        },
+        {
+          "line": 1198,
+          "timestamp": "2026-11-28T18:50:35.4548561Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_managed_installation.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 114.62
+        },
+        {
+          "line": 1292,
+          "timestamp": "2026-11-28T18:50:39.5415767Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_managed_host.py",
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.89
+        },
+        {
+          "line": 1348,
+          "timestamp": "2026-11-28T18:50:40.8198621Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.19
+        },
+        {
+          "line": 1383,
+          "timestamp": "2026-11-28T18:50:51.1585939Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.33
+        },
+        {
+          "line": 1470,
+          "timestamp": "2026-11-28T18:51:25.5545344Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.02
+        },
+        {
+          "line": 1544,
+          "timestamp": "2026-11-28T18:52:06.5736689Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_managed_installation.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 90.92
+        },
+        {
+          "line": 1632,
+          "timestamp": "2026-11-28T18:52:17.0057381Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/security/test_windows_vault.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.49
+        }
+      ],
+      "mode_case_counts": {
+        "source": 464,
+        "installed": 225,
+        "windows_vault": 1,
+        "native_checks": 13
+      },
+      "scope": "Trusted-client contracts, Windows vault and13native controls; real publisher authority, installer and NVDA remain separate.",
+      "source_bindings": {},
+      "stdout_receipts": [
+        {
+          "line": 1666,
+          "end_line": 1666,
+          "raw_json": "{\"status\": \"PASS\", \"checks\": [\"Actual desktop Help exposes the signed client status\", \"Signed status uses the existing configurable keyboard registry\", \"Actual Help exposes a distinct Check for updates alias\", \"Update discovery uses its stable existing-registry command\", \"Repeated module installation does not duplicate the Help command\", \"Native Help event reaches the status action\", \"Native Check for updates reaches the same signed status action\", \"Default status is a named native read-only multiline control\", \"Private default shows perpetual operation and no fake authority actions\", \"Terms and profile are readable before accepting\", \"Import requires explicit native checkbox acceptance\", \"Native acceptance event enables import\", \"Reviewed signed grant is durably verified\"], \"nvda\": \"NOT_RUN\", \"production_authority\": \"NOT_CONFIGURED\", \"production_installer_upgrade\": \"NOT_RUN\", \"ui_module\": \"C:\\\\hostedtoolcache\\\\windows\\\\Python\\\\3.11.9\\\\x64\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\trust_status.py\"}",
+          "sha256": "7ecdcf9cf0cefe40347d25955d6a170e123e62d8201b5cd465880d5a57e9c96e"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_native_commands",
+      "workflow_run": 46168127049,
+      "job_id": 141050182997,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127049/job/141050182997",
+      "status": "PASS",
+      "started_at": "2026-11-28T19:09:30Z",
+      "completed_at": "2026-11-28T19:10:59Z",
+      "log": {
+        "characters": 175218,
+        "sha256": "07d6d8a78a36405438ec540594d1da5a2921ca558aacc79158e3ed9a13e9ecec"
+      },
+      "strict_totals": {
+        "suites": 10,
+        "passed": 300,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 652,
+          "timestamp": "2026-11-28T19:10:13.1690481Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_command_registry.py",
+          "passed": 110,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.41
+        },
+        {
+          "line": 702,
+          "timestamp": "2026-11-28T19:10:13.6616787Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/storage/test_keyboard_preferences.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "line": 764,
+          "timestamp": "2026-11-28T19:10:14.4913391Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "line": 815,
+          "timestamp": "2026-11-28T19:10:14.7818095Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_save_all.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "line": 836,
+          "timestamp": "2026-11-28T19:10:15.2553782Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "line": 874,
+          "timestamp": "2026-11-28T19:10:20.6772942Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_desktop_evidence_jobs.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.44
+        },
+        {
+          "line": 907,
+          "timestamp": "2026-11-28T19:10:24.2867453Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_command_dispatch.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.59
+        },
+        {
+          "line": 936,
+          "timestamp": "2026-11-28T19:10:24.6590161Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_reader_keymap_context.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "line": 973,
+          "timestamp": "2026-11-28T19:10:30.1158762Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/storage/test_evidence_drafts.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.45
+        },
+        {
+          "line": 1004,
+          "timestamp": "2026-11-28T19:10:33.8895494Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_evidence_draft_recovery.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.77
+        }
+      ],
+      "mode_case_counts": {
+        "source": 300
+      },
+      "scope": "Ten complete command/draft suites and the raw native control reports reproduced below; native automation does not establish physical keyboard or NVDA acceptance.",
+      "source_bindings": {},
+      "stdout_receipts": [
+        {
+          "line": 331,
+          "end_line": 331,
+          "raw_json": "{\"status\": \"PASS\", \"native_controls\": \"PASS\", \"planned_import_search_reopen\": \"PASS\", \"native_tab_scroll_after_resize\": \"PASS\", \"saved_batch_focus_visible_on_reopen\": \"PASS\", \"fixed_status_cancel_close\": \"PASS\", \"geometry\": [{\"phase\": \"initial layout\", \"dialog\": [88, 0, 920, 760], \"client\": [96, 31, 904, 721], \"minimum\": [210, 284], \"body\": [96, 31, 887, 637], \"virtual\": [887, 900], \"scroll\": [0, 0]}, {\"phase\": \"resized to existing minimum\", \"dialog\": [88, 0, 800, 650], \"client\": [96, 31, 784, 611], \"minimum\": [210, 284], \"body\": [96, 31, 767, 527], \"virtual\": [767, 900], \"scroll\": [0, 0]}, {\"phase\": \"lower action reached by native Tab after resize\", \"dialog\": [88, 0, 800, 650], \"client\": [96, 31, 784, 611], \"minimum\": [210, 284], \"body\": [96, 31, 767, 527], \"virtual\": [767, 900], \"scroll\": [0, 31]}, {\"phase\": \"saved batch focused after reopening\", \"dialog\": [88, 0, 920, 760], \"client\": [96, 31, 904, 721], \"minimum\": [210, 284], \"body\": [96, 31, 887, 637], \"virtual\": [887, 900], \"scroll\": [0, 0]}], \"nvda\": \"NOT_RUN\"}",
+          "sha256": "941a5b30f17e9d8dbcf7510f1b2e3ef4bc7c3aad2127358af7358dce446dab41"
+        },
+        {
+          "line": 378,
+          "end_line": 378,
+          "raw_json": "{\"status\": \"PASS\", \"checks\": [\"productivity and editor load from the explicit source checkout\", \"real Windows wx runtime\", \"File is the first Alt menu\", \"Options and Reading remain accessible\", \"native academic, search, reader and save menus compose\", \"complete native command inventory has unique shortcuts\", \"main Save exposes Ctrl+S\", \"native File Save dispatches\", \"File Save commits the selected evidence note\", \"shortcut change updates native menu\", \"shortcut persists after reopening preferences\", \"conflicting key leaves native menu unchanged\", \"original text is a native read-only multiline control\", \"editor permits Tab navigation\", \"provenance distinguishes a reading copy from quotation evidence\", \"native button event: &Save project (Ctrl+S)\", \"native Save persists edits but retains exact original\", \"native timer publishes a recoverable draft\", \"autosave does not silently replace saved version\", \"native button event: &Save project (Ctrl+S)\", \"native button event: C&lose\", \"reading copy survives closing and reopening the store\", \"source bytes and authenticated citation remain unchanged\", \"complete backup restores saved reading-copy revisions\", \"complete backup restores page resume and bookmark\", \"complete backup restores keyboard preferences\"], \"count\": 26, \"package_mode\": \"source\", \"origins\": {\"carr_library.ui.productivity\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\ui\\\\productivity.py\", \"carr_library.ui.narration_editor\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\ui\\\\narration_editor.py\", \"carr_library.ui.keyboard_settings\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\ui\\\\keyboard_settings.py\", \"carr_library.application\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\application.py\", \"carr_library.keyboard_preferences\": \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\keyboard_preferences.py\"}, \"nvda\": \"NOT_RUN\"}",
+          "sha256": "601e2084779e2fdcf7b1842f5670613347605af9744a52657032d919a1858424"
+        },
+        {
+          "line": 424,
+          "end_line": 424,
+          "raw_json": "{\"checks\": 27, \"input_selection\": \"synthetic paths supplied to actual Import Center\", \"native_file_picker_operation\": \"NOT_RUN\", \"nvda\": \"NOT_RUN\", \"origins\": {\"carr_library.extract.document_formats\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\extract\\\\document_formats.py\", \"carr_library.ui.desktop_app\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\desktop_app.py\", \"carr_library.ui.import_center\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\import_center.py\"}, \"platform\": \"Windows\", \"source_override\": null, \"status\": \"PASS\", \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "7b868672294f6219f5c442ccbd9ca18bbda26f461b28643eae34526e3d199c82"
+        },
+        {
+          "line": 506,
+          "end_line": 506,
+          "raw_json": "{\"check_count\": 63, \"checks\": [\"actual TXT import completed: edition-first\", \"actual TXT import completed: edition-revised\", \"main window shortcuts have no conflicting actions\", \"main menu access keys are distinct\", \"Academic menu contains all four integrated actions\", \"native button enabled: Open selected scope\", \"academic menu is available for Compare sources in active topic\", \"native Academic menu exists\", \"native menu item exists: Compare sources in active topic\", \"native menu event handled: Compare sources in active topic\", \"comparison uses actual native source and evidence lists\", \"comparison names its keyboard controls\", \"root and descendant source versions both appear\", \"native tag filter selects only descendant evidence\", \"native descendant checkbox removes out-of-scope evidence\", \"root-only native filter keeps root evidence\", \"native descendant checkbox restores both versions\", \"comparison separates exact quotation from research note\", \"native button enabled: Open selected evidence and notes\", \"comparison selects the existing native evidence notebook page\", \"comparison opens the exact evidence identity and source quotation\", \"actual keyboard focus reaches the saved evidence list\", \"academic menu is available for Compare sources in active topic\", \"native Academic menu exists\", \"native menu item exists: Compare sources in active topic\", \"native menu event handled: Compare sources in active topic\", \"comparison uses actual native source and evidence lists\", \"comparison names its keyboard controls\", \"comparison separates exact quotation from research note\", \"native button enabled: Open selected evidence and notes\", \"comparison drill-down preserves an unsaved note\", \"draft preservation returns actual keyboard focus to note\", \"opening comparison did not publish the draft\", \"native button enabled: Save note\", \"academic menu is available for Check catalog quality\", \"native Academic menu exists\", \"native menu item exists: Check catalog quality\", \"native menu event handled: Check catalog quality\", \"catalog quality displays scoped summary on a native text control\", \"tentative metadata filter retains both different editions\", \"repeated titles remain distinguishable by edition IDs and labels\", \"empty native quality filter disables metadata editing\", \"native button enabled: Edit selected edition metadata\", \"quality action opens the existing metadata editor for the exact edition\", \"native button enabled: Save metadata\", \"quality metadata callback updates only the chosen edition language\", \"quality metadata update preserves historical saved research\", \"RIS review uses actual native confirmation checkboxes\", \"all RIS import checkboxes start unchecked\", \"native button enabled: Apply selected fields\", \"unchecked RIS apply stays open and reports explicit selection requirement\", \"changing native RIS target resets every confirmation\", \"changing native RIS record resets every confirmation\", \"missing RIS edition and volume cannot overwrite metadata\", \"RIS native review labels identifiers and unsupported attachments unverified\", \"native button enabled: Apply selected fields\", \"native RIS confirmation returned a reviewed selection\", \"RIS native selection carries exact edition and only checked fields\", \"confirmed RIS title and ordered authors are published to the chosen work\", \"unchecked RIS fields and the other edition remain unchanged\", \"RIS metadata preserves exact historical quotations, citations and notes\", \"academic workflows preserve every retained original byte\", \"academic worker restores scope controls and menus\"], \"errors\": [], \"isolated_imports\": true, \"module_sha256\": {\"carr_library.ui.academic_tools\": \"e8de21a8ec80bcf74ab9aea9e8b54ce85a2dfdf715938b1af32f651ab56dc0ec\", \"carr_library.ui.bibliography_import\": \"26f7c6a47310f61517869361245728918527aab7b023fc9e8b76a572ab7b059c\", \"carr_library.ui.catalog_quality\": \"67d975dc06aa1234a8bed491b6772ed40eb61b643f5aa33ba5d4073adbd6548c\", \"carr_library.ui.literature_matrix\": \"7846ed848b55a8e32e0e9bdccf4a332b5d7153c02028123a3ffddff5969fcdfd\"}, \"nvda\": \"NOT_RUN\", \"os_file_picker\": \"NOT_EXERCISED\", \"platform\": \"Windows\", \"python\": \"3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]\", \"status\": \"PASS\", \"user_corpus\": \"NOT_USED\", \"windows_native\": \"PASS\", \"wx_version\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "ea233f1fb2491473402ea936570afcdf4dc09e878ddaeb548ab82f0c4b5a8e83"
+        },
+        {
+          "line": 1059,
+          "end_line": 1059,
+          "raw_json": "{\"checks\": 35, \"native_key_backend\": \"wx.UIActionSimulator\", \"nvda\": \"NOT_RUN\", \"origins\": {\"carr_library.application\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\application.py\", \"carr_library.keyboard_preferences\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\keyboard_preferences.py\", \"carr_library.ui.desktop_app\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\desktop_app.py\", \"carr_library.ui.keyboard_settings\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\keyboard_settings.py\"}, \"platform\": \"Windows\", \"settings_controls\": \"native; command filter and shortcut text supplied by probe\", \"source_override\": null, \"status\": \"PASS\", \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "5346a9ecbad245d93e6e1dd28b6429d759bcdf28918cae35f612a8e281944574"
+        },
+        {
+          "line": 1101,
+          "end_line": 1101,
+          "raw_json": "{\"checks\": 23, \"native_key_backend\": \"wx.UIActionSimulator\", \"nvda\": \"NOT_RUN\", \"origins\": {\"carr_library.reader.reading_desk\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\reader\\\\reading_desk.py\", \"carr_library.reader.reading_state\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\reader\\\\reading_state.py\", \"carr_library.ui.reading_desk\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\reading_desk.py\", \"carr_library.ui.reading_shortcuts\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\reading_shortcuts.py\"}, \"platform\": \"Windows\", \"source_override\": null, \"status\": \"PASS\", \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "5dd1dcb150636dd6d55683a68ffa3b60d5645adc71a102291620d0df4e547237"
+        },
+        {
+          "line": 1134,
+          "end_line": 1134,
+          "raw_json": "{\"checks\": 14, \"nvda\": \"NOT_RUN\", \"origins\": {\"carr_library.evidence_drafts\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\evidence_drafts.py\", \"carr_library.ui.desktop_evidence_panel\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\desktop_evidence_panel.py\"}, \"platform\": \"Windows\", \"source_override\": null, \"status\": \"PASS\", \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "0850418a26ce71f5f87b85470704e09c9788e9df868462e6c33ef734092fc7a9"
+        },
+        {
+          "line": 1180,
+          "end_line": 1180,
+          "raw_json": "{\"checks\": 27, \"deferred_close\": \"PASS\", \"durable_stores\": \"PASS\", \"native_events\": \"PASS\", \"nvda\": \"NOT_RUN\", \"status\": \"PASS\", \"wx\": \"4.2.4 msw (phoenix) wxWidgets 3.2.8\"}",
+          "sha256": "88b1f44e2c0eb40e58b6aaeb842ff31e7cb854bf8a486a4759f4895ecca0262d"
+        },
+        {
+          "line": 1234,
+          "end_line": 1277,
+          "raw_json": "{\n  \"status\": \"PASS\",\n  \"checks\": [\n    \"installed exact source: carr_library.ui.operation_progress\",\n    \"installed exact source: carr_library.ui.desktop_app\",\n    \"canonical desktop opens\",\n    \"named native gauge with bounded range\",\n    \"progress label has an accessible name\",\n    \"notification defaults to Off\",\n    \"actual worker reports zero of four\",\n    \"native focus reaches button\",\n    \"measured 1 of four displays 25 percent\",\n    \"automatic update 1 preserves focus\",\n    \"native focus reaches button\",\n    \"measured 2 of four displays 50 percent\",\n    \"automatic update 2 preserves focus\",\n    \"OS injects current-progress shortcut\",\n    \"real busy-time query dispatch\",\n    \"native focus reaches button\",\n    \"measured 3 of four displays 75 percent\",\n    \"automatic update 3 preserves focus\",\n    \"native focus reaches button\",\n    \"measured 4 of four displays 99 percent\",\n    \"automatic update 4 preserves focus\",\n    \"100 follows the service verified publication\",\n    \"completion callback sees durable output\",\n    \"verified operation reaches 100 after callback\",\n    \"indeterminate worker starts\",\n    \"stale worker cannot mutate current operation\",\n    \"native focus reaches button\",\n    \"OS injects cancel button Space\",\n    \"actual cancellation is distinct from success\",\n    \"actual output commits before cancellation request\",\n    \"native focus reaches button\",\n    \"OS injects late cancellation request\",\n    \"late cancellation request arrives\",\n    \"committed success remains success after late request\",\n    \"durable output survives late request\"\n  ],\n  \"actual_native_keys\": true,\n  \"nvda\": \"NOT_RUN\",\n  \"audio_listening\": \"NOT_RUN\",\n  \"voice_synthesis\": \"NOT_RUN\"\n}",
+          "sha256": "5590dd3ae443c882f3b668b1cb4c789f42a4666ca342a7cb37e6c51c5b9f3203"
+        },
+        {
+          "line": 1324,
+          "end_line": 1324,
+          "raw_json": "{\"checks\": 28, \"historical_revision\": \"PASS\", \"native_controls\": \"PASS\", \"nvda\": \"NOT_RUN\", \"status\": \"PASS\", \"unicode\": \"PASS\"}",
+          "sha256": "78e7e5b27512123a0dff7449b291e5170f1655bbb30f4e351e5864b4565bdbb7"
+        },
+        {
+          "line": 1343,
+          "end_line": 1343,
+          "raw_json": "{\"status\": \"PASS\", \"host_executor_initialization\": \"PASS\", \"native_close_during_initialization\": \"PASS\", \"named_controls_and_policy_save\": \"PASS\", \"native_destruction\": \"PASS\", \"manual_nvda\": \"NOT_RUN\", \"measured_hardware_capacity\": \"NOT_RUN\"}",
+          "sha256": "126c3fd9ef63517eff1fff96a50c9320597ba7ae118a7bc7b4cc0c9c431aecd4"
+        },
+        {
+          "line": 1400,
+          "end_line": 1400,
+          "raw_json": "{\"status\": \"PASS\", \"checks\": [\"actual Windows wx controls\", \"transcription UI loaded from installed package\", \"owned native transcription modal\", \"native transcription action mnemonics are distinct\", \"all seventeen native settings have unique accessible names\", \"native choices, numeric spins and booleans remain typed\", \"saved synthetic job retains its exact Unicode title\", \"enabled named native transcription button: load\", \"native transcription button dispatch: load\", \"fixture review uses immutable definition without running an engine\", \"reviewed synthetic job settings are frozen\", \"review preserves Ukrainian title and retained source name\", \"enabled named native transcription button: new\", \"native transcription button dispatch: new\", \"New job re-enables typed settings without starting a worker\", \"native request values preserve explicit English translation and Ukrainian source\", \"enabled named native transcription button: refresh\", \"native transcription button dispatch: refresh\", \"the public UI fixture operation is active before closing\", \"enabled named native transcription button: close\", \"native transcription button dispatch: close\", \"close requests stop and keeps native controls alive until settlement\", \"native close completed after the synthetic operation acknowledged cancellation\", \"shared fixture executor settles before the remote workspace\", \"remote transcription UI loaded from installed package\", \"empty remote inventory is an uncancelled synthetic observation\", \"owned native remote transcription modal\", \"all twelve native remote action mnemonics are distinct\", \"native remote controls have unique accessible names\", \"native remote consent starts unchecked and cannot authorize sending\", \"native remote budget is blank and retained data remains unselected\", \"native remote inventory performs only the two synthetic observations\", \"native remote disclosure stays visible without upload approval\", \"enabled named native transcription button: close\", \"native transcription button dispatch: close\", \"native empty remote workspace closes without preparing or sending a job\"], \"inference\": \"NOT_RUN\", \"nvda\": \"NOT_RUN\", \"scope\": \"Actual local and empty remote Windows controls and lifecycle with a public synthetic presentation fixture; no provider or inference call.\"}",
+          "sha256": "99a14ec1d52898eb06d3f8986905d5acda64969974b93748e1f8c2810ee9db5e"
+        },
+        {
+          "line": 1454,
+          "end_line": 1454,
+          "raw_json": "{\"status\": \"PASS\", \"checks\": [\"actual Windows controls\", \"installed current recovery module\", \"native button enabled and visible\", \"one owned recovery modal\", \"exact native recovery step\", \"one actual native choice list\", \"one owned recovery modal\", \"exact native recovery step\", \"dialog-scoped native action\", \"native button enabled and visible\", \"native button event handled\", \"native button event handled\", \"one owned recovery modal\", \"exact native recovery step\", \"one actual native choice list\", \"one owned recovery modal\", \"exact native recovery step\", \"dialog-scoped native action\", \"native button enabled and visible\", \"native button event handled\", \"one owned recovery modal\", \"exact native recovery step\", \"one actual native choice list\", \"one owned recovery modal\", \"exact native recovery step\", \"dialog-scoped native action\", \"native button enabled and visible\", \"native button event handled\", \"one owned recovery modal\", \"exact native recovery step\", \"one actual native choice list\", \"one owned recovery modal\", \"exact native recovery step\", \"dialog-scoped native action\", \"native button enabled and visible\", \"native button event handled\", \"current immutable definition was prepared\", \"old source bytes retained independently\", \"preparation does not start or complete inference\", \"current settings are frozen and Start stays separate\", \"native button enabled and visible\", \"one owned recovery modal\", \"exact native recovery step\", \"one owned recovery modal\", \"exact native recovery step\", \"dialog-scoped native action\", \"native button enabled and visible\", \"native button event handled\", \"native button event handled\", \"native Cancel preserved the prepared job\", \"native button enabled and visible\", \"native button event handled\", \"all native recovery steps acknowledged\"], \"inference\": \"NOT_RUN\", \"nvda\": \"NOT_RUN\", \"scope\": \"Actual Windows recovery controls and current preparation over public synthetic data.\"}",
+          "sha256": "043613e0ca25961b3aac86aff235ff6980d4026a8fd8eb4e9baa8edee5fcbfb5"
+        },
+        {
+          "line": 1480,
+          "end_line": 1480,
+          "raw_json": "{\"schema\": \"carr-native-translation-v3-smoke/1\", \"status\": \"PASS\", \"installed_module\": \"D:\\\\a\\\\_temp\\\\carr-keyboard-python\\\\Lib\\\\site-packages\\\\carr_library\\\\providers.py\", \"native_controls\": true, \"synthetic_provider_requests\": 2, \"exact_reviewed_pair\": \"en->uk\", \"source_immutable\": true, \"quotation_authority\": false, \"derivative_hashes\": {\"bilingual.txt\": \"09efa672e7712ea19ea58eaf538d836d047c0ec339c0e5eac6925bf6ef708d3d\", \"original.txt\": \"b44b2e3d845324b0316d94bb43e1d968c00f63f1971106211e012cebecab7bf1\", \"translated.txt\": \"117baa0a361e452b5ecd7f0324c3747038b202ca53f07111c43d84c851eb2af2\", \"translation.narration.json\": \"57d2239b23a1947401b14fec3ad9b7bc84aefc51f18c880994bb52d915f709b0\"}, \"approval_and_folder_picker\": \"injected explicit synthetic decisions\", \"actual_google_api\": \"NOT_RUN\", \"actual_credential_vault\": \"PASS\", \"explicit_advanced_model\": true, \"glossary_verified\": true, \"directional_languages\": true, \"nvda\": \"NOT_RUN\"}",
+          "sha256": "174d46c2f5ae2e4988f04967171835c9cbdcfae6adb9e11a506070bea4da680e"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_markers_linux",
+      "workflow_run": 46168126990,
+      "job_id": 141050182429,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168126990/job/141050182429",
+      "status": "PASS",
+      "started_at": "2026-11-28T19:07:20Z",
+      "completed_at": "2026-11-28T19:07:53Z",
+      "log": {
+        "characters": 154531,
+        "sha256": "810644094f36125daf764fd37d062e6914fe6d55c84e2b19b730dcfa2c6d4422"
+      },
+      "strict_totals": {
+        "suites": 4,
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 556,
+          "timestamp": "2026-11-28T19:07:45.6313203Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.04
+        },
+        {
+          "line": 620,
+          "timestamp": "2026-11-28T19:07:46.9564741Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.33
+        },
+        {
+          "line": 719,
+          "timestamp": "2026-11-28T19:07:47.8181139Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        },
+        {
+          "line": 784,
+          "timestamp": "2026-11-28T19:07:48.9321106Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.12
+        }
+      ],
+      "mode_case_counts": {
+        "source": 106,
+        "installed": 106
+      },
+      "scope": "Two complete scene-marker modules in source and isolated-installed modes; actual FFmpeg and native controls qualified separately.",
+      "source_bindings": {
+        "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+        "pyproject.toml": "a18022c687a50f781007a05394a3d92927623448",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "scripts/windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+        "src/carr_library/application.py": "ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442",
+        "src/carr_library/audio/backup.py": "4737a8abe42f52c46de876912e4c141db811e66c",
+        "src/carr_library/audio/capture_process.py": "28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf",
+        "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+        "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+        "src/carr_library/audio/effect_editing.py": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+        "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/managed.py": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+        "src/carr_library/audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+        "src/carr_library/audio/mastering.py": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+        "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+        "src/carr_library/audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+        "src/carr_library/audio/publishing.py": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+        "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/operations/admission.py": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+        "src/carr_library/reader/narration_text.py": "8c9fcb5d36092b94c380188828b3f23935a2223e",
+        "src/carr_library/research/export_file.py": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+        "src/carr_library/ui/audio_markers.py": "7197106f54b1c9944821c48572f60d3192e98470",
+        "src/carr_library/ui/audio_studio.py": "463ccfb3981db0c7bc1f23c371adf2d5259a4c8d",
+        "tests/audio/test_marker_consumers.py": "cf641d5009e3d59319875d996eb062007bb89a66",
+        "tests/audio/test_markers.py": "79af814f76b2806369176dafb1a16213b826a03a",
+        "tests/ui/test_audio_markers.py": "02e4b5a0f071dbfd3d78766d80f27f3faa610d25"
+      },
+      "stdout_receipts": [
+        {
+          "line": 849,
+          "end_line": 849,
+          "raw_json": "{\"declared_python_count\": 397, \"native_ffmpeg_and_wx\": \"SEPARATE_JOB\", \"nvda\": \"NOT_RUN\", \"physical_audio\": \"NOT_RUN\", \"results\": {\"installed\": [{\"elapsed_seconds\": 0.77, \"passed\": 60, \"suite\": \"tests/audio/test_markers.py\"}, {\"elapsed_seconds\": 1.12, \"passed\": 46, \"suite\": \"tests/ui/test_audio_markers.py\"}], \"source\": [{\"elapsed_seconds\": 1.04, \"passed\": 60, \"suite\": \"tests/audio/test_markers.py\"}, {\"elapsed_seconds\": 1.33, \"passed\": 46, \"suite\": \"tests/ui/test_audio_markers.py\"}]}, \"source_unchanged\": true, \"status\": \"PASS\"}",
+          "sha256": "58c87827aaba12fc880a7fea44de47a2c52988d6d01a1fdef41e5f688c838052"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_studio_windows",
+      "workflow_run": 46168127091,
+      "job_id": 141050182377,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127091/job/141050182377",
+      "status": "PASS",
+      "started_at": "2026-11-28T19:07:55Z",
+      "completed_at": "2026-11-28T19:08:57Z",
+      "log": {
+        "characters": 161870,
+        "sha256": "4a54fba999f9d77b7bb9550f91f006c6b7c6fed8cd0d42565c476335e95133d1"
+      },
+      "strict_totals": {
+        "suites": 6,
+        "passed": 216,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 522,
+          "timestamp": "2026-11-28T19:08:40.9561227Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clips.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.34
+        },
+        {
+          "line": 549,
+          "timestamp": "2026-11-28T19:08:42.9455513Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_clips.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.98
+        },
+        {
+          "line": 633,
+          "timestamp": "2026-11-28T19:08:45.6977847Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_crossfade.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.75
+        },
+        {
+          "line": 714,
+          "timestamp": "2026-11-28T19:08:48.3413654Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clips.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.5
+        },
+        {
+          "line": 742,
+          "timestamp": "2026-11-28T19:08:49.9851963Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_clips.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.64
+        },
+        {
+          "line": 827,
+          "timestamp": "2026-11-28T19:08:52.3955298Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/audio/test_clip_crossfade.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.42
+        }
+      ],
+      "mode_case_counts": {
+        "source": 108,
+        "installed": 108
+      },
+      "scope": "Three whole paired-clip modules in source and isolated-installed modes; actual FFmpeg/native proof belongs to its separate job.",
+      "source_bindings": {
+        "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+        "pyproject.toml": "a18022c687a50f781007a05394a3d92927623448",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "scripts/windows_clip_editor_smoke.py": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+        "src/carr_library/audio/capture_process.py": "28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf",
+        "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+        "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+        "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+        "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "src/carr_library/audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+        "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/reader/narration_text.py": "8c9fcb5d36092b94c380188828b3f23935a2223e",
+        "src/carr_library/ui/audio_clips.py": "3e1bbae3c0550bf14035cc5a2b6b86a58b899f21",
+        "src/carr_library/ui/audio_studio.py": "463ccfb3981db0c7bc1f23c371adf2d5259a4c8d",
+        "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+        "tests/audio/test_clip_crossfade_render.py": "3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880",
+        "tests/audio/test_clip_render.py": "9b59aee69df12d18aa80dd48547b982874a48a82",
+        "tests/audio/test_clips.py": "00da380019ccb9b6728ac4715ed1de2bb713131e",
+        "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399"
+      },
+      "stdout_receipts": [
+        {
+          "line": 891,
+          "end_line": 891,
+          "raw_json": "{\"declared_python_count\": 397, \"native_ffmpeg_and_wx\": \"SEPARATE_JOB\", \"nvda\": \"NOT_RUN\", \"physical_audio\": \"NOT_RUN\", \"results\": {\"installed\": [{\"elapsed_seconds\": 2.5, \"passed\": 43, \"suite\": \"tests/audio/test_clips.py\"}, {\"elapsed_seconds\": 1.64, \"passed\": 9, \"suite\": \"tests/ui/test_audio_clips.py\"}, {\"elapsed_seconds\": 2.42, \"passed\": 56, \"suite\": \"tests/audio/test_clip_crossfade.py\"}], \"source\": [{\"elapsed_seconds\": 3.34, \"passed\": 43, \"suite\": \"tests/audio/test_clips.py\"}, {\"elapsed_seconds\": 1.98, \"passed\": 9, \"suite\": \"tests/ui/test_audio_clips.py\"}, {\"elapsed_seconds\": 2.75, \"passed\": 56, \"suite\": \"tests/audio/test_clip_crossfade.py\"}]}, \"source_unchanged\": true, \"status\": \"PASS\"}",
+          "sha256": "dada411b7499d55b443241fc99de8988b9d0b53957178d5c1f3f93b79a42685a"
+        }
+      ],
+      "artifact_members_read": false
+    },
+    {
+      "key": "c7_large_linux_2048",
+      "workflow_run": 46168127131,
+      "job_id": 141050179348,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127131/job/141050179348",
+      "status": "PASS",
+      "started_at": "2026-11-28T19:01:01Z",
+      "completed_at": "2026-11-28T19:17:05Z",
+      "log": {
+        "characters": 70517,
+        "sha256": "af82225119c18c9e6871efbf7d63d67cdb8f450de7e9151112a671cab57723dd"
+      },
+      "strict_totals": {
+        "suites": 4,
+        "passed": 96,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_receipts": [
+        {
+          "line": 461,
+          "timestamp": "2026-11-28T19:01:31.2559746Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.09
+        },
+        {
+          "line": 485,
+          "timestamp": "2026-11-28T19:01:31.9436826Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "line": 532,
+          "timestamp": "2026-11-28T19:01:33.1010527Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.93
+        },
+        {
+          "line": 595,
+          "timestamp": "2026-11-28T19:01:34.3664456Z",
+          "phase": null,
+          "status": "PASS",
+          "suite": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.2
+        }
+      ],
+      "mode_case_counts": {
+        "installed_strict": 96
+      },
+      "scope": "Actual configured2048MiB retained TXT and PDF pipeline completed plus four strict installed suites. Actual-size report artifact member was not read; exact runtime/RSS cannot be claimed. PDF fixture is one painted page with a large unused stream, not heavy multipage OCR.",
       "source_bindings": {},
       "stdout_receipts": [],
       "artifact_members_read": false
