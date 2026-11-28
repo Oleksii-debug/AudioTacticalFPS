@@ -22,10 +22,9 @@ def developer_runtime(monkeypatch):
 
 
 def fixture_font():
-    # Use the actual Unicode font already used by the cross-platform pack
-    # fixtures; never omit the Cyrillic/source recognition assertions.
-    name = (str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arial.ttf")
-            if os.name == "nt" else "DejaVuSans.ttf")
+    # Keep the original glyph fixture. Windows CI supplies the pinned upstream
+    # font explicitly; local/Linux runs retain the original DejaVu lookup.
+    name = os.environ.get("CARR_TEST_OCR_FONT", "DejaVuSans.ttf")
     return ImageFont.truetype(name, 72)
 
 
