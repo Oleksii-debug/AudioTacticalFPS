@@ -1,0 +1,44 @@
+{
+  "schema": "carr-isolated-ocr-region-diagnostic/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "date_utc": "2026-11-28",
+  "parent_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "parent_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "authorized_branch": "carr/ocr-region-diagnostic-20261128",
+  "purpose": "Resolve the actual empty regional-candidate evidence from terminal MAIN Linux job140966593774 without changing the recognition policy or weakening its assertion.",
+  "scope": {
+    "operating_system": "ubuntu-24.04",
+    "source_suite": "tests/conversion/test_automatic_ocr.py",
+    "installed_suite": "tests/conversion/test_automatic_ocr.py",
+    "expected_cases_each": 6,
+    "all_test_payloads_and_predicates": "unchanged",
+    "native_windows": "NOT_RUN",
+    "full_candidate_acceptance": "NOT_ASSESSED",
+    "language_quality": "NOT_CLAIMED"
+  },
+  "bindings": {
+    "workflow": "b44ba3a4f0fab482035fbb2e30941e62c3bf26d9",
+    "workflow_sha256": "0170a6c6ce6c31820e9e9bf59f865e23b69c07c45a9b7d75d1d1c7dd1bb928c1",
+    "source_installed_identity_helper": "6392a8d4e603cea5c2dafc05f6b83da980e9174f",
+    "strict_suite_runner": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "detector_test": "290e261df9c3b4ca17e014d4521eba132274a77c",
+    "conversion_test": "3508b6bd6027139858f2ce5590144bc1ec4c483d"
+  },
+  "unchanged_deadlines": {
+    "product_suite_seconds": 600,
+    "conversion_budget_seconds": 120
+  },
+  "receiving_bounds": {
+    "step_minutes": 12,
+    "job_minutes": 30
+  },
+  "prerequisites": [
+    "Actual Tesseract and English/Ukrainian/Slovak traineddata from reviewed Ubuntu packages.",
+    "DejaVu public fixture font.",
+    "Current project test/sync/ocr-language-detection extra; py3langid0.4.0 model/code remains pinned by production verification.",
+    "One built application wheel, exact committed source and every installed payload/RECORD member before/after."
+  ],
+  "composition": "Two test-only hunks plus a new isolated workflow and review/inverse records. Every application/package blob remains exactly the parent.",
+  "ref_scope": "Only the explicitly authorized fresh diagnostic branch may be created; canonical and current acceptance refs are unchanged.",
+  "initial_result": "NOT_RUN"
+}

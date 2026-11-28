@@ -1,0 +1,129 @@
+name: CARR isolated OCR regional evidence diagnostic
+
+on:
+  push:
+    branches: [carr/ocr-region-diagnostic-20261128]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-ocr-region-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  actual-raster-source-and-installed:
+    name: Linux / actual raster OCR / source and isolated installed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Check out the exact diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare the actual selected OCR models
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          tesseract --version
+          tesseract --list-langs
+      - name: Build and install one exact current application wheel
+        run: |
+          set -euo pipefail
+          mkdir ocr-region-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_COMMIT"
+          git rev-parse HEAD > ocr-region-results/tested-commit.txt
+          environment="$RUNNER_TEMP/carr-ocr-region-diagnostic"
+          python -m venv "$environment"
+          python="$environment/bin/python"
+          "$python" -m pip install '.[test,sync,ocr-language-detection]'
+          "$python" -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          "$python" -m compileall -q src tests scripts packaging
+          wheel_directory="$RUNNER_TEMP/carr-ocr-region-wheel"
+          mkdir "$wheel_directory"
+          "$python" -m pip wheel --no-build-isolation --no-deps --wheel-dir "$wheel_directory" .
+          shopt -s nullglob
+          wheels=("$wheel_directory"/*.whl)
+          test "${#wheels[@]}" -eq 1
+          wheel="${wheels[0]}"
+          "$python" -m pip install --no-deps --force-reinstall "$wheel"
+          "$python" -m pip check
+          "$python" -m pip list --format=json > ocr-region-results/installed-packages.json
+          echo "CARR_CURRENT_PYTHON=$python" >> "$GITHUB_ENV"
+          echo "CARR_CURRENT_WHEEL=$wheel" >> "$GITHUB_ENV"
+      - name: Verify all committed wheel payload and installed RECORD before tests
+        id: identity_before
+        run: |
+          set -euo pipefail
+          "$CARR_CURRENT_PYTHON" -I -B scripts/verify_current_install.py --wheel "$CARR_CURRENT_WHEEL" --source-commit "$EXPECTED_SOURCE_COMMIT" --phase before --output ocr-region-results/installed-before.json
+      - name: Require all six actual raster OCR source cases
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          "$CARR_CURRENT_PYTHON" scripts/ci_check.py tests/conversion/test_automatic_ocr.py 2>&1 | tee ocr-region-results/source-suites.txt
+      - name: Require the same six cases through the isolated installed wheel
+        if: always() && steps.identity_before.outcome == 'success'
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          "$CARR_CURRENT_PYTHON" -I -B scripts/ci_check.py --installed tests/conversion/test_automatic_ocr.py 2>&1 | tee ocr-region-results/installed-suites.txt
+      - name: Reverify exact source, wheel payload and installed RECORD after execution
+        if: always() && steps.identity_before.outcome == 'success'
+        run: |
+          set -euo pipefail
+          "$CARR_CURRENT_PYTHON" -I -B scripts/verify_current_install.py --wheel "$CARR_CURRENT_WHEEL" --source-commit "$EXPECTED_SOURCE_COMMIT" --phase after --output ocr-region-results/installed-after.json
+          "$CARR_CURRENT_PYTHON" -I -B - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('ocr-region-results')
+          before = json.loads((root / 'installed-before.json').read_text())
+          after = json.loads((root / 'installed-after.json').read_text())
+          assert before.pop('phase') == 'before' and after.pop('phase') == 'after' and before == after
+          print('PASS: exact committed source, wheel payload and installed RECORD are unchanged.')
+          PY
+      - name: Require complete source and installed case receipts
+        if: always() && steps.identity_before.outcome == 'success'
+        run: |
+          set -euo pipefail
+          "$CARR_CURRENT_PYTHON" -I -B - <<'PY' | tee ocr-region-results/required-summary.json
+          import json
+          from pathlib import Path
+          root = Path('ocr-region-results')
+          prefix = 'PASS: tests/conversion/test_automatic_ocr.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, '
+          verdict = 'Required suites complete: 1; passed=1; failed=0'
+          for name in ('source-suites.txt', 'installed-suites.txt'):
+              lines = (root / name).read_text(encoding='utf-8-sig').splitlines()
+              assert sum(line.startswith(prefix) for line in lines) == 1, name
+              assert lines.count(verdict) == 1, name
+          print(json.dumps(dict(status='PASS', source_cases=6, installed_cases=6,
+              scope='actual synthetic raster OCR conversion only',
+              windows_native='NOT_RUN', human_nvda='NOT_RUN', language_quality='NOT_CLAIMED')))
+          PY
+      - name: Retain bounded public diagnostic receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-ocr-region-diagnostic-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/ocr-region-results/
+          retention-days: 14
