@@ -81,14 +81,26 @@ jobs:
                                 spelling_wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())))
           PY
           python -m pip check
-      - name: Prepare the current portable FFmpeg prerequisite
+      - name: Prepare the pinned current Linux FFmpeg test prerequisite
         if: runner.os == 'Linux'
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version
+          mkdir -p ci-audio-interchange-components
+          python -I -B scripts/prepare_test_audio_linux.py --destination "$RUNNER_TEMP/carr-linux-test-audio" | tee ci-audio-interchange-components/linux-audio-runtime.json
+          python -I -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path("ci-audio-interchange-components/linux-audio-runtime.json").read_text("utf-8"))
+          selected = Path(report["directory"])
+          assert report["status"] == "PASS" and report["scope"] == "LINUX_TEST_PREREQUISITE_ONLY"
+          assert selected == (Path(os.environ["RUNNER_TEMP"]) / "carr-linux-test-audio").resolve(strict=True)
+          assert set(report["files"]) == {"ffmpeg", "ffprobe"}
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              environment.write("CARR_FFMPEG=" + str(selected / "ffmpeg") + "\n")
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as path:
+              path.write(str(selected) + "\n")
+          PY
       - name: Prepare the sealed local FFmpeg runtime before audio regressions
         if: runner.os == 'Windows'
         shell: pwsh
