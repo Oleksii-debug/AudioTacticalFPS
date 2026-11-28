@@ -9,16 +9,19 @@ Undo and recovery draft; the ordinary full backup already preserves that state.
 ## Review contract
 
 Verbatim is the default and means exact text, including line endings, whitespace,
-digits and punctuation. Speech mode requires an explicit Ukrainian (uk-UA) or
-English (en-US) profile. Other languages are refused rather than substituted.
+digits and punctuation. Speech mode requires an explicit Ukrainian (uk-UA), English (en-US), or
+Slovak (sk-SK) profile. Other languages are refused rather than substituted.
 Each expansion is opt-in. The native workflow is **Prepare speech text… → Preview → inspect both
 texts and notices → Apply**, with a separate Undo. No edits are applied merely by
 opening the view, selecting a profile, or completing a worker.
 
 The pure proposal retains source/output SHA-256 and nonoverlapping original
 spans. Apply must also bind the exact current controller, revision, full reading
-text, selection, range and option snapshot. A late or edited proposal is refused.
-A new preview does not modify an earlier accepted revision.
+text, selection, range, current pronunciation language and voice, and option snapshot. A late or edited proposal is refused.
+A new preview does not modify an earlier accepted revision. Previously edited
+or pronunciation-adjusted spans remain exact by default; preparation filters
+out overlapping proposals. The existing pronunciation action remains available
+after preparation for explicit project and voice overrides.
 
 ## Finite supported rules
 
@@ -29,17 +32,22 @@ A new preview does not modify an earlier accepted revision.
   separator is inferred.
 - English decimals read their fractional digits. Ukrainian cardinals read an
   explicit whole/fraction form, retaining the selected decimal precision.
+  Slovak uses bounded upstream cardinal words and explicit decimal digits; it
+  does not infer grammatical case from surrounding prose.
 - Dates: exact YYYY-MM-DD, or the explicitly selected locale format
-  DD.MM.YYYY / MM/DD/YYYY, validated against the actual calendar. The proposal
+  DD.MM.YYYY for Ukrainian and Slovak, or MM/DD/YYYY for English, validated
+  against the actual calendar. The proposal
   names the day/month and labels the cardinal year. Other date-like sequences
-  stay literal, even when arithmetic reading is selected.
+  stay literal, even when arithmetic reading is selected. Slovak dates use
+  explicit day, month and year labels rather than inferred contextual inflection.
 - Case-sensitive quantities: m, cm, mm, km, kg, g, mg, s, ms, min, h, Hz, kHz,
   MB, GB, l, ml, %, °C, °F, km/h, m/s, m² and m³. Ukrainian mode also accepts
   the listed Ukrainian equivalents in the source module. Quantity labels use
   nominative forms with explicit integer/fraction agreement; the system does
   not infer the grammatical case of a surrounding sentence or convert values.
 - Unambiguous finite abbreviations: e.g., i.e., etc., approx. in English;
-  напр., прибл., і т. д., і т. ін. in Ukrainian. Titles, ambiguous short forms
+  напр., прибл., і т. д., і т. ін. in Ukrainian; napr., t. j., atď., pribl. in
+  Slovak. Titles, ambiguous short forms
   and names stay literal. Use the existing explicitly reviewed pronunciation
   dictionary for foreign names or additional project-specific replacements.
 - Numeric arithmetic with up to 16 operators: +, -, −, ×, *, ÷, /, =, <, >,
@@ -51,7 +59,14 @@ A new preview does not modify an earlier accepted revision.
   URLs, email addresses, inline code, identifiers and scientific notation
   remain literal.
 
-## Explicit read/skip controls
+## Explicit layout and read/skip controls
+
+Three additional opt-in controls capitalize unambiguous plain paragraph
+beginnings, join explicit soft-hyphen line breaks, or join reviewed wrapped
+plain lines. They preserve protected structures and expose every proposed
+change before Apply. Ambiguous sentence boundaries and source markup stay
+literal; these controls are not an automatic linguistic editor.
+
 
 Keep preserves each recognized structure exactly, including its numeric body.
 Read adds visible spoken labels. Skip removes only recognized source spans and
@@ -77,9 +92,11 @@ inclusive monotonic deadlines and malformed/lossy supported structures fail the
 whole proposal; there is no partial-success Apply. A large reading copy may be
 handled through explicit selected passages.
 
-The core, current native editor/session integration, source tests and native
-acceptance script are **NOT_RUN** while the local executor is unavailable. Language rules are deterministic text transformations;
-they do not qualify speech intelligibility, any installed voice, or a native UI.
+The canonical narration adaptation and its focused source/installed/native gate
+are **NOT_RUN** until that exact component execution completes. Earlier results
+for a different reader architecture do not qualify this composition. Language
+rules are deterministic text transformations; they do not qualify speech
+intelligibility, an installed voice, physical audio or NVDA.
 
 Reference design checks: Unicode CLDR's
 [Ukrainian number/plural rules](https://www.unicode.org/cldr/charts/44/supplemental/language_plural_rules.html)
@@ -102,7 +119,15 @@ Preparation runs through the existing frame executor and TranscriptionSession.
 The worker sees only immutable text/options; it never reads a native control.
 Ordinary Close cancels and waits for actual worker settlement. Forced native
 destruction invalidates callbacks and cancels the bounded pure operation.
-Apply/Undo use the current NarrationController and recovery store. If recovery
+Apply/Undo use the current NarrationController and recovery store. One accepted
+proposal creates one existing revision with typed nonoverlapping changes.
+Untouched interior runs retain exact original coordinates; transformed runs
+remain explicitly derived. Ordinary editing keeps its conservative mapping.
+The new action writes narration schema v5; unmodified v1–v4 paths retain their
+existing wire format. The complete history retains the current 50-revision and
+storage limits, with at most 5,000 compound changes and 8 MiB of change metadata
+across the retained history. Refusal is atomic and one Undo/Redo changes the
+whole accepted proposal. If recovery
 saving fails after Apply, the accepted in-memory revision remains available and
 the warning says so. Existing backups retain the saved revision and Undo history.
 
@@ -110,6 +135,8 @@ Strict source suites (no optional spelling wheel, voice, model, network or
 audio device is needed):
 
 - tests/reader/test_speech_normalization.py
+- tests/reader/test_narration_compound.py
+- tests/reader/test_legacy_reading_compound.py
 - tests/ui/test_speech_preparation.py
 - tests/ui/test_speech_preparation_hooks.py
 
@@ -119,11 +146,28 @@ previews. The UI suites use a real ThreadPoolExecutor, current controller/store,
 forced-destruction and late-selection guards, actual recovery-save failure,
 exact CRLF/UTF-16 narration hooks, and a complete backup/restore/Undo roundtrip.
 
-Installed Windows: run
-python -I -B scripts/windows_speech_preparation_smoke.py --native
---output ci-results/native-speech-preparation.json
-on one command line. The probe drives actual wx buttons/focus and the existing
-operation session with a real executor: exact verbatim selection, explicit
-Ukrainian preview, Apply, recovery verification, Undo, whole-copy verbatim,
-Save and Close. It checks unchanged original bytes and installed module origins.
-It does not claim physical keyboard input, NVDA behavior or synthesized speech.
+Installed Windows: run `python -I -B scripts/windows_speech_preparation_smoke.py`.
+The owned parent runs a bounded native child. The probe drives actual named wx
+controls with keyboard events on the current Desktop executor. It checks all
+three explicit locales, verbatim, compound source maps, actual draft/save/reopen,
+Undo/Redo, acknowledged Cancel and direct native deletion while a genuine
+completed proposal is held. Late completion cannot grant a dead owner's result.
+Eleven stable business criteria are separate from the variable native key count.
+Installed module, probe and vendored notice identities are checked before and
+after. This reader probe does not qualify Audio Studio preparation, a voice,
+physical keyboard input, file pickers, NVDA or speech acoustics.
+
+## Retained historical formats
+
+The existing passive legacy adapters also accept the released
+`carr.reading-copy.v3` compound history and `carr-playback-queue/2` endpoint
+record. They validate and retain exact archived bytes, complete redo history,
+source lineage and retained PCM. Reading histories can preserve more than the
+older flat-history run allowance when actual bounded compound changes require
+it. Historical queue endpoints and skip settings are data; explicit migration
+uses the current playlist/player and does not activate the archived device.
+
+The Slovak converter is the reviewed runtime closure of pinned num2words.
+Its complete LGPL COPYING and exact upstream/file record are shipped beside
+the code and registered as installed distribution license data. No additional
+runtime download or independent language service is introduced.

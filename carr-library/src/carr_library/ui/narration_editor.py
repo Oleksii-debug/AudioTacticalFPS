@@ -14,7 +14,7 @@ from ..reader.narration import (
     import_text, new_project, normalization_preview, pronunciation_preview, redo,
     decode_pronunciation_dictionary, encode_pronunciation_dictionary, load_pronunciation_dictionary,
     protect_original_path,
-    revise, save_as, undo,
+    revise, revise_changes, save_as, undo,
 )
 from .research_actions import NativeDialogs
 from .export_destination import approve_export_destination
@@ -118,6 +118,10 @@ class NarrationController:
 
     def apply(self, text, *, label):
         candidate = revise(self.candidate(), text, label=label)
+        self.project, self.pending_text = candidate, candidate.current_text
+
+    def apply_changes(self, changes, *, label):
+        candidate = revise_changes(self.candidate(), changes, label=label)
         self.project, self.pending_text = candidate, candidate.current_text
 
     def undo(self):
@@ -560,7 +564,8 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 if state['text_dirty'] or _normalized(editor.GetValue()) != _normalized(controller.pending_text):
                     raise ValueError('The visible reading copy changed. Preview speech preparation again.')
                 return capture_speech(controller,
-                    selected_source_offsets(editor, controller.pending_text))
+                    selected_source_offsets(editor, controller.pending_text),
+                    language=state['pronunciation_language'], voice_id=state['pronunciation_voice'])
 
             def keep_draft():
                 try:
