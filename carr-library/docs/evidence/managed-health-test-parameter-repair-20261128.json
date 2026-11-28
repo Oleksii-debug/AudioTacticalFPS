@@ -1,0 +1,88 @@
+{
+  "schema": "carr.managed-health-test-parameter-repair/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "parent": "a61017f739290f361ed436a6c7040b82fd810d40",
+  "parent_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+  "observed_collection": {
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "status": "COLLECTION_FAILED",
+    "test_bodies_executed": false,
+    "selector": "tests/security/test_managed_installation.py",
+    "collection_exit": 2,
+    "process_exit": 1,
+    "actual_diagnostic": "In test_app_slot_health_rechecks_its_own_authority_after_health_commands: function uses no argument 'changed'",
+    "durable_census_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "durable_census_path": "carr-library/docs/evidence/canonical-collection-a610-observed-census-20261128.json",
+    "durable_census_blob": "bc54e9edaefb65acb6cf668b24c56659ad7bf7b5",
+    "raw_log_binding": {
+      "complete": true,
+      "bytes": 1547803,
+      "sha256": "8697a535ca802710a036120a3f30e9a6ff1d563bee0ffb33a3d7dd6dc1943203"
+    }
+  },
+  "diagnosis": "The existing changed parametrization is already attached to its intended health-authority test. That test body branches on changed for marker, registration and program mutations, but its function signature omitted the parameter. This is an argument omission, not a displaced decorator.",
+  "repair": {
+    "path": "carr-library/tests/security/test_managed_installation.py",
+    "before_git_blob": "1f1249e137b1d7e349adf3f8e0ed497fda0ad9e7",
+    "before_sha256": "a86de827f9817e2002c0481676393c101118b19eec4fcfb05c76c7845d7f5f58",
+    "after_sha256": "0af4e46f67be943561b639993343e7485db722c8dde28b45a5ffecbd4b664530",
+    "before": "def test_app_slot_health_rechecks_its_own_authority_after_health_commands(managed, tmp_path):",
+    "after": "def test_app_slot_health_rechecks_its_own_authority_after_health_commands(managed, tmp_path, changed):",
+    "decorator": "@pytest.mark.parametrize('changed', ['marker', 'registration', 'program'])",
+    "decorator_unchanged": true,
+    "intended_parameter_cases": 3,
+    "all_function_body_bytes_unchanged": true,
+    "all_other_test_bytes_unchanged": true,
+    "exact_inverse_recreates_parent": true
+  },
+  "declared_inventory": {
+    "status": "STATIC_SOURCE_ONLY_NOT_COLLECTED",
+    "function_counter": {
+      "test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall": 1,
+      "test_failed_managed_activation_restores_all_of_a_without_retargeting_data": 5,
+      "test_running_application_prevents_managed_update_before_any_app_changes": 1,
+      "test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten": 1,
+      "test_recovery_reopens_missing_app_gap_and_restores_original_wrapper": 1,
+      "test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure": 2,
+      "test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity": 1,
+      "test_modified_authenticated_setup_is_refused_before_standard_installer": 1,
+      "test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance": 1,
+      "test_standard_update_accepts_exact_legacy_seven_helper_inventory": 1,
+      "test_upgrade_proof_rejects_retargeted_or_ambiguous_fields": 6,
+      "test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim": 1,
+      "test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup": 4,
+      "test_update_target_refuses_changed_compiler_inputs_or_result": 4,
+      "test_update_target_last_publication_boundary_preserves_other_bytes": 3,
+      "test_app_slot_health_uses_current_payload_verifier_and_fixed_owned_commands": 4,
+      "test_app_slot_health_refuses_changed_source_or_completion_before_execution": 3,
+      "test_app_slot_health_rechecks_its_own_authority_after_health_commands": 3,
+      "test_app_slot_update_requires_current_publisher_verified_receipt_before_ownership": 2
+    },
+    "declared_cases": 45,
+    "declared_functions": 19,
+    "unresolved": [],
+    "delta_cases": 0,
+    "delta_functions": 0,
+    "meaning": "The intended source parametrization is unchanged. The failed old collection supplied no accepted Counter for this module; only a fresh actual collection can validate the repaired inventory."
+  },
+  "unchanged": [
+    "Application implementation",
+    "All source and installed gates/oracles",
+    "All existing fixtures, predicates and mutation checks",
+    "All workflow/runtime bounds"
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "repaired_collection": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "application": "NOT_RUN"
+  },
+  "limits": [
+    "No branch, pull request, workflow launch, rerun or cancellation was performed.",
+    "The exact original collection failure is retained; this source repair is not a runtime PASS."
+  ]
+}
