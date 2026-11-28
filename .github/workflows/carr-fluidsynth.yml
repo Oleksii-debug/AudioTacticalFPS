@@ -300,7 +300,7 @@ jobs:
                          failed=failed, skipped=skipped, junit=captured)
               results.append(row)
               print(json.dumps(row, sort_keys=True), flush=True)
-          receipt = dict(schema='carr-fluid-acceptance/1', tested_commit=os.environ['GITHUB_SHA'],
+          receipt = dict(schema='carr-fluid-acceptance/1', tested_commit='${{ github.event.pull_request.head.sha || github.sha }}',
               suite=selected, expected_cases_per_mode=8, ci_check_sha256=runner_sha, results=results,
               scope='Actual file-rendering FluidSynth, cancellation/resume and changed-SoundFont refusal; other engine protocol doubles remain explicitly synthetic; no Windows, physical device, listening or neural quality qualification')
           with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
