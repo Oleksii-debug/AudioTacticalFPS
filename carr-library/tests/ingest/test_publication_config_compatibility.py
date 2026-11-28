@@ -8,7 +8,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.catalog.intake import snapshot
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.publication_identity import request_identity, validate_configuration
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
@@ -31,7 +31,7 @@ def prepared(tmp_path):
 
 @pytest.mark.parametrize('fields', [7, 9], ids=['canonical-seven', 'verified-pack-nine'])
 def test_config_reader_preserves_exact_released_fields(fields):
-    value = asdict(Config())
+    value = config_dict(Config())
     if fields == 7:
         for name in ('model_pack_path', 'model_pack_sha256'):
             del value[name]
@@ -45,7 +45,7 @@ def test_config_reader_preserves_exact_released_fields(fields):
 @pytest.mark.parametrize('change', ['missing', 'unknown', 'half-pack', 'boolean-budget'],
                          ids=['partial-core', 'foreign-key', 'partial-pack', 'wrong-budget-type'])
 def test_compatibility_does_not_admit_partial_or_ambiguous_configuration(change):
-    value = asdict(Config())
+    value = config_dict(Config())
     if change == 'missing':
         del value['dpi']
     elif change == 'unknown':

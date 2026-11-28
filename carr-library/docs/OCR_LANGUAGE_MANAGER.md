@@ -42,13 +42,14 @@ The **Offline packs** tab prepares selected already downloaded official fast or
 best models, installs a reviewed pack into a new directory, and explicitly binds
 that verified pack to the import configuration. See [OCR_MODELS.md](OCR_MODELS.md)
 for the preparation/checksum/install/use workflow. The chooser never downloads
-models. It does not claim an arbitrary system model is an official upstream model,
-identify a document's language, automatically choose languages, or guarantee
-accuracy for every listed pack.
-OSD checks orientation and script; it does not identify the language.
-Automatic/per-region language selection remains separate V3 work. Existing OCR
-size, runtime and pixel
-budgets remain in force. Raw OCR still requires independent review before it can
+models or claim that an arbitrary system model is an official upstream model.
+The optional **Automatic language review within selected models** checkbox
+adds bounded offline language and paragraph review after the first OCR pass.
+It selects only from the explicitly chosen model pool and preserves baseline
+text when confidence, models, time or evidence are insufficient. See
+[AUTOMATIC_OCR.md](AUTOMATIC_OCR.md) for its separate source and qualification
+scope. OSD checks orientation and script; it does not identify the language.
+Existing OCR size, runtime and pixel budgets remain in force. Raw OCR still requires independent review before it can
 be used as approved source evidence.
 
 If no OCR engine is installed, the dialog offers **Continue with available text**.

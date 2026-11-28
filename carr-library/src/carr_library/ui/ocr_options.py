@@ -15,7 +15,8 @@ def config_summary(config):
     if config.model_pack_path:
         profile = 'verified offline pack; manifest SHA256 ' + config.model_pack_sha256
     names = ', '.join(model_label(code) for code in split_languages(config.languages))
-    return names + '; ' + profile + ('; orientation check on' if config.orientation else '')
+    return (names + '; ' + profile + ('; orientation check on' if config.orientation else '')
+            + ('; automatic language review within selected models' if config.automatic_languages else ''))
 
 
 def choose_model_config(parent, initial=None, *, preset_root=None):
