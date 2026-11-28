@@ -201,9 +201,13 @@ def marker(root):
     return values
 
 
-def set_marker(root, state, bundle_hash, setup_hash, owner_hash='0' * 64):
+def _marker_bytes(state, bundle_hash, setup_hash, owner_hash='0' * 64):
     text = '[installation]\n' + ''.join(f'{key}={value}\n' for key, value in dict(schema='1', product=PRODUCT, state=state, bundle_sha256=digest(bundle_hash), setup_sha256=digest(setup_hash), owner_sha256=digest(owner_hash)).items())
-    write(root / MARKER, text.encode('utf-8'))
+    return text.encode('utf-8')
+
+
+def set_marker(root, state, bundle_hash, setup_hash, owner_hash='0' * 64):
+    write(root / MARKER, _marker_bytes(state, bundle_hash, setup_hash, owner_hash))
 
 
 def owned(root, expected, setup_hash):
@@ -404,6 +408,76 @@ def check(root, expected, setup_hash, *, owner=None):
     return {'status': 'PASS', 'operation': 'check'}
 
 
+def _owned_installation_record(root, expected, setup_hash, *, maintenance_hashes=None):
+    """Serialize an actually bootstrapped app using the ordinary receipt schema.
+
+    The optional fixed helper map is used only by the configured external host
+    to plan authenticated B bytes before replacing A maintenance. It does not
+    admit an update, publish a receipt, or modify the installation.
+    """
+    program = root / 'app'
+    if not (program / '.venv/.installation-complete').is_file():
+        raise ValueError('The existing offline installer did not publish completion.')
+    verifier.verify(program)
+    files, directories = inventory(program)
+    if maintenance_hashes is None:
+        maintenance = {name: sha(root / 'maintenance' / name) for name in MAINTENANCE}
+    else:
+        if type(maintenance_hashes) is not dict or set(maintenance_hashes) != set(MAINTENANCE):
+            raise ValueError('A fixed authenticated maintenance inventory is required.')
+        maintenance = {name: digest(maintenance_hashes[name]) for name in MAINTENANCE}
+    if maintenance['ResonanceSetup.exe'] != setup_hash:
+        raise ValueError('Cached setup changed before completion.')
+    record = dict(schema=1, product=PRODUCT, bundle_sha256=expected, files=files,
+                  directories=directories, maintenance=maintenance)
+    raw = (json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
+    if len(raw) > MAX_MANIFEST:
+        raise ValueError('Owned-file receipt exceeds its budget.')
+    return raw
+
+
+def _publish_owned_installation(root, expected, setup_hash):
+    raw = _owned_installation_record(root, expected, setup_hash)
+    write(root / OWNER, raw)
+    set_marker(root, 'complete', expected, setup_hash, hashlib.sha256(raw).hexdigest())
+
+
+def finalize_check(root, expected, setup_hash, *, owner=None, setup_source=None):
+    """Admit only the fixed wrappers of an already prepared exact B program.
+
+    The externally configured coordinator retains update/rollback authority.
+    This compiled setup verifies its own identities and delegated exclusive
+    lease, then lets Inno write its fixed wrappers. It never installs payload,
+    commits an anchor, launches the app, or removes the persistent veto.
+    """
+    if owner is None or setup_source is None:
+        raise ValueError('Managed wrapper finalization requires its live setup lease and exact image.')
+    root = location(root)
+    with installation_lease(root, exclusive=True, owner=owner):
+        raw = read(root / lease_module.BOOTSTRAP_OWNER, 8192)
+        veto = json.loads(raw, object_pairs_hook=unique)
+        if (type(veto) is not dict or set(veto) != {'schema', 'transaction', 'generation', 'program'}
+                or veto['schema'] != 'carr-managed-update-owner/1'
+                or type(veto['transaction']) is not str or not re.fullmatch('[0-9a-f]{32}', veto['transaction'])
+                or type(veto['generation']) is not int or not 1 <= veto['generation'] < 2**63
+                or veto['program'] != str(root / 'app')):
+            raise ValueError('A prepared managed update must retain its exact owner veto.')
+        if sha(Path(setup_source)) != digest(setup_hash):
+            raise ValueError('The finalizing setup differs from its compiled identity.')
+        bundle(root / 'app', expected, allow_installed=True)
+        record = owned(root, expected, setup_hash)
+        expected_helpers = {name: sha(source) for name, source in HELPERS.items()}
+        expected_helpers['ResonanceSetup.exe'] = setup_hash
+        if record['maintenance'] != expected_helpers:
+            raise ValueError('Prepared B helpers differ from this compiled setup.')
+        if inventory(root / 'app') != (record['files'], record['directories']):
+            raise ValueError('Prepared B app differs from its owned receipt.')
+        if read(root / lease_module.BOOTSTRAP_OWNER, 8192) != raw:
+            raise ValueError('The managed owner veto changed during wrapper admission.')
+    return {'status': 'PASS', 'operation': 'finalize-check', 'bundle_sha256': expected,
+            'payload_modified': False, 'veto_retained': True}
+
+
 def install(payload, root, expected, setup_hash, *, owner=None, runner=_bootstrap, setup_source=None):
     bundle(payload, expected)
     root = preflight(root, expected, setup_hash)
@@ -466,20 +540,7 @@ def install(payload, root, expected, setup_hash, *, owner=None, runner=_bootstra
             new_published = True
             with _bootstrap_owner(program):
                 runner(program)
-            if not (program / '.venv/.installation-complete').is_file():
-                raise ValueError('The existing offline installer did not publish completion.')
-            verifier.verify(program)
-            files, directories = inventory(program)
-            maintenance = {name: sha(root / 'maintenance' / name) for name in MAINTENANCE}
-            if maintenance['ResonanceSetup.exe'] != setup_hash:
-                raise ValueError('Cached setup changed before completion.')
-            record = dict(schema=1, product=PRODUCT, bundle_sha256=expected, files=files,
-                          directories=directories, maintenance=maintenance)
-            raw = (json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
-            if len(raw) > MAX_MANIFEST:
-                raise ValueError('Owned-file receipt exceeds its budget.')
-            write(root / OWNER, raw)
-            set_marker(root, 'complete', expected, setup_hash, hashlib.sha256(raw).hexdigest())
+            _publish_owned_installation(root, expected, setup_hash)
         except BootstrapCleanupError:
             # The owned descendant tree was not acknowledged. Preserve both
             # application directories and all original receipts in place.
@@ -536,7 +597,7 @@ def uninstall(root, expected, setup_hash, *, owner=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall'))
+    parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'finalize-check'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
     parser.add_argument('--setup-sha256', required=True)
@@ -552,6 +613,9 @@ def main(argv=None):
             parser.error('Install requires its captured payload.')
         result = install(args.payload, args.root, args.bundle_sha256, args.setup_sha256,
                          owner=args.lease_owner, setup_source=args.setup_source)
+    elif args.operation == 'finalize-check':
+        result = finalize_check(args.root, args.bundle_sha256, args.setup_sha256,
+                                owner=args.lease_owner, setup_source=args.setup_source)
     elif args.operation == 'check':
         result = check(args.root, args.bundle_sha256, args.setup_sha256, owner=args.lease_owner)
     else:

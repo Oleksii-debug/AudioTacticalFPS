@@ -1866,3 +1866,773 @@ def test_shortcut_child_failure_keeps_cause_and_bounded_actual_log(tmp_path, mon
             assert detail['text'] == text
     assert not (report / 'shortcuts.json').exists()
     assert not (report / 'shortcut-inspection.json').exists()
+
+
+# The wrapper tests below use actual sealed files, receipts, leases and retained
+# bytes. This small native-I/O double models registry/COM observations only.
+# Public admission and protected-context tests reuse this fixture with real
+# TUF capabilities; the adapter unit controls do not claim native installation.
+class ManagedWrapperNativeFixture:
+    def __init__(self, root, programs):
+        from carr_library.security import managed_wrappers as wrappers
+        self.programs = programs
+        self.registry = dict(present=True, keys=[
+            dict(path='', values=sorted([
+                self.string('InstallLocation', str(root)),
+                self.string('UninstallString', '"' + str(root / 'unins000.exe') + '"'),
+                self.string('ModifyPath', '"' + str(root / 'maintenance/ResonanceSetup.exe') + '"'),
+                dict(name='NoModify', type=4, data=wrappers._encode(b'\0' * 4)),
+                dict(name='Opaque Ω', type=3, data=wrappers._encode(b'\x00\xff\x00fixture')),
+            ], key=lambda item: item['name'])),
+            dict(path='Owned Ω', values=[
+                dict(name='Names', type=7, data=wrappers._encode('one\0Україна\0\0'.encode('utf-16-le'))),
+            ]),
+        ])
+        self.restore_calls = 0
+
+    @staticmethod
+    def string(name, value):
+        from carr_library.security import managed_wrappers as wrappers
+        return dict(name=name, type=1, data=wrappers._encode((value + '\0').encode('utf-16-le')))
+
+    def programs_directory(self):
+        return self.programs
+
+    def read_link(self, path):
+        return json.loads(Path(path).read_bytes())
+
+    def read_registry(self):
+        return json.loads(json.dumps(self.registry))
+
+    def restore_registry(self, before, after, guard):
+        from carr_library.security import managed_wrappers as wrappers
+        wrappers._registry_mixed(self.read_registry(), before, after)
+        guard()
+        self.registry = json.loads(json.dumps(before))
+        self.restore_calls += 1
+
+
+def create_managed_wrapper_fixture(tmp_path, *, build_number=2):
+    """Reusable real-file fixture; only PE/bootstrap/native wrappers are doubles."""
+    import io
+    from zipfile import ZIP_DEFLATED
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.storage.revisions import SCHEMAS
+    base = Path(tmp_path) / ('managed-build-' + str(build_number))
+    base.mkdir()
+    bundle, _ = payload.__wrapped__(base)
+    (bundle / 'README.txt').write_text('Actual retained fixture build ' + str(build_number), encoding='utf-8')
+    expected = reseal(bundle)
+    root = base / 'Installed Resonance Ω'
+    setup = ('MZ synthetic managed setup ' + str(build_number) + '; never executed').encode('ascii')
+    setup_hash = checksum(setup)
+    service.preflight(root, expected, setup_hash)
+    tools = root / 'maintenance'
+    tools.mkdir()
+    (tools / 'ResonanceSetup.exe').write_bytes(setup)
+    helpers = {name: source.read_bytes() for name, source in service.HELPERS.items()}
+    for name, raw in helpers.items():
+        (tools / name).write_bytes(raw)
+    service.install(bundle, root, expected, setup_hash, runner=synthetic_bootstrap)
+    for extension in ('exe', 'dat'):
+        (root / ('unins000.' + extension)).write_bytes(
+            ('Owned native fixture ' + extension + ' ' + str(build_number)).encode())
+    programs = base / 'Programs Ω/Resonance'
+    programs.mkdir(parents=True)
+    for name, target, working in (
+            ('Resonance', root / 'app/ResearchLibrary.exe', root / 'app'),
+            ('Repair Resonance', tools / 'ResonanceSetup.exe', root),
+            ('Uninstall Resonance', root / 'unins000.exe', root)):
+        (programs / (name + '.lnk')).write_bytes(json.dumps(dict(
+            target=str(target), working_directory=str(working), arguments=''),
+            ensure_ascii=False, sort_keys=True).encode('utf-8'))
+    manifest = dict(schema=1, kind='carr-managed-setup', product='carr-test', channel='stable',
+        version='3.0.' + str(build_number), build=build_number, source_commit='a' * 40,
+        data_schema=max(SCHEMAS), bundle_manifest_sha256=expected,
+        setup_sha256=setup_hash, setup_bytes=len(setup),
+        helpers={name: checksum(raw) for name, raw in helpers.items()})
+    members = {
+        **{'bundle/' + path.relative_to(bundle).as_posix(): path.read_bytes()
+           for path in sorted(bundle.rglob('*')) if path.is_file()},
+        **{'helpers/' + name: raw for name, raw in helpers.items()},
+        'ResonanceSetup.exe': setup,
+        'managed-setup.json': json.dumps(manifest, sort_keys=True, separators=(',', ':')).encode('ascii'),
+    }
+    stream = io.BytesIO()
+    with ZipFile(stream, 'w', compression=ZIP_DEFLATED) as archive:
+        for name, raw in members.items():
+            archive.writestr(name, raw)
+    package = stream.getvalue()
+    identity = dict(package_sha256=checksum(package), build=build_number,
+        bundle_sha256=expected, setup_sha256=setup_hash, setup_bytes=len(setup),
+        helpers=manifest['helpers'])
+    native = ManagedWrapperNativeFixture(root, programs)
+    adapter = wrappers.WindowsManagedWrappers(service, _native_io=native)
+    return SimpleNamespace(base=base, root=root, bundle=bundle, bundle_hash=expected,
+        setup_hash=setup_hash, setup=setup, helpers=helpers, programs=programs,
+        members=members, package=package, identity=identity, native=native, adapter=adapter)
+
+
+@pytest.fixture
+def managed_wrapper_files(tmp_path):
+    return create_managed_wrapper_fixture(tmp_path)
+
+
+def _capture_wrapper_fixture(fixture, destination):
+    from carr_library.security import managed_wrappers as wrappers
+    with installation_lease(fixture.root, exclusive=True):
+        result = fixture.adapter._capture(fixture.root, destination, fixture.identity,
+                                          'A', cancelled=lambda: False)
+    wrappers.require_wrapper_snapshot(result)
+    return result
+
+
+def _managed_wrapper_context(monkeypatch, fixture, work, before, b_identity):
+    """Explicit protected-store boundary double for mechanical adapter units."""
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import json_bytes, TrustError
+    token = object()
+    view = SimpleNamespace(adapter=fixture.adapter, operation='verify',
+        phase='payload-bootstrapped', active_side='A', root=fixture.root,
+        root_identity=wrappers._root_id(fixture.root), work=work,
+        transaction='c' * 32, generation=1, context_sha256='a' * 64,
+        prepared_sha256='a' * 64, preimage_digest=checksum(wrappers.require_wrapper_snapshot(before)),
+        preparation_digest=None, postimage_digest=None,
+        a=SimpleNamespace(**fixture.identity), b=SimpleNamespace(**b_identity),
+        preimage_descriptor=wrappers.require_wrapper_snapshot(before),
+        plan_descriptor=None, postimage_descriptor=None)
+    view.veto_bytes = json_bytes(dict(schema='carr-managed-update-owner/1',
+        transaction=view.transaction, generation=view.generation, program=str(fixture.root / 'app')))
+    (fixture.root / service.lease_module.BOOTSTRAP_OWNER).write_bytes(view.veto_bytes)
+    def revalidate(context, digest):
+        if context is not token or digest not in {
+                view.preimage_digest, view.preparation_digest, view.postimage_digest}:
+            raise TrustError('The actual protected-context boundary refused this input.')
+        return view
+    monkeypatch.setitem(sys.modules, 'carr_library.security.managed_context',
+                        SimpleNamespace(revalidate_wrapper_context=revalidate))
+    return token, view
+
+
+def _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture):
+    import shutil
+    from carr_library.security import managed_wrappers as wrappers
+    work = tmp_path / 'managed-transaction'
+    work.mkdir()
+    before = _capture_wrapper_fixture(fixture, work / 'wrappers-a')
+    incoming = create_managed_wrapper_fixture(tmp_path, build_number=3)
+    package = work / 'package'
+    (package / 'helpers').mkdir(parents=True)
+    (package / 'ResonanceSetup.exe').write_bytes(incoming.setup)
+    for name, raw in incoming.helpers.items():
+        (package / 'helpers' / name).write_bytes(raw)
+    (fixture.root / 'app').rename(work / 'retained-a-app')
+    shutil.copytree(incoming.bundle, fixture.root / 'app')
+    synthetic_bootstrap(fixture.root / 'app')
+    token, view = _managed_wrapper_context(monkeypatch, fixture, work, before, incoming.identity)
+    plan = fixture.adapter.plan_managed_wrappers(token, before, package, work / 'preparation')
+    raw = wrappers.require_wrapper_preparation(plan)
+    view.preparation_digest, view.plan_descriptor = checksum(raw), raw
+    view.phase, view.operation, view.context_sha256 = 'payload-ready', 'prepare', 'b' * 64
+    return SimpleNamespace(work=work, before=before, incoming=incoming, package=package,
+                           token=token, view=view, plan=plan)
+
+
+def _fixed_wrapper_bytes(fixture):
+    return {str(path): path.read_bytes() for _, path, _, optional
+            in fixture.adapter._targets(fixture.root, fixture.programs) if path.exists()}
+
+
+def test_managed_wrapper_capture_retains_all_fixed_bytes_types_and_unicode_without_mutation(
+        managed_wrapper_files, tmp_path):
+    from carr_library.security import managed_wrappers as wrappers
+    fixture = managed_wrapper_files
+    before = _fixed_wrapper_bytes(fixture)
+    registry = fixture.native.read_registry()
+    snapshot = _capture_wrapper_fixture(fixture, tmp_path / 'retained')
+    raw = wrappers.require_wrapper_snapshot(snapshot)
+    value = json.loads(raw)
+    assert snapshot.adapter is fixture.adapter
+    assert snapshot.identity.side == 'A' and snapshot.identity.root == fixture.root
+    assert value['registry'] == registry
+    assert len(value['files']) == 13 and len(value['links']) == 3
+    assert sum(row['present'] for row in value['files']) == 12
+    assert value['links'][0]['target'] == str(fixture.root / 'app/ResearchLibrary.exe')
+    for row in value['files']:
+        if row['present']:
+            retained = snapshot.identity.retained_dir / row['retained']
+            assert retained.stat().st_size == row['size']
+            assert checksum(retained.read_bytes()) == row['sha256']
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert fixture.native.read_registry() == registry
+    assert not (fixture.root / service.lease_module.BOOTSTRAP_OWNER).exists()
+    with installation_lease(fixture.root):
+        pass
+
+
+@pytest.mark.parametrize('mutation', ['changed', 'missing', 'extra', 'hardlink'])
+def test_managed_retained_snapshot_refuses_actual_byte_or_namespace_changes(
+        managed_wrapper_files, tmp_path, mutation):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    snapshot = _capture_wrapper_fixture(managed_wrapper_files, tmp_path / 'retained')
+    retained = snapshot.identity.retained_dir
+    path = retained / '00.bin'
+    if mutation == 'changed':
+        path.write_bytes(path.read_bytes() + b'changed')
+    elif mutation == 'missing':
+        path.unlink()
+    elif mutation == 'extra':
+        (retained / 'foreign.txt').write_bytes(b'foreign retained state')
+    else:
+        os.link(path, tmp_path / 'linked-owner')
+    before = _fixed_wrapper_bytes(managed_wrapper_files)
+    with pytest.raises((TrustError, OSError)):
+        wrappers.require_wrapper_snapshot(snapshot)
+    assert _fixed_wrapper_bytes(managed_wrapper_files) == before
+
+
+@pytest.mark.parametrize('mutation', ['adapter', 'identity', 'descriptor', 'retained-owner'])
+def test_managed_capture_capability_cannot_move_between_owners_or_changed_descriptors(
+        managed_wrapper_files, tmp_path, mutation):
+    from dataclasses import replace
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    snapshot = _capture_wrapper_fixture(fixture, tmp_path / 'retained')
+    if mutation == 'adapter':
+        value = replace(snapshot, adapter=wrappers.WindowsManagedWrappers(service, _native_io=fixture.native))
+    elif mutation == 'identity':
+        value = replace(snapshot, identity=replace(snapshot.identity, build=999))
+    elif mutation == 'descriptor':
+        value = replace(snapshot, _raw=snapshot._raw + b' ')
+    else:
+        old = snapshot.identity.retained_dir
+        old.rename(tmp_path / 'old-retained')
+        old.mkdir()
+        for path in (tmp_path / 'old-retained').iterdir():
+            (old / path.name).write_bytes(path.read_bytes())
+        value = snapshot
+    with pytest.raises(TrustError):
+        wrappers.require_wrapper_snapshot(value)
+
+
+@pytest.mark.parametrize('mutation', ['foreign-app', 'foreign-helper', 'wrong-link', 'wrong-registry'])
+def test_managed_initial_capture_checks_real_a_program_and_wrapper_ownership(
+        managed_wrapper_files, tmp_path, mutation):
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    if mutation == 'foreign-app':
+        (fixture.root / 'app/README.txt').write_bytes(b'foreign application content')
+    elif mutation == 'foreign-helper':
+        (fixture.root / 'maintenance/windows_process.py').write_bytes(b'foreign helper')
+    elif mutation == 'wrong-link':
+        path = fixture.programs / 'Resonance.lnk'
+        value = json.loads(path.read_bytes())
+        value['target'] = str(fixture.root / 'maintenance/ResonanceSetup.exe')
+        path.write_text(json.dumps(value), encoding='utf-8')
+    else:
+        value = next(item for item in fixture.native.registry['keys'][0]['values']
+                     if item['name'] == 'ModifyPath')
+        value['data'] = fixture.native.string('ModifyPath', '"foreign.exe"')['data']
+    before = _fixed_wrapper_bytes(fixture)
+    with pytest.raises((TrustError, ValueError, OSError)):
+        _capture_wrapper_fixture(fixture, tmp_path / 'retained')
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert not (tmp_path / 'retained').exists()
+
+
+def test_managed_snapshot_revalidation_observes_actual_programs_directory_reassignment(
+        managed_wrapper_files, tmp_path):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    snapshot = _capture_wrapper_fixture(fixture, tmp_path / 'retained')
+    another = tmp_path / 'different Programs'
+    another.mkdir()
+    fixture.native.programs = another
+    with pytest.raises(TrustError, match='owner|retained'):
+        wrappers.require_wrapper_snapshot(snapshot)
+    assert not any(another.iterdir())
+
+
+def test_managed_plan_uses_trusted_serializer_and_prepare_restore_preserve_app_and_veto(
+        managed_wrapper_files, tmp_path, monkeypatch):
+    from carr_library.security import managed_wrappers as wrappers
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    a_bytes = _fixed_wrapper_bytes(fixture)
+    program = service.inventory(fixture.root / 'app')
+    plan = json.loads(wrappers.require_wrapper_preparation(case.plan))
+    assert len(plan['files']) == 7
+    assert case.plan.identity.context_sha256 == 'a' * 64
+    assert fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    assert service.marker(fixture.root)['setup_sha256'] == case.incoming.setup_hash
+    assert service.owned(fixture.root, case.incoming.bundle_hash, case.incoming.setup_hash)['files'] == program[0]
+    assert service.inventory(fixture.root / 'app') == program
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+    case.view.operation = 'restore'
+    assert fixture.adapter.restore_wrappers(case.token, case.before, case.plan)
+    assert _fixed_wrapper_bytes(fixture) == a_bytes
+    assert fixture.native.restore_calls == 1
+    assert service.inventory(fixture.root / 'app') == program
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+    assert not (case.work / 'wrappers-b').exists()
+
+
+def test_managed_partial_fixed_preparation_can_restore_only_known_a_or_planned_b(
+        managed_wrapper_files, tmp_path, monkeypatch):
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    before = _fixed_wrapper_bytes(fixture)
+    setup = fixture.root / 'maintenance/ResonanceSetup.exe'
+    def cancelled():
+        return setup.read_bytes() == case.incoming.setup
+    from carr_library.security.updates import UpdateCancelled
+    with pytest.raises(UpdateCancelled):
+        fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before, cancelled=cancelled)
+    assert setup.read_bytes() == case.incoming.setup
+    assert service.marker(fixture.root)['setup_sha256'] == fixture.setup_hash
+    case.view.operation = 'restore'
+    fixture.adapter.restore_wrappers(case.token, case.before, case.plan)
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+
+
+@pytest.mark.parametrize('operation,mutation', [
+    ('prepare', 'file'), ('prepare', 'registry'), ('restore', 'file'), ('restore', 'registry'),
+])
+def test_managed_foreign_state_refuses_before_any_known_wrapper_is_changed(
+        managed_wrapper_files, tmp_path, monkeypatch, operation, mutation):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    if operation == 'restore':
+        fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    if mutation == 'file':
+        (fixture.root / 'maintenance/ResonanceSetup.exe').write_bytes(b'foreign cached setup')
+    else:
+        fixture.native.registry['keys'][0]['values'].append(
+            dict(name='Foreign', type=3, data=wrappers._encode(b'foreign registry data')))
+    before, registry = _fixed_wrapper_bytes(fixture), fixture.native.read_registry()
+    case.view.operation = operation
+    with pytest.raises(TrustError):
+        if operation == 'prepare':
+            fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+        else:
+            fixture.adapter.restore_wrappers(case.token, case.before, case.plan)
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert fixture.native.read_registry() == registry
+
+
+def test_managed_per_target_compare_refuses_late_foreign_replacement_and_retains_it(
+        managed_wrapper_files, tmp_path, monkeypatch):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    target = fixture.root / 'maintenance/ResonanceSetup.exe'
+    original = wrappers._copy_exact
+    copied = []
+    def copy(source, destination, expected, cancelled):
+        original(source, destination, expected, cancelled)
+        if destination.parent == target.parent:
+            target.write_bytes(b'foreign')
+            copied.append(destination)
+    monkeypatch.setattr(wrappers, '_copy_exact', copy)
+    with pytest.raises(TrustError, match='changed before atomic'):
+        fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    assert len(copied) == 1 and not copied[0].exists()
+    assert target.read_bytes() == b'foreign'
+    assert service.marker(fixture.root)['setup_sha256'] == fixture.setup_hash
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+
+
+@pytest.mark.parametrize('change', ['wrong-owner', 'veto', 'inactive-a'])
+def test_managed_context_or_veto_change_refuses_mechanical_mutation(
+        managed_wrapper_files, tmp_path, monkeypatch, change):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    if change == 'wrong-owner':
+        case.view.adapter = wrappers.WindowsManagedWrappers(service, _native_io=fixture.native)
+    elif change == 'veto':
+        (fixture.root / service.lease_module.BOOTSTRAP_OWNER).write_bytes(b'foreign veto')
+    else:
+        fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+        case.view.operation, case.view.active_side = 'restore', 'B'
+    before = _fixed_wrapper_bytes(fixture)
+    with pytest.raises(TrustError):
+        if change == 'inactive-a':
+            fixture.adapter.restore_wrappers(case.token, case.before, case.plan)
+        else:
+            fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    assert _fixed_wrapper_bytes(fixture) == before
+
+
+@pytest.mark.parametrize('phase', ['prepared', 'backup-ready', 'bootstrap-started'])
+def test_managed_plan_requires_confirmed_payload_bootstrap_checkpoint(
+        managed_wrapper_files, tmp_path, monkeypatch, phase):
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    # Reuse the retained actual A image but no new B preparation authority.
+    case.view.phase, case.view.operation = phase, 'verify'
+    case.view.preparation_digest, case.view.plan_descriptor = None, None
+    before = _fixed_wrapper_bytes(fixture)
+    with pytest.raises(TrustError, match='fresh protected A'):
+        fixture.adapter.plan_managed_wrappers(
+            case.token, case.before, case.package, case.work / 'another-plan')
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert not (case.work / 'another-plan').exists()
+
+
+@pytest.mark.parametrize('phase', ['payload-ready', 'payload-bootstrapped', 'wrappers-complete'])
+def test_managed_native_finalization_requires_its_protected_launch_epoch(
+        managed_wrapper_files, tmp_path, monkeypatch, phase):
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    case.view.phase, case.view.operation = phase, 'finalize'
+    before = _fixed_wrapper_bytes(fixture)
+    with pytest.raises(TrustError, match='native-finalization epoch'):
+        fixture.adapter.finalize_wrappers(case.token, case.plan, case.before,
+                                          case.package / 'ResonanceSetup.exe')
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert not (case.work / 'wrappers-b').exists()
+
+
+def test_managed_native_finalization_cannot_mint_success_from_a_boundary_double(
+        managed_wrapper_files, tmp_path, monkeypatch):
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    case.view.phase, case.view.operation = 'finalization-started', 'finalize'
+    before = _fixed_wrapper_bytes(fixture)
+    with pytest.raises(TrustError, match='actual Windows|native Windows'):
+        fixture.adapter.finalize_wrappers(case.token, case.plan, case.before,
+                                          case.package / 'ResonanceSetup.exe')
+    assert _fixed_wrapper_bytes(fixture) == before
+    assert not (case.work / 'wrappers-b').exists()
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+
+
+@pytest.mark.parametrize('change', ['context', 'descriptor', 'directory'])
+def test_managed_reopen_requires_protected_exact_descriptor_and_fixed_retention(
+        managed_wrapper_files, tmp_path, monkeypatch, change):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    raw = wrappers.require_wrapper_snapshot(case.before)
+    context, directory = case.token, case.before.identity.retained_dir
+    if change == 'context':
+        context = object()
+    elif change == 'descriptor':
+        raw += b' '
+    else:
+        directory = case.work / 'preparation'
+    with pytest.raises(TrustError):
+        fixture.adapter.reopen_wrapper_snapshot(context, raw, directory)
+    case.view.operation = 'verify'
+    fresh = fixture.adapter.reopen_wrapper_snapshot(
+        case.token, wrappers.require_wrapper_snapshot(case.before), case.work / 'wrappers-a')
+    assert wrappers.require_wrapper_snapshot(fresh) == wrappers.require_wrapper_snapshot(case.before)
+    assert fixture.adapter.snapshot_file(fresh, 'owner') == (case.work / 'wrappers-a/00.bin').read_bytes()
+    with pytest.raises(TrustError, match='fixed owned metadata'):
+        fixture.adapter.snapshot_file(fresh, '../outside')
+
+
+def test_managed_serializer_extract_preserves_exact_ordinary_receipt_and_repair_refusal(installed):
+    root, _, expected, setup = installed
+    assert service._owned_installation_record(root, expected, setup) == (root / service.OWNER).read_bytes()
+    owner_hash = checksum((root / service.OWNER).read_bytes())
+    assert service._marker_bytes('complete', expected, setup, owner_hash) == (root / service.MARKER).read_bytes()
+    before = {name: (root / name).read_bytes() for name in (service.OWNER, service.MARKER)}
+    with pytest.raises(ValueError, match='different installation identity'):
+        service.preflight(root, 'b' * 64, setup)
+    with pytest.raises(ValueError, match='live setup lease'):
+        service.finalize_check(root, expected, setup)
+    assert {name: (root / name).read_bytes() for name in before} == before
+
+
+def test_managed_finalization_template_preserves_ordinary_install_and_veto_boundary(payload, tmp_path):
+    bundle, expected = payload
+    output = tmp_path / 'managed-template'
+    build.prepare(bundle, output, manifest_sha256=expected)
+    text = (output / 'ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    prepare = text[text.index('function PrepareToInstall'):text.index('procedure CurStepChanged')]
+    branch = text[text.index('function FinalizePreparedManagedWrappers'):
+                  text.index('function PrepareToInstall')]
+    assert "Result := FinalizePreparedManagedWrappers;" in prepare
+    assert "AcquireLease" in branch and "RunHelper('finalize-check', True)" in branch
+    assert "RunHelper('install'" not in branch and "Prepared := True;" in branch
+    assert "RunHelper('preflight', False)" in text
+    assert "RunHelper('check', True)" in text and "RunHelper('install', True)" in text
+    assert "Flags: uninsalwaysuninstall" in text
+    assert 'DeleteFile' not in branch and 'bootstrap-owner' not in branch
+
+
+@pytest.mark.parametrize('mutation', ['duplicate-key', 'duplicate-value', 'symbolic-link', 'oversized'])
+def test_managed_raw_registry_schema_refuses_ambiguous_or_unbounded_state(
+        managed_wrapper_files, mutation):
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    value = managed_wrapper_files.native.read_registry()
+    if mutation == 'duplicate-key':
+        value['keys'].append(dict(path='OWNED Ω', values=[]))
+    elif mutation == 'duplicate-value':
+        value['keys'][0]['values'].append(dict(name='nomodify', type=4,
+                                               data=wrappers._encode(b'\0' * 4)))
+    elif mutation == 'symbolic-link':
+        value['keys'][0]['values'][0]['type'] = 6
+    else:
+        value['keys'][0]['values'][0]['data'] = wrappers._encode(b'x' * (1024**2 + 1))
+    with pytest.raises(TrustError):
+        wrappers._validate_registry(value)
+
+
+if os.name == 'nt':
+    @contextmanager
+    def _managed_native_registry(monkeypatch):
+        import uuid
+        import winreg
+        from carr_library.security import managed_wrappers as wrappers
+        name = r'Software\ResonanceTests\ManagedWrappers' + '\\' + uuid.uuid4().hex
+        monkeypatch.setattr(wrappers, '_REGISTRY', name)
+        native = wrappers._WindowsIO()
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, name, 0,
+                               winreg.KEY_ALL_ACCESS | winreg.KEY_WOW64_64KEY):
+            pass
+        def remove(path):
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0,
+                                    winreg.KEY_READ | winreg.KEY_WRITE | winreg.KEY_WOW64_64KEY) as key:
+                    children = []
+                    index = 0
+                    while True:
+                        try:
+                            children.append(winreg.EnumKey(key, index))
+                            index += 1
+                        except OSError as error:
+                            if error.winerror != 259:
+                                raise
+                            break
+                for child in children:
+                    remove(path + '\\' + child)
+                winreg.DeleteKeyEx(winreg.HKEY_CURRENT_USER, path, access=winreg.KEY_WOW64_64KEY)
+            except FileNotFoundError:
+                pass
+        try:
+            yield native
+        finally:
+            remove(name)
+
+    def _managed_native_value(native, path, name, kind, raw):
+        import ctypes
+        with native._key(path, write=True, create=True) as key:
+            buffer = (ctypes.c_ubyte * max(1, len(raw)))()
+            if raw:
+                ctypes.memmove(buffer, raw, len(raw))
+            native._ok(native.reg.RegSetValueExW(key, name, 0, kind, buffer, len(raw)))
+
+    def test_managed_actual_hkcu_raw_types_subkeys_and_exact_restore(monkeypatch):
+        from carr_library.security import managed_wrappers as wrappers
+        with _managed_native_registry(monkeypatch) as native:
+            rows = [
+                ('', 'Unicode Ω', 1, 'Україна Ω\0'.encode('utf-16-le')),
+                ('', 'Binary', 3, b'\x00\xff\x01\x00'),
+                ('Child Ω', 'Multiple', 7, 'one\0два\0\0'.encode('utf-16-le')),
+                ('Child Ω', 'Counter', 11, (2**48 + 11).to_bytes(8, 'little')),
+            ]
+            for row in rows:
+                _managed_native_value(native, *row)
+            before = native.read_registry()
+            assert before['present'] and len(before['keys']) == 2
+            actual = wrappers._registry_maps(before)
+            for path, name, kind, raw in rows:
+                assert actual[path][name] == dict(name=name, type=kind, data=wrappers._encode(raw))
+            _managed_native_value(native, '', 'Unicode Ω', 1, 'new\0'.encode('utf-16-le'))
+            _managed_native_value(native, 'New B', 'Added', 4, (7).to_bytes(4, 'little'))
+            after = native.read_registry()
+            calls = []
+            native.restore_registry(before, after, lambda: calls.append(True))
+            assert native.read_registry() == before
+            assert len(calls) >= 3
+
+    def test_managed_actual_hkcu_foreign_value_refuses_before_known_values_change(monkeypatch):
+        from carr_library.security._files import TrustError
+        with _managed_native_registry(monkeypatch) as native:
+            _managed_native_value(native, '', 'Owned', 3, b'A')
+            before = native.read_registry()
+            _managed_native_value(native, '', 'Owned', 3, b'B')
+            after = native.read_registry()
+            _managed_native_value(native, '', 'Foreign', 3, b'preserve')
+            foreign = native.read_registry()
+            with pytest.raises(TrustError, match='foreign registry value'):
+                native.restore_registry(before, after, lambda: None)
+            assert native.read_registry() == foreign
+
+    def test_managed_actual_unicode_com_read_keeps_raw_link_and_all_fixed_fields(tmp_path):
+        import ctypes
+        from carr_library.security import managed_wrappers as wrappers
+        native = wrappers._WindowsIO()
+        target = tmp_path / 'Executable Ω Україна.exe'
+        target.write_bytes(b'Inert actual shortcut target; never executed.')
+        filename = tmp_path / 'Native Ω.lnk'
+        initialized = native.ole.CoInitializeEx(None, 2)
+        assert initialized in (0, 1, -2147417850)
+        link, persist = ctypes.c_void_p(), ctypes.c_void_p()
+        try:
+            native._ok(native.ole.CoCreateInstance(
+                ctypes.byref(wrappers._Guid('00021401-0000-0000-C000-000000000046')), None, 1,
+                ctypes.byref(wrappers._Guid('000214F9-0000-0000-C000-000000000046')), ctypes.byref(link)))
+            native._ok(native._method(link, 20, ctypes.c_long, ctypes.c_wchar_p)(link, str(target)))
+            native._ok(native._method(link, 9, ctypes.c_long, ctypes.c_wchar_p)(link, str(tmp_path)))
+            native._ok(native._method(link, 11, ctypes.c_long, ctypes.c_wchar_p)(link, 'retained Ω'))
+            native._ok(native._method(link, 0, ctypes.c_long, ctypes.POINTER(wrappers._Guid),
+                                      ctypes.POINTER(ctypes.c_void_p))(
+                link, ctypes.byref(wrappers._Guid('0000010b-0000-0000-C000-000000000046')),
+                ctypes.byref(persist)))
+            native._ok(native._method(persist, 6, ctypes.c_long, ctypes.c_wchar_p, ctypes.c_int)(
+                persist, str(filename), True))
+        finally:
+            if persist.value:
+                native._method(persist, 2, ctypes.c_ulong)(persist)
+            if link.value:
+                native._method(link, 2, ctypes.c_ulong)(link)
+            if initialized in (0, 1):
+                native.ole.CoUninitialize()
+        before = filename.read_bytes()
+        observed = native.read_link(filename)
+        assert Path(observed['target']).resolve() == target.resolve()
+        assert Path(observed['working_directory']).resolve() == tmp_path.resolve()
+        assert observed['arguments'] == 'retained Ω'
+        assert filename.read_bytes() == before
+
+    @pytest.mark.parametrize('mutation', ['none', 'veto', 'setup', 'helper', 'app', 'identity'])
+    def test_managed_finalization_helper_requires_actual_delegated_lease_and_exact_prepared_files(
+            managed_wrapper_files, mutation):
+        fixture = managed_wrapper_files
+        veto = fixture.root / service.lease_module.BOOTSTRAP_OWNER
+        veto.write_bytes(json.dumps(dict(schema='carr-managed-update-owner/1',
+            transaction='c' * 32, generation=1, program=str(fixture.root / 'app')),
+            sort_keys=True).encode('ascii'))
+        expected, setup = fixture.bundle_hash, fixture.setup_hash
+        if mutation == 'veto':
+            veto.write_bytes(b'{"schema":"not-an-authorized-preparation"}')
+        elif mutation == 'setup':
+            (fixture.root / 'maintenance/ResonanceSetup.exe').write_bytes(b'foreign setup')
+        elif mutation == 'helper':
+            (fixture.root / 'maintenance/windows_process.py').write_bytes(b'foreign helper')
+        elif mutation == 'app':
+            (fixture.root / 'app/README.txt').write_bytes(b'foreign app')
+        elif mutation == 'identity':
+            expected = 'b' * 64
+        before, registry, veto_raw = _fixed_wrapper_bytes(fixture), fixture.native.read_registry(), veto.read_bytes()
+        with installation_lease(fixture.root, exclusive=True) as handle:
+            arguments = dict(owner=(os.getpid(), int(handle)),
+                             setup_source=fixture.root / 'maintenance/ResonanceSetup.exe')
+            if mutation == 'none':
+                result = service.finalize_check(fixture.root, expected, setup, **arguments)
+                assert result['status'] == 'PASS' and result['operation'] == 'finalize-check'
+                assert result['payload_modified'] is False and result['veto_retained'] is True
+            else:
+                with pytest.raises((ValueError, RuntimeError, OSError)):
+                    service.finalize_check(fixture.root, expected, setup, **arguments)
+        assert _fixed_wrapper_bytes(fixture) == before
+        assert fixture.native.read_registry() == registry and veto.read_bytes() == veto_raw
+
+    def test_managed_actual_owned_finalizer_waits_for_descendant_before_return(tmp_path, monkeypatch):
+        from carr_library.security import managed_wrappers as wrappers
+        observed = []
+        original = wrappers._active_job_members
+        def members(child):
+            result = original(child)
+            observed.append(result)
+            return result
+        monkeypatch.setattr(wrappers, '_active_job_members', members)
+        finished = tmp_path / 'descendant-complete.txt'
+        child = ('from pathlib import Path; import time; time.sleep(0.4); '
+                 'Path(' + repr(str(finished)) + ').write_text("complete", encoding="ascii")')
+        parent = ('import subprocess,sys; subprocess.Popen([sys.executable,"-I","-B","-c",'
+                  + repr(child) + '])')
+        wrappers._run_finalizer([sys.executable, '-I', '-B', '-c', parent], tmp_path, lambda: False)
+        assert finished.read_text(encoding='ascii') == 'complete'
+        assert observed and observed[-1] == 0
+
+    def test_managed_actual_owned_finalizer_refuses_nonzero_exit(tmp_path):
+        from carr_library.security import managed_wrappers as wrappers
+        from carr_library.security._files import TrustError
+        with pytest.raises(TrustError, match='did not complete'):
+            wrappers._run_finalizer([sys.executable, '-I', '-B', '-c', 'raise SystemExit(7)'],
+                                    tmp_path, lambda: False)
+
+
+def simulate_managed_wrapper_finalization(context, preparation, before, setup_path, *,
+                                         cancelled=lambda: False):
+    """Test-only native boundary: real retained B capture, no child/COM claim."""
+    from carr_library.security import managed_wrappers as wrappers
+    from carr_library.security._files import TrustError
+    adapter = before.adapter
+    assert type(adapter.native) is ManagedWrapperNativeFixture
+    plan_raw = wrappers.require_wrapper_preparation(preparation)
+    before_raw = wrappers.require_wrapper_snapshot(before)
+    view = adapter._guard(context, plan_raw, 'finalize')
+    if (view.phase != 'finalization-started' or view.active_side != 'A'
+            or view.preimage_digest != checksum(before_raw)
+            or view.preparation_digest != checksum(plan_raw)):
+        raise TrustError('Synthetic native boundary requires the real protected finalization epoch.')
+    assert wrappers._raw_hash(Path(setup_path), view.b.setup_bytes, cancelled) == dict(
+        size=view.b.setup_bytes, sha256=view.b.setup_sha256)
+    adapter._program(view.root, wrappers._view_identity(view.b))
+    with installation_lease(view.root, exclusive=True):
+        for extension in ('exe', 'dat'):
+            (view.root / ('unins000.' + extension)).write_bytes(
+                ('Explicit native-finalizer fixture B: ' + extension).encode('ascii'))
+        for label in wrappers._LINKS:
+            path = adapter.native.programs / (label + '.lnk')
+            value = json.loads(path.read_bytes())
+            path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+        values = adapter.native.registry['keys'][0]['values']
+        values[:] = [item for item in values if item['name'] != 'DisplayVersion']
+        values.append(adapter.native.string('DisplayVersion', 'synthetic build ' + str(view.b.build)))
+        adapter.native.registry['keys'][0]['values'].sort(key=lambda item: item['name'])
+        binding = dict(transaction=view.transaction, generation=view.generation,
+            context_sha256=view.context_sha256, preimage_digest=view.preimage_digest,
+            preparation_digest=view.preparation_digest)
+        receipt = wrappers.WrapperFinalization(adapter, view.context_sha256, view.transaction,
+            view.generation, view.preimage_digest, view.preparation_digest, view.b.setup_sha256,
+            (wrappers._PROOF, adapter, view.context_sha256, view.transaction, view.generation,
+             view.preimage_digest, view.preparation_digest, view.b.setup_sha256))
+        after = adapter._capture(view.root, view.work / 'wrappers-b',
+            wrappers._view_identity(view.b), 'B', binding=binding, origin=receipt, cancelled=cancelled)
+        wrappers.require_wrapper_snapshot(after)
+    return receipt, after
+
+
+def test_managed_completed_boundary_double_captures_b_then_restores_exact_a_wrappers(
+        managed_wrapper_files, tmp_path, monkeypatch):
+    from carr_library.security import managed_wrappers as wrappers
+    fixture = managed_wrapper_files
+    case = _managed_wrapper_plan_case(tmp_path, monkeypatch, fixture)
+    a_bytes, a_registry = _fixed_wrapper_bytes(fixture), fixture.native.read_registry()
+    fixture.adapter.prepare_managed_wrappers(case.token, case.plan, case.before)
+    case.view.phase, case.view.operation, case.view.context_sha256 = (
+        'finalization-started', 'finalize', 'd' * 64)
+    receipt, after = simulate_managed_wrapper_finalization(
+        case.token, case.plan, case.before, case.package / 'ResonanceSetup.exe')
+    assert after.identity.side == 'B' and after.identity.context_sha256 == 'd' * 64
+    assert receipt.preparation_digest == case.view.preparation_digest
+    assert fixture.native.read_registry() != a_registry
+    case.view.postimage_descriptor = wrappers.require_wrapper_snapshot(after)
+    case.view.postimage_digest = checksum(case.view.postimage_descriptor)
+    case.view.phase, case.view.operation = 'wrappers-complete', 'restore'
+    assert fixture.adapter.restore_wrappers(case.token, case.before, after)
+    assert _fixed_wrapper_bytes(fixture) == a_bytes
+    assert fixture.native.read_registry() == a_registry
+    assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes

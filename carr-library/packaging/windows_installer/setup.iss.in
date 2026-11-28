@@ -95,6 +95,7 @@ begin
     ' --bundle-sha256 ' + BundleHash + ' --setup-sha256 ' + SetupHash;
   if Operation = 'install' then Arguments := Arguments + ' --payload ' + Quote(Bootstrap + '\payload') +
     ' --setup-source ' + Quote(ExpandConstant('{srcexe}'));
+  if Operation = 'finalize-check' then Arguments := Arguments + ' --setup-source ' + Quote(ExpandConstant('{srcexe}'));
   if WithLease then Arguments := Arguments + ' --lease-owner ' + IntToStr(GetCurrentProcessId) + ' ' + IntToStr(LeaseHandle);
   Result := ExecAndLogOutput(Bootstrap + '\payload\runtime\python.exe', Arguments, Bootstrap,
                  SW_HIDE, ewWaitUntilTerminated, ExitCode, nil) and (ExitCode = 0);
@@ -121,6 +122,23 @@ begin
     Result := 'The Resonance Start-menu folder already exists without this installation registration. Keep or rename those existing shortcuts before installing; none were replaced.';
 end;
 
+function FinalizePreparedManagedWrappers: String;
+begin
+  Result := '';
+  { This mode only finalizes fixed wrappers of an already prepared exact B.
+    The external authenticated host retains its veto and activation authority. }
+  if not AcquireLease then begin
+    Result := 'The prepared managed update is still in use. Retain its recovery files.';
+    Exit;
+  end;
+  if not RunHelper('finalize-check', True) then begin
+    Result := 'The prepared managed wrappers do not match this setup. Retain the owner veto and recovery files.';
+    ReleaseLease;
+    Exit;
+  end;
+  Prepared := True;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
@@ -131,6 +149,10 @@ begin
   ExtractTemporaryFiles('{tmp}\payload\*');
   ExtractTemporaryFiles('{tmp}\helpers\*');
   SetupHash := Lowercase(GetSHA256OfFile(ExpandConstant('{srcexe}')));
+  if ExpandConstant('{param:MANAGEDFINALIZE|0}') = '1' then begin
+    Result := FinalizePreparedManagedWrappers;
+    Exit;
+  end;
   if not RunHelper('preflight', False) then begin
     Result := 'This folder could not be admitted. Choose a new program folder or the matching original setup. Existing files were retained.';
     Exit;
