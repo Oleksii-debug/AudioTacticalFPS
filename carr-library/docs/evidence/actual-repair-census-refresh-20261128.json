@@ -1,0 +1,103 @@
+{
+  "schema": "carr.actual-repair-census-refresh/1",
+  "status": "ACTUAL_COLLECTION_MATERIALIZED_FULL_RUNTIME_NOT_RUN",
+  "base": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+  "sequence": [
+    {
+      "status": "SOURCE_AND_COMPLETED_LOG_RECONCILIATION_PASS",
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+      "run": 46177403179,
+      "job": 141079113039,
+      "attempt": 1,
+      "proof_commit": "948b8afe9c3b65ffa1e21bc154f4809caa48c770",
+      "raw_sha256": "d228762fe7b22348ad35c7163f05a44716a1fbf5620eb3986cf27ad608c6c980",
+      "collected_selectors": 37,
+      "cases": 1129,
+      "keys": 650,
+      "owners": 43,
+      "suite_passes": 37,
+      "failed": 0,
+      "skipped": 0,
+      "all_plan_bindings": 662,
+      "source_pins": 51,
+      "archive_inspection": "NOT_RUN"
+    },
+    {
+      "status": "SOURCE_AND_COMPLETED_LOG_RECONCILIATION_PASS",
+      "source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+      "run": 46179522913,
+      "job": 141085689433,
+      "attempt": 1,
+      "proof_commit": "28c3eb726f2507e4181dc03d2e08283cc7df474b",
+      "raw_sha256": "72cb21e13475871e984c11c2a7396d8c831c1305d06a31bf7fdd03eda7868e86",
+      "collected_selectors": 1,
+      "cases": 68,
+      "keys": 35,
+      "owners": 1,
+      "suite_passes": 1,
+      "failed": 0,
+      "skipped": 0,
+      "all_plan_bindings": 662,
+      "source_pins": 9,
+      "archive_inspection": "NOT_RUN"
+    }
+  ],
+  "scope": "Refresh the pre-voice-host census from actual completed collection in source order. The resource module occurs in both runs; it contributes no additional unique cases.",
+  "prior_receipts_retained": 4,
+  "total_collection_receipts": 6,
+  "counts": {
+    "source_modules": 548,
+    "source_cases": 13227,
+    "source_selectors": 550,
+    "installed_modules": 421,
+    "installed_cases": 10327,
+    "installed_selectors": 425
+  },
+  "source_executed_cases": 14113,
+  "all_collected_modules": 662,
+  "all_collected_cases": 14644,
+  "all_collected_qualified_owners": 681,
+  "selected_census_sha256": "3e91a30b2001b8d3a804e88bb0139e4ebb8c5e5edcefb13c05dec4251fc608a6",
+  "source_controls": {
+    "old_function_multiplicities": "EXACT_RETAINED",
+    "new_cases": 31,
+    "new_function_keys": 17,
+    "new_modules": 0,
+    "corrected_identity_rows": "EXACT_RETAINED",
+    "partial_installed_nodes": "EXACT_RETAINED",
+    "selected_outside_tracked_probes": 3,
+    "native_oracle_sections": "EXACT_RETAINED"
+  },
+  "outputs": [
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-module-functions-20261128.json",
+      "bytes": 569058,
+      "sha256": "3e60a5e550edcc03430b4f1676cb0a040cd64f00dd33e4c308faf3e4d32cd76e"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-qualified-functions-20261128.json",
+      "bytes": 570952,
+      "sha256": "63512c873fc574b8a0ad31470f08cedf552cda8c7fd3f0ac7c049a8ccd604232"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-final-selected-census-20261128.json",
+      "bytes": 1052198,
+      "sha256": "bceb5b1d38e91aaeece09e5b4c5f73181c34073e66d252ecc7e420b8b84004f0"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-collection-reconciliation-20261128.json",
+      "bytes": 297379,
+      "sha256": "3f6c77d65946ba7b77ea3da19174b621b3b1c5ef9a443023d930abf5df08d5bc"
+    },
+    {
+      "path": "carr-library/scripts/v3_acceptance_oracles.json",
+      "bytes": 920411,
+      "sha256": "cf0a82a024ce03195fbe7d70182e9419001b39ad2f70e0ad4a5d22b07192cc11"
+    }
+  ],
+  "next_required": "Collect the five added voice-host test modules and each changed/dependent test at their composed source; apply a finite additive transformer before final full-cohort binding.",
+  "full_main_acceptance": "NOT_RUN",
+  "voice_host_acceptance": "NOT_RUN",
+  "archive_inspection": "NOT_RUN",
+  "full_platform": "NOT_QUALIFIED"
+}

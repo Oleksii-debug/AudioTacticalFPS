@@ -849,31 +849,36 @@ class DordiaiVoicesEngine:
         self._language_records = ()
 
     def _discover(self, *, cancelled=lambda: False):
-        _cancelled(cancelled)
-        self.manifest.verify(cancelled=cancelled, require_complete=True)
-        bridge = Path(__file__).with_name('dordiai_discovery.py')
-        command = [self.binary, '-I', '-B', '-u', bridge,
-                   self.runtime_root, self.models, self.references]
-        raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),
-                   env=offline_environment(), cwd=self.runtime_root)
-        try:
-            discovered, statuses = parse_inventory(raw)
-        except (ValueError, UnicodeError) as exc:
-            raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc
-        rows = []
-        records, voice_languages = {}, {}
-        for key, name, language_codes in discovered:
-            identity = self.id + ':' + key
-            records[identity] = key
-            voice_languages[identity] = language_codes
-            rows.append(Voice(identity, name, language_codes, self.id,
-                              controls=('rate', 'pitch', 'volume'), license=self.manifest.license,
-                              revision=self.manifest.revision))
-        self.manifest.verify(cancelled=cancelled, require_complete=True)
-        self._profiles, self._voice_languages = records, voice_languages
-        self._language_records = statuses
-        self._languages = tuple(dict.fromkeys(code for row in rows for code in row.languages))
-        return tuple(rows)
+        from .voice_runtime_guard import runtime_access
+        with runtime_access(self, cancelled=cancelled) as access:
+            cancelled = access.cancelled
+            _cancelled(cancelled)
+            self.manifest.verify(cancelled=cancelled, require_complete=True)
+            bridge = Path(__file__).with_name('dordiai_discovery.py')
+            command = [self.binary, '-I', '-B', '-u', bridge,
+                       self.runtime_root, self.models, self.references]
+            raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),
+                       env=offline_environment(), cwd=self.runtime_root)
+            try:
+                discovered, statuses = parse_inventory(raw)
+            except (ValueError, UnicodeError) as exc:
+                raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc
+            rows = []
+            records, voice_languages = {}, {}
+            for key, name, language_codes in discovered:
+                if not access.allowed(key):
+                    continue
+                identity = self.id + ':' + key
+                records[identity] = key
+                voice_languages[identity] = language_codes
+                rows.append(Voice(identity, name, language_codes, self.id,
+                                  controls=('rate', 'pitch', 'volume'), license=self.manifest.license,
+                                  revision=self.manifest.revision))
+            self.manifest.verify(cancelled=cancelled, require_complete=True)
+            self._profiles, self._voice_languages = records, voice_languages
+            self._language_records = statuses
+            self._languages = tuple(dict.fromkeys(code for row in rows for code in row.languages))
+            return tuple(rows)
 
     def voices(self, *, cancelled=lambda: False):
         rows = self._discover(cancelled=cancelled)
@@ -887,61 +892,79 @@ class DordiaiVoicesEngine:
         self._discover(cancelled=cancelled)
         return tuple(dict(row) for row in self._language_records)
 
+    def revalidate_voices(self, voices, *, cancelled=lambda: False):
+        """A reused registry cannot retain a revoked managed catalogue row."""
+        from .voice_runtime_guard import runtime_access
+        if not isinstance(voices, (tuple, list)) or len(voices) > 4096:
+            raise ValueError('Invalid cached Dordiai voice inventory.')
+        with runtime_access(self, cancelled=cancelled) as access:
+            self.manifest.verify(cancelled=access.cancelled, require_complete=True)
+            prefix = self.id + ':'
+            if any(row.engine != self.id or not row.id.startswith(prefix) for row in voices):
+                raise ValueError('Cached voices belong to another engine.')
+            return tuple(row for row in voices if access.allowed(row.id[len(prefix):]))
+
     def cache_identity(self, voice, *, cancelled=lambda: False):
-        _cancelled(cancelled)
-        if not self._profiles:
-            self.voices(cancelled=cancelled)
-        if voice not in self._profiles:
-            raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
-        self.manifest.verify(require_complete=True, cancelled=cancelled)
-        routes = {row['code']: row['route'] for row in self._language_records
-                  if row['resources_present'] and row['code'] in self._voice_languages[voice]}
-        if set(routes) != set(self._voice_languages[voice]) or any(route not in ROUTES for route in routes.values()):
-            raise EngineUnavailable('The selected voice has no current verified language routes.')
-        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,
-                'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL,
-                'language_routes': routes}
+        from .voice_runtime_guard import runtime_access
+        with runtime_access(self, voice=voice, cancelled=cancelled) as access:
+            cancelled = access.cancelled
+            _cancelled(cancelled)
+            if not self._profiles:
+                self.voices(cancelled=cancelled)
+            if voice not in self._profiles:
+                raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
+            self.manifest.verify(require_complete=True, cancelled=cancelled)
+            routes = {row['code']: row['route'] for row in self._language_records
+                      if row['resources_present'] and row['code'] in self._voice_languages[voice]}
+            if set(routes) != set(self._voice_languages[voice]) or any(route not in ROUTES for route in routes.values()):
+                raise EngineUnavailable('The selected voice has no current verified language routes.')
+            return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,
+                    'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL,
+                    'language_routes': routes}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
-        _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
-        code = language.lower().replace('_', '-')
-        if code not in self._voice_languages[voice]:
-            raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
-                                    'for the selected language.')
-        selected = next((row for row in self._language_records if row['code'] == code), None)
-        if selected is None or not selected['resources_present'] or selected['route'] not in ROUTES:
-            raise EngineUnavailable('The selected language has no current verified installed route.')
-        route = selected['route']
-        self.manifest.verify(cancelled=cancelled, require_complete=True)
-        target = _output(output)
-        # Arguments are the versioned installed worker's fixed interface, not a
-        # command supplied by a script, book, scene or model response.
-        command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,
-                   str(self.worker), str(self.models),
-                   '--reference-model', str(self.models / 'Holos'),
-                   '--references', str(self.references), '--reference-engine', 'holos',
-                   '--preload-language', 'mixed']
-        request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
-                   'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
-                   'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
-                   'numberLanguage': 'auto', 'character': False,
-                   'nativeProfile': route == 'native_profile',
-                   'nativeLocale': route == 'native_locale', 'wideLocale': route == 'wide',
-                   'reportLoading': True, 'nativeEnglish': False}
-        with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
-            temporary = Path(staging) / 'speech.wav'
-            self._stream(command, request, temporary, cancelled)
-            _wave_info(temporary, cancelled=cancelled)
-            # The real worker may have run while reviewed assets changed.
-            # Bind returned PCM to the exact admitted manifest before release
-            # to Studio's completed-speech cache or a reader's output path.
+        from .voice_runtime_guard import runtime_access
+        with runtime_access(self, voice=voice, cancelled=cancelled) as access:
+            cancelled = access.cancelled
+            _request(text, language, rate, pitch, volume)
+            self.cache_identity(voice, cancelled=cancelled)
+            code = language.lower().replace('_', '-')
+            if code not in self._voice_languages[voice]:
+                raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
+                                        'for the selected language.')
+            selected = next((row for row in self._language_records if row['code'] == code), None)
+            if selected is None or not selected['resources_present'] or selected['route'] not in ROUTES:
+                raise EngineUnavailable('The selected language has no current verified installed route.')
+            route = selected['route']
             self.manifest.verify(cancelled=cancelled, require_complete=True)
-            if cancelled():
-                raise InterruptedError('Speech operation cancelled.')
-            _publish(temporary, target, cancelled=cancelled)
-        return target
+            target = _output(output)
+            # Arguments are the versioned installed worker's fixed interface, not a
+            # command supplied by a script, book, scene or model response.
+            command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,
+                       str(self.worker), str(self.models),
+                       '--reference-model', str(self.models / 'Holos'),
+                       '--references', str(self.references), '--reference-engine', 'holos',
+                       '--preload-language', 'mixed']
+            request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
+                       'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
+                       'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
+                       'numberLanguage': 'auto', 'character': False,
+                       'nativeProfile': route == 'native_profile',
+                       'nativeLocale': route == 'native_locale', 'wideLocale': route == 'wide',
+                       'reportLoading': True, 'nativeEnglish': False}
+            with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
+                temporary = Path(staging) / 'speech.wav'
+                self._stream(command, request, temporary, cancelled)
+                _wave_info(temporary, cancelled=cancelled)
+                # The real worker may have run while reviewed assets changed.
+                # Bind returned PCM to the exact admitted manifest before release
+                # to Studio's completed-speech cache or a reader's output path.
+                self.manifest.verify(cancelled=cancelled, require_complete=True)
+                if cancelled():
+                    raise InterruptedError('Speech operation cancelled.')
+                _publish(temporary, target, cancelled=cancelled)
+            return target
 
     def _stream(self, command, request, target, cancelled):
         _cancelled(cancelled)
@@ -1163,7 +1186,30 @@ class VoiceRegistry:
     def voices(self, *, refresh=False, cancelled=lambda: False):
         _cancelled(cancelled)
         if self._voices is not None and not refresh:
-            return self._voices
+            current = self._voices
+            for identity, engine in self.engines.items():
+                revalidate = getattr(engine, 'revalidate_voices', None)
+                if not callable(revalidate):
+                    continue
+                selected = tuple(row for row in current if row.engine == identity)
+                if not selected:
+                    continue
+                try:
+                    valid = _invoke(revalidate, selected, cancelled=cancelled)
+                    allowed = {row.id for row in valid}
+                    if not allowed <= {row.id for row in selected}:
+                        raise ValueError('Cached voice revalidation added an unreviewed row.')
+                except InterruptedError:
+                    raise
+                except (OSError, ValueError, RuntimeError, TimeoutError):
+                    allowed = set()
+                    notice = {'engine': identity, 'available': False,
+                              'reason': 'The configured local engine could not revalidate its cached voices.'}
+                    if notice not in self.notices:
+                        self.notices.append(notice)
+                current = tuple(row for row in current if row.engine != identity or row.id in allowed)
+            self._voices = current
+            return current
         result = []
         for engine in self.engines.values():
             try:

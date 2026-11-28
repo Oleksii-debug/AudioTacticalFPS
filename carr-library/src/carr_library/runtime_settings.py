@@ -289,6 +289,39 @@ class EngineProfileStore:
             rows = tuple(replace(row, enabled=enabled) if row.id == identity else row for row in snapshot.profiles)
             self._save(snapshot, rows)
 
+    def replace_reviewed_manifest(self, identity, manifest_path, *, expected_profile,
+                                  expected_sha256, name, cancelled=lambda: False):
+        """Explicit complete re-review, retaining a disabled local profile ID.
+
+        The voice maintenance guard remains pending until its caller confirms
+        this exact registration. This method never clears runtime admission.
+        """
+        if (type(expected_profile) is not EngineProfile or expected_profile.id != identity
+                or expected_profile.engine != 'dordiai-voices' or expected_profile.enabled):
+            raise ValueError('Select the exact disabled prepared-voice runtime profile.')
+        original = LocalModelManifest.load(expected_profile.manifest_path,
+            engine=expected_profile.engine, expected_sha256=expected_profile.manifest_sha256)
+        reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256,
+                                engine=expected_profile.engine, cancelled=cancelled)
+        if reviewed.manifest.root != original.root:
+            raise ValueError('Readmission must retain the same local runtime installation.')
+        chosen_name = _label(name)
+        with self._writer():
+            snapshot = self.snapshot()
+            if snapshot.profile(identity) != expected_profile:
+                raise ValueError('The local profile changed during explicit readmission.')
+            if any(row.id != identity and row.name.casefold() == chosen_name.casefold()
+                   for row in snapshot.profiles):
+                raise ValueError('Choose a distinct local profile name.')
+            _cancel(cancelled)
+            LocalModelManifest.load(reviewed.manifest.path, engine=expected_profile.engine,
+                                    expected_sha256=expected_sha256)
+            result = EngineProfile(identity, chosen_name, expected_profile.engine,
+                                   str(reviewed.manifest.path), expected_sha256, True)
+            self._save(snapshot, tuple(result if row.id == identity else row
+                                       for row in snapshot.profiles))
+            return result
+
     def remove(self, identity):
         with self._writer():
             snapshot = self.snapshot()
@@ -341,6 +374,15 @@ class _ProfileSpeechEngine:
         return tuple(replace(row, id=self.id + ':' + row.id.split(':', 1)[1], engine=self.id,
                              name=profile.name + ' — ' + row.name)
                      for row in adapter.voices(cancelled=cancelled))
+
+    def revalidate_voices(self, voices, *, cancelled=lambda: False):
+        if self.engine != 'dordiai-voices':
+            return tuple(voices)
+        adapter = self._admit(cancelled)
+        original = tuple(replace(row, id=self._original_voice(row.id, engine_id=adapter.id),
+                                 engine=adapter.id) for row in voices)
+        allowed = {row.id for row in adapter.revalidate_voices(original, cancelled=cancelled)}
+        return tuple(row for row in voices if self._original_voice(row.id, engine_id=adapter.id) in allowed)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)

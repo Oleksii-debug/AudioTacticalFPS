@@ -1,19 +1,19 @@
 {
   "schema": "carr.complete-collection-reconciliation/1",
   "status": "ALL_SELECTED_REQUIRED_IDENTITIES_OBSERVED_NO_TEST_BODIES_EXECUTED",
-  "subject_source": "83bb6142588a7d4afcf0a8000800566c1d0b7d9b",
-  "application_and_test_source": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+  "subject_source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+  "application_and_test_source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
   "counts": {
     "source_modules": 548,
-    "source_cases": 13196,
+    "source_cases": 13227,
     "source_selectors": 550,
     "installed_modules": 421,
-    "installed_cases": 10296,
+    "installed_cases": 10327,
     "installed_selectors": 425
   },
-  "source_executed_cases": 14082,
+  "source_executed_cases": 14113,
   "all_collected_modules": 662,
-  "all_collected_cases": 14613,
+  "all_collected_cases": 14644,
   "all_collected_qualified_owners": 681,
   "collection_receipts": [
     {
@@ -158,6 +158,82 @@
           "head_repository_id": 1341777614,
           "head_branch": "carr/integration-collection-20261128-d3f",
           "head_sha": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c"
+        }
+      }
+    },
+    {
+      "source_commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+      "run_id": 46177403179,
+      "job_id": 141079113039,
+      "run_attempt": 1,
+      "conclusion": "success",
+      "payload": {
+        "bytes": 103175,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-payload/1",
+        "sha256": "fc06718102ac8ae0bde7a186b859cf57b3b2f214584b9fd9ca1ed0deb82812cd"
+      },
+      "selected_policy": "Every changed test module and each explicitly selected unchanged dependent module is refreshed only from its successful exact actual collection row; every old function multiplicity and all untouched observed module origins remain retained. The additive cases are observed in this receipt, not inferred from source declarations. Test-body execution is a separate runtime result.",
+      "log": {
+        "bytes": 1319284,
+        "sha256": "d228762fe7b22348ad35c7163f05a44716a1fbf5620eb3986cf27ad608c6c980"
+      },
+      "artifact": {
+        "id": 15280508610,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI4MDUwODYxMA==",
+        "name": "carr-canonical-repair-validation-5a01ebb8933eb0b6795832d50071c2a603b9c155-1",
+        "size_in_bytes": 516877,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280508610",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280508610/zip",
+        "expired": false,
+        "digest": "sha256:da2efd538cf9d016fc5cb8627aa6956ee2454ce60927c71afc2b4384ca082dfc",
+        "created_at": "2026-11-28T20:54:59Z",
+        "updated_at": "2026-11-28T20:54:59Z",
+        "expires_at": "2026-12-05T20:54:58Z",
+        "workflow_run": {
+          "id": 46177403179,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-repair-validation-5a01-20261128-d3a",
+          "head_sha": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
+        }
+      }
+    },
+    {
+      "source_commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+      "run_id": 46179522913,
+      "job_id": 141085689433,
+      "run_attempt": 1,
+      "conclusion": "success",
+      "payload": {
+        "bytes": 5293,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-payload/1",
+        "sha256": "590c3c9f544f3492be97cbe4b29532ae8b849ca8b955c442a40af88b4fb91419"
+      },
+      "selected_policy": "Every changed test module and each explicitly selected unchanged dependent module is refreshed only from its successful exact actual collection row; every old function multiplicity and all untouched observed module origins remain retained. This receipt introduces no additional function identities. Test-body execution is a separate runtime result.",
+      "log": {
+        "bytes": 844110,
+        "sha256": "72cb21e13475871e984c11c2a7396d8c831c1305d06a31bf7fdd03eda7868e86"
+      },
+      "artifact": {
+        "id": 15280068732,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI4MDA2ODczMg==",
+        "name": "carr-canonical-repair-validation-3e7a0c50d117accadd380587a49e0c5a16251a0c-1",
+        "size_in_bytes": 464474,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280068732",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280068732/zip",
+        "expired": false,
+        "digest": "sha256:8ad72fc76d99a5ef7a79e09ced33114832bfe473eb5996e23a3e8af39cdae48f",
+        "created_at": "2026-11-28T20:45:27Z",
+        "updated_at": "2026-11-28T20:45:27Z",
+        "expires_at": "2026-12-05T20:45:25Z",
+        "workflow_run": {
+          "id": 46179522913,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-repair-validation-3e7a-20261128-d3a",
+          "head_sha": "3e7a0c50d117accadd380587a49e0c5a16251a0c"
         }
       }
     }
@@ -365,11 +441,11 @@
     },
     "tests.assistant.test_topic_tools": {
       "cases": 54,
-      "git_blob": "12f3b139024483a730f29315a936106a61418725",
-      "job_id": 140998000036,
+      "git_blob": "c56bc8fa6249f4bfe5105ba71815ad6c3a6cea4d",
+      "job_id": 141079113039,
       "path": "carr-library/tests/assistant/test_topic_tools.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.assistant.test_transcription_boundaries": {
       "cases": 23,
@@ -437,19 +513,19 @@
     },
     "tests.assistant.test_translation_structure": {
       "cases": 21,
-      "git_blob": "38ce469e8a22445106111dc52588c5bdbd0227a4",
-      "job_id": 140998000036,
+      "git_blob": "c66bcef412206b794c0029f984414bfbf769eda5",
+      "job_id": 141079113039,
       "path": "carr-library/tests/assistant/test_translation_structure.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.assistant.test_typed_local_tools": {
       "cases": 26,
-      "git_blob": "5cf23654c1ac834a4dc1857fa40dac07e2396c2f",
-      "job_id": 140998000036,
+      "git_blob": "d399a6b008104ae4863e5db1b2f587289f2b5605",
+      "job_id": 141079113039,
       "path": "carr-library/tests/assistant/test_typed_local_tools.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.assistant.test_workflow_template_binding": {
       "cases": 7,
@@ -477,11 +553,11 @@
     },
     "tests.assistant.test_workflow_templates": {
       "cases": 57,
-      "git_blob": "c1962a0988c012a36922e6155f62806d60b15c52",
-      "job_id": 140998000036,
+      "git_blob": "6ce5593df25f067b7fb841b95f9459f3a17ce0a5",
+      "job_id": 141079113039,
       "path": "carr-library/tests/assistant/test_workflow_templates.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_audio_backup": {
       "cases": 2,
@@ -525,11 +601,11 @@
     },
     "tests.audio.test_audio_signal_measurements": {
       "cases": 5,
-      "git_blob": "82c5afcb1455fe69cbc3d69ec2598e2e43d6b305",
-      "job_id": 140998000036,
+      "git_blob": "d84ae32dadcb95844903ef0d1ea87bbc9cb636ff",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_audio_signal_measurements.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_batch_models": {
       "cases": 64,
@@ -597,11 +673,11 @@
     },
     "tests.audio.test_capture_ownership": {
       "cases": 24,
-      "git_blob": "fa73103b793bcafbf657c3e254035a1a5796c578",
-      "job_id": 140998000036,
+      "git_blob": "360454782986f95eee5b9ae4c3f17b2d74a7ade3",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_capture_ownership.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_chunk_cache_budget": {
       "cases": 15,
@@ -789,11 +865,11 @@
     },
     "tests.audio.test_managed_playback_queue": {
       "cases": 60,
-      "git_blob": "69f4d395a8b741ff0f7a1c1d247a2cbd71bf1dbb",
-      "job_id": 140998000036,
+      "git_blob": "5a69b962f75d1335dd9caebdf76ea16dc1b4cf4e",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_managed_playback_queue.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_managed_projects": {
       "cases": 11,
@@ -821,11 +897,11 @@
     },
     "tests.audio.test_media_conversion": {
       "cases": 42,
-      "git_blob": "7852fb02d8496f064a0425e63effbfcb00d0dd9b",
-      "job_id": 140998000036,
+      "git_blob": "70351c43e5fd0b1ce003898e7d93d9f6ca4a4308",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_media_conversion.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_model_inventory": {
       "cases": 7,
@@ -885,35 +961,35 @@
     },
     "tests.audio.test_native_process_compatibility": {
       "cases": 20,
-      "git_blob": "c97ee1d565ee56dbbf7e232bca9cef5a67da7697",
-      "job_id": 140998000036,
+      "git_blob": "743cc0c84b4df321f14c462e465694c52cae1826",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_native_process_compatibility.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_native_sapi": {
       "cases": 53,
-      "git_blob": "72ce61d953b4e9def75913e50a95a18508f3b874",
-      "job_id": 140998000036,
+      "git_blob": "bf396d164e9fbb1b65f791e5fd20efb662dea572",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_native_sapi.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_owned_audio_processes": {
       "cases": 33,
-      "git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
-      "job_id": 140998000036,
+      "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_owned_audio_processes.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_playback": {
       "cases": 42,
-      "git_blob": "840e8ded068db1d9252c85b769a644ce0df16e00",
-      "job_id": 140998000036,
+      "git_blob": "74af31749289f3fe5004998267da6384d86e1673",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_playback.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_playback_configuration": {
       "cases": 7,
@@ -1037,11 +1113,11 @@
     },
     "tests.audio.test_recording": {
       "cases": 42,
-      "git_blob": "375720b56cd235b20060c1473690c782f30c247f",
-      "job_id": 140998000036,
+      "git_blob": "65eea76589b5c8c024a3d6bebf61ad66620e11aa",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_recording.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_recording_compatibility": {
       "cases": 50,
@@ -1053,11 +1129,11 @@
     },
     "tests.audio.test_recording_controls": {
       "cases": 17,
-      "git_blob": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
-      "job_id": 140998000036,
+      "git_blob": "a020132d468c881ac0e4d07e3dea0061d5a8b6e6",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_recording_controls.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.audio.test_recording_monitor": {
       "cases": 12,
@@ -1124,12 +1200,12 @@
       "source": "a61017f739290f361ed436a6c7040b82fd810d40"
     },
     "tests.audio.test_windows_process": {
-      "cases": 15,
-      "git_blob": "1feefefff2168cd59d0bad1581b82c218c875601",
-      "job_id": 140998000036,
+      "cases": 46,
+      "git_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
+      "job_id": 141079113039,
       "path": "carr-library/tests/audio/test_windows_process.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.catalog.test_application_metadata_integrity": {
       "cases": 13,
@@ -1461,11 +1537,11 @@
     },
     "tests.conversion.test_calibre_process_ownership": {
       "cases": 11,
-      "git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
-      "job_id": 140998000036,
+      "git_blob": "fb2749990a814a9b2d564d91b71d689bf6303ec4",
+      "job_id": 141079113039,
       "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.conversion.test_calibre_selection": {
       "cases": 53,
@@ -1837,11 +1913,11 @@
     },
     "tests.e2e.test_large_pdf_original": {
       "cases": 6,
-      "git_blob": "3331990d4ab2502b27e9ba84be5a2a0913714546",
-      "job_id": 140998000036,
+      "git_blob": "24d33d8b0388b4cd76bbd6a2698552f36957bad2",
+      "job_id": 141079113039,
       "path": "carr-library/tests/e2e/test_large_pdf_original.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.e2e.test_large_pdf_scan_continuation": {
       "cases": 2,
@@ -2021,11 +2097,11 @@
     },
     "tests.e2e.test_search_pages_cli": {
       "cases": 8,
-      "git_blob": "4047bdcaf3646e1d1e69e29fe8a0cf5fc7c331da",
-      "job_id": 140998000036,
+      "git_blob": "c8ed1d9f53c444b337f60fe359a789236d326111",
+      "job_id": 141079113039,
       "path": "carr-library/tests/e2e/test_search_pages_cli.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.e2e.test_semantic_fallback_status": {
       "cases": 1,
@@ -2045,11 +2121,11 @@
     },
     "tests.e2e.test_source_file": {
       "cases": 25,
-      "git_blob": "102fabc29155d05800f95d305570dcb766aed601",
-      "job_id": 140998000036,
+      "git_blob": "e91a31401010249ca699a30edea3168486cf9709",
+      "job_id": 141079113039,
       "path": "carr-library/tests/e2e/test_source_file.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.e2e.test_streamed_import_cli": {
       "cases": 8,
@@ -2061,11 +2137,11 @@
     },
     "tests.e2e.test_streamed_source_import": {
       "cases": 7,
-      "git_blob": "132fd6d8d7917cfbca5fc7bc86c2f0a74db05582",
-      "job_id": 140998000036,
+      "git_blob": "d9237e81eec9bd464acdca3c06d5ab2a6552a7c3",
+      "job_id": 141079113039,
       "path": "carr-library/tests/e2e/test_streamed_source_import.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.extract.test_clipping_visibility": {
       "cases": 4,
@@ -2469,19 +2545,19 @@
     },
     "tests.ingest.test_scan_pagination": {
       "cases": 18,
-      "git_blob": "fd98ce38ea8db8dfe4a79db7fd09b6c6e04763f3",
-      "job_id": 140998000036,
+      "git_blob": "56739009c1f3adb6b2e79777c17991d65b4bf2dd",
+      "job_id": 141079113039,
       "path": "carr-library/tests/ingest/test_scan_pagination.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.ingest.test_source_profile_compatibility": {
       "cases": 27,
-      "git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
-      "job_id": 140998000036,
+      "git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777",
+      "job_id": 141079113039,
       "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.ingest.test_streamed_ingest": {
       "cases": 11,
@@ -2645,11 +2721,11 @@
     },
     "tests.operations.test_resources": {
       "cases": 68,
-      "git_blob": "1a3727191a87c623ab45ead7710ebd315636f20f",
-      "job_id": 140998000036,
+      "git_blob": "8a89170f3410f16d9cf8d355cfc3846d70c86793",
+      "job_id": 141085689433,
       "path": "carr-library/tests/operations/test_resources.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46179522913,
+      "source": "3e7a0c50d117accadd380587a49e0c5a16251a0c"
     },
     "tests.operations.test_state": {
       "cases": 6,
@@ -2693,11 +2769,11 @@
     },
     "tests.packaging.test_ci_check": {
       "cases": 65,
-      "git_blob": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
-      "job_id": 140998000036,
+      "git_blob": "bb6a8c31b28d6a870441a26463038b3b30f67bb0",
+      "job_id": 141079113039,
       "path": "carr-library/tests/packaging/test_ci_check.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.packaging.test_component_notices": {
       "cases": 27,
@@ -2742,10 +2818,10 @@
     "tests.packaging.test_library_corpus_benchmark": {
       "cases": 5,
       "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
-      "job_id": 140998000036,
+      "job_id": 141079113039,
       "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.packaging.test_local_audio_download": {
       "cases": 24,
@@ -2821,11 +2897,11 @@
     },
     "tests.packaging.test_native_launcher": {
       "cases": 19,
-      "git_blob": "2695907d489777c8386a774d9cba7704c5e51d25",
-      "job_id": 140998000036,
+      "git_blob": "52bfbb5c5f45ef82a8bdd8adf4a0ffd2612a7f68",
+      "job_id": 141079113039,
       "path": "carr-library/tests/packaging/test_native_launcher.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.packaging.test_native_launcher_bundle": {
       "cases": 18,
@@ -3469,11 +3545,11 @@
     },
     "tests.search.test_search_pagination": {
       "cases": 72,
-      "git_blob": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
-      "job_id": 140998000036,
+      "git_blob": "cad332e434597eee7523f7281057351312b315d1",
+      "job_id": 141079113039,
       "path": "carr-library/tests/search/test_search_pagination.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.search.test_semantic_cache": {
       "cases": 18,
@@ -3501,11 +3577,11 @@
     },
     "tests.search.test_source_pagination": {
       "cases": 20,
-      "git_blob": "83d12a36cefcbfe2fc86b3ca28bc88c0fbe5a69b",
-      "job_id": 140998000036,
+      "git_blob": "00d99d9d2c2171032ce92b7fdf52dc1afe5933a0",
+      "job_id": 141079113039,
       "path": "carr-library/tests/search/test_source_pagination.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.search.test_thematic_active_locator": {
       "cases": 14,
@@ -3773,11 +3849,11 @@
     },
     "tests.spelling.test_component": {
       "cases": 11,
-      "git_blob": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
-      "job_id": 140998000036,
+      "git_blob": "04ca210563536ba976a3e8fc85dafa1b6a0a3c60",
+      "job_id": 141079113039,
       "path": "carr-library/tests/spelling/test_component.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.spelling.test_handlers": {
       "cases": 17,
@@ -3805,11 +3881,11 @@
     },
     "tests.spelling.test_spellcheck": {
       "cases": 38,
-      "git_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
-      "job_id": 140998000036,
+      "git_blob": "8ed09f73c4a915d830fb553694e891f27b62696a",
+      "job_id": 141079113039,
       "path": "carr-library/tests/spelling/test_spellcheck.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.storage.test_academic_migration": {
       "cases": 32,
@@ -3957,11 +4033,11 @@
     },
     "tests.storage.test_canonical_common_backup": {
       "cases": 37,
-      "git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
-      "job_id": 140998000036,
+      "git_blob": "e2420920571f711c14808ee365ff99e0e52679b0",
+      "job_id": 141079113039,
       "path": "carr-library/tests/storage/test_canonical_common_backup.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.storage.test_catalog_composition": {
       "cases": 5,
@@ -4229,11 +4305,11 @@
     },
     "tests.storage.test_recording_backup": {
       "cases": 13,
-      "git_blob": "494c3733327b8d28be25f03e1df4a842980aea53",
-      "job_id": 140998000036,
+      "git_blob": "5945e30d865d9ebc7148631afd6d3fbe72f044e1",
+      "job_id": 141079113039,
       "path": "carr-library/tests/storage/test_recording_backup.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.storage.test_replace_boundary": {
       "cases": 5,
@@ -4269,11 +4345,11 @@
     },
     "tests.storage.test_scan_pages_backup": {
       "cases": 6,
-      "git_blob": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
-      "job_id": 140998000036,
+      "git_blob": "e00deb82f8b74801278e2d724ee2f00ff71401c6",
+      "job_id": 141079113039,
       "path": "carr-library/tests/storage/test_scan_pages_backup.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.storage.test_schema_boundary": {
       "cases": 9,
@@ -4461,11 +4537,11 @@
     },
     "tests.test_transcription_job_binding": {
       "cases": 21,
-      "git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
-      "job_id": 140998000036,
+      "git_blob": "ef0f6acfda0de4ef151dc6eb64ba6e1e82f9f277",
+      "job_id": 141079113039,
       "path": "carr-library/tests/test_transcription_job_binding.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.test_transcription_receipt": {
       "cases": 112,
@@ -4518,10 +4594,10 @@
     "tests.transcription.test_supplied_worker_bridge": {
       "cases": 83,
       "git_blob": "c2536d290c531bbddaad9766d445f1869f97fbfa",
-      "job_id": 140998000036,
+      "job_id": 141079113039,
       "path": "carr-library/tests/transcription/test_supplied_worker_bridge.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.transcription.test_v5_worker_profile": {
       "cases": 39,
@@ -4949,11 +5025,11 @@
     },
     "tests.ui.test_live_playback_controls": {
       "cases": 8,
-      "git_blob": "649c0f921acea26292fbaad2d5660aee3309b747",
-      "job_id": 140998000036,
+      "git_blob": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e",
+      "job_id": 141079113039,
       "path": "carr-library/tests/ui/test_live_playback_controls.py",
-      "run_id": 46151197822,
-      "source": "a61017f739290f361ed436a6c7040b82fd810d40"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.ui.test_live_reading": {
       "cases": 26,
@@ -4981,11 +5057,11 @@
     },
     "tests.ui.test_media_conversion": {
       "cases": 19,
-      "git_blob": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
-      "job_id": 141006517593,
+      "git_blob": "c30107146e57992d2d8682c4b68ba2010e5e4469",
+      "job_id": 141079113039,
       "path": "carr-library/tests/ui/test_media_conversion.py",
-      "run_id": 46153998184,
-      "source": "5a53a9f4f2e472e5d2a86be2f03e511527721604"
+      "run_id": 46177403179,
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155"
     },
     "tests.ui.test_media_overlay": {
       "cases": 20,
@@ -5486,7 +5562,7 @@
     "tests/assistant/test_state_validation.py": "3a6c4396ad78ceb161c8d9b08498c4591e1ef869",
     "tests/assistant/test_topic_crash_recovery.py": "d2c868615b14df2d6dcee6e19ddd793030cb0c6d",
     "tests/assistant/test_topic_state.py": "cefec33f947bc89895f747a6d0b730c5f7a43085",
-    "tests/assistant/test_topic_tools.py": "12f3b139024483a730f29315a936106a61418725",
+    "tests/assistant/test_topic_tools.py": "c56bc8fa6249f4bfe5105ba71815ad6c3a6cea4d",
     "tests/assistant/test_transcription_boundaries.py": "9d19cb77251000fae439a08065c3012529e804be",
     "tests/assistant/test_transcription_cli.py": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
     "tests/assistant/test_transcription_preallocation.py": "7613db3d31affccfe1022646ca9e19c24b5231fd",
@@ -5494,19 +5570,19 @@
     "tests/assistant/test_transcription_tools.py": "ba461001f91df39e76b7e4ed57c42ef90d082633",
     "tests/assistant/test_translation_advanced.py": "2865908807b09a531f657c68bad90629256a047f",
     "tests/assistant/test_translation_scopes.py": "8f539dd55f732d4762dbc7b8c2de6e03febe6f10",
-    "tests/assistant/test_translation_structure.py": "38ce469e8a22445106111dc52588c5bdbd0227a4",
+    "tests/assistant/test_translation_structure.py": "c66bcef412206b794c0029f984414bfbf769eda5",
     "tests/assistant/test_translation.py": "1bc4d65f2e49753ec2da982c3ac400b91002ceed",
-    "tests/assistant/test_typed_local_tools.py": "5cf23654c1ac834a4dc1857fa40dac07e2396c2f",
+    "tests/assistant/test_typed_local_tools.py": "d399a6b008104ae4863e5db1b2f587289f2b5605",
     "tests/assistant/test_workflow_template_binding.py": "96771dd09b106629139f6c7c947d40ce8654fbe4",
     "tests/assistant/test_workflow_template_cli.py": "d9cb7e841e9d15476d22faf1cd03d46c0a0bbe83",
     "tests/assistant/test_workflow_template_handlers.py": "c8141167ebbfeb54d51a7f7e2244f34be83f5ac8",
-    "tests/assistant/test_workflow_templates.py": "c1962a0988c012a36922e6155f62806d60b15c52",
+    "tests/assistant/test_workflow_templates.py": "6ce5593df25f067b7fb841b95f9459f3a17ce0a5",
     "tests/audio/test_audio_backup.py": "1828f90ea89753bc7f621e468470c379de2770c1",
     "tests/audio/test_audio_batches.py": "7bd70bfa11949715f403b7966f65eba881c75873",
     "tests/audio/test_audio_boundaries.py": "f61bdd9d3f2409d784db0caee3ceeb52ee7e3f06",
     "tests/audio/test_audio_publication.py": "dcc0e6e97463d53e711787add095dc752bedf4af",
     "tests/audio/test_audio_runtime.py": "8b2bf7a6d83db5a4b978dcee7f2d8942a8bd6c78",
-    "tests/audio/test_audio_signal_measurements.py": "82c5afcb1455fe69cbc3d69ec2598e2e43d6b305",
+    "tests/audio/test_audio_signal_measurements.py": "d84ae32dadcb95844903ef0d1ea87bbc9cb636ff",
     "tests/audio/test_batch_models.py": "1f7a1202f27441bf053434a5e239e9a244221c61",
     "tests/audio/test_book_batch.py": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
     "tests/audio/test_book_cli.py": "4385a1357f6949958daa30e6dc03af41cc327862",
@@ -5515,7 +5591,7 @@
     "tests/audio/test_book_plans.py": "9dd9d4b64197a7969b746552ba73a70b8a8a2680",
     "tests/audio/test_canonical_process_signal.py": "f37f108ffac81756a347e67d02b489f4e9b6f1b2",
     "tests/audio/test_canonical_project_import.py": "a422fd3d9dd16ccfbbae2f16a6bb07b72aeea146",
-    "tests/audio/test_capture_ownership.py": "fa73103b793bcafbf657c3e254035a1a5796c578",
+    "tests/audio/test_capture_ownership.py": "360454782986f95eee5b9ae4c3f17b2d74a7ade3",
     "tests/audio/test_chunk_cache_budget.py": "badfb714576adbf1d5ecbbbf1d640e08447986c5",
     "tests/audio/test_cleanup_wait.py": "0cc65bef1af033b81c7881daac67aa4ba89e4973",
     "tests/audio/test_cli_signals.py": "da7a0585f4aee66a2996b5b658dd392ab989fb6d",
@@ -5539,11 +5615,11 @@
     "tests/audio/test_legacy_playlist.py": "d640d732cd251b55a9a1b1ed5f7fdd2e4bfbd6ab",
     "tests/audio/test_local_voice_helper.py": "165eabcc3f67c2ba4f671f10d47376cd3201383d",
     "tests/audio/test_long_streaming_integrity.py": "c45748da2f72ebbabba90b670f4c9baf06f0d489",
-    "tests/audio/test_managed_playback_queue.py": "69f4d395a8b741ff0f7a1c1d247a2cbd71bf1dbb",
+    "tests/audio/test_managed_playback_queue.py": "5a69b962f75d1335dd9caebdf76ea16dc1b4cf4e",
     "tests/audio/test_managed_projects.py": "1b1a676074c12d268af41ce2a647017fba4b4f6d",
     "tests/audio/test_master_effects.py": "a318d75f62e0ee13333e7f542ecef77406878734",
     "tests/audio/test_measured_book_audio.py": "e895651d24d2a82c84990c195a50d4b744fcb904",
-    "tests/audio/test_media_conversion.py": "7852fb02d8496f064a0425e63effbfcb00d0dd9b",
+    "tests/audio/test_media_conversion.py": "70351c43e5fd0b1ce003898e7d93d9f6ca4a4308",
     "tests/audio/test_model_inventory.py": "bead6995659352fcaefdc56c8c774b47b4cce382",
     "tests/audio/test_model_manifest.py": "3e1490c4206ccbb253e2aa943b3f31bd2336201c",
     "tests/audio/test_model_snapshot.py": "9bc2e3378f5fb6644b4a5fe75ab2cda3664cb244",
@@ -5551,14 +5627,14 @@
     "tests/audio/test_music_controls.py": "a1bbcde3907b402893cc86ac4179b62002bb8afc",
     "tests/audio/test_music.py": "a7349641793dda4d9659440c85c0de998a9fc92e",
     "tests/audio/test_narration_plan.py": "71eee21db253a11201cfde5601f011db99171fbe",
-    "tests/audio/test_native_process_compatibility.py": "c97ee1d565ee56dbbf7e232bca9cef5a67da7697",
-    "tests/audio/test_native_sapi.py": "72ce61d953b4e9def75913e50a95a18508f3b874",
-    "tests/audio/test_owned_audio_processes.py": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+    "tests/audio/test_native_process_compatibility.py": "743cc0c84b4df321f14c462e465694c52cae1826",
+    "tests/audio/test_native_sapi.py": "bf396d164e9fbb1b65f791e5fd20efb662dea572",
+    "tests/audio/test_owned_audio_processes.py": "e12b19b542a61d06f992cc48c7e5bdd98d80214b",
     "tests/audio/test_playback_configuration.py": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
     "tests/audio/test_playback_devices.py": "219d1bf8b6e886996eb738641f345a726e5cf5d9",
     "tests/audio/test_playback_platform.py": "f87ded23ce28220983e71be5d414523e65ed02ce",
     "tests/audio/test_playback_processing.py": "527069f0bf8a1baecb139036addc1c61fa15d717",
-    "tests/audio/test_playback.py": "840e8ded068db1d9252c85b769a644ce0df16e00",
+    "tests/audio/test_playback.py": "74af31749289f3fe5004998267da6384d86e1673",
     "tests/audio/test_player.py": "78f8ccbdf800901779987ea73a9d007135841a30",
     "tests/audio/test_playlist_player_boundary.py": "934226d28754e1a2d1657ff73d1c9e4ad48b3190",
     "tests/audio/test_playlist_session.py": "8e190469a2149ba04d37da3b3515c3c9616fcc88",
@@ -5571,17 +5647,17 @@
     "tests/audio/test_publication.py": "132b0c08a8ceedd8d435f50d52e518e095abaa0b",
     "tests/audio/test_publish_new_digest.py": "493b1921d783c4ede505ab52ec55b9bbf9c24544",
     "tests/audio/test_recording_compatibility.py": "76ea4bc7aa518a9b751e020d3041cbf8c6cef5c1",
-    "tests/audio/test_recording_controls.py": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
+    "tests/audio/test_recording_controls.py": "a020132d468c881ac0e4d07e3dea0061d5a8b6e6",
     "tests/audio/test_recording_monitor.py": "3af71dd86231b1fe02f8807363b8fcdefdcf2f75",
     "tests/audio/test_recording_pause.py": "dbb62dd736fedecab5b3ed6bdebc68bf0db1e08d",
     "tests/audio/test_recording_process.py": "f0b5711ea14db77cd066d78afa2a77e2319f426b",
-    "tests/audio/test_recording.py": "375720b56cd235b20060c1473690c782f30c247f",
+    "tests/audio/test_recording.py": "65eea76589b5c8c024a3d6bebf61ad66620e11aa",
     "tests/audio/test_retained_playlist.py": "4d30442c7f2889c986a06ea4746d7e197f3ad823",
     "tests/audio/test_sapi_host_admission.py": "2b19c8d118ba60748096f48b5e447a02c73533cf",
     "tests/audio/test_studio_controls.py": "61c2c37e76c713798937208812f1458c0852600a",
     "tests/audio/test_subprocess_environment.py": "51d7ab2d2a635fce6eb53016dccd9953ae43aff3",
     "tests/audio/test_windows_fsync.py": "ab32d451c3ff6c76f3034ad2bad4dea19b6bbfca",
-    "tests/audio/test_windows_process.py": "1feefefff2168cd59d0bad1581b82c218c875601",
+    "tests/audio/test_windows_process.py": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
     "tests/catalog/test_application_metadata_integrity.py": "3a7fc211a96eaac4b7fa675f4e90e432b0f1536e",
     "tests/catalog/test_bibliography.py": "eb75578f8fb6b575c559c4b7c7ecc7ed59bf9478",
     "tests/catalog/test_catalog_panel_acceptance.py": "7da7a45c34e217e2f6e2ca7db2234aee9bbc2881",
@@ -5623,7 +5699,7 @@
     "tests/citations/test_streamed_text_attestation.py": "d044f474054fb39d0e1db074c317631dcaafde27",
     "tests/citations/test_text_attestation.py": "775a17f374a0eee44adf68cfb9586a656ee60e89",
     "tests/citations/test_word_com.py": "29cf039e6b79bd24a0cac3389effa68125c7015f",
-    "tests/conversion/test_calibre_process_ownership.py": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+    "tests/conversion/test_calibre_process_ownership.py": "fb2749990a814a9b2d564d91b71d689bf6303ec4",
     "tests/conversion/test_calibre_selection.py": "4681f495be0407d1cab4d8f42fc81df4c58705eb",
     "tests/conversion/test_canonical_presentation.py": "43c7deca244c7b484c2ef8b060139140b272314a",
     "tests/conversion/test_chm_html_recovery.py": "c15efc48983acec69279a55c68d1368783e67a7a",
@@ -5670,7 +5746,7 @@
     "tests/e2e/test_import_worker_publication.py": "014e57e729ff9d3cf00c158cabc699baa5804feb",
     "tests/e2e/test_import_worker.py": "d36e31add67d749785b055d2a63141e2362a2c7b",
     "tests/e2e/test_large_import_cli.py": "0e4d85641f3aa0e85cf0b2a53d5d381be4455eb3",
-    "tests/e2e/test_large_pdf_original.py": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+    "tests/e2e/test_large_pdf_original.py": "24d33d8b0388b4cd76bbd6a2698552f36957bad2",
     "tests/e2e/test_large_pdf_scan_continuation.py": "5498c73a2302e88d53b8c160a4b3ab1452df50f8",
     "tests/e2e/test_large_source_fixture.py": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
     "tests/e2e/test_managed_ocr_import.py": "ef6525077b15009a89d38542032b201d8491b198",
@@ -5693,12 +5769,12 @@
     "tests/e2e/test_search_continuation.py": "d17382ffa71be557a74e7be0d7db5d89ee01ecdf",
     "tests/e2e/test_search_deadline.py": "6fda997aa70b5aedf4f9eb6e96ab0ef4c6482cb6",
     "tests/e2e/test_search_operation_budget.py": "fc7ad34267d4346cf0f11e8c7b51f2585db5af51",
-    "tests/e2e/test_search_pages_cli.py": "4047bdcaf3646e1d1e69e29fe8a0cf5fc7c331da",
+    "tests/e2e/test_search_pages_cli.py": "c8ed1d9f53c444b337f60fe359a789236d326111",
     "tests/e2e/test_semantic_fallback_status.py": "751b4f59d53fb6fbcd03ccd4f58674f6ebc4f720",
     "tests/e2e/test_semantic_runtime.py": "a70152aa69a6240033e22843078ffe542de93eb9",
-    "tests/e2e/test_source_file.py": "102fabc29155d05800f95d305570dcb766aed601",
+    "tests/e2e/test_source_file.py": "e91a31401010249ca699a30edea3168486cf9709",
     "tests/e2e/test_streamed_import_cli.py": "e64c4610595fb347c490325d59037e6d83897dd4",
-    "tests/e2e/test_streamed_source_import.py": "132fd6d8d7917cfbca5fc7bc86c2f0a74db05582",
+    "tests/e2e/test_streamed_source_import.py": "d9237e81eec9bd464acdca3c06d5ab2a6552a7c3",
     "tests/extract/test_clipping_visibility.py": "6f697bca14f5c026b27323868f080c7f4d6a26d8",
     "tests/extract/test_document_formats_text.py": "9996293df2432b1cc81eb3bc29de668e5830caa4",
     "tests/extract/test_document_formats_xml.py": "c7328eb9c810e179bd6b9fa9759d1a48fd2767ae",
@@ -5751,8 +5827,8 @@
     "tests/ingest/test_retained_assets_recovery.py": "a3faf4702b45ea2986c2fc0ee429677d8434f7d0",
     "tests/ingest/test_retained_assets.py": "edd45add5f532d08788b4c799695a47556ea7bce",
     "tests/ingest/test_scan_continuation.py": "b3cc6b515f46eb84b35de0c6c106c3d3b477a284",
-    "tests/ingest/test_scan_pagination.py": "fd98ce38ea8db8dfe4a79db7fd09b6c6e04763f3",
-    "tests/ingest/test_source_profile_compatibility.py": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+    "tests/ingest/test_scan_pagination.py": "56739009c1f3adb6b2e79777c17991d65b4bf2dd",
+    "tests/ingest/test_source_profile_compatibility.py": "1f1eead6f607b2fa3b49c981e6138446cbd6c777",
     "tests/ingest/test_streamed_ingest.py": "28eac1dc89d1066d9829f26ccbb8efa1c49947b1",
     "tests/ingest/test_streamed_text.py": "758c1d87d6db0aec96da6046e0833f8dbbd6757a",
     "tests/ingest/test_streaming_pdf.py": "7a5b7e8f4ea740cbe2a76716d48de85953771856",
@@ -5773,13 +5849,13 @@
     "tests/operations/test_policy.py": "e5d9f6d58231496b1f3bdc6218ce38b9d1e436fc",
     "tests/operations/test_portable_policy_location.py": "8b1ce0d7f605dc7935ab78141ed319aa9f25fe37",
     "tests/operations/test_resource_fork.py": "fee8afbe640e7528244d1c822e6069c347ada142",
-    "tests/operations/test_resources.py": "1a3727191a87c623ab45ead7710ebd315636f20f",
+    "tests/operations/test_resources.py": "8a89170f3410f16d9cf8d355cfc3846d70c86793",
     "tests/operations/test_state.py": "af10085a69c699d58b750cadc80c8c7a575caa06",
     "tests/operations/test_transcription_admission.py": "08414f285f9ea1ebe6a170a3cf069beb44bdcfc8",
     "tests/packaging/test_app_slot_installer.py": "08cfef41fdb75bacf119076b1c52a16ae8090aee",
     "tests/packaging/test_audio_acquisition.py": "813e69f6a09a37cace07c485289a377a97c2dfaa",
     "tests/packaging/test_audio_bundle.py": "cc7001af3cc02fca0ecd6a48ae8c0018459ebb19",
-    "tests/packaging/test_ci_check.py": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+    "tests/packaging/test_ci_check.py": "bb6a8c31b28d6a870441a26463038b3b30f67bb0",
     "tests/packaging/test_component_notices.py": "c9fc979e5161ec4bf390229c3eeba758aeaa3815",
     "tests/packaging/test_delivery_archive.py": "8c4bd6e6ccd505914411f35eef0f68d5af6dfa5c",
     "tests/packaging/test_install_bytecode.py": "a5d9b2c775905968d24ccac4682c469f8d3bb43c",
@@ -5796,7 +5872,7 @@
     "tests/packaging/test_native_checks.py": "58266a759af90ee862d399dfd8e4284034dd3a74",
     "tests/packaging/test_native_integration.py": "2094a35a247256a1f3b3eb45f6bb5be050fb0c5d",
     "tests/packaging/test_native_launcher_bundle.py": "6366ddad5df3ba9b4f3622476e8915da81f90a59",
-    "tests/packaging/test_native_launcher.py": "2695907d489777c8386a774d9cba7704c5e51d25",
+    "tests/packaging/test_native_launcher.py": "52bfbb5c5f45ef82a8bdd8adf4a0ffd2612a7f68",
     "tests/packaging/test_native_runtime.py": "654d56141e63d05627e43662131cda77b51db9a5",
     "tests/packaging/test_offline_pdf_smoke.py": "83b0dc0fcc58a3d9656a8f5627cd3711699906bf",
     "tests/packaging/test_offline_runtime_policy.py": "d9c5dcead80ffcef6ef7a439b743889be01e9cd6",
@@ -5877,11 +5953,11 @@
     "tests/search/test_literal_scoped.py": "063290714c8a3efb0e685c81a89cccfbe6008316",
     "tests/search/test_literal_unicode_memory.py": "611409d816da765f753c9a1f50f793cddfbdaaa6",
     "tests/search/test_literal_v2_composition.py": "2d0329d5abebedf70fd07fcb03dfa5a3a9aef93e",
-    "tests/search/test_search_pagination.py": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+    "tests/search/test_search_pagination.py": "cad332e434597eee7523f7281057351312b315d1",
     "tests/search/test_semantic_cache_boundary.py": "be38323b642ee8e6c2bdb367e80514cd8a82f546",
     "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
     "tests/search/test_semantic_window_page_ranking.py": "0b3a81d9678faae735ef973b7d651144bb2c8f54",
-    "tests/search/test_source_pagination.py": "83d12a36cefcbfe2fc86b3ca28bc88c0fbe5a69b",
+    "tests/search/test_source_pagination.py": "00d99d9d2c2171032ce92b7fdf52dc1afe5933a0",
     "tests/search/test_thematic_active_locator.py": "3d4f01d4cd267fa57c294439cdacb39927fd8d6d",
     "tests/search/test_thematic_baseline.py": "f1a896be5028eee953e1aaea963ad5278de86b25",
     "tests/search/test_thematic_budget.py": "da2b7429c25fc68ac267da3d0704b0c188d422a9",
@@ -5915,11 +5991,11 @@
     "tests/security/test_update_polling.py": "89ed6010c07a852a67bb66a15641352a09586a43",
     "tests/security/test_updates.py": "82c11347dcafbd650d862a3eaeb4648947b38f96",
     "tests/security/test_windows_vault.py": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
-    "tests/spelling/test_component.py": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+    "tests/spelling/test_component.py": "04ca210563536ba976a3e8fc85dafa1b6a0a3c60",
     "tests/spelling/test_handlers.py": "91a2dfd948d87e35a94f75d38994ff8545698bc7",
     "tests/spelling/test_reader_hook.py": "40580716fe247cb62968a9662bb2c5f52f2c0744",
     "tests/spelling/test_session.py": "1f03be38576b917f7304e142d8ad7a53b340cc5f",
-    "tests/spelling/test_spellcheck.py": "d89668f669cd23a6f807283d5ade87ce009662d3",
+    "tests/spelling/test_spellcheck.py": "8ed09f73c4a915d830fb553694e891f27b62696a",
     "tests/storage/test_academic_migration.py": "f3cce4b0f3791b37e41a81ea01d721cbdc3873b7",
     "tests/storage/test_atomic_state_publication.py": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
     "tests/storage/test_atomic_v2.py": "e28595a819652bbd2531b3a46ce0b85ddcf6a52d",
@@ -5938,7 +6014,7 @@
     "tests/storage/test_backup_v3_compatibility.py": "30d80a244b319f4098e1bbe360c1ce455f2f1c34",
     "tests/storage/test_book_audio_backup.py": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
     "tests/storage/test_book_duration_backup.py": "c9cbf6e4511bd454ff547f6648d5626059212906",
-    "tests/storage/test_canonical_common_backup.py": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+    "tests/storage/test_canonical_common_backup.py": "e2420920571f711c14808ee365ff99e0e52679b0",
     "tests/storage/test_catalog_composition.py": "c627543505addb5cfba418d21fbe4a71c8bac1c5",
     "tests/storage/test_complete_pending_backup.py": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
     "tests/storage/test_crash_backup.py": "1e61da6457677758a5dffd365fb577b58ada96a3",
@@ -5972,12 +6048,12 @@
     "tests/storage/test_provider_recovery.py": "278b6381b005c4b307d1fb23e3340f09b90268e5",
     "tests/storage/test_publication_migration.py": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
     "tests/storage/test_read_boundary.py": "4a760e122a3db3444457eeef477a3a13a98cc6db",
-    "tests/storage/test_recording_backup.py": "494c3733327b8d28be25f03e1df4a842980aea53",
+    "tests/storage/test_recording_backup.py": "5945e30d865d9ebc7148631afd6d3fbe72f044e1",
     "tests/storage/test_replace_boundary.py": "b5a3311f269ceb430c9bc46d61c01f0c3c8bf0ec",
     "tests/storage/test_research_schema.py": "3d3896eaed6cc8ef84e8529754b50df415793efa",
     "tests/storage/test_revisions.py": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
     "tests/storage/test_saved_query_v4_upgrade.py": "9caebd8f5fd462de5e07f6c7ed23b4d0c2d831ff",
-    "tests/storage/test_scan_pages_backup.py": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+    "tests/storage/test_scan_pages_backup.py": "e00deb82f8b74801278e2d724ee2f00ff71401c6",
     "tests/storage/test_schema_boundary.py": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
     "tests/storage/test_scoped_locator_capacity.py": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
     "tests/storage/test_seal_integrity.py": "7d59fc861845b8f1cc4513441cb51ce3c370f650",
@@ -6001,7 +6077,7 @@
     "tests/test_supplied_asr_preparer.py": "1452c10b8e45cce4681db3ac2885bbd808ff4f27",
     "tests/test_supplied_transcription_cli.py": "06a915484e4ed0a207de6da9e920fcd2b6bd400b",
     "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
-    "tests/test_transcription_job_binding.py": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+    "tests/test_transcription_job_binding.py": "ef0f6acfda0de4ef151dc6eb64ba6e1e82f9f277",
     "tests/test_transcription_receipt.py": "85c90d11437616fb9c24d383d7529c0330b6e749",
     "tests/test_transcription_service.py": "c305a702d144515708fae0213ec8475c16bb1d9c",
     "tests/test_translation_cli.py": "e3244933f1175714b62a91acf80f361ac85d91ec",
@@ -6059,11 +6135,11 @@
     "tests/ui/test_legacy_studio_import.py": "d5a368f36197a8092eaf0cacd62223cf7695eff2",
     "tests/ui/test_legacy_transcription_recovery.py": "0072ac96777062a7eab2751f8ee591116f075ab6",
     "tests/ui/test_literature_matrix.py": "563416c5c5364af8d687465ce38bdb02f2160e68",
-    "tests/ui/test_live_playback_controls.py": "649c0f921acea26292fbaad2d5660aee3309b747",
+    "tests/ui/test_live_playback_controls.py": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e",
     "tests/ui/test_live_reading.py": "00507fe051bc6fdea0ad2dc11f78c485fe6ce4f3",
     "tests/ui/test_managed_playback_queue.py": "e44137506e05f9cd5c6a9eb193e19c6494ef24f2",
     "tests/ui/test_measured_book_dialog.py": "62413802b19d8c049cd54141a18a32d73db5fe3b",
-    "tests/ui/test_media_conversion.py": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
+    "tests/ui/test_media_conversion.py": "c30107146e57992d2d8682c4b68ba2010e5e4469",
     "tests/ui/test_media_overlay.py": "5e3a3ff505a9423a16fbb82dbf26563173b59be2",
     "tests/ui/test_narration_editor.py": "cceb6ee8a105662cb2d9562aa04cf7151ff3aa1f",
     "tests/ui/test_narration_preparation.py": "44d7897ede5f74247ea49f00582f53414b0cd74b",

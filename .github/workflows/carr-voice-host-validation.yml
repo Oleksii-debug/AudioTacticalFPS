@@ -1,0 +1,268 @@
+name: CARR voice-reference host validation
+
+on:
+  push:
+    branches: ['carr/voice-host-validation-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-voice-host-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  voice-host:
+    name: Windows x64 / exact voice host and affected owners
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_EXPECTED_SOURCE_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Enable complete reviewed Git history on the Windows runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the exact source and regression entrypoints
+        run: |
+          python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/source_syntax_acceptance.py --source-commit $env:CARR_EXPECTED_SOURCE_COMMIT --output ci-results/source-syntax-preflight.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($path in @('scripts/ci_standard_installer.ps1', 'scripts/ci_standard_update.ps1', 'scripts/qualify_standard_library.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $path).Path, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          }
+
+      - name: Install the actual desktop package in a fresh environment
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'ci-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse 'HEAD^{tree}' | Set-Content 'ci-results/tested-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Bind the complete selected source and installed desktop payload
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py before source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the installed application through its self-test entrypoint
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -m carr_library --self-test | Tee-Object 'ci-results/installed-self-test.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the installed offline OCR catalogue and console entrypoint
+        timeout-minutes: 2
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/ocr_catalog_smoke.py | Tee-Object 'ci-results/installed-ocr-catalogue.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocrModels = Join-Path (Split-Path $env:CARR_PYTHON) 'research-library-ocr-models.exe'
+          & $ocrModels list --profile best --query ukr | Tee-Object 'ci-results/installed-ocr-catalogue-console.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain explicit core-only fallback and offline startup coverage
+        timeout-minutes: 5
+        run: |
+          & $env:CARR_PYTHON -I -B -c "import importlib.util; assert importlib.util.find_spec('fastembed') is None; assert importlib.util.find_spec('onnxruntime') is None"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON scripts/ci_check.py tests/e2e/test_semantic_fallback_status.py tests/e2e/test_offline_startup.py 2>&1 | Tee-Object 'ci-results/core-fallback.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Match production dependencies before required source suites
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/windows-integrated-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-integrated-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==56 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json,pathlib,sys,pythoncom,pywintypes,win32com.client; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()) for m in (pythoncom,pywintypes,win32com.client)); pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED); pythoncom.CoUninitialize(); print(json.dumps({'status':'PASS','pinned_pywin32_native_abi':'PASS','actual_office':'NOT_RUN'}))" | Tee-Object 'ci-results/word-runtime-abi.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect every composed voice-host and affected-owner test identity
+        timeout-minutes: 15
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/integration_collection.py --plan scripts/integration_collection_plan.json --output ci-results/integration-collection-voice-host.jsonl --jobs 3 2>&1 | Tee-Object 'ci-results/integration-collection-voice-host.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Execute all exact voice-host and affected-owner cases
+        timeout-minutes: 45
+        run: |
+          $suites = @(
+            'tests/audio/test_voice_references.py',
+            'tests/storage/test_voice_reference_backup.py',
+            'tests/audio/test_voice_package_maintenance.py',
+            'tests/ui/test_voice_profiles.py',
+            'tests/e2e/test_voice_profiles_cli.py',
+            'tests/audio/test_dordiai_discovery.py',
+            'tests/audio/test_engine_profiles.py',
+            'tests/ui/test_engine_settings.py',
+            'tests/audio/test_engines.py',
+            'tests/storage/test_library_backup.py',
+            'tests/storage/test_backup_boundary.py',
+            'tests/storage/test_backup_content_revalidation.py',
+            'tests/storage/test_backup_recovery_and_verify.py',
+            'tests/storage/test_optional_backup_roots.py',
+            'tests/storage/test_recording_backup.py'
+          )
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/voice-host-source-tests.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require exact declared collection and executed qualified host population
+        run: |
+          @'
+          import hashlib, json, os, pathlib, re
+          from collections import Counter
+          root=pathlib.Path('ci-results')
+          plan_raw=pathlib.Path('scripts/integration_collection_plan.json').read_bytes()
+          plan=json.loads(plan_raw)
+          contract=json.loads(pathlib.Path('scripts/voice_host_validation.json').read_text(encoding='utf-8'))
+          assert contract['schema']=='carr.voice-host-validation-contract/1'
+          entries=[json.loads(line) for line in (root/'integration-collection-voice-host.jsonl').read_text(encoding='utf-8-sig').splitlines()]
+          rows=entries[:-1]; summary=entries[-1]
+          selectors=[entry['selector'] for entry in plan['selectors']]
+          assert selectors==contract['selectors'] and len(selectors)==len(set(selectors))==contract['selector_count']
+          assert len(rows)==len(selectors) and [row['selector'] for row in rows]==selectors
+          assert summary['schema']=='carr.integration-collection-summary/1' and summary['status']=='COLLECTED_NOT_EXECUTED'
+          assert summary['source_commit']==os.environ['CARR_EXPECTED_SOURCE_COMMIT'] and summary['run_id']==int(os.environ['GITHUB_RUN_ID']) and summary['run_attempt']==int(os.environ['GITHUB_RUN_ATTEMPT'])
+          assert summary['plan_sha256']==hashlib.sha256(plan_raw).hexdigest()
+          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==len(selectors) and summary['test_files']==len(plan['test_blobs'])==contract['tracked_test_files']
+          expected_suites=Counter(); expected_starts=Counter()
+          for row in rows:
+              assert row['schema']=='carr.integration-collection/1' and row['status']=='COLLECTED_NOT_EXECUTED' and row['required'] is True
+              assert row['process_exit']==row['collection_exit']==0 and row['collection_failures']==[] and row['test_bodies_executed'] is False
+              expected_suites[(row['selector'],row['case_count'])]+=1
+              for owner,functions in row['qualified_functions'].items():
+                  for function,count in functions.items(): expected_starts[(owner,function)]+=count
+          declared=Counter({(owner,function):count for owner,functions in contract['declared_qualified_functions'].items() for function,count in functions.items()})
+          assert expected_starts==declared
+          assert sum(expected_starts.values())==summary['required_collected_cases']==contract['declared_cases']
+          assert len(expected_starts)==contract['declared_function_keys']
+          assert len({owner for owner,function in expected_starts})==contract['declared_qualified_owners']
+          text=(root/'voice-host-source-tests.txt').read_text(encoding='utf-8-sig')
+          receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
+          assert all(row[0]=='PASS' and int(row[2])>0 and all(int(value)==0 for value in row[3:]) for row in receipts)
+          assert Counter((row[1],int(row[2])) for row in receipts)==expected_suites
+          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[(str(len(selectors)),str(len(selectors)),'0')]
+          markers=list(re.finditer(r'CASE_START ([A-Za-z0-9_./\\-]+\.py(?:::[A-Za-z_][A-Za-z0-9_]*)+)',text))
+          assert text.count('CASE_START ')==len(markers)
+          starts=Counter()
+          for match in markers:
+              label=match.group(1).replace('\\','/')
+              assert len(label)<240
+              path,*nodes=label.split('::')
+              assert path in selectors
+              owner='.'.join([path[:-3].replace('/','.'),*nodes[:-1]])
+              starts[(owner,nodes[-1])]+=1
+          assert starts==expected_starts and sum(starts.values())==contract['declared_cases']
+          report={'schema':'carr.voice-host-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':len(selectors),'required_cases':sum(starts.values()),'qualified_owners':len({owner for owner,function in starts}),'function_keys':len(starts),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED','cloning_quality':'NOT_QUALIFIED'}
+          (root/'voice-host-source-proof.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(report,sort_keys=True))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed native voice-reference consent and package controls
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/voice_profiles_native.py --native 2>&1 | Tee-Object 'ci-results/voice-profiles-native.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path('ci-results')
+          raw = (root / 'voice-profiles-native.txt').read_bytes()
+          assert 0 < len(raw) <= 512 * 1024
+          text = raw.decode('utf-8-sig')
+          lines = text.splitlines()
+          assert not any(line.startswith(('Traceback (most recent call last)', 'FAIL:', 'ERROR:')) for line in lines)
+          starts = [index for index,line in enumerate(lines) if line == '{']
+          assert len(starts) == 1
+          report = json.loads('\n'.join(lines[starts[0]:]))
+          expected = ["installed exact source: carr_library.ui.voice_profiles","installed exact source: carr_library.audio.voice_references","canonical desktop opens","voice-profile menu uses the canonical desktop","native voice dialog finishes its background reference list","native notebook exposes both complete workflows","opening has no reference or package side effects","consent and protected-input choices start unasserted","native editable controls and actions have accessible names","unreviewed actions remain disabled","reference name receives native focus","OS injects native Tab","Tab reaches the speaker field","package workflow action receives native focus","readmission remains a separate disabled native action","idle close settles the owned dialog session"]
+          assert set(report) == {'schema','status','checks','check_count','named_editable_controls','named_actions','installed_package','actual_native_focus','actual_tab_key','nvda','recording','playback','inference','cloning_quality'}
+          assert report['schema'] == 'carr.voice-profiles-native/1' and report['status'] == 'PASS'
+          assert report['checks'] == expected and report['check_count'] == 16
+          assert [line for line in lines[:starts[0]] if line.startswith('PASS: ')] == ['PASS: ' + label for label in expected]
+          assert report['named_editable_controls'] == 17 and report['named_actions'] == 21
+          assert all(report[key] is True for key in ('installed_package','actual_native_focus','actual_tab_key'))
+          assert all(report[key] == 'NOT_RUN' for key in ('nvda','recording','playback','inference'))
+          assert report['cloning_quality'] == 'NOT_QUALIFIED'
+          source = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip()
+          assert source == os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          proof = {'schema':'carr.voice-profiles-native-proof/1','status':'PASS',
+              'source_commit':source,'source_tree':tree,'run_id':int(os.environ['GITHUB_RUN_ID']),
+              'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'producer':{'path':'voice-profiles-native.txt','bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},
+              'report':report}
+          (root / 'voice-profiles-native-proof.json').write_text(json.dumps(proof,sort_keys=True)+'\n', encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require unchanged complete source and installed package after voice-host execution
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py after source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve exact voice-host runtime evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-voice-host-validation-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/ci-results/
+          if-no-files-found: warn
+          retention-days: 7

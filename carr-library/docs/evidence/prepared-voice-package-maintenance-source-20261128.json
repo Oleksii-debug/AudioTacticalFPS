@@ -1,0 +1,786 @@
+{
+  "schema": "carr-prepared-voice-package-maintenance-source/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "syntax_execution": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+    "leaves": 2206
+  },
+  "source_payload_tree": {
+    "sha": "960e868ebc9573aecc69a8f5963c33b83944cb5f",
+    "leaves": 2210,
+    "excludes_this_proof": true
+  },
+  "scope": {
+    "modified": 3,
+    "added_before_this_proof": 4,
+    "proof_additions": 1,
+    "final_paths": 8,
+    "final_expected_leaves": 2211,
+    "deletions": 0,
+    "refs_changed": false,
+    "workflows_changed": false,
+    "oracles_changed": false,
+    "ui_cli_changed": false
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/voice_package_maintenance.py",
+      "change": "added",
+      "git_blob": "e80c16d6d9bef1c4c32dc0c0805335a7368a178a",
+      "sha256": "601a8c3cb1d24017462adbf673f1fd353ea9882444dded2d1767f5d3904c1963",
+      "utf8_bytes": 46194
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_runtime_guard.py",
+      "change": "added",
+      "git_blob": "41514a258407378e2bdae5290c4f7d16d8cf53a5",
+      "sha256": "d270853ef427456ff63e30813b5ce32b93b443c98ada931b968a291d82e681c3",
+      "utf8_bytes": 24665
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_package_worker.py",
+      "change": "added",
+      "git_blob": "da8017ad324fa315aae428310f502928eb0ac7a7",
+      "sha256": "8aa9fdfe6701bc11f08cadd453454bb60097aa0a8e18d12b38104d41194e4de2",
+      "utf8_bytes": 10977
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "change": "modified",
+      "git_blob": "e1c6355dc46f27849c0867c355d61c7b33f10348",
+      "sha256": "5a85d885982454709623e2e748c7d56654a445d0246aa665eea799acf3b85a4a",
+      "utf8_bytes": 68800,
+      "before": {
+        "git_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+        "sha256": "1def34c0500448b59538f130455333b31636bf79233b3615461f6c670a0f12d6",
+        "utf8_bytes": 65819
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "change": "modified",
+      "git_blob": "bcbec1dd1888aeb620d3b39c5baed1012dee69ec",
+      "sha256": "90ef91f64de8b0dc005728e3b5b418fa3a967cf2677c12b63363f106470488a5",
+      "utf8_bytes": 22175,
+      "before": {
+        "git_blob": "6c75d02505089dea46cd72c1d13bac54914e04e4",
+        "sha256": "4343243d94e816c7be5809b6cf07cea2f91660583465a13c35d4b52fe9fbe9dc",
+        "utf8_bytes": 19445
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_package_maintenance.py",
+      "change": "added",
+      "git_blob": "6fbeda92db1fd64a7dee999cbbb5622ab73faf91",
+      "sha256": "5741b8e67f47149e4e2d5227b3513447436771c0f49a27fa861313bafadd2dcd",
+      "utf8_bytes": 46477
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+      "change": "modified",
+      "git_blob": "2925f39b75d2d21f4339d9f9f7b8896eb9ed5855",
+      "sha256": "a7ad4514a4b874fcbff4b80018a4f81826052740230410aacd0bee24315b8e2b",
+      "utf8_bytes": 14223,
+      "before": {
+        "git_blob": "c3fcdf5cdf9e86f6e68cc1617168a7a3e1c6d95b",
+        "sha256": "ddf3a403f0a602783afd5d71f1fb4e8598d0e499892b9bd96316fa0f17b453a0",
+        "utf8_bytes": 13954
+      }
+    }
+  ],
+  "dependencies": {
+    "reference_service": {
+      "commit": "6b7c7418c6a38bea4a04c5eea78c1e5108752f70",
+      "path": "carr-library/src/carr_library/audio/voice_references.py",
+      "git_blob": "d861d9143df50d8a688573e91e1bcf9f000b7e9d",
+      "sha256": "cbdb79b65dbfb16920675764cced1dd0d596d28a0205f3b55af9974e920b0984",
+      "utf8_bytes": 59664,
+      "required": true
+    },
+    "root_ui_cli": {
+      "reviewed_successor": "8491ba9f80a778ade599bb8e2162113dc9e02b42",
+      "owned_by": "root",
+      "required_for_ui_cli": true,
+      "not_part_of_this_component": true
+    },
+    "unchanged_current_owners": [
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "git_blob": "2b68b1b01eb2a5ff6e9b53e36e293bfbfb6778f7",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "git_blob": "738bd7df0a060974fe8806160cfe488f6cdb72d9",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/crypto.py",
+        "git_blob": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "git_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+        "status": "UNCHANGED_FROM_BASE"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "git_blob": "05c0b40b54085965ed8cae8741138a6631e1d659",
+        "status": "UNCHANGED_FROM_BASE"
+      }
+    ]
+  },
+  "approved_owner": {
+    "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+    "commit": "a1c73a5747bc86eb11f0c037120442e0c2593e91",
+    "files": [
+      {
+        "path": "dordiai-voices/source/0.12.2/kx47Runtime/voice_packages.py",
+        "git_blob": "2abe2a50bcf58aea423764ef15acc04538ee2f9b",
+        "sha256": "9af25b73977fd91b8147fcb9abf90d6897122d77458e57131e2c1ece95794a20",
+        "bytes": 25023
+      },
+      {
+        "path": "dordiai-voices/source/0.12.2/kx47Runtime/voice_assets.py",
+        "git_blob": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+        "sha256": "27e8da00fbe4bc55314ff93e8362a9add21be0701d506f46fe2340e15ec6d153",
+        "bytes": 11203
+      },
+      {
+        "path": "dordiai-voices/source/0.12.2/kx47Runtime/voice_policy.py",
+        "git_blob": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+        "sha256": "a4440452751b66ed7500b23031fc4590c57dc74e76bcc95fc452d4a79382887f",
+        "bytes": 2049
+      }
+    ],
+    "private_code_or_models_vendored": false,
+    "downloads": false
+  },
+  "requirement": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "section": "V3-21",
+    "scope": "Prepared-profile consent-bound lifecycle and package maintenance. Actual Holos reference-to-profile preparation remains WAITING_INPUT."
+  },
+  "owner_api": {
+    "inspect": "voice_packages.inspect_package on the held selected source",
+    "list": "voice_packages.list_installed_packages plus voice_packages.installed_versions",
+    "install": "voice_assets.install_voice_package(..., engine_id='holos')",
+    "activate": "voice_assets.activate_voice_version",
+    "deactivate": "voice_packages.uninstall_package(..., keep_files=True)",
+    "delete": "voice_packages.uninstall_package(..., keep_files=False): all versions of the exact owner package ID",
+    "export": "voice_packages.create_package from the exact prepared installed version",
+    "preparation": "No admitted raw-reference-to-Holos preparation API is supplied or invented. OpenVoice and Omni candidates are distinct and are not substituted."
+  },
+  "implementation": {
+    "public_facade": "carr_library.audio.voice_package_maintenance.VoicePackageService(library_root)",
+    "methods": [
+      "inspect",
+      "list",
+      "install",
+      "activate",
+      "deactivate",
+      "delete",
+      "export",
+      "review",
+      "readmit"
+    ],
+    "review_identity": "review returns proposed_manifest_sha256; readmit accepts it as expected_manifest_sha256 together with expected_inventory_sha256.",
+    "mutation_receipt": {
+      "type": "MutationReceipt",
+      "statuses": [
+        "WAITING_RUNTIME_REVIEW",
+        "INCOMPLETE_RETAINED"
+      ],
+      "fields": [
+        "status",
+        "action",
+        "package",
+        "profile_id",
+        "before_manifest_sha256",
+        "runtime_root_sha256",
+        "owner_state",
+        "post_inventory_sha256",
+        "reference_sha256"
+      ],
+      "revocation": "Only an intact service-issued confirmed deactivation receipt can complete the matching bound reference revocation."
+    },
+    "committed_outcomes": "VoicePackageCommittedError.result preserves only already-proven mutation, export or readmission outcomes across all outer scopes. KeyboardInterrupt/SystemExit preserve the original signal and a proved attached result. Unconfirmed owner errors are never promoted.",
+    "worker": "Fixed stdlib-only selected-runtime child, exact three installed owner hashes, closed actions and identities, bounded I/O, network/subprocess audit refusal. Existing _run remains the process-family owner. This is not a hostile-code sandbox or an independently authorized public worker CLI.",
+    "package_identity": "Closed exact {engine,id,version,manifest_sha256}; only the current Holos prepared-package route.",
+    "locking": "Root writer for writes, then current consent namespace, then same canonical runtime guard. Readonly grouped consent locks use sorted canonical library roots before runtime. Snapshot is rechecked after acquiring the ordered locks.",
+    "quiescence": "Existing retained_state_lock outside the completely inventoried runtime and portable library. Current direct and registered CARR routes share it. Pending cleanup retains the existing resource owner and locks; disabling a profile alone is never claimed as quiescence.",
+    "local_state": "Machine-local state contains runtime identity, maintenance/readmission journal and consent pointers only; no duplicate profile/embedding store. Managed IDs have a fully inventoried in-runtime marker plus local retained identities, preventing legacy fallback after index loss or deletion.",
+    "consent_epoch": "Capacity's bound-document publication invalidates a durable machine-local reference epoch before writing. Missing, stale, revoked, expired, restored or manually rolled-back reference authority cannot refresh the pointer; explicit held local admission is required.",
+    "all_route_checks": "Direct Dordiai discovery, cache identity and synthesis, registered wrappers, and reused VoiceRegistry cached rows revalidate current consent and complete runtime identity. Cached revalidation filters existing rows only, cannot add a voice, and does not spawn discovery. Ordinary/custom rows without the hook retain their passive path.",
+    "mutation_transition": "Verify full original inventory and exact installed owner hashes, hold actual consent and runtime guard, disable the current profile, retain exact baseline journal, perform the actual owner operation, then require verified response and observed package state. Incomplete mutation retains disabled/PENDING state and retry identity.",
+    "readmission": "Explicit full review and two-hash approval; complete current inventory, original profile/manifest equality and exact permitted PENDING profile. Versioned same-root no-clobber manifest preserves original bytes, then same-profile CAS, then READY. Exact state/profile readback preserves confirmed READY across ordinary teardown and control-signal errors.",
+    "manifest_location": "Current LocalModelManifest defines its runtime root as manifest.path.parent. An external replacement manifest would change that root. The component therefore uses a reviewed hash-named versioned same-root manifest, retains original manifest bytes, and includes them in the complete new inventory; no arbitrary original manifest is overwritten.",
+    "partial_readmission": "Bounded recorded published proposals support recovery after publication or profile CAS. PENDING permits only the disabled original or exact recorded present proposal state. The original manifest path/SHA must equal the original registered profile.",
+    "protected_transfer": "Existing sync.crypto encrypt_file/decrypt_file are lazy imports. Passphrases stay in host memory, never worker argv/request/log. Plain ZIP is not described as protected. Existing no-clobber publication, held source, exact source SHA, private bounded plaintext and managed-destination refusal remain.",
+    "cancellation": "Existing bounded cancellation/process settlement, exact selected source and consent rechecks remain. Current _run and Dordiai _stream bodies are byte-identical."
+  },
+  "inverse_proofs": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "encoding": "LF-split arrays; one-based before_line/after_line; invert in descending after_line and join with LF",
+      "hunks": [
+        {
+          "before_line": 852,
+          "after_line": 852,
+          "before": [
+            "        _cancelled(cancelled)",
+            "        self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "        bridge = Path(__file__).with_name('dordiai_discovery.py')",
+            "        command = [self.binary, '-I', '-B', '-u', bridge,",
+            "                   self.runtime_root, self.models, self.references]",
+            "        raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),",
+            "                   env=offline_environment(), cwd=self.runtime_root)",
+            "        try:",
+            "            discovered, statuses = parse_inventory(raw)",
+            "        except (ValueError, UnicodeError) as exc:",
+            "            raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc",
+            "        rows = []",
+            "        records, voice_languages = {}, {}",
+            "        for key, name, language_codes in discovered:",
+            "            identity = self.id + ':' + key",
+            "            records[identity] = key",
+            "            voice_languages[identity] = language_codes",
+            "            rows.append(Voice(identity, name, language_codes, self.id,",
+            "                              controls=('rate', 'pitch', 'volume'), license=self.manifest.license,",
+            "                              revision=self.manifest.revision))",
+            "        self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "        self._profiles, self._voice_languages = records, voice_languages",
+            "        self._language_records = statuses",
+            "        self._languages = tuple(dict.fromkeys(code for row in rows for code in row.languages))",
+            "        return tuple(rows)"
+          ],
+          "after": [
+            "        from .voice_runtime_guard import runtime_access",
+            "        with runtime_access(self, cancelled=cancelled) as access:",
+            "            cancelled = access.cancelled",
+            "            _cancelled(cancelled)",
+            "            self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "            bridge = Path(__file__).with_name('dordiai_discovery.py')",
+            "            command = [self.binary, '-I', '-B', '-u', bridge,",
+            "                       self.runtime_root, self.models, self.references]",
+            "            raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),",
+            "                       env=offline_environment(), cwd=self.runtime_root)",
+            "            try:",
+            "                discovered, statuses = parse_inventory(raw)",
+            "            except (ValueError, UnicodeError) as exc:",
+            "                raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc",
+            "            rows = []",
+            "            records, voice_languages = {}, {}",
+            "            for key, name, language_codes in discovered:",
+            "                if not access.allowed(key):",
+            "                    continue",
+            "                identity = self.id + ':' + key",
+            "                records[identity] = key",
+            "                voice_languages[identity] = language_codes",
+            "                rows.append(Voice(identity, name, language_codes, self.id,",
+            "                                  controls=('rate', 'pitch', 'volume'), license=self.manifest.license,",
+            "                                  revision=self.manifest.revision))",
+            "            self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "            self._profiles, self._voice_languages = records, voice_languages",
+            "            self._language_records = statuses",
+            "            self._languages = tuple(dict.fromkeys(code for row in rows for code in row.languages))",
+            "            return tuple(rows)"
+          ]
+        },
+        {
+          "before_line": 890,
+          "after_line": 895,
+          "before": [],
+          "after": [
+            "    def revalidate_voices(self, voices, *, cancelled=lambda: False):",
+            "        \"\"\"A reused registry cannot retain a revoked managed catalogue row.\"\"\"",
+            "        from .voice_runtime_guard import runtime_access",
+            "        if not isinstance(voices, (tuple, list)) or len(voices) > 4096:",
+            "            raise ValueError('Invalid cached Dordiai voice inventory.')",
+            "        with runtime_access(self, cancelled=cancelled) as access:",
+            "            self.manifest.verify(cancelled=access.cancelled, require_complete=True)",
+            "            prefix = self.id + ':'",
+            "            if any(row.engine != self.id or not row.id.startswith(prefix) for row in voices):",
+            "                raise ValueError('Cached voices belong to another engine.')",
+            "            return tuple(row for row in voices if access.allowed(row.id[len(prefix):]))",
+            ""
+          ]
+        },
+        {
+          "before_line": 891,
+          "after_line": 908,
+          "before": [
+            "        _cancelled(cancelled)",
+            "        if not self._profiles:",
+            "            self.voices(cancelled=cancelled)",
+            "        if voice not in self._profiles:",
+            "            raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')",
+            "        self.manifest.verify(require_complete=True, cancelled=cancelled)",
+            "        routes = {row['code']: row['route'] for row in self._language_records",
+            "                  if row['resources_present'] and row['code'] in self._voice_languages[voice]}",
+            "        if set(routes) != set(self._voice_languages[voice]) or any(route not in ROUTES for route in routes.values()):",
+            "            raise EngineUnavailable('The selected voice has no current verified language routes.')",
+            "        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,",
+            "                'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL,",
+            "                'language_routes': routes}"
+          ],
+          "after": [
+            "        from .voice_runtime_guard import runtime_access",
+            "        with runtime_access(self, voice=voice, cancelled=cancelled) as access:",
+            "            cancelled = access.cancelled",
+            "            _cancelled(cancelled)",
+            "            if not self._profiles:",
+            "                self.voices(cancelled=cancelled)",
+            "            if voice not in self._profiles:",
+            "                raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')",
+            "            self.manifest.verify(require_complete=True, cancelled=cancelled)",
+            "            routes = {row['code']: row['route'] for row in self._language_records",
+            "                      if row['resources_present'] and row['code'] in self._voice_languages[voice]}",
+            "            if set(routes) != set(self._voice_languages[voice]) or any(route not in ROUTES for route in routes.values()):",
+            "                raise EngineUnavailable('The selected voice has no current verified language routes.')",
+            "            return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,",
+            "                    'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL,",
+            "                    'language_routes': routes}"
+          ]
+        },
+        {
+          "before_line": 907,
+          "after_line": 927,
+          "before": [
+            "        _request(text, language, rate, pitch, volume)",
+            "        self.cache_identity(voice, cancelled=cancelled)",
+            "        code = language.lower().replace('_', '-')",
+            "        if code not in self._voice_languages[voice]:",
+            "            raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '",
+            "                                    'for the selected language.')",
+            "        selected = next((row for row in self._language_records if row['code'] == code), None)",
+            "        if selected is None or not selected['resources_present'] or selected['route'] not in ROUTES:",
+            "            raise EngineUnavailable('The selected language has no current verified installed route.')",
+            "        route = selected['route']",
+            "        self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "        target = _output(output)",
+            "        # Arguments are the versioned installed worker's fixed interface, not a",
+            "        # command supplied by a script, book, scene or model response.",
+            "        command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,",
+            "                   str(self.worker), str(self.models),",
+            "                   '--reference-model', str(self.models / 'Holos'),",
+            "                   '--references', str(self.references), '--reference-engine', 'holos',",
+            "                   '--preload-language', 'mixed']",
+            "        request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,",
+            "                   'text': text, 'speed': 2 ** (rate / 10), 'stream': True,",
+            "                   'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},",
+            "                   'numberLanguage': 'auto', 'character': False,",
+            "                   'nativeProfile': route == 'native_profile',",
+            "                   'nativeLocale': route == 'native_locale', 'wideLocale': route == 'wide',",
+            "                   'reportLoading': True, 'nativeEnglish': False}",
+            "        with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:",
+            "            temporary = Path(staging) / 'speech.wav'",
+            "            self._stream(command, request, temporary, cancelled)",
+            "            _wave_info(temporary, cancelled=cancelled)",
+            "            # The real worker may have run while reviewed assets changed.",
+            "            # Bind returned PCM to the exact admitted manifest before release",
+            "            # to Studio's completed-speech cache or a reader's output path."
+          ],
+          "after": [
+            "        from .voice_runtime_guard import runtime_access",
+            "        with runtime_access(self, voice=voice, cancelled=cancelled) as access:",
+            "            cancelled = access.cancelled",
+            "            _request(text, language, rate, pitch, volume)",
+            "            self.cache_identity(voice, cancelled=cancelled)",
+            "            code = language.lower().replace('_', '-')",
+            "            if code not in self._voice_languages[voice]:",
+            "                raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '",
+            "                                        'for the selected language.')",
+            "            selected = next((row for row in self._language_records if row['code'] == code), None)",
+            "            if selected is None or not selected['resources_present'] or selected['route'] not in ROUTES:",
+            "                raise EngineUnavailable('The selected language has no current verified installed route.')",
+            "            route = selected['route']"
+          ]
+        },
+        {
+          "before_line": 941,
+          "after_line": 941,
+          "before": [
+            "            if cancelled():",
+            "                raise InterruptedError('Speech operation cancelled.')",
+            "            _publish(temporary, target, cancelled=cancelled)",
+            "        return target"
+          ],
+          "after": [
+            "            target = _output(output)",
+            "            # Arguments are the versioned installed worker's fixed interface, not a",
+            "            # command supplied by a script, book, scene or model response.",
+            "            command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,",
+            "                       str(self.worker), str(self.models),",
+            "                       '--reference-model', str(self.models / 'Holos'),",
+            "                       '--references', str(self.references), '--reference-engine', 'holos',",
+            "                       '--preload-language', 'mixed']",
+            "            request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,",
+            "                       'text': text, 'speed': 2 ** (rate / 10), 'stream': True,",
+            "                       'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},",
+            "                       'numberLanguage': 'auto', 'character': False,",
+            "                       'nativeProfile': route == 'native_profile',",
+            "                       'nativeLocale': route == 'native_locale', 'wideLocale': route == 'wide',",
+            "                       'reportLoading': True, 'nativeEnglish': False}",
+            "            with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:",
+            "                temporary = Path(staging) / 'speech.wav'",
+            "                self._stream(command, request, temporary, cancelled)",
+            "                _wave_info(temporary, cancelled=cancelled)",
+            "                # The real worker may have run while reviewed assets changed.",
+            "                # Bind returned PCM to the exact admitted manifest before release",
+            "                # to Studio's completed-speech cache or a reader's output path.",
+            "                self.manifest.verify(cancelled=cancelled, require_complete=True)",
+            "                if cancelled():",
+            "                    raise InterruptedError('Speech operation cancelled.')",
+            "                _publish(temporary, target, cancelled=cancelled)",
+            "            return target"
+          ]
+        },
+        {
+          "before_line": 1166,
+          "after_line": 1189,
+          "before": [
+            "            return self._voices"
+          ],
+          "after": [
+            "            current = self._voices",
+            "            for identity, engine in self.engines.items():",
+            "                revalidate = getattr(engine, 'revalidate_voices', None)",
+            "                if not callable(revalidate):",
+            "                    continue",
+            "                selected = tuple(row for row in current if row.engine == identity)",
+            "                if not selected:",
+            "                    continue",
+            "                try:",
+            "                    valid = _invoke(revalidate, selected, cancelled=cancelled)",
+            "                    allowed = {row.id for row in valid}",
+            "                    if not allowed <= {row.id for row in selected}:",
+            "                        raise ValueError('Cached voice revalidation added an unreviewed row.')",
+            "                except InterruptedError:",
+            "                    raise",
+            "                except (OSError, ValueError, RuntimeError, TimeoutError):",
+            "                    allowed = set()",
+            "                    notice = {'engine': identity, 'available': False,",
+            "                              'reason': 'The configured local engine could not revalidate its cached voices.'}",
+            "                    if notice not in self.notices:",
+            "                        self.notices.append(notice)",
+            "                current = tuple(row for row in current if row.engine != identity or row.id in allowed)",
+            "            self._voices = current",
+            "            return current"
+          ]
+        }
+      ],
+      "whole_file_inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "encoding": "LF-split arrays; one-based before_line/after_line; invert in descending after_line and join with LF",
+      "hunks": [
+        {
+          "before_line": 292,
+          "after_line": 292,
+          "before": [],
+          "after": [
+            "    def replace_reviewed_manifest(self, identity, manifest_path, *, expected_profile,",
+            "                                  expected_sha256, name, cancelled=lambda: False):",
+            "        \"\"\"Explicit complete re-review, retaining a disabled local profile ID.",
+            "",
+            "        The voice maintenance guard remains pending until its caller confirms",
+            "        this exact registration. This method never clears runtime admission.",
+            "        \"\"\"",
+            "        if (type(expected_profile) is not EngineProfile or expected_profile.id != identity",
+            "                or expected_profile.engine != 'dordiai-voices' or expected_profile.enabled):",
+            "            raise ValueError('Select the exact disabled prepared-voice runtime profile.')",
+            "        original = LocalModelManifest.load(expected_profile.manifest_path,",
+            "            engine=expected_profile.engine, expected_sha256=expected_profile.manifest_sha256)",
+            "        reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256,",
+            "                                engine=expected_profile.engine, cancelled=cancelled)",
+            "        if reviewed.manifest.root != original.root:",
+            "            raise ValueError('Readmission must retain the same local runtime installation.')",
+            "        chosen_name = _label(name)",
+            "        with self._writer():",
+            "            snapshot = self.snapshot()",
+            "            if snapshot.profile(identity) != expected_profile:",
+            "                raise ValueError('The local profile changed during explicit readmission.')",
+            "            if any(row.id != identity and row.name.casefold() == chosen_name.casefold()",
+            "                   for row in snapshot.profiles):",
+            "                raise ValueError('Choose a distinct local profile name.')",
+            "            _cancel(cancelled)",
+            "            LocalModelManifest.load(reviewed.manifest.path, engine=expected_profile.engine,",
+            "                                    expected_sha256=expected_sha256)",
+            "            result = EngineProfile(identity, chosen_name, expected_profile.engine,",
+            "                                   str(reviewed.manifest.path), expected_sha256, True)",
+            "            self._save(snapshot, tuple(result if row.id == identity else row",
+            "                                       for row in snapshot.profiles))",
+            "            return result",
+            ""
+          ]
+        },
+        {
+          "before_line": 345,
+          "after_line": 378,
+          "before": [],
+          "after": [
+            "    def revalidate_voices(self, voices, *, cancelled=lambda: False):",
+            "        if self.engine != 'dordiai-voices':",
+            "            return tuple(voices)",
+            "        adapter = self._admit(cancelled)",
+            "        original = tuple(replace(row, id=self._original_voice(row.id, engine_id=adapter.id),",
+            "                                 engine=adapter.id) for row in voices)",
+            "        allowed = {row.id for row in adapter.revalidate_voices(original, cancelled=cancelled)}",
+            "        return tuple(row for row in voices if self._original_voice(row.id, engine_id=adapter.id) in allowed)",
+            ""
+          ]
+        }
+      ],
+      "whole_file_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+      "encoding": "LF-split arrays; one-based before_line/after_line; invert in descending after_line and join with LF",
+      "hunks": [
+        {
+          "before_line": 113,
+          "after_line": 113,
+          "before": [],
+          "after": [
+            "    from carr_library.audio import voice_runtime_guard",
+            "    from carr_library.audio.jobs import checked_directory",
+            "    monkeypatch.setattr(voice_runtime_guard, '_state_home',",
+            "                        lambda: checked_directory(tmp_path / 'machine-admission', create=True))"
+          ]
+        }
+      ],
+      "whole_file_inverse_exact": true
+    }
+  ],
+  "preserved_process_functions": [
+    {
+      "name": "_run",
+      "sha256": "b0da314acc620cd8f98f32a540a908a7b99642f987ffcd1222d554bb381669b8",
+      "utf8_bytes": 5525,
+      "byte_identical": true
+    },
+    {
+      "name": "DordiaiVoicesEngine._stream",
+      "sha256": "abcadaccb2c157ea9a516908beb10592b544d20e8ce9b7c2eff8317bd775baa0",
+      "utf8_bytes": 9092,
+      "byte_identical": true
+    }
+  ],
+  "tests": {
+    "module": "carr-library/tests/audio/test_voice_package_maintenance.py",
+    "function_count": 37,
+    "declared_case_count": 46,
+    "functions": [
+      {
+        "function": "test_inspection_verifies_selected_archive_without_minting_admission",
+        "cases": 1
+      },
+      {
+        "function": "test_install_disables_every_direct_route_until_explicit_complete_readmission",
+        "cases": 1
+      },
+      {
+        "function": "test_readmission_requires_both_exact_reviewed_identities",
+        "cases": 2
+      },
+      {
+        "function": "test_nonpackage_change_blocks_retry_and_manifest_proposal",
+        "cases": 1
+      },
+      {
+        "function": "test_failed_owner_response_retains_disabled_state_and_actual_observed_files",
+        "cases": 1
+      },
+      {
+        "function": "test_original_manifest_and_same_profile_survive_publication_then_registry_failure",
+        "cases": 1
+      },
+      {
+        "function": "test_registry_commit_before_final_admission_remains_pending_and_retryable",
+        "cases": 1
+      },
+      {
+        "function": "test_version_switch_reuses_exact_owner_id_and_explicit_current_consent",
+        "cases": 1
+      },
+      {
+        "function": "test_one_runtime_package_id_cannot_be_taken_by_another_reference",
+        "cases": 1
+      },
+      {
+        "function": "test_managed_voice_is_filtered_without_legacy_fallback_but_other_voice_remains",
+        "cases": 5
+      },
+      {
+        "function": "test_old_granted_document_replay_does_not_restore_invalidated_local_epoch",
+        "cases": 1
+      },
+      {
+        "function": "test_another_library_registration_and_direct_manifest_share_current_consent_guard",
+        "cases": 1
+      },
+      {
+        "function": "test_corrupt_consent_is_not_silently_filtered_as_a_denial",
+        "cases": 1
+      },
+      {
+        "function": "test_pending_native_cleanup_keeps_runtime_and_consent_scopes_owned",
+        "cases": 1
+      },
+      {
+        "function": "test_same_thread_nested_runtime_calls_do_not_release_the_outer_lock",
+        "cases": 1
+      },
+      {
+        "function": "test_revocation_completes_only_after_real_owner_deactivation_and_quiescence",
+        "cases": 1
+      },
+      {
+        "function": "test_incomplete_delete_keeps_retry_identity_and_cannot_complete_revocation",
+        "cases": 1
+      },
+      {
+        "function": "test_deleted_owner_index_response_can_be_reconciled_without_deleting_foreign_files",
+        "cases": 1
+      },
+      {
+        "function": "test_fabricated_or_mutated_deactivation_receipts_cannot_revoke",
+        "cases": 1
+      },
+      {
+        "function": "test_protected_transfer_uses_existing_authenticated_envelope_and_no_plaintext_fallback",
+        "cases": 1
+      },
+      {
+        "function": "test_export_cannot_modify_runtime_or_managed_reference_state",
+        "cases": 2
+      },
+      {
+        "function": "test_exact_source_digest_is_required_before_installation",
+        "cases": 1
+      },
+      {
+        "function": "test_non_holos_package_identity_cannot_be_substituted_by_shape",
+        "cases": 1
+      },
+      {
+        "function": "test_owner_code_pin_refuses_unreviewed_installed_implementation",
+        "cases": 1
+      },
+      {
+        "function": "test_worker_rejects_unknown_requests_before_importing_an_owner",
+        "cases": 1
+      },
+      {
+        "function": "test_exact_owner_api_install_activation_cleanup_and_export_dispatch",
+        "cases": 1
+      },
+      {
+        "function": "test_cancellation_precedes_runtime_state_or_owner_execution",
+        "cases": 1
+      },
+      {
+        "function": "test_confirmed_mutation_survives_outer_scope_cleanup_failure",
+        "cases": 2
+      },
+      {
+        "function": "test_published_protected_export_retains_its_receipt_after_late_verification_failure",
+        "cases": 1
+      },
+      {
+        "function": "test_committed_ready_state_survives_late_runtime_guard_release_failure",
+        "cases": 1
+      },
+      {
+        "function": "test_busy_runtime_refuses_mutation_without_disabling_or_binding",
+        "cases": 1
+      },
+      {
+        "function": "test_deleted_package_tombstone_prevents_legacy_fallback_even_without_machine_index",
+        "cases": 1
+      },
+      {
+        "function": "test_cleanup_after_interrupted_readmission_retains_prior_proposal_and_can_be_reviewed",
+        "cases": 1
+      },
+      {
+        "function": "test_pending_journal_cannot_substitute_another_same_directory_baseline",
+        "cases": 1
+      },
+      {
+        "function": "test_pending_registry_cannot_select_an_unrecorded_manifest",
+        "cases": 1
+      },
+      {
+        "function": "test_ready_publication_control_signal_retains_exact_committed_readmission",
+        "cases": 2
+      },
+      {
+        "function": "test_reused_registry_rechecks_managed_consent_without_spawning_discovery",
+        "cases": 2
+      }
+    ],
+    "status": "SOURCE_DECLARATIONS_ONLY_NOT_COLLECTED_OR_EXECUTED",
+    "skip_markers": 0,
+    "platforms": "Intended portable Linux and Windows. No native hardware, microphone, wx, FFmpeg, inference model or private owner package is required by this module.",
+    "fixture_scope": "Real pure-PCM reference preparation, current typed consent service/readers/locks, files, complete manifests and profile store. The selected external owner child is simulated with a finite actual owner contract. This does not qualify the actual private runtime.",
+    "optional_crypto": "When the existing crypto dependency is present, the real authenticated envelope is exercised. Otherwise the test asserts exact CryptoUnavailable refusal and absence of output; no skip or fake protection.",
+    "meaningful_boundaries": [
+      "Full inventory mutation and explicit two-hash readmission",
+      "Current consent across direct, registered and cached routes",
+      "Cross-library admission and stale-document replay refusal",
+      "Pending cleanup lock retention and busy refusal",
+      "Incomplete owner deletion and partial readmission recovery",
+      "Original profile/manifest and proposal-state binding",
+      "Proven post-commit outcomes across outer cleanup and control signals",
+      "Existing protected transfer and forbidden output scopes",
+      "Selected owner dispatch and exact pin refusal"
+    ],
+    "existing_discovery_fixture": "Only four fixture-isolation lines were inserted into the existing shared fixture; every original test body and parameter declaration remains byte-identical."
+  },
+  "independent_reviews": [
+    {
+      "reviewer": "durable_payload_composition",
+      "scope": "Pinned worker/guard and complete facade/owner interfaces",
+      "verdict": "SOURCE_GO_NOT_EXECUTED"
+    },
+    {
+      "reviewer": "durable_payload_composition",
+      "scope": "Final e80c16d6 facade, journal/PENDING identity, READY BaseException handling and prior 44 declared cases",
+      "verdict": "SOURCE_GO_NOT_EXECUTED"
+    },
+    {
+      "reviewer": "durable_payload_composition",
+      "scope": "Exact e1c6355 engine and bcbec1d wrapper cached-route hunks; 6fbeda92 direct/registered variants; final 37 functions/46 cases",
+      "verdict": "SOURCE_GO_NOT_EXECUTED"
+    }
+  ],
+  "limitations": [
+    "No Python syntax execution, pytest collection, test runtime or native execution was performed for this component.",
+    "Actual installed upstream-owner lifecycle and private engine/model/acoustic quality are not qualified by synthetic tests.",
+    "Current Holos reference-recording-to-prepared-profile generation remains WAITING_INPUT for the actual admitted owner API.",
+    "OpenVoice and Omni preparation routes are separate and are not silently substituted.",
+    "Host consent and quiescence govern CARR routes, not external NVDA processes, independent owner tools, already-exported copies or already-produced output.",
+    "No historical runtime PASS is transferred to this component.",
+    "Composition requires the exact consent/reference dependency and root UI/CLI integration plus fresh actual validation."
+  ]
+}

@@ -44,6 +44,7 @@ from .query_manager import install_query_manager_actions
 from .audio_studio import install_audio_studio_actions
 from .book_batch_dialog import install_book_batch_actions
 from .recording_dialog import install_recording_actions
+from .voice_profiles import install_voice_profile_actions
 from .api_connections import install_api_connection_actions
 from .acquisition_dialog import show_acquisition_dialog
 from .assistant_dialog import install_assistant_actions
@@ -668,6 +669,7 @@ class DesktopFrame(WorkspaceFrame):
         install_audio_studio_actions(self)
         install_book_batch_actions(self)
         install_recording_actions(self)
+        install_voice_profile_actions(self)
         install_language_actions(self)
         install_api_connection_actions(self)
         install_assistant_actions(self)

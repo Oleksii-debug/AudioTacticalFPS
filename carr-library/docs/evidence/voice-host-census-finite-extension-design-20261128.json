@@ -1,0 +1,159 @@
+{
+  "schema": "carr.voice-host-observed-census-extension-design/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEW_ONLY_NO_NEW_CENSUS_OUTPUTS",
+  "base": {
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+    "leaves": 2206
+  },
+  "scope": {
+    "added_paths": 2,
+    "modified_existing_paths": 0,
+    "deleted_paths": 0,
+    "expected_leaves": 2208,
+    "application_tests_workflows_readers_unchanged": true,
+    "refs_runs_unchanged": true
+  },
+  "helper": {
+    "path": "carr-library/docs/validation/voice_host_observed_census_transform_20261128.js",
+    "blob": "db0896850a28676bfb8be8d3332ff30a5db15f88",
+    "utf8_bytes": 28623,
+    "sha256": "cf6b44896b59e0391e361b8ab161a887064df973a6c9c4e58c7b7557449e92d5",
+    "function": "refreshVoiceHostObservedCensus(input, sha256, canonical)",
+    "review_time_only": true,
+    "not_part_of_installed_application_or_reader_materialization": true
+  },
+  "actual_baseline": {
+    "commit": "4442517145c6752d275f3efc319ad56c351309e3",
+    "subject_source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "files": {
+      "functions": {
+        "blob": "ed4a567ec3abfbc0ea2d18da96d4f569fa63597b",
+        "utf8_bytes": 569058,
+        "sha256": "3e60a5e550edcc03430b4f1676cb0a040cd64f00dd33e4c308faf3e4d32cd76e"
+      },
+      "qualified": {
+        "blob": "f5ee12da30c11784be7299e256f37e97edc39b90",
+        "utf8_bytes": 570952,
+        "sha256": "63512c873fc574b8a0ad31470f08cedf552cda8c7fd3f0ac7c049a8ccd604232"
+      },
+      "selected": {
+        "blob": "c5b731bcfefcba4ad00e93492284867fec59e9d5",
+        "utf8_bytes": 1052198,
+        "sha256": "bceb5b1d38e91aaeece09e5b4c5f73181c34073e66d252ecc7e420b8b84004f0"
+      },
+      "reconciliation": {
+        "blob": "a6fb1ff1919377da845188f93f5a25be215e97be",
+        "utf8_bytes": 297379,
+        "sha256": "3f6c77d65946ba7b77ea3da19174b621b3b1c5ef9a443023d930abf5df08d5bc"
+      },
+      "oracle": {
+        "blob": "9c5fa99a716803ecf7925b3a2df30a3d26f7087d",
+        "utf8_bytes": 920411,
+        "sha256": "cf0a82a024ce03195fbe7d70182e9419001b39ad2f70e0ad4a5d22b07192cc11"
+      }
+    },
+    "canonical_json_sha256": {
+      "oldFunctions": "adb2cfc688770fd074872b0a57b6fd77a2ff4e7fac2c83680d0ded9d6d3f1172",
+      "oldQualified": "c746d711c9834ff36830c10dd4cfa4e2a595a098c07764682f85d12479483710",
+      "oldSelected": "e2e566ddefb94556002b8809beb2bd4852d08410621dd4e476a4f89e662b7a40",
+      "oldReconciliation": "9fc145105a34a82fd52585a5014e70ef05fb703e6de1f3552d11e96763515ebe",
+      "oldOracle": "23c27280a27fd84f614af8f95666ace5e59d34908b93ec38cb449651dc1803ca"
+    },
+    "canonical_rule": "Recursively sort object keys, preserve array order, JSON.stringify without indentation or trailing LF; this is distinct from each raw file hash.",
+    "complete_modules": 662,
+    "complete_cases": 14644,
+    "complete_qualified_owners": 681,
+    "source_modules": 548,
+    "source_cases": 13227,
+    "source_selectors": 550,
+    "source_executed_cases": 14113,
+    "installed_modules": 421,
+    "installed_cases": 10327,
+    "installed_selectors": 425,
+    "selected_test_blobs": 553,
+    "actual_collection_receipts": 6,
+    "first_four_receipts_unchanged": true,
+    "fifth_source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "fifth_collection_rows": 37,
+    "fifth_collection_cases": 1129,
+    "sixth_source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "sixth_collection_rows": 1,
+    "sixth_collection_cases": 68,
+    "runtime_acceptance": "NOT_RUN"
+  },
+  "finite_extension": {
+    "new_test_modules_in_both_literal_selector_orders": [
+      "tests/audio/test_voice_references.py",
+      "tests/storage/test_voice_reference_backup.py",
+      "tests/audio/test_voice_package_maintenance.py",
+      "tests/ui/test_voice_profiles.py",
+      "tests/e2e/test_voice_profiles_cli.py"
+    ],
+    "only_existing_changed_test": "tests/audio/test_dordiai_discovery.py",
+    "existing_changed_counter": "Must equal its entire previously observed leaf and class-qualified Counters; no function identity/multiplicity additions or reductions.",
+    "unchanged_dependents": "Explicit unique whole-file selectors only; every source blob and previously observed complete Counter must remain equal.",
+    "new_declared_counters": "Caller supplies reviewed exact function and class-qualified Counters for precisely the five new modules. They are never output until equal to complete successful actual collection rows.",
+    "tracked_test_files_after_collection": 667,
+    "source_modules_after_collection": 553,
+    "installed_modules_after_collection": 426,
+    "source_literal_selectors_after_collection": 555,
+    "installed_literal_selectors_after_collection": 430,
+    "selected_test_blobs_after_collection": 558,
+    "new_case_total": null,
+    "new_qualified_owner_total": null,
+    "source_case_total": null,
+    "installed_case_total": null,
+    "weighted_source_total": null,
+    "case_total_status": "PENDING_EXACT_ACTUAL_HOST_COLLECTION",
+    "separate_native_probe": "carr-library/scripts/voice_profiles_native.py",
+    "native_probe_policy": "Require the explicitly reviewed Git blob in the actual source tree, never add it to pytest inventory or infer its execution."
+  },
+  "required_actual_inputs": {
+    "git": "Completed job metadata must bind exact run, job, attempt and source; the complete nontruncated Git tree must belong to that commit.",
+    "plan": "Exact UTF-8 plan text must match its parsed plan and actual summary SHA256. All 667 test blobs must exactly equal the actual Git test-file inventory.",
+    "collection": "Ordered successful full-file rows, one collection-only summary, and one payload descriptor must be recovered from the complete actual raw log. Never synthesize a missing module or repair a parameter-derived identity.",
+    "payload_framing": "Remove only each GitHub timestamp prefix, retain original printed row and summary JSON strings, join each with LF. Exclude the descriptor. Require exact actual descriptor UTF-8 byte count and SHA256; never hash parsed/reserialized substitutes.",
+    "conclusion": "Preserve the real completed job conclusion, including failure after successful collection. A collection result does not assert test-body or full-main success.",
+    "artifacts": "Require an explicit actual metadata array, including an empty one; bind each present artifact to the same source/run and preserve metadata without claiming a ZIP read."
+  },
+  "preservation": {
+    "all_old_complete_module_counters": true,
+    "all_old_class_qualified_counters": true,
+    "all_old_source_and_installed_selected_counters": true,
+    "all_six_partial_installed_nodes": true,
+    "all_old_literal_selector_order_and_directory_multiplicity": true,
+    "all_six_prior_actual_receipts_verbatim": true,
+    "all_historical_corrections_advisories_and_nonpopulation_v3_fields": true,
+    "new_actual_receipts_appended": 1,
+    "arbitrary_fallback": false,
+    "runtime_pass_transfer": false,
+    "archive_limits_changed": false
+  },
+  "returned_values": [
+    "functions",
+    "qualified",
+    "selected",
+    "reconciliation",
+    "oracle",
+    "receipt",
+    "changedTests",
+    "unchangedDependents",
+    "additions",
+    "weightedSource",
+    "weightedInstalled",
+    "originalPayloadBytes",
+    "originalPayloadSha256"
+  ],
+  "source_checks": {
+    "javascript_function_compile": "PASS in existing JavaScript orchestration runtime",
+    "missing_input_refusal": "PASS; no actual or synthetic collection payload was supplied",
+    "historical_baseline_projection": "Exact old selectors independently reproduce 14113 weighted source and 10327 installed cases.",
+    "new_actual_invocation": "NOT_RUN",
+    "python_or_pytest_execution": "NOT_RUN",
+    "new_census_output_materialization": "NONE",
+    "peer_review": "PENDING"
+  },
+  "limits": "The existing reader, controls, archive/member bounds, source bindings and main gates are not modified by this helper-only component. Root must independently review actual outputs before any later source/census composition."
+}
