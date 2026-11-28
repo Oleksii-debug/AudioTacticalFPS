@@ -1,0 +1,115 @@
+{
+  "schema": "carr-bounded-focused-wait-source-review/1",
+  "status": "SOURCE_INSPECTION_NO_DETERMINISTIC_STALL_ESTABLISHED",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "reason": "Repeated terminal cancellation of focused and portable source groups with unavailable terminal logs; inspect the comparator-derived remaining fixtures without guessing a failing test.",
+  "selector_matrix_blob": "088b8d8644f5e152bb3a32c9293c50ea291acf04",
+  "files": [
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "git_blob": "60aa028220636d978047b32f5cc87023c0f6fd95",
+      "sha256": "d271ae228897b410073fdacb6780be3962021b0b7832aebd26e1a399f3554e2b",
+      "bytes": 21166
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "git_blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "sha256": "3b80a18629cdb1818ef8cfab64f95c0b1d09c93ae070442d23c211f3e39d2119",
+      "bytes": 6308
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "git_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "sha256": "a200978c3738c28b6dfbedbbac17ac68da55dc6774bc6f6c83769b5405b1ed73",
+      "bytes": 5149
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "git_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "sha256": "c0605b0e88ae1470056ae774fb5c8dafcecb0c7779d6d4d5f938d59c4099515c",
+      "bytes": 18697
+    },
+    {
+      "path": "carr-library/tests/operations/test_records.py",
+      "git_blob": "e03d5d91e99fb65224ec131ed1496ec04f90f52d",
+      "sha256": "6ca487d798334e794f5ed1fb4dc489e0c46a9b1be1575bd9162e11822ea0b551",
+      "bytes": 23485
+    },
+    {
+      "path": "carr-library/tests/operations/test_provider_records.py",
+      "git_blob": "66e7b21fbeb48dc0b1689c832985fe3c3239efbc",
+      "sha256": "5409ee37ebfd869144c92f4e94379c799253addd71337ebe64f52c3c1a59bb4c",
+      "bytes": 9467
+    },
+    {
+      "path": "carr-library/tests/reader/test_voice_preferences.py",
+      "git_blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "sha256": "d119d2850dd39ea1b75bd347557f99e4e6f6ff233dd7fd4aff310ef715f20e77",
+      "bytes": 5985
+    }
+  ],
+  "findings": [
+    {
+      "scope": "Offline bundle",
+      "observation": "Synthetic wheels and manifests use a per-test TemporaryDirectory. Two local git check_output sites have no call-specific timeout; the synthetic repository disables system/global Git configuration. No network Git command or install is invoked by those sites. The source inspection does not establish a hung Git process.",
+      "decision": "No timeout or suite removal is proposed from an unobserved local Git wait."
+    },
+    {
+      "scope": "Live playback fixtures and owner",
+      "observation": "The explicit single-CPU fixture reaches synthesis and playback preparation sequentially. SpeechSession.render_next exits the synthesis broker lease before prepare_playback requests its processing lease. Preparation has deadline/cancel checks and a 60-second broker wait; native cleanup retains its owner until acknowledged. SpeechSession.close uses a nonblocking session lock.",
+      "source_methods": [
+        {
+          "path": "carr-library/src/carr_library/reader/live_speech.py",
+          "git_blob": "01fe24523ffcd7befcbb59f06b975d4d064067fc",
+          "methods": [
+            "SpeechSession.render_next",
+            "SpeechSession.close"
+          ]
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/playback_processing.py",
+          "git_blob": "b139f6455be6a5661678498de52608eb7fe4e1e3",
+          "methods": [
+            "PreparedPlayback.pin",
+            "PreparedPlayback.release",
+            "PreparedPlayback.close",
+            "prepare_playback"
+          ]
+        }
+      ],
+      "decision": "The hypothesized nested single-CPU lease wait is not present in these methods."
+    },
+    {
+      "scope": "Modeled UI silence review",
+      "observation": "The UI pump and queued-completion poll have explicit 10/5-second limits. Its deliberate worker barrier uses stop.wait(5); finally releases the barrier, sets cancellation and waits for executor shutdown. Real PCM integration uses short synthetic speech with existing FFmpeg and a private output directory.",
+      "decision": "No missing modeled barrier release was found. Native cleanup failure can still require actual runtime diagnosis."
+    },
+    {
+      "scope": "Operation/provider records",
+      "observation": "Fixtures use private libraries, synthetic owner records/transport, bounded negative read cases and short real PCM/conversion cases. The explicit exclusive SQLite lock is rolled back and closed in finally. Saved records do not activate private ASR/model/provider runtimes.",
+      "decision": "No deterministic process/thread wait defect established by these inspected fixture paths."
+    },
+    {
+      "scope": "Voice preferences",
+      "observation": "Tests inspect current saved bytes, atomic preference updates, changed voice identity refusal and a forbidden runtime-discovery guard. They do not intentionally create a playback or worker process.",
+      "decision": "No wait-related source change justified."
+    }
+  ],
+  "metadata_probe": {
+    "supported": "GET commits/<sha>/check-runs on4201 and534",
+    "result": "Canceled focus/portable check outputs contain no title, summary or text; annotations_count is1.",
+    "unavailable": [
+      "GET check-runs/<id> is not an enabled fetch endpoint.",
+      "PR checks subresource returned404."
+    ],
+    "interpretation": "No annotation text, last active suite or cancellation initiator was received."
+  },
+  "execution": "NOT_RUN",
+  "limits": [
+    "This bounded source review does not identify the cancellation cause or assert that any selected test returned in a canceled run.",
+    "No PASS or case counts transfer between commits or runtime profiles.",
+    "The underlying general native cleanup implementation and prior seven-file Word/reading wait audit are not repeated here.",
+    "No source, test assertions, dependency, workflow, timeout, resource boundary or ref is changed by this review."
+  ]
+}

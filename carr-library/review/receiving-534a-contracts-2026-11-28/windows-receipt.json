@@ -1,0 +1,550 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "status": "TERMINAL_SUCCESS_ACTUAL_LOG",
+  "recorded_at_utc": "2026-11-28 16:49:30 UTC",
+  "run_id": 46158214504,
+  "run_attempt": 1,
+  "job_id": 141019443618,
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "os": "windows",
+  "actual_job_metadata": {
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T16:40:37Z",
+    "completed_at": "2026-11-28T16:47:10Z"
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-v3-contracts.yml",
+    "git_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb"
+  },
+  "policy": {
+    "git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "offline_required": true,
+    "loopback_only_explicit_numeric_selected_fixtures": true,
+    "suite_timeout_seconds": 600,
+    "job_timeout_minutes": 30
+  },
+  "log": {
+    "sha256": "e25416be418bd35a33fa7f1dee40f2eddf22ae7b4f2fa6b2f716a255f78894c8",
+    "bytes": 304552,
+    "first_line": "﻿2026-11-28T16:40:38.1054647Z Current runner version: '2.338.2'",
+    "last_nonempty_line": "2026-11-28T16:47:09.0489159Z Cleaning up orphan processes"
+  },
+  "source_checkout": {
+    "actual_git_log_head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+    "raw_witness": [
+      "2026-11-28T16:40:45.1305778Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+      "2026-11-28T16:40:45.1579921Z 534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9"
+    ]
+  },
+  "build": {
+    "wheel_filename": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2195177,
+    "wheel_sha256": "384821d4b67d558be5a2564b258edf5dde174d8f6abc355862b13b0d7fd4dde6",
+    "basis": "Actual pip wheel creation log; wheel/archive bytes not separately received"
+  },
+  "phases": [
+    {
+      "name": "source",
+      "n": 23,
+      "passed": 511,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/packaging/test_ci_check.py 2>&1 | tee v3-contract-results/source.txt",
+      "selector_multiset_matches_committed_workflow": true,
+      "rows": [
+        {
+          "verdict": "PASS",
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.48
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.88
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 12.72
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 28.08
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 32.2
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.52
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 8
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 48.09
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 30
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 59.19
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 17.66
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.64
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.22
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.11
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.62
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 19.86
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 108.22
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.02
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.41
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.48
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 46.56
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.59
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/packaging/test_ci_check.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 16.03
+        }
+      ]
+    },
+    {
+      "name": "installed",
+      "n": 22,
+      "passed": 466,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python -I -B scripts/ci_check.py --installed --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py 2>&1 | tee v3-contract-results/installed.txt",
+      "selector_multiset_matches_committed_workflow": true,
+      "rows": [
+        {
+          "verdict": "PASS",
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.34
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.08
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.8
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 26.33
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 31.5
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.33
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.98
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 47.42
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 30.08
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 57.47
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 17.52
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.62
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.81
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.05
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.56
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 19.56
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 107.11
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.94
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 45.41
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 5.61
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.47
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.47
+        }
+      ]
+    },
+    {
+      "name": "installed-loopback",
+      "n": 2,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "command": "python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee v3-contract-results/loopback.txt",
+      "selector_multiset_matches_committed_workflow": true,
+      "rows": [
+        {
+          "verdict": "PASS",
+          "suite": "tests/loopback/test_local_planning.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.97
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.89
+        }
+      ]
+    }
+  ],
+  "installed_identity": {
+    "declared_python_files": 391,
+    "complete_namespace_and_every_file_bytes_checked_by_executed_policy": true,
+    "successful_verdict_count": 24,
+    "per_file_runtime_rows_emitted": false,
+    "committed_inventory": "committed-python-inventory.json"
+  },
+  "artifact": {
+    "id": 15270919659,
+    "name": "carr-v3-contracts-windows-2022-534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9-1",
+    "size_in_bytes": 29418,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15270919659",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15270919659/zip",
+    "expired": false,
+    "created_at": "2026-11-28T16:47:06Z",
+    "expires_at": "2026-12-05T16:47:05Z",
+    "updated_at": "2026-11-28T16:47:06Z",
+    "digest": "sha256:3685b04295666935e78c4f77f6021c05cf5d675390ea4085f47956fbbde054bb",
+    "workflow_run": {
+      "id": 46158214504,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9"
+    },
+    "archive_bytes_received": false,
+    "qualification": "API metadata and uploaded artifact digest only; no unreceived archive-member claims"
+  },
+  "limits": [
+    "This receipt is bound to the actual 534a checkout, not the latest PR head listed in incidental pull-request metadata.",
+    "Source has 23 suites including ci_check; isolated installed has 22 suites and deliberately excludes ci_check.",
+    "The 45 numeric-loopback cases execute only in isolated installed mode; public network access is not qualified.",
+    "No native Word/Office, paid provider, physical playback, real NVDA, 2 GiB/50k scale acceptance, or whole application acceptance claim.",
+    "The complete declared Git inventory is not a list of emitted per-file runtime SHA256 rows. All counts above are parsed from this job's actual raw log."
+  ],
+  "additional_pytest_summaries": {
+    "source_ci_check": {
+      "passed": 45,
+      "subtests_passed": 24,
+      "raw_witness": "2026-11-28T16:44:15.0557559Z =================== 45 passed, 24 subtests passed in 15.68s ===================",
+      "strict_junit_cases_already_counted_in_source_total": true,
+      "subtests_added_to_source_total": false
+    }
+  }
+}

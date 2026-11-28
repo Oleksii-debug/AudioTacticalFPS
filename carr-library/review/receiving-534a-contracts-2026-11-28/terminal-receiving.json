@@ -1,0 +1,45 @@
+{
+  "schema": "carr-terminal-run-receiving/1",
+  "status": "TERMINAL_SUCCESS_BOTH_OS_ACTUAL_LOGS",
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "run_id": 46158214504,
+  "run_attempt": 1,
+  "recorded_at_utc": "2026-11-28 16:49:30 UTC",
+  "actual_run": {
+    "status": "completed",
+    "conclusion": "success",
+    "updated_at": "2026-11-28T16:47:11Z"
+  },
+  "jobs": [
+    {
+      "os": "linux",
+      "job_id": 141019443980,
+      "receipt": "linux-receipt.json",
+      "log": "linux-job.log",
+      "sha256": "febc27db750e7429ae25699c0af55e9c054ea040d9324380f622001b5487b715",
+      "bytes": 305193,
+      "source_cases": 511,
+      "installed_cases": 466,
+      "installed_loopback_cases": 45
+    },
+    {
+      "os": "windows",
+      "job_id": 141019443618,
+      "receipt": "windows-receipt.json",
+      "log": "windows-job.log",
+      "sha256": "e25416be418bd35a33fa7f1dee40f2eddf22ae7b4f2fa6b2f716a255f78894c8",
+      "bytes": 304552,
+      "source_cases": 511,
+      "installed_cases": 466,
+      "installed_loopback_cases": 45
+    }
+  ],
+  "qualification": [
+    "Every phase count comes from that OS job's actual strict verdict rows. No outcome transfers from a different head.",
+    "The same 23/22/2 selectors are individually matched to this committed workflow in both logs, with zero failed/skipped/nonzero-exit verdicts.",
+    "Both jobs emit 24 complete 391-file installed namespace/every-byte identity verdicts; the Git inventory separately identifies all declared committed files. Per-file runtime SHA rows were not emitted.",
+    "Artifact API names/sizes/digests are preserved. Archive bytes and members have not been received.",
+    "This contract workflow does not qualify the separate focused desktop/native suites, human NVDA/physical playback, paid services, or large capacity measurements."
+  ]
+}
