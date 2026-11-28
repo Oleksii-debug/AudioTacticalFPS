@@ -1,0 +1,377 @@
+name: Retire two superseded Resonance queued candidates
+
+on:
+  push:
+    branches: ['maintenance/retire-resonance-20261128']
+    paths: ['.github/workflows/retire-resonance-20261128.yml']
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: retire-resonance-20261128
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Review fixed queued candidates then request ordinary cancellation
+        timeout-minutes: 8
+        shell: bash
+        env:
+          CARR_ACTIONS_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import json
+          import os
+          import re
+          import ssl
+          import sys
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          
+          REPOSITORY = 'Oleksii-debug/AudioTacticalFPS'
+          REPOSITORY_ID = 1341777614
+          BRANCH = 'carr/v3-acceptance-integrated-20261128'
+          HEADS = (
+              'bc541e6c47bbf06aa30682fede47a715f6fc6fac',
+              '900d7e6cb28450b764a15428000f499ad52d3712',
+          )
+          FIXED_CURRENT_HEAD = '663fa78859b31b51012d222ae809e2954ca2e76f'
+          EXCLUDED_RUNS = frozenset({46161325131})  # Explicitly protected bc audio: never cancel.
+          MAINTENANCE_REF = 'refs/heads/maintenance/retire-resonance-20261128'
+          API = 'https://api.github.com'
+          PREFIX = '/repos/' + REPOSITORY
+          PR_PATH = PREFIX + '/pulls/213'
+          LIST_PATHS = tuple(PREFIX + '/actions/runs?' + urllib.parse.urlencode({
+              'head_sha': head, 'branch': BRANCH, 'per_page': 100, 'page': 1,
+          }) for head in HEADS)
+          MAX_JSON = 2 * 1024 * 1024
+          MAX_REQUESTS = 600
+          MAX_POSTS = 100
+          DEADLINE = time.monotonic() + 420.0
+          receipt = {
+              'schema': 'carr-superseded-queued-retirement/1',
+              'maintenance_source_sha': os.environ.get('GITHUB_SHA'),
+              'maintenance_run_id': os.environ.get('GITHUB_RUN_ID'),
+              'repository': REPOSITORY, 'branch': BRANCH, 'allowed_heads': list(HEADS),
+              'fixed_current_head_excluded': FIXED_CURRENT_HEAD,
+              'statically_excluded_runs': sorted(EXCLUDED_RUNS),
+              'race_limitation': (
+                  'The API has no conditional queued-only cancellation. Every observed '
+                  'running/completed run is preserved, but a run can start between the '
+                  'last GET and POST. This reversible race is accepted only for the two '
+                  'fixed superseded heads; no atomic guarantee is claimed.'
+              ),
+              'accepted_requests_are_not_terminal_confirmation': True,
+              'requests': 0, 'dry_decisions': [], 'rechecks': [], 'posts': [],
+              'final_observations': [],
+          }
+          
+          class Stop(Exception):
+              def __init__(self, code, *, http_status=None, uncertain_post=False):
+                  self.code = code
+                  self.http_status = http_status
+                  self.uncertain_post = uncertain_post
+          
+          def emit(value):
+              print(json.dumps(value, ensure_ascii=True, sort_keys=True,
+                               separators=(',', ':')), flush=True)
+          
+          def exact_repo(value):
+              return (type(value) is dict and value.get('id') == REPOSITORY_ID
+                      and value.get('full_name') == REPOSITORY)
+          
+          def number(value):
+              return type(value) is int and 0 < value < 10**18
+          
+          def run_path(identifier):
+              if not number(identifier):
+                  raise Stop('invalid_run_id')
+              return PREFIX + '/actions/runs/' + str(identifier)
+          
+          def run_reasons(run, live_head):
+              if type(run) is not dict:
+                  return ['invalid_run_object']
+              reasons = []
+              identifier, head = run.get('id'), run.get('head_sha')
+              if not number(identifier):
+                  reasons.append('invalid_run_id')
+              if identifier in EXCLUDED_RUNS:
+                  reasons.append('statically_excluded_run')
+              if not exact_repo(run.get('repository')) or not exact_repo(run.get('head_repository')):
+                  reasons.append('repository_outside_scope')
+              if run.get('head_branch') != BRANCH:
+                  reasons.append('branch_outside_scope')
+              if head not in HEADS:
+                  reasons.append('head_outside_scope')
+              if head in (FIXED_CURRENT_HEAD, live_head):
+                  reasons.append('current_head')
+              if run.get('status') not in ('queued', 'pending'):
+                  reasons.append('observed_nonqueued_run')
+              if run.get('conclusion') is not None:
+                  reasons.append('run_has_conclusion')
+              if run.get('event') not in ('push', 'pull_request'):
+                  reasons.append('event_outside_scope')
+              if not number(run.get('run_attempt')):
+                  reasons.append('invalid_run_attempt')
+              return reasons
+          
+          def job_reasons(payload, run):
+              if type(payload) is not dict or type(payload.get('jobs')) is not list:
+                  raise Stop('invalid_jobs_response')
+              jobs, total = payload['jobs'], payload.get('total_count')
+              if type(total) is not int or not 0 <= total <= 100 or total != len(jobs):
+                  raise Stop('incomplete_or_oversized_job_inventory')
+              identifiers = [j.get('id') if type(j) is dict else None for j in jobs]
+              if any(not number(value) for value in identifiers) or len(set(identifiers)) != len(jobs):
+                  raise Stop('invalid_or_duplicate_jobs')
+              for job in jobs:
+                  if job.get('run_id') != run['id'] or job.get('head_sha') != run['head_sha']:
+                      raise Stop('job_run_binding_mismatch')
+                  # GitHub sets started_at on queued jobs too; it is not execution proof.
+                  # Preserve any assigned runner, steps, completed job or nonqueued status.
+                  if (job.get('status') != 'queued' or job.get('conclusion') is not None
+                          or job.get('completed_at') is not None or job.get('steps') not in (None, [])
+                          or job.get('runner_id') != 0 or job.get('runner_name') not in (None, '')):
+                      return ['observed_started_or_nonqueued_job']
+              return []
+          
+          def brief(run, reasons, phase):
+              return {
+                  'phase': phase, 'id': run.get('id'), 'head_sha': run.get('head_sha'),
+                  'branch': run.get('head_branch'), 'status': run.get('status'),
+                  'conclusion': run.get('conclusion'), 'run_attempt': run.get('run_attempt'),
+                  'decision': 'PRESERVE' if reasons else 'CANDIDATE',
+                  'reasons': reasons,
+              }
+          
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise Stop('duplicate_json_key')
+                  result[key] = value
+              return result
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, response, code, message, headers, new_url):
+                  return None
+          
+          def api(path, *, cancel_id=None):
+              method = 'GET' if cancel_id is None else 'POST'
+              expected_run = re.fullmatch(re.escape(PREFIX) + r'/actions/runs/[1-9][0-9]{0,17}', path)
+              expected_jobs = re.fullmatch(
+                  re.escape(PREFIX) + r'/actions/runs/[1-9][0-9]{0,17}/jobs\?per_page=100&page=1', path)
+              if method == 'GET':
+                  if path not in (*LIST_PATHS, PR_PATH) and not expected_run and not expected_jobs:
+                      raise Stop('read_route_outside_scope')
+              elif (cancel_id in EXCLUDED_RUNS or path != run_path(cancel_id) + '/cancel'):
+                  raise Stop('cancel_route_outside_scope')
+              remaining = DEADLINE - time.monotonic()
+              if remaining <= 0 or receipt['requests'] >= MAX_REQUESTS:
+                  raise Stop('maintenance_budget_exhausted')
+              receipt['requests'] += 1
+              request = urllib.request.Request(API + path, data=b'' if method == 'POST' else None,
+                  method=method, headers={
+                      'Authorization': 'Bearer ' + token,
+                      'Accept': 'application/vnd.github+json',
+                      'X-GitHub-Api-Version': '2026-03-10',
+                      'User-Agent': 'carr-superseded-queued-retirement',
+                  })
+              try:
+                  with opener.open(request, timeout=min(10.0, remaining)) as response:
+                      expected = 202 if method == 'POST' else 200
+                      if response.status != expected:
+                          raise Stop('unexpected_http_status', http_status=response.status,
+                                     uncertain_post=method == 'POST')
+                      length = response.headers.get('Content-Length')
+                      if length is not None and (not length.isdecimal() or int(length) > MAX_JSON):
+                          raise Stop('invalid_or_oversized_http_body', uncertain_post=method == 'POST')
+                      raw = response.read(MAX_JSON + 1)
+                      if len(raw) > MAX_JSON:
+                          raise Stop('oversized_http_body', uncertain_post=method == 'POST')
+              except urllib.error.HTTPError as error:
+                  code = error.code
+                  error.close()
+                  raise Stop('github_forbidden' if code == 403 else 'http_refused',
+                             http_status=code) from None
+              except (urllib.error.URLError, TimeoutError, OSError):
+                  raise Stop('transport_failure', uncertain_post=method == 'POST') from None
+              if method == 'POST':
+                  return 202
+              try:
+                  result = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object,
+                                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError()))
+              except (UnicodeError, ValueError, RecursionError):
+                  raise Stop('invalid_json_response') from None
+              if type(result) is not dict:
+                  raise Stop('invalid_json_root')
+              return result
+          
+          def live_head():
+              value = api(PR_PATH)
+              head, base = value.get('head'), value.get('base')
+              if (value.get('number') != 213 or value.get('state') != 'open'
+                      or type(head) is not dict or type(base) is not dict
+                      or not exact_repo(head.get('repo')) or not exact_repo(base.get('repo'))
+                      or head.get('ref') != BRANCH
+                      or type(head.get('sha')) is not str
+                      or re.fullmatch(r'[0-9a-f]{40}', head['sha']) is None):
+                  raise Stop('live_pr_identity_mismatch')
+              return head['sha']
+          
+          def self_check():
+              fixture = {
+                  'id': 1, 'head_sha': HEADS[0], 'head_branch': BRANCH,
+                  'repository': {'id': REPOSITORY_ID, 'full_name': REPOSITORY},
+                  'head_repository': {'id': REPOSITORY_ID, 'full_name': REPOSITORY},
+                  'status': 'queued', 'conclusion': None, 'event': 'push', 'run_attempt': 1,
+              }
+              if run_reasons(fixture, FIXED_CURRENT_HEAD):
+                  raise Stop('guard_rejected_queued_fixture')
+              refused = [
+                  {'id': 46161325131}, {'head_sha': FIXED_CURRENT_HEAD},
+                  {'head_sha': '0' * 40}, {'head_branch': 'someone-elses-branch'},
+                  {'repository': {'id': 1, 'full_name': REPOSITORY}},
+                  {'head_repository': {'id': 1, 'full_name': REPOSITORY}},
+                  {'status': 'in_progress'}, {'status': 'completed'}, {'status': 'waiting'},
+                  {'conclusion': 'failure'}, {'event': 'workflow_dispatch'}, {'run_attempt': 0},
+              ]
+              for replacement in refused:
+                  if not run_reasons(dict(fixture, **replacement), FIXED_CURRENT_HEAD):
+                      raise Stop('guard_admitted_outside_fixture')
+              if not run_reasons(fixture, HEADS[0]):
+                  raise Stop('guard_admitted_moved_live_head')
+              job = {'id': 2, 'run_id': 1, 'head_sha': HEADS[0], 'status': 'queued',
+                     'conclusion': None, 'completed_at': None, 'steps': [], 'runner_id': 0,
+                     'runner_name': '', 'started_at': '2026-11-28T16:14:03Z'}
+              if job_reasons({'jobs': [job], 'total_count': 1}, fixture):
+                  raise Stop('guard_rejected_unassigned_queued_job')
+              for change in ({'status': 'in_progress'}, {'status': 'completed'},
+                             {'runner_id': 42}, {'steps': [{'status': 'in_progress'}]},
+                             {'completed_at': '2026-11-28T16:20:00Z'}):
+                  if not job_reasons({'jobs': [dict(job, **change)], 'total_count': 1}, fixture):
+                      raise Stop('guard_admitted_started_job')
+              return 20
+          
+          def main():
+              if (os.environ.get('GITHUB_REPOSITORY') != REPOSITORY
+                      or os.environ.get('GITHUB_EVENT_NAME') != 'push'
+                      or os.environ.get('GITHUB_REF') != MAINTENANCE_REF
+                      or re.fullmatch(r'[0-9a-f]{40}', os.environ.get('GITHUB_SHA', '')) is None
+                      or not os.environ.get('GITHUB_RUN_ID', '').isdecimal()):
+                  raise Stop('maintenance_event_outside_scope')
+              receipt['guard_checks'] = self_check()
+              current = live_head()
+              receipt['initial_live_pr_head'] = current
+              inventory, seen = [], set()
+              # Finish both bounded inventories and print the dry decisions before any POST.
+              for head, path in zip(HEADS, LIST_PATHS):
+                  response = api(path)
+                  rows, total = response.get('workflow_runs'), response.get('total_count')
+                  if (type(rows) is not list or type(total) is not int
+                          or not 0 <= total <= 100 or total != len(rows)):
+                      raise Stop('incomplete_or_oversized_run_inventory')
+                  for run in rows:
+                      if type(run) is not dict or not number(run.get('id')):
+                          raise Stop('invalid_run_inventory')
+                      if run['id'] in seen or run.get('head_sha') != head:
+                          raise Stop('duplicate_or_wrong_head_inventory')
+                      seen.add(run['id'])
+                      reasons = run_reasons(run, current)
+                      decision = brief(run, reasons, 'DRY_DECISION')
+                      receipt['dry_decisions'].append(decision)
+                      if not reasons:
+                          inventory.append(run)
+              emit({'phase': 'DRY_INVENTORY_COMPLETE', 'receipt': receipt})
+              for original in sorted(inventory, key=lambda run: run['id']):
+                  if len(receipt['posts']) >= MAX_POSTS:
+                      raise Stop('maximum_cancel_requests_reached')
+                  path = run_path(original['id'])
+                  first = api(path)
+                  current = live_head()
+                  reasons = run_reasons(first, current)
+                  if (first.get('id') != original['id'] or first.get('head_sha') != original['head_sha']
+                          or first.get('run_attempt') != original['run_attempt']):
+                      reasons.append('run_identity_or_attempt_changed')
+                  if not reasons:
+                      reasons += job_reasons(api(path + '/jobs?per_page=100&page=1'), first)
+                  if not reasons:
+                      # Re-read both live authority and run metadata after the job check.
+                      current = live_head()
+                      fresh = api(path)
+                      reasons += run_reasons(fresh, current)
+                      if (fresh.get('id') != original['id'] or fresh.get('head_sha') != original['head_sha']
+                              or fresh.get('run_attempt') != original['run_attempt']):
+                          reasons.append('run_identity_or_attempt_changed')
+                  else:
+                      fresh = first
+                  decision = brief(fresh, reasons, 'FINAL_RECHECK')
+                  decision['live_pr_head'] = current
+                  receipt['rechecks'].append(decision)
+                  emit(decision)
+                  if reasons:
+                      continue
+                  post = {'id': original['id'], 'head_sha': original['head_sha'],
+                          'last_observed_status': fresh['status'], 'outcome': 'INTENT_RECORDED'}
+                  receipt['posts'].append(post)
+                  emit({'phase': 'CANCEL_INTENT', **post})
+                  # Exactly one ordinary cancellation POST. Never force-cancel or retry.
+                  try:
+                      post['http_status'] = api(path + '/cancel', cancel_id=original['id'])
+                  except Stop as error:
+                      post['outcome'] = ('UNKNOWN_NO_RETRY' if error.uncertain_post
+                                         else 'REFUSED_NO_RETRY')
+                      raise
+                  except Exception:
+                      post['outcome'] = 'UNKNOWN_NO_RETRY'
+                      raise
+                  post['outcome'] = 'REQUEST_ACCEPTED'
+                  emit({'phase': 'CANCEL_RESPONSE', **post})
+              # One bounded readback per accepted request; no retries or success inference.
+              for post in receipt['posts']:
+                  if post['outcome'] != 'REQUEST_ACCEPTED':
+                      continue
+                  final = api(run_path(post['id']))
+                  if final.get('id') != post['id'] or final.get('head_sha') != post['head_sha']:
+                      raise Stop('final_observation_identity_mismatch')
+                  receipt['final_observations'].append({
+                      'id': post['id'], 'status': final.get('status'),
+                      'conclusion': final.get('conclusion'),
+                  })
+              receipt['status'] = 'REQUEST_PHASE_COMPLETE'
+              emit({'phase': 'FINAL_RECEIPT', 'receipt': receipt})
+          
+          token = os.environ.pop('CARR_ACTIONS_TOKEN', '')
+          opener = urllib.request.build_opener(
+              urllib.request.ProxyHandler({}), NoRedirect(),
+              urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+          try:
+              if not token or len(token) > 4096 or '\n' in token or '\r' in token:
+                  raise Stop('missing_or_invalid_workflow_token')
+              main()
+          except Stop as error:
+              receipt['status'] = 'STOPPED'
+              receipt['failure'] = {
+                  'code': error.code, 'http_status': error.http_status,
+                  'uncertain_post': error.uncertain_post, 'retry': 'NOT_ATTEMPTED',
+              }
+              emit({'phase': 'FINAL_RECEIPT', 'receipt': receipt})
+              sys.exit(1)
+          except Exception as error:
+              receipt['status'] = 'STOPPED'
+              receipt['failure'] = {'code': 'unexpected_local_error', 'type': type(error).__name__,
+                                    'retry': 'NOT_ATTEMPTED'}
+              emit({'phase': 'FINAL_RECEIPT', 'receipt': receipt})
+              sys.exit(1)
+          finally:
+              token = None
+          PY
