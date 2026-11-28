@@ -155,3 +155,13 @@ current metadata and never reactivates the historical source revision. Conflicti
 metadata, cancellation and consistency failures cannot silently alter source
 identity. Baseline failures and passing recovery cases are preserved in the
 committed regressions.
+
+## Optional review in already-open Word
+
+After a current formatting preview, **Already-open Word…** opens a separate
+review for inserting or editing managed citations and regenerating their
+bibliography. It uses this workbench's current reference scope, name convention,
+CSL processor and borrowed worker. The [Word bridge guide](WORD_BRIDGE.md)
+describes its optional Windows runtime, default-No confirmation, unchanged
+foreign fields, uncertain-result handling and pending actual Office acceptance.
+The existing saved-DOCX regeneration action remains independent.
