@@ -245,6 +245,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                         os.fsync(stream.fileno())
                         sync_directory(path.parent)
                     prefix, offset = opened.st_size, 0
+                    copied = hashlib.sha256()
                     chunks = self.fetch(url)
                     try:
                         for block in chunks:
@@ -268,11 +269,29 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                                     raise TrustError('The retained update prefix changed while copying.')
                                 resume['stamp'] = _download_stamp(after)
                                 _partial_unchanged(resume, stream)
+                            copied.update(block)
                             offset += len(block)
                         if offset != max_length:
                             raise TrustError('The source is shorter than the current signed target length.')
                         _partial_unchanged(resume, stream)
+                        # Windows can retain old timestamps while a write handle is
+                        # open. Compare actual copied bytes too; this detects local
+                        # mutation and never substitutes for signed TUF verification.
+                        stream.seek(0)
+                        observed, remaining = hashlib.sha256(), max_length
+                        while remaining:
+                            _cancel(cancelled)
+                            block = stream.read(min(65536, remaining))
+                            if not block:
+                                keep = True
+                                raise TrustError('The retained update prefix changed while copying.')
+                            observed.update(block)
+                            remaining -= len(block)
                         _cancel(cancelled)
+                        if stream.read(1) or observed.digest() != copied.digest():
+                            keep = True
+                            raise TrustError('The retained update prefix changed while copying.')
+                        _partial_unchanged(resume, stream)
                         stream.seek(0)
                         # Updater.download_target still verifies all signed lengths
                         # and hashes before copying this inert file to its candidate.
@@ -286,7 +305,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
             except BaseException:
                 # An unchanged pre-existing prefix is evidence for explicit review.
                 # A newly copied invalid target must not look like resumable success.
-                keep = existed and not appended
+                keep = keep or (existed and not appended)
                 raise
             finally:
                 if not keep and resume.get('stamp') is not None:

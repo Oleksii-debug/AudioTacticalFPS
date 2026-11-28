@@ -388,8 +388,28 @@ def test_linked_or_nonfile_partial_is_not_opened_for_resume(repository, tmp_path
         assert (partial / 'foreign.txt').read_bytes() == b'owned by someone else'
 
 
-def test_partial_mutation_during_resumed_copy_fails_before_target_publication(repository, tmp_path):
+@pytest.mark.parametrize('metadata_visibility', ['native', 'delayed'], ids=['native-times', 'delayed-times'])
+def test_partial_mutation_during_resumed_copy_fails_before_target_publication(
+        repository, tmp_path, monkeypatch, metadata_visibility):
+    from carr_library.security import updates
     client, review, partial, raw, target = _interrupted_target(repository, tmp_path)
+    if metadata_visibility == 'delayed':
+        # Keep real files, descriptors, sizes and inode/link checks. Only the
+        # timestamp observation is delayed, as Windows permits while writing.
+        original_file_info, original_fstat = updates.file_info, updates.os.fstat
+        before = original_file_info(partial)
+        identity = before.st_dev, before.st_ino
+        class DelayedTimes:
+            def __init__(self, actual):
+                self.actual = actual
+            def __getattr__(self, name):
+                if name in ('st_mtime_ns', 'st_ctime_ns'):
+                    return getattr(before, name)
+                return getattr(self.actual, name)
+        def delayed(actual):
+            return DelayedTimes(actual) if (actual.st_dev, actual.st_ino) == identity else actual
+        monkeypatch.setattr(updates, 'file_info', lambda path: delayed(original_file_info(path)))
+        monkeypatch.setattr(updates.os, 'fstat', lambda fd: delayed(original_fstat(fd)))
     changed = []
     def mutate():
         if not changed and partial.exists() and partial.stat().st_size > 65536:
