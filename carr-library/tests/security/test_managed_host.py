@@ -79,7 +79,10 @@ def host(tmp_path, monkeypatch):
         flags=SimpleNamespace(isolated=1), dont_write_bytecode=True, pycache_prefix=None)
     distribution = importlib.metadata.Distribution.at(metadata)
     selected = []
+    original_distribution = importlib.metadata.distribution
     def lookup(name):
+        if name != 'universal-research-library':
+            return original_distribution(name)
         selected.append(name)
         assert name == 'universal-research-library'
         return distribution
