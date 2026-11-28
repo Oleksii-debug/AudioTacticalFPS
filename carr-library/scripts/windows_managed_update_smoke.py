@@ -169,14 +169,22 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     profile = 'native-managed-' + token
     anchor = WindowsVaultAnchor('carr/provider/' + profile + '/' + token,
         sha256(str(root).encode('utf-8')).hexdigest(), product=policy.product, profile_id=profile)
-    provisioned = finished = False
+    pending_token = uuid.uuid4().hex
+    pending_profile = 'native-managed-pending-' + pending_token
+    pending_anchor = WindowsVaultAnchor('carr/provider/' + pending_profile + '/' + pending_token,
+        sha256((str(root) + '\0pending').encode('utf-8')).hexdigest(),
+        product=policy.product, profile_id=pending_profile)
+    provisioned = pending_provisioned = finished = False
     try:
         # Explicitly provision only this random, temporary native test identity.
         anchor.vault.put(anchor.vault_reference, anchor.vault_binding,
                          anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))))
         provisioned = True
+        pending_anchor.vault.put(pending_anchor.vault_reference, pending_anchor.vault_binding,
+                                 pending_anchor.encode(Anchor()))
+        pending_provisioned = True
         transaction = ManagedUpdateTransaction(app, root, work / 'update recovery',
-            policy, anchor, native, idle_lease=nullcontext)
+            policy, anchor, native, pending_anchor=pending_anchor, idle_lease=nullcontext)
         python_a = root / 'app/.venv/Scripts/python.exe'
         ready, release = work / 'held-A-ready', work / 'held-A-release'
         try:
@@ -281,6 +289,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     finally:
         if provisioned and finished:
             # Never delete any preexisting credential or reset a production anchor.
+            if pending_provisioned:
+                pending_anchor.vault.delete(pending_anchor.vault_reference, pending_anchor.vault_binding)
             anchor.vault.delete(anchor.vault_reference, anchor.vault_binding)
         elif provisioned:
             # Keep this isolated test anchor if recovery may still be needed;
@@ -289,6 +299,9 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
                 schema=1, status='ATTENTION', program=str(root),
                 recovery_work=str(work / 'update recovery'), reference=anchor.reference,
                 binding=anchor.binding, product=anchor.product, profile_id=anchor.profile_id,
+                pending_reference=pending_anchor.reference, pending_binding=pending_anchor.binding,
+                pending_profile_id=pending_anchor.profile_id,
+                pending_protected_anchor=('RETAINED_FOR_REVIEW' if pending_provisioned else 'NOT_PROVISIONED'),
                 protected_anchor='RETAINED_FOR_REVIEW'), indent=2) + '\n', encoding='utf-8')
 
 
