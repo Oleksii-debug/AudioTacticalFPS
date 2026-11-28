@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from time import monotonic
+from time import perf_counter as monotonic
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from .models import JobReport, Plan, Scope, canonical, local_path, text
@@ -258,10 +258,14 @@ class AssistantService:
     def run(self, identity, *, cancelled=lambda: False, progress=None):
         with self.store.lock(identity):
             record, plan = self._load(identity)
-            started = monotonic()
+            # Python 3.11 Windows monotonic uses a coarse tick counter. Keep
+            # this patch seam, but use the high-resolution monotonic counter.
+            # A positive limit smaller than this float's precision expires at
+            # the initial instant instead of admitting an expired first step.
+            deadline = monotonic() + plan.scope.max_seconds
             def stopped():
                 return (bool(cancelled()) or self.store.control(identity) != 'run'
-                        or monotonic() - started > plan.scope.max_seconds)
+                        or monotonic() >= deadline)
             def persist():
                 self.store.save(record)
             record['status'] = 'running'
