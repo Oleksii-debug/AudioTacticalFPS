@@ -1,0 +1,17 @@
+{
+  "schema": "carr.actual-collection-failure-repair/1",
+  "source_commit": "71a44ba4ea015881a0a0ebecd845a7152cba45d6",
+  "source_tree": "4bd930d0efd52ab7f1eeac7f3d74ec8e36621111",
+  "run_id": 46150568292,
+  "job_id": 140996089908,
+  "conclusion": "failure",
+  "failed_step": "Compile the exact source and regression entrypoints",
+  "observed": "SyntaxError: expected ':' in src/carr_library/ui/keyboard_settings.py line624",
+  "repair": "Restore the missing colon on the exact legacy keymap existence guard. No behavior, test, authority, or Counter change.",
+  "source_log_sha256": "7174a78b87d2f2d69cd782b97cb3e7027e9a9be3561dc686512601e9e144ea1e",
+  "test_collection": "NOT_RUN",
+  "runtime_acceptance": "NOT_RUN",
+  "artifact_status": "No ci-results directory was created before compilation failed; complete job log retained and hashed.",
+  "changed_test_files": [],
+  "qualification": "NOT_QUALIFIED"
+}

@@ -621,7 +621,7 @@ def migrate_legacy_keymap(manager, legacy_ids):
             manager.load_notice = ('The canonical keyboard preferences were kept unchanged. '
                 'Review Options, Keyboard shortcuts before using them. ' + str(exc))
             return False
-    if not (manager.store.path.parent / FILENAME).exists()
+    if not (manager.store.path.parent / FILENAME).exists():
         return False
     try:
         legacy_store = KeybindingStore(manager.store.path.parent)
