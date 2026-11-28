@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source_only": true,
-  "windows_cases": 48,
-  "linux_cases": 49,
+  "windows_cases": 65,
+  "linux_cases": 66,
   "ci_counter": {
     "tests.packaging.test_ci_check.CIEntrypointTests": {
       "test_pass": 1,
@@ -59,6 +59,27 @@
       "test_session_close_suppresses_an_inflight_snapshot": 1,
       "test_diagnostic_capture_and_write_errors_do_not_raise_or_print_data": 1,
       "test_disabling_scheduled_dump_keeps_arguments_and_end_of_options": 1
+    },
+    "tests.packaging.test_ci_check.CurrentOwnedSpoolTests": {
+      "test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup": 1,
+      "test_owned_runner_accepts_probe_directory_and_explicit_timeout": 1,
+      "test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence": 1,
+      "test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close": 1,
+      "test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup": 1,
+      "test_control_signals_propagate_only_after_real_spooled_child_quiescence": 1,
+      "test_actual_spool_close_errors_preserve_timeout_and_control_signals": 1,
+      "test_actual_spool_close_error_cannot_turn_success_into_a_pass": 1,
+      "test_unconfirmed_family_retains_actual_regular_spools_without_relay": 1
+    },
+    "tests.packaging.test_ci_check.InstalledIdentityTests": {
+      "test_declared_wheel_python_excludes_unshipped_developer_probe": 1,
+      "test_changed_shipped_python_is_rejected": 1,
+      "test_missing_shipped_python_is_rejected": 1,
+      "test_unexpected_installed_python_is_rejected": 1,
+      "test_source_shadowing_is_rejected": 1,
+      "test_missing_application_root_cannot_shrink_installed_verification": 1,
+      "test_installed_sync_caller_runs_real_origin_and_offline_child_contract": 1,
+      "test_installed_sync_caller_cannot_bypass_changed_installed_bytes": 1
     }
   },
   "linux_fork_counter": {
@@ -72,5 +93,36 @@
     "filelock": "3.29.0",
     "platformdirs": "4.10.0"
   },
-  "scope": "Synthetic current runner and real fork ownership only; no product/installer qualification transfer."
+  "scope": "Synthetic current runner and real fork ownership only; no product/installer qualification transfer.",
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "4ac14a739b1060b9e7df28f89fb00e5f5f7ea128",
+    "previous_current_population": {
+      "windows_cases": 48,
+      "linux_cases": 49
+    },
+    "current_population": {
+      "windows_cases": 65,
+      "linux_cases": 66
+    },
+    "changed_module_git_blobs": {
+      "tests/packaging/test_ci_check.py": "83fe1bc4fd7f96b12084effbd5bf33f819734efa"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {},
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "qualified_functions_sha256": "e43e010949719b5cc837dc6a7d4069a8b9419cc4e7a4da0ce1d5786f42368eee",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

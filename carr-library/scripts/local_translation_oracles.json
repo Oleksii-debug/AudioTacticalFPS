@@ -1,26 +1,30 @@
 {
   "schema": 1,
-  "required_cases_per_population": 324,
+  "required_cases_per_population": 328,
   "existing_cases_per_population": 286,
-  "local_loopback_cases_per_population": 38,
+  "local_loopback_cases_per_population": 42,
   "local_functions": {
     "tests.loopback.test_translation_local_adapter": {
-      "test_local_profile_refuses_remote_destinations_and_credentials": 9,
-      "test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation": 1,
-      "test_pair_direction_glossary_price_and_credentials_are_refused_before_local_execution": 1,
-      "test_local_typed_request_cannot_be_sent_with_a_google_request_or_remote_permission": 1,
-      "test_resumed_local_job_checks_exact_direction_inventory_before_another_request": 6,
       "test_accepted_local_response_keeps_pre_request_inventory_even_if_cache_disappears": 1,
-      "test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt": 3,
-      "test_local_detection_requires_one_finite_bounded_receipt": 6,
-      "test_local_structured_job_cannot_drop_its_immutable_source_context": 1,
-      "test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority": 1,
       "test_actual_cli_local_review_queue_run_and_offline_export": 1,
-      "test_live_decoded_local_receipt_tampering_blocks_export_without_recontact": 1,
-      "test_local_scopes_use_existing_children_and_passive_complete_backup": 2,
-      "test_local_current_ui_controllers_require_exact_review_and_zero_cost": 2,
+      "test_actual_cli_local_review_queue_run_and_offline_export_structured_v4": 1,
+      "test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt": 3,
+      "test_cli_scoped_local_preview_queue_run_export_uses_current_catalog": 1,
       "test_cli_stale_saved_review_does_not_send_a_local_request": 1,
-      "test_cli_scoped_local_preview_queue_run_export_uses_current_catalog": 1
+      "test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority": 1,
+      "test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority_structured_v4": 1,
+      "test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation": 1,
+      "test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation_structured_v4": 1,
+      "test_live_decoded_local_receipt_tampering_blocks_export_without_recontact": 1,
+      "test_local_current_ui_controllers_require_exact_review_and_zero_cost": 2,
+      "test_local_detection_requires_one_finite_bounded_receipt": 6,
+      "test_local_profile_refuses_remote_destinations_and_credentials": 9,
+      "test_local_scopes_use_existing_children_and_passive_complete_backup": 2,
+      "test_local_structured_job_cannot_drop_its_immutable_source_context": 1,
+      "test_local_structured_job_cannot_drop_its_immutable_source_context_structured_v4": 1,
+      "test_local_typed_request_cannot_be_sent_with_a_google_request_or_remote_permission": 1,
+      "test_pair_direction_glossary_price_and_credentials_are_refused_before_local_execution": 1,
+      "test_resumed_local_job_checks_exact_direction_inventory_before_another_request": 6
     }
   },
   "native_flows": [
@@ -35,5 +39,38 @@
   ],
   "actual_local_engine": "NOT_RUN",
   "translation_quality": "NOT_QUALIFIED",
-  "canonical_shared_restore_cases": 18
+  "canonical_shared_restore_cases": 18,
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "a954839a9e373b60f13f35b16c57d7160e43750c",
+    "previous_current_population": {
+      "required_cases_per_population": 324,
+      "local_loopback_cases_per_population": 38
+    },
+    "current_population": {
+      "required_cases_per_population": 328,
+      "local_loopback_cases_per_population": 42
+    },
+    "changed_module_git_blobs": {
+      "tests/loopback/test_translation_local_adapter.py": "d44312f3a8d4b63b25556c882e22def61c8c03d0"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "existing_cases_per_population": 286,
+      "canonical_shared_restore_cases": 18
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

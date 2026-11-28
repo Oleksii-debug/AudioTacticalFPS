@@ -2,7 +2,7 @@
   "schema": 1,
   "feature": "Explicit manifest-pinned local voice helper through current registry",
   "base": "43f6908c82982630c85e6b72ebf7b940dfb06b45",
-  "total_cases": 121,
+  "total_cases": 122,
   "fixture_multipliers": 1,
   "tests": {
     "tests/audio/test_local_voice_helper.py": {
@@ -62,12 +62,13 @@
       "test_legacy_archive_failure_preserves_source_and_retries_without_partial_final": 2
     },
     "tests/ui/test_engine_settings.py": {
-      "test_selecting_another_profile_clears_previous_registration_authority": 1,
-      "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker": 1,
       "test_changed_manifest_error_preserves_registration_review_and_never_reports_success": 1,
       "test_close_waits_for_cancelled_verification_before_releasing_modal": 1,
       "test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install": 1,
-      "test_studio_default_pipeline_resolves_music_only_through_local_profiles": 1
+      "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker": 1,
+      "test_selecting_another_profile_clears_previous_registration_authority": 1,
+      "test_studio_default_pipeline_resolves_music_only_through_local_profiles": 1,
+      "test_studio_default_pipeline_resolves_music_only_through_local_profiles_exact_broker_binding": 1
     }
   },
   "native": {
@@ -119,5 +120,37 @@
   },
   "status": "DECLARED_REQUIRES_ACTUAL_EXECUTION",
   "post_settlement_cleanup_cases": 10,
-  "prior_total_cases": 111
+  "prior_total_cases": 111,
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "0abbf468f44c13b7237c188cdd212cb5e7dfbf20",
+    "previous_current_population": {
+      "total_cases": 121
+    },
+    "current_population": {
+      "total_cases": 122
+    },
+    "changed_module_git_blobs": {
+      "tests/ui/test_engine_settings.py": "508c25872e362e8b770dc553b04f56d8ac9f65e8"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "fixture_multipliers": 1,
+      "post_settlement_cleanup_cases": 10,
+      "prior_total_cases": 111
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

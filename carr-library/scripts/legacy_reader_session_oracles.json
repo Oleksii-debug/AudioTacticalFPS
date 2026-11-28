@@ -2,48 +2,55 @@
   "schema": 1,
   "feature": "Canonical historical reader-session recovery through current history store",
   "base": "bf85c5ecbfee9e45068192d40e8cc8584f95986b",
-  "total_cases": 111,
+  "total_cases": 136,
   "fixture_multipliers": 1,
   "tests": {
     "tests/reader/test_legacy_reading_import.py": {
-      "test_saved_cursor_and_redo_are_kept_without_full_revision_snapshots": 1,
+      "test_byte_and_file_inventory_limits_apply_before_additional_publication": 1,
+      "test_cancellation_checks_redo_history_as_well_as_saved_cursor": 1,
       "test_complete_500_step_history_stays_compact_and_forks_only_selected_revision": 1,
       "test_exact_released_legacy_anchor_dialects_preserve_all_positions": 2,
-      "test_invalid_or_mixed_histories_fail_before_any_state_publication": 22,
-      "test_cancellation_checks_redo_history_as_well_as_saved_cursor": 1,
-      "test_same_rewritten_words_never_gain_exact_source_alignment": 1,
-      "test_store_deduplicates_exact_raw_history_and_retains_it_across_forks": 1,
-      "test_same_semantic_json_with_different_bytes_retains_exact_original_files": 1,
-      "test_imported_projects_require_retained_history_and_immutable_origin": 1,
-      "test_workspace_filter_carries_multi_position_identity": 1,
-      "test_legacy_project_versions_keep_original_schema_without_empty_origin_field": 1,
-      "test_saved_audio_handoff_carries_immutable_multi_position_origin": 1,
       "test_hardlinked_external_snapshot_and_retained_archive_are_rejected": 1,
+      "test_imported_projects_require_retained_history_and_immutable_origin": 1,
+      "test_invalid_or_mixed_histories_fail_before_any_state_publication": 22,
+      "test_invalid_reader_session_never_becomes_a_retained_history": 15,
       "test_late_competing_archive_is_never_replaced_or_deleted": 1,
-      "test_byte_and_file_inventory_limits_apply_before_additional_publication": 1,
-      "test_retry_completes_directory_sync_after_archive_move_committed": 1
+      "test_legacy_project_versions_keep_original_schema_without_empty_origin_field": 1,
+      "test_reader_session_envelope_retains_exact_bytes_redo_and_inert_presentation": 2,
+      "test_retry_completes_directory_sync_after_archive_move_committed": 1,
+      "test_same_rewritten_words_never_gain_exact_source_alignment": 1,
+      "test_same_semantic_json_with_different_bytes_retains_exact_original_files": 1,
+      "test_saved_audio_handoff_carries_immutable_multi_position_origin": 1,
+      "test_saved_cursor_and_redo_are_kept_without_full_revision_snapshots": 1,
+      "test_store_deduplicates_exact_raw_history_and_retains_it_across_forks": 1,
+      "test_workspace_filter_carries_multi_position_identity": 1
     },
     "tests/storage/test_legacy_reading_backup.py": {
+      "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1,
+      "test_active_canonical_reader_writer_prevents_complete_backup": 1,
+      "test_archived_workspace_is_retained_but_not_silently_activated": 1,
       "test_historical_positions_survive_actual_backup_restore_and_rebackup": 1,
-      "test_old_project_format_survives_beside_imported_provenance": 1,
+      "test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup": 4,
+      "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
       "test_missing_history_fails_before_backup_publication": 1,
-      "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1,
+      "test_new_canonical_session_during_copy_prevents_partial_complete_snapshot": 1,
+      "test_old_project_format_survives_beside_imported_provenance": 1,
       "test_project_origin_must_match_retained_selected_revision": 1,
       "test_source_bytes_are_reauthenticated_before_historical_activation": 1,
-      "test_archived_workspace_is_retained_but_not_silently_activated": 1,
-      "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
-      "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1
+      "test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import": 1,
+      "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1
     },
     "tests/ui/test_reading_import.py": {
-      "test_explicit_historical_selection_saves_exact_archive_then_opens_existing_editor": 1,
-      "test_cancelling_any_review_stage_keeps_both_original_and_store_unchanged": 3,
-      "test_scope_changes_cannot_publish_or_open_into_new_library": 3,
-      "test_late_cancelled_worker_result_never_launches_editor_or_new_save": 1,
       "test_a_previous_cancel_latch_does_not_disable_a_new_explicit_import": 1,
-      "test_invalid_new_title_fails_before_retaining_a_history": 1,
-      "test_retained_history_reopens_original_cursor_and_redo_without_original_file": 1,
       "test_busy_frame_rejects_a_second_import_without_opening_native_picker": 1,
-      "test_installation_is_idempotent_and_registers_semantic_commands_without_hotkeys": 1
+      "test_cancelling_any_review_stage_keeps_both_original_and_store_unchanged": 3,
+      "test_current_history_action_discovers_canonical_recovery_envelope_without_running_saved_voice": 1,
+      "test_explicit_historical_selection_saves_exact_archive_then_opens_existing_editor": 1,
+      "test_installation_is_idempotent_and_registers_semantic_commands_without_hotkeys": 1,
+      "test_invalid_new_title_fails_before_retaining_a_history": 1,
+      "test_late_cancelled_worker_result_never_launches_editor_or_new_save": 1,
+      "test_retained_history_reopens_original_cursor_and_redo_without_original_file": 1,
+      "test_scope_changes_cannot_publish_or_open_into_new_library": 3
     },
     "tests/reader/test_legacy_reader_session.py": {
       "test_envelope_retains_exact_bytes_all_revisions_and_passive_observations": 8,
@@ -112,5 +119,37 @@
       "carr_library.audio.jobs"
     ]
   },
-  "status": "DECLARED_REQUIRES_ACTUAL_EXECUTION"
+  "status": "DECLARED_REQUIRES_ACTUAL_EXECUTION",
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "dda39c5f7669af54e095ecacccb00ace2625e4d4",
+    "previous_current_population": {
+      "total_cases": 111
+    },
+    "current_population": {
+      "total_cases": 136
+    },
+    "changed_module_git_blobs": {
+      "tests/reader/test_legacy_reading_import.py": "b322b6b6c9334e7875d77d2efb60f3f9431d535e",
+      "tests/storage/test_legacy_reading_backup.py": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d",
+      "tests/ui/test_reading_import.py": "91803345d38ad66587b5c177ba74b2ab165331ff"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "fixture_multipliers": 1
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

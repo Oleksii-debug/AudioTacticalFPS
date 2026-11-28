@@ -32,25 +32,28 @@
       "test_legacy_archive_failure_preserves_source_and_retries_without_partial_final": 2
     },
     "tests/ui/test_progress_view.py": {
-      "test_real_measured_events_drive_bar_and_verified_only_completion_without_focus_moves": 1,
-      "test_indeterminate_cancellation_never_invents_a_percentage": 1,
-      "test_concurrent_parent_and_subtask_selection_keeps_separate_measurements": 1,
-      "test_preferences_roundtrip_and_changed_root_leave_both_settings_safe": 1,
-      "test_failed_persistence_still_mutes_immediately_but_does_not_unmute": 1,
-      "test_invalid_saved_settings_stay_untouched_and_audio_is_off": 1,
-      "test_notification_environment_uses_same_shared_media_scope_and_close_is_idempotent": 1,
-      "test_off_default_does_not_create_an_audio_thread": 1,
-      "test_semantic_commands_preserve_custom_binding_and_busy_menu_states": 1,
       "test_actual_background_exceptions_are_distinct_and_context_is_restored": 3,
       "test_actual_returned_commit_survives_late_cancel_and_late_ui_failure": 1,
-      "test_existing_service_pending_outcomes_do_not_announce_completion": 4,
       "test_actual_submit_failure_closes_reporter_and_restores_controls": 1,
+      "test_actual_worker_result_callback_survives_an_unavailable_progress_observer": 2,
       "test_cancelled_queued_future_closes_progress_even_during_host_shutdown": 1,
-      "test_observer_failure_cannot_retry_or_undo_the_returned_result": 1,
-      "test_explicit_failed_service_result_is_not_labeled_complete": 1,
+      "test_concurrent_parent_and_subtask_selection_keeps_separate_measurements": 1,
+      "test_existing_service_pending_outcomes_do_not_announce_completion": 4,
       "test_existing_void_commit_contract_uses_domain_completion_after_real_publication": 1,
+      "test_explicit_failed_service_result_is_not_labeled_complete": 1,
+      "test_failed_busy_observer_restores_actual_host_controls_without_retry": 1,
+      "test_failed_new_start_never_reuses_or_finalizes_prior_host_reporter": 1,
+      "test_failed_observer_start_still_returns_actual_host_result_once": 1,
+      "test_failed_persistence_still_mutes_immediately_but_does_not_unmute": 1,
+      "test_indeterminate_cancellation_never_invents_a_percentage": 1,
+      "test_invalid_saved_settings_stay_untouched_and_audio_is_off": 1,
+      "test_notification_environment_uses_same_shared_media_scope_and_close_is_idempotent": 1,
+      "test_observer_failure_cannot_retry_or_undo_the_returned_result": 1,
+      "test_off_default_does_not_create_an_audio_thread": 1,
       "test_operation_terminal_receipt_is_not_completed_twice": 1,
-      "test_actual_worker_result_callback_survives_an_unavailable_progress_observer": 2
+      "test_preferences_roundtrip_and_changed_root_leave_both_settings_safe": 1,
+      "test_real_measured_events_drive_bar_and_verified_only_completion_without_focus_moves": 1,
+      "test_semantic_commands_preserve_custom_binding_and_busy_menu_states": 1
     },
     "tests/ui/test_progress_compatibility.py": {
       "test_canonical_progress_choices_load_without_rewriting_or_voice_authority": 4,
@@ -97,7 +100,7 @@
       "test_restored_progress_selection_cannot_activate_a_missing_machine_registration": 1
     }
   },
-  "total_cases": 146,
+  "total_cases": 149,
   "retained_cases": 122,
   "new_cases": 24,
   "helpers": [
@@ -158,5 +161,36 @@
   "model_inference": "NOT_RUN",
   "model_quality": "NOT_QUALIFIED",
   "physical_audio": "NOT_RUN",
-  "nvda": "NOT_RUN"
+  "nvda": "NOT_RUN",
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "a472cf309385fa7c0a208f29e1ed1ec040e4a2b2",
+    "previous_current_population": {
+      "total_cases": 146
+    },
+    "current_population": {
+      "total_cases": 149
+    },
+    "changed_module_git_blobs": {
+      "tests/ui/test_progress_view.py": "70e5923d34865797f412c7648b679cdc832d764f"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "retained_cases": 122,
+      "new_cases": 24
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }
