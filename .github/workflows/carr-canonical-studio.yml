@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: carr-canonical-studio-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   portable:
