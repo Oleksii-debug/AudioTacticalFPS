@@ -2,7 +2,7 @@
   "schema": "carr-integrated-diagnostic-history/1",
   "prepared_for_source": "663fa78859b31b51012d222ae809e2954ca2e76f",
   "prepared_for_tree": "52d385bfd36fa86797191b8046b28f26a731da51",
-  "recorded_at_utc": "2026-11-28 16:23:57 UTC",
+  "recorded_at_utc": "2026-11-28 16:40:51 UTC",
   "rules": [
     "Every row binds only its exact recorded source and invocation.",
     "Strict totals are case occurrences across complete runner invocations; repeated source, installed or packaging suites must not be added into a unique-test claim.",
@@ -618,6 +618,292 @@
       "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
       "source_transfer_allowed": false,
       "scope_note": "69 handoff + 26 controller + 16 UI + 47 host = 158 cases per mode; source and isolated installed both passed, with 380 declared source files. Current candidate requires 169 cases and 397 declared source files."
+    },
+    {
+      "scope": "semantic corpus Windows; literal CLI fixture failure",
+      "head_sha": "7e4e0c5375d7d83ae0416c820e73111163018b70",
+      "run_id": 46160288885,
+      "job_id": 141025865553,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46160288885",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46160288885/job/141025865553",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 274139,
+        "sha256_of_decoded_utf8": "3ce5b276da1054e2e4dd0c9fa2a749594dc6f318fc1e820b7cb49664dc3cd358"
+      },
+      "strict_invocation_totals": {
+        "suites": 22,
+        "passed": 540,
+        "failed": 6,
+        "skipped": 0
+      },
+      "strict_failures": [
+        {
+          "suite": "tests/e2e/test_search_pages_cli.py",
+          "passed": 19,
+          "failed": 3,
+          "skipped": 0,
+          "pytest_exit": 1
+        },
+        {
+          "suite": "tests/e2e/test_search_pages_cli.py",
+          "passed": 19,
+          "failed": 3,
+          "skipped": 0,
+          "pytest_exit": 1
+        }
+      ],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "270 passed and three failed per mode, zero skips. Core41 passed in both modes on Windows as on Linux. Only the same incorrect full-sentence assertion for one-word literal search failed. Fixture correction34e886 is included in663; no new product failure."
+    },
+    {
+      "scope": "native vector candidate Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325147,
+      "job_id": 141029071483,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325147",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325147/job/141029071483",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 61870,
+        "sha256_of_decoded_utf8": "b4488b182fa52e535ec78429f985716d060537dfaa976551325783d0180a1eda"
+      },
+      "strict_invocation_totals": {
+        "suites": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "native_profiles": [
+        {
+          "rows": 1000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.0010029999999687789,
+          "native_p95_seconds": 0.0011925000000019281,
+          "exact_python_p50_seconds": 0.07777520000001914,
+          "exact_python_p95_seconds": 0.08048429999996642,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.2492942758068892e-7,
+          "image_bytes": 3211264,
+          "logical_file_bytes": 4747321,
+          "parent_peak_rss_bytes": 35192832,
+          "resume_child_peak_rss_bytes": 26648576,
+          "resume_seconds": 0.060787499999946704,
+          "cancel_cleanup_seconds": 0.3709403000000293
+        },
+        {
+          "rows": 10000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.008793299999979354,
+          "native_p95_seconds": 0.010241400000040812,
+          "exact_python_p50_seconds": 0.7660768999999163,
+          "exact_python_p95_seconds": 0.7807474999999613,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.5292546909351223e-7,
+          "image_bytes": 17592320,
+          "logical_file_bytes": 32952377,
+          "parent_peak_rss_bytes": 36892672,
+          "resume_child_peak_rss_bytes": 28454912,
+          "resume_seconds": 0.7075426999999763,
+          "cancel_cleanup_seconds": 0.3668734000000313
+        },
+        {
+          "rows": 50000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.04624490000003334,
+          "native_p95_seconds": 0.04695000000003802,
+          "exact_python_p50_seconds": 3.8170127999999295,
+          "exact_python_p95_seconds": 3.8383812000000717,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.8292650691420498e-7,
+          "image_bytes": 79900672,
+          "logical_file_bytes": 156700729,
+          "parent_peak_rss_bytes": 39845888,
+          "resume_child_peak_rss_bytes": 34402304,
+          "resume_seconds": 3.656212499999924,
+          "cancel_cleanup_seconds": 0.42962020000004486
+        }
+      ],
+      "scope_note": "Actual native candidate on synthetic384D vectors, with seven queries per profile and five warm native repeats. Not a production backend or real neural/language quality test; no aggregate process-tree RSS, cold-cache timing or native OS egress trace claim.",
+      "durable_detail_file": "20261128-bc541-native-vector-actual.json"
+    },
+    {
+      "scope": "native vector candidate Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325147,
+      "job_id": 141029071723,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325147",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325147/job/141029071723",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 62382,
+        "sha256_of_decoded_utf8": "36a716683e5ed92b0c6955af05e4591b48908d49baa585f440f620e02de59700"
+      },
+      "strict_invocation_totals": {
+        "suites": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "native_profiles": [
+        {
+          "rows": 1000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.0004988759999946524,
+          "native_p95_seconds": 0.000998574999997004,
+          "exact_python_p50_seconds": 0.04908193599999322,
+          "exact_python_p95_seconds": 0.06486107599999968,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.2492942758068892e-7,
+          "image_bytes": 3211264,
+          "logical_file_bytes": 4747321,
+          "parent_peak_rss_bytes": 36921344,
+          "resume_child_peak_rss_bytes": 35835904,
+          "resume_seconds": 0.03948930800000028,
+          "cancel_cleanup_seconds": 0.2534753810000012
+        },
+        {
+          "rows": 10000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.0050842520000031755,
+          "native_p95_seconds": 0.00605506999998795,
+          "exact_python_p50_seconds": 0.4944021569999961,
+          "exact_python_p95_seconds": 0.4982328920000043,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.5292546909351223e-7,
+          "image_bytes": 17592320,
+          "logical_file_bytes": 32952377,
+          "parent_peak_rss_bytes": 37986304,
+          "resume_child_peak_rss_bytes": 36937728,
+          "resume_seconds": 0.4860918109999943,
+          "cancel_cleanup_seconds": 0.30415279199999645
+        },
+        {
+          "rows": 50000,
+          "dimension": 384,
+          "checks": 11,
+          "native_p50_seconds": 0.026200442999993356,
+          "native_p95_seconds": 0.027137311999979374,
+          "exact_python_p50_seconds": 2.4801036220000015,
+          "exact_python_p95_seconds": 2.4869582270000024,
+          "exact_identity_recall": 1,
+          "maximum_score_error": 1.8292650691420498e-7,
+          "image_bytes": 79900672,
+          "logical_file_bytes": 156700729,
+          "parent_peak_rss_bytes": 41152512,
+          "resume_child_peak_rss_bytes": 37986304,
+          "resume_seconds": 2.4813358719999883,
+          "cancel_cleanup_seconds": 0.304329727999999
+        }
+      ],
+      "scope_note": "Actual native candidate on synthetic384D vectors, with seven queries per profile and five warm native repeats. Not a production backend or real neural/language quality test; no aggregate process-tree RSS, cold-cache timing or native OS egress trace claim.",
+      "durable_detail_file": "20261128-bc541-native-vector-actual.json"
+    },
+    {
+      "scope": "V3 contracts Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325129,
+      "job_id": 141029071440,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325129",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325129/job/141029071440",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 305639,
+        "sha256_of_decoded_utf8": "13aa5b6284bff8f9b171d9747679b970e6b781583dbc135e028526af250f7aec"
+      },
+      "strict_invocation_totals": {
+        "suites": 47,
+        "passed": 1035,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "47 strict source/installed suite invocations and1035 case occurrences passed,0 failed/skipped. These are contract tests, not proof that private engines, accounts or all135 language capabilities ran."
+    },
+    {
+      "scope": "V3 contracts Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325129,
+      "job_id": 141029071676,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325129",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325129/job/141029071676",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 306331,
+        "sha256_of_decoded_utf8": "d58741c18682dd863f253ca5437796ea09f7d8e3ad62d16eb66c86542af471f0"
+      },
+      "strict_invocation_totals": {
+        "suites": 47,
+        "passed": 1035,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "47 strict source/installed suite invocations and1035 case occurrences passed,0 failed/skipped. These are contract tests, not proof that private engines, accounts or all135 language capabilities ran."
+    },
+    {
+      "scope": "independent EPUB/DAISY structural conformance Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325041,
+      "job_id": 141029070991,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325041",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325041/job/141029070991",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 101691,
+        "sha256_of_decoded_utf8": "31a2c83ac9538ee2ce12e9aea09eab499b97e013013be313b791565a4aaa8f49"
+      },
+      "strict_invocation_totals": {
+        "suites": 1,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "13 strict installed cases. Three EPUB3.3 publications passed pinned EPUBCheck5.3 with no errors/warnings; deliberate invalid file was refused. Three DAISY outputs passed offline DTD structure validation. Full DAISY rules, external readers, WCAG, listening and NVDA are not qualified.",
+      "durable_detail_file": "20261128-bc541-audio-publication-actual.json"
+    },
+    {
+      "scope": "native audio/studio Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325131,
+      "job_id": 141029071703,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325131",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325131/job/141029071703",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 1627877,
+        "sha256_of_decoded_utf8": "bc7c5a7374ba30e5ffdf2545d25d049005347dafb7dac45f446e7638801d84bd"
+      },
+      "strict_invocation_totals": {
+        "suites": 83,
+        "passed": 1707,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "83 strict suite invocations,1707 passed,0 failed/skipped. Separate actual Windows controls, SAPI PCM and FFmpeg receipts are retained. Physical playback was UNAVAILABLE because the runner reports no output device. Microphone, listening, NVDA, neural-quality and real Google/account qualifications remain NOT_RUN.",
+      "durable_detail_file": "20261128-bc541-audio-publication-actual.json"
     }
   ]
 }

@@ -1,0 +1,2267 @@
+{
+  "schema": "carr-native-vector-actual-history/1",
+  "source_commit": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+  "qualification": "HISTORICAL_CANDIDATE_ONLY; not an adopted product backend",
+  "runs": [
+    {
+      "scope": "native vector candidate Windows",
+      "run_id": 46161325147,
+      "job_id": 141029071483,
+      "complete_log_sha256": "b4488b182fa52e535ec78429f985716d060537dfaa976551325783d0180a1eda",
+      "actual_report": {
+        "actual_neural_quality": "NOT_RUN",
+        "adoption": "NOT_ENABLED; measured candidate review required",
+        "candidate": "sqlite-vec",
+        "native_os_network_trace": "NOT_RUN",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "profiles": [
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.2530553999999938,
+              "cancelled": true,
+              "elapsed_seconds": 0.3709403000000293,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 3092,
+                  "returncode": 1,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                0.07859150000001591,
+                0.07777520000001914,
+                0.08048429999996642,
+                0.07902200000000903,
+                0.07646090000002914,
+                0.07607340000004115,
+                0.07603990000006888
+              ],
+              "p50": 0.07777520000001914,
+              "p95": 0.08048429999996642
+            },
+            "image": {
+              "bytes": 3211264,
+              "sha256": "8083e7db8fc592b3903784fbdc22b655e8014336a47dc412f7c0cf9a9e38a23e"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.19658560000004854,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 3048,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 4747321,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.0013123000001087348,
+                0.001048099999934493,
+                0.0010025000000268847,
+                0.0010012000000187982,
+                0.0009962999999970634,
+                0.0011914000000388114,
+                0.0009933999999702792,
+                0.0010041000000455824,
+                0.0010081000000354834,
+                0.0010055999999849519,
+                0.001132299999994757,
+                0.0010906999999633626,
+                0.0010202999999364692,
+                0.000998299999992014,
+                0.000978300000042509,
+                0.0011925000000019281,
+                0.0010029999999687789,
+                0.0009818999999424705,
+                0.000978300000042509,
+                0.0009865000000672808,
+                0.0011842999999771564,
+                0.0010066999999480686,
+                0.0009960999999520936,
+                0.0010307999999668027,
+                0.001007999999956155,
+                0.0011839000000009037,
+                0.0010055999999849519,
+                0.0009992999999894892,
+                0.000989099999969767,
+                0.0009869000000435335,
+                0.0011888999999882799,
+                0.0010016999999606924,
+                0.0009801999999581312,
+                0.000989600000025348,
+                0.000990300000012212
+              ],
+              "p50": 0.0010029999999687789,
+              "p95": 0.0011925000000019281
+            },
+            "parent_peak_rss_bytes": 35192832,
+            "queries": [
+              {
+                "cutoff_score": 0.115417409678054,
+                "exact": [
+                  1,
+                  2,
+                  256,
+                  964,
+                  265,
+                  204,
+                  638,
+                  779,
+                  697,
+                  236
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.379345390827851e-8,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  256,
+                  964,
+                  265,
+                  204,
+                  638,
+                  779,
+                  697,
+                  236
+                ]
+              },
+              {
+                "cutoff_score": 0.13094743345865503,
+                "exact": [
+                  17,
+                  386,
+                  255,
+                  856,
+                  928,
+                  654,
+                  336,
+                  632,
+                  661,
+                  786
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 8.724116895564293e-8,
+                "query": 1,
+                "returned": [
+                  17,
+                  386,
+                  255,
+                  856,
+                  928,
+                  654,
+                  336,
+                  632,
+                  661,
+                  786
+                ]
+              },
+              {
+                "cutoff_score": 0.11996178392530832,
+                "exact": [
+                  101,
+                  122,
+                  927,
+                  77,
+                  338,
+                  847,
+                  709,
+                  142,
+                  339,
+                  532
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 7.806871576976349e-8,
+                "query": 2,
+                "returned": [
+                  101,
+                  122,
+                  927,
+                  77,
+                  338,
+                  847,
+                  709,
+                  142,
+                  339,
+                  532
+                ]
+              },
+              {
+                "cutoff_score": 0.12394720465047267,
+                "exact": [
+                  503,
+                  916,
+                  998,
+                  106,
+                  936,
+                  878,
+                  806,
+                  209,
+                  45,
+                  955
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.2420334821738876e-7,
+                "query": 3,
+                "returned": [
+                  503,
+                  916,
+                  998,
+                  106,
+                  936,
+                  878,
+                  806,
+                  209,
+                  45,
+                  955
+                ]
+              },
+              {
+                "cutoff_score": 0.10968031344871139,
+                "exact": [
+                  991,
+                  874,
+                  22,
+                  364,
+                  430,
+                  346,
+                  340,
+                  950,
+                  130,
+                  952
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 8.370337362118008e-8,
+                "query": 4,
+                "returned": [
+                  991,
+                  874,
+                  22,
+                  364,
+                  430,
+                  346,
+                  340,
+                  950,
+                  130,
+                  952
+                ]
+              },
+              {
+                "cutoff_score": 0.11112609822785456,
+                "exact": [
+                  382,
+                  828,
+                  341,
+                  608,
+                  903,
+                  559,
+                  707,
+                  775,
+                  223,
+                  560
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.2492942758068892e-7,
+                "query": 5,
+                "returned": [
+                  382,
+                  828,
+                  341,
+                  608,
+                  903,
+                  559,
+                  707,
+                  775,
+                  223,
+                  560
+                ]
+              },
+              {
+                "cutoff_score": 0.11285088427593017,
+                "exact": [
+                  262,
+                  645,
+                  868,
+                  199,
+                  875,
+                  828,
+                  836,
+                  708,
+                  465,
+                  12
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.76453784912179e-8,
+                "query": 6,
+                "returned": [
+                  262,
+                  645,
+                  868,
+                  199,
+                  875,
+                  828,
+                  836,
+                  708,
+                  465,
+                  12
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6",
+                    "rows": 1000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a",
+                    "version": "0.1.9"
+                  },
+                  "position": 1000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 26648576,
+                "seconds": 0.060787499999946704
+              },
+              "elapsed_seconds": 0.1636190000000397,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 6984,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 1000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 1536000,
+              "dimension": 384,
+              "generation_seconds": 0.10782510000001366,
+              "rows": 1000,
+              "sha256": "45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a"
+            },
+            "status": "PASS"
+          },
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.2530978000000914,
+              "cancelled": true,
+              "elapsed_seconds": 0.3668734000000313,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2516,
+                  "returncode": 1,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                0.7660768999999163,
+                0.7736499000000094,
+                0.7641049000000066,
+                0.7807474999999613,
+                0.7675683000001072,
+                0.7618739999999207,
+                0.7538370000000896
+              ],
+              "p50": 0.7660768999999163,
+              "p95": 0.7807474999999613
+            },
+            "image": {
+              "bytes": 17592320,
+              "sha256": "8a3d1b9fe8ef46f7b236f941217865fb0ba44ed93ab015089483dcec8412fbf0"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.13969839999992928,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 5812,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 32952377,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.010018400000035399,
+                0.008807499999988977,
+                0.008724299999926188,
+                0.008737700000096993,
+                0.008743799999933799,
+                0.010154799999895658,
+                0.008720799999991868,
+                0.00877909999996973,
+                0.008683800000085284,
+                0.008810699999912686,
+                0.010169599999926504,
+                0.008786600000007638,
+                0.008828499999935957,
+                0.008672400000023117,
+                0.008716000000049462,
+                0.010093200000028446,
+                0.009095100000081402,
+                0.008999799999969582,
+                0.00874409999994441,
+                0.008745599999997467,
+                0.010241400000040812,
+                0.008753500000011627,
+                0.008793299999979354,
+                0.008680899999944813,
+                0.008744699999965633,
+                0.010321099999941907,
+                0.008883500000024469,
+                0.008786500000041997,
+                0.008840299999974377,
+                0.008737300000007053,
+                0.010128200000053766,
+                0.008830299999999625,
+                0.008782200000041485,
+                0.008904400000005808,
+                0.008838100000048144
+              ],
+              "p50": 0.008793299999979354,
+              "p95": 0.010241400000040812
+            },
+            "parent_peak_rss_bytes": 36892672,
+            "queries": [
+              {
+                "cutoff_score": 0.15427362499972846,
+                "exact": [
+                  1,
+                  2,
+                  2377,
+                  256,
+                  5758,
+                  9648,
+                  7535,
+                  7485,
+                  8951,
+                  964
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.379345390827851e-8,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  2377,
+                  256,
+                  5758,
+                  9648,
+                  7535,
+                  7485,
+                  8951,
+                  964
+                ]
+              },
+              {
+                "cutoff_score": 0.16651843477511058,
+                "exact": [
+                  17,
+                  9467,
+                  386,
+                  2138,
+                  4769,
+                  1633,
+                  9550,
+                  1041,
+                  7771,
+                  4750
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.3421750416631184e-7,
+                "query": 1,
+                "returned": [
+                  17,
+                  9467,
+                  386,
+                  2138,
+                  4769,
+                  1633,
+                  9550,
+                  1041,
+                  7771,
+                  4750
+                ]
+              },
+              {
+                "cutoff_score": 0.1594509415819819,
+                "exact": [
+                  101,
+                  1110,
+                  5829,
+                  6210,
+                  6373,
+                  6874,
+                  9166,
+                  3040,
+                  9098,
+                  1792
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.0241579476155671e-7,
+                "query": 2,
+                "returned": [
+                  101,
+                  1110,
+                  5829,
+                  6210,
+                  6373,
+                  6874,
+                  9166,
+                  3040,
+                  9098,
+                  1792
+                ]
+              },
+              {
+                "cutoff_score": 0.15460381183226388,
+                "exact": [
+                  503,
+                  7708,
+                  9721,
+                  9616,
+                  8865,
+                  3502,
+                  916,
+                  3690,
+                  1285,
+                  2172
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.212096016564253e-8,
+                "query": 3,
+                "returned": [
+                  503,
+                  7708,
+                  9721,
+                  9616,
+                  8865,
+                  3502,
+                  916,
+                  3690,
+                  1285,
+                  2172
+                ]
+              },
+              {
+                "cutoff_score": 0.15896675479744873,
+                "exact": [
+                  991,
+                  7390,
+                  874,
+                  7348,
+                  8612,
+                  6591,
+                  9738,
+                  7376,
+                  4492,
+                  4862
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.942173251342723e-8,
+                "query": 4,
+                "returned": [
+                  991,
+                  7390,
+                  874,
+                  7348,
+                  8612,
+                  6591,
+                  9738,
+                  7376,
+                  4492,
+                  4862
+                ]
+              },
+              {
+                "cutoff_score": 0.15965164872125517,
+                "exact": [
+                  1438,
+                  1647,
+                  6910,
+                  5117,
+                  9778,
+                  7376,
+                  4532,
+                  382,
+                  5561,
+                  6582
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.5292546909351223e-7,
+                "query": 5,
+                "returned": [
+                  1438,
+                  1647,
+                  6910,
+                  5117,
+                  9778,
+                  7376,
+                  4532,
+                  382,
+                  5561,
+                  6582
+                ]
+              },
+              {
+                "cutoff_score": 0.1527549302292034,
+                "exact": [
+                  5544,
+                  6336,
+                  4587,
+                  8437,
+                  2110,
+                  3703,
+                  6633,
+                  1903,
+                  262,
+                  6291
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.961194246035696e-8,
+                "query": 6,
+                "returned": [
+                  5544,
+                  6336,
+                  4587,
+                  8437,
+                  2110,
+                  3703,
+                  6633,
+                  1903,
+                  262,
+                  6291
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6",
+                    "rows": 10000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df",
+                    "version": "0.1.9"
+                  },
+                  "position": 10000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 28454912,
+                "seconds": 0.7075426999999763
+              },
+              "elapsed_seconds": 0.8218365999999833,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2572,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 10000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 15360000,
+              "dimension": 384,
+              "generation_seconds": 1.0645911000000297,
+              "rows": 10000,
+              "sha256": "86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df"
+            },
+            "status": "PASS"
+          },
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.25290180000001783,
+              "cancelled": true,
+              "elapsed_seconds": 0.42962020000004486,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 5932,
+                  "returncode": 1,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                3.821631400000001,
+                3.8383812000000717,
+                3.8141602999999122,
+                3.8124456000000464,
+                3.785740099999998,
+                3.818441699999994,
+                3.8170127999999295
+              ],
+              "p50": 3.8170127999999295,
+              "p95": 3.8383812000000717
+            },
+            "image": {
+              "bytes": 79900672,
+              "sha256": "a849780e4e4ad5931617e36ed305716581e073745b3ad8c80d3ce020a37fa0d9"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.19224739999992835,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2040,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 156700729,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.04680730000006861,
+                0.04631830000005266,
+                0.04614030000004732,
+                0.046220399999924666,
+                0.04617699999994329,
+                0.046721199999979035,
+                0.04633230000001731,
+                0.045943899999997484,
+                0.04618259999995189,
+                0.04695000000003802,
+                0.04675090000000637,
+                0.04626259999997728,
+                0.0461109000000306,
+                0.04616569999996045,
+                0.04624490000003334,
+                0.046903100000008635,
+                0.04639190000000326,
+                0.0463488000000325,
+                0.046169999999960964,
+                0.046082999999953245,
+                0.04663170000003447,
+                0.046197800000072675,
+                0.04607579999992595,
+                0.04640000000006239,
+                0.046245699999985845,
+                0.04671140000004925,
+                0.04614389999994728,
+                0.04596409999999196,
+                0.04602209999995921,
+                0.04601709999997183,
+                0.046913399999994,
+                0.04607429999998658,
+                0.04636040000002595,
+                0.04711720000000241,
+                0.04621830000007776
+              ],
+              "p50": 0.04624490000003334,
+              "p95": 0.04695000000003802
+            },
+            "parent_peak_rss_bytes": 39845888,
+            "queries": [
+              {
+                "cutoff_score": 0.17877228312034885,
+                "exact": [
+                  1,
+                  2,
+                  11247,
+                  35772,
+                  34583,
+                  2377,
+                  30399,
+                  15027,
+                  16539,
+                  21655
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.3802588369471458e-7,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  11247,
+                  35772,
+                  34583,
+                  2377,
+                  30399,
+                  15027,
+                  16539,
+                  21655
+                ]
+              },
+              {
+                "cutoff_score": 0.1803394659141791,
+                "exact": [
+                  17,
+                  32789,
+                  33830,
+                  34302,
+                  25447,
+                  13215,
+                  24455,
+                  9467,
+                  386,
+                  16387
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.0889966367555459e-7,
+                "query": 1,
+                "returned": [
+                  17,
+                  32789,
+                  33830,
+                  34302,
+                  25447,
+                  13215,
+                  24455,
+                  9467,
+                  386,
+                  16387
+                ]
+              },
+              {
+                "cutoff_score": 0.17541049347040172,
+                "exact": [
+                  101,
+                  23132,
+                  27242,
+                  1110,
+                  26316,
+                  17874,
+                  5829,
+                  30123,
+                  25953,
+                  25300
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.1066069918741483e-7,
+                "query": 2,
+                "returned": [
+                  101,
+                  23132,
+                  27242,
+                  1110,
+                  26316,
+                  17874,
+                  5829,
+                  30123,
+                  25953,
+                  25300
+                ]
+              },
+              {
+                "cutoff_score": 0.17293337969350112,
+                "exact": [
+                  503,
+                  43503,
+                  7708,
+                  10589,
+                  31039,
+                  9721,
+                  26526,
+                  46580,
+                  40787,
+                  9616
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 5.346761514091192e-8,
+                "query": 3,
+                "returned": [
+                  503,
+                  43503,
+                  7708,
+                  10589,
+                  31039,
+                  9721,
+                  26526,
+                  46580,
+                  40787,
+                  9616
+                ]
+              },
+              {
+                "cutoff_score": 0.17898814428729656,
+                "exact": [
+                  991,
+                  35974,
+                  31073,
+                  26848,
+                  7390,
+                  30329,
+                  36079,
+                  32888,
+                  874,
+                  16132
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.8292650691420498e-7,
+                "query": 4,
+                "returned": [
+                  991,
+                  35974,
+                  31073,
+                  26848,
+                  7390,
+                  30329,
+                  36079,
+                  32888,
+                  874,
+                  16132
+                ]
+              },
+              {
+                "cutoff_score": 0.17382476425767163,
+                "exact": [
+                  23497,
+                  1438,
+                  16339,
+                  1647,
+                  6910,
+                  24515,
+                  39472,
+                  34981,
+                  28767,
+                  16760
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.305761735681532e-7,
+                "query": 5,
+                "returned": [
+                  23497,
+                  1438,
+                  16339,
+                  1647,
+                  6910,
+                  24515,
+                  39472,
+                  34981,
+                  28767,
+                  16760
+                ]
+              },
+              {
+                "cutoff_score": 0.17924744496134623,
+                "exact": [
+                  39046,
+                  33962,
+                  38039,
+                  19859,
+                  22805,
+                  13500,
+                  5544,
+                  12311,
+                  19222,
+                  35065
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.1315556661117832e-7,
+                "query": 6,
+                "returned": [
+                  39046,
+                  33962,
+                  38039,
+                  19859,
+                  22805,
+                  13500,
+                  5544,
+                  12311,
+                  19222,
+                  35065
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6",
+                    "rows": 50000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6",
+                    "version": "0.1.9"
+                  },
+                  "position": 50000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 34402304,
+                "seconds": 3.656212499999924
+              },
+              "elapsed_seconds": 3.8232778999999937,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 4592,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 50000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 76800000,
+              "dimension": 384,
+              "generation_seconds": 5.34975709999992,
+              "rows": 50000,
+              "sha256": "0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6"
+            },
+            "status": "PASS"
+          }
+        ],
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "python_network": "denied after explicit acquisition",
+        "runtime": {
+          "acquisition": "explicit pinned official release; no runtime dependency or backend enabled",
+          "architecture": "AMD64",
+          "archive_bytes": 143162,
+          "archive_members": 1,
+          "archive_sha256": "51581189d52066b4dfc6631f6d7a3eab7dedc2260656ab09ca97ab3fb8165983",
+          "archive_url": "https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-loadable-windows-x86_64.tar.gz",
+          "license_sha256": "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea",
+          "native_bytes": 289280,
+          "native_file": "vec0.dll",
+          "native_sha256": "fcf98662a7ad9dce394b96a88f91032047823831b951c76636787c312a6476e6",
+          "platform": "Windows",
+          "schema": 1,
+          "upstream_commit": "e9f598abfa0c06b328d8fe5da9c3760cce74be10",
+          "version": "0.1.9"
+        },
+        "schema": 1,
+        "sqlite": "3.45.1",
+        "status": "PASS",
+        "upstream_commit": "e9f598abfa0c06b328d8fe5da9c3760cce74be10",
+        "version": "0.1.9"
+      }
+    },
+    {
+      "scope": "native vector candidate Linux",
+      "run_id": 46161325147,
+      "job_id": 141029071723,
+      "complete_log_sha256": "36a716683e5ed92b0c6955af05e4591b48908d49baa585f440f620e02de59700",
+      "actual_report": {
+        "actual_neural_quality": "NOT_RUN",
+        "adoption": "NOT_ENABLED; measured candidate review required",
+        "candidate": "sqlite-vec",
+        "native_os_network_trace": "NOT_RUN",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "profiles": [
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.2023595539999974,
+              "cancelled": true,
+              "elapsed_seconds": 0.2534753810000012,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2323,
+                  "returncode": -15,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                0.06486107599999968,
+                0.04909440800000198,
+                0.0486404069999935,
+                0.04906129799999803,
+                0.048966163000002894,
+                0.049139350000004356,
+                0.04908193599999322
+              ],
+              "p50": 0.04908193599999322,
+              "p95": 0.06486107599999968
+            },
+            "image": {
+              "bytes": 3211264,
+              "sha256": "396c2c51bd69217c47be42c089d8056a568240c658890caf4968e5e85ff15366"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.08280983999999592,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2317,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 4747321,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.0016013279999924634,
+                0.000998574999997004,
+                0.0005406149999913623,
+                0.0004988759999946524,
+                0.0004671599999994669,
+                0.00094203400000481,
+                0.0005617999999998347,
+                0.00047783700000536555,
+                0.0004875519999956168,
+                0.0004779619999908391,
+                0.0008878180000095881,
+                0.0005353109999930439,
+                0.0004968329999996968,
+                0.000466469999992114,
+                0.00048785600000655904,
+                0.0009176420000045482,
+                0.0005619229999922482,
+                0.0005021110000029694,
+                0.00046872699999767065,
+                0.0004962929999976495,
+                0.0008733930000062173,
+                0.0005633490000036545,
+                0.000489579999992884,
+                0.0005057809999868823,
+                0.00047551099999054713,
+                0.0008322650000138765,
+                0.0005722759999997606,
+                0.0004899200000068049,
+                0.0004875830000088399,
+                0.00046560399999862057,
+                0.0008790999999916949,
+                0.0005455240000031836,
+                0.0004827340000019831,
+                0.0004839980000070909,
+                0.0004656870000019353
+              ],
+              "p50": 0.0004988759999946524,
+              "p95": 0.000998574999997004
+            },
+            "parent_peak_rss_bytes": 36921344,
+            "queries": [
+              {
+                "cutoff_score": 0.115417409678054,
+                "exact": [
+                  1,
+                  2,
+                  256,
+                  964,
+                  265,
+                  204,
+                  638,
+                  779,
+                  697,
+                  236
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.379345390827851e-8,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  256,
+                  964,
+                  265,
+                  204,
+                  638,
+                  779,
+                  697,
+                  236
+                ]
+              },
+              {
+                "cutoff_score": 0.13094743345865503,
+                "exact": [
+                  17,
+                  386,
+                  255,
+                  856,
+                  928,
+                  654,
+                  336,
+                  632,
+                  661,
+                  786
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 8.724116895564293e-8,
+                "query": 1,
+                "returned": [
+                  17,
+                  386,
+                  255,
+                  856,
+                  928,
+                  654,
+                  336,
+                  632,
+                  661,
+                  786
+                ]
+              },
+              {
+                "cutoff_score": 0.11996178392530832,
+                "exact": [
+                  101,
+                  122,
+                  927,
+                  77,
+                  338,
+                  847,
+                  709,
+                  142,
+                  339,
+                  532
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 7.806871576976349e-8,
+                "query": 2,
+                "returned": [
+                  101,
+                  122,
+                  927,
+                  77,
+                  338,
+                  847,
+                  709,
+                  142,
+                  339,
+                  532
+                ]
+              },
+              {
+                "cutoff_score": 0.12394720465047267,
+                "exact": [
+                  503,
+                  916,
+                  998,
+                  106,
+                  936,
+                  878,
+                  806,
+                  209,
+                  45,
+                  955
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.2420334821738876e-7,
+                "query": 3,
+                "returned": [
+                  503,
+                  916,
+                  998,
+                  106,
+                  936,
+                  878,
+                  806,
+                  209,
+                  45,
+                  955
+                ]
+              },
+              {
+                "cutoff_score": 0.10968031344871139,
+                "exact": [
+                  991,
+                  874,
+                  22,
+                  364,
+                  430,
+                  346,
+                  340,
+                  950,
+                  130,
+                  952
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 8.370337362118008e-8,
+                "query": 4,
+                "returned": [
+                  991,
+                  874,
+                  22,
+                  364,
+                  430,
+                  346,
+                  340,
+                  950,
+                  130,
+                  952
+                ]
+              },
+              {
+                "cutoff_score": 0.11112609822785456,
+                "exact": [
+                  382,
+                  828,
+                  341,
+                  608,
+                  903,
+                  559,
+                  707,
+                  775,
+                  223,
+                  560
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.2492942758068892e-7,
+                "query": 5,
+                "returned": [
+                  382,
+                  828,
+                  341,
+                  608,
+                  903,
+                  559,
+                  707,
+                  775,
+                  223,
+                  560
+                ]
+              },
+              {
+                "cutoff_score": 0.11285088427593017,
+                "exact": [
+                  262,
+                  645,
+                  868,
+                  199,
+                  875,
+                  828,
+                  836,
+                  708,
+                  465,
+                  12
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.76453784912179e-8,
+                "query": 6,
+                "returned": [
+                  262,
+                  645,
+                  868,
+                  199,
+                  875,
+                  828,
+                  836,
+                  708,
+                  465,
+                  12
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8",
+                    "rows": 1000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a",
+                    "version": "0.1.9"
+                  },
+                  "position": 1000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 35835904,
+                "seconds": 0.03948930800000028
+              },
+              "elapsed_seconds": 0.1014254289999883,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2320,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 1000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 1536000,
+              "dimension": 384,
+              "generation_seconds": 0.07177836399999649,
+              "rows": 1000,
+              "sha256": "45188acf9d166671078346d9d0dee3b30fb3fe0af26341bd868283995f80da4a"
+            },
+            "status": "PASS"
+          },
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.20252330000000995,
+              "cancelled": true,
+              "elapsed_seconds": 0.30415279199999645,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2334,
+                  "returncode": -15,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                0.4928705300000047,
+                0.49438072999998894,
+                0.4944021569999961,
+                0.4915451980000114,
+                0.4982328920000043,
+                0.49479405200000315,
+                0.4949954669999954
+              ],
+              "p50": 0.4944021569999961,
+              "p95": 0.4982328920000043
+            },
+            "image": {
+              "bytes": 17592320,
+              "sha256": "0209f729aab5d5d3741d7b3ce29fee341d98e79db0b7c2205e7c4045feecfa4e"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.08311602099999504,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2326,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 32952377,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.006271784999995589,
+                0.005469059999995807,
+                0.005150794000002179,
+                0.004990785000003939,
+                0.004839923000005797,
+                0.00605506999998795,
+                0.005432437999999706,
+                0.005151503999996976,
+                0.0050593570000074806,
+                0.004916649999998413,
+                0.005929199999997081,
+                0.00532983899999806,
+                0.005054114999992976,
+                0.004878872999995565,
+                0.004815362999991635,
+                0.005798720999990792,
+                0.005282278999999335,
+                0.005014221999999791,
+                0.004879517000006217,
+                0.004798063999999158,
+                0.005976402000001713,
+                0.005366608999992195,
+                0.005138955999996142,
+                0.0049552069999947435,
+                0.004850415000007047,
+                0.00590276800001277,
+                0.005320863999997982,
+                0.0050842520000031755,
+                0.004921729999992408,
+                0.004836406000009674,
+                0.00590060400000425,
+                0.005305611000011368,
+                0.004987120999999206,
+                0.004827700000006985,
+                0.004725974999999494
+              ],
+              "p50": 0.0050842520000031755,
+              "p95": 0.00605506999998795
+            },
+            "parent_peak_rss_bytes": 37986304,
+            "queries": [
+              {
+                "cutoff_score": 0.15427362499972846,
+                "exact": [
+                  1,
+                  2,
+                  2377,
+                  256,
+                  5758,
+                  9648,
+                  7535,
+                  7485,
+                  8951,
+                  964
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.379345390827851e-8,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  2377,
+                  256,
+                  5758,
+                  9648,
+                  7535,
+                  7485,
+                  8951,
+                  964
+                ]
+              },
+              {
+                "cutoff_score": 0.16651843477511058,
+                "exact": [
+                  17,
+                  9467,
+                  386,
+                  2138,
+                  4769,
+                  1633,
+                  9550,
+                  1041,
+                  7771,
+                  4750
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.3421750416631184e-7,
+                "query": 1,
+                "returned": [
+                  17,
+                  9467,
+                  386,
+                  2138,
+                  4769,
+                  1633,
+                  9550,
+                  1041,
+                  7771,
+                  4750
+                ]
+              },
+              {
+                "cutoff_score": 0.1594509415819819,
+                "exact": [
+                  101,
+                  1110,
+                  5829,
+                  6210,
+                  6373,
+                  6874,
+                  9166,
+                  3040,
+                  9098,
+                  1792
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.0241579476155671e-7,
+                "query": 2,
+                "returned": [
+                  101,
+                  1110,
+                  5829,
+                  6210,
+                  6373,
+                  6874,
+                  9166,
+                  3040,
+                  9098,
+                  1792
+                ]
+              },
+              {
+                "cutoff_score": 0.15460381183226388,
+                "exact": [
+                  503,
+                  7708,
+                  9721,
+                  9616,
+                  8865,
+                  3502,
+                  916,
+                  3690,
+                  1285,
+                  2172
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.212096016564253e-8,
+                "query": 3,
+                "returned": [
+                  503,
+                  7708,
+                  9721,
+                  9616,
+                  8865,
+                  3502,
+                  916,
+                  3690,
+                  1285,
+                  2172
+                ]
+              },
+              {
+                "cutoff_score": 0.15896675479744873,
+                "exact": [
+                  991,
+                  7390,
+                  874,
+                  7348,
+                  8612,
+                  6591,
+                  9738,
+                  7376,
+                  4492,
+                  4862
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 9.942173251342723e-8,
+                "query": 4,
+                "returned": [
+                  991,
+                  7390,
+                  874,
+                  7348,
+                  8612,
+                  6591,
+                  9738,
+                  7376,
+                  4492,
+                  4862
+                ]
+              },
+              {
+                "cutoff_score": 0.15965164872125517,
+                "exact": [
+                  1438,
+                  1647,
+                  6910,
+                  5117,
+                  9778,
+                  7376,
+                  4532,
+                  382,
+                  5561,
+                  6582
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.5292546909351223e-7,
+                "query": 5,
+                "returned": [
+                  1438,
+                  1647,
+                  6910,
+                  5117,
+                  9778,
+                  7376,
+                  4532,
+                  382,
+                  5561,
+                  6582
+                ]
+              },
+              {
+                "cutoff_score": 0.1527549302292034,
+                "exact": [
+                  5544,
+                  6336,
+                  4587,
+                  8437,
+                  2110,
+                  3703,
+                  6633,
+                  1903,
+                  262,
+                  6291
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 6.961194246035696e-8,
+                "query": 6,
+                "returned": [
+                  5544,
+                  6336,
+                  4587,
+                  8437,
+                  2110,
+                  3703,
+                  6633,
+                  1903,
+                  262,
+                  6291
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8",
+                    "rows": 10000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df",
+                    "version": "0.1.9"
+                  },
+                  "position": 10000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 36937728,
+                "seconds": 0.4860918109999943
+              },
+              "elapsed_seconds": 0.5550782120000122,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2329,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 10000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 15360000,
+              "dimension": 384,
+              "generation_seconds": 0.6516347490000101,
+              "rows": 10000,
+              "sha256": "86e62559fbf866db53b0d83c06190122ccd60f548e38f871acbcfba22e38f7df"
+            },
+            "status": "PASS"
+          },
+          {
+            "cancellation": {
+              "after_ready_seconds": 0.20262029200000597,
+              "cancelled": true,
+              "elapsed_seconds": 0.304329727999999,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2347,
+                  "returncode": -15,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "checks": [
+              "actual uncommitted native build is discarded and durable cursor survives",
+              "fresh installed child resumes every remaining vector and reaches actual EOF",
+              "seven native queries agree with the independent streaming cosine oracle",
+              "closer foreign-scope duplicates cannot change the selected scope",
+              "complete tie cohort has a deterministic explicit identity order",
+              "native storage refuses the wrong vector dimension",
+              "bound window identities retain their exact source vector bytes",
+              "sealed reopen retains exact native query results",
+              "changed derived image is refused before native query",
+              "active native query worker cancels through the existing complete child owner",
+              "cancelled read-only worker leaves the completed native image unchanged"
+            ],
+            "dimension": 384,
+            "exact_baseline": "streaming 384D unit vectors and math.fsum cosine; same mathematical rule as semantic.py",
+            "exact_python_seconds": {
+              "observations": [
+                2.4801036220000015,
+                2.480489026999976,
+                2.4794803259999867,
+                2.4676343639999914,
+                2.4869582270000024,
+                2.473456335999998,
+                2.483062543000017
+              ],
+              "p50": 2.4801036220000015,
+              "p95": 2.4869582270000024
+            },
+            "image": {
+              "bytes": 79900672,
+              "sha256": "8005fbf7a5c594f1625947b096d3759d878e7bdcc0f1f6b4bd051a89e9a2bb2d"
+            },
+            "interrupted_build": {
+              "cancelled": false,
+              "elapsed_seconds": 0.1332165590000045,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2338,
+                  "returncode": 71,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "limitations": [
+              "synthetic vectors, not actual model inference or language relevance",
+              "warm repeated native query timings; no OS cache eviction",
+              "process RSS is per process, not simultaneous aggregate memory",
+              "ties beyond requested native k need a production tie policy before adoption",
+              "derived fixture image seal is separate from product raw-source authorization"
+            ],
+            "logical_file_bytes": 156700729,
+            "native_candidate": "sqlite-vec 0.1.9",
+            "native_repeats_per_query": 5,
+            "native_seconds": {
+              "observations": [
+                0.027362772000003588,
+                0.02640142000001333,
+                0.026394210000006524,
+                0.02623397700000396,
+                0.026283876999997347,
+                0.02690450899999064,
+                0.026133385999997927,
+                0.02611956500001611,
+                0.026103075999998282,
+                0.02600630199998477,
+                0.02696725699999547,
+                0.026200442999993356,
+                0.02609078400001863,
+                0.026362691999992194,
+                0.026162553000006028,
+                0.026950608000021248,
+                0.02633354700000723,
+                0.026189861000005976,
+                0.02593495299998949,
+                0.026028388000014502,
+                0.027058148999998366,
+                0.026195455999982187,
+                0.026080577000016092,
+                0.025985341999984257,
+                0.02602585299999305,
+                0.027137311999979374,
+                0.026395700000023226,
+                0.026414316000000326,
+                0.026442870000011,
+                0.026486653999995724,
+                0.026995979000020043,
+                0.026158142000014095,
+                0.02601736500000129,
+                0.026152574000008144,
+                0.026060274000002437
+              ],
+              "p50": 0.026200442999993356,
+              "p95": 0.027137311999979374
+            },
+            "parent_peak_rss_bytes": 41152512,
+            "queries": [
+              {
+                "cutoff_score": 0.17877228312034885,
+                "exact": [
+                  1,
+                  2,
+                  11247,
+                  35772,
+                  34583,
+                  2377,
+                  30399,
+                  15027,
+                  16539,
+                  21655
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.3802588369471458e-7,
+                "query": 0,
+                "returned": [
+                  1,
+                  2,
+                  11247,
+                  35772,
+                  34583,
+                  2377,
+                  30399,
+                  15027,
+                  16539,
+                  21655
+                ]
+              },
+              {
+                "cutoff_score": 0.1803394659141791,
+                "exact": [
+                  17,
+                  32789,
+                  33830,
+                  34302,
+                  25447,
+                  13215,
+                  24455,
+                  9467,
+                  386,
+                  16387
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.0889966367555459e-7,
+                "query": 1,
+                "returned": [
+                  17,
+                  32789,
+                  33830,
+                  34302,
+                  25447,
+                  13215,
+                  24455,
+                  9467,
+                  386,
+                  16387
+                ]
+              },
+              {
+                "cutoff_score": 0.17541049347040172,
+                "exact": [
+                  101,
+                  23132,
+                  27242,
+                  1110,
+                  26316,
+                  17874,
+                  5829,
+                  30123,
+                  25953,
+                  25300
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.1066069918741483e-7,
+                "query": 2,
+                "returned": [
+                  101,
+                  23132,
+                  27242,
+                  1110,
+                  26316,
+                  17874,
+                  5829,
+                  30123,
+                  25953,
+                  25300
+                ]
+              },
+              {
+                "cutoff_score": 0.17293337969350112,
+                "exact": [
+                  503,
+                  43503,
+                  7708,
+                  10589,
+                  31039,
+                  9721,
+                  26526,
+                  46580,
+                  40787,
+                  9616
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 5.346761514091192e-8,
+                "query": 3,
+                "returned": [
+                  503,
+                  43503,
+                  7708,
+                  10589,
+                  31039,
+                  9721,
+                  26526,
+                  46580,
+                  40787,
+                  9616
+                ]
+              },
+              {
+                "cutoff_score": 0.17898814428729656,
+                "exact": [
+                  991,
+                  35974,
+                  31073,
+                  26848,
+                  7390,
+                  30329,
+                  36079,
+                  32888,
+                  874,
+                  16132
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.8292650691420498e-7,
+                "query": 4,
+                "returned": [
+                  991,
+                  35974,
+                  31073,
+                  26848,
+                  7390,
+                  30329,
+                  36079,
+                  32888,
+                  874,
+                  16132
+                ]
+              },
+              {
+                "cutoff_score": 0.17382476425767163,
+                "exact": [
+                  23497,
+                  1438,
+                  16339,
+                  1647,
+                  6910,
+                  24515,
+                  39472,
+                  34981,
+                  28767,
+                  16760
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.305761735681532e-7,
+                "query": 5,
+                "returned": [
+                  23497,
+                  1438,
+                  16339,
+                  1647,
+                  6910,
+                  24515,
+                  39472,
+                  34981,
+                  28767,
+                  16760
+                ]
+              },
+              {
+                "cutoff_score": 0.17924744496134623,
+                "exact": [
+                  39046,
+                  33962,
+                  38039,
+                  19859,
+                  22805,
+                  13500,
+                  5544,
+                  12311,
+                  19222,
+                  35065
+                ],
+                "exact_identity_recall": 1,
+                "max_score_error": 1.1315556661117832e-7,
+                "query": 6,
+                "returned": [
+                  39046,
+                  33962,
+                  38039,
+                  19859,
+                  22805,
+                  13500,
+                  5544,
+                  12311,
+                  19222,
+                  35065
+                ]
+              }
+            ],
+            "query_count": 7,
+            "resumed_build": {
+              "cancelled": false,
+              "child": {
+                "final": {
+                  "complete": true,
+                  "identity": {
+                    "dimension": 384,
+                    "native_sha256": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8",
+                    "rows": 50000,
+                    "schema": 1,
+                    "scope": 1,
+                    "source_sha256": "0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6",
+                    "version": "0.1.9"
+                  },
+                  "position": 50000
+                },
+                "initial_position": 256,
+                "peak_process_rss_bytes": 37986304,
+                "seconds": 2.4813358719999883
+              },
+              "elapsed_seconds": 2.5949359440000137,
+              "owners": [
+                {
+                  "native_handles_closed": true,
+                  "pid": 2341,
+                  "returncode": 0,
+                  "streams_closed": true
+                }
+              ]
+            },
+            "rows": 50000,
+            "score_tolerance": 0.000003,
+            "source": {
+              "bytes": 76800000,
+              "dimension": 384,
+              "generation_seconds": 3.25746525000001,
+              "rows": 50000,
+              "sha256": "0d9a67a262fb19e8f3e34f127d621da98b3bc53b13fe39c8b168c6a16f7bbbc6"
+            },
+            "status": "PASS"
+          }
+        ],
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "python_network": "denied after explicit acquisition",
+        "runtime": {
+          "acquisition": "explicit pinned official release; no runtime dependency or backend enabled",
+          "architecture": "x86_64",
+          "archive_bytes": 61507,
+          "archive_members": 1,
+          "archive_sha256": "b959baa1d8dc88861b1edb337b8587178cdcb12d60b4998f9d10b6a82052d5d7",
+          "archive_url": "https://github.com/asg017/sqlite-vec/releases/download/v0.1.9/sqlite-vec-0.1.9-loadable-linux-x86_64.tar.gz",
+          "license_sha256": "6ce72bbe12d975bd5286e5ab0a064c069693300c47bccbc57bec18485f1621ea",
+          "native_bytes": 159816,
+          "native_file": "vec0.so",
+          "native_sha256": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8",
+          "platform": "Linux",
+          "schema": 1,
+          "upstream_commit": "e9f598abfa0c06b328d8fe5da9c3760cce74be10",
+          "version": "0.1.9"
+        },
+        "schema": 1,
+        "sqlite": "3.45.1",
+        "status": "PASS",
+        "upstream_commit": "e9f598abfa0c06b328d8fe5da9c3760cce74be10",
+        "version": "0.1.9"
+      }
+    }
+  ]
+}
