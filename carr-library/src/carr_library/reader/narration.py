@@ -13,6 +13,7 @@ import json
 import math
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from ..backup_files import optional_present
 import re
 import stat
 import sys
