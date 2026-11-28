@@ -1,108 +1,92 @@
-# Explicit local audio preparation
+# Local FFmpeg FULL setup
 
-The installed application can keep its transferable payload free of FFmpeg while
-preparing a separate private runtime. The setup wrapper reuses
-`packaging/prepare_ffmpeg_runtime.py` and the installed
-`carr_library.audio.runtime` verifier. It accepts either a selected existing
-archive or an explicitly approved download of the same fixed archive. Engine
-settings, library preferences and the installed application are not changed.
+The source-only setup flow reuses this application's existing pinned FULL
+runtime and archive preparer. It does not replace the audio engine, its identity
+checks, the 17-package core lock, or the 53-package semantic lock.
 
-## Plan and choose the input
+After installing the core application, run **SetupLocalAudio.cmd**. Review the
+archive URL, exact SHA-256, download size and new external output directory.
+Only the exact confirmation **YES** starts preparation. Closing the prompt,
+entering any other answer, or running the Python helper without an action flag
+leaves the runtime unprepared.
 
-Run `SetupLocalAudio.cmd` to print the current pinned URL, size, SHA-256, runtime
-inventory, expected disk space, and proposed external destination. The default
-performs no writes, network requests or executable checks.
+The fixed runtime is FFmpeg 9.1 FULL. The archive is 264,268,459 bytes, with
+SHA-256
+f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48.
+The helper checks the shipped source lock against the existing
+carr_library.audio.runtime constants and retains its complete original
+license/documentation inventory through prepare_ffmpeg_runtime.py.
 
-For a chosen local archive, review and confirm the existing offline path:
+## Plan, explicit download and an existing archive
 
-```text
-SetupLocalAudio.cmd --archive C:\Downloads\ffmpeg-pinned.zip --destination C:\LocalRuntimes\audio-new --library-root C:\Research\Library --interactive
-```
+From an installed application directory:
 
-`--prepare` remains the explicit non-interactive equivalent for that local file.
-Its original bytes stay in their original location.
+    .venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\FFmpeg-Reviewed
 
-To review a fixed download, omit `--archive` and choose interactive setup:
+This prints a plan. Add --interactive to require YES or --download to explicitly
+download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
+form and accepts --output and --archive arguments.
 
-```text
-SetupLocalAudio.cmd --destination C:\LocalRuntimes\audio-new --library-root C:\Research\Library --interactive
-```
+To reuse the exact already-downloaded archive without any network access:
 
-The displayed plan marks `downloads: true` and includes the exact public archive,
-its size/hash, destination, disk reservation and fixed native checks. Only the
-literal response `YES` authorizes this action. An empty answer, other answer, or
-end of input leaves files and network untouched. For an explicitly approved
-unattended setup, `--download` performs that same download/preparation without
-another prompt. It cannot be combined with `--archive`, `--prepare` or
-`--interactive`.
+    SetupLocalAudio.cmd --archive C:\RetainedInputs\ffmpeg-9.1-full_build.zip --output C:\LocalRuntimes\FFmpeg-Reviewed
 
-## Fixed acquisition and preparation
+The output directory must be new and outside the application installation.
+Without --output, the helper proposes a new timestamped directory under
+LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
+independent preparation, final retained files and a free-space reserve.
 
-Only the current Gyan FFmpeg 9.1 full-build archive is fetched. Initial requests
-use its fixed HTTPS URL; every redirect is checked before a second connection
-and must remain HTTPS on `github.com` or
-`release-assets.githubusercontent.com`. No response can select a filename,
-command, helper, model, voice or runtime setting. Credentials, fragments,
-alternate ports, ambiguous/control characters and unapproved hosts are refused.
+Setup creates no model or voice registrations and never changes a library.
+When byte verification succeeds, open **Audio Studio → Production → Choose
+FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
+FFprobe remains beside it; retain the whole directory, including licenses and
+documentation. Existing application runtime checks still apply when audio is
+actually used.
 
-Acquisition requires an exact complete response, rejects partial ranges or an
-altered byte encoding, and checks any Content-Length against the fixed size.
-It streams bounded chunks and verifies both the actual byte count and SHA-256.
-The existing audio publisher checks the bytes again during its independent copy,
-then publishes without replacing an existing file. A competing destination is
-preserved. Failure or cancellation removes only the owned partial file.
+## Boundaries and failure recovery
 
-A transfer has a 600-second elapsed budget checked between bounded operations
-and a 30-second socket timeout. A blocked read may therefore finish after the
-elapsed deadline, but no further read or publication is admitted. This is a
-bounded setup attempt, not a throughput guarantee.
+Only the fixed publisher archive is requested, with a size/hash bound and
+reviewed HTTPS redirect hosts. Ambient proxy credentials and SSL key-log
+settings are not used. The desktop does not invoke this downloader. No user
+document, recording, credential or API profile is sent.
 
-Preparation requires Windows x64 and a new work folder outside the application
-and the supplied library root. The default destination is a new folder under
-`LOCALAPPDATA\Resonance\runtimes`. The download stays in a private temporary
-setup directory and is removed after the existing preparation and final
-verification close their input readers. A successful receipt is emitted only
-after that cleanup. Its acquisition path describes temporary material; it is not
-a retained executable selection.
+Setup does not execute FFmpeg or claim native audio qualification. It does not
+download speech/music weights. A failed or interrupted operation does not
+change engine settings or replace an existing destination. Retain any created
+directory for review; an intact downloaded archive can be reused with --archive
+and a new output directory.
 
-The unchanged preparer verifies the exact archive and member bytes, retains the
-approved publisher notices, executes its fixed version/filter/license checks,
-and verifies the completed runtime again. Manual preparation reserves staging
-and completed-runtime space plus headroom. A download additionally reserves two
-archive copies for the receipt-bound no-replace publisher. If preparation fails,
-keep any newly created external work folder for inspection; existing directories
-and library files are never adopted as a new destination or deleted.
+A managed installation holds its existing application lease while this
+entrypoint runs, so an update cannot replace its executing setup helper.
 
-After success, use the current library's engine settings to select the printed
-FFmpeg and FFprobe paths. Setup does not activate them automatically.
+The core bundle includes only these source helpers and their lock, never the
+FFmpeg archive or runtime. This local acquisition is separate from permission
+to redistribute FFmpeg and linked components. The existing delivery and
+managed-update target producers continue to refuse both sealed audio layouts
+until package-specific redistribution evidence is admitted.
 
-## Source and distribution boundary
+## Provenance and acceptance
 
-The canonical BtbN shared build, its source/build-recipe archives and its notices
-are different artifacts from this Gyan static full build. This restored download
-does not transfer their provenance or qualification to Gyan. It does not acquire
-a complete transitive corresponding-source bundle or authorize redistribution.
-The existing transfer-inventory guard remains unchanged: an audio-containing
-private bundle cannot become a transferable application payload by changing a
-manifest flag.
+The user flow is adapted from canonical commit
+966e5ccf892243ead6942c635af5fbab47e72551, while retaining the current FULL
+runtime architecture. The canonical LGPL-shared runtime, its alternate module
+and downloader are not installed in parallel.
 
-The bundle builder ships the fixed source tools
-`tools/audio-setup/setup_local_audio.py` and
-`tools/audio-setup/prepare_ffmpeg_runtime.py`, with `SetupLocalAudio.cmd` beside
-the payload's `.venv`. Both helpers belong to the sealed inventory. A standard
-generation contains that same payload-relative layout. There is no alternate
-audio runtime or installation layout.
+The source checkpoint was executed on Linux/Python 3.12.14: all 28 focused
+setup cases and 20 bundle cases passed through the strict no-skip runner. They
+use synthetic archives and the real current preparer/bundle verifier. A separate
+plan-only CLI run read the actual FULL source lock, reported its exact pins and
+left the proposed output directory absent. No external download or native
+FFmpeg execution was claimed by these checks.
 
-## Evidence
+The Windows source and managed-update lanes require the focused setup suite.
+The full-bundle lane also executes the exact sealed helper with the installed
+Python in isolated mode while its outbound firewall rule is active, and requires
+the plan's external destination to remain absent. That installed Windows gate
+has not yet executed on this candidate. Real interactive acquisition and native
+runtime execution remain separate evidence.
 
-The new controlled-transport and interactive tests exercise the actual urllib
-redirect/error pipeline with a replaced HTTPS I/O boundary, exact byte/hash
-publication, temporary-file ownership, cancellation, user consent and the real
-preparer with a tiny synthetic archive. They make no external-network or native
-FFmpeg claim. Existing manual-setup tests remain selected.
-
-Actual acquisition and Windows preparation are to be qualified by the existing
-main FFmpeg preparation step calling this same wrapper with `--download`.
-The step must retain its raw setup receipt and the independently read final
-runtime manifest. A timeout, missing receipt, failed native probe or cleanup
-failure remains a failure; source review alone cannot mark it successful.
+The download loop revisits its 600-second budget after each single buffered
+read. An in-flight socket read retains its configured 15-second timeout; this
+is a bounded deadline with that possible read overrun, not an exact
+600.000-second interruption guarantee.

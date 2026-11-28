@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -34,10 +35,12 @@ from carr_library.audio.runtime import (ARCHIVE_MEMBERS, FFMPEG_ARCHIVE_BYTES,
 
 # The optional network boundary is used only by explicit local setup. These are
 # the publisher and its release-asset host, not arbitrary runtime/manifest URLs.
-DOWNLOAD_HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com'))
+DOWNLOAD_HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
+                            'objects.githubusercontent.com'))
 DOWNLOAD_FILENAME = 'ffmpeg-pinned.zip'
 DOWNLOAD_SECONDS = 600
-DOWNLOAD_SOCKET_SECONDS = 30
+DOWNLOAD_SOCKET_SECONDS = 15
+DOWNLOAD_RESERVE_BYTES = 64 * 1024**2
 _DOWNLOAD_CHUNK = 1024 * 1024
 
 
@@ -69,7 +72,11 @@ class _ApprovedRedirects(urllib.request.HTTPRedirectHandler):
 
 
 def _download_opener():
-    return urllib.request.build_opener(_ApprovedRedirects())
+    # This fixed public archive never inherits proxy credentials or TLS key logs.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_default_certs()
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _ApprovedRedirects(),
+        urllib.request.HTTPSHandler(context=context))
 
 
 def _directory_owner(directory):
@@ -135,13 +142,17 @@ def acquire_archive(directory, *, cancelled=lambda: False):
                     raise ValueError('The audio response length differs from the fixed archive.')
                 while True:
                     check()
-                    chunk = response.read(min(_DOWNLOAD_CHUNK, FFMPEG_ARCHIVE_BYTES - count + 1))
+                    # A single buffered read revisits the global deadline even
+                    # when a peer drips bytes within the socket timeout.
+                    chunk = response.read1(min(_DOWNLOAD_CHUNK, FFMPEG_ARCHIVE_BYTES - count + 1))
                     check()
                     if not chunk:
                         break
                     count += len(chunk)
                     if count > FFMPEG_ARCHIVE_BYTES:
                         raise ValueError('The audio download exceeded its fixed byte limit.')
+                    if shutil.disk_usage(directory).free < len(chunk) + DOWNLOAD_RESERVE_BYTES:
+                        raise OSError('The audio download stopped to preserve its free disk reserve.')
                     digest.update(chunk)
                     target.write(chunk)
             if count != FFMPEG_ARCHIVE_BYTES or digest.hexdigest() != FFMPEG_ARCHIVE_SHA256:

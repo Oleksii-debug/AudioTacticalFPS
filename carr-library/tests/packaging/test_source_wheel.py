@@ -1,7 +1,7 @@
 """Real local Git commits and wheel archives for source/artifact identity."""
 import base64
 import csv
-from hashlib import sha256
+from hashlib import sha1, sha256
 import importlib.util
 import io
 import os
@@ -336,3 +336,52 @@ def test_actual_sdist_builds_verified_wheel_and_keeps_ci_helpers_without_private
             for destination, source_name in admitted.items():
                 assert archive.read(destination) == (project / source_name.removeprefix('carr-library/')).read_bytes()
             assert not excluded.intersection(archive.namelist())
+
+
+def _git_blob_identity(raw):
+    return sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+
+
+def test_development_version_matches_package_and_build_metadata():
+    import carr_library
+    from packaging.version import Version
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+    version = project['project']['version']
+    assert version == carr_library.__version__ == '0.2.0.dev3'
+    assert Version(version).is_devrelease
+    assert Version(version) > Version('0.2.0.dev2')
+
+
+@pytest.mark.parametrize('prefix,count,original_blob', [
+    ('windows', 18, 'cdfcd1fb165ab1d52d4d3485d17863a10b705e0f'),
+    ('windows-semantic', 54, 'cf0c28cc6188fa6543e698a8fe2f097fec67a39b'),
+], ids=['base-18', 'semantic-54'])
+def test_development_sbom_relabels_only_root_identity_and_document_revision(
+        prefix, count, original_blob):
+    import json
+    import carr_library
+    path = ROOT / 'packaging' / (prefix + '-sbom.cdx.json')
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    root = document['metadata']['component']
+    assert document['version'] == 4
+    assert root['version'] == carr_library.__version__
+    assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
+    assert len(document['components']) == count
+    assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
+    assert raw.count(carr_library.__version__.encode()) == 3
+    # The entire prior dependency inventory, hashes, licenses, graph, serial
+    # number and original generation timestamp remain exact. Only the root
+    # association and document revision are changed; no uv rerun is implied.
+    original = raw.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
+    original = original.replace(b'  "version": 4,\n', b'  "version": 3,\n', 1)
+    assert _git_blob_identity(original) == original_blob
+
+
+@pytest.mark.parametrize('relative,original_blob', [
+    ('windows-cp311.lock', '9e29ea98f8d280f86de78948de002e5593c4850c'),
+    ('windows-semantic-cp311.lock', '96b9a0d1bbf2cdbf981c579065bb815f6c72adea'),
+    ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
+], ids=['base-18-lock', 'semantic-54-lock', 'full-ffmpeg-9.1'])
+def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
+    assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

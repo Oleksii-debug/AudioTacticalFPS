@@ -50,7 +50,7 @@ def _manifest(root):
         raise ValueError('The installation manifest changed while being read.')
     value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_object)
     required = {'schema', 'target', 'bundled_python', 'bundled_model', 'bundled_ocr', 'files'}
-    optional_flags = {'bundled_native_runtime', 'bundled_audio_runtime', 'bundled_native_launcher'}
+    optional_flags = {'bundled_native_runtime', 'bundled_audio_runtime', 'bundled_native_launcher', 'bundled_launcher'}
     if (type(value) is not dict or not required <= value.keys()
             or value.keys() - required - {'source_commit', 'source_tree'} - optional_flags
             or type(value['schema']) is not int or value['schema'] != 1
@@ -66,6 +66,9 @@ def _manifest(root):
         if field in value and (not isinstance(value[field], str)
                 or not re.fullmatch('[0-9a-f]{40}', value[field])):
             raise ValueError('Invalid installation source identity: ' + field + '.')
+    if ('bundled_native_launcher' in value and 'bundled_launcher' in value
+            and value['bundled_native_launcher'] != value['bundled_launcher']):
+        raise ValueError('The declared native launcher flags disagree.')
     folded = set()
     for name, digest in value['files'].items():
         if not isinstance(name, str):

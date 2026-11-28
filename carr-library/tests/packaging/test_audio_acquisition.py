@@ -24,9 +24,9 @@ class Body(BytesIO):
         self.action = action
         self.close_error = close_error
 
-    def read(self, amount=-1):
+    def read1(self, amount=-1):
         self.requests.append(amount)
-        value = super().read(amount)
+        value = super().read1(amount)
         if self.action is not None:
             self.action(self, value)
         return value
