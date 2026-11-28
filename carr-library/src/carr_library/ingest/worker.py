@@ -366,7 +366,7 @@ class RuntimeBoundIngest(Ingest):
 
 
 @contextmanager
-def request_lock(root, request_id):
+def _request_file_lock(root, request_id):
     from filelock import FileLock, Timeout
     lock_path = _path(root, request_id).with_suffix('.lock')
     if os.path.lexists(lock_path):
@@ -379,6 +379,17 @@ def request_lock(root, request_id):
             yield
     except Timeout as exc:
         raise ValueError('This import request is already running.') from exc
+
+
+@contextmanager
+def request_lock(root, request_id):
+    # The barrier ends after the actual individual lock is held. It does not
+    # serialize active parsers or replace the request's native ownership.
+    from .snapshot_guard import import_admission
+    with ExitStack() as owned:
+        with import_admission(root):
+            owned.enter_context(_request_file_lock(root, request_id))
+        yield
 
 
 def _review_path(root, request_id):

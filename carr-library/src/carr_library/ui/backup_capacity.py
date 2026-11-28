@@ -1,9 +1,10 @@
 """Explicit selection of the existing complete-backup byte/record contract."""
-from ..backup_capacity import LARGE_SOURCE_PROFILE
+from ..backup_capacity import LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE
 
 CHOICES = (
     'Ordinary backup: existing 512 MiB database and import-journal allowance',
     'Large originals and catalog: named large-source-v1 profile, including saved large TXT/PDF requests',
+    'Research library: research-library-v1, up to 100,000 jobs and 4,000,000 retained checkpoints',
 )
 
 
@@ -19,8 +20,8 @@ def choose_backup_capacity(parent):
         if dialog.ShowModal() != wx.ID_OK:
             return False, None
         selected = dialog.GetSelection()
-        if type(selected) is not int or selected not in (0, 1):
+        if type(selected) is not int or selected not in (0, 1, 2):
             raise ValueError('Choose an explicit complete-backup capacity profile.')
-        return True, None if selected == 0 else LARGE_SOURCE_PROFILE
+        return True, (None, LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE)[selected]
     finally:
         dialog.Destroy()
