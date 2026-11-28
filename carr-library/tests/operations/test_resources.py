@@ -713,12 +713,12 @@ def test_paths_do_not_follow_links_and_invalid_requests_are_rejected(tmp_path):
             ResourceRequest(**values)
 
 
-@pytest.mark.parametrize('request', [
+@pytest.mark.parametrize('reservation', [
     ResourceRequest(cpu_slots=1),
     ResourceRequest(cpu_slots=0, devices=('microphone:maintenance-fixture',)),
 ])
-def test_maintenance_idle_refuses_actual_live_reservations(broker, request):
-    with broker.reserve(request, operation_id='actual-live-work', timeout=0) as lease:
+def test_maintenance_idle_refuses_actual_live_reservations(broker, reservation):
+    with broker.reserve(reservation, operation_id='actual-live-work', timeout=0) as lease:
         with pytest.raises(ResourceUnavailable, match='Finish the active operations'):
             with broker.idle():
                 pytest.fail('Maintenance entered while the actual work lease was held.')
