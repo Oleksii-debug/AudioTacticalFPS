@@ -76,6 +76,13 @@ from .audio.book_store import (
     state_paths as _book_files, snapshot_guard as _book_guard,
     validate_state_tree as _validate_books,
 )
+from .voice_reference_backup import (
+    MAX_FILES as MAX_VOICE_REFERENCE_FILES, MAX_REFERENCES as MAX_VOICE_REFERENCES,
+    MAX_SNAPSHOT_BYTES as MAX_VOICE_REFERENCE_BYTES,
+    state_path as _voice_reference_path, state_limit as _voice_reference_limit,
+    state_paths as _voice_reference_files, snapshot_guard as _voice_reference_guard,
+    validate_state_tree as _validate_voice_references,
+)
 from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 from .reader.reading_state import (
@@ -426,7 +433,8 @@ def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
-            or _recording_path(value) or _audio_batch_path(value) or _playback_queue_path(value)
+            or _recording_path(value) or _voice_reference_path(value)
+            or _audio_batch_path(value) or _playback_queue_path(value)
             or _provider_recovery_path(value) or _media_path(value) or _book_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
@@ -508,6 +516,7 @@ def _sidecar_info(root, relative):
              _translation_adapter().state_limit(relative) if _translation_path(relative) else
              _transcription_adapter(relative).state_limit(relative) if _transcription_path(relative) else
              _recording_adapter().state_limit(relative) if _recording_path(relative) else
+             _voice_reference_limit(relative) if _voice_reference_path(relative) else
              _audio_batch_adapter().state_limit(relative) if _audio_batch_path(relative) else
              _playback_queue_adapter().state_limit(relative) if _playback_queue_path(relative) else
              _provider_recovery_limit(relative) if _provider_recovery_path(relative) else
@@ -609,6 +618,11 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             except RuntimeError as exc:
                 raise RestoreError('A microphone recording or cleanup is active; retry the backup after it stops.') from exc
         recordings = _recording_files(root, cancelled=cancelled)
+        try:
+            stack.enter_context(_voice_reference_guard(root, cancelled=cancelled))
+        except RuntimeError as exc:
+            raise RestoreError('Voice references or consent are in use; retry backup after the operation stops.') from exc
+        voice_references = _voice_reference_files(root, cancelled=cancelled)
         stack.enter_context(_media_guard(root, cancelled=cancelled))
         if _media_files(root, cancelled=cancelled) != media:
             raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
@@ -678,6 +692,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or _transcription_files(root) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
+                    or _voice_reference_files(root, cancelled=cancelled) != voice_references
                     or _media_files(root, cancelled=cancelled) != media
                     or _book_files(root, cancelled=cancelled) != books
                     or _audio_batch_files(root, cancelled=cancelled) != audio_batches
@@ -832,6 +847,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
     for path in _resource_policy_files(root, cancelled=cancelled):
         add(path)
     for path in _recording_files(root, cancelled=cancelled):
+        add(path)
+    for path in _voice_reference_files(root, cancelled=cancelled):
         add(path)
     for path in _media_files(root, cancelled=cancelled):
         add(path)
@@ -1043,6 +1060,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(app.root, cancelled=cancelled)
+                _validate_voice_references(app.root, cancelled=cancelled)
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_audio_batches(snapshot_storage.db, app.root, cancelled=cancelled)
@@ -1074,6 +1092,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                     _validate_transcriptions(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
             if any(_recording_path(entry['path']) for entry in sidecars):
                 _validate_recordings(stage / SIDECARS, cancelled=cancelled)
+            if any(_voice_reference_path(entry['path']) for entry in sidecars):
+                _validate_voice_references(stage / SIDECARS, cancelled=cancelled)
             if any(_media_path(entry['path']) or _book_path(entry['path']) for entry in sidecars):
                 with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
                     _validate_media(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
@@ -1364,6 +1384,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         supplied_total, supplied_files, supplied_jobs = 0, 0, set()
         playback_total = playback_files = 0
         recording_total, recording_files, recording_ids = 0, 0, set()
+        voice_reference_total, voice_reference_files, voice_reference_ids = 0, 0, set()
         media_total, media_files, media_jobs = 0, 0, set()
         book_total = book_files = 0
         for entry in entries:
@@ -1392,6 +1413,15 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         or recording_total > adapter.MAX_SNAPSHOT_BYTES
                         or recording_files > adapter.MAX_FILES or len(recording_ids) > adapter.MAX_RECORDINGS):
                     raise RestoreError('Recording sidecar count or byte limit')
+            if _voice_reference_path(entry[field]):
+                voice_reference_total += entry['size_bytes']
+                voice_reference_files += 1
+                voice_reference_ids.add(PurePosixPath(entry[field]).parts[3])
+                if (entry['size_bytes'] > _voice_reference_limit(entry[field])
+                        or voice_reference_total > MAX_VOICE_REFERENCE_BYTES
+                        or voice_reference_files > MAX_VOICE_REFERENCE_FILES
+                        or len(voice_reference_ids) > MAX_VOICE_REFERENCES):
+                    raise RestoreError('Voice reference sidecar count or byte limit')
             if _media_path(entry[field]):
                 media_total += entry['size_bytes']
                 media_files += 1
@@ -1563,6 +1593,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
                 _validate_recordings(checked_root, cancelled=cancelled)
+                _validate_voice_references(checked_root, cancelled=cancelled)
                 _validate_media(storage.db, checked_root, cancelled=cancelled)
                 _validate_books(storage.db, checked_root, cancelled=cancelled)
                 _validate_audio_batches(storage.db, checked_root, cancelled=cancelled)
