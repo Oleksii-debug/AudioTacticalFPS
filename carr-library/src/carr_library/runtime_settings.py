@@ -356,7 +356,7 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
     except (OSError, ValueError, RuntimeError):
         base.notices.append({'engine': 'local-profiles', 'available': False,
                              'reason': 'Local engine registrations need review. Installed system voices remain available.'})
-        return _managed_reference_registry(base, library_root)
+        return base
     engines = list(base.engines.values())
     engines.extend(_ProfileSpeechEngine(store, row) for row in snapshot.profiles
                    if row.enabled and row.engine in SPEECH_ENGINES)
