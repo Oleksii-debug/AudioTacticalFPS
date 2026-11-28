@@ -1,0 +1,192 @@
+name: CARR current completion acceptance
+
+on:
+  push:
+    branches: ['carr/v3-acceptance-current-*', carr/current-completion-evaluation-20261128, carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-current-completion.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-current-completion-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  current-source-and-installed:
+    name: ${{ matrix.os }} / ${{ matrix.profile }} / current source and isolated installed
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            profile: portable
+          - os: windows-2022
+            profile: windows
+          - os: windows-2022
+            profile: windows-semantic
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CURRENT_PROFILE: ${{ matrix.profile }}
+      EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check out the exact selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare actual portable OCR and audio tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          echo "CARR_FFMPEG=/usr/bin/ffmpeg" >> "$GITHUB_ENV"
+          tesseract --version
+          ffmpeg -hide_banner -version
+      - name: Install the reviewed profile and build one exact application wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force current-completion-results | Out-Null
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne $env:EXPECTED_SOURCE_COMMIT) { throw 'Unexpected checkout commit.' }
+          $source | Set-Content current-completion-results/tested-commit.txt
+          $environment = Join-Path $env:RUNNER_TEMP ('carr-current-' + $env:CURRENT_PROFILE)
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = if ($IsWindows) { Join-Path $environment 'Scripts/python.exe' } else { Join-Path $environment 'bin/python' }
+          if ($IsWindows) {
+            & $python -m pip install --only-binary=:all: --require-hashes -r ('packaging/' + $env:CURRENT_PROFILE + '-cp311.lock')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 zstandard==0.25.0 'packaging>=25,<27' 'beautifulsoup4>=4.12,<5'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            & $python -m pip install '.[test,sync,ocr-language-detection]'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelDirectory = Join-Path $env:RUNNER_TEMP ('carr-current-wheel-' + $env:CURRENT_PROFILE)
+          New-Item -ItemType Directory $wheelDirectory | Out-Null
+          & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $wheelDirectory .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $wheelDirectory -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Exactly one current application wheel is required.' }
+          $wheel = $wheels[0].FullName
+          & $python -m pip install --no-deps --force-reinstall $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content current-completion-results/installed-packages.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($IsWindows) {
+            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(18,'2.4.6'),'windows-semantic':(54,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          "CARR_CURRENT_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CURRENT_WHEEL=$wheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the admitted Windows OCR runtime and original model bytes
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        run: |
+          $runtime = Join-Path $env:RUNNER_TEMP ('carr-current-ocr-' + $env:CURRENT_PROFILE)
+          $cache = Join-Path $env:RUNNER_TEMP ('carr-current-ocr-cache-' + $env:CURRENT_PROFILE)
+          $sourceArchive = Join-Path $env:RUNNER_TEMP ('carr-current-ocr-source-' + $env:CURRENT_PROFILE + '.tar')
+          & $env:CARR_CURRENT_PYTHON packaging/prepare_windows_ocr.py --cache $cache --output $runtime --source-archive $sourceArchive --download 2>&1 | Tee-Object current-completion-results/ocr-runtime.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $runtime 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $runtime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Prepare the exact Windows FFmpeg runtime
+        if: runner.os == 'Windows'
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('carr-current-audio-' + $env:CURRENT_PROFILE)
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & $env:CARR_CURRENT_PYTHON -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $runtime = Join-Path $audioRoot 'runtime'
+          & $env:CARR_CURRENT_PYTHON packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $runtime --verify-native 2>&1 | Tee-Object current-completion-results/audio-runtime.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $runtime 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $runtime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Verify all committed wheel payload and installed RECORD before tests
+        id: identity_before
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase before --output current-completion-results/installed-before.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require every current source suite without skips or expected failures
+        timeout-minutes: 20
+        run: |
+          $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
+          if ($suites.Count -ne 33 -or @($suites | Select-Object -Unique).Count -ne 33) { throw 'Required suite inventory differs.' }
+          & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object current-completion-results/source-suites.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require the same exact installed suites without checkout imports
+        if: always() && steps.identity_before.outcome == 'success'
+        timeout-minutes: 20
+        run: |
+          $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
+          if ($suites.Count -ne 33 -or @($suites | Select-Object -Unique).Count -ne 33) { throw 'Required suite inventory differs.' }
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 3 @suites 2>&1 | Tee-Object current-completion-results/installed-suites.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise current native reading, effect controls and OCR in both origins
+        if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'
+        timeout-minutes: 8
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object current-completion-results/native-live-reading.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object current-completion-results/native-effects.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_automatic_ocr_smoke.py --source src --report current-completion-results/native-ocr-source.json 2>&1 | Tee-Object current-completion-results/native-ocr-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report current-completion-results/native-ocr-installed.json 2>&1 | Tee-Object current-completion-results/native-ocr-installed.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete native receipts for every added control
+        if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; root=pathlib.Path('current-completion-results'); read=lambda name: [json.loads(line) for line in (root/name).read_text(encoding='utf-8-sig').splitlines() if line.lstrip().startswith('{')]; live=read('native-live-reading.txt')[-1]; effects=read('native-effects.txt')[-1]; source=json.loads((root/'native-ocr-source.json').read_text()); installed=json.loads((root/'native-ocr-installed.json').read_text()); assert live['status']=='PASS' and len(live['checks'])==len(set(live['checks']))==41 and live['actual_sapi_pcm']; assert effects['status']=='PASS' and effects['checks']==182; assert source['result']==installed['result']=='PASS' and source['check_count']==28 and installed['check_count']==26 and len(source['source_sha256'])==len(installed['source_sha256'])==6; print(json.dumps(dict(status='PASS',live_reading_checks=41,effect_control_checks=182,ocr_source_checks=28,ocr_installed_checks=26,nvda='NOT_RUN',physical_listening='NOT_RUN')))" 2>&1 | Tee-Object current-completion-results/native-required-summary.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reverify exact source, wheel payload and installed RECORD after execution
+        if: always() && steps.identity_before.outcome == 'success'
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase after --output current-completion-results/installed-after.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; a=json.loads(pathlib.Path('current-completion-results/installed-before.json').read_text()); b=json.loads(pathlib.Path('current-completion-results/installed-after.json').read_text()); assert a.pop('phase')=='before' and b.pop('phase')=='after' and a==b; print('PASS: identical committed source, wheel payload and isolated installed inventory before and after all required execution.')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain bounded public execution receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-current-completion-${{ matrix.os }}-${{ matrix.profile }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/current-completion-results/
+          retention-days: 14

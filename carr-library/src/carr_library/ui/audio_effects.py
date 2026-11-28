@@ -49,7 +49,8 @@ def edit_effect_parameters(parent, role, effect, *, new=False):
     for name, definition in definitions.items():
         unit = definition['unit']
         minimum, maximum = definition['minimum'], definition['maximum']
-        label = f'{name.replace("_", " ")} ({unit}; {minimum} to {maximum})'
+        title = definition.get('label', name.replace('_', ' '))
+        label = f'{title} ({unit}; {minimum} to {maximum})'
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.TextCtrl(dialog, value=str(previous.get(name, definition['default'])))
         control.SetName(label)

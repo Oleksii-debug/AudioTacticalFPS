@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "base_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "stage": "COMPOSED_SOURCE_REVIEWED_EXECUTION_PENDING",
+  "policy_inputs": {
+    "AGENTS.md": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+    "issue1_sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84"
+  },
+  "component_holds": {
+    "audio": "a84b3e88b00c3d52b6da081b6b4b768b02f27a5b",
+    "ocr": "3c84b973420ba9fab02d946bebc6218b0ed061e4",
+    "persistence": "4fe4a225ded64440928dcb43b793248eed308512",
+    "root": "e88cb718cb3643264852d2d9170a0752a143d909",
+    "root_workflow_prerequisite_fix": "d52621de8afb6c552b674a534a06a67c273fb686",
+    "translation_doc": "740924f3b000e28c2bf5fa0f75159a3a6e5090f8"
+  },
+  "changed_existing": [
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "before": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb"
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "before": "eb298f2c76771e0e283c93abd167d128c3b00bb4"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "22eb918d025c879295ca771ae53deb541981bdd4"
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "before": "09ee48dcb32d5701f85d11574af803157609f24a"
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "before": "6d74cd6313d1ad40af27ee4e757be56e3cc3a576"
+    },
+    {
+      "path": "carr-library/docs/OCR_LANGUAGE_MANAGER.md",
+      "before": "5929f3114da73919eaa67dac4a4178ae3731c80a"
+    },
+    {
+      "path": "carr-library/docs/OCR_MODEL_MANAGER.md",
+      "before": "00453a78bbfb02f284b17c26f2c84a7922ed5a69"
+    },
+    {
+      "path": "carr-library/docs/STRUCTURED_TRANSLATION.md",
+      "before": "7c1fe9fec524fb0d0c1502cbfc47db58c9ae1fd5"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "before": "5e906b9500636d4e580609b50af7c486de8058a0"
+    },
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "before": "a756376c28b24fa1d3090362ba30709c90231663"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "before": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "before": "3d2103dff105fd1acbfba5459aaa87225c2c53e1"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "before": "f311cc7652ad42252c0c4be734db275caebbb7d7"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "before": "fa676a4f0c53324660e0c3a90d1396b5a5662c68"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "before": "bcd0d90680c2bf42e7473541b3fd4915d0883378"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before": "0213eb6fd0828f0fe92900264fe80f1ffc62a71f"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "before": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "before": "e865a7e69e562d4375211773cfd0ae648f7f2e54"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "before": "9f57f54b1596dd532f7d1cacfea374003eb33579"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "before": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "before": "471b663446dde44d2aaffbfe8d72bb6e635295be"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "before": "f095f56ad5352730a81471235362f1fcd3d535b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "before": "15233ebe533b6a7d25c4b9e0bb7d0dc38e17a43b"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "before": "59898013025d896862dbb14e3931ad88500a9014"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "before": "a1a9fd9b2c9ae0c61810f11aa5240d2e9c7e8450"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before": "eb5b4ed3a916767b04ce4ac77b95bbdc74c65f7c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "before": "26a89507b7ba4dcb61a986753b17bd07a3a8591e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "before": "69560b5ec1b36e367b24f0f6eb3f5015e391f727"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "before": "0b25cc8ca13f15753a87e13696412b06f27e312b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "28936731768f4ee57e6e9568bf4fafc26d4eedaa"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "before": "d46def0c23c50b2e3b1db9163b8d070b5cb0fe7d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "before": "1362f72fe353231946afe59307882af510e9c011"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "before": "8e48c857eff3a02c5064199dcfc2a94e7d05308a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "before": "4252f9c353418f701bbc949cfdf9c583dcec0fdb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "before": "23872c178f45f6e8f5ba6d62dc3e1b0ae2bdc1ec"
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "before": "57b80f6862ae78ede27bd8006e0bf9984c040c6a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_extended_effects.py",
+      "before": "f476a9865ca0fa0bbc115e4cc54d9e1f251c3c9f"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion.py",
+      "before": "ba877b3a6b8cf5e67a57a09d83b2c6a2e84b9fac"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "before": "0d07412d22bc535a2e3348045e9d023969a14a2b"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "before": "ef6525077b15009a89d38542032b201d8491b198"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "before": "1d18912cc4e0bcd4e692d2450748ce9c11ca03df"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "before": "316cc12b14dc268e77bf4e71e3504b7a98ff42f9"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "before": "6c757e83a84f059834db82864621ca67d75ed661"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "before": "98af00ca60b6d2bbbdbfc4d1ba7a027e8f5a07b1"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "before": "d28e52824345bc950a9d20de0071a721946c3169"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "before": "6fc859fddc8dcaa0dd5393f6024afe1ea5c411f5"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "before": "e46012b79410e5c17ca7f6e882b259da9ea36a5e"
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "before": "b77a0b17ae19179ce1b1de952db2400c28a0ee0b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "before": "acf21b2a98ed9bfe761435e07c965c522aa9afa8"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "before": "05fa1e7990d018d13e074526973d117bbb0454af"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "before": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "before": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a"
+    }
+  ],
+  "added_paths": [
+    ".github/workflows/carr-current-completion.yml",
+    "carr-library/docs/AUTOMATIC_OCR.md",
+    "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/artifacts.json",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/job.json",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/job.log",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/native-records.json",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/provenance.json",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/run.json",
+    "carr-library/review/canonical-7e8f9d2-audio-2026-11-28/strict-verdicts.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/full-bundle-summary.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/jobs.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/provenance.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/run.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/source-required-suites.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/source-wheel.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/standard-installer-lifecycle.json",
+    "carr-library/review/canonical-7e8f9d2-main-2026-11-28/terminal.log",
+    "carr-library/review/canonical-automatic-ocr-audio-peer-2026-11-28.json",
+    "carr-library/review/canonical-automatic-ocr-component-2026-11-28.json",
+    "carr-library/review/canonical-automatic-ocr-inverse-2026-11-28.json",
+    "carr-library/review/canonical-automatic-ocr-persistence-inverse-2026-11-28.json",
+    "carr-library/review/canonical-automatic-ocr-persistence-review-2026-11-28.json",
+    "carr-library/review/canonical-automatic-ocr-ui-independent-review-2026-11-28.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/audit.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/current-7e8f9d2-contract-job-140956134665.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/current-jobs-observed-111207.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/historical-terminal-metadata.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670205170.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206124.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206177.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206202.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206275.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317108.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317119.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317146.log",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-1000.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-10000.json",
+    "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-50000.json",
+    "carr-library/review/canonical-pauses-graphic-eq-2026-11-28/inverse-hunks.json",
+    "carr-library/review/canonical-pauses-graphic-eq-2026-11-28/review.json",
+    "carr-library/review/canonical-reader-pause-eq-independent-review-2026-11-28.json",
+    "carr-library/review/canonical-translation-selection-doc-2026-11-28.json",
+    "carr-library/review/current-completion-independent-review-2026-11-28.json",
+    "carr-library/review/current-completion-root-inverse-20261128.json",
+    "carr-library/review/current-completion-root-source-review-20261128.json",
+    "carr-library/review/current-graphic-rate-root-peer-20261128.json",
+    "carr-library/scripts/current_completion_suites.json",
+    "carr-library/scripts/verify_current_install.py",
+    "carr-library/scripts/windows_automatic_ocr_smoke.py",
+    "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+    "carr-library/src/carr_library/extract/language_detection.py",
+    "carr-library/src/carr_library/extract/ocr-language-detector.json",
+    "carr-library/src/carr_library/extract/ocr_regions.py",
+    "carr-library/tests/conversion/test_automatic_ocr.py",
+    "carr-library/tests/extract/test_automatic_ocr_native.py",
+    "carr-library/tests/extract/test_ocr_language_detection.py",
+    "carr-library/tests/extract/test_ocr_language_regions.py",
+    "carr-library/tests/ingest/test_automatic_ocr_persistence.py",
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+    "carr-library/tests/storage/test_automatic_ocr_backup.py"
+  ],
+  "removed_paths": [],
+  "before_base_blobs": 1348,
+  "unaffected_blobs_must_remain_exact": 1296,
+  "source_review": "Current owners retained; no old architecture or historical runtime result substituted.",
+  "execution": "NOT_RUN at assembly. Accept only terminal receipts for this composed candidate; keep per-run failures/skips and external acceptance limitations explicit.",
+  "assembly_record_excluded_from_its_own_added_paths": true,
+  "component_peers": {
+    "dependency": "5468c6bf72474d01fed497ba099bf7c2d35329cb",
+    "ocr_ui": "f5fe1a7e6c01b5cf32a8a13800f49c7b7de9edee",
+    "ocr_actual": "3156651dc82586505ede7717aae7ff8e3b82c98e",
+    "audio": "ce128d202d2732b3c99e3ae2e3b3346f262e7073",
+    "graphic_rate": "current-graphic-rate-root-peer-20261128.json"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "verdict": "CLEAR_SOURCE_REVIEW_ONLY",
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Final typed graphic-rate successor after c53db8d8 peer; runtime execution pending",
+  "models": "fb426da25e304293cb129071cdacdf79c7a41e83",
+  "ffmpeg": "f04c241596085b8140352733107759501a98bb09",
+  "review": [
+    "One shared pure validator inspects only the new graphic_equalizer kind and preserves old effect behavior.",
+    "ProductionPlan invokes it only after its existing typed roles, master chain and declared sample-rate validation, before rendering.",
+    "The compiler invokes it separately using its existing actual processing-rate argument, including retained bypassed values.",
+    "Four role/master/bypassed regression cases extend the existing tests. Prior assertions, old native scripts and deadlines remain.",
+    "Zero gains are no-ops; frequencies at or above Nyquist fail without executing supplied filter text."
+  ],
+  "runtime": "NOT_RUN; this review does not claim native signal or installed acceptance."
+}

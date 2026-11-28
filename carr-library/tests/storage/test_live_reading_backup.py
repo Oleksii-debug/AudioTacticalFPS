@@ -65,3 +65,52 @@ def test_new_revision_does_not_retarget_a_restored_historical_cursor(tmp_path):
     store = SpeechPositionStore(restored.root)
     assert store.load(new_page.raw_text, new_page.location) is None
     assert store.load(page.raw_text, page.location)['cursor'] == 5
+
+
+
+def test_optional_pause_settings_roundtrip_passively_with_exact_source(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Paced source')
+    original = 'One. Two.\n\nThree.\fFinal section.'
+    book = app.add_text(workspace, 'Unchanged source', original)
+    page = ReadingDesk(app, workspace, book['edition']).page(1)
+    settings = SpeechSettings('fixture:voice', 'en', sentence_pause_ms=125,
+                              paragraph_pause_ms=250, section_pause_ms=375)
+    store = SpeechPositionStore(app.root)
+    store.remember(page.raw_text, 4, settings, page.location)
+    before = store.path.read_bytes()
+    archive = tmp_path / 'snapshot'
+    digest = create_backup(app, archive)
+    verify_backup(archive, digest)
+    restored = LibraryApp(restore_backup(archive, tmp_path / 'restored', digest))
+    recovered = SpeechPositionStore(restored.root)
+    assert recovered.path.read_bytes() == before
+    row = recovered.load(page.raw_text, page.location)
+    assert SpeechSettings(**row['settings']) == settings and row['cursor'] == 4
+    assert ReadingDesk(restored, workspace, book['edition']).page(1) == page
+    assert store.path.read_bytes() == before
+    assert not (restored.root / 'carr-live-reading').exists()
+
+
+@pytest.mark.parametrize('name,value', [
+    ('sentence_pause_ms', True), ('paragraph_pause_ms', -1),
+    ('section_pause_ms', 30001), ('sentence_pause_ms', 1.5),
+    ('unexpected_pause_mode', 2),
+])
+def test_malformed_pause_settings_are_rejected_before_backup_publication(tmp_path, name, value):
+    import json
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Paced source')
+    book = app.add_text(workspace, 'Unchanged source', 'One. Next.')
+    page = ReadingDesk(app, workspace, book['edition']).page(1)
+    store = SpeechPositionStore(app.root)
+    store.remember(page.raw_text, 0, SpeechSettings('fixture:voice', 'en'), page.location)
+    value_json = json.loads(store.path.read_bytes())
+    value_json['positions'][0]['settings'][name] = value
+    malformed = json.dumps(value_json, ensure_ascii=False).encode('utf-8')
+    store.path.write_bytes(malformed)
+    archive = tmp_path / 'refused'
+    with pytest.raises(ValueError):
+        create_backup(app, archive)
+    assert store.path.read_bytes() == malformed and not (archive / 'manifest.json').exists()
+    assert ReadingDesk(app, workspace, book['edition']).page(1) == page

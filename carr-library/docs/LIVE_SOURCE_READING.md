@@ -27,8 +27,41 @@ Pause and precise seeking require its native Windows backend. **Where am I?**
 shows the source location, utterance range, measured duration and the player's
 reported position accuracy. Voice-native synthesis rate, pitch and volume are
 enabled only when the chosen voice advertises those controls; they do not
-silently substitute a different voice. Independent live playback speed/pitch
-remain a separate player implementation task.
+silently substitute a different voice. Independent playback speed and pitch use the existing prepared-audio path
+without changing the voice-native settings.
+
+## Extra pauses between spoken units
+
+The **Sentence pause**, **Paragraph pause** and **Section pause** fields accept
+whole milliseconds from 0 to 30000. Zero adds no silence. These timings add
+silence to the voice's own natural delivery; they do not ask a provider to
+interpret markup or change the source text.
+
+Sentence boundaries follow visible punctuation. ASCII periods inside numbers
+or domains, such as `3.14` and `example.org`, stay within their source unit;
+closing quotes remain attached. Chinese and Japanese full stops and question
+or exclamation marks can delimit units without spaces. This is a deterministic
+reading aid, not a language or sentence-analysis claim.
+
+Two logical line breaks mark a paragraph. A form feed or three or more logical
+line breaks marks a section. Whole-book reading also uses the section pause
+before moving to another selected source location. A section setting takes
+precedence over a paragraph setting, and a paragraph over a sentence setting,
+including when the more specific value is zero. A standalone selection has no
+extra trailing pause after its final text.
+
+The prepared PCM retains the original speech samples and adds silence rounded
+to the nearest sample frame, with half frames rounded upward. The status reports
+the added frame count. Independent playback speed changes the duration of both
+speech and inserted silence; the requested milliseconds describe the original
+prepared audio.
+
+The current preparation time and temporary-audio allowances also cover explicit
+pause preparation. Stop retains the last completed text cursor, including when
+it interrupts a pause. **Restore saved text cursor** restores the saved pause
+values passively; it does not activate the saved voice or start reading. Reading
+copies use this same live-reader route, while their original text and revision
+history remain unchanged.
 
 ## Lifetime, cancellation and source integrity
 

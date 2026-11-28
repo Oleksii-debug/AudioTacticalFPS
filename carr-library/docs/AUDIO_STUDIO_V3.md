@@ -71,6 +71,27 @@ exports depend on codecs in the explicitly installed FFmpeg build. DSP uses
 typed numeric presets for EQ, filters, gate, dynamics, denoise, delay and music
 ducking. A numerical level measurement does not establish listening quality.
 
+## Graphic equalizer
+
+In **Role and master effect chains**, add **graphic_equalizer** to the chosen
+role or master. Its ten named numeric controls set gain for 31.5, 63, 125, 250,
+500, 1000, 2000, 4000, 8000 and 16000 Hz. Each accepts -24 to +24 dB; zero leaves
+that band inactive. The controls use fixed octave bands through the same local
+equalizer processing as the existing parametric effect.
+
+A nonzero band must be below half the selected processing sample rate. For
+example, a 16000 Hz band cannot be enabled in a 24000 Hz project. An unsupported
+nonzero value is refused even in a retained bypassed step; setting that band to
+zero preserves the rest of the chain without resampling or substituting a
+different effect.
+
+Graphic EQ uses the existing chain order, bypass, presets, Apply and Cancel.
+Role processing changes only that role's derived audio; master processing
+retains the measured programme timeline and existing chapter boundaries.
+Original text and source audio stay unchanged. Use the existing measurements
+and listening checks to assess the result; selecting numeric gains is not
+evidence of perceptual quality.
+
 ## Local engines and large jobs
 
 SAPI 5 uses installed Windows voices. The backend also supports reviewed local

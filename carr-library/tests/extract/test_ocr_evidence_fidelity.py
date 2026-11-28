@@ -103,3 +103,29 @@ def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):
     assert result["status"] == "review_required"
     assert "ocr_output_limit" in result["warnings"]
     assert result["blocks"] == []
+
+
+@pytest.mark.parametrize('raw,rows', [
+    ('Railway bridge', ['Railway', 'different']),
+    ('Railway bridge', ['bridge', 'Railway']),
+    ('Railway bridge', ['Railway', 'bridge', 'extra']),
+    ('Railway bridge', ['Railway']),
+    ('"Railway" bridge', ['Railway', 'bridge']),
+], ids=['different-word', 'different-order', 'extra-word', 'missing-word', 'literal-punctuation'])
+def test_matching_layout_does_not_erase_text_disagreement(raw, rows):
+    from carr_library.extract.page_ocr import _matching_ocr_blocks
+    tsv = TSV_HEADER + ''.join(
+        f'5\t1\t1\t1\t1\t{index}\t20\t20\t100\t30\t90\t{word}\n'
+        for index, word in enumerate(rows, 1))
+    with pytest.raises(ValueError, match='disagree'):
+        _matching_ocr_blocks(tsv, (1200, 300), raw)
+
+
+def test_matching_layout_ignores_only_spacing_and_preserves_duplicate_refusal():
+    from carr_library.extract.page_ocr import _matching_ocr_blocks
+    first = '5\t1\t1\t1\t1\t1\t20\t20\t100\t30\t90\tRailway\n'
+    second = '5\t1\t1\t1\t1\t2\t140\t20\t100\t30\t90\tbridge\n'
+    blocks = _matching_ocr_blocks(TSV_HEADER + first + second, (1200, 300), 'Railway \n bridge')
+    assert [row['text'] for row in blocks] == ['Railway', 'bridge']
+    with pytest.raises(ValueError, match='invalid OCR layout'):
+        _matching_ocr_blocks(TSV_HEADER + first + first, (1200, 300), 'Railway Railway')

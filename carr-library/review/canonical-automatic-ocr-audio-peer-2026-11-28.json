@@ -1,0 +1,48 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "reviewer": "audio_render",
+  "scope": "Distinct OCR test/fixture/current worker API review; production/native broad review belongs to root, persistence belongs to voice_reading.",
+  "files": [
+    {
+      "path": "carr-library/tests/extract/test_automatic_ocr_native.py",
+      "blob": "8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf",
+      "sha256": "c691cb82c57b62f4a7223a0f6d0f2e3df73772287cfbb84a20ef7166a8b44cde",
+      "planned_cases": 9
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "blob": "50ac27429073845334a80bfb82be7db6de568794",
+      "sha256": "26ab406bc73e948011e87d9f831171b1a2f3884b8eb53a954c4fbad0a4f17d02",
+      "planned_cases": 6
+    }
+  ],
+  "source_bindings": {
+    "page": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+    "adapters": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+    "conversion_worker": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+    "conversion_service": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+    "regions": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+    "detector": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+    "native_environment_helper": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+    "canonical_budget": "eedd0780c167f101b7493f0186fc406739c95f0e",
+    "canonical_owner": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+    "canonical_pinned_models": "13541a673d10fec4a9599879e7954ff90ec092e3"
+  },
+  "findings": [
+    "Fixture PDF has an explicitly asserted absent native text layer; actual selected English Tesseract must produce the candidate, with canonical Fast model hash and unchanged original hash.",
+    "Manual and unavailable/weak/timeout controls intercept only the detector; the baseline is actual OCR and comparisons retain exact raw text/TSV/blocks and explicit review_required status.",
+    "Native environment helper imports without wx at module scope and preserves explicit CARR_OCR_DIR including an empty explicit value; the CI directory is only a missing-key default.",
+    "Raster ConversionService uses current output/input-root/image_ocr/config/budget signatures and canonical config_dict omission semantics. The strict True transport reaches the current owned ingest worker; PNG and each TIFF frame retain model, source and coordinate provenance.",
+    "Cancellation is observed from an actual private regional raster inside the selected conversion stage. Existing _invoke stops the complete owned process family before returning, and the public extract check raises before publication; final assertions require no stage/output and unchanged source.",
+    "Evidence-cap refusal intercepts language_candidates before optional work while actual baseline OCR remains required.",
+    "Raster successor differs from cdb19084 only by two ConversionBudget(timeout=240) to timeout=120 declarations. All six cases/assertions are unchanged."
+  ],
+  "limitations": [
+    "No OCR execution or recognition-quality certification was performed during review.",
+    "Pinned eng/ukr Fast, py3langid 0.4.0 and current Pillow/PDF dependencies must be provisioned by the receiving gate; no missing-prerequisite skip is permitted.",
+    "No root source/native or persistence peer scope is duplicated."
+  ]
+}

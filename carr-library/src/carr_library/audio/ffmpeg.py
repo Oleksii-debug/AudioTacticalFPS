@@ -20,7 +20,8 @@ import time
 
 from .jobs import (checked_directory, check_cancelled, file_identity, publish_noreplace,
                    regular_file, sha256_file, verified_reader)
-from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
+from .models import (Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, GRAPHIC_EQ_BANDS,
+                     number, validate_graphic_equalizer_rate)
 from .paths import filename_component
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
@@ -212,6 +213,11 @@ def _extended_effect(effect, sample_rate):
     values = {name: p.get(name, spec[0])
               for name, spec in EFFECT_CONTROLS[effect.kind].items()}
     kind, v = effect.kind, values
+    if kind == 'graphic_equalizer':
+        # One octave at each fixed centre, using the same equalizer primitive
+        # as the existing parametric control. Zero bands are exact no-ops.
+        return [f'equalizer=f={frequency:.8f}:t=q:w={math.sqrt(2):.8f}:g={v[name]:.8f}'
+                for name, frequency in GRAPHIC_EQ_BANDS if v[name] != 0]
     if kind == 'gain':
         return [f'volume={v["gain_db"]:.8f}dB']
     if kind in ('lowshelf', 'highshelf', 'notch'):
@@ -261,6 +267,9 @@ def effect_filters(effects, *, sample_rate=48000):
     for effect in effects:
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
+        # Retained bypassed graphic bands share the plan's early validation.
+        # Inactive upper bands stay serializable without resampling.
+        validate_graphic_equalizer_rate(effect, sample_rate)
         if not effect.enabled:
             continue
         p = dict(effect.parameters)

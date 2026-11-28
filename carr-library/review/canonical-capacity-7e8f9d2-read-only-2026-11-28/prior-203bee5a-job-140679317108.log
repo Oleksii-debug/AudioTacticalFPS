@@ -1,0 +1,792 @@
+﻿2026-11-27T18:40:58.0411657Z Current runner version: '2.338.2'
+2026-11-27T18:40:58.0436970Z ##[group]Runner Image Provisioner
+2026-11-27T18:40:58.0437883Z Hosted Compute Agent
+2026-11-27T18:40:58.0438573Z Version: 20261111.635
+2026-11-27T18:40:58.0439211Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-27T18:40:58.0440216Z Build Date: 2026-11-11T01:49:01Z
+2026-11-27T18:40:58.0441006Z Worker ID: {c8d6c3be-eab2-4f9b-9a5b-0868de48a24e}
+2026-11-27T18:40:58.0441802Z Region: westus
+2026-11-27T18:40:58.0442823Z Cloud: Azure
+2026-11-27T18:40:58.0443383Z ##[endgroup]
+2026-11-27T18:40:58.0444867Z ##[group]Operating System
+2026-11-27T18:40:58.0445636Z Ubuntu
+2026-11-27T18:40:58.0446187Z 24.04.5
+2026-11-27T18:40:58.0446738Z LTS
+2026-11-27T18:40:58.0447262Z ##[endgroup]
+2026-11-27T18:40:58.0447811Z ##[group]Runner Image
+2026-11-27T18:40:58.0448534Z Image: ubuntu-24.04
+2026-11-27T18:40:58.0449097Z Version: 20261122.23.1
+2026-11-27T18:40:58.0450604Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-27T18:40:58.0452152Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-27T18:40:58.0453247Z ##[endgroup]
+2026-11-27T18:40:58.0454344Z ##[group]GITHUB_TOKEN Permissions
+2026-11-27T18:40:58.0456361Z Contents: read
+2026-11-27T18:40:58.0457055Z Metadata: read
+2026-11-27T18:40:58.0457682Z ##[endgroup]
+2026-11-27T18:40:58.0460426Z Secret source: Actions
+2026-11-27T18:40:58.0461461Z Cache mode: write
+2026-11-27T18:40:58.0462198Z Prepare workflow directory
+2026-11-27T18:40:58.0895068Z Prepare all required actions
+2026-11-27T18:40:58.0946291Z Getting action download info
+2026-11-27T18:40:58.4534033Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-27T18:40:58.5785011Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-27T18:40:58.6591940Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-27T18:40:58.8472455Z Complete job name: 1000 retained books and 20 actual source segments per book
+2026-11-27T18:40:58.9488106Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-27T18:40:58.9489192Z with:
+2026-11-27T18:40:58.9489849Z   ref: 203bee5aee2edb3e0382b09186b0517fe320cffd
+2026-11-27T18:40:58.9490471Z   persist-credentials: false
+2026-11-27T18:40:58.9491014Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-27T18:40:58.9495615Z   token: ***
+2026-11-27T18:40:58.9496054Z   ssh-strict: true
+2026-11-27T18:40:58.9496483Z   ssh-user: git
+2026-11-27T18:40:58.9496890Z   clean: true
+2026-11-27T18:40:58.9497327Z   sparse-checkout-cone-mode: true
+2026-11-27T18:40:58.9497841Z   fetch-depth: 1
+2026-11-27T18:40:58.9498260Z   fetch-tags: false
+2026-11-27T18:40:58.9498693Z   show-progress: true
+2026-11-27T18:40:58.9499135Z   lfs: false
+2026-11-27T18:40:58.9499821Z   submodules: false
+2026-11-27T18:40:58.9500298Z   set-safe-directory: true
+2026-11-27T18:40:58.9500796Z   allow-unsafe-pr-checkout: false
+2026-11-27T18:40:58.9501651Z env:
+2026-11-27T18:40:58.9502051Z   PYTHONUTF8: 1
+2026-11-27T18:40:58.9502518Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:40:58.9502961Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:40:58.9503407Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:40:58.9503860Z   DO_NOT_TRACK: 1
+2026-11-27T18:40:58.9504269Z ##[endgroup]
+2026-11-27T18:40:59.2897338Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-27T18:40:59.2899810Z ##[group]Getting Git version info
+2026-11-27T18:40:59.2901167Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-27T18:40:59.2902523Z [command]/usr/bin/git version
+2026-11-27T18:40:59.3050616Z git version 2.56.1
+2026-11-27T18:40:59.3074625Z ##[endgroup]
+2026-11-27T18:40:59.3088782Z Temporarily overriding HOME='/home/runner/work/_temp/5306bc4a-9f6f-42db-893c-014540e26e1b' before making global git config changes
+2026-11-27T18:40:59.3096434Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-27T18:40:59.3098502Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-27T18:40:59.3161745Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-27T18:40:59.3165563Z ##[group]Determining repository object format
+2026-11-27T18:40:59.3167383Z ##[endgroup]
+2026-11-27T18:40:59.3168765Z ##[group]Initializing the repository
+2026-11-27T18:40:59.3172788Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-27T18:40:59.3316664Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-27T18:40:59.3318896Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-27T18:40:59.3321297Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-27T18:40:59.3322981Z hint: call:
+2026-11-27T18:40:59.3323935Z hint:
+2026-11-27T18:40:59.3325076Z hint: 	git config --global init.defaultBranch <name>
+2026-11-27T18:40:59.3326470Z hint:
+2026-11-27T18:40:59.3327652Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-27T18:40:59.3329230Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-27T18:40:59.3330621Z hint:
+2026-11-27T18:40:59.3331271Z hint: 	git branch -m <name>
+2026-11-27T18:40:59.3332022Z hint:
+2026-11-27T18:40:59.3333093Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-27T18:40:59.3335238Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-27T18:40:59.3351396Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-27T18:40:59.3411297Z ##[endgroup]
+2026-11-27T18:40:59.3419240Z ##[group]Disabling automatic garbage collection
+2026-11-27T18:40:59.3420555Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-27T18:40:59.3461672Z ##[endgroup]
+2026-11-27T18:40:59.3463352Z ##[group]Setting up auth
+2026-11-27T18:40:59.3464159Z Removing SSH command configuration
+2026-11-27T18:40:59.3470656Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-27T18:40:59.3545244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-27T18:40:59.4048795Z Removing HTTP extra header
+2026-11-27T18:40:59.4055933Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-27T18:40:59.4111255Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-27T18:40:59.4369091Z Removing includeIf entries pointing to credentials config files
+2026-11-27T18:40:59.4378168Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-27T18:40:59.4437157Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-27T18:40:59.4691097Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-27T18:40:59.4743237Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:40:59.4787899Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:40:59.4834212Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:40:59.4882681Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:40:59.4925207Z ##[endgroup]
+2026-11-27T18:40:59.4925957Z ##[group]Fetching the repository
+2026-11-27T18:40:59.4931986Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 203bee5aee2edb3e0382b09186b0517fe320cffd
+2026-11-27T18:41:00.5527111Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-27T18:41:00.5529349Z  * branch            203bee5aee2edb3e0382b09186b0517fe320cffd -> FETCH_HEAD
+2026-11-27T18:41:00.5541358Z [command]/usr/bin/git rev-parse --verify --quiet 203bee5aee2edb3e0382b09186b0517fe320cffd^{object}
+2026-11-27T18:41:00.5584877Z 203bee5aee2edb3e0382b09186b0517fe320cffd
+2026-11-27T18:41:00.5593870Z ##[endgroup]
+2026-11-27T18:41:00.5596020Z ##[group]Determining the checkout info
+2026-11-27T18:41:00.5598178Z ##[endgroup]
+2026-11-27T18:41:00.5600392Z [command]/usr/bin/git sparse-checkout disable
+2026-11-27T18:41:00.5707147Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-27T18:41:00.5767381Z ##[group]Checking out the ref
+2026-11-27T18:41:00.5772270Z [command]/usr/bin/git checkout --progress --force 203bee5aee2edb3e0382b09186b0517fe320cffd
+2026-11-27T18:41:00.6973811Z Note: switching to '203bee5aee2edb3e0382b09186b0517fe320cffd'.
+2026-11-27T18:41:00.6975030Z 
+2026-11-27T18:41:00.6976061Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-27T18:41:00.6978299Z changes and commit them, and you can discard any commits you make in this
+2026-11-27T18:41:00.6980808Z state without impacting any branches by switching back to a branch.
+2026-11-27T18:41:00.6982181Z 
+2026-11-27T18:41:00.6983031Z If you want to create a new branch to retain commits you create, you may
+2026-11-27T18:41:00.6985336Z do so (now or later) by using -c with the switch command. Example:
+2026-11-27T18:41:00.6986293Z 
+2026-11-27T18:41:00.6986649Z   git switch -c <new-branch-name>
+2026-11-27T18:41:00.6987260Z 
+2026-11-27T18:41:00.6987882Z Or undo this operation with:
+2026-11-27T18:41:00.6988701Z 
+2026-11-27T18:41:00.6989193Z   git switch -
+2026-11-27T18:41:00.6989923Z 
+2026-11-27T18:41:00.6990659Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-27T18:41:00.6991701Z 
+2026-11-27T18:41:00.6992604Z HEAD is now at 203bee5 Execute pending-backup fixture ownership correction in large-source gates
+2026-11-27T18:41:00.6996389Z ##[endgroup]
+2026-11-27T18:41:00.7050568Z [command]/usr/bin/git log -1 --format=%H
+2026-11-27T18:41:00.7090080Z 203bee5aee2edb3e0382b09186b0517fe320cffd
+2026-11-27T18:41:00.7101354Z ##[group]Removing auth
+2026-11-27T18:41:00.7102544Z Removing SSH command configuration
+2026-11-27T18:41:00.7105104Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-27T18:41:00.7154014Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-27T18:41:00.7402351Z Removing HTTP extra header
+2026-11-27T18:41:00.7406185Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-27T18:41:00.7455270Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-27T18:41:00.7702213Z Removing includeIf entries pointing to credentials config files
+2026-11-27T18:41:00.7706490Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-27T18:41:00.7749995Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-27T18:41:00.7755054Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-27T18:41:00.7758836Z includeif.gitdir:/github/workspace/.git.path
+2026-11-27T18:41:00.7762003Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-27T18:41:00.7774368Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-27T18:41:00.7805240Z /home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:41:00.7819774Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-f265edac\-7df3\-49e5\-b7f3\-506240000aa0\.config
+2026-11-27T18:41:00.7873144Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-27T18:41:00.7909834Z /home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:41:00.7922668Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-f265edac\-7df3\-49e5\-b7f3\-506240000aa0\.config
+2026-11-27T18:41:00.7973841Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-27T18:41:00.8011275Z /github/runner_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:41:00.8022266Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f265edac\-7df3\-49e5\-b7f3\-506240000aa0\.config
+2026-11-27T18:41:00.8071962Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-27T18:41:00.8108225Z /github/runner_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config
+2026-11-27T18:41:00.8117241Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f265edac\-7df3\-49e5\-b7f3\-506240000aa0\.config
+2026-11-27T18:41:00.8166302Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-27T18:41:00.8417561Z Removing credentials config '/home/runner/work/_temp/git-credentials-f265edac-7df3-49e5-b7f3-506240000aa0.config'
+2026-11-27T18:41:00.8426663Z ##[endgroup]
+2026-11-27T18:41:00.8875814Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-27T18:41:00.8877348Z with:
+2026-11-27T18:41:00.8878105Z   python-version: 3.11
+2026-11-27T18:41:00.8878988Z   check-latest: false
+2026-11-27T18:41:00.8887612Z   token: ***
+2026-11-27T18:41:00.8888831Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-27T18:41:00.8890457Z   update-environment: true
+2026-11-27T18:41:00.8891422Z   allow-prereleases: false
+2026-11-27T18:41:00.8892378Z   freethreaded: false
+2026-11-27T18:41:00.8893193Z env:
+2026-11-27T18:41:00.8893926Z   PYTHONUTF8: 1
+2026-11-27T18:41:00.8894732Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:41:00.8895586Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:41:00.8896425Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:41:00.8897311Z   DO_NOT_TRACK: 1
+2026-11-27T18:41:00.8898105Z ##[endgroup]
+2026-11-27T18:41:01.0168557Z ##[group]Installed versions
+2026-11-27T18:41:01.0273460Z Successfully set up CPython (3.11.18)
+2026-11-27T18:41:01.0275977Z ##[endgroup]
+2026-11-27T18:41:01.0502707Z ##[group]Run set -euo pipefail
+2026-11-27T18:41:01.0503878Z [36;1mset -euo pipefail[0m
+2026-11-27T18:41:01.0504861Z [36;1mmkdir -p capacity-results[0m
+2026-11-27T18:41:01.0506201Z [36;1mgit rev-parse HEAD > capacity-results/tested-commit.txt[0m
+2026-11-27T18:41:01.0507618Z [36;1mpython -m pip install '.[test,sync]'[0m
+2026-11-27T18:41:01.0508753Z [36;1mpython -m pip check[0m
+2026-11-27T18:41:01.0510522Z [36;1mpython -m pip list --format=json > capacity-results/installed-packages.json[0m
+2026-11-27T18:41:01.0793716Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-27T18:41:01.0795228Z env:
+2026-11-27T18:41:01.0795960Z   PYTHONUTF8: 1
+2026-11-27T18:41:01.0796746Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:41:01.0797565Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:41:01.0798365Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:41:01.0799214Z   DO_NOT_TRACK: 1
+2026-11-27T18:41:01.0800335Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:01.0802009Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-27T18:41:01.0803596Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:01.0805052Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:01.0806486Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:01.0807929Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-27T18:41:01.0809154Z ##[endgroup]
+2026-11-27T18:41:04.1309863Z Processing ./.
+2026-11-27T18:41:04.1331631Z   Installing build dependencies: started
+2026-11-27T18:41:05.2128304Z   Installing build dependencies: finished with status 'done'
+2026-11-27T18:41:05.2134653Z   Getting requirements to build wheel: started
+2026-11-27T18:41:05.8706164Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-27T18:41:05.8715761Z   Preparing metadata (pyproject.toml): started
+2026-11-27T18:41:06.1155549Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-27T18:41:06.2161100Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.2867271Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-11-27T18:41:06.4182390Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.4309771Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-11-27T18:41:06.4692498Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.4800843Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-27T18:41:06.5077048Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.5194532Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-11-27T18:41:06.5576130Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.5688872Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-27T18:41:06.7706529Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.7821182Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-11-27T18:41:06.8032491Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.8138093Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-11-27T18:41:06.8364842Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.8521258Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-11-27T18:41:06.8816797Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.8951813Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-11-27T18:41:06.9241165Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:06.9358885Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-11-27T18:41:07.1560811Z Collecting cryptography==50.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.1668157Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-11-27T18:41:07.1993949Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.2137600Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-27T18:41:07.2382231Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.2504044Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-11-27T18:41:07.2725116Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.2831147Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T18:41:07.2944634Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.2960263Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-27T18:41:07.3419316Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.3548185Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-11-27T18:41:07.4781520Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.4920495Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-27T18:41:07.5128324Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:07.5240756Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-11-27T18:41:08.0205325Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.0311183Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-11-27T18:41:08.0527945Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.0707596Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-11-27T18:41:08.1408047Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.1530756Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-11-27T18:41:08.2922721Z Collecting cffi>=2.0.0 (from cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.3034433Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-27T18:41:08.3316034Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.3422407Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-11-27T18:41:08.4038373Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.4149179Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-11-27T18:41:08.4398036Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.4507225Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-27T18:41:08.4965113Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.5070163Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-11-27T18:41:08.5480613Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.5590891Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-11-27T18:41:08.5901122Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.6012054Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-11-27T18:41:08.6261678Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.6367913Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-27T18:41:08.6651256Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.6758232Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T18:41:08.7018304Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:08.7127809Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-11-27T18:41:09.1596504Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.1704504Z   Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-11-27T18:41:09.1937944Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.2046178Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-27T18:41:09.2241991Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.2354136Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-27T18:41:09.2590033Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.2706228Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T18:41:09.5417969Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.5529997Z   Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+2026-11-27T18:41:09.6856585Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.6966640Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-27T18:41:09.7242574Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.7350896Z   Downloading soupsieve-4.1.3-py3-none-any.whl.metadata (4.4 kB)
+2026-11-27T18:41:09.7625761Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.7731993Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-27T18:41:09.7993127Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.8238163Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T18:41:09.8452718Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.8563306Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-27T18:41:09.8782329Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.8917332Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-27T18:41:09.9103061Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.9238038Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-27T18:41:09.9427004Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.9534514Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-11-27T18:41:09.9731243Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:09.9833646Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-27T18:41:10.0909323Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.1016802Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-11-27T18:41:10.1331108Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.1432240Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-11-27T18:41:10.1764678Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.1873135Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-11-27T18:41:10.2053455Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.2157831Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-11-27T18:41:10.2341502Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.2442873Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-11-27T18:41:10.9651562Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:10.9768673Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-11-27T18:41:10.9957514Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:11.0068302Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T18:41:11.0314069Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:11.0418113Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-27T18:41:11.0634380Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:11.0736569Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-11-27T18:41:11.1009788Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-27T18:41:11.1114166Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-11-27T18:41:11.1274822Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-11-27T18:41:11.1753686Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 160.4 MB/s  0:00:00
+2026-11-27T18:41:11.1863637Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-27T18:41:11.1987874Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-27T18:41:11.2122901Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-11-27T18:41:11.2275794Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 353.9 MB/s  0:00:00
+2026-11-27T18:41:11.2382534Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-27T18:41:11.2680285Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-27T18:41:11.2810167Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-11-27T18:41:11.2942813Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 43.4 MB/s  0:00:00
+2026-11-27T18:41:11.3076175Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-11-27T18:41:11.3155966Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 243.0 MB/s  0:00:00
+2026-11-27T18:41:11.3259396Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-27T18:41:11.3381925Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-27T18:41:11.3533780Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-11-27T18:41:11.4130558Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 66.3 MB/s  0:00:00
+2026-11-27T18:41:11.4237550Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-11-27T18:41:11.4363046Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-27T18:41:11.4555798Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-27T18:41:11.4727510Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-11-27T18:41:11.4865946Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 198.3 MB/s  0:00:00
+2026-11-27T18:41:11.4972682Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-11-27T18:41:11.5191544Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 157.3 MB/s  0:00:00
+2026-11-27T18:41:11.5339096Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-27T18:41:11.5429211Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 245.8 MB/s  0:00:00
+2026-11-27T18:41:11.5531433Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-11-27T18:41:11.5858376Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 179.2 MB/s  0:00:00
+2026-11-27T18:41:11.5963200Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-11-27T18:41:11.6096750Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-11-27T18:41:11.6255978Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 291.7 MB/s  0:00:00
+2026-11-27T18:41:11.6360735Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-11-27T18:41:11.6501471Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-27T18:41:11.6624235Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-11-27T18:41:11.6663015Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-27T18:41:11.6766026Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-27T18:41:11.6886026Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-11-27T18:41:11.7009491Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-11-27T18:41:11.7135073Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-27T18:41:11.7256413Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-27T18:41:11.7377978Z Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-11-27T18:41:11.7685087Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 185.9 MB/s  0:00:00
+2026-11-27T18:41:11.7796441Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-27T18:41:11.7859998Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 239.1 MB/s  0:00:00
+2026-11-27T18:41:11.7973799Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-11-27T18:41:11.8027180Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 174.2 MB/s  0:00:00
+2026-11-27T18:41:11.8135307Z Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (812 kB)
+2026-11-27T18:41:11.8188410Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.0/813.0 kB 182.3 MB/s  0:00:00
+2026-11-27T18:41:11.8362342Z Downloading soupsieve-4.1.3-py3-none-any.whl (59 kB)
+2026-11-27T18:41:11.8482770Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-11-27T18:41:11.8612366Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-11-27T18:41:11.8743255Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-11-27T18:41:11.8869718Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-11-27T18:41:11.9004781Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-11-27T18:41:11.9092240Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 306.1 MB/s  0:00:00
+2026-11-27T18:41:11.9197589Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-11-27T18:41:11.9317671Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-11-27T18:41:11.9445260Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-11-27T18:41:11.9567770Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-11-27T18:41:11.9692377Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-11-27T18:41:11.9815075Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-27T18:41:11.9941541Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-11-27T18:41:12.0063158Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-27T18:41:12.0187782Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-27T18:41:12.0314728Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-27T18:41:12.0441156Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-11-27T18:41:12.0572922Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-11-27T18:41:12.0696542Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-11-27T18:41:12.0818539Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-11-27T18:41:12.0945530Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-11-27T18:41:12.1068202Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-27T18:41:12.2701024Z Building wheels for collected packages: universal-research-library
+2026-11-27T18:41:12.2709425Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-27T18:41:12.9676828Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-27T18:41:12.9698419Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2099125 sha256=e2f88e91a22ba42e0005d562577cffd059435f42b136ee01263e22544f329824
+2026-11-27T18:41:12.9700500Z   Stored in directory: /tmp/pip-ephem-wheel-cache-_o9jt8uu/wheels/8c/4a/13/69c77a7a70caad6cbb87efa216817814a8429d6f623984ab19
+2026-11-27T18:41:12.9752580Z Successfully built universal-research-library
+2026-11-27T18:41:13.0772481Z Installing collected packages: pylatexenc, zstandard, typing-extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-11-27T18:41:20.2960145Z 
+2026-11-27T18:41:20.2989869Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.0 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.11.25 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 zstandard-0.25.0
+2026-11-27T18:41:20.7472123Z No broken requirements found.
+2026-11-27T18:41:20.9719460Z ##[group]Run set -euo pipefail
+2026-11-27T18:41:20.9720047Z [36;1mset -euo pipefail[0m
+2026-11-27T18:41:20.9720401Z [36;1mmeasured_root="$RUNNER_TEMP/carr-capacity-1000"[0m
+2026-11-27T18:41:20.9721934Z [36;1mpython -I -B scripts/benchmark_library_corpus.py --installed --complete-backup --output-dir "$measured_root" --books 1000 --segments-per-book 20 --timeout 7200 --source-commit "203bee5aee2edb3e0382b09186b0517fe320cffd" 2>&1 | tee capacity-results/corpus.txt[0m
+2026-11-27T18:41:20.9768201Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-27T18:41:20.9768609Z env:
+2026-11-27T18:41:20.9768828Z   PYTHONUTF8: 1
+2026-11-27T18:41:20.9769073Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:41:20.9769335Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:41:20.9769786Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:41:20.9770059Z   DO_NOT_TRACK: 1
+2026-11-27T18:41:20.9770379Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:20.9770931Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-27T18:41:20.9771455Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:20.9771912Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:20.9772378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:20.9772849Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-27T18:41:20.9773253Z ##[endgroup]
+2026-11-27T18:41:22.0698514Z {"phase": "fixture-construction", "books": 250, "requested_books": 1000, "seconds": 0.610750883999998}
+2026-11-27T18:41:22.6844737Z {"phase": "fixture-construction", "books": 500, "requested_books": 1000, "seconds": 1.225337962999987}
+2026-11-27T18:41:23.3093114Z {"phase": "fixture-construction", "books": 750, "requested_books": 1000, "seconds": 1.850132565999985}
+2026-11-27T18:41:23.9273927Z {"phase": "fixture-construction", "books": 1000, "requested_books": 1000, "seconds": 2.46818854899999}
+2026-11-27T18:41:33.8931324Z {"phase": "exact-result-pages", "pages": 41, "exact_hits": 1000, "requested_books": 1000}
+2026-11-27T18:41:34.0782093Z {"phase": "public-import-sampling", "observations": 12}
+2026-11-27T18:41:41.9776928Z {"phase": "actual-worker-cancellation-and-recovery"}
+2026-11-27T18:41:48.6384873Z {"phase": "complete-library-backup"}
+2026-11-27T18:41:51.6872451Z {"phase": "complete-library-verify"}
+2026-11-27T18:41:53.2762728Z {"phase": "complete-library-restore"}
+2026-11-27T18:41:58.4922373Z {"status": "PASS", "evidence": "/home/runner/work/_temp/carr-capacity-1000/library-corpus.json", "books": 1000, "segments": 20000, "result_pages": 41}
+2026-11-27T18:41:58.5279894Z ##[group]Run set -euo pipefail
+2026-11-27T18:41:58.5280239Z [36;1mset -euo pipefail[0m
+2026-11-27T18:41:58.5280627Z [36;1mmeasured_report="$RUNNER_TEMP/carr-capacity-1000/library-corpus.json"[0m
+2026-11-27T18:41:58.5281064Z [36;1mif [ -f "$measured_report" ]; then[0m
+2026-11-27T18:41:58.5281440Z [36;1m  cp -- "$measured_report" capacity-results/library-corpus.json[0m
+2026-11-27T18:41:58.5281821Z [36;1m  cat -- "$measured_report"[0m
+2026-11-27T18:41:58.5282071Z [36;1mfi[0m
+2026-11-27T18:41:58.5325140Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-27T18:41:58.5325492Z env:
+2026-11-27T18:41:58.5325677Z   PYTHONUTF8: 1
+2026-11-27T18:41:58.5325883Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:41:58.5326096Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:41:58.5326294Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:41:58.5326512Z   DO_NOT_TRACK: 1
+2026-11-27T18:41:58.5326775Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5327249Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-27T18:41:58.5327672Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5328046Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5328421Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5328798Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-27T18:41:58.5329116Z ##[endgroup]
+2026-11-27T18:41:58.5417488Z {
+2026-11-27T18:41:58.5417928Z   "schema": "carr-library-corpus-measurement/1",
+2026-11-27T18:41:58.5418451Z   "status": "PASS",
+2026-11-27T18:41:58.5418968Z   "recorded_at_utc": "2026-11-27T18:41:21.419767+00:00",
+2026-11-27T18:41:58.5419355Z   "source_commit": "203bee5aee2edb3e0382b09186b0517fe320cffd",
+2026-11-27T18:41:58.5420063Z   "source_modules": {
+2026-11-27T18:41:58.5420475Z     "carr_library.application": {
+2026-11-27T18:41:58.5421349Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/application.py",
+2026-11-27T18:41:58.5422514Z       "sha256": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5"
+2026-11-27T18:41:58.5423170Z     },
+2026-11-27T18:41:58.5423450Z     "carr_library.storage.revisions": {
+2026-11-27T18:41:58.5424272Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/storage/revisions.py",
+2026-11-27T18:41:58.5424929Z       "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9"
+2026-11-27T18:41:58.5425307Z     },
+2026-11-27T18:41:58.5425503Z     "carr_library.ingest.pipeline": {
+2026-11-27T18:41:58.5426026Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/ingest/pipeline.py",
+2026-11-27T18:41:58.5426657Z       "sha256": "b204fda6728f95360afb433052ff7adb5d40d33a98c7371617b632012b819331"
+2026-11-27T18:41:58.5427030Z     },
+2026-11-27T18:41:58.5427236Z     "carr_library.ingest.retained_assets": {
+2026-11-27T18:41:58.5427800Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/ingest/retained_assets.py",
+2026-11-27T18:41:58.5428455Z       "sha256": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6"
+2026-11-27T18:41:58.5428842Z     },
+2026-11-27T18:41:58.5429042Z     "carr_library.search.pagination": {
+2026-11-27T18:41:58.5429769Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/search/pagination.py",
+2026-11-27T18:41:58.5430446Z       "sha256": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8"
+2026-11-27T18:41:58.5430837Z     },
+2026-11-27T18:41:58.5431045Z     "carr_library.catalog.read_views": {
+2026-11-27T18:41:58.5431558Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/catalog/read_views.py",
+2026-11-27T18:41:58.5432186Z       "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+2026-11-27T18:41:58.5432548Z     },
+2026-11-27T18:41:58.5432964Z     "carr_library.reader.reading_desk": {
+2026-11-27T18:41:58.5433505Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/reader/reading_desk.py",
+2026-11-27T18:41:58.5434145Z       "sha256": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8"
+2026-11-27T18:41:58.5434517Z     },
+2026-11-27T18:41:58.5434770Z     "carr_library.reader.source_file": {
+2026-11-27T18:41:58.5435279Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/reader/source_file.py",
+2026-11-27T18:41:58.5435904Z       "sha256": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79"
+2026-11-27T18:41:58.5436280Z     },
+2026-11-27T18:41:58.5436466Z     "carr_library.library_backup": {
+2026-11-27T18:41:58.5436949Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/library_backup.py",
+2026-11-27T18:41:58.5437560Z       "sha256": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1"
+2026-11-27T18:41:58.5437933Z     },
+2026-11-27T18:41:58.5438125Z     "carr_library.backup_capacity": {
+2026-11-27T18:41:58.5438637Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/backup_capacity.py",
+2026-11-27T18:41:58.5439295Z       "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+2026-11-27T18:41:58.5439898Z     }
+2026-11-27T18:41:58.5440079Z   },
+2026-11-27T18:41:58.5440400Z   "harness_sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+2026-11-27T18:41:58.5440795Z   "environment": {
+2026-11-27T18:41:58.5441237Z     "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+2026-11-27T18:41:58.5441626Z     "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+2026-11-27T18:41:58.5441932Z     "sqlite": "3.45.1",
+2026-11-27T18:41:58.5442139Z     "logical_cpus": 4,
+2026-11-27T18:41:58.5442448Z     "process_peak_rss_method": "OS process high-water working set/RSS",
+2026-11-27T18:41:58.5442981Z     "network": "Parent and startup Python sockets denied; worker/native egress not established",
+2026-11-27T18:41:58.5443437Z     "model_inference": "NOT_RUN",
+2026-11-27T18:41:58.5443693Z     "vram": "NOT_MEASURED; no model loaded"
+2026-11-27T18:41:58.5443948Z   },
+2026-11-27T18:41:58.5444138Z   "profile": {
+2026-11-27T18:41:58.5444327Z     "books": 1000,
+2026-11-27T18:41:58.5444525Z     "segments_per_book": 20,
+2026-11-27T18:41:58.5444760Z     "sampled_imports": 12,
+2026-11-27T18:41:58.5444983Z     "source_samples": 12,
+2026-11-27T18:41:58.5445199Z     "result_page_size": 25,
+2026-11-27T18:41:58.5445430Z     "total_timeout_seconds": 7200.0
+2026-11-27T18:41:58.5445672Z   },
+2026-11-27T18:41:58.5445849Z   "disk_samples": [
+2026-11-27T18:41:58.5446036Z     {
+2026-11-27T18:41:58.5446224Z       "phase": "constructed-corpus",
+2026-11-27T18:41:58.5446473Z       "files": 1002,
+2026-11-27T18:41:58.5446677Z       "logical_bytes": 22101908
+2026-11-27T18:41:58.5446891Z     },
+2026-11-27T18:41:58.5447051Z     {
+2026-11-27T18:41:58.5447251Z       "phase": "search-and-source-opening",
+2026-11-27T18:41:58.5447511Z       "files": 1016,
+2026-11-27T18:41:58.5447707Z       "logical_bytes": 22180657
+2026-11-27T18:41:58.5447919Z     },
+2026-11-27T18:41:58.5448081Z     {
+2026-11-27T18:41:58.5448275Z       "phase": "after-public-imports",
+2026-11-27T18:41:58.5448522Z       "files": 1040,
+2026-11-27T18:41:58.5448724Z       "logical_bytes": 22237882
+2026-11-27T18:41:58.5448936Z     },
+2026-11-27T18:41:58.5449097Z     {
+2026-11-27T18:41:58.5449288Z       "phase": "after-worker-recovery",
+2026-11-27T18:41:58.5449708Z       "files": 1044,
+2026-11-27T18:41:58.5449921Z       "logical_bytes": 89857466
+2026-11-27T18:41:58.5450132Z     },
+2026-11-27T18:41:58.5450291Z     {
+2026-11-27T18:41:58.5450521Z       "phase": "complete-library-backup-and-restore",
+2026-11-27T18:41:58.5450823Z       "files": 2076,
+2026-11-27T18:41:58.5451029Z       "logical_bytes": 196635313
+2026-11-27T18:41:58.5451247Z     }
+2026-11-27T18:41:58.5451403Z   ],
+2026-11-27T18:41:58.5451701Z   "claims": {
+2026-11-27T18:41:58.5451910Z     "real_book_quality": "NOT_MEASURED",
+2026-11-27T18:41:58.5452174Z     "semantic_inference": "NOT_RUN",
+2026-11-27T18:41:58.5452417Z     "native_ui": "NOT_RUN",
+2026-11-27T18:41:58.5452637Z     "manual_nvda": "NOT_RUN",
+2026-11-27T18:41:58.5452871Z     "distribution": "NOT_ESTABLISHED"
+2026-11-27T18:41:58.5453102Z   },
+2026-11-27T18:41:58.5453287Z   "elapsed_seconds": 37.070595742999984,
+2026-11-27T18:41:58.5453527Z   "fixture": {
+2026-11-27T18:41:58.5453704Z     "books": 1000,
+2026-11-27T18:41:58.5453902Z     "source_segments": 20000,
+2026-11-27T18:41:58.5454136Z     "distinct_originals": 1000,
+2026-11-27T18:41:58.5454371Z     "source_bytes": 4772000,
+2026-11-27T18:41:58.5454609Z     "construction_seconds": 2.793798793999997,
+2026-11-27T18:41:58.5454909Z     "full_integrity_seconds": 0.32009724100001336,
+2026-11-27T18:41:58.5455518Z     "method": "Existing Catalog/register_batch, RetainedAssets and Storage.stage_revision; 250 books/transaction; full Storage.check.",
+2026-11-27T18:41:58.5456221Z     "supervised_import_throughput": "NOT_MEASURED_BY_FIXTURE_CONSTRUCTION"
+2026-11-27T18:41:58.5456578Z   },
+2026-11-27T18:41:58.5456743Z   "catalog": {
+2026-11-27T18:41:58.5456927Z     "books": 1000,
+2026-11-27T18:41:58.5457112Z     "pages": 3,
+2026-11-27T18:41:58.5457293Z     "latency": {
+2026-11-27T18:41:58.5457491Z       "observations": 3,
+2026-11-27T18:41:58.5457730Z       "minimum_seconds": 0.0011422460000005685,
+2026-11-27T18:41:58.5458009Z       "p50_seconds": 0.0034401939999781916,
+2026-11-27T18:41:58.5458274Z       "p95_seconds": 0.003452707000008104,
+2026-11-27T18:41:58.5458657Z       "maximum_seconds": 0.003452707000008104,
+2026-11-27T18:41:58.5458926Z       "total_seconds": 0.008035146999986864,
+2026-11-27T18:41:58.5459321Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5459929Z     }
+2026-11-27T18:41:58.5460093Z   },
+2026-11-27T18:41:58.5460276Z   "scope_isolation": "PASS",
+2026-11-27T18:41:58.5460513Z   "search": {
+2026-11-27T18:41:58.5460709Z     "exact_hits": 1000,
+2026-11-27T18:41:58.5460919Z     "result_pages": 41,
+2026-11-27T18:41:58.5461116Z     "latency": {
+2026-11-27T18:41:58.5461309Z       "observations": 41,
+2026-11-27T18:41:58.5461538Z       "minimum_seconds": 0.02436690299998645,
+2026-11-27T18:41:58.5461810Z       "p50_seconds": 0.20546361699999238,
+2026-11-27T18:41:58.5462063Z       "p95_seconds": 0.21014012300000218,
+2026-11-27T18:41:58.5462319Z       "maximum_seconds": 0.22385790399999905,
+2026-11-27T18:41:58.5462577Z       "total_seconds": 8.261809832999916,
+2026-11-27T18:41:58.5462964Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5463352Z     },
+2026-11-27T18:41:58.5463542Z     "reopen_with_saved_cursor": {
+2026-11-27T18:41:58.5463784Z       "observations": 1,
+2026-11-27T18:41:58.5464020Z       "minimum_seconds": 0.3230702459999861,
+2026-11-27T18:41:58.5464296Z       "p50_seconds": 0.3230702459999861,
+2026-11-27T18:41:58.5464558Z       "p95_seconds": 0.3230702459999861,
+2026-11-27T18:41:58.5464814Z       "maximum_seconds": 0.3230702459999861,
+2026-11-27T18:41:58.5465077Z       "total_seconds": 0.3230702459999861,
+2026-11-27T18:41:58.5465462Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5465848Z     },
+2026-11-27T18:41:58.5466190Z     "ordering": "Exact source order; all hits visited, no sampling or duplicate counting",
+2026-11-27T18:41:58.5466618Z     "semantic_inference": "NOT_RUN"
+2026-11-27T18:41:58.5466852Z   },
+2026-11-27T18:41:58.5467025Z   "source_open": {
+2026-11-27T18:41:58.5467234Z     "sampled_books": 12,
+2026-11-27T18:41:58.5467448Z     "source_page": {
+2026-11-27T18:41:58.5467654Z       "observations": 12,
+2026-11-27T18:41:58.5467892Z       "minimum_seconds": 0.0036540230000241536,
+2026-11-27T18:41:58.5468170Z       "p50_seconds": 0.0036980349999851114,
+2026-11-27T18:41:58.5468434Z       "p95_seconds": 0.0038161639999998442,
+2026-11-27T18:41:58.5468827Z       "maximum_seconds": 0.0038161639999998442,
+2026-11-27T18:41:58.5469119Z       "total_seconds": 0.044716837000009946,
+2026-11-27T18:41:58.5469707Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5470141Z     },
+2026-11-27T18:41:58.5470335Z     "original_view_preparation": {
+2026-11-27T18:41:58.5470585Z       "observations": 12,
+2026-11-27T18:41:58.5470819Z       "minimum_seconds": 0.006314424999999346,
+2026-11-27T18:41:58.5471087Z       "p50_seconds": 0.0064425340000013875,
+2026-11-27T18:41:58.5471343Z       "p95_seconds": 0.006840654999990647,
+2026-11-27T18:41:58.5471612Z       "maximum_seconds": 0.006840654999990647,
+2026-11-27T18:41:58.5471882Z       "total_seconds": 0.07764262399996369,
+2026-11-27T18:41:58.5472258Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5472633Z     },
+2026-11-27T18:41:58.5472822Z     "external_viewer": "NOT_LAUNCHED"
+2026-11-27T18:41:58.5473057Z   },
+2026-11-27T18:41:58.5473256Z   "search_cancellation": {
+2026-11-27T18:41:58.5473489Z     "status": "PASS",
+2026-11-27T18:41:58.5473737Z     "request_to_return_seconds": 9.79429999858894e-05,
+2026-11-27T18:41:58.5474029Z     "cooperative_checks": 15,
+2026-11-27T18:41:58.5474276Z     "earlier_selection_preserved": true,
+2026-11-27T18:41:58.5474542Z     "exact_cursor_retry": true
+2026-11-27T18:41:58.5474754Z   },
+2026-11-27T18:41:58.5474927Z   "public_import": {
+2026-11-27T18:41:58.5475122Z     "latency": {
+2026-11-27T18:41:58.5475316Z       "observations": 12,
+2026-11-27T18:41:58.5475538Z       "minimum_seconds": 0.653883823000001,
+2026-11-27T18:41:58.5475944Z       "p50_seconds": 0.6567463320000115,
+2026-11-27T18:41:58.5476192Z       "p95_seconds": 0.6642000589999952,
+2026-11-27T18:41:58.5476439Z       "maximum_seconds": 0.6642000589999952,
+2026-11-27T18:41:58.5476698Z       "total_seconds": 7.892121901000053,
+2026-11-27T18:41:58.5477081Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5477460Z     },
+2026-11-27T18:41:58.5477635Z     "sampled_imports": 12,
+2026-11-27T18:41:58.5478085Z     "route": "Actual LibraryApp.import_file, strict UTF-8 intake, journal, full publication validation",
+2026-11-27T18:41:58.5478697Z     "input": "Distinct two-segment UTF-8 documents at the declared existing corpus size",
+2026-11-27T18:41:58.5479121Z     "books_per_second": 1.5205036301427903
+2026-11-27T18:41:58.5479358Z   },
+2026-11-27T18:41:58.5479742Z   "worker_recovery": {
+2026-11-27T18:41:58.5479971Z     "status": "PASS",
+2026-11-27T18:41:58.5480195Z     "operation_seconds": 1.2273947679999822,
+2026-11-27T18:41:58.5480492Z     "cancellation_seconds": 0.009950883999977123,
+2026-11-27T18:41:58.5480783Z     "observed_checkpoints": 28,
+2026-11-27T18:41:58.5481024Z     "reopen_seconds": 0.3213127699999916,
+2026-11-27T18:41:58.5481282Z     "resume_seconds": 2.4614055359999725,
+2026-11-27T18:41:58.5481551Z     "external_original_removed": true,
+2026-11-27T18:41:58.5481825Z     "same_job": true,
+2026-11-27T18:41:58.5482041Z     "actual_owned_worker": true,
+2026-11-27T18:41:58.5482284Z     "exact_source_quote": true
+2026-11-27T18:41:58.5482500Z   },
+2026-11-27T18:41:58.5482666Z   "startup": {
+2026-11-27T18:41:58.5482846Z     "latency": {
+2026-11-27T18:41:58.5483036Z       "observations": 3,
+2026-11-27T18:41:58.5483259Z       "minimum_seconds": 0.6252710990000026,
+2026-11-27T18:41:58.5483529Z       "p50_seconds": 0.6284760090000248,
+2026-11-27T18:41:58.5483781Z       "p95_seconds": 0.6303460489999964,
+2026-11-27T18:41:58.5484037Z       "maximum_seconds": 0.6303460489999964,
+2026-11-27T18:41:58.5484301Z       "total_seconds": 1.8840931570000237,
+2026-11-27T18:41:58.5484686Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5485069Z     },
+2026-11-27T18:41:58.5485261Z     "fresh_process": true,
+2026-11-27T18:41:58.5485647Z     "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+2026-11-27T18:41:58.5486198Z     "native_window": "NOT_RUN"
+2026-11-27T18:41:58.5486436Z   },
+2026-11-27T18:41:58.5486615Z   "complete_library_backup": {
+2026-11-27T18:41:58.5486855Z     "status": "PASS",
+2026-11-27T18:41:58.5487090Z     "capacity_profile": "large-source-v1",
+2026-11-27T18:41:58.5487526Z     "manifest_sha256": "d763ae9f1df8281eddb06636c75ef42f6ff5d9b3b514cdbffe6052ffb0e04e06",
+2026-11-27T18:41:58.5487950Z     "catalog": {
+2026-11-27T18:41:58.5488138Z       "libraries": [
+2026-11-27T18:41:58.5488351Z         "0318cb6fa91d42fe8023717ef57e9ed9",
+2026-11-27T18:41:58.5488643Z         "4954029b949c4d2fba7e6966fc989184"
+2026-11-27T18:41:58.5488894Z       ],
+2026-11-27T18:41:58.5489068Z       "editions": 1014,
+2026-11-27T18:41:58.5489465Z       "ordered_identity_sha256": "8655cac07da20be01e2e637a3573bee3da4bb0fe6eab144be023b6715a55cefe"
+2026-11-27T18:41:58.5490127Z     },
+2026-11-27T18:41:58.5490339Z     "original_fixture_library_removed": true,
+2026-11-27T18:41:58.5490623Z     "restored_root_differs": true,
+2026-11-27T18:41:58.5490893Z     "all_manifest_files_verified": true,
+2026-11-27T18:41:58.5491154Z     "source_open": {
+2026-11-27T18:41:58.5491364Z       "sampled_books": 12,
+2026-11-27T18:41:58.5491582Z       "source_page": {
+2026-11-27T18:41:58.5491807Z         "observations": 12,
+2026-11-27T18:41:58.5492048Z         "minimum_seconds": 0.0036855400000206373,
+2026-11-27T18:41:58.5492334Z         "p50_seconds": 0.0038075580000054288,
+2026-11-27T18:41:58.5492599Z         "p95_seconds": 0.0038946900000098594,
+2026-11-27T18:41:58.5492878Z         "maximum_seconds": 0.0038946900000098594,
+2026-11-27T18:41:58.5493389Z         "total_seconds": 0.04557701300007011,
+2026-11-27T18:41:58.5493789Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5494182Z       },
+2026-11-27T18:41:58.5494374Z       "original_view_preparation": {
+2026-11-27T18:41:58.5494643Z         "observations": 12,
+2026-11-27T18:41:58.5494884Z         "minimum_seconds": 0.006338859999999613,
+2026-11-27T18:41:58.5495168Z         "p50_seconds": 0.006435620000019071,
+2026-11-27T18:41:58.5495422Z         "p95_seconds": 0.007602290999983552,
+2026-11-27T18:41:58.5495679Z         "maximum_seconds": 0.007602290999983552,
+2026-11-27T18:41:58.5495964Z         "total_seconds": 0.07859137900001656,
+2026-11-27T18:41:58.5496352Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5496730Z       },
+2026-11-27T18:41:58.5496916Z       "external_viewer": "NOT_LAUNCHED"
+2026-11-27T18:41:58.5497162Z     },
+2026-11-27T18:41:58.5497361Z     "fresh_restored_startup": {
+2026-11-27T18:41:58.5497606Z       "latency": {
+2026-11-27T18:41:58.5497802Z         "observations": 3,
+2026-11-27T18:41:58.5498033Z         "minimum_seconds": 0.6245925130000103,
+2026-11-27T18:41:58.5498296Z         "p50_seconds": 0.625377794000002,
+2026-11-27T18:41:58.5498556Z         "p95_seconds": 0.6298194720000083,
+2026-11-27T18:41:58.5498839Z         "maximum_seconds": 0.6298194720000083,
+2026-11-27T18:41:58.5499106Z         "total_seconds": 1.8797897790000206,
+2026-11-27T18:41:58.5499491Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-27T18:41:58.5500063Z       },
+2026-11-27T18:41:58.5500245Z       "fresh_process": true,
+2026-11-27T18:41:58.5500638Z       "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+2026-11-27T18:41:58.5501099Z       "native_window": "NOT_RUN"
+2026-11-27T18:41:58.5501334Z     },
+2026-11-27T18:41:58.5501519Z     "snapshot_inventory": {
+2026-11-27T18:41:58.5501743Z       "files": 1033,
+2026-11-27T18:41:58.5501946Z       "logical_bytes": 106777286
+2026-11-27T18:41:58.5502165Z     },
+2026-11-27T18:41:58.5502352Z     "backup_seconds": 3.0474320550000016,
+2026-11-27T18:41:58.5502617Z     "verify_seconds": 1.4736074859999917,
+2026-11-27T18:41:58.5502895Z     "restore_seconds": 2.8321559080000043,
+2026-11-27T18:41:58.5503560Z     "scope": "Complete current library state; external models/credentials and whole-machine backup are not included."
+2026-11-27T18:41:58.5504075Z   },
+2026-11-27T18:41:58.5504289Z   "parent_process_peak_rss_bytes": 63713280,
+2026-11-27T18:41:58.5504609Z   "phase_sampled_peak_private_file_bytes": 196635313,
+2026-11-27T18:41:58.5505145Z   "disk_peak_method": "Logical file bytes at declared phase boundaries; transient high-water disk is not claimed",
+2026-11-27T18:41:58.5505736Z   "complete_machine_backup": "NOT_MEASURED_BY_THIS_CORPUS_PROBE"
+2026-11-27T18:41:58.5506075Z }
+2026-11-27T18:41:58.5570987Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-27T18:41:58.5571418Z with:
+2026-11-27T18:41:58.5571729Z   name: carr-capacity-1000-203bee5aee2edb3e0382b09186b0517fe320cffd-1
+2026-11-27T18:41:58.5572123Z   path: carr-library/capacity-results/
+2026-11-27T18:41:58.5572389Z   retention-days: 7
+2026-11-27T18:41:58.5572602Z   if-no-files-found: warn
+2026-11-27T18:41:58.5572830Z   compression-level: 6
+2026-11-27T18:41:58.5573046Z   overwrite: false
+2026-11-27T18:41:58.5573255Z   include-hidden-files: false
+2026-11-27T18:41:58.5573481Z   archive: true
+2026-11-27T18:41:58.5573669Z env:
+2026-11-27T18:41:58.5573846Z   PYTHONUTF8: 1
+2026-11-27T18:41:58.5574042Z   PYTHONUNBUFFERED: 1
+2026-11-27T18:41:58.5574243Z   HF_HUB_OFFLINE: 1
+2026-11-27T18:41:58.5574441Z   TRANSFORMERS_OFFLINE: 1
+2026-11-27T18:41:58.5574651Z   DO_NOT_TRACK: 1
+2026-11-27T18:41:58.5574905Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5575377Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-27T18:41:58.5575815Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5576351Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5576731Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-27T18:41:58.5577107Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-27T18:41:58.5577424Z ##[endgroup]
+2026-11-27T18:41:58.7121293Z With the provided path, there will be 4 files uploaded
+2026-11-27T18:41:58.7130391Z Artifact name is valid!
+2026-11-27T18:41:58.7130859Z Root directory input is valid!
+2026-11-27T18:41:59.1082031Z Uploading artifact: carr-capacity-1000-203bee5aee2edb3e0382b09186b0517fe320cffd-1.zip
+2026-11-27T18:41:59.1125354Z Beginning upload of artifact content to blob storage
+2026-11-27T18:41:59.4323689Z Uploaded bytes 5060
+2026-11-27T18:41:59.5064727Z Finished uploading artifact content to blob storage!
+2026-11-27T18:41:59.5066457Z SHA256 digest of uploaded artifact is 2c9866ae670709e268dbf946ed29338b6491387936e0f3c65f7f8f6883432d2d
+2026-11-27T18:41:59.5068096Z Finalizing artifact upload
+2026-11-27T18:42:00.0442894Z Artifact carr-capacity-1000-203bee5aee2edb3e0382b09186b0517fe320cffd-1 successfully finalized. Artifact ID 15223624800
+2026-11-27T18:42:00.0444845Z Artifact carr-capacity-1000-203bee5aee2edb3e0382b09186b0517fe320cffd-1 has been successfully uploaded! Final size is 5060 bytes. Artifact ID is 15223624800
+2026-11-27T18:42:00.0447649Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46047468531/artifacts/15223624800
+2026-11-27T18:42:00.0638433Z Post job cleanup.
+2026-11-27T18:42:00.2024883Z Post job cleanup.
+2026-11-27T18:42:00.3046178Z [command]/usr/bin/git version
+2026-11-27T18:42:00.3118467Z git version 2.56.1
+2026-11-27T18:42:00.3192062Z Temporarily overriding HOME='/home/runner/work/_temp/42444b82-2078-456c-a47a-3bc09dca2530' before making global git config changes
+2026-11-27T18:42:00.3198629Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-27T18:42:00.3200617Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-27T18:42:00.3258669Z Removing SSH command configuration
+2026-11-27T18:42:00.3269231Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-27T18:42:00.3333763Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-27T18:42:00.3768346Z Removing HTTP extra header
+2026-11-27T18:42:00.3782409Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-27T18:42:00.3842882Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-27T18:42:00.4232509Z Removing includeIf entries pointing to credentials config files
+2026-11-27T18:42:00.4254995Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-27T18:42:00.4324513Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-27T18:42:00.4755695Z Cleaning up orphan processes

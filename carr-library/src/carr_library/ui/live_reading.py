@@ -9,7 +9,7 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
-                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
+                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS, PAUSE_FIELDS)
 from ..reader.reading_state import ReadingLocation
 
 
@@ -153,12 +153,15 @@ class LiveReadingDialog:
         self.rate = setting('Synthesis &rate, -10 to 10', value='0')
         self.pitch = setting('Voice-native &pitch, -12 to 12; when supported', value='0')
         self.volume = setting('Synthesis &volume, 0 to 1', value='0.8')
+        self.sentence_pause_ms = setting('Sentence pause, whole milliseconds, 0 to 30000', value='0')
+        self.paragraph_pause_ms = setting('Paragraph pause, whole milliseconds, 0 to 30000', value='0')
+        self.section_pause_ms = setting('Section pause, whole milliseconds, 0 to 30000', value='0')
         self.playback_speed = setting('Playback speed, 0.25 to 4', value='1')
         self.playback_pitch = setting('Playback pitch, -12 to 12 semitones', value='0')
         self.playback_volume = setting('Playback volume, 0 to 1', value='1')
         self.playback_pan = setting('Playback balance, -1 left to 1 right', value='0')
         self.playback_mib = setting('Temporary playback PCM allowance, MiB', value='256')
-        self.playback_timeout = setting('Playback preparation time allowance, seconds', value='120')
+        self.playback_timeout = setting('Playback and explicit-pause preparation time allowance, seconds', value='120')
         self.modes = list(MODES) + (['book'] if source_loader is not None else [])
         labels = ['Selected text', 'From cursor', 'Current word', 'Current line',
                   'Current sentence (punctuation boundaries)', 'Current paragraph',
@@ -304,7 +307,8 @@ class LiveReadingDialog:
         idle = self.future is None and self.session is None and not self.close_pending
         for control in (self.voice, self.language, self.rate, self.pitch, self.volume, self.mode,
                         self.playback_speed, self.playback_pitch, self.playback_volume,
-                        self.playback_pan, self.playback_mib, self.playback_timeout):
+                        self.playback_pan, self.playback_mib, self.playback_timeout,
+                        self.sentence_pause_ms, self.paragraph_pause_ms, self.section_pause_ms):
             control.Enable(idle)
         for key in ('voices', 'read', 'prepare', 'resume'):
             self.controls[key].Enable(idle)
@@ -379,7 +383,8 @@ class LiveReadingDialog:
             raise ValueError('Refresh local voices and explicitly choose one before reading.')
         result = SpeechSettings(self.voice_rows[index].id, self.language.GetValue().strip(),
                                 float(self.rate.GetValue()), float(self.pitch.GetValue()),
-                                float(self.volume.GetValue()))
+                                float(self.volume.GetValue()),
+                                **{name: int(getattr(self, name).GetValue()) for name in PAUSE_FIELDS})
         result.check_voice(self.voice_rows[index])
         return result
 
@@ -419,7 +424,8 @@ class LiveReadingDialog:
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
-                                     playback_controls=controls, playback_budget=budget)
+                                     playback_controls=controls, playback_budget=budget,
+                                      following_section=self.through_book and self.ordinal < self.total)
         self.auto_advance = play
         self._prepare(play)
 
@@ -452,7 +458,9 @@ class LiveReadingDialog:
             self._select((result.selection.start, result.selection.end))
             self._say(f'Prepared characters {result.selection.start}–{result.selection.end}; '
                       f'{result.frames / result.sample_rate:.2f} measured seconds. '
-                      'Highlight covers this utterance; word timings are unavailable.')
+                      + (f'Includes {result.pause_frames} measured {result.pause_kind} pause frames. '
+                          if result.pause_frames else '')
+                       + 'Highlight covers this utterance; word timings are unavailable.')
             if play:
                 self.play()
         self._work(session.render_next, prepared)
@@ -569,6 +577,8 @@ class LiveReadingDialog:
                 self._say('There is no saved cursor for this exact source text.')
                 return
             self._select((row['cursor'], row['cursor']))
+            for name in PAUSE_FIELDS:
+                getattr(self, name).ChangeValue(str(row['settings'].get(name, 0)))
             self.mode.SetSelection(self.modes.index('cursor'))
             self._say(f'Saved text cursor {row["cursor"]} restored. Choose a local voice explicitly; '
                       'restoring a cursor does not start speech or activate an old runtime.')

@@ -167,6 +167,8 @@ def window(tmp_path):
     value._say, value._select, value._enable = messages.append, selected.append, lambda: None
     value.modes = ['cursor']
     value.mode = SimpleNamespace(SetSelection=lambda index: None)
+    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):
+        setattr(value, name, PauseValue('0'))
     registry = PcmRegistry()
     broker = ResourceBroker.for_app(tmp_path, limits=ResourceLimits(cpu_slots=1, memory_bytes=64*1024**2))
     session = SpeechSession(tmp_path, value.source, SpeechSettings('fixture:voice', 'en'),
@@ -321,3 +323,65 @@ def test_verified_pcm_stays_owned_through_delayed_media_handoff(window):
     assert SpeechPositionStore(value.root).load(value.source)['cursor'] == 0
     assert not excerpt.path.exists()
 
+
+
+class PauseValue:
+    def __init__(self, value):
+        self.value = value
+
+    def GetValue(self):
+        return self.value
+
+    def ChangeValue(self, value):
+        self.value = value
+
+
+def pause_settings_dialog():
+    value = object.__new__(LiveReadingDialog)
+    value.voice_rows = [Voice('fixture:voice', 'PCM', ('en',), 'fixture',
+                              controls=('rate', 'pitch', 'volume'))]
+    value.voice = SimpleNamespace(GetSelection=lambda: 0)
+    for name, text in dict(language='en', rate='0', pitch='0', volume='0.8',
+                          sentence_pause_ms='125', paragraph_pause_ms='250',
+                          section_pause_ms='375').items():
+        setattr(value, name, PauseValue(text))
+    return value
+
+
+def test_native_settings_reader_uses_all_three_typed_local_pause_fields():
+    value = pause_settings_dialog()
+    settings = value._settings()
+    assert (settings.sentence_pause_ms, settings.paragraph_pause_ms,
+            settings.section_pause_ms) == (125, 250, 375)
+    assert settings.voice_options() == {
+        'voice': 'fixture:voice', 'language': 'en', 'rate': 0, 'pitch': 0, 'volume': .8}
+
+
+@pytest.mark.parametrize('name', ['sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'])
+def test_invalid_pause_native_text_is_rejected_before_a_session_is_constructed(name):
+    value = pause_settings_dialog()
+    getattr(value, name).ChangeValue('1.5')
+    with pytest.raises(ValueError):
+        value._settings()
+
+
+@pytest.mark.parametrize('saved', [False, True])
+def test_actual_resume_worker_restores_only_passive_pause_values(window, saved):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    value.session = None
+    settings = (SpeechSettings('fixture:voice', 'en', sentence_pause_ms=125,
+                               paragraph_pause_ms=250, section_pause_ms=375)
+                if saved else SpeechSettings('fixture:voice', 'en'))
+    SpeechPositionStore(value.root).remember(value.source, 6, settings)
+    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):
+        getattr(value, name).ChangeValue('999')
+    value.restore_cursor()
+    drain(value, queue)
+    assert selected == [(6, 6)]
+    assert tuple(getattr(value, name).GetValue() for name in (
+        'sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms')) == (
+            ('125', '250', '375') if saved else ('0', '0', '0'))
+    assert value.session is None and value.future is None and not value.playing
+    assert broker.snapshot()['leases'] == []
+    assert 'does not start speech' in messages[-1]

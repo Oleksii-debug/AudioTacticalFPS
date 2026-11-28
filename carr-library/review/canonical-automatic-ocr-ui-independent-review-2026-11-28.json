@@ -1,0 +1,49 @@
+{
+  "schema": "carr-canonical-automatic-ocr-ui-independent-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "/root/voice_reading",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "component": "9f5f97ac4fd09646a4cf70db242962ee7ea7475a",
+  "reviewed_blobs": {
+    "ui": "c5182a10e2811728214e28ae34230cf3135df654",
+    "presets": "0bdcb7c738d7440008978403b950717000fe3ba4",
+    "ui_tests": "56717379972dd624a6c93fa0048e569957154305",
+    "preset_tests": "8e4a767d986d1cc15527a89e9ff77df5859ee599",
+    "native": "ad3829008213f9dc11b26a24ca3f76c33a874b7f"
+  },
+  "fixtures": [
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "old_assertion_lines": 83,
+      "new_assertion_lines": 99,
+      "inverse_exact": true,
+      "old_prefix_exact": false,
+      "binding_only_change": "one faithful automatic Control(False) in the existing shared fixture"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "old_assertion_lines": 101,
+      "new_assertion_lines": 115,
+      "inverse_exact": true,
+      "old_prefix_exact": true,
+      "binding_only_change": null
+    }
+  ],
+  "planned_added_cases": {
+    "ui": 5,
+    "presets": 12
+  },
+  "findings": [
+    "The shared UI fixture supplies the actual new automatic control; current_config, profile activation/cancel and legacy manual preset override use the real handlers.",
+    "Preset schema4 is used only when serializing an opted-in item. Strict True validation rejects false-like persisted values; removal restores prior manual bytes.",
+    "The real backup case uses current LibraryApp.backup and restore_backup signatures and checks passive preset restoration.",
+    "The native probe exercises the actual selected-model dialog, native checkbox and keyboard accept/manual-override/Escape path. Same ordered models and all selected limits remain bound.",
+    "Timer shutdown and existing executor join precede temporary preset cleanup. Per-module source and origin checks require all six current modules and packaged detector declaration/license.",
+    "Source native mode requires28 distinct checks and installed mode26; the two differences are explicit source-root checks. The120-second watchdog and90-second interaction deadline are finite."
+  ],
+  "limits": [
+    "No runtime result is claimed.",
+    "Native UI interaction is not NVDA, OCR accuracy or human language-quality qualification.",
+    "Broad extraction implementation remains root-reviewed; this pass is limited to the requested preset/UI fixtures and native API/lifetime seam."
+  ]
+}

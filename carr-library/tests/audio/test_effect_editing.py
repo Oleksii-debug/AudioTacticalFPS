@@ -220,3 +220,35 @@ def test_empty_preset_is_an_explicit_clear_not_an_automatic_activation():
     assert editor.script() == source
     editor.apply_preset('Narrator', preset)
     assert editor.script() == 'Exact.'
+
+
+
+def test_graphic_equalizer_roundtrips_role_master_presets_and_unchanged_source(tmp_path):
+    from carr_library.audio.models import ProductionPlan
+    source = '[role Alice]\r\nAlice: Exact original words.\r\nNarrator: Unchanged.'
+    editor = RoleEffectEditor(source)
+    role_effect = Effect('graphic_equalizer', (('band_250_db', -3), ('band_1000_db', 6)))
+    master_effect = Effect('graphic_equalizer', (('band_4000_db', -2),), enabled=False)
+    editor.add('Alice', role_effect)
+    editor.add(None, master_effect)
+    accepted = editor.script()
+    plan = parse_script(accepted)
+    assert plan.scenes == parse_script(source).scenes
+    assert role(plan, 'Alice').effects == (role_effect,)
+    assert role(plan, 'Narrator') == role(parse_script(source), 'Narrator')
+    assert plan.master_effects == (master_effect,)
+    assert ProductionPlan.from_dict(plan.to_dict()) == plan
+    private = tmp_path / 'library'
+    private.mkdir()
+    destination = tmp_path / 'graphic-preset.json'
+    preset = editor.preset('Alice', 'Ten-band numeric settings')
+    save_preset(destination, preset, private_root=private,
+                approval=capture_export_destination(destination, private_root=private))
+    assert load_preset(destination).effects == (role_effect,)
+    before = editor.script()
+    editor.bypass('Alice', 0)
+    bypassed = parse_script(editor.script())
+    assert role(bypassed, 'Alice').effects == (replace(role_effect, enabled=False),)
+    assert bypassed.scenes == plan.scenes and bypassed.master_effects == plan.master_effects
+    editor.bypass('Alice', 0)
+    assert editor.script() == before

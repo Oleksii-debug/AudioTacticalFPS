@@ -54,6 +54,8 @@ def runtime_identity(config):
     Caller must compare before resume, and after extraction before checkpoint.
     """
     settings = asdict(config)
+    if not settings.get('automatic_languages', False):
+        settings.pop('automatic_languages', None)
     # The binding is private job configuration; the fingerprint retains its
     # manifest identity without disclosing a local model installation path.
     settings.pop('model_pack_path', None)
@@ -68,6 +70,19 @@ def runtime_identity(config):
         return seconds
 
     try:
+        if getattr(config, 'automatic_languages', False):
+            from .language_detection import DetectorUnavailable, detector_identity, POLICY as DETECTOR_POLICY
+            root = Path(__file__).parent
+            identity['source_sha256'].update({
+                name: _hash(root / name, remaining=remaining)
+                for name in ('language_detection.py', 'ocr_regions.py')})
+            try:
+                identity['language_detection'] = {'state': 'present', **detector_identity(remaining)}
+            except DetectorUnavailable:
+                # Unavailable optional detection is explicit and cannot alter
+                # the selected manual/bootstrap OCR or grant source authority.
+                identity['language_detection'] = {'state': 'unavailable', 'policy': DETECTOR_POLICY}
+            remaining()
         ocr_languages.model_ids(config.languages)
         pack_path = getattr(config, 'model_pack_path', None)
         profile = getattr(config, 'model_profile', 'installed')
@@ -113,6 +128,8 @@ def runtime_identity(config):
             raise IdentityError('OCR executable changed during fingerprint')
         runtime.assert_unchanged(remaining)
         remaining()
+    except InterruptedError:
+        raise
     except (OSError, subprocess.SubprocessError, ValueError, IndexError) as exc:
         raise IdentityError('OCR runtime fingerprint unavailable') from None
     identity['ocr'] = dict(state='present', version=version, executable_sha256=before,

@@ -1,0 +1,375 @@
+{
+  "schema": "carr-canonical-capacity-readonly-audit/1",
+  "status": "SOURCE_AUDIT_AND_PRIOR_EXECUTION_RECEIVED_CURRENT_MEASUREMENTS_PENDING",
+  "observed_at_utc": "2026-11-28T11:12:07Z",
+  "canonical": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+    "application_python_source_files": 363
+  },
+  "prior_measured_source": {
+    "commit": "203bee5aee2edb3e0382b09186b0517fe320cffd",
+    "tree": "6ebe7bed3de822e8d05a003800a0b1f38c0207eb",
+    "capacity_run": 46047468531,
+    "large_source_run": 46047468692
+  },
+  "implemented": [
+    {
+      "requirement": "Explicit multi-GiB original TXT/PDF intake",
+      "paths": [
+        "ingest/source_profiles.py",
+        "ingest/worker.py",
+        "large_import_cli.py"
+      ],
+      "behavior": "Named LargeTextProfile/PdfProfile, maximum 4 GiB, request v3; frozen profile, retained original and current owned worker; up to 65,536 text fragments, 1,000 physical PDF pages and explicit 7,200-second worker allowance. Ordinary defaults are unchanged."
+    },
+    {
+      "requirement": "Bounded directory continuation and passive restore",
+      "paths": [
+        "application.py",
+        "ingest/batches.py",
+        "ingest/scan_pages.py"
+      ],
+      "behavior": "plan_import_batch_page with file/entry/time budgets, deterministic saved successors, explicit continue_import_scan; restored resumable=false cursors cannot restart external traversal."
+    },
+    {
+      "requirement": "Larger complete and pending backup",
+      "paths": [
+        "backup_capacity.py",
+        "library_backup.py",
+        "pending_backup.py"
+      ],
+      "behavior": "Explicit large-source-v1 full v6/pending v4, typed identities, finite database/journal/original/manifest allowances, streamed verified create/restore and passive restored inputs."
+    },
+    {
+      "requirement": "Bounded authenticated catalog/search/source access",
+      "paths": [
+        "application.py",
+        "search/pagination.py"
+      ],
+      "behavior": "Catalog continuation, exact source-order search pages and source Copy; candidate-window thematic ranking is not global ranking."
+    },
+    {
+      "requirement": "1k/10k/50k actual retained corpora and >2 GiB originals",
+      "paths": [
+        "scripts/benchmark_library_corpus.py",
+        ".github/workflows/carr-capacity.yml",
+        "scripts/large_source_acceptance.py",
+        ".github/workflows/carr-large-sources.yml"
+      ],
+      "behavior": "Existing canonical workflows already own these cases. Preserve them rather than replace their APIs with the legacy398-module harness."
+    }
+  ],
+  "historical_corpus": [
+    {
+      "job": 140679317108,
+      "status": "PASS",
+      "books": 1000,
+      "source_segments": 20000,
+      "exact_hits": 1000,
+      "result_pages": 41,
+      "search_p50_seconds": 0.20546361699999238,
+      "search_p95_seconds": 0.21014012300000218,
+      "parent_peak_rss_bytes": 63713280,
+      "actual_worker_recovery": "PASS",
+      "complete_backup": "PASS",
+      "public_import_samples": 12,
+      "report_origin": "JSON printed in completed log; independent artifact member bytes not received"
+    },
+    {
+      "job": 140679317119,
+      "status": "PASS",
+      "books": 10000,
+      "source_segments": 200000,
+      "exact_hits": 10000,
+      "result_pages": 401,
+      "search_p50_seconds": 0.2834605470000042,
+      "search_p95_seconds": 0.2996168210000292,
+      "parent_peak_rss_bytes": 89071616,
+      "actual_worker_recovery": "PASS",
+      "complete_backup": "PASS",
+      "public_import_samples": 12,
+      "report_origin": "JSON printed in completed log; independent artifact member bytes not received"
+    },
+    {
+      "job": 140679317146,
+      "status": "PASS",
+      "books": 50000,
+      "source_segments": 1000000,
+      "exact_hits": 50000,
+      "result_pages": 2001,
+      "search_p50_seconds": 0.7817128140000023,
+      "search_p95_seconds": 0.8486515580000287,
+      "parent_peak_rss_bytes": 202489856,
+      "actual_worker_recovery": "PASS",
+      "complete_backup": "PASS",
+      "public_import_samples": 12,
+      "report_origin": "JSON printed in completed log; independent artifact member bytes not received"
+    }
+  ],
+  "historical_large_sources": {
+    "four_actual_size_jobs_completed_success": true,
+    "jobs": [
+      140670206124,
+      140670206177,
+      140670206202,
+      140670206275
+    ],
+    "profiles": [
+      {
+        "os": "ubuntu-24.04",
+        "txt_mib": 257,
+        "pdf_mib": 129
+      },
+      {
+        "os": "windows-2022",
+        "txt_mib": 257,
+        "pdf_mib": 129
+      },
+      {
+        "os": "ubuntu-24.04",
+        "txt_mib": 2048,
+        "pdf_mib": 2048
+      },
+      {
+        "os": "windows-2022",
+        "txt_mib": 2048,
+        "pdf_mib": 2048
+      }
+    ],
+    "strict_installed_contracts_per_job": {
+      "suites": 4,
+      "passed": 96,
+      "failed": 0,
+      "skipped": 0
+    },
+    "installed_identity_log_marker": "378 declared Python files",
+    "actual_size_json_bytes": "NOT_RECEIVED; this receipt retains completed command/step logs and immutable artifact metadata, not guessed exact-byte/latency values"
+  },
+  "current_exact_head": {
+    "capacity_run": 46137550950,
+    "contract_job": 140956134665,
+    "contract_suites": 2,
+    "contract_passed": 9,
+    "contract_failed": 0,
+    "contract_skipped": 0,
+    "measured_1000_10000_50000": "QUEUED_AT_OBSERVATION",
+    "large_run": 46137550945,
+    "txt_pdf_four_size_jobs": "QUEUED_AT_OBSERVATION",
+    "no_completed_equivalent_exact_head_scale_result": true
+  },
+  "identity_comparison": {
+    "same_two_workflows": true,
+    "same_two_measurement_scripts": true,
+    "all_ten_corpus_reported_module_hashes_match_current": true,
+    "ten_modules": [
+      {
+        "name": "carr_library.application",
+        "path": "carr-library/src/carr_library/application.py",
+        "blob": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+        "reported": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5",
+        "current": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5"
+      },
+      {
+        "name": "carr_library.storage.revisions",
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+        "reported": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9",
+        "current": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9"
+      },
+      {
+        "name": "carr_library.ingest.pipeline",
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "blob": "26a89507b7ba4dcb61a986753b17bd07a3a8591e",
+        "reported": "b204fda6728f95360afb433052ff7adb5d40d33a98c7371617b632012b819331",
+        "current": "b204fda6728f95360afb433052ff7adb5d40d33a98c7371617b632012b819331"
+      },
+      {
+        "name": "carr_library.ingest.retained_assets",
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "blob": "b15cd7530176093f6e84a271ad30e364c5e3ad43",
+        "reported": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6",
+        "current": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6"
+      },
+      {
+        "name": "carr_library.search.pagination",
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "blob": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+        "reported": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8",
+        "current": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8"
+      },
+      {
+        "name": "carr_library.catalog.read_views",
+        "path": "carr-library/src/carr_library/catalog/read_views.py",
+        "blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "reported": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+        "current": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+      },
+      {
+        "name": "carr_library.reader.reading_desk",
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+        "reported": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8",
+        "current": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8"
+      },
+      {
+        "name": "carr_library.reader.source_file",
+        "path": "carr-library/src/carr_library/reader/source_file.py",
+        "blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1",
+        "reported": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79",
+        "current": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79"
+      },
+      {
+        "name": "carr_library.library_backup",
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+        "reported": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1",
+        "current": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1"
+      },
+      {
+        "name": "carr_library.backup_capacity",
+        "path": "carr-library/src/carr_library/backup_capacity.py",
+        "blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "reported": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+        "current": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+      }
+    ],
+    "all_application_changes_since_prior": [
+      {
+        "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+        "prior_blob": "c910e27846421c544dc5b362b13c14c4d62c9c0d",
+        "current_blob": "fbef639ca833bd7b3a00f90e43f81a18491049fa"
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/_locks.py",
+        "prior_blob": "a561c5608bb623ba1968a8ba8cbb4ea7f30095ed",
+        "current_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connections.py",
+        "prior_blob": "f41fa714b4950aeba2fb68468e9cb0b1584b20c9",
+        "current_blob": "13aa48dfa9d158fd249704c2236947b39e54399a"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/import_center.py",
+        "prior_blob": "cce94c8c50c3558dcb3c2764c60f9c2d43e5a230",
+        "current_blob": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99"
+      }
+    ],
+    "whole_run_qualification_transfer": false
+  },
+  "remaining_limits": [
+    {
+      "kind": "qualification",
+      "issue": "Fresh exact-7e8 corpus/large-size execution is still pending."
+    },
+    {
+      "kind": "measurement",
+      "issue": "The 1k/10k/50k corpus lane currently runs Linux only; it does not establish Windows corpus latency/memory."
+    },
+    {
+      "kind": "measurement",
+      "issue": "Corpus construction uses production retained/catalog/revision writers; only 12 public imports are timed per corpus. This is not 50,000 supervised imports."
+    },
+    {
+      "kind": "measurement",
+      "issue": "Corpus memory is parent high-water RSS, not concurrent worker-family peak. Large TXT/PDF reports explicitly mark peak RAM/VRAM NOT_MEASURED."
+    },
+    {
+      "kind": "measurement",
+      "issue": "The large PDF is one painted page plus an unused real byte stream; it does not qualify scanned-PDF quality or 1,000-page throughput."
+    },
+    {
+      "kind": "evidence_receiving",
+      "issue": "The prior actual-size JSON files are only in artifacts and were not decoded in this JS-only session."
+    }
+  ],
+  "conclusion": "No new missing capacity production behavior was established in this bounded audit. Receive existing canonical runs first; retain the explicit measurement limits. Legacy ImportBudget/BackupBudget and benchmark interfaces are not drop-in replacements for source_profile/capacity_profile and current canonical backup formats.",
+  "changes_made": "None; read-only source audit and durable evidence only.",
+  "files": [
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670205170.log",
+      "sha": "c5696e6b2f4dd900a9deff74388afb86fbf16d21",
+      "sha256": "1f9e04453ea86c920b4818528243638f6dada37c1d4c9cc126cb91fa80faec09",
+      "bytes": 51098
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317108.log",
+      "sha": "c1c1a9c5acc85f384f91bc123076a3115f7df9f3",
+      "sha256": "86c4b1f0e3752243e661c12c5e31407a466b0b0c545f652d0ec7e36e2246daaf",
+      "bytes": 69156
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317119.log",
+      "sha": "19c29f8064744ece2648c44d7213e9b7e121d37b",
+      "sha256": "174977b2117c57075179cd32165464345e078dccf3cd4a598eb2c778767b5d1e",
+      "bytes": 74489
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140679317146.log",
+      "sha": "8958e34228960026d91f6af009de5480b2a5cb19",
+      "sha256": "923116380ff13e5b18d5002e597a12f699f920d19e06883e3650daf4c93460f9",
+      "bytes": 98003
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206124.log",
+      "sha": "afe3b5774bcc6f6b5238792b05c6b2065222b884",
+      "sha256": "5627b9af230877c47296a319441cd55783c2bb9fabadcea30f6fdf87a9df2c8c",
+      "bytes": 69669
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206177.log",
+      "sha": "98ac0ffd3334587d57f6b90cbec0bc8bf58dd75c",
+      "sha256": "01f943044f384f2ad158cd3defa8d0886030653abef15bc78c0cbcfd87a51300",
+      "bytes": 71707
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206202.log",
+      "sha": "8ab2f8a0798f4a655417e2689aa2217d5db640a8",
+      "sha256": "16bbf67279ffee608ea98abc58f119781b18059d90a61d5c44a36da744e5099e",
+      "bytes": 71717
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-job-140670206275.log",
+      "sha": "f4ea97050f7f2a3b475a3d45de6e66ba94eb492b",
+      "sha256": "19c7bf652f26b60ffab007b302ae108fed1a907f07a0a295fe2f504287a5fc47",
+      "bytes": 69625
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-1000.json",
+      "sha": "06570d2bd691e9f3f64445433bde6ebee6fa8e2c",
+      "sha256": "f983d1bd3e895a7e52d1ceeae51253581ba8ed092fda676fc62cda674de6d794",
+      "bytes": 11275
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-10000.json",
+      "sha": "395c0d8bd9d6c1c208bfe0f07f6d062d4ef22718",
+      "sha256": "628d4e1df1d1c7292c7bedf62771d00f2ec2a4d4ae93912bf98b7f1a2c41fa33",
+      "bytes": 11265
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/prior-203bee5a-log-derived-corpus-50000.json",
+      "sha": "580cc91a97a0397b9bbdc681220b5d7c5e1fbe61",
+      "sha256": "5edb976a7937910dd55bd85245e8b786d274f7efeb2fb464e3458577b1ab6165",
+      "bytes": 11271
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/current-7e8f9d2-contract-job-140956134665.log",
+      "sha": "5e79b75c94caacf3b8f7abe0a1c73659de019802",
+      "sha256": "de9346062c85769d6cfb42ce9fccbf8a156ef627921c4200810e29c530c2ceb7",
+      "bytes": 51086
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/historical-terminal-metadata.json",
+      "sha": "820d21ae77d32fa3891fd000ab76673030def616",
+      "sha256": "9af4b01ddd8211b7ac46291b1f2f9f91b365f3792cb428dc39b8af2f4bf520b9",
+      "bytes": 31776
+    },
+    {
+      "path": "carr-library/review/canonical-capacity-7e8f9d2-read-only-2026-11-28/current-jobs-observed-111207.json",
+      "sha": "daf662caea81147650f1ded37ad605f04512874a",
+      "sha256": "16370c5d9906494407395dfc8b54bea25c193e66f9062916adfeac2a979ff05c",
+      "bytes": 6456
+    }
+  ]
+}

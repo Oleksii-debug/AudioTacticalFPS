@@ -1,0 +1,113 @@
+{
+  "schema": "carr-canonical-audio-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "component_tree": "c53db8d869bae96548d25dc0bf50e334a22450aa",
+  "reviewer": "/root/voice_reading",
+  "verdict": "CLEAR",
+  "scope": [
+    "Existing SpeechSession and exact source-range/cursor completion boundary",
+    "Same VoiceRegistry five-field synthesis call, zero/default compatibility, bounded PCM16 and RF64 pause assembly under current broker lease",
+    "Added real PCM/resource/cancellation/deadline and passive state/backup fixture APIs",
+    "Actual installed SAPI native control/current cursor/passive resume assertions and same ninety-second deadline",
+    "Existing owned effect modal sequence and ten independent named numeric gains",
+    "Graphic EQ fixture source/preset/bypass/current helper compatibility; broad DSP/source review owned by root"
+  ],
+  "planned_added_cases": {
+    "live_speech": 34,
+    "live_reading_ui": 6,
+    "live_reading_backup": 6,
+    "extended_effects": 17,
+    "effect_editing": 1,
+    "audio_effect_editing_ui": 1
+  },
+  "preservation": {
+    "test_prefixes": [
+      {
+        "path": "carr-library/tests/audio/test_effect_editing.py",
+        "old_prefix_exact": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_extended_effects.py",
+        "old_prefix_exact": true
+      },
+      {
+        "path": "carr-library/tests/reader/test_live_speech.py",
+        "old_prefix_exact": true
+      },
+      {
+        "path": "carr-library/tests/storage/test_live_reading_backup.py",
+        "old_prefix_exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+        "old_prefix_exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_reading.py",
+        "old_prefix_exact": false
+      }
+    ],
+    "ui_fixture_exception": "Only three default pause-field bindings added to the existing current dialog fixture; all old assertions and waits remain.",
+    "native": "Old source/control assertions and native deadlines retained; appended scenarios are not execution evidence."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "blob": "8359325d1b72b56cd857c4b467bcf2f6c60ba75d"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "blob": "9ad7bea82edd8a63fbda67c31c9f54f322cdc6e6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob": "63e99008563f5d8814253ed2c843ddab91e5c599"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "blob": "19a1e4026318e05b003b36503363a143b920592f"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "blob": "d662c558f7f446c82310dd3472211d8a5427b0bf"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "blob": "26679424ee9e43794f947d153f1905f7a42424fb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "blob": "2722b4046894da24cb967ae167903d7ea9b44e86"
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "blob": "da0bf8cec218a3b35f4d58c58a2a68b968498e53"
+    },
+    {
+      "path": "carr-library/tests/audio/test_extended_effects.py",
+      "blob": "3b7813598780964265862b1766b7ef847fdb4a45"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "blob": "5c45b43f7af038989ce25407721deb3a9592539d"
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "blob": "9b4c8259d789f71eeed8fde586df3c0e4c5c828a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "blob": "63c6f01855a262468d0538b6294de7e1ce33a6ea"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "blob": "6b2e953305c87c99206ab1a3c5688b7c6b61f9c7"
+    }
+  ],
+  "limitations": [
+    "No execution in this source pass.",
+    "No physical audio, NVDA, language quality or imported success claimed.",
+    "No canonical capacity qualification inherited from old lineage."
+  ]
+}

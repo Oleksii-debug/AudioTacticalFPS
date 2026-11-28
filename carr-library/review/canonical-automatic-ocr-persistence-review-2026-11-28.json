@@ -1,0 +1,161 @@
+{
+  "schema": "carr-canonical-automatic-ocr-persistence-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "source_tree": "00123dda91d7c2ae51fd4c3d8b4035f48793605a",
+  "production_scope": [
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "before": "26a89507b7ba4dcb61a986753b17bd07a3a8591e",
+      "after": "8b9d03992dfc66fee010723ae1a55eab012d40c3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+      "after": "96318bf135f8df81028323c0dbcd4685827c8cef"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before": "eb5b4ed3a916767b04ce4ac77b95bbdc74c65f7c",
+      "after": "592142baf447779efece27016f2e34f42823413d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "before": "0b25cc8ca13f15753a87e13696412b06f27e312b",
+      "after": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "before": "69560b5ec1b36e367b24f0f6eb3f5015e391f727",
+      "after": "9bfc30ffcdc22a12346dbf7a997933b51161f749"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "before": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+      "after": "e388e722c87a619fb8a04a9ac935a54e025f8ea8"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "before": "f095f56ad5352730a81471235362f1fcd3d535b8",
+      "after": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad"
+    }
+  ],
+  "dependency_contract": {
+    "owner": "/root/locate_project",
+    "tree": "9f5f97ac4fd09646a4cf70db242962ee7ea7475a",
+    "config_api": "page_ocr.Config(automatic_languages: bool=False); config_dict preserves manual nine keys and emits the tenth key only for True"
+  },
+  "compatibility": {
+    "read_shapes": [
+      7,
+      9,
+      10
+    ],
+    "opt_in_shape": "the exact nine manual keys plus automatic_languages=True only",
+    "explicit_false": "refused in persisted ten-key shapes; manual requests omit the field",
+    "legacy_identity": "Raw seven/nine dictionaries remain exact in publication request identities; only typed in-memory comparison uses config_dict, as prior asdict comparison did",
+    "conversion": "Prior nine-key converter schema retained; only exact full automatic opt-in is added",
+    "processes": "No new owner, supervisor, deadline, retry, archive, source policy or engine selection",
+    "unchanged_delegates": [
+      "application.py",
+      "ingest/scan_pages.py",
+      "ingest/file_pdf_ingest.py",
+      "pending_backup.py"
+    ],
+    "automatic_warnings": "The two bounded candidate/baseline-retained warnings remain review metadata, not new hard conversion failures"
+  },
+  "fixture_adaptations": [
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "old_assertion_and_raises_lines": 17,
+      "new_assertion_and_raises_lines": 17,
+      "all_bytes_inverse_exact": true,
+      "meaning": "Only persisted Config serialization calls/imports change; managed model equality predicates now name the canonical serializer. No assertion or case removed."
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "old_assertion_and_raises_lines": 52,
+      "new_assertion_and_raises_lines": 52,
+      "all_bytes_inverse_exact": true,
+      "meaning": "Only persisted Config serialization calls/imports change; managed model equality predicates now name the canonical serializer. No assertion or case removed."
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion.py",
+      "old_assertion_and_raises_lines": 71,
+      "new_assertion_and_raises_lines": 71,
+      "all_bytes_inverse_exact": true,
+      "meaning": "Only persisted Config serialization calls/imports change; managed model equality predicates now name the canonical serializer. No assertion or case removed."
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "old_assertion_and_raises_lines": 21,
+      "new_assertion_and_raises_lines": 21,
+      "all_bytes_inverse_exact": true,
+      "meaning": "Only persisted Config serialization calls/imports change; managed model equality predicates now name the canonical serializer. No assertion or case removed."
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "old_assertion_and_raises_lines": 56,
+      "new_assertion_and_raises_lines": 56,
+      "all_bytes_inverse_exact": true,
+      "meaning": "Only persisted Config serialization calls/imports change; managed model equality predicates now name the canonical serializer. No assertion or case removed."
+    }
+  ],
+  "new_suites": [
+    {
+      "path": "tests/ingest/test_automatic_ocr_persistence.py",
+      "blob": "84afc35ecd79143fd87b2e5bc6f7d29a7a7d34eb",
+      "planned_cases": 32,
+      "test_functions": 9,
+      "execution": "NOT_RUN",
+      "scope": [
+        "manual JSON exact bytes",
+        "actual owned resumed TXT worker/publication receipt",
+        "same request cannot retarget mode/model",
+        "strict stored-schema rejection before launch",
+        "actual post-fingerprint child refusal",
+        "real painted PDF ordinary and file-backed request/journal/checkpoint",
+        "saved scan pages and real resumed worker",
+        "actual conversion worker forwarding",
+        "strict converter byte-read refusal"
+      ]
+    },
+    {
+      "path": "tests/storage/test_automatic_ocr_backup.py",
+      "blob": "605690236572a7e8cd1c9e9f226d565f357a9725",
+      "planned_cases": 15,
+      "test_functions": 4,
+      "execution": "NOT_RUN",
+      "scope": [
+        "native5 full and typed pending archive restore",
+        "no native execution during passive restore",
+        "fresh real child resumes exact configuration",
+        "committed attempt hints discarded while immutable DB receipt stays",
+        "historical scan roots remain inactive",
+        "explicit review still required and exact checkpoint preserved",
+        "rehashed malformed automatic metadata still refused"
+      ]
+    }
+  ],
+  "limits": [
+    "The painted PDF inputs prove transport/persistence, not OCR accuracy.",
+    "The review barrier fixture explicitly models only review-required classification on a real native PDF record. Actual parser text/render/source and explicit confirmation/resumed process remain real.",
+    "No model-engine inference or NVDA qualification.",
+    "No tests executed in the unavailable local executor; no source or installed PASS transferred from canonical base."
+  ],
+  "source_readback": "all fourteen exact blobs reread from GitHub",
+  "source_peer": {
+    "reviewer": "/root/locate_project",
+    "verdict": "CLEAR for all seven source paths and both complete new suites",
+    "tests": "47 planned cases independently checked against current LibraryApp, worker, PdfProfile, pending snapshot/restore and strict configuration APIs; SOURCE_REVIEWED, NOT_RUN"
+  },
+  "fixture_scan": {
+    "exact_ref": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "files": 52,
+    "all_read": true,
+    "scope": "nearby ingest/conversion/import/backup fixtures"
+  }
+}

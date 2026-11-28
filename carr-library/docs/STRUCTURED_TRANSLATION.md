@@ -67,7 +67,7 @@ source options plus --approve-profile, --approve-preview and --approve-transfer.
 Run needs --job, --allow-network and --approve-job-sha256. Reinspect a paused job
 before an explicitly reviewed continuation; a stale digest cannot run.
 
-Use --selection-json instead of --input for a UTF-8 array of ordered selection
+Use --selection instead of --input for a UTF-8 array of ordered selection
 objects. Each object supplies workspace, edition, kind and selected first/last
 positions; topic and expected title are optional. The whole-document profile
 starts at1 with no last position. A range requires both first and last. Chapter

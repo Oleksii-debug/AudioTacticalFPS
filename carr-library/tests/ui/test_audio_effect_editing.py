@@ -184,3 +184,20 @@ def test_master_apply_uses_the_same_single_undoable_native_draft_edit(dialog, mo
     assert plan.roles == parse_script(original).roles
     assert window.controller.draft.source_text == original
     assert window.controller.draft.undo() and window.controller.script == original
+
+
+
+def test_graphic_equalizer_numeric_fields_preserve_omitted_zero_settings_and_bypass():
+    from carr_library.audio.models import Effect, effect_controls
+    from carr_library.ui.audio_effects import effect_fields
+    definitions = effect_controls()['graphic_equalizer']
+    fields = {name: str(spec['default']) for name, spec in definitions.items()}
+    original = Effect('graphic_equalizer', (('band_1000_db', -3),), enabled=False)
+    fields['band_1000_db'] = '-3'
+    assert effect_fields('graphic_equalizer', fields, existing=original) == original
+    fields['band_250_db'] = '2.5'
+    changed = effect_fields('graphic_equalizer', fields, existing=original)
+    assert changed == Effect('graphic_equalizer', (('band_1000_db', -3.0), ('band_250_db', 2.5)),
+                             enabled=False)
+    assert len(effect_fields('graphic_equalizer', fields).parameters) == 10
+    assert all(spec['label'].endswith('Hz band gain') for spec in definitions.values())

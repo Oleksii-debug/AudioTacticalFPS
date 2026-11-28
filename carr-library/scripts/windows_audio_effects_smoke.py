@@ -313,6 +313,10 @@ def run_native():
                     expected = {
                         f'{name.replace("_", " ")} ({spec["unit"]}; {spec["minimum"]} to {spec["maximum"]})': name
                         for name, spec in definitions[kind].items()}
+                    if kind == 'graphic_equalizer':
+                        expected = {
+                            f'{spec["label"]} ({spec["unit"]}; {spec["minimum"]} to {spec["maximum"]})': name
+                            for name, spec in definitions[kind].items()}
                     check('every numeric control has its name, unit and bounds',
                           len(fields) == len(expected) and {field.GetName() for field in fields} == set(expected))
                     for field in fields:
@@ -398,6 +402,16 @@ def run_native():
                     check('actual bounded preset file roundtrip preserves typed chain', load_preset(path) == preset)
                 else:
                     check('native cancel leaves the source draft without edits', draft.text == source and not draft.edits)
+        kind = 'graphic_equalizer'
+        values = {name: (-3 if name == 'band_1000_db' else 0)
+                  for name in definitions[kind]}
+        graphic = drive()
+        check('native ten-band EQ confirms all bounded numeric gains',
+              graphic[0] == roles[1] and graphic[1].kind == kind
+              and len(graphic[1].parameters) == 10 and dict(graphic[1].parameters) == values)
+        check('graphic band labels retain decimal centre and frequency units',
+              definitions[kind]['band_31_5_db']['label'] == '31.5 Hz band gain'
+              and definitions[kind]['band_16000_db']['label'] == '16000 Hz band gain')
         check('no native callback failed', not errors)
         print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
                               native_controls='PASS', typed_parameters='PASS', cancellation='PASS',

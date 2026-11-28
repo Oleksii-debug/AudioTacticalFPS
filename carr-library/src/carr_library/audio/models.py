@@ -51,6 +51,15 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode('utf-8')).hexdigest()
 
 
+# Fixed octave centres; documents never choose raw frequencies or filter text.
+GRAPHIC_EQ_BANDS = (
+    ('band_31_5_db', 31.5), ('band_63_db', 63), ('band_125_db', 125),
+    ('band_250_db', 250), ('band_500_db', 500), ('band_1000_db', 1000),
+    ('band_2000_db', 2000), ('band_4000_db', 4000), ('band_8000_db', 8000),
+    ('band_16000_db', 16000),
+)
+
+
 # Controls are data-only: (default, minimum, maximum, unit). Existing effects
 # retain their previous defaults when a newly exposed optional control is absent.
 EFFECT_CONTROLS = {
@@ -89,6 +98,7 @@ EFFECT_CONTROLS = {
     'width': {'factor': (1, 0, 2, 'ratio')},
     'loudness': {'target_lufs': (-18, -40, -9, 'LUFS'), 'peak_db': (-1, -9, 0, 'dBTP'),
                  'range_lu': (7, 1, 20, 'LU')},
+    'graphic_equalizer': {name: (0, -24, 24, 'dB') for name, _ in GRAPHIC_EQ_BANDS},
 }
 EFFECT_PARAMETERS = {
     kind: {name: (spec[1], spec[2]) for name, spec in values.items()}
@@ -98,10 +108,13 @@ EFFECT_PARAMETERS = {
 
 def effect_controls():
     """Return an independent, readable description for native controls/help."""
-    return {kind: {name: {'default': spec[0], 'minimum': spec[1],
-                         'maximum': spec[2], 'unit': spec[3]}
-                   for name, spec in values.items()}
-            for kind, values in EFFECT_CONTROLS.items()}
+    result = {kind: {name: {'default': spec[0], 'minimum': spec[1],
+                           'maximum': spec[2], 'unit': spec[3]}
+                    for name, spec in values.items()}
+              for kind, values in EFFECT_CONTROLS.items()}
+    for name, frequency in GRAPHIC_EQ_BANDS:
+        result['graphic_equalizer'][name]['label'] = f'{frequency:g} Hz band gain'
+    return result
 
 
 @dataclass(frozen=True)
@@ -134,6 +147,15 @@ class Effect:
             raise ValueError('Effect parameters must be a list of pairs.')
         return cls(value['kind'], tuple(tuple(p) for p in params), value.get('enabled', True))
 
+
+
+def validate_graphic_equalizer_rate(effect, sample_rate):
+    """Reject unsupported retained bands before provider work or DSP."""
+    if effect.kind == 'graphic_equalizer':
+        values = dict(effect.parameters)
+        if any(values.get(name, 0) != 0 and frequency >= sample_rate / 2
+               for name, frequency in GRAPHIC_EQ_BANDS):
+            raise ValueError('An active graphic EQ band must be below half the input sample rate.')
 
 def master_chain(effects):
     """Master processing must retain the already measured programme timeline."""
@@ -387,6 +409,9 @@ class ProductionPlan:
             raise ValueError('Literal narration lines require narration input mode.')
         if self.output_format not in FORMATS or type(self.sample_rate) is not int or self.sample_rate not in SAMPLE_RATES:
             raise ValueError('Unsupported audio output format or sample rate.')
+        for effects in (self.master_effects, *(role.effects for role in self.roles)):
+            for effect in effects:
+                validate_graphic_equalizer_rate(effect, self.sample_rate)
         if type(self.export_stems) is not bool or type(self.disk_budget_bytes) is not int or self.disk_budget_bytes < 1024 ** 2:
             raise ValueError('Invalid stem selection or disk budget.')
 
