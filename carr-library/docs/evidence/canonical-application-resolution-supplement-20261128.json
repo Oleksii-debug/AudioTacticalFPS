@@ -1,0 +1,2029 @@
+{
+  "schema": "carr-canonical-application-resolution-supplement/1",
+  "status": "SOURCE_RESOLUTIONS_CONSOLIDATED_NOT_EXECUTED",
+  "date_utc": "2026-11-28",
+  "parent": {
+    "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+    "tree": "0937c9745820f0b9c14102c69cb6b7cb1646740c",
+    "tracked_files": 2160
+  },
+  "incoming": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "scope": {
+    "absent_incoming_paths": 14,
+    "retained_conflicting_paths": 8,
+    "changed_application_files": 0,
+    "changed_test_files": 0,
+    "changed_workflow_files": 0,
+    "new_evidence_files": 1,
+    "refs_changed": false,
+    "ci_launched": false
+  },
+  "method": "Consolidate already-reviewed finite semantic dispositions and bind every incoming/current owner, test and native filename to the two immutable trees. No filename-only equivalence, fresh broad audit, test execution or archived-PASS transfer is inferred.",
+  "proof_references": [
+    {
+      "id": "native",
+      "path": "carr-library/docs/evidence/incoming-native-source-integration-20261128.json",
+      "git_blob": "91d167423c748390fd5feebbb9b44861e06b1331",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "capacity",
+      "path": "carr-library/docs/evidence/canonical-capacity-domain-resolution-20261128.json",
+      "git_blob": "6e04f3dad8bbc458c4707254c19f69a7794496d1",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "payload",
+      "path": "carr-library/docs/evidence/canonical-audio-asr-ingest-final-closure-20261128.json",
+      "git_blob": "b4378f23eb6099640423c0705d44d9654036fafb",
+      "commit": "83bb6142588a7d4afcf0a8000800566c1d0b7d9b",
+      "in_supplement_parent": false,
+      "scope": "Immutable copy of the completed payload closure ledger. Parent bfb application and test bytes independently match this later evidence/configuration composition; no later executable or test bytes are adopted by this supplement."
+    },
+    {
+      "id": "native_disposition",
+      "path": "carr-library/docs/validation/CANONICAL_NATIVE_PRODUCER_DISPOSITIONS_20261128.json",
+      "git_blob": "2b14a91f62360343d03a3793a13cf6d510163689",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "native_cohort",
+      "path": "carr-library/docs/evidence/canonical-native-workflow-composition-20261128.json",
+      "git_blob": "50fdf41d9d6da6962a1b8c29b13ee5d825fe9c83",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "assistant",
+      "path": "carr-library/docs/evidence/assistant-current-owner-integration-20261128.json",
+      "git_blob": "c721ead5d1740dbbb001ea062519561200e76078",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "assistant_asr",
+      "path": "carr-library/docs/evidence/canonical-assistant-asr-boundary-closure-20261128.json",
+      "git_blob": "2b11dc255443fdba68b7e3b0a52bb5516d8caecc",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "assistant_inventory",
+      "path": "carr-library/docs/evidence/canonical-assistant-tool-inventory-assertion-20261128.json",
+      "git_blob": "da2a7bf276969dabcf1be5e1e0cafc6d7248a821",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "asr",
+      "path": "carr-library/docs/evidence/incoming-asr-current-owner-merge-20261128.json",
+      "git_blob": "ea9384b32c7467172a6ca31ebce18e2ad602a5fd",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "queue",
+      "path": "carr-library/docs/evidence/project-playback-current-owner-merge-20261128.json",
+      "git_blob": "1479cfc8705a27551dcafa1be5431f68bc562894",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "queue_ui",
+      "path": "carr-library/docs/evidence/project-playback-ui-current-owner-merge-20261128.json",
+      "git_blob": "c3774d110d608861ded08121cc71a6d659a6eeac",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "capacity_closure",
+      "path": "carr-library/docs/evidence/canonical-capacity-dependency-closure-20261128.json",
+      "git_blob": "56235aff3fa14e9e1f7275976e95e5ac7044a409",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "scan",
+      "path": "carr-library/docs/evidence/canonical-scan-page-current-owner-assertions-20261128.json",
+      "git_blob": "328eede38612810fc84fa17eae00073fedbcba19",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "recording",
+      "path": "carr-library/docs/evidence/recording-recovery-studio-current-owner-20261128.json",
+      "git_blob": "019d74a5812e3260739c919cd3f4000272c53012",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "recording_controls",
+      "path": "carr-library/docs/evidence/canonical-recording-control-assertions-20261128.json",
+      "git_blob": "58d314f2dcf3661d8af11b1672cdf04c24cb7dfd",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "recording_stage",
+      "path": "carr-library/docs/evidence/recording-inert-stage-visibility-20261128.json",
+      "git_blob": "fc71997b1423e1ed9c693e8ba3cb70afb1ba7792",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    },
+    {
+      "id": "template_name",
+      "path": "carr-library/docs/evidence/canonical-collection-identity-repair-20261128.json",
+      "git_blob": "92b6be59eddbce2a35ac4de022d25da9dc0954e8",
+      "commit": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c",
+      "in_supplement_parent": true
+    }
+  ],
+  "source_bound_absent_path_dispositions": [
+    {
+      "incoming_path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "incoming_git_blob": "497549f2aead724fc42231594578a6476e69a180",
+      "current_path_present": false,
+      "decision": "Retain the explicitly selected qualified converter families and their current acceptance driver; do not activate the incoming generic-Calibre driver.",
+      "current_owners": [
+        {
+          "path": "carr-library/scripts/legacy_conversion_acceptance.py",
+          "git_blob": "5f246817726268726ecd37c5641eee5b70236bb8",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/scripts/legacy_conversion_oracles.json",
+          "git_blob": "97f2435d52b03ad313bbb62c3af592393a76dd17",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/service.py",
+          "git_blob": "606652c3ac33ecaea4f7ffe07fb2ce26aee4d55a",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/legacy.py",
+          "git_blob": "4e252cfe4b5a78dac257514b2bc5fbf5e5eb0c5b",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/legacy_runtime.py",
+          "git_blob": "a789f4b31a8f3c1b81ef13b185451ebc86ee1719",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/calibre_guard.py",
+          "git_blob": "c1eed9eec244507894aaafe0a2aaadecf222c334",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/conversion/test_calibre_selection.py",
+          "git_blob": "4681f495be0407d1cab4d8f42fc81df4c58705eb",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+          "git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/conversion/test_legacy_adapters_native.py",
+          "git_blob": "1e9485b53f31485105103680a441c5b356f85747",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Explicit selection, complete runtime/source inventory and identity, invalid header/output, source lineage, no-clobber publication, held-reader mutation and actual owned-process/deadline/stage bounds remain.",
+        "Calibre covers six unprotected AZW/AZW3/LIT/MOBI/PRC/TCR families, including PalmDoc PRC, plus protected-Palm refusal, output budget and cancellation.",
+        "Qualified DjVuLibre retains embedded-text/page/no-OCR/external-reference checks; qualified 7-Zip retains static/compressed CHM ordering and unsafe inventory/output budget checks."
+      ],
+      "proof_reference_ids": [
+        "native",
+        "native_disposition"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "incoming_contract": "An isolated installed generic Calibre CLI with one user-supplied fixture per8 suffixes, exact source/text/provenance assertions and native-core snapshot. This particular external-fixture CLI/API is not claimed equivalent or preserved.",
+      "native_assertion_counter": {
+        "calibre": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_calibre_unprotected_format_retains_original_and_bound_text": 6,
+            "test_real_calibre_protected_palm_input_is_refused_without_decryption": 1,
+            "test_real_calibre_output_budget_publishes_nothing": 1,
+            "test_real_calibre_cancel_after_native_text_settles_before_private_cleanup": 1
+          }
+        },
+        "djvu": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_djvulibre_reads_every_embedded_text_page": 2,
+            "test_real_djvu_without_text_layer_is_not_reported_as_ocr": 1,
+            "test_real_djvu_external_reference_is_refused_before_adjacent_content_read": 1
+          }
+        },
+        "chm": {
+          "tests.conversion.test_legacy_adapters_native": {
+            "test_real_chm_static_toc_order_does_not_execute_or_read_active_content": 1,
+            "test_real_chm_public_publisher_help_exercises_compressed_container": 1,
+            "test_real_chm_output_budget_keeps_original_and_empty_destination": 1,
+            "test_real_chm_unsafe_member_inventory_is_refused_before_extracting_html": 1
+          }
+        }
+      },
+      "limits": [
+        "The incoming external-fixture generic-Calibre CLI/API is intentionally not activated and is not claimed equivalent.",
+        "Historical portable/native totals in earlier ledgers remain historical; current acceptance counters are maintained separately."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "incoming_git_blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+      "current_path_present": false,
+      "decision": "Retain the current workflow-template native producer and adopt the incoming Schedule-disabled predicate in its existing inert-loaded-draft check.",
+      "current_owners": [
+        {
+          "path": "carr-library/scripts/windows_workflow_templates_smoke.py",
+          "git_blob": "6a347cbd60723ff59f50ea777019e62eba9adfc3",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+          "git_blob": "32f4b01758b34d666de233bd4130c273c65f3890",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "git_blob": "a44d3131872d3ab4d8cfcfecf30ae5cedb6d3a14",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/templates.py",
+          "git_blob": "34401f52859f3898406d1ee87db9e5664e65ffc8",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/assistant/test_workflow_templates.py",
+          "git_blob": "c1962a0988c012a36922e6155f62806d60b15c52",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_workflow_template_binding.py",
+          "git_blob": "96771dd09b106629139f6c7c947d40ce8654fbe4",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_workflow_template_handlers.py",
+          "git_blob": "c8141167ebbfeb54d51a7f7e2244f34be83f5ac8",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/ui/test_save_all.py",
+          "git_blob": "75d540ebc92b96a99dded44120e66451ca39e140",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Native Save/rename/update/load/fresh-scope Preview/Run, Save All settlement, export/import, backup/restore/rebackup and exact inert-template identities remain.",
+        "Both Run and Schedule remain disabled after loading an inert template until a fresh Preview.",
+        "The incoming dialog accessibility name is adopted separately in the current dialog without changing its Saved workflow templates title."
+      ],
+      "proof_reference_ids": [
+        "native_disposition",
+        "native_cohort",
+        "template_name"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_workflow_templates_smoke.py",
+          "git_blob": "6a347cbd60723ff59f50ea777019e62eba9adfc3"
+        }
+      ],
+      "native_label_counter": {
+        "native_template_controls_named": 1,
+        "native_empty_inventory_no_job": 1,
+        "save_all_observes_pending_settings": 1,
+        "native_save_publishes_inert_draft": 1,
+        "save_all_waits_for_durable_completion": 1,
+        "native_rename_uses_same_identity_revision": 1,
+        "native_update_commits_reviewed_revision": 1,
+        "native_main_template_action_named": 1,
+        "native_original_plan_preview_only": 1,
+        "native_load_clears_previous_permissions": 1,
+        "native_loaded_draft_cannot_run_before_preview": 1,
+        "native_fresh_scope_preview_creates_no_job": 1,
+        "native_explicit_run_completes_current_scope": 1,
+        "native_results_use_only_new_workspace": 1,
+        "actual_selected_template_export": 1,
+        "actual_import_creates_new_inert_identity": 1,
+        "actual_complete_backup_includes_typed_templates": 1,
+        "actual_restore_preserves_exact_inert_templates": 1,
+        "actual_restored_old_job_requires_reapproval": 1,
+        "actual_restored_template_rebind_is_preview_only": 1,
+        "actual_rebackup_preserves_template_inventory": 1,
+        "native_remove_keeps_other_settings_and_jobs": 1,
+        "actual_original_catalog_unchanged": 1,
+        "native_all_settings_writes_settled": 1
+      },
+      "native_declared_occurrences": 24,
+      "limits": [
+        "No duplicate producer or new native PASS is inferred."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "incoming_git_blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+      "current_path_present": false,
+      "decision": "The project-scoped legacy import is implemented through the explicit project owners and retained incoming regression predicates; the incoming native script filename is not installed.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/audio/project_playlist.py",
+          "git_blob": "10d8d8851323f5f795215e41a2498b2b8f4f2d85",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist.py",
+          "git_blob": "bf686f0dc051d3d57ea003771779af87b680ef39",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+          "git_blob": "eb7419b36929c5704796afbd318242be3d7f606d",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/project_playback_queue.py",
+          "git_blob": "42cc65bbcc88d214082c670b918b96e693034f40",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/legacy_playlist.py",
+          "git_blob": "0e0f38380583745588f6b2e01ba6297f23208069",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/audio_studio.py",
+          "git_blob": "4a1a25328fb8437484f671f1cd8edeff92cb5bd4",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/backup.py",
+          "git_blob": "9e64c600a9f210c390b857a762e8fdbbe5f820cf",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/audio/test_legacy_playlist.py",
+          "git_blob": "d640d732cd251b55a9a1b1ed5f7fdd2e4bfbd6ab",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/ui/test_legacy_playlist_controls.py",
+          "git_blob": "f93e713f86e7f461a8f6886f015f753d0710bf01",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+          "git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+          "git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Explicit review and confirmation precede import-as-new; cancel, changed project/library and closed/busy ownership do not admit work.",
+        "Committed project identity and warning survive stale callbacks or cleanup errors and cannot cause replay.",
+        "Exact donor queue order/labels/cursor, original media and raw old output declaration remain passive provenance; imported data cannot select output or autoplay."
+      ],
+      "proof_reference_ids": [
+        "payload",
+        "queue",
+        "queue_ui",
+        "capacity",
+        "capacity_closure"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "incoming_native_check_sites": [
+        "exact installed migration and current native UI",
+        "actual Windows wx controls",
+        "native Playback page is uniquely reachable",
+        "native cancellation creates no new managed project",
+        "native explicit review imports once into a new managed project",
+        "real retained queue keeps exact labels, order and historical cursor",
+        "import itself starts no playback and applies no old controls",
+        "native Restore uses the same existing player without autoplay",
+        "current output remains a separate explicit choice",
+        "old queue and original PCM remain unchanged",
+        "raw old output declaration survives only as provenance",
+        "all actual native callbacks settled without exception"
+      ],
+      "current_ui_function_counter": {
+        "test_review_confirmation_only_admits_worker_after_exact_native_choice": 1,
+        "test_cancel_or_changed_library_during_modal_never_imports": 1,
+        "test_changed_project_cancels_queued_work_before_service_admission": 1,
+        "test_committed_project_identity_survives_stale_callbacks_and_is_not_replayed": 1,
+        "test_declined_current_unsaved_replacement_still_reports_new_durable_project": 1,
+        "test_busy_or_closed_owner_does_not_start_another_import": 1,
+        "test_real_worker_result_retains_identity_when_stale_native_callback_is_suppressed": 1,
+        "test_committed_cleanup_failure_keeps_warning_even_after_confirmed_durable_publication": 1
+      },
+      "related_native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_playback_queue_smoke.py",
+          "git_blob": "ac7eebe3961d89f0a966284a4b140453d41f7013"
+        },
+        {
+          "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+          "git_blob": "770581569654dfb453ff7710854ff35342257665"
+        }
+      ],
+      "limits": [
+        "The retained global-queue native producer and independent-playback controls have different scopes. Neither is relabelled as execution of this omitted project-legacy native producer.",
+        "The explicit legacy_playlist_acceptance driver imports audio.project_playlist and does not reinterpret the global queue."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/scripts/windows_managed_queue_smoke.py",
+      "incoming_git_blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+      "current_path_present": false,
+      "decision": "Keep project-managed queue persistence in its explicit project namespace and current Studio/Save-All owner; do not replace the separate global queue or duplicate its native producer.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/audio/project_playlist.py",
+          "git_blob": "10d8d8851323f5f795215e41a2498b2b8f4f2d85",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist.py",
+          "git_blob": "bf686f0dc051d3d57ea003771779af87b680ef39",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+          "git_blob": "eb7419b36929c5704796afbd318242be3d7f606d",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/project_playback_queue.py",
+          "git_blob": "42cc65bbcc88d214082c670b918b96e693034f40",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/legacy_playlist.py",
+          "git_blob": "0e0f38380583745588f6b2e01ba6297f23208069",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/audio_studio.py",
+          "git_blob": "4a1a25328fb8437484f671f1cd8edeff92cb5bd4",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/backup.py",
+          "git_blob": "9e64c600a9f210c390b857a762e8fdbbe5f820cf",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/audio/test_managed_playback_queue.py",
+          "git_blob": "69f4d395a8b741ff0f7a1c1d247a2cbd71bf1dbb",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/ui/test_managed_playback_queue.py",
+          "git_blob": "e44137506e05f9cd5c6a9eb193e19c6494ef24f2",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+          "git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Restore is inert; resume requires a fresh output choice; historical cursor remains explicit.",
+        "Save All waits for actual durable commit and UI settlement; publication failure preserves dirty state, stale callbacks still settle once, and committed receipts prevent repeated writes.",
+        "Library/project switches, Save As, pending close, queued-admission failure and original media/narration preservation use current owner checks."
+      ],
+      "proof_reference_ids": [
+        "payload",
+        "queue",
+        "queue_ui"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "incoming_native_check_sites": [
+        "exact installed queue core and native handlers",
+        "actual Windows wx controls",
+        "three explicit native persistence actions",
+        "restore installs retained relative queue without autoplay",
+        "current output remains an explicit choice",
+        "native save commits typed independent playback preferences",
+        "Save All waits for actual durable queue completion",
+        "native close waits for the current Save All operation",
+        "close follows the actual committed cursor",
+        "original selected WAV and narration remain unchanged",
+        "complete backup restores queue and cursor under a different root",
+        "all native callbacks settled without exception"
+      ],
+      "current_ui_function_counter": {
+        "test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement": 1,
+        "test_save_all_keeps_dirty_cursor_after_failed_durable_publication": 1,
+        "test_later_observed_position_is_not_erased_by_older_save_completion": 1,
+        "test_failed_thread_admission_cannot_replay_queue_write_after_later_submission": 1,
+        "test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice": 1,
+        "test_external_player_unknown_cursor_refuses_resume_without_fabricated_position": 1,
+        "test_autosave_uses_same_worker_without_stopping_current_playback": 1,
+        "test_project_switch_discards_in_memory_activation_only_after_bounded_save": 1,
+        "test_library_switch_revokes_queued_write_and_still_settles_save_all": 1,
+        "test_lost_window_still_settles_save_all_once_after_the_accepted_future": 4,
+        "test_native_completion_observer_failure_cannot_leave_save_all_waiting": 1,
+        "test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write": 1,
+        "test_save_as_flushes_original_queue_before_controller_path_changes": 2,
+        "test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry": 1,
+        "test_historical_cursor_is_explicit_and_remains_inert_until_resume": 1,
+        "test_destroyed_native_window_cannot_receive_save_all_failure_focus": 1
+      },
+      "related_native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_playback_queue_smoke.py",
+          "git_blob": "ac7eebe3961d89f0a966284a4b140453d41f7013"
+        },
+        {
+          "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+          "git_blob": "770581569654dfb453ff7710854ff35342257665"
+        }
+      ],
+      "limits": [
+        "Project-scoped queue tests and global native-queue execution are separate populations.",
+        "No exact native-execution equivalence with the omitted script is claimed."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/assistant/transcription.py",
+      "incoming_git_blob": "e19db2e76a8012811c05f33c3ab4f2b695e936b3",
+      "current_path_present": false,
+      "decision": "Compose incoming user behavior into the current profile-selected assistant transcription_tools v1/v2 owner and supplied-worker service; do not restore alternate runtime-manifest authority.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/assistant/transcription_tools.py",
+          "git_blob": "6fff727b118a56f077b0ec3d360d0643fc57211f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "git_blob": "b2eb91d2adbaecf1c82f7dc384c4c0502491dece",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/models.py",
+          "git_blob": "89f0dc019ae95c545ef49e804a3e1c944aad362b",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/validation.py",
+          "git_blob": "c8b980b0c892c5c9b0d226ebb13e0f220aa5a14f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_service.py",
+          "git_blob": "e211d58d92d6dc2b8dd85ef6cf7f656edcbd4a1e",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/assistant/test_transcription_tools.py",
+          "git_blob": "ba461001f91df39e76b7e4ed57c42ef90d082633",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+          "git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+          "git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+          "git_blob": "9d19cb77251000fae439a08065c3012529e804be",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_cli.py",
+          "git_blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_job_binding.py",
+          "git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_service.py",
+          "git_blob": "c305a702d144515708fae0213ec8475c16bb1d9c",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Exact selected profile, source/scope/runtime pins, preallocated job/operation and expected canonical-definition identity remain checked.",
+        "Validation and initial-intent review receive the same cancellation signal; held-reader and copy cancellation retain the ASR InterruptedError contract and durable pause.",
+        "Verified completed export/reopen, reserved-job recovery, passive backup and committed-with-warning outcomes remain current owner behavior."
+      ],
+      "proof_reference_ids": [
+        "assistant",
+        "assistant_asr",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "intentional_contract_differences": [
+        "Incoming arbitrary per-plan runtime_manifest authority is not reintroduced.",
+        "Current explicit Resume revalidates the approved original; incoming original-deleted Resume permission is not claimed.",
+        "A genuinely committed directory with a later durability warning is not relabelled failed for automatic recopy/reinference."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/assistant/transcription_model.py",
+      "incoming_git_blob": "c4d9b7f204148481136c431061d5e3b8371afbc0",
+      "current_path_present": false,
+      "decision": "Keep current closed assistant plan/job/intent validators and transcription_tools v1/v2 schemas; map the incoming model into those existing typed boundaries.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/assistant/transcription_tools.py",
+          "git_blob": "6fff727b118a56f077b0ec3d360d0643fc57211f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "git_blob": "b2eb91d2adbaecf1c82f7dc384c4c0502491dece",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/models.py",
+          "git_blob": "89f0dc019ae95c545ef49e804a3e1c944aad362b",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/validation.py",
+          "git_blob": "c8b980b0c892c5c9b0d226ebb13e0f220aa5a14f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_service.py",
+          "git_blob": "e211d58d92d6dc2b8dd85ef6cf7f656edcbd4a1e",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+          "git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+          "git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+          "git_blob": "9d19cb77251000fae439a08065c3012529e804be",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_job_binding.py",
+          "git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Malformed or foreign preallocated IDs, changed canonical definitions and foreign scope/profile bindings refuse before mutation or runtime admission.",
+        "Never-started v1/v2 intent is distinguished from prepared, dispatched, uncertain or completed state; passive retained checkpoints do not grant fresh execution authority.",
+        "Scheduling can retain only exact owner-validated inert intent and needs separately reviewed foreground admission."
+      ],
+      "proof_reference_ids": [
+        "assistant",
+        "assistant_asr",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "limits": [
+        "Alternate incoming model type names/schema are not declared API- or byte-equivalent."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/audio/recording_backup.py",
+      "incoming_git_blob": "f84184cc6fefae927ecfc343ad5c593e5eae8156",
+      "current_path_present": false,
+      "decision": "Retain the sole current top-level recording_backup dispatcher and use the shared closed recording verifier for exact current/incoming receipt variants.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/recording_backup.py",
+          "git_blob": "7e2f9c71ca103d4ab2caec13fec15f979bed251a",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording.py",
+          "git_blob": "b04864daa858c93f5b68862ecd06a07b82c4c409",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/backup.py",
+          "git_blob": "9e64c600a9f210c390b857a762e8fdbbe5f820cf",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "git_blob": "1e39cc1e482227ef72c89b499c34d4d9addcea5d",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/storage/test_recording_backup.py",
+          "git_blob": "494c3733327b8d28be25f03e1df4a842980aea53",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/audio/test_recording_compatibility.py",
+          "git_blob": "76ea4bc7aa518a9b751e020d3041cbf8c6cef5c1",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/audio/test_recording_controls.py",
+          "git_blob": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "All variants share state/studio/recordings and are selected only by exact disjoint schema/field sets; unknown mixtures refuse.",
+        "Whole PCM plus current capture-part or incoming contiguous segment hashes, current retake graph, source-reference receipt SHA and passive historical bytes remain checked.",
+        "Interrupted stages are bounded and inert; no decoding, runtime activation or automatic migration occurs during backup."
+      ],
+      "proof_reference_ids": [
+        "capacity",
+        "payload",
+        "recording",
+        "recording_controls",
+        "recording_stage"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "limits": [
+        "This is a single dispatcher over one namespace, not parallel validators blindly accepting the same path."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/audio/recording_monitor.py",
+      "incoming_git_blob": "b66fd7e12c8185e8c812cd2acd6c53139845d66b",
+      "current_path_present": false,
+      "decision": "Retain the current recording/PCMPlayer/cleanup monitor lifecycle rather than introduce the incoming DryMonitor supervisor.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/audio/recording.py",
+          "git_blob": "b04864daa858c93f5b68862ecd06a07b82c4c409",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/player.py",
+          "git_blob": "f1a99b91db98c40492e45f273dbad7edeb05a9b0",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/cleanup.py",
+          "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording_process.py",
+          "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/audio/test_recording_monitor.py",
+          "git_blob": "3af71dd86231b1fe02f8807363b8fcdefdcf2f75",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/audio/test_recording_pause.py",
+          "git_blob": "dbb62dd736fedecab5b3ed6bdebc68bf0db1e08d",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/audio/test_recording_controls.py",
+          "git_blob": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Explicit current output is required before capture; unavailable monitoring refuses before microphone admission.",
+        "Live PCM must equal finalized recording data; cancellation, pause/resume and output failure retain or discard data according to current receipt/owner semantics.",
+        "Pending output cleanup keeps saved recording and shared leases owned until the exact output is closed; inventory never selects or opens a device."
+      ],
+      "proof_reference_ids": [
+        "payload",
+        "recording_controls"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "limits": [
+        "Incoming DryMonitor API/implementation is not asserted identical; physical microphone/output hardware remains separately unqualified."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/conversion/calibre.py",
+      "incoming_git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "current_path_present": false,
+      "decision": "Do not activate the parallel generic converter owner. Retain explicitly selected Calibre 9.19.0, DjVuLibre and 7-Zip qualified families.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/conversion/service.py",
+          "git_blob": "606652c3ac33ecaea4f7ffe07fb2ce26aee4d55a",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/legacy.py",
+          "git_blob": "4e252cfe4b5a78dac257514b2bc5fbf5e5eb0c5b",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/legacy_runtime.py",
+          "git_blob": "a789f4b31a8f3c1b81ef13b185451ebc86ee1719",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/calibre_guard.py",
+          "git_blob": "c1eed9eec244507894aaafe0a2aaadecf222c334",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/conversion/test_calibre_selection.py",
+          "git_blob": "4681f495be0407d1cab4d8f42fc81df4c58705eb",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+          "git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/conversion/test_legacy_adapters_native.py",
+          "git_blob": "1e9485b53f31485105103680a441c5b356f85747",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Selection, complete admitted runtime/source identities and held readers constrain conversion before and after the same current process owner.",
+        "Real child lifetime, completed-leader descendants, diagnostic caps, deadline and owned temporary cleanup remain checked.",
+        "Format-specific protected/archive/active-content refusals remain with their current qualified family."
+      ],
+      "proof_reference_ids": [
+        "native",
+        "native_disposition"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "limits": [
+        "Preserved format functionality is not a claim of generic Calibre API/runtime equivalence."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/ingest/scan_pages.py",
+      "incoming_git_blob": "de16dde2fdeb4805c0a91b6ca9718ff3e9d81c05",
+      "current_path_present": false,
+      "decision": "Use current batch_scan and ImportBatchStore with cursor-v1/batch-v2, adding only the explicit optional published_successor acknowledgement.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+          "git_blob": "5fc8fa7017978f35cd2cd8aada3b8a8be6204333",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/batches.py",
+          "git_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/pending_backup.py",
+          "git_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/ingest/test_scan_pagination.py",
+          "git_blob": "fd98ce38ea8db8dfe4a79db7fd09b6c6e04763f3",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_import_scan_pages.py",
+          "git_blob": "16044aebf4c20a1cd311d652bc87297e6657e78b",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_import_scan_continuation.py",
+          "git_blob": "6fe53082a8f4edb7dbd053680319d0eb3d31ee29",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/storage/test_pending_backup.py",
+          "git_blob": "d8100fae029c9a49dd1d68614d0cfa5e61c7fd56",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Preserve current cursor/source/workspace/data directory/config/collection bindings and strict scan byte/deadline bounds.",
+        "An already saved exact child can reopen before the restored-review barrier; a missing acknowledged child refuses instead of external rescanning/recreation.",
+        "The pure parent-child validator checks next ID, previous ID and exact request hash; passive backup requires acknowledged children and validates saved relationships.",
+        "All incoming scanner18 and E2E11 source-declared identities are retained alongside current continuation32, without substituting an alternate namespace."
+      ],
+      "proof_reference_ids": [
+        "payload",
+        "scan",
+        "capacity"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "limits": [
+        "Absence of published_successor remains legacy/unacknowledged; reads do not fabricate an acknowledgement. Source-declared counts are not runtime results."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/src/carr_library/search/federated_pages.py",
+      "incoming_git_blob": "64f2f5161bf9989eb5829d677ca2e6e713ee1696",
+      "current_path_present": false,
+      "decision": "Retain the coherent current paged owner and compose the incoming finite budgets into current search.pagination/search.federated.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/search/pagination.py",
+          "git_blob": "826678774cd1a48a10e6857db361e439afafeaef",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/federated.py",
+          "git_blob": "4a5038f5a12ce9e6deafab5192132503975d1634",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/federated_search.py",
+          "git_blob": "81b8b88bba516cfbe3629ecd2bb7a6e0f2a14664",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/search/test_federated_pagination.py",
+          "git_blob": "d9b5246c572fb4230db2d102bc6940a9473a916c",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/search/test_search_pagination.py",
+          "git_blob": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/search/test_source_pagination.py",
+          "git_blob": "83d12a36cefcbfe2fc86b3ca28bc88c0fbe5a69b",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/ui/test_federated_labels.py",
+          "git_blob": "6fd9bac9511999b39409c504ad1d8952bc51f13f",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Current PageHistory Previous/Next, bounded cursor history and exact selected-scope fingerprint remain.",
+        "Source selection invalidates stale continuation and actions require a fresh current-page handle.",
+        "Explicit page/source/library/character/time budgets stay finite; ordered two-library continuation is exercised by the current native fixture."
+      ],
+      "proof_reference_ids": [
+        "native",
+        "native_disposition"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/tests/ui/federated_native_smoke.py",
+          "git_blob": "da488e900f63cc22a55af4c49d6295dc5c7f8b29"
+        },
+        {
+          "path": "carr-library/tests/ui/probe_search_pages_native.py",
+          "git_blob": "1624d7b4088ca59b7c8efa0ae7b9c8c216c150dc"
+        },
+        {
+          "path": "carr-library/tests/ui/probe_search_continuation_native.py",
+          "git_blob": "3cff32ca38b7097a943cf92d36512356076dede6"
+        }
+      ],
+      "limits": [
+        "Incoming alternate cursor/owner schema is not activated or called byte/API-equivalent."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/tests/assistant/test_transcription_tool.py",
+      "incoming_git_blob": "1a9e2cc6cd19c8389bd0f3dfd773de64b462f232",
+      "current_path_present": false,
+      "decision": "Retain the complete reviewed incoming assertion mapping across seven current selectors rather than equate the singular filename with the plural module.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/assistant/transcription_tools.py",
+          "git_blob": "6fff727b118a56f077b0ec3d360d0643fc57211f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "git_blob": "b2eb91d2adbaecf1c82f7dc384c4c0502491dece",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/models.py",
+          "git_blob": "89f0dc019ae95c545ef49e804a3e1c944aad362b",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/validation.py",
+          "git_blob": "c8b980b0c892c5c9b0d226ebb13e0f220aa5a14f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_service.py",
+          "git_blob": "e211d58d92d6dc2b8dd85ef6cf7f656edcbd4a1e",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/assistant/test_transcription_tools.py",
+          "git_blob": "ba461001f91df39e76b7e4ed57c42ef90d082633",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+          "git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+          "git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+          "git_blob": "9d19cb77251000fae439a08065c3012529e804be",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_cli.py",
+          "git_blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_job_binding.py",
+          "git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_service.py",
+          "git_blob": "c305a702d144515708fae0213ec8475c16bb1d9c",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "All 22 incoming functions /40 source-declared cases have an explicit predicate disposition.",
+        "Coverage includes assistant dispatch, reserved-job recovery, definition pins, template/backup, actual CLI Unicode/progress and validation/copy cancellation.",
+        "The current explicit profile/source and committed-warning distinctions remain documented."
+      ],
+      "proof_reference_ids": [
+        "assistant_asr",
+        "assistant_inventory",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "incoming_function_counter": {
+        "test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime": 1,
+        "test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job": 1,
+        "test_cancel_after_durable_intent_creates_no_job_and_keeps_unique_resume_identity": 1,
+        "test_an_existing_different_prepared_job_is_not_adopted_or_run": 3,
+        "test_run_pin_rejects_a_definition_changed_after_assistant_admission": 1,
+        "test_completed_export_tampering_is_visible_and_never_retranscribes": 3,
+        "test_published_export_before_acknowledgement_recovers_without_copy_or_inference": 1,
+        "test_accepted_completion_damage_does_not_become_an_implicit_new_run": 1,
+        "test_output_budget_is_checked_before_export_intent_or_publication": 1,
+        "test_explicit_plan_admission_refuses_incomplete_or_changed_authority": 4,
+        "test_caller_job_identity_is_rejected_before_runtime_or_store_mutation": 6,
+        "test_caller_job_identity_never_overwrites_existing_definition": 1,
+        "test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime": 1,
+        "test_snapshot_validation_rejects_forged_execution_or_export_binding": 5,
+        "test_post_move_directory_sync_failure_requires_successful_verified_retry": 1,
+        "test_guided_native_help_and_cli_explain_the_exact_runtime_contract": 1,
+        "test_cancel_inside_shared_input_reader_or_copy_is_durable_pause": 2,
+        "test_preview_cancellation_reaches_actual_manifest_inventory_without_creating_a_job": 1,
+        "test_invalid_validation_callback_cannot_create_assistant_state": 1,
+        "test_cli_actual_commit_and_reopen_use_lossless_json_on_cp1252_stdout": 1,
+        "test_cli_progress_stream_failure_cannot_relabel_an_actual_committed_transcription": 2,
+        "test_cli_progress_is_bounded_ascii_and_a_missing_stderr_never_pollutes_json": 1
+      },
+      "incoming_assertion_mapping": [
+        {
+          "incoming_function": "test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_tools.py",
+              "blob": "ba461001f91df39e76b7e4ed57c42ef90d082633",
+              "functions": [
+                "test_actual_protocol_child_exports_all_formats_and_retains_independent_owned_inputs"
+              ],
+              "historical_proof_git_blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e"
+            },
+            {
+              "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+              "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+              "functions": [
+                "test_restore_and_rebackup_keep_retained_transcripts_without_external_paths_or_launch_authority"
+              ],
+              "historical_proof_git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c"
+            },
+            {
+              "path": "carr-library/tests/test_transcription_service.py",
+              "blob": "c305a702d144515708fae0213ec8475c16bb1d9c",
+              "functions": [
+                "test_restored_completed_transcript_is_readable_without_old_runtime"
+              ],
+              "historical_proof_git_blob": "c305a702d144515708fae0213ec8475c16bb1d9c"
+            }
+          ],
+          "disposition": "Current assistant exports all four formats plus provenance and revalidates the approved original on explicit Resume. Passive domain completion/reading/backup remain usable without old original/runtime. Do not claim the incoming original-deleted Resume permission."
+        },
+        {
+          "incoming_function": "test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+              "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+              "functions": [
+                "test_preallocated_actual_crash_recovers_only_its_exact_unstarted_job"
+              ],
+              "historical_proof_git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd"
+            }
+          ],
+          "disposition": "Version-2 exact reserved identity recovers a genuinely unstarted job; v1 ambiguous dispatch refusal stays covered separately."
+        },
+        {
+          "incoming_function": "test_cancel_after_durable_intent_creates_no_job_and_keeps_unique_resume_identity",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Actual source-read and input-copy cancellations after the durable v2 intent preserve zero worker launches and exact reserved-ID resume."
+        },
+        {
+          "incoming_function": "test_an_existing_different_prepared_job_is_not_adopted_or_run",
+          "incoming_cases": 3,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+              "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+              "functions": [
+                "test_preallocated_recovery_refuses_shape_valid_foreign_definition",
+                "test_preallocated_recovery_refuses_started_or_foreign_job_inventory"
+              ],
+              "historical_proof_git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd"
+            }
+          ],
+          "disposition": "Five definition variants plus four started/foreign inventory variants preserve no-adoption/no-execution."
+        },
+        {
+          "incoming_function": "test_run_pin_rejects_a_definition_changed_after_assistant_admission",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+              "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+              "functions": [
+                "test_preallocated_run_passes_bound_definition_hash_into_current_launch_guard"
+              ],
+              "historical_proof_git_blob": "7613db3d31affccfe1022646ca9e19c24b5231fd"
+            }
+          ],
+          "disposition": "Exact current definition pin is changed between assistant review and actual current domain admission; no execution file/launch."
+        },
+        {
+          "incoming_function": "test_completed_export_tampering_is_visible_and_never_retranscribes",
+          "incoming_cases": 3,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_completed_export_damage_is_visible_without_another_inference"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Three actual output/provenance/extra-file variants preserve foreign bytes and refuse without inference."
+        },
+        {
+          "incoming_function": "test_published_export_before_acknowledgement_recovers_without_copy_or_inference",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+              "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+              "functions": [
+                "test_actual_process_exit_resumes_only_bound_work_and_never_replays_uncertain_inference"
+              ],
+              "historical_proof_git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c"
+            }
+          ],
+          "disposition": "Actual isolated after-publish exit preserves file bytes/inodes and forbids worker replay; existing current directory publication owner remains."
+        },
+        {
+          "incoming_function": "test_accepted_completion_damage_does_not_become_an_implicit_new_run",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_damaged_accepted_completion_never_becomes_an_implicit_run"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Corrupt genuine accepted completion after pre-export pause; Resume refuses without another run."
+        },
+        {
+          "incoming_function": "test_output_budget_is_checked_before_export_intent_or_publication",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_complete_export_budget_is_checked_before_publication_intent"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Actual protocol completion exceeds explicitly small output budget; neither completion checkpoint nor publication intent is accepted."
+        },
+        {
+          "incoming_function": "test_explicit_plan_admission_refuses_incomplete_or_changed_authority",
+          "incoming_cases": 4,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_tools.py",
+              "blob": "ba461001f91df39e76b7e4ed57c42ef90d082633",
+              "functions": [
+                "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority",
+                "test_invalid_settings_and_output_names_refuse_before_dispatch",
+                "test_source_outside_selected_folder_and_private_library_are_refused",
+                "test_changed_pinned_runtime_bytes_after_submit_refuse_before_preparation"
+              ],
+              "historical_proof_git_blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e"
+            }
+          ],
+          "disposition": "Current profile is constructor/CLI authority, never runtime_manifest plan data. Partial explicit settings normalize to validated full settings before review; incomplete settings are not treated as missing runtime authority."
+        },
+        {
+          "incoming_function": "test_caller_job_identity_is_rejected_before_runtime_or_store_mutation",
+          "incoming_cases": 6,
+          "current": [
+            {
+              "path": "carr-library/tests/test_transcription_job_binding.py",
+              "blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+              "functions": [
+                "test_preallocated_job_identity_is_validated_before_runtime_review"
+              ],
+              "historical_proof_git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3"
+            }
+          ],
+          "disposition": "Same six malformed identity cases, before runtime or mutation."
+        },
+        {
+          "incoming_function": "test_caller_job_identity_never_overwrites_existing_definition",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/test_transcription_job_binding.py",
+              "blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+              "functions": [
+                "test_preallocated_prepare_never_adopts_or_overwrites_existing_job"
+              ],
+              "historical_proof_git_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3"
+            }
+          ],
+          "disposition": "Existing file/directory refusal preserves exact bytes."
+        },
+        {
+          "incoming_function": "test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_cli.py",
+              "blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+              "functions": [
+                "test_named_transcription_template_retains_only_inert_typed_options"
+              ],
+              "historical_proof_git_blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4"
+            },
+            {
+              "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+              "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+              "functions": [
+                "test_restore_and_rebackup_keep_retained_transcripts_without_external_paths_or_launch_authority"
+              ],
+              "historical_proof_git_blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c"
+            }
+          ],
+          "disposition": "Explicit inert template plus actual complete backup/restore/rebackup retains current no-authority semantics."
+        },
+        {
+          "incoming_function": "test_snapshot_validation_rejects_forged_execution_or_export_binding",
+          "incoming_cases": 5,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_passive_checkpoint_rejects_forged_current_bindings"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "All five current job/source/destination/coverage/result variants are rejected by actual pure validate_job."
+        },
+        {
+          "incoming_function": "test_post_move_directory_sync_failure_requires_successful_verified_retry",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_postcommit_parent_flush_warning_preserves_exact_owned_publication"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Intentional current committed outcome: exact published directory remains complete with a visible durability warning, no retry/re-copy/inference. Incoming failed/retry status is not substituted."
+        },
+        {
+          "incoming_function": "test_guided_native_help_and_cli_explain_the_exact_runtime_contract",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_tools.py",
+              "blob": "ba461001f91df39e76b7e4ed57c42ef90d082633",
+              "functions": [
+                "test_guided_transcription_shows_all_effective_settings_without_creating_jobs",
+                "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority"
+              ],
+              "historical_proof_git_blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e"
+            },
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_cli_help_keeps_profile_authority_explicit_and_starts_no_runtime"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Current normalized settings and explicit profile help retained; incoming free plan runtime_manifest authority is not restored."
+        },
+        {
+          "incoming_function": "test_cancel_inside_shared_input_reader_or_copy_is_durable_pause",
+          "incoming_cases": 2,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity",
+                "test_direct_prepare_copy_cancellation_uses_the_public_asr_exception"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Actual held source read and actual shared publish_new receive cancellation; public ASR InterruptedError and current assistant paused/reserved replay are checked."
+        },
+        {
+          "incoming_function": "test_preview_cancellation_reaches_actual_manifest_inventory_without_creating_a_job",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_validation_signal_reaches_actual_held_source_and_runtime_review",
+                "test_initial_intent_second_review_keeps_the_same_validation_signal"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Root validation signal reaches both actual source and runtime review, including the second initial-intent review."
+        },
+        {
+          "incoming_function": "test_invalid_validation_callback_cannot_create_assistant_state",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_invalid_validation_callback_does_not_create_assistant_state"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Exact noncallable refusal before creating state/assistant."
+        },
+        {
+          "incoming_function": "test_cli_actual_commit_and_reopen_use_lossless_json_on_cp1252_stdout",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_actual_cli_commit_and_completed_reopen_emit_lossless_ascii_json"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Actual current profile-selected CLI and completed Resume emit lossless ASCII JSON on a strict cp1252 stream."
+        },
+        {
+          "incoming_function": "test_cli_progress_stream_failure_cannot_relabel_an_actual_committed_transcription",
+          "incoming_cases": 2,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_cli_progress_failure_cannot_relabel_an_actual_committed_transcription"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Both write and flush observation failures occur after genuine committed work and cannot change exit 0/status complete."
+        },
+        {
+          "incoming_function": "test_cli_progress_is_bounded_ascii_and_a_missing_stderr_never_pollutes_json",
+          "incoming_cases": 1,
+          "current": [
+            {
+              "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+              "blob": "9d19cb77251000fae439a08065c3012529e804be",
+              "functions": [
+                "test_cli_progress_is_bounded_ascii_and_missing_stderr_never_pollutes_json"
+              ],
+              "historical_proof_git_blob": null
+            }
+          ],
+          "disposition": "Current 4096-character escaped/truncated observation and missing stderr leave stdout clean."
+        }
+      ],
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_assistant_transcription_smoke.py",
+          "git_blob": "2c08376ac61001b005321fc8bc44bdd05d704882"
+        },
+        {
+          "path": "carr-library/scripts/windows_supplied_transcription_smoke.py",
+          "git_blob": "05bc6b220295a887de26ab5995c5f8d835ad0095"
+        }
+      ],
+      "limits": [
+        "Mapping records source predicates; no summation or one-module runtime equivalence is claimed."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/tests/test_transcription_cli.py",
+      "incoming_git_blob": "b7cda37eb0363adc847aabd91dd28bbc29cb3216",
+      "current_path_present": false,
+      "decision": "Keep incoming supplied-worker CLI assertions in the explicitly named test_supplied_transcription_cli module; retain the old current CLI families separately.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/supplied_transcription_cli.py",
+          "git_blob": "62724752b92423b37363e68ee48f14a99841af04",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_cli.py",
+          "git_blob": "833e59093468d9981dc96037edceba623dfc1a7a",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/__main__.py",
+          "git_blob": "91ab4da9130032745e5f51a7134b2e0986247a7c",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/test_supplied_transcription_cli.py",
+          "git_blob": "06a915484e4ed0a207de6da9e920fcd2b6bd400b",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/transcription/test_profile_cli.py",
+          "git_blob": "632120dea2a81a137a36b0a80fb1a462ace24bb5",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/transcription/test_legacy_history_cli.py",
+          "git_blob": "b7488b593f0b6f0155cb2a918b92a85270b14ca8",
+          "role": "source regression owner"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_cli.py",
+          "git_blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "Explicit inspect/register/submit/reprepare/status/verified read/edit/export use the same supplied service and caller trust.",
+        "transcription selects the supplied-worker route; transcribe preserves the current workspace flags and namespace.",
+        "No absent old root-level test_transcription_cli selector is fabricated."
+      ],
+      "proof_reference_ids": [
+        "asr",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "source_declared_adapted_cases": 18,
+      "limits": [
+        "Legacy profile/history/assistant CLI populations are independent and remain selected."
+      ]
+    },
+    {
+      "incoming_path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "incoming_git_blob": "d1768c20a857e8a52dea05ce6b6daa382805cf73",
+      "current_path_present": false,
+      "decision": "Keep all incoming UI cases in the protected current test_transcription_v43_dialog module, targeting the actual shared TranscriptionSession owner.",
+      "current_owners": [
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+          "git_blob": "5817bfd07df314602689610ca06287fbc35db91f",
+          "role": "current implementation or explicit adapter"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_v43_dialog.py",
+          "git_blob": "9aa0d4ffa094284ddedba95c2f38d07e0e2e6afa",
+          "role": "current implementation or explicit adapter"
+        }
+      ],
+      "test_bindings": [
+        {
+          "path": "carr-library/tests/ui/test_transcription_v43_dialog.py",
+          "git_blob": "2ace4cb0a267d63c1ae0e5a192757df0a7b3906c",
+          "role": "source regression owner"
+        }
+      ],
+      "preserved_or_adapted_assertions": [
+        "All 21 incoming functions /28 source-declared cases remain in 29 current functions /42 cases.",
+        "Only actual UI import/public File-menu and current fallback_unassigned=False spy seams are adapted.",
+        "Additional current library scope/profile/run/pause/resume/cleanup assertions remain; the public wrapper re-exports the same TranscriptionSession."
+      ],
+      "proof_reference_ids": [
+        "native_disposition",
+        "asr",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_supplied_transcription_smoke.py",
+          "git_blob": "05bc6b220295a887de26ab5995c5f8d835ad0095"
+        },
+        {
+          "path": "carr-library/scripts/windows_transcription_smoke.py",
+          "git_blob": "1128783300bfbd239c38b0886db4179d02adb84e"
+        }
+      ],
+      "limits": [
+        "Supplied native presentation and legacy workspace native flows remain distinct. Counts here are inherited source declarations, not a new execution."
+      ]
+    }
+  ],
+  "source_bound_retained_conflicts": [
+    {
+      "path": "carr-library/src/carr_library/legacy_transcription.py",
+      "incoming_git_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "current_git_blob": "75a083d4417b9f34f299718be1beae0062dfa70b",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "durable_payload_composition",
+      "rationale": [
+        "Keep disjoint historical/current transcription families and canonical_path-bound archived originals.",
+        "Keep require_absent and expected_manifest_sha256 on explicit fresh preparation; an old receipt/archive never grants a new worker or source authority.",
+        "Incoming deletion/replacement of these current constraints is not adopted."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/storage/test_legacy_transcription_compatibility.py",
+          "git_blob": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+          "functions": [
+            "test_all_three_asr_families_roundtrip_independently_without_starting_workers",
+            "test_new_preparation_binds_the_reviewed_current_manifest_before_publication",
+            "test_unknown_sibling_is_not_hidden_by_disjoint_family_inventory"
+          ]
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+          "git_blob": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832"
+        },
+        {
+          "path": "carr-library/tests/transcription/test_legacy_history_cli.py",
+          "git_blob": "b7488b593f0b6f0155cb2a918b92a85270b14ca8"
+        }
+      ],
+      "proof_reference_ids": [
+        "capacity",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+          "git_blob": "e54e507da1ab92475cff28c5f4ae7e737b679ba4"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/legacy_transcription_schema.py",
+      "incoming_git_blob": "739de92ff47bd45873d6c51bb082b2875255b680",
+      "current_git_blob": "0f9b110e1b919b6f2c7a482eb57637a147d0ffb6",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "durable_payload_composition",
+      "rationale": [
+        "Keep type-safe canonical_path, namespace_family and is_cache_file classification.",
+        "Historical cache inclusion is explicit; canonical roots, sibling inventory and typed per-family rules remain disjoint rather than guessed from optional fields.",
+        "Generic historical byte/depth limits and non-ASR managed-audio restrictions remain."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/storage/test_legacy_transcription_compatibility.py",
+          "git_blob": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+          "functions": [
+            "test_canonical_root_must_be_directory_even_with_existing_scoped_state",
+            "test_generic_historical_budget_and_deep_portable_paths_remain_unchanged",
+            "test_catalog_exclusions_cannot_hide_arbitrary_unlisted_historical_files"
+          ]
+        },
+        {
+          "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+          "git_blob": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+          "functions": [
+            "test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope",
+            "test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion",
+            "test_archived_asr_exception_does_not_admit_non_pcm_managed_audio"
+          ]
+        }
+      ],
+      "proof_reference_ids": [
+        "capacity",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION"
+    },
+    {
+      "path": "carr-library/src/carr_library/streamed_import_cli.py",
+      "incoming_git_blob": "bb562a89fe2b9d9c049ee02872451917bc39a7c5",
+      "current_git_blob": "335a9fa19b82118f8f6daa45e3a15e5eaf66c4d0",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "durable_payload_composition",
+      "rationale": [
+        "Retain explicit trust_controller forwarding through the streamed import/resume route.",
+        "Profile, original and selected-library binding remain current; incoming removal of caller authority forwarding is not adopted."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/e2e/test_streamed_import_cli.py",
+          "git_blob": "e64c4610595fb347c490325d59037e6d83897dd4"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_canonical_core_integration.py",
+          "git_blob": "9b212d899b03e3968631e810e8c1373b47252a5e",
+          "functions": [
+            "test_new_and_existing_routes_forward_the_same_explicit_authority",
+            "test_aliases_continue_same_authorized_libraries_and_bind_explicit_policy"
+          ]
+        }
+      ],
+      "proof_reference_ids": [
+        "native",
+        "payload"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_scope": "No direct native execution is inferred from this retained CLI source decision."
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "incoming_git_blob": "7e582dbfbbdc1bd6e670503785fcc798989fb70f",
+      "current_git_blob": "be3fcd9b7751b1af4e24dafa2c047670f76bb219",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "durable_payload_composition",
+      "rationale": [
+        "Retain validated page_ids and explicit empty-scope handling in both SQL and fallback branches.",
+        "The four incoming hunks only remove these existing guards; they are intentionally not adopted.",
+        "Semantic ranking cannot widen a caller's exact page scope when the scoped set is empty or invalid."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/search/test_thematic_active_locator.py",
+          "git_blob": "3d4f01d4cd267fa57c294439cdacb39927fd8d6d",
+          "functions": [
+            "test_scope_scores_and_explicit_empty"
+          ]
+        },
+        {
+          "path": "carr-library/tests/search/test_thematic_budget.py",
+          "git_blob": "da2b7429c25fc68ac267da3d0704b0c188d422a9"
+        },
+        {
+          "path": "carr-library/tests/search/test_thematic_semantic_windows.py",
+          "git_blob": "589dc2173355c5497cd9f6ae2e51d2ad05198c33"
+        }
+      ],
+      "proof_reference_ids": [
+        "native"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "review_boundary": "The source comparison and retention decision were completed by payload; this supplement binds that finite decision without a new model or semantic-quality claim."
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "incoming_git_blob": "d095586c56423b5ff272a381f5db8bc793277db5",
+      "current_git_blob": "5f2df7784f9d7f235695ac7f0b27695c071fe36e",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "root",
+      "rationale": [
+        "Retain recursive credential reflection rejection over decoded keys, values and binary output, including escaped/duplicate/unknown metadata paths.",
+        "Only actual Windows ERROR_NOT_FOUND means an optional credential is absent; other native vault errors remain errors.",
+        "Retain passive, approved, atomic profile import and exact current trust/budget/ledger boundaries.",
+        "Retain decoded_translation_sha256 binding in live ledger and receipt rather than the weaker wire-only incoming result."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/e2e/test_provider_credential_echo.py",
+          "git_blob": "0475fa6ee2f380f42e893db291d8a0f9fcb1fe08",
+          "functions": [
+            "test_llm_reflection_is_rejected_before_any_completed_receipt",
+            "test_binary_audio_credential_reflection_cannot_complete",
+            "test_duplicate_json_cannot_hide_an_escaped_credential",
+            "test_unknown_google_metadata_cannot_escape_as_completed_raw_bytes"
+          ]
+        },
+        {
+          "path": "carr-library/tests/security/test_standard_update.py",
+          "git_blob": "d050c44ae86d1812b231f1c6874469480ae68eaf",
+          "functions": [
+            "test_current_native_vault_optional_read_distinguishes_only_actual_not_found",
+            "test_current_native_vault_optional_read_does_not_turn_native_errors_into_absence"
+          ]
+        },
+        {
+          "path": "carr-library/tests/e2e/test_provider_profile_import.py",
+          "git_blob": "b6a5d0201f4e5c2797422d68444d2bbe622566b3"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_google_translation_gateway.py",
+          "git_blob": "5f2d1a494bcc22cbecf3f490b1c70205d263340c",
+          "functions": [
+            "test_gateway_binds_decoded_translation_and_language_in_live_ledger",
+            "test_existing_wire_only_ledger_migration_is_concurrent_and_never_backfills_proof"
+          ]
+        },
+        {
+          "path": "carr-library/tests/assistant/test_translation_advanced.py",
+          "git_blob": "2865908807b09a531f657c68bad90629256a047f"
+        }
+      ],
+      "proof_reference_ids": [],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+          "git_blob": "23d22bb0e2c5dde220ac094ecc5ee082de172591"
+        },
+        {
+          "path": "carr-library/scripts/windows_provider_recovery_smoke.py",
+          "git_blob": "e7d9b99153577358cb2185835f95ae1dd2b9bf6c"
+        }
+      ],
+      "proof_attribution": "No earlier separate root proof was asserted for this same-path retention. This source-bound supplement records the root-reviewed finite decision."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "incoming_git_blob": "13aa48dfa9d158fd249704c2236947b39e54399a",
+      "current_git_blob": "59d6a57c84606c8d9c3cbb78462b5e6d8eee5bdb",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "root",
+      "rationale": [
+        "Retain current broker/trust admission, provider recovery and approved passive profile import.",
+        "Retain unique accessible menu mnemonics; current Settings uses Sett&ings and remains distinct from the complete current menu.",
+        "Incoming removals or duplicate menu labels/access keys are not adopted."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "git_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+          "functions": [
+            "test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch",
+            "test_output_is_checked_before_any_billable_request",
+            "test_post_generation_disk_failure_warns_against_rebilling",
+            "test_profile_does_not_enable_remote_calls_and_output_never_overwrites"
+          ]
+        },
+        {
+          "path": "carr-library/tests/e2e/test_provider_profile_import.py",
+          "git_blob": "b6a5d0201f4e5c2797422d68444d2bbe622566b3"
+        },
+        {
+          "path": "carr-library/tests/storage/test_provider_recovery.py",
+          "git_blob": "278b6381b005c4b307d1fb23e3340f09b90268e5"
+        }
+      ],
+      "proof_reference_ids": [],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_provider_recovery_smoke.py",
+          "git_blob": "e7d9b99153577358cb2185835f95ae1dd2b9bf6c"
+        }
+      ],
+      "proof_attribution": "This source-bound supplement records the root-reviewed retention; historical menu/native results do not transfer to the current composition."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "incoming_git_blob": "0d6c2466ee07e73c42809b56b68277aa3953f1db",
+      "current_git_blob": "21e60b7b48144a7360d0d038a91d4799c381b7f9",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "root",
+      "rationale": [
+        "Keep direct imports of the actual current transcription_v43_dialog TranscriptionSession and _error_text owner.",
+        "The public transcription_dialog compatibility wrapper now re-exports those same objects; no second session/controller is introduced.",
+        "Current explicit profile selection, reviewed manifest pin, broker and modal close/cancel settlement remain."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/ui/test_engine_settings.py",
+          "git_blob": "508c25872e362e8b770dc553b04f56d8ac9f65e8",
+          "functions": [
+            "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker",
+            "test_close_waits_for_cancelled_verification_before_releasing_modal",
+            "test_studio_default_pipeline_resolves_music_only_through_local_profiles_exact_broker_binding"
+          ]
+        },
+        {
+          "path": "carr-library/tests/ui/test_transcription_v43_dialog.py",
+          "git_blob": "2ace4cb0a267d63c1ae0e5a192757df0a7b3906c"
+        }
+      ],
+      "proof_reference_ids": [
+        "asr",
+        "native_disposition"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "current_dependency_bindings": [
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+          "git_blob": "5817bfd07df314602689610ca06287fbc35db91f"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_v43_dialog.py",
+          "git_blob": "9aa0d4ffa094284ddedba95c2f38d07e0e2e6afa"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+      "incoming_git_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
+      "current_git_blob": "32f4b01758b34d666de233bd4130c273c65f3890",
+      "decision": "RETAIN_CURRENT_PROTECTIONS_WITH_ONLY_EXPLICIT_REVIEWED_ADDITIONS",
+      "source_resolution_reviewed_by": "root; single SetName companion independently reviewed by durable_payload_composition",
+      "rationale": [
+        "Adopt only incoming dialog.SetName('Assistant workflow templates') in bfb.",
+        "Retain Saved workflow templates title, all existing controls, Save All and observer-safe progress.",
+        "Retain owned operation settlement, explicit review/approval and inert load behavior; no source or native-label simplification."
+      ],
+      "regression_bindings": [
+        {
+          "path": "carr-library/tests/assistant/test_workflow_template_handlers.py",
+          "git_blob": "c8141167ebbfeb54d51a7f7e2244f34be83f5ac8"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_workflow_templates.py",
+          "git_blob": "c1962a0988c012a36922e6155f62806d60b15c52"
+        },
+        {
+          "path": "carr-library/tests/ui/test_save_all.py",
+          "git_blob": "75d540ebc92b96a99dded44120e66451ca39e140"
+        }
+      ],
+      "proof_reference_ids": [
+        "template_name",
+        "native_disposition"
+      ],
+      "runtime_qualification": "NOT_RUN_FOR_THIS_SOURCE_COMPOSITION",
+      "native_bindings": [
+        {
+          "path": "carr-library/scripts/windows_workflow_templates_smoke.py",
+          "git_blob": "6a347cbd60723ff59f50ea777019e62eba9adfc3"
+        }
+      ],
+      "previous_current_git_blob": "ddcef8ac04bc165aab36ed609896cb9b0c858710",
+      "adopted_hunk": "dialog.SetName('Assistant workflow templates')"
+    }
+  ],
+  "namespace_boundaries": [
+    {
+      "family": "playback",
+      "current_global": {
+        "schema": "carr-retained-playback-queue/1",
+        "path": "playback-queue/queue.json",
+        "owner": {
+          "path": "carr-library/src/carr_library/audio/playlist.py",
+          "git_blob": "c0943a93675b4fabcdd9b0ba5bcfe24799c5be90"
+        }
+      },
+      "explicit_project": {
+        "schema": "carr-managed-playback-queue/1",
+        "path": "audio-projects/<id>/audio/playback-queue.json",
+        "owner": {
+          "path": "carr-library/src/carr_library/audio/project_playlist.py",
+          "git_blob": "10d8d8851323f5f795215e41a2498b2b8f4f2d85"
+        }
+      },
+      "history": {
+        "schema": "carr-playback-queue/1",
+        "authority": "Inert exact donor bytes; explicit import-as-new only. No automatic device selection, playback or schema migration."
+      }
+    },
+    {
+      "family": "recording",
+      "path": "state/studio/recordings",
+      "policy": "One current dispatcher and shared verifier admit only the exact disjoint legacy-v1, retake-v2, incoming segmented-v2 and capture-v3 shapes. Same-directory formats are never selected through optional-field guessing."
+    },
+    {
+      "family": "transcription",
+      "policy": "Current workspace CLI/store, supplied-worker CLI/store and typed historical families remain explicit owners. Assistant v1/v2 profile-selected intents delegate to the current supplied service; no arbitrary plan runtime_manifest or historical execution authority is reintroduced."
+    },
+    {
+      "family": "ingest_scan",
+      "policy": "Current cursor-v1/batch-v2 plus optional exact published_successor acknowledgement remains the sole batch owner. Missing acknowledged children refuse; legacy unacknowledged state remains distinguishable."
+    }
+  ],
+  "historical_proof_handling": [
+    "Earlier a097/fef/component ledgers remain immutable. Their PENDING dependency or old count fields are historical, not silently rewritten.",
+    "The later payload closure and current parent tree establish the completed project queue, recording, scan and supplied-ASR source dependencies; current exact blobs are listed per row.",
+    "The earlier generic-Calibre driver's external-fixture CLI is intentionally not activated; current format-family validation is a different explicit contract.",
+    "The two omitted project queue native producers are not equated with the retained global queue or independent-playback native receipts. Project backend/UI assertions and native scopes remain separate.",
+    "This supplement does not refresh any oracle or count. Actual final collection, source/installed/native execution and artifact cross-checks are governed by their separately source-bound gates."
+  ],
+  "verification": {
+    "incoming_absence_inventory_exact": true,
+    "retained_conflict_inventory_exact": true,
+    "all_current_binding_paths_exist": true,
+    "all_proof_references_hash_bound": true,
+    "source_and_test_bytes_equal_between_parent_and_external_payload_ledger_composition": true,
+    "validation_kind": "Git tree/readback and already-reviewed source-contract consolidation",
+    "source_syntax": "NOT_RUN",
+    "collection": "NOT_RUN_BY_THIS_SUPPLEMENT",
+    "application_execution": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "artifact_read": "NOT_RUN",
+    "historical_pass_transfer": false
+  },
+  "limitations": [
+    "Source predicates, declared counts and native check-site lists identify retained coverage; they are not execution results.",
+    "No claim is made for model/language/acoustic quality, dictionary quality, physical capture/playback, NVDA, signing or redistribution.",
+    "The supplement adds only this evidence file and does not resolve future runtime failures by relaxing acceptance."
+  ]
+}
