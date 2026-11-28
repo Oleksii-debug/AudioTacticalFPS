@@ -52,6 +52,7 @@ from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
 from .document_conversion import install_conversion_actions
 from .media_conversion import install_media_actions
+from .media_metadata import install_media_metadata_actions
 from .transcription_dialog import install_transcription_actions
 from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
@@ -732,6 +733,7 @@ class DesktopFrame(WorkspaceFrame):
         install_translation_actions(self)
         install_conversion_actions(self)
         install_media_actions(self)
+        install_media_metadata_actions(self)
         install_transcription_actions(self)
         install_engine_settings_actions(self)
         install_operations_actions(self)
