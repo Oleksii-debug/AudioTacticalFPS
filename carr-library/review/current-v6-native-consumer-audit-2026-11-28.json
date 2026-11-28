@@ -1,0 +1,417 @@
+{
+  "schema": "carr-source-review/1",
+  "scope": "Bounded schema-version and GUI-open native/probe consumer audit",
+  "source_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "covered_count": 87,
+  "covered": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "sha": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a"
+    },
+    {
+      "path": "carr-library/scripts/benchmark_semantic_cache.py",
+      "sha": "898b05e37b5a50c018567e35c44ef71f1393535d"
+    },
+    {
+      "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "sha": "497549f2aead724fc42231594578a6476e69a180"
+    },
+    {
+      "path": "carr-library/scripts/ci_audio_check.py",
+      "sha": "3ef73f2932b3d4df0294117a09aae38e0584e04f"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+    },
+    {
+      "path": "carr-library/scripts/daisy_schema_acceptance.py",
+      "sha": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e"
+    },
+    {
+      "path": "carr-library/scripts/epubcheck_acceptance.py",
+      "sha": "b80af61269d6c4ca6229ce9ea7a13a8973717db0"
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "sha": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "sha": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905"
+    },
+    {
+      "path": "carr-library/scripts/long_audio_benchmark.py",
+      "sha": "46db08e036f089cb3727999249ab5375b5b99c8f"
+    },
+    {
+      "path": "carr-library/scripts/ocr_catalog_smoke.py",
+      "sha": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2"
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "sha": "d22d172ee6904097b2ffc1cebeed03fc5bda580e"
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "sha": "bef41d77b934540e37ad64624f69279d15a3c802"
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "sha": "6392a8d4e603cea5c2dafc05f6b83da980e9174f"
+    },
+    {
+      "path": "carr-library/scripts/verify_offline.py",
+      "sha": "d84f633f904f80edd63650c3b692280487732bf6"
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "sha": "5c15a13059193578a785ab977918a90626d1b5e0"
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "sha": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e"
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "sha": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "sha": "3228b029a658ccbdd3487df1301824de83da0751"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_smoke.py",
+      "sha": "ac993204aec57a2c14b0bde76a401671ec03f1a0"
+    },
+    {
+      "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+      "sha": "ad3829008213f9dc11b26a24ca3f76c33a874b7f"
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "sha": "9b65f142caf509675fa3c8e858fa6f9770ddc92f"
+    },
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "sha": "68f5da607f059542ac020edc9cc6037491f10728"
+    },
+    {
+      "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+      "sha": "80b43301bd8fea7a0023eb3a5acb055d3df5f7fc"
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "sha": "608ee143c243eb3d129b3980678df1cead6ae041"
+    },
+    {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "sha": "c0b4706a6ad788580aa8f05c7658afb760144188"
+    },
+    {
+      "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+      "sha": "77a34d7b94386f6c262a917a648442adaaf94e41"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "sha": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+      "sha": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "sha": "9c31064dbb562c510a51977b950fe2b674ad36d7"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "sha": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "sha": "b08a110f2b68fa8d271b3a44922650eb6359ced8"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+      "sha": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "sha": "76f89c293248411365cfa468011db10d9822502f"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+      "sha": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+      "sha": "3346863a11b1a2e0ebcef187021067892992fe44"
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "sha": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7"
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+      "sha": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921"
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "sha": "e0939e2878aad22e30924020b37f610462f6db60"
+    },
+    {
+      "path": "carr-library/scripts/windows_progress_smoke.py",
+      "sha": "3c232864ecec69e6777b0e746527c7a410b1d672"
+    },
+    {
+      "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+      "sha": "8dc18d2bc72ba9b14449825f8db9947acbb97329"
+    },
+    {
+      "path": "carr-library/scripts/windows_publication_smoke.py",
+      "sha": "d38cbe899a9556745d1c588999f699d65db7d2fd"
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "sha": "5bcbb76a03c0ce700312592f300cce77d59b788c"
+    },
+    {
+      "path": "carr-library/scripts/windows_recording_smoke.py",
+      "sha": "f2e11d71e5b421711a96a53e4c21adcab5a36036"
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "sha": "473d989a3af4a2c0fc81a44a49791355f05ebd11"
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "sha": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c"
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "sha": "bd050c081dd1a0a8fca0b9161f067230dbc841c2"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "sha": "bd60d200bd38dfd80d5c5ea7d232f47ebdac6b9b"
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_smoke.py",
+      "sha": "4be2d478226f892d78c4ea515867d85aa63f6dd6"
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+      "sha": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8"
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "sha": "ae09d4b2c3d4c3480ee601d292c736c225fcc254"
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "sha": "0dea9e4adfc302ebd5e67a610c48c15990c231a1"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "sha": "a3f53569d1616313652fcc5470ae18a6b38b3da4"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_smoke.py",
+      "sha": "36a5eedab29b80a8c59ceaa93709c1802ef7288f"
+    },
+    {
+      "path": "carr-library/tests/ui/native_catalog_tools_smoke.py",
+      "sha": "53d29f8b4816238456c1c6375b79f193840d7063"
+    },
+    {
+      "path": "carr-library/tests/ui/native_document_formats_smoke.py",
+      "sha": "bea82feb59a19138b5d946a5a9950476c5928b46"
+    },
+    {
+      "path": "carr-library/tests/ui/native_ebook_reader_smoke.py",
+      "sha": "bfd9ac8f900ee6ce939600d689546797d0e6433e"
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_drafts_smoke.py",
+      "sha": "a7ef69727a916a29028f6b7ecf0a4355674bbe46"
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_pages_smoke.py",
+      "sha": "b27e9998350a053f56a7dd19e5c43c855bb78240"
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "sha": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea"
+    },
+    {
+      "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+      "sha": "a14da51e452274ad5fda7a5c0b16e2ec16396231"
+    },
+    {
+      "path": "carr-library/tests/ui/native_notebook_search_smoke.py",
+      "sha": "8a8830046719410492a88813f720a3673dd7bac8"
+    },
+    {
+      "path": "carr-library/tests/ui/native_operations_smoke.py",
+      "sha": "4323a83bad828c82f4eabe11d73835285147c90d"
+    },
+    {
+      "path": "carr-library/tests/ui/native_reader_keymap_smoke.py",
+      "sha": "45bcb63a6bc82767010678ec8033d677131c3b5a"
+    },
+    {
+      "path": "carr-library/tests/ui/native_reading_desk_smoke.py",
+      "sha": "91dcc1b3cb8660349618c5e4162e407332e7f3b5"
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "sha": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324"
+    },
+    {
+      "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+      "sha": "466bf8cb7876ff72784b42ca919695eef43914df"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_query_builder.py",
+      "sha": "e7325194added5c23a522e053dfac56e5b19e467"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_search_native.py",
+      "sha": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "sha": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_native.py",
+      "sha": "c96bfacf9f5d3bf161acb13a204c56daf3c58cfd"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_panel.py",
+      "sha": "12dac155920eb2749d93dc073032568035142d52"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_ebook_native.py",
+      "sha": "86ee349e64a0693fe63475246ca18bdded01d659"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_evidence_panel.py",
+      "sha": "c43eb3d0ced7617f16b558016cc916cbad5dc3cb"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "sha": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_native_topic_reordering.py",
+      "sha": "dc23a6925a9e3ed988295750a2eb5784faef06ed"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_page_context_dialog.py",
+      "sha": "779bd9cc7a3467ea733887ef199a31ded2634410"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_paged_search_panel.py",
+      "sha": "adbe94ede217bb51b53644ea51851992293810b0"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+      "sha": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "sha": "e19265eadfa1dc24b324a714a18ae24228f2493b"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "sha": "f3cdd8272b478911e7e549dd99a93ff61695c2bd"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "sha": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_topic_panel.py",
+      "sha": "eb9bd1e29d243d3093bb8d5e52a3b9c10f93fb21"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_verified_clipboard.py",
+      "sha": "3d385d6299b6271f3f1e476885b6f1db3c806f86"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_workspace_shell.py",
+      "sha": "783b69b3d34e4cd5a9d78a816c1407efff14c795"
+    }
+  ],
+  "search_terms": [
+    "schema_version",
+    "user_version",
+    "CURRENT_SCHEMA",
+    "expected_signature",
+    "_open_data_root",
+    "open_library_folder"
+  ],
+  "matches": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "sha": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "matches": [
+        {
+          "line": 155,
+          "text": "    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Page, Storage"
+        },
+        {
+          "line": 161,
+          "text": "    with exclusive_writer(app.root), closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "sha": "3228b029a658ccbdd3487df1301824de83da0751",
+      "matches": [
+        {
+          "line": 403,
+          "text": "              state['phase'] == 'finished' and parsed.schema_version == 4 and not parsed.master_enabled)"
+        },
+        {
+          "line": 738,
+          "text": "                          plan.schema_version == 3 and plan.master_mix == .5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_smoke.py",
+      "sha": "ac993204aec57a2c14b0bde76a401671ec03f1a0",
+      "matches": [
+        {
+          "line": 82,
+          "text": "        assert directed.schema_version == 4 and not directed.master_enabled"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "All 87 cached source blobs were compared to exact bb97 Git tree identities; changed siblings were read from the matching current blob.",
+    "No _open_data_root or open_library_folder call occurs in the covered files.",
+    "The catalog benchmark requests CURRENT_SCHEMA_VERSION dynamically. The remaining schema-version comparisons bind independent audio plan/Director formats and are unrelated to catalog schema V6.",
+    "No additional catalog V5 literal admission or synchronous live-GUI open assumption was identified in this bounded inventory."
+  ],
+  "limitations": [
+    "This is a source-only read and identity audit, not native execution or complete GUI qualification.",
+    "Other scripts, packaging, workflows and GitHub helpers are audited separately by Audio."
+  ]
+}

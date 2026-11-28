@@ -1,0 +1,71 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "baseline_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "reviewed_sparse_tree": "772d72516b6ecca614a387275855ea697c3c6e8a",
+  "scope": "DesktopFrame._open_data_root worker/adoption boundary and its current headless callback fixtures. No source edits or test execution by this reviewer.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "after_blob": "9de63a4d266246658f07d3ae3d52fce8d4728a58",
+      "before_bytes": 77230,
+      "after_bytes": 79372,
+      "before_sha256": "1bd637df43d6267300d1ecf855eb19a61cfda6508fc94da0d39991f75a34884d",
+      "after_sha256": "a665c4c2df65b2c7cb78601974efd7f01720617685f5bbdec69cafcf9a4f0eee",
+      "hunks": 2,
+      "full_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+      "after_blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+      "before_bytes": 60510,
+      "after_bytes": 76942,
+      "before_sha256": "0abbd579ee4a15e7634c462c4708e852a35bd53d7dcac15e14d77aed01e5a483",
+      "after_sha256": "555848686f4b8348acacdbc3c5743986a640bb8f590e5c6b0f935f5913ae9230",
+      "hunks": 5,
+      "full_inverse_exact": true
+    }
+  ],
+  "api_inputs": [
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "blob": "79dd7644b1b666480888f8565417cab620900466"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917"
+    }
+  ],
+  "preservation": {
+    "original_assert_or_raises_lines": 152,
+    "all_original_assert_or_raises_lines_retained_in_order": true,
+    "old_cases_adapted": 2,
+    "new_functions": 8,
+    "new_planned_cases": 17,
+    "old_source_outside_open_data_root_unchanged": true,
+    "new_owner_or_executor": false
+  },
+  "checks": [
+    "The source uses the existing run_job and DesktopExecutor. It captures the same cancellation Event that run_job clears, plus the exact old library/root/ranker; the worker does not invoke wx controls.",
+    "The existing-catalog presence test runs again after queued admission, before LibraryApp can create a new catalog. Cancellation is checked before construction, after the existing constructor settles and before UI adoption.",
+    "The existing run_job owner/alive/root fences remain authoritative. Late cancellation can retain a completed schema upgrade while refusing adoption; no SQL-interruption or rollback promise is introduced.",
+    "Remembering the selected directory still precedes dropping the old view and adopting the candidate. Failure in that callback preserves the old library/draft.",
+    "The two existing fixtures add the real root property and drive the captured operation/Future/UI delivery. Their original retention, remember and drop assertions remain unchanged.",
+    "The new fixture uses the actual DesktopExecutor single worker and actual V5/current SQLite libraries. All widget observations assert the foreground thread; constructor and restore observations require the actual worker thread.",
+    "The marker submitted to that same worker runs after the preceding operation and its done callbacks. It acknowledges the queued UI delivery without a timing sleep; 5-second releases and 10-second marker waits are explicit.",
+    "Cancellation and catalog deletion before worker admission forbid constructor invocation; post-migration and queued-completion cancellation retain the completed catalog and prevent adoption.",
+    "Changed library/root, closed/deleted host and a newer host owner cannot adopt or report the old result. Current-root cleanup and obsolete-owner noninterference are distinguished.",
+    "Actual invalid SQLite and remember callback errors preserve current library and draft. Confirmation/busy/closed/root-drift refusals submit no validation.",
+    "The real backup/restore test keeps the archive bytes unchanged, then starts the second open task on the same worker after old completion restores controls. Both owned tasks are separately delivered.",
+    "Fixture finally releases every registered barrier and joins the existing worker. No additional native owner is registered by these cases."
+  ],
+  "limitations": [
+    "All execution and timing results remain NOT_RUN.",
+    "The widget surface is modeled; this review is not native wx, keyboard, screen-reader or accessibility qualification.",
+    "The source intentionally does not interrupt an in-progress SQLite validation/migration; cancellation prevents later adoption and clearly retains any completed upgrade.",
+    "V6 production and index behavior have separate source/test peer receipts; this review does not transfer a V6 runtime result."
+  ]
+}

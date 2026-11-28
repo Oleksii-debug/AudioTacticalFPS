@@ -1,0 +1,2632 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "CLEAR_SOURCE_ONLY",
+  "runtime": "NOT_RUN",
+  "date_utc": "2026-11-28",
+  "reviewer": "voice_reading",
+  "base_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "candidate_tree": "cad1450ed39a705e3fd3c30770a78acd32aef640",
+  "failure": {
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "run_id": 46155817577,
+    "job_id": 141012124868,
+    "evidence_tree": "aeb6324f0ba71d6de86d12ac4fb1b98e98ed6f15",
+    "trace_blob": "233a14391b1a2b7fc0f4845db6f14585412dfb36",
+    "trace": {
+      "sha256": "e69481262874bcf56e1ddd9ba02a79451dea9d37542433dc8aad037444663188",
+      "bytes": 2760
+    },
+    "observed": "ReadingDesk constructor descriptor fetchall interrupted after full backup/new-root restore; its unchanged 60-second search boundary raised TimeoutError.",
+    "not_proved": "The trace does not establish exclusive overflow traversal, cache state, device throughput, or other timing contribution."
+  },
+  "changed": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before_git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "after_git_blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "before": {
+        "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9",
+        "bytes": 29807
+      },
+      "after": {
+        "sha256": "3d15288564ba9fd7d9d807fbb9cd4c1f5fde2f74568ccc3f70c3ab24d9c14159",
+        "bytes": 30372
+      },
+      "literal_inverse_exact": true,
+      "hunks": [
+        {
+          "before_start": 134,
+          "after_start": 134,
+          "deleted": [
+            "CURRENT_SCHEMA_VERSION = 5"
+          ],
+          "added": [
+            "# Keep descriptor lookup independent of large raw-text overflow records. This",
+            "# adds no authority: every indexed value is the same immutable page column,",
+            "# and selected-page reads retain their exact text/hash/source verification.",
+            "PAGE_DESCRIPTOR_SCHEMA = '''",
+            "CREATE INDEX page_descriptor_inventory ON page(revision,ordinal,physical,printed,verified,digest);",
+            "'''",
+            "SCHEMA_V6 = SCHEMA_V5.replace('PRAGMA user_version=5;', '') + PAGE_DESCRIPTOR_SCHEMA + '\\nPRAGMA user_version=6;\\n'",
+            "CURRENT_SCHEMA_VERSION = 6"
+          ]
+        },
+        {
+          "before_start": 137,
+          "after_start": 144,
+          "deleted": [
+            "SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}"
+          ],
+          "added": [
+            "SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5, 6: SCHEMA_V6}"
+          ]
+        },
+        {
+          "before_start": 146,
+          "after_start": 153,
+          "deleted": [
+            "@lru_cache(maxsize=5)"
+          ],
+          "added": [
+            "@lru_cache(maxsize=6)"
+          ]
+        },
+        {
+          "before_start": 189,
+          "after_start": 196,
+          "deleted": [
+            "                elif (version in (3, 4) and schema_version in (4, 5)"
+          ],
+          "added": [
+            "                elif (version in (3, 4, 5) and schema_version in (4, 5, 6)"
+          ]
+        },
+        {
+          "before_start": 193,
+          "after_start": 200,
+          "deleted": [
+            "                    # entire upgrade, including a chained V3 -> V4 -> V5."
+          ],
+          "added": [
+            "                    # entire upgrade, including a chained V3 -> V4 -> V5 -> V6."
+          ]
+        },
+        {
+          "before_start": 197,
+          "after_start": 204,
+          "deleted": [
+            "                        migration = ACADEMIC_SCHEMA if version == 3 else IMPORT_PUBLICATION_SCHEMA"
+          ],
+          "added": [
+            "                        migration = {3: ACADEMIC_SCHEMA, 4: IMPORT_PUBLICATION_SCHEMA,",
+            "                                     5: PAGE_DESCRIPTOR_SCHEMA}[version]"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before_git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "after_git_blob": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "before": {
+        "sha256": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1",
+        "bytes": 81667
+      },
+      "after": {
+        "sha256": "2bec628de971985f20c3bbc35389023204c96c00b2a14721a45982f6d1b849a1",
+        "bytes": 81670
+      },
+      "literal_inverse_exact": true,
+      "hunks": [
+        {
+          "before_start": 1141,
+          "after_start": 1141,
+          "deleted": [
+            "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)"
+          ],
+          "added": [
+            "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "before_git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "after_git_blob": "7eea047e9ee8bb258b2188ea569d9fe32e7fc8df",
+      "before": {
+        "sha256": "9ac373fa2c85787f9aef5df9c2fd143b5414da1567a44ef86d2bb8bb1f19d93f",
+        "bytes": 15202
+      },
+      "after": {
+        "sha256": "fdec58f3f531b40fb25421105a3c39ccb8074de4782e5cea1b4b22d9acc325d5",
+        "bytes": 15205
+      },
+      "literal_inverse_exact": true,
+      "hunks": [
+        {
+          "before_start": 82,
+          "after_start": 82,
+          "deleted": [
+            "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)"
+          ],
+          "added": [
+            "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "before_git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "after_git_blob": "25840ceab01be1e1140ba232e95cf96647772fab",
+      "before": {
+        "sha256": "f2fa1d7c42a662bf1192df084827166159cec389b760f2e38882d75fae38b2c8",
+        "bytes": 69551
+      },
+      "after": {
+        "sha256": "294acbefb063b28ca99fa56f186e3194fe9b35336443a6b13f23aa26adedc2aa",
+        "bytes": 69554
+      },
+      "literal_inverse_exact": true,
+      "hunks": [
+        {
+          "before_start": 214,
+          "after_start": 214,
+          "deleted": [
+            "        if version not in (3, 4, 5) or schema_fingerprint(db) != expected_schema_fingerprint(version):"
+          ],
+          "added": [
+            "        if version not in (3, 4, 5, 6) or schema_fingerprint(db) != expected_schema_fingerprint(version):"
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "SCHEMA through SCHEMA_V5 definitions are byte-identical. V6 appends only the six-column page_descriptor_inventory index and user_version6.",
+    "The unchanged Reader descriptor query selects indexed columns only, ordered by ordinal under exact revision. The original query and all page text/hash/locator/source validation remain unchanged; no character-length or fragment-end metadata was invented.",
+    "Explicit version requests extend the same BEGIN IMMEDIATE transaction across validated V3/V4/V5 migrations and final V6 validation; all exception rollback paths remain unchanged.",
+    "Storage without a requested target continues to accept the stored known exact version without promotion. LibraryApp requests CURRENT_SCHEMA_VERSION under its existing exclusive writer.",
+    "Backup _copy_database authenticates copied bytes and the manifest version's exact fingerprint before Storage; _verify_contents requests manifest.schema_version, so passive legacy verification/restoration does not request current V6.",
+    "Current backup creation still requests CURRENT_SCHEMA_VERSION under its existing writer. Archive-envelope version and catalog schema_version remain separate fields and meanings.",
+    "Pending catalog validation remains mode=ro, query_only, transaction-bounded and exact-fingerprint checked. Historical manifests retain their prior envelope/content checks.",
+    "All 376 exact current application Python blobs were scanned for catalog schema-version and fingerprint consumers. No additional catalog hardcoded allowlist was found. Other schema-version hits concern distinct audio plans, semantic cache, or revision-storage-v1 envelopes and were left unchanged.",
+    "Fresh/migrated query-plan, rollback, negative-schema, Unicode/empty/sparse coordinate and backup tests remain the author's pending test component; this record claims source review only."
+  ],
+  "preserved_runtime_sources": [
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "git_blob": "7b4c490e28567cc15a135aafb434d655345f2292"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/schema_identity.py",
+      "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be"
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://www.sqlite.org/queryplanner.html#covidx",
+      "supports": "A covering index can provide search and output columns without consulting the table."
+    },
+    {
+      "url": "https://www.sqlite.org/lang_corefunc.html#length",
+      "supports": "TEXT length uses Unicode codepoints and differs from byte length; the selected-page check must not be changed to a byte count."
+    },
+    {
+      "url": "https://www.sqlite.org/fileformat.html#overflow_pages",
+      "supports": "Large record payload can use linked overflow pages; this is a mechanism, not proof of the exclusive historical timeout cause."
+    }
+  ],
+  "scan": {
+    "pattern": "CURRENT_SCHEMA|schema_version|user_version|SCHEMA_V[1-6]|_expected_signature|schema_fingerprint",
+    "count": 376,
+    "failed_reads": [],
+    "rows": [
+      {
+        "path": "carr-library/src/carr_library/__init__.py",
+        "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/__main__.py",
+        "git_blob": "74ddaae7760dc84ee90d77ea51ea25910a4a0037",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/__init__.py",
+        "git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/cli.py",
+        "git_blob": "19a9df00b0d673c7e854696213f5d2c017b745b4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/models.py",
+        "git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/network_worker.py",
+        "git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/providers.py",
+        "git_blob": "89e2ff6ae87c1bc04d13cdb0c1509e999b0b23d8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/service.py",
+        "git_blob": "8b16d85d2875dd55e19d36f7162c48a313fd916c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/acquisition/transport.py",
+        "git_blob": "4758faa56727f27c357229280edbf0a341ccea6f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+        "matches": [
+          {
+            "line": 37,
+            "text": "from .storage.revisions import (Storage, Page, CURRENT_SCHEMA_VERSION,"
+          },
+          {
+            "line": 38,
+            "text": "                                _schema_signature, _expected_signature)"
+          },
+          {
+            "line": 174,
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+          },
+          {
+            "line": 209,
+            "text": "                if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):"
+          },
+          {
+            "line": 226,
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+          },
+          {
+            "line": 454,
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+          },
+          {
+            "line": 687,
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/__init__.py",
+        "git_blob": "6686f8a0eb25f839ac8a1f9b168b942040552cf0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+        "git_blob": "fbef639ca833bd7b3a00f90e43f81a18491049fa",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/cli.py",
+        "git_blob": "1d18d1264d0cf494c61a1de17e9ecd83344f102d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "git_blob": "415e108d2a50cbde920033e8f38308f2a248ce82",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/local_tools.py",
+        "git_blob": "a98ef4e371c3cdc457a48dd8e5a1a576995df54b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/models.py",
+        "git_blob": "7f8c4994f7a894af3d5cabba8f5e279d2a30cc11",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/planner.py",
+        "git_blob": "da6500d2cea5cf319b83f8ceaf7acdf2f04f62ca",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/production.py",
+        "git_blob": "10728431d3bb11eb4e1f705b97ab009afe2df7bd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/schedule_cli.py",
+        "git_blob": "17fdb75cffc192c098de75df73066139207a8e91",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+        "git_blob": "a96e8fb8acd693165e5bc74e1870c6517477d48c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/scheduling.py",
+        "git_blob": "b6e5dc70c421f8b59a5f2b3ba407dd5bd2a87c66",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/service.py",
+        "git_blob": "def1db1b742434ea914fc6d9f95a68afcdf7a0d8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/snapshots.py",
+        "git_blob": "a35e42c5d72b0b9efa80a427344cbdc5ba919397",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/state.py",
+        "git_blob": "f47ff30693411396697980e0c32111e5a93d0973",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/templates.py",
+        "git_blob": "22f682116e5796a679acb854db37557ebf22f159",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/transcription.py",
+        "git_blob": "e19db2e76a8012811c05f33c3ab4f2b695e936b3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/transcription_model.py",
+        "git_blob": "c4d9b7f204148481136c431061d5e3b8371afbc0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation.py",
+        "git_blob": "14c9774cc8606a425846d20385bd80764a75da66",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_local.py",
+        "git_blob": "b9a56e2316bcb047ed630f4391536c5fad286a6a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "git_blob": "d2febcbfa901a3aa378d19aceea970669113d624",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+        "git_blob": "57acab2e773b62d2e24573ca234212557c11d669",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/validation.py",
+        "git_blob": "77ceea1088444c90973a8920942efc987547cc48",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/__init__.py",
+        "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/backup.py",
+        "git_blob": "4737a8abe42f52c46de876912e4c141db811e66c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_audio.py",
+        "git_blob": "4c9cb21001e58cf779f5fe10187d9b06b5a50ebe",
+        "matches": [
+          {
+            "line": 145,
+            "text": "        if (type(state.get('schema_version')) is not int or state['schema_version'] != 1"
+          },
+          {
+            "line": 255,
+            "text": "        if (type(state) is not dict or state.get('schema_version') != 1"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_batch.py",
+        "git_blob": "b432acddb33f73a0c38f25b40b5e18b79f05e1e7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_cli.py",
+        "git_blob": "4feef05b42ba6434d9cd3b12e51213584df36d83",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_export.py",
+        "git_blob": "2bd654579fc32f337f54fb647f424f534f8f0b74",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+        "git_blob": "fcd6f8d345f6d2361118733381837013047cc226",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_plan.py",
+        "git_blob": "2fd9fc22dbd8b70d1d93a8efda52798604e8f020",
+        "matches": [
+          {
+            "line": 254,
+            "text": "                       schema_version=4 if self.role.route != 'stereo' or self.role.stem_channels != 2"
+          },
+          {
+            "line": 255,
+            "text": "                       else plan.schema_version)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_store.py",
+        "git_blob": "313a99382ddd88eea97357f67fc4c51783095df0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "git_blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clip_audio.py",
+        "git_blob": "9003388064ad32a42496760ceb41cb1fb22525a6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+        "git_blob": "41cf6b68f9bfa4efdf96c2386bed72d2c68ac195",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clips.py",
+        "git_blob": "3a3959e24bb16e787f245ee4d16649b99280494a",
+        "matches": [
+          {
+            "line": 407,
+            "text": "            preview_plan = replace(self.plan, schema_version=4 if self.plan.schema_version == 4 else 2,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/daisy.py",
+        "git_blob": "c5b79256b54cb23af7f5256043c01c62188b51fb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+        "git_blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/effect_editing.py",
+        "git_blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+        "matches": [
+          {
+            "line": 147,
+            "text": "                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version,"
+          },
+          {
+            "line": 148,
+            "text": "                       master_enabled=(plan.master_enabled or master_changed) if plan.schema_version == 4 else False)"
+          },
+          {
+            "line": 248,
+            "text": "                       schema_version=after.schema_version,"
+          },
+          {
+            "line": 249,
+            "text": "                       master_enabled=(plan.schema_version == 3 or plan.master_enabled)"
+          },
+          {
+            "line": 250,
+            "text": "                       if after.schema_version == 4 else False)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "git_blob": "b2d86c5235f3169a859d93780f3e43e589a4816c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+        "git_blob": "8107e2fd7ad68d4a7d2f2a179631c5c9c621154a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "matches": [
+          {
+            "line": 563,
+            "text": "            if not isinstance(info, dict) or info.get('schema_version') != 1 or info.get('key') != key:"
+          },
+          {
+            "line": 609,
+            "text": "        metadata = {'schema_version': 1, 'key': key, 'sha256': checksum, 'size': size,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/legacy_playlist.py",
+        "git_blob": "42b9d2d159b747699059de52bbaa3aadb4fd4df5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+        "git_blob": "eb7419b36929c5704796afbd318242be3d7f606d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/legacy_project.py",
+        "git_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/managed.py",
+        "git_blob": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/mastering.py",
+        "git_blob": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/measured_audio.py",
+        "git_blob": "940ffb3cb7dc1b2682a7876252176ae35f3ec3dc",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_backup.py",
+        "git_blob": "61f6c0c38cd60706bfe85cd4fd5e34f616264a8d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "git_blob": "52851986cd8eb7c90ed0d88eeaffd064b9c1d993",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_types.py",
+        "git_blob": "a36c98ca9eef698c1c3ff0eb774f94d0b9077be5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "git_blob": "818843821741093c22010d7919645722d7a6539c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "git_blob": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+        "matches": [
+          {
+            "line": 222,
+            "text": "        if not isinstance(raw, dict) or type(raw.get('schema_version')) is not int or raw.get('schema_version') != 1:"
+          },
+          {
+            "line": 224,
+            "text": "        known = {'schema_version', 'engine', 'model_id', 'revision', 'license', 'files',"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/models.py",
+        "git_blob": "21eb002f1531aefac3223034949024d8e77316ee",
+        "matches": [
+          {
+            "line": 433,
+            "text": "    schema_version: int = SCHEMA"
+          },
+          {
+            "line": 445,
+            "text": "        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3, 4):"
+          },
+          {
+            "line": 447,
+            "text": "        if type(self.master_enabled) is not bool or (self.schema_version < 4 and self.master_enabled):"
+          },
+          {
+            "line": 449,
+            "text": "        if self.schema_version == 4 and not self.master_enabled and (self.master_effects or self.master_mix != 1):"
+          },
+          {
+            "line": 453,
+            "text": "        if self.schema_version < 3 and (self.master_effects or self.master_mix != 1):"
+          },
+          {
+            "line": 464,
+            "text": "        if extended and self.schema_version < 4:"
+          },
+          {
+            "line": 468,
+            "text": "        if self.schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):"
+          },
+          {
+            "line": 509,
+            "text": "        if self.schema_version < 4:"
+          },
+          {
+            "line": 511,
+            "text": "        if self.schema_version < 3:"
+          },
+          {
+            "line": 517,
+            "text": "            if self.schema_version < 4:"
+          },
+          {
+            "line": 520,
+            "text": "            if self.schema_version == 1:"
+          },
+          {
+            "line": 537,
+            "text": "        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix', 'master_enabled'), 'project')"
+          },
+          {
+            "line": 538,
+            "text": "        version = value.get('schema_version', 1)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/music.py",
+        "git_blob": "5a22defd482cb70bfd16b677ba32bd315349d38f",
+        "matches": [
+          {
+            "line": 741,
+            "text": "        state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}"
+          },
+          {
+            "line": 872,
+            "text": "        provenance = {'schema_version': 1, 'engine': engine, 'settings_sha256': settings_hash,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/paths.py",
+        "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/playback.py",
+        "git_blob": "b9e125ca6a7bad1c52e9f65fd4cf28633fcbe0ff",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/playback_devices.py",
+        "git_blob": "07a8f2c6a0abf59ddffc94e8d93a7660c963c638",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/playback_processing.py",
+        "git_blob": "b139f6455be6a5661678498de52608eb7fe4e1e3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/player.py",
+        "git_blob": "ac0118863edc2b33102731695ec4312660f7ae36",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/playlist.py",
+        "git_blob": "fd3fa28661017b9bec24ad5d9426f9ba9c5b2cbb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "git_blob": "4d42be4a842e9249c4acf121d734ad20cd793eec",
+        "matches": [
+          {
+            "line": 319,
+            "text": "    return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes), schema_version=version, **settings)"
+          },
+          {
+            "line": 447,
+            "text": "        if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':"
+          },
+          {
+            "line": 627,
+            "text": "    if (plan.schema_version == 3 or plan.master_enabled):"
+          },
+          {
+            "line": 652,
+            "text": "            atomic_json(root / 'render-journal.json', {'schema_version': 1, 'run_key': run_key,"
+          },
+          {
+            "line": 662,
+            "text": "    state = {'schema_version': 1, 'run_key': run_key, 'state': 'running', 'completed_steps': 0,"
+          },
+          {
+            "line": 977,
+            "text": "                if plan.schema_version >= 2:"
+          },
+          {
+            "line": 984,
+            "text": "            cache.reserve(position * 4 * (2 + (4 if (plan.schema_version == 3 or plan.master_enabled) else 0) + (plan.output_format != 'wav')"
+          },
+          {
+            "line": 990,
+            "text": "            if (plan.schema_version == 3 or plan.master_enabled):"
+          },
+          {
+            "line": 1066,
+            "text": "            atomic_json(staged_output / 'timeline.json', {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,"
+          },
+          {
+            "line": 1080,
+            "text": "            result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,"
+          },
+          {
+            "line": 1093,
+            "text": "            if plan.schema_version == 4:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/publishing.py",
+        "git_blob": "8a43ce086e3eb66b12360cb91600b7958ecc8667",
+        "matches": [
+          {
+            "line": 222,
+            "text": "            or set(timeline) != {'schema_version', 'sample_rate', 'source_sha256',"
+          },
+          {
+            "line": 224,
+            "text": "            or type(timeline['schema_version']) is not int or timeline['schema_version'] != project.schema_version"
+          },
+          {
+            "line": 247,
+            "text": "        scene_fields = {'scene_id', 'events'} | ({'clips', 'minimum_duration'} if project.schema_version >= 2 else set())"
+          },
+          {
+            "line": 287,
+            "text": "        if project.schema_version >= 2:"
+          },
+          {
+            "line": 767,
+            "text": "        if (result.get('schema_version') != 1 or result.get('status') != 'complete'"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/recording.py",
+        "git_blob": "5245aafe775cbcffb26efdfe73d1d7b8d9fd7061",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/recording_backup.py",
+        "git_blob": "f84184cc6fefae927ecfc343ad5c593e5eae8156",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/recording_monitor.py",
+        "git_blob": "b66fd7e12c8185e8c812cd2acd6c53139845d66b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/runtime.py",
+        "git_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/audio_cli.py",
+        "git_blob": "f590eaeefcc55343007baca978799eb20219b088",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_capacity.py",
+        "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_files.py",
+        "git_blob": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_historical.py",
+        "git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+        "matches": [
+          {
+            "line": 30,
+            "text": "_BASE = {'version', 'kind', 'schema_version', 'schema_fingerprint', 'database', 'assets'}"
+          },
+          {
+            "line": 83,
+            "text": "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_legacy_state.py",
+        "git_blob": "86503944ff2b4e39756895594e5eee6956caee4f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/bibliography_cli.py",
+        "git_blob": "71bbef780ac92db2dc5b8432b898804021534bdc",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/archive.py",
+        "git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_filetype/base.py",
+        "git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/_rispy_parser.py",
+        "git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/bibliography.py",
+        "git_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/catalog_reports.py",
+        "git_blob": "0c956bd55870a5c4ae5684e47509c60c2c7811c4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/epub_metadata.py",
+        "git_blob": "d31d5f11f2b3fa37115fa990acae5e8cb4bcb478",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/insights.py",
+        "git_blob": "8385bbdffba087da1421bf74031bc5aca36562a7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/intake.py",
+        "git_blob": "6e363c7501a9803551046a01cee0024bf117cdc1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/membership.py",
+        "git_blob": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/metadata_preview.py",
+        "git_blob": "b3b31a8f51e567cd8418498865f37f1cac8b683b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/office_archive.py",
+        "git_blob": "269f1e4c478dafd7a6262cacc0b9ffa203513640",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/quality.py",
+        "git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/read_views.py",
+        "git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/reference_exchange.py",
+        "git_blob": "33c589e228e1de65f577e2466927e372f61992e7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/registration.py",
+        "git_blob": "337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/ris_apply.py",
+        "git_blob": "8eaf159019e936ca9ef96e05e2489ff541289d0c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/catalog/ris_preview.py",
+        "git_blob": "0da26a89199d9f8a1d81f9a502a2ffc852fe5f1a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/anchors.py",
+        "git_blob": "4f98faed9fab652b12d0c6f0d7085ed7433a3057",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/authorized_action.py",
+        "git_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+        "git_blob": "912ae43318a5268cf9eb922ac511e235b5302ef3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/csl.py",
+        "git_blob": "7145d04ef689a5b5d12955ceb1482c29c0d14de6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/documents.py",
+        "git_blob": "2b0615c354552cac13562652450f97612e86a2b2",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+        "git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/historical.py",
+        "git_blob": "4438576d15534f2f72a361e1ff3ef5d84b49f528",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+        "git_blob": "661780d08b3cdf42e5f18ebe96f1197971566c4e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+        "git_blob": "1eb9e06b79a5e0a39354da0d358581a7598512e4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/regeneration.py",
+        "git_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+        "git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/text_attestation.py",
+        "git_blob": "bcd966d4fdb0fc1eca4935e00559620cd3538a09",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_com.py",
+        "git_blob": "576642b2557bc18113c0c44fda370c9cef22121b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_fields.py",
+        "git_blob": "c7bef13cd77e6b5135c8af9b4c8fc103c543de10",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/__init__.py",
+        "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/adapters.py",
+        "git_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/calibre.py",
+        "git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/capabilities.py",
+        "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/models.py",
+        "git_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/office.py",
+        "git_blob": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/service.py",
+        "git_blob": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/worker.py",
+        "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/data_paths.py",
+        "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/delivery_contract.py",
+        "git_blob": "dbba328488f5d17daf27ef87aa140411052a375a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/evidence_drafts.py",
+        "git_blob": "345789646032ad8b61f2ec4a7eb601f1d6bf6b39",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/document_formats.py",
+        "git_blob": "3e788c31efd61c2a1fae06a0f2b6a8849649e346",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+        "git_blob": "4ced9b1b5813b27d6b74db90a3ec3be6e89dece2",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+        "git_blob": "a09bc00a438e14ee631978498884961e8e396f00",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+        "git_blob": "a2f59b8b5840e2c425fe428fe856a20bbf9c424e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/epub_ordered.py",
+        "git_blob": "54b54ace60c17f58770ecc38e31c44b45be700a3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/language_detection.py",
+        "git_blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/language_manager.py",
+        "git_blob": "55c8c158c898a948e4930e11ec33359f0f8eec01",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/managed_ocr.py",
+        "git_blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/model_catalog.py",
+        "git_blob": "6c8765e3ebb83206903bc74e4fc3751e862056d1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+        "git_blob": "0bdcb7c738d7440008978403b950717000fe3ba4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_model_catalog.py",
+        "git_blob": "2e50c806140e0ee13b00091709497d31cbc99778",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_model_store.py",
+        "git_blob": "a77d6d5e3042c0f2ddd2b7b5b8831dc6d5e8a79d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+        "git_blob": "3ae514b057dfd1ddf080cfda98b429692a8cbdb6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_process.py",
+        "git_blob": "2a66ff43f7a307eee9b2854bc4490697df373270",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+        "git_blob": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+        "git_blob": "511e571ea2cecdba3882769be6364f2055f14f42",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/orientation.py",
+        "git_blob": "5238ebd402cecc11bb6c7a57a2d289de07b8a218",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/page_ocr.py",
+        "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+        "git_blob": "13541a673d10fec4a9599879e7954ff90ec092e3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+        "git_blob": "085d3d1e559af2f7c7bf0738a373f04c885113fa",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/file_publication.py",
+        "git_blob": "2ce3bdaa2c489cfeff301907e29ca6b552a2f90f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/incremental_backup.py",
+        "git_blob": "e16835c93efb97776b82c58d89f17a724318a93a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/incremental_backup_cli.py",
+        "git_blob": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/asset_copy.py",
+        "git_blob": "0e5df593a191b43983ad332a327d33151837709a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/batch_scan.py",
+        "git_blob": "0e40b119e9fb3ec813c66c1b351f5e821383c1b6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/batches.py",
+        "git_blob": "592142baf447779efece27016f2e34f42823413d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/bundle.py",
+        "git_blob": "d664107cebe9704c568220a6752c159e95c70f60",
+        "matches": [
+          {
+            "line": 60,
+            "text": "        manifest = dict(version=1, kind='revision-storage', schema_version=1,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+        "git_blob": "0f6e0fba6af9b06570cdcc0ac62139e116087148",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/file_pdf.py",
+        "git_blob": "dd14920fef9bf1da024579fd55e69154fce28a3c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+        "git_blob": "fc2c284bde5855b164aa0df2596a2c2f140a84f4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "git_blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+        "git_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/restore.py",
+        "git_blob": "7c752b0203eb3d85bf3dfdeb2dea9a8c76013f37",
+        "matches": [
+          {
+            "line": 34,
+            "text": "    Manifest: version=1, kind='revision-storage', schema_version=1,"
+          },
+          {
+            "line": 40,
+            "text": "            'version', 'kind', 'schema_version', 'size_bytes', 'sha256'}:"
+          },
+          {
+            "line": 44,
+            "text": "            type(manifest['schema_version']) is not int or manifest['schema_version'] != 1):"
+          },
+          {
+            "line": 90,
+            "text": "                if db.execute('PRAGMA user_version').fetchone()[0] != 1 or _signature(db) != _signature(reference.db):"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "git_blob": "b15cd7530176093f6e84a271ad30e364c5e3ad43",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+        "git_blob": "de16dde2fdeb4805c0a91b6ca9718ff3e9d81c05",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+        "git_blob": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+        "git_blob": "07d1083c3399c4eaa0288e2f09e00985595e8ea7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+        "git_blob": "7431aa23cd64653ede7f73e37ad328a9025e6917",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/worker.py",
+        "git_blob": "2652eedbba305e66b046647051a5274f3eca682f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "git_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/installation_lease.py",
+        "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/keybindings.py",
+        "git_blob": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/keyboard_preferences.py",
+        "git_blob": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/language_qualification/__init__.py",
+        "git_blob": "9a6572a3c1a7e46d859d6cb8242c65880b02f285",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+        "git_blob": "f6c94e01d61b82959209e64b9e78bd59692c74cd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/large_import_cli.py",
+        "git_blob": "ced20df9ed70f69fdc5f1fc82a31937b7afea3cb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/legacy_transcription.py",
+        "git_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/legacy_transcription_schema.py",
+        "git_blob": "739de92ff47bd45873d6c51bb082b2875255b680",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/legacy_transcription_values.py",
+        "git_blob": "f697f2aab86e2b875fbeb3a7e0dbfcfce17cdada",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/legacy_ui_preferences.py",
+        "git_blob": "4f9c1006eefac6101d78913e1443e57e68d8f879",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+        "matches": [
+          {
+            "line": 8,
+            "text": "Version 2 also identifies the exact schema, not just its numeric user_version."
+          },
+          {
+            "line": 79,
+            "text": "from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION"
+          },
+          {
+            "line": 80,
+            "text": "from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint"
+          },
+          {
+            "line": 904,
+            "text": "            with closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+          },
+          {
+            "line": 920,
+            "text": "            with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:"
+          },
+          {
+            "line": 924,
+            "text": "                fingerprint = schema_fingerprint(snapshot_storage.db)"
+          },
+          {
+            "line": 980,
+            "text": "            manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,"
+          },
+          {
+            "line": 981,
+            "text": "                schema_fingerprint=fingerprint,"
+          },
+          {
+            "line": 1121,
+            "text": "    fields = {'version','kind','schema_version','database','assets'}"
+          },
+          {
+            "line": 1125,
+            "text": "        fields.add('schema_fingerprint')"
+          },
+          {
+            "line": 1142,
+            "text": "            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)"
+          },
+          {
+            "line": 1146,
+            "text": "        fingerprint = manifest['schema_fingerprint']"
+          },
+          {
+            "line": 1148,
+            "text": "                or fingerprint != expected_schema_fingerprint(manifest['schema_version'])):"
+          },
+          {
+            "line": 1354,
+            "text": "        fingerprint = schema_fingerprint(db)"
+          },
+          {
+            "line": 1355,
+            "text": "        if fingerprint != expected_schema_fingerprint(library_manifest['schema_version']):"
+          },
+          {
+            "line": 1358,
+            "text": "                and fingerprint != library_manifest['schema_fingerprint']):"
+          },
+          {
+            "line": 1383,
+            "text": "    with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/managed_installation.py",
+        "git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/native_checks.py",
+        "git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "git_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/native_runtime.py",
+        "git_blob": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/__init__.py",
+        "git_blob": "bcccca1aad025f024267c9a3eee7b9e92a7c7f30",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/_locks.py",
+        "git_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/_state.py",
+        "git_blob": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/admission.py",
+        "git_blob": "699759702c4af4840672dc933e072befc69caa28",
+        "matches": [
+          {
+            "line": 88,
+            "text": "    mastering = 4 if plan.schema_version == 3 or plan.master_enabled else 0"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/facade.py",
+        "git_blob": "f9e6375c0fdc9389df2c408d3c89975ed5cf698f",
+        "matches": [
+          {
+            "line": 282,
+            "text": "            if (type(data.get('schema_version')) is not int or data['schema_version'] != 1"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/models.py",
+        "git_blob": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/policy_backup.py",
+        "git_blob": "2eb505330a6367fc549de26cf86e095b0ed77785",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/provider_records.py",
+        "git_blob": "9bd2d5351495b5de9b7d19dea50d5e914178e006",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/records.py",
+        "git_blob": "9977e6696ec1b96d22011727f2de72e45ef21847",
+        "matches": [
+          {
+            "line": 161,
+            "text": "            if (type(complete) is not dict or type(complete.get('schema_version')) is not int"
+          },
+          {
+            "line": 162,
+            "text": "                    or complete['schema_version'] != 1"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/operations_cli.py",
+        "git_blob": "76c4d2e1dc5d42727bdc28280ff876654c60267f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/pending_backup.py",
+        "git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+        "matches": [
+          {
+            "line": 36,
+            "text": "from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint"
+          },
+          {
+            "line": 214,
+            "text": "        version = db.execute('PRAGMA user_version').fetchone()[0]"
+          },
+          {
+            "line": 215,
+            "text": "        if version not in (3, 4, 5) or schema_fingerprint(db) != expected_schema_fingerprint(version):"
+          },
+          {
+            "line": 393,
+            "text": "        if signature(db) != signature(expected) or db.execute('PRAGMA user_version').fetchone()[0] != 0:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/preferences.py",
+        "git_blob": "cc60a9d30c5b3d9d89490036c06534520f95dea6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/progress.py",
+        "git_blob": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/progress_audio.py",
+        "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_speech.py",
+        "git_blob": "fde2598d0ea264c1961ed21efbf9583384e93102",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "git_blob": "e85b80cdf4f50c96bb9e1245762f433419f93e0b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/appearance.py",
+        "git_blob": "96e32996b76239281a7b7afa3d4220d667e6f8e3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/book_source.py",
+        "git_blob": "59ae04ed5efcb74542645ffcded2ea9aaddcaa92",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/context.py",
+        "git_blob": "5253f61f57d9fb92b361a8b1ebeae0fc96b734a6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/ebook.py",
+        "git_blob": "014a056ddaaa2a671d09b169d3b6ea7f6ee59634",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/ebook_contents.py",
+        "git_blob": "c258f37644c50afae72b70ce9ebb2523d665f377",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+        "git_blob": "1bc88f5a9f821df8e749a75559757a0701d435fb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/live_speech.py",
+        "git_blob": "01fe24523ffcd7befcbb59f06b975d4d064067fc",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/media_overlay.py",
+        "git_blob": "6c280a9022a5f00bc1a58b2934c5602b3fd9afe8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/narration.py",
+        "git_blob": "e9dcd5f7eb06120ca24e543133983980b1ded9ae",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/narration_text.py",
+        "git_blob": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/pacing.py",
+        "git_blob": "4a23ebe6d3a3bd70a502ff9fadbf98e02e47d8f9",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+        "git_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/publication_state.py",
+        "git_blob": "4007b54c02c3dcfe08b8b7580b4da638b12c6f3e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "git_blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_state.py",
+        "git_blob": "45264b0e8367a8cd36c0fc5bee0bf6562e26c749",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/source_file.py",
+        "git_blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+        "git_blob": "dc3606898c399b433b4064570186118920c94262",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/spell_worker.py",
+        "git_blob": "f316130ff462e041ee3c570d7317ee4a71dad247",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/spellcheck.py",
+        "git_blob": "acbf7fd69c4ca2ba0e63b48bf774607d92338f6a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/config.py",
+        "git_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/utils.py",
+        "git_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/_vendor_rispy/writer.py",
+        "git_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/academic_documents.py",
+        "git_blob": "e1313865938cf4427ddf87967dbe58fe3609999f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/academic_library.py",
+        "git_blob": "cae9808f541182b230205bac09586c9e87571d29",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/anchored_export.py",
+        "git_blob": "3d46ad28ff2d1c1a15529e4725e283b401b77249",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/bibtex_import.py",
+        "git_blob": "48d656d3fe5a7d2a6f56483413252e0ad8e3459f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/evidence_export.py",
+        "git_blob": "498b7150c97f2ffb735ca85e1b2373e61559f86f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/export_file.py",
+        "git_blob": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/literature_matrix.py",
+        "git_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/notebook_search.py",
+        "git_blob": "dede94453cf07e1074406fa7902e9cdbf7a8bf5b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/outline_export.py",
+        "git_blob": "c8cab7c18b6768d14541bac0c636d2dc401e85b9",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/query_manager.py",
+        "git_blob": "e24f7658508e5518a634e7eed2bfef8495faf399",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/review_matrix.py",
+        "git_blob": "2959cc23edfb43e6079d6ea66a0855459dff8f3e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_evidence.py",
+        "git_blob": "d5453310ac26c001a0a339890d12ef0b5e837763",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_topic_query.py",
+        "git_blob": "d9b9d431d390c1d12a321dec7f2a30ed4279ff07",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/span_snapshot.py",
+        "git_blob": "52ccb046b7a5ed28e4028d2afe34cf44d840006e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_literature_matrix.py",
+        "git_blob": "2f1069871a5f5f100f55895212df47558e52a51b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_search.py",
+        "git_blob": "d1db9a0ad19724b5e25b4f88aeca92bbbde6adf4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_tree.py",
+        "git_blob": "a0e9fd2837eb31b8c9aa5a97ff1b9c01184586b2",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/runtime_settings.py",
+        "git_blob": "7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/_vendor/rifflux/rrf.py",
+        "git_blob": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/advanced.py",
+        "git_blob": "e7145794a2fa4bd7952546da3f7f9a282c22a55a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/federated.py",
+        "git_blob": "b14abd43234a56e081d4e7d33e7dcf1a24de9a3e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/federated_pages.py",
+        "git_blob": "64f2f5161bf9989eb5829d677ca2e6e713ee1696",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/literal.py",
+        "git_blob": "810a814174d0daece99aef739911b078e6709710",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "git_blob": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/presentation.py",
+        "git_blob": "215bec49315c8ef83254f3258f3deb8163bdbcda",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_windows.py",
+        "git_blob": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/search/thematic.py",
+        "git_blob": "5a526259eb764b2f2a940d491802c4f903344487",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/__init__.py",
+        "git_blob": "b78a8f29038fa7c8f8f3dacd9a92084a799b13f1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/__main__.py",
+        "git_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/_files.py",
+        "git_blob": "eecd5c75f606741d3457ed8aef57f86556230538",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/anchors.py",
+        "git_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/boundary.py",
+        "git_blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "git_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/credentials.py",
+        "git_blob": "6c712c24c78b70e072fe4424c477677153338598",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/entitlements.py",
+        "git_blob": "9cd523f81580c04cff85024354a68c4d9967c32a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/installation.py",
+        "git_blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/managed_installation.py",
+        "git_blob": "65131da37888860f9027c48dac752da32c8c21e4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/refresh.py",
+        "git_blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/updates.py",
+        "git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/security/windows_registration.py",
+        "git_blob": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic.py",
+        "git_blob": "7e582dbfbbdc1bd6e670503785fcc798989fb70f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic_cache.py",
+        "git_blob": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+        "matches": [
+          {
+            "line": 187,
+            "text": "            version = db.execute('PRAGMA user_version').fetchone()[0]"
+          },
+          {
+            "line": 194,
+            "text": "                    db.execute('PRAGMA user_version=2')"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/academic_schema.py",
+        "git_blob": "ef9bab592169cad321ca87e327dabf8fb7260340",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/research_schema.py",
+        "git_blob": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+        "matches": [
+          {
+            "line": 45,
+            "text": "PRAGMA user_version=1;"
+          },
+          {
+            "line": 111,
+            "text": "SCHEMA_V2 = CATALOG_V2 + SCHEMA.replace("
+          },
+          {
+            "line": 115,
+            "text": ").replace('PRAGMA user_version=1;', 'PRAGMA user_version=2;')"
+          },
+          {
+            "line": 116,
+            "text": "SCHEMA_V3 = SCHEMA_V2.replace('PRAGMA user_version=2;', '') + RESEARCH_SCHEMA + '\\nPRAGMA user_version=3;\\n'"
+          },
+          {
+            "line": 117,
+            "text": "SCHEMA_V4 = SCHEMA_V3.replace('PRAGMA user_version=3;', '') + ACADEMIC_SCHEMA + '\\nPRAGMA user_version=4;\\n'"
+          },
+          {
+            "line": 134,
+            "text": "SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\\nPRAGMA user_version=5;\\n'"
+          },
+          {
+            "line": 135,
+            "text": "CURRENT_SCHEMA_VERSION = 5"
+          },
+          {
+            "line": 137,
+            "text": "CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION"
+          },
+          {
+            "line": 138,
+            "text": "SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}"
+          },
+          {
+            "line": 148,
+            "text": "def _expected_signature(version):"
+          },
+          {
+            "line": 168,
+            "text": "    def __init__(self, path, *, schema_version=None):"
+          },
+          {
+            "line": 169,
+            "text": "        if schema_version is not None and (type(schema_version) is not int or schema_version not in SCHEMAS):"
+          },
+          {
+            "line": 178,
+            "text": "                version = self.db.execute('PRAGMA user_version').fetchone()[0]"
+          },
+          {
+            "line": 182,
+            "text": "                    version = schema_version if schema_version is not None else 1"
+          },
+          {
+            "line": 190,
+            "text": "                elif (version in (3, 4) and schema_version in (4, 5)"
+          },
+          {
+            "line": 191,
+            "text": "                        and version < schema_version):"
+          },
+          {
+            "line": 195,
+            "text": "                    while version < schema_version:"
+          },
+          {
+            "line": 196,
+            "text": "                        self.schema_version = version"
+          },
+          {
+            "line": 208,
+            "text": "                        self.db.execute(f'PRAGMA user_version={version}')"
+          },
+          {
+            "line": 209,
+            "text": "                    self.schema_version = version"
+          },
+          {
+            "line": 211,
+            "text": "                elif version not in SCHEMAS or (schema_version is not None and version != schema_version):"
+          },
+          {
+            "line": 213,
+            "text": "                self.schema_version = version"
+          },
+          {
+            "line": 243,
+            "text": "        if (self.db.execute('PRAGMA user_version').fetchone()[0] != self.schema_version or"
+          },
+          {
+            "line": 244,
+            "text": "                _schema_signature(self.db) != _expected_signature(self.schema_version)):"
+          },
+          {
+            "line": 364,
+            "text": "        if self.schema_version >= 3:"
+          },
+          {
+            "line": 366,
+            "text": "        if self.schema_version >= 4:"
+          },
+          {
+            "line": 540,
+            "text": "        original = Storage(source, schema_version=2)"
+          },
+          {
+            "line": 557,
+            "text": "                db.execute('PRAGMA user_version=3')"
+          },
+          {
+            "line": 562,
+            "text": "        upgraded = Storage(staged, schema_version=3)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/schema_identity.py",
+        "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+        "matches": [
+          {
+            "line": 3,
+            "text": "The numeric user_version alone cannot distinguish unreleased layouts that used"
+          },
+          {
+            "line": 12,
+            "text": "from .revisions import _expected_signature, _schema_signature"
+          },
+          {
+            "line": 16,
+            "text": "    payload = dict(format='carr-sqlite-schema-v1', user_version=version,"
+          },
+          {
+            "line": 23,
+            "text": "def schema_fingerprint(db):"
+          },
+          {
+            "line": 25,
+            "text": "    version = db.execute('PRAGMA user_version').fetchone()[0]"
+          },
+          {
+            "line": 29,
+            "text": "def expected_schema_fingerprint(version):"
+          },
+          {
+            "line": 31,
+            "text": "    return _fingerprint(version, _expected_signature(version))"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/streamed_import_cli.py",
+        "git_blob": "bb562a89fe2b9d9c049ee02872451917bc39a7c5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/__init__.py",
+        "git_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/archive.py",
+        "git_blob": "5b57e8e412d4cd48b8e6a7a438c126099e5bb394",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/cli.py",
+        "git_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/crypto.py",
+        "git_blob": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/service.py",
+        "git_blob": "51ac8c550594591879dc682ebcf3d6345d15ee79",
+        "matches": [
+          {
+            "line": 438,
+            "text": "                'schema_version': manifest['schema_version'], 'files': file_count,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/sync/vault.py",
+        "git_blob": "c4050c90e927ad7f981d7e248d8d0e1e8a3c2de6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_backup.py",
+        "git_blob": "661b2c96204afffb304c7d2ee09fa4896f82cf18",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_cli.py",
+        "git_blob": "a843f893155c589b6252a7085086bc211f3f0aa6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_exports.py",
+        "git_blob": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_receipt.py",
+        "git_blob": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_service.py",
+        "git_blob": "7669220955adcd4fa03c326af26f426f0f0e7908",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_state.py",
+        "git_blob": "99989c1b4b1b61f8a4b6762de4ef66425c7741e3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/translation_cli.py",
+        "git_blob": "40f59ae3f244d679326ac09cca3987c56f0208b4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/_vendor/wx_grid/grid.py",
+        "git_blob": "d6e90ffa00712f6b8d1469b05cb6a7df4120dd95",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/_vendor/wx_grid/model.py",
+        "git_blob": "94d3e1ea816dfbf7ffe5fc26cbc751107d95d325",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/academic_actions.py",
+        "git_blob": "25b5afbd1d4ab8ad2cea521bcb043e2da748c954",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+        "git_blob": "c64b4abdc9fcc758e2678af576b22823346cebce",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/academic_tools.py",
+        "git_blob": "247a966a0fd8c6ef6b2d22819c01effd60ab7bc4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/acquisition_dialog.py",
+        "git_blob": "5af5dc4ee646cc9a2cc2635c4358836718705795",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/advanced_search.py",
+        "git_blob": "4efe82abeac0203d2f58c058f655105d2853ecf7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connections.py",
+        "git_blob": "5637fe13134f7e1b0da66be00f4e62412b1dc270",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+        "git_blob": "d35548e1a02944e71087d3a7e732c00014400c27",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
+        "git_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+        "git_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_clips.py",
+        "git_blob": "6c181d4702417a575904b2531dd41f4de35590d9",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_effects.py",
+        "git_blob": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_publication.py",
+        "git_blob": "4070d8eabc94120d7e6b0da3b33694e1800400b3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_silence.py",
+        "git_blob": "c2eafed2af881288008c7491daf2eacbaf5d54b8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "git_blob": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+        "git_blob": "c0ac6fcd6c5260f9a27bdf9a4e08307fb17af5ab",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/bibliography_import.py",
+        "git_blob": "c401721e4057bd2daf9483d2b4ce6b9ff7214234",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+        "git_blob": "3e56b9b89103b144f7a53cecfb50c91ab93a6e42",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+        "git_blob": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+        "git_blob": "ceb98bc67180ce5bedcd25d60fc08c39ebc473e5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_metadata_dialog.py",
+        "git_blob": "1a13019717ed631599606cfc9d5d0ebeb35f8616",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_panel.py",
+        "git_blob": "c3412d2bb6538f696ac3b2104c0fbcf2e0ce4120",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_quality.py",
+        "git_blob": "6dfdd3a10b833abd77e81edc3497ee30acdf0717",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/catalog_tools_dialog.py",
+        "git_blob": "b13b457570bcc62e3e44972b8661d31079361ac3",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+        "git_blob": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/command_registry.py",
+        "git_blob": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+        "git_blob": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/document_conversion.py",
+        "git_blob": "32b7c945b56968750af0468ca063d9612cba2bd8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_actions.py",
+        "git_blob": "10c7f842e1dcfcde6cd8dafee994beca2e035cd6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_dialog.py",
+        "git_blob": "224cc307e27732b284f1ddfb2b076a6a31762849",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_model.py",
+        "git_blob": "d548230c4bfd4cb0d998572d2b5c287b9663da25",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ebook_reader.py",
+        "git_blob": "1091b6359b90f85a094537e4f96f239785f37b92",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings.py",
+        "git_blob": "0d6c2466ee07e73c42809b56b68277aa3953f1db",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/evidence_panel.py",
+        "git_blob": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/export_destination.py",
+        "git_blob": "14ea86babd1426902c6fd2f09982e5b04147c544",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/federated_search.py",
+        "git_blob": "0f0599735991baae6f55eacefe075074d90df513",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/import_center.py",
+        "git_blob": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+        "git_blob": "1f572ddbec3342bd648ce47b2c68ff43bbd79aec",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+        "git_blob": "51fa7c75e921d623f64d3a6c304d7c270aa8af0e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/language_matrix.py",
+        "git_blob": "69429f88081aa5195db6d517727ef188e6431d15",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/legacy_playlist.py",
+        "git_blob": "034699ad804a4649f9d04a88cf9ddbd7ada93291",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/legacy_studio_import.py",
+        "git_blob": "a2587c4400ef85a606d6f2e940eb70c13dfeebcd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/legacy_transcription.py",
+        "git_blob": "9001a158e6c0996cdb2725f9692153d27fcf57ef",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/literature_matrix.py",
+        "git_blob": "72c786f6c66a822286f8e8d2117cc164f4b59eaf",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/live_desktop_controls.py",
+        "git_blob": "81c5226b5126b50426941026ac1140848bcf2ef5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/live_reading.py",
+        "git_blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_conversion.py",
+        "git_blob": "93121aaa905b046ab0a1bd9d30094709c4779ae7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+        "git_blob": "1dbd559a88c5a2873a6d00a8500ae6c5c05b52b8",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/narration_editor.py",
+        "git_blob": "740bcb5c69e1f02d893fa52a363aadde6a1746e0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/notebook_search.py",
+        "git_blob": "5f5c441937045608fbc5c6427c3826458c90433b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+        "git_blob": "c5182a10e2811728214e28ae34230cf3135df654",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_model_manager.py",
+        "git_blob": "d87272c912134074be2254b0fe34a9dd000783af",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_options.py",
+        "git_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/ocr_selection.py",
+        "git_blob": "4b284b6991779e7a234926d65db036f78387de5d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/operation_progress.py",
+        "git_blob": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/operations_dialog.py",
+        "git_blob": "8f9c20bf5ad593e01615bf78ef75cd3aa429e7bd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/paced_reading.py",
+        "git_blob": "b5dc026cf03d068cf0028d110a10393a5f1de59e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/page_context_dialog.py",
+        "git_blob": "ac00d75857c6e984d61b3333fd0c558959ac7d3e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/paged_search_panel.py",
+        "git_blob": "032fb591dd9de810b2ae8f4aedd60273f0a6063f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/playback_controls.py",
+        "git_blob": "764998b1ed8dd30cc1425acfbb87b716b61e5df4",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/playback_queue.py",
+        "git_blob": "8584109ed7519fabaaaf5d125b666e1ac265519c",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/portable_sync.py",
+        "git_blob": "f63d8880060e02cea91b043f1a21df52dad1104b",
+        "matches": [
+          {
+            "line": 432,
+            "text": "            f'Schema version: {receipt.get(\"schema_version\", \"Unknown\")}\\n'"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/productivity.py",
+        "git_blob": "ce3ad1ccd9c6e02f594786a579256b11c999a332",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/provider_speech.py",
+        "git_blob": "bcf14b7f92b7d194d5533f19150ca49984a7a062",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/query_manager.py",
+        "git_blob": "6617e37cc459095217e0e08b0f48796b2f86644b",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+        "git_blob": "f2052f1fdfdfed44cf60d68a9a48ecc5922883b6",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_desk.py",
+        "git_blob": "b5781ed4613f0bf2de84c9db40c05c4ade9d5531",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_import.py",
+        "git_blob": "192bbb2332a3f29cad86e0528a84b2678ce177cb",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_input.py",
+        "git_blob": "dc2291dfe41ede5409f27bc10da3c44973d8a19a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+        "git_blob": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "git_blob": "8f7ed66e89a5fa180ac10d89135541c2d71f6d6d",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/research_actions.py",
+        "git_blob": "b678c3cd0b001b05a309d3b1e82e024967d1ee64",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/save_all.py",
+        "git_blob": "b255b86315f78c17dce26928424b8fea63c18587",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/scope_bindings.py",
+        "git_blob": "f1e270ddcf0199263d3e5d77d6f4b95ab162c765",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/scope_labels.py",
+        "git_blob": "63347f797bc3bdc61f6764a4e800f2c17061e047",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_model.py",
+        "git_blob": "2daf635e720eb668e4d4b5e50dac008ffe76907f",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_paging.py",
+        "git_blob": "f680e9185683e2bde85d7b89168d9a1b8be82858",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_panel.py",
+        "git_blob": "f8c9ca74468c9e191d5273be670590cc4700a617",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/source_launch.py",
+        "git_blob": "97a8306412a39a67a52da671642c53e582811b8a",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/source_review.py",
+        "git_blob": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+        "git_blob": "fcdca4662d1d4d0802d450a15e81ccb0f1543bf0",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+        "git_blob": "6eb5d915682562fa2b16cfd300266aef2db66418",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/topic_panel.py",
+        "git_blob": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "git_blob": "867485146bcb90a60fab3ee23163d6c8f5626e8e",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+        "git_blob": "b0e4dd7704e9cbdb948d93409748f56325e0bd44",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_sources.py",
+        "git_blob": "02e2c2b5eacbc691e770e104c3351a18d897e455",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/trust_status.py",
+        "git_blob": "723e983a3ded2d7975521e945c385e3390149771",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/word_citations.py",
+        "git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+        "git_blob": "79dd7644b1b666480888f8565417cab620900466",
+        "matches": []
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+        "git_blob": "c4ce2664d585bf36f2911695f8f6632499218381",
+        "matches": []
+      }
+    ]
+  }
+}

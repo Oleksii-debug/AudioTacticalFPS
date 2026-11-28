@@ -1,0 +1,36 @@
+{
+  "schema": "carr-v6-focused-admission-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "base_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "reason": "The new exact descriptor-index migration, Reader and passive-backup cases live in three existing test modules absent from the65-suite focused source/installed inventory. Main source suites cover these modules, but focused installed coverage must be explicit.",
+  "added_selectors": [
+    "tests/storage/test_publication_migration.py",
+    "tests/reader/test_reading_desk.py",
+    "tests/storage/test_backup_pending_integration.py"
+  ],
+  "prior_selectors_preserved_in_order": 65,
+  "total_selectors": 68,
+  "unique_selectors": 68,
+  "ocr_serial_selectors": 8,
+  "parallel_selectors": 60,
+  "source_and_installed": true,
+  "platforms": [
+    "Linux portable",
+    "Windows desktop",
+    "Windows semantic"
+  ],
+  "unchanged": [
+    "All existing65 selectors and test assertions",
+    "All dependencies, build inputs and 391-module origin/RECORD validation",
+    "Both20-minute suite-step deadlines and70-minute job boundary",
+    "The3-worker concurrent group and1-worker8-suite OCR group",
+    "Installed admission after source failure",
+    "All native counts, owner/cleanup checks and physical/NVDA limits",
+    "Both large-source and capacity matrices"
+  ],
+  "runtime": "NOT_RUN",
+  "component_v6": "21f559b6925a49ab5cb137912ef9a18fc7c50ba7",
+  "changed_guard_statements": 4,
+  "numeric_guard_operands_updated": 8
+}

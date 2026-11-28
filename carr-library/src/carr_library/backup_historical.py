@@ -80,7 +80,7 @@ def source_inventory(manifest):
 def validate_manifest(manifest, *, max_files=MAX_STATE_FILES, max_bytes=MAX_TYPED_ARCHIVE_BYTES):
     layout = manifest_layout(manifest)
     if (layout is None or manifest['kind'] != 'carr-library'
-            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
+            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)
             or type(manifest['generated_audio_included']) is not bool):
         raise ValueError('Unsupported historical state manifest.')
     if layout in ('state', 'state-reading'):

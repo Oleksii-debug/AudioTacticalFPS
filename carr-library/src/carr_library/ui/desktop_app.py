@@ -964,29 +964,69 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self,path):
+        if self._closing:
+            return False
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return False
         path = Path(path)
         if not (path / 'library.sqlite').is_file():
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+        library = self.library
+        library_root = library.root
+        ranker = library.semantic_ranker
         if not self._confirm():
             return False
-        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
-        if self.remember_data_dir is not None:
-            self.remember_data_dir(candidate.root)
-        self._drop()
-        self.library = candidate
-        progress = getattr(self, 'operation_progress', None)
-        if progress is not None:
-            progress.change_root()
-        if getattr(self, 'keyboard_commands', None) is not None:
-            self.keyboard_commands.change_root(candidate.root)
-        self.list_scopes = candidate.list_scopes
-        keyboard = getattr(self, 'keyboard_commands', None)
-        keyboard_notice = keyboard.load_notice if keyboard is not None else ''
-        self.refresh_scopes()
-        if self.scopes:
-            self.choice.SetSelection(0)
-            self.open_selected()
-        self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+        if self.library is not library or library.root != library_root:
+            raise ValueError('The current library folder changed. Choose the folder again.')
+        cancel_event = self.cancel_event
+
+        def stopped():
+            # Python state only: the worker never reads native controls.
+            return (cancel_event.is_set() or self._closing or self.library is not library
+                    or library.root != library_root)
+
+        def prepare():
+            if stopped():
+                raise InterruptedError('Opening the library folder was cancelled before validation.')
+            # The existing worker may have queued this request. Do not let a
+            # removed catalog turn LibraryApp's create-new behavior into an open.
+            if not (path / 'library.sqlite').is_file():
+                raise ValueError('The selected library.sqlite is no longer present.')
+            candidate = LibraryApp(path, semantic_ranker=ranker)
+            # SQLite validation/migration owns its existing transaction. Cancel
+            # prevents adoption after it settles; it does not undo a committed upgrade.
+            if stopped():
+                raise InterruptedError('Library validation finished; opening was cancelled. '
+                                       'Any completed schema upgrade was retained.')
+            return candidate
+
+        def opened(candidate):
+            # Cancellation can arrive after the worker returns but before the
+            # same owner's UI completion. run_job already fences stale/dead hosts.
+            if stopped():
+                self.report('Library validation finished; opening was cancelled. '
+                            'Any completed schema upgrade was retained.')
+                return
+            if self.remember_data_dir is not None:
+                self.remember_data_dir(candidate.root)
+            self._drop()
+            self.library = candidate
+            progress = getattr(self, 'operation_progress', None)
+            if progress is not None:
+                progress.change_root()
+            if getattr(self, 'keyboard_commands', None) is not None:
+                self.keyboard_commands.change_root(candidate.root)
+            self.list_scopes = candidate.list_scopes
+            keyboard = getattr(self, 'keyboard_commands', None)
+            keyboard_notice = keyboard.load_notice if keyboard is not None else ''
+            self.refresh_scopes()
+            if self.scopes:
+                self.choice.SetSelection(0)
+                self.open_selected()
+            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+
+        self.run_job('Checking library folder before opening', prepare, opened)
         return True
 
     def open_library_folder(self,event):

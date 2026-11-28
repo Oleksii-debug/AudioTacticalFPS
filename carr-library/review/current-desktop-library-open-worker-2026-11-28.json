@@ -1,0 +1,179 @@
+{
+  "schema": "carr-source-change-review/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_PENDING_EXECUTION",
+  "base_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_test_tree": "772d72516b6ecca614a387275855ea697c3c6e8a",
+  "rows": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before_git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "after_git_blob": "9de63a4d266246658f07d3ae3d52fce8d4728a58",
+      "before": {
+        "sha256": "1bd637df43d6267300d1ecf855eb19a61cfda6508fc94da0d39991f75a34884d",
+        "bytes": 77230
+      },
+      "after": {
+        "sha256": "a665c4c2df65b2c7cb78601974efd7f01720617685f5bbdec69cafcf9a4f0eee",
+        "bytes": 79372
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before_git_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+      "after_git_blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+      "before": {
+        "sha256": "0abbd579ee4a15e7634c462c4708e852a35bd53d7dcac15e14d77aed01e5a483",
+        "bytes": 60510
+      },
+      "after": {
+        "sha256": "555848686f4b8348acacdbc3c5743986a640bb8f590e5c6b0f935f5913ae9230",
+        "bytes": 76942
+      }
+    }
+  ],
+  "reason": "Existing live GUI folder-open and post-restore confirmation synchronously constructed LibraryApp. Its existing validation and explicit V6 migration may scan a large catalog, blocking GUI delivery. Move that constructor to the existing DesktopExecutor/run_job and adopt only on guarded owner-thread completion.",
+  "behavior": [
+    "The existing confirmation remains before dispatch. It captures the current library object, root, semantic ranker and cancellation Event; changed current-root confirmation refuses without scheduling.",
+    "The existing run_job retains all busy, progress, control, late callback, current library and host-job token settlement. No new executor, native owner, store or job framework is introduced.",
+    "The worker checks cancellation/current Python ownership and rechecks that selected library.sqlite still exists immediately before LibraryApp, so a removed queued target is not treated as an authorized new library.",
+    "LibraryApp owns its unchanged exclusive writer, SQLite transaction and connection lifetime. Its semantic cache binding has no persistent SQLite connection. Only the plain candidate object crosses back to the GUI.",
+    "Cancellation is checked before validation, after the constructor settles, and before GUI adoption. A completed schema upgrade is retained, not represented as rolled back by Cancel. No interruptible SQLite migration claim is made.",
+    "The remembered folder is written before the existing _drop/adoption sequence. Remember failure retains the old library and draft. Busy/closing callers refuse scheduling.",
+    "The two actual production callers ignore the private Boolean return. True now denotes accepted scheduling; adoption occurs only from the existing UI result delivery.",
+    "Initial __main__ construction remains before wx.App/frame/MainLoop and is separately characterized as pre-window startup."
+  ],
+  "caller_audit": {
+    "scanned_python_blobs": 559,
+    "failed_reads": [],
+    "matching_paths": [
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "sha": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+        "matches": [
+          {
+            "line": 606,
+            "text": "            ('Open existing library folder',self.open_library_folder),"
+          },
+          {
+            "line": 966,
+            "text": "    def _open_data_root(self,path):"
+          },
+          {
+            "line": 992,
+            "text": "    def open_library_folder(self,event):"
+          },
+          {
+            "line": 1001,
+            "text": "            self._open_data_root(path)"
+          },
+          {
+            "line": 1400,
+            "text": "                self._open_data_root(path)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "sha": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+        "matches": [
+          {
+            "line": 793,
+            "text": "        f._open_data_root(tmp_path)"
+          },
+          {
+            "line": 809,
+            "text": "    assert f._open_data_root(tmp_path)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/test_incremental_backup_dialog.py",
+        "sha": "2ee1c55d8eff36605b9426857fd5c01e541696ab",
+        "matches": [
+          {
+            "line": 31,
+            "text": "    def _open_data_root(self, path):"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/ui/test_portable_sync.py",
+        "sha": "83ae78cf4c3eba7f58dab5ec4923d086ec17e289",
+        "matches": [
+          {
+            "line": 145,
+            "text": "        _open_data_root=Mock(side_effect=AssertionError('Do not switch the open data folder')))"
+          },
+          {
+            "line": 187,
+            "text": "    assert state.frame.run_job.call_count == state.frame.refresh_scopes.call_count == state.frame._open_data_root.call_count == 0"
+          },
+          {
+            "line": 446,
+            "text": "    assert state.frame._open_data_root.call_count == 0"
+          }
+        ]
+      }
+    ],
+    "production_callers": [
+      "DesktopFrame.open_library_folder",
+      "DesktopFrame.restore_backup.done"
+    ]
+  },
+  "thread_lifetime_sources": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "git_blob": "79dd7644b1b666480888f8565417cab620900466"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "git_blob": "7e582dbfbbdc1bd6e670503785fcc798989fb70f"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_cache.py",
+      "git_blob": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "git_blob": "74ddaae7760dc84ee90d77ea51ea25910a4a0037"
+    }
+  ],
+  "planned_tests": {
+    "path": "tests/ui/test_desktop_handlers.py",
+    "old_cases": 84,
+    "new_cases": 17,
+    "total_cases": 101,
+    "new_test_functions": 8,
+    "old_assert_or_raises_lines_preserved": 152,
+    "coverage": [
+      "Real V5/current LibraryApp construction on actual existing DesktopExecutor with GUI-thread control assertions and UI-only adoption.",
+      "Queued cancellation and removed catalog refuse constructor dispatch.",
+      "Post-migration and queued-completion cancellation retain committed upgrade but do not adopt target.",
+      "Actual worker completion under changed library/root, closed/deleted host or newer job token suppresses obsolete adoption and respects native control ownership.",
+      "Actual corrupt SQLite retains original library/draft; confirmation/busy/closed/rebound scope refuses before work.",
+      "Remember-before-drop error ordering and complete existing backup→restore→same-worker open sequence."
+    ],
+    "synchronization": "Finite explicit releases and a 10-second same-single-worker marker after actual done callbacks; no timing sleeps. Existing test/production deadlines are unchanged.",
+    "model_boundaries": "Native controls and dialogs are modeled by the existing AST handler fixture. No native Windows UI or NVDA qualification is claimed."
+  },
+  "independent_peer": {
+    "agent": "audio_render",
+    "source_test_tree": "772d72516b6ecca614a387275855ea697c3c6e8a",
+    "verdict": "CLEAR",
+    "scope": "Source, actual worker and current public API fixture review",
+    "runtime": "NOT_RUN",
+    "durable_record": "Delivered separately by the peer."
+  },
+  "not_claimed": [
+    "Actual runtime PASS",
+    "Native Windows/NVDA acceptance",
+    "Exclusive causal explanation of the historical 2 GiB timeout",
+    "Cancellable or rolled-back completed schema migration"
+  ],
+  "runtime": "NOT_RUN"
+}

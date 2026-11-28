@@ -782,15 +782,21 @@ def test_no_pending_review_starts_no_approval(classes):
 
 def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
     f = frame(classes)
-    old = SimpleNamespace(semantic_ranker=None)
+    old = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f.library = old
     f._confirm = Mock(return_value=True)
     f._drop = Mock()
     f.remember_data_dir = Mock()
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
-    classes[0]['LibraryApp'].side_effect = ValueError('corrupt library')
+    error = ValueError('corrupt library')
+    classes[0]['LibraryApp'].side_effect = error
+    future = Future()
+    f.executor.submit.return_value = future
+    f._open_data_root(tmp_path)
     with pytest.raises(ValueError,match='corrupt'):
-        f._open_data_root(tmp_path)
+        f.executor.submit.call_args.args[0]()
+    future.set_exception(error)
+    classes[1].pop(0)()
     assert f.library is old
     f._drop.assert_not_called()
     f.remember_data_dir.assert_not_called()
@@ -798,7 +804,7 @@ def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
 
 def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     f = frame(classes)
-    f.library = SimpleNamespace(semantic_ranker=None)
+    f.library = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f._confirm = Mock(return_value=True)
     f._drop,f.refresh_scopes = Mock(),Mock()
     f.scopes = []
@@ -806,7 +812,11 @@ def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
     candidate = SimpleNamespace(root=tmp_path,list_scopes=Mock(return_value=()))
     classes[0]['LibraryApp'].return_value = candidate
+    future = Future()
+    f.executor.submit.return_value = future
     assert f._open_data_root(tmp_path)
+    future.set_result(f.executor.submit.call_args.args[0]())
+    classes[1].pop(0)()
     assert f.library is candidate
     f.remember_data_dir.assert_called_once_with(tmp_path)
     f._drop.assert_called_once()
@@ -1369,3 +1379,365 @@ def test_result_callback_can_start_next_phase_before_previous_settlement_observe
     assert not value.working
     assert events == [('preview', 'reviewed'), ('first-settled', True),
                       ('complete', 'saved'), ('second-settled', True)]
+
+
+
+@contextmanager
+def _library_open_worker(classes, tmp_path):
+    """Actual one-worker host with finite releases; only native widgets are modeled."""
+    from contextlib import closing
+    from carr_library.storage.revisions import Storage
+    from carr_library.ui.worker_lifetime import DesktopExecutor
+
+    env, queued = classes
+    value = frame(classes)
+    value.library = original = LibraryApp(tmp_path / 'original')
+    target = tmp_path / 'selected'
+    target.mkdir()
+    with closing(Storage(target / 'library.sqlite', schema_version=5)):
+        pass
+    foreground = threading.get_ident()
+    ui_threads, actions, releases = [], [], []
+
+    def ui(*args, **kwargs):
+        ui_threads.append(threading.get_ident())
+        assert ui_threads[-1] == foreground
+
+    def remember(path):
+        ui()
+        actions.append(('remember', path))
+
+    def drop():
+        ui()
+        actions.append(('drop', None))
+
+    value._confirm = Mock(return_value=True)
+    value._drop = Mock(side_effect=drop)
+    value.remember_data_dir = Mock(side_effect=remember)
+    value.refresh_scopes = Mock(side_effect=ui)
+    value.open_selected = Mock(side_effect=ui)
+    value.scopes = []
+    value.report = Mock(side_effect=ui)
+    value.status = SimpleNamespace(SetValue=Mock(side_effect=ui))
+    for control in (value.choice, value.book, value.cancel_button):
+        control.Enable.side_effect = ui
+        control.Disable.side_effect = ui
+    value.choice.SetSelection.side_effect = ui
+    value.menu_bar.EnableTop.side_effect = ui
+    value.IsBeingDeleted = lambda: False
+    executor = value.executor = DesktopExecutor()
+    submit = executor.submit
+    futures = []
+
+    def observed_submit(operation, *args, **kwargs):
+        future = submit(operation, *args, **kwargs)
+        futures.append(future)
+        return future
+
+    executor.submit = observed_submit
+    env['LibraryApp'] = LibraryApp
+    state = SimpleNamespace(value=value, original=original, target=target,
+        foreground=foreground, ui_threads=ui_threads, actions=actions,
+        releases=releases, executor=executor, submit=submit, futures=futures,
+        queued=queued)
+    try:
+        yield state
+    finally:
+        for release in releases:
+            release.set()
+        executor.shutdown(wait=True, cancel_futures=True)
+
+
+def _library_open_worker_finished(state):
+    # The same single worker runs this marker after the operation AND its done
+    # callbacks, so queued UI delivery is acknowledged without a timing sleep.
+    state.submit(lambda: None).result(timeout=10)
+
+
+def _deliver_library_open(state):
+    _library_open_worker_finished(state)
+    assert len(state.queued) == 1
+    state.queued.pop(0)()
+
+
+def test_existing_library_validation_and_migration_run_off_ui_before_adoption(classes, tmp_path):
+    import sqlite3
+    from contextlib import closing
+    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
+
+    with _library_open_worker(classes, tmp_path) as state:
+        value = state.value
+        entered, release = threading.Event(), threading.Event()
+        state.releases.append(release)
+        workers = []
+
+        def construct(path, *, semantic_ranker):
+            workers.append(threading.get_ident())
+            entered.set()
+            assert release.wait(5)
+            return LibraryApp(path, semantic_ranker=semantic_ranker)
+
+        classes[0]['LibraryApp'] = construct
+        before = (state.target / 'library.sqlite').read_bytes()
+        value.scopes = [('selected-scope', None)]
+        # An explicit new job resets a previous operation's cancellation as it
+        # always has; subsequent cancellation belongs to this captured Event.
+        value.cancel_event.set()
+        assert value._open_data_root(state.target)
+        assert entered.wait(5) and value.working and value.busy
+        assert value.library is state.original
+        assert (state.target / 'library.sqlite').read_bytes() == before
+        value.remember_data_dir.assert_not_called()
+        value._drop.assert_not_called()
+        assert workers == [workers[0]] and workers[0] != state.foreground
+        release.set()
+        _deliver_library_open(state)
+        assert value.library.root == state.target.resolve()
+        with closing(sqlite3.connect(value.library.database)) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+        assert state.actions == [('remember', value.library.root), ('drop', None)]
+        assert value.list_scopes == value.library.list_scopes
+        value.choice.SetSelection.assert_called_once_with(0)
+        value.open_selected.assert_called_once()
+        assert not value.working and not value.busy and value._host_job_owner is None
+        value.choice.Enable.assert_called_once()
+        value.book.Enable.assert_called_once()
+        value.cancel_button.Disable.assert_called_once()
+        assert state.ui_threads and set(state.ui_threads) == {state.foreground}
+
+
+@pytest.mark.parametrize('boundary', ['cancel', 'catalog-removed'])
+def test_queued_library_open_rechecks_cancellation_and_existing_catalog(classes, tmp_path, boundary):
+    with _library_open_worker(classes, tmp_path) as state:
+        entered, release = threading.Event(), threading.Event()
+        state.releases.append(release)
+
+        def occupied_worker():
+            entered.set()
+            assert release.wait(5)
+
+        state.submit(occupied_worker)
+        assert entered.wait(5)
+        factory = classes[0]['LibraryApp'] = Mock(wraps=LibraryApp)
+        before = (state.target / 'library.sqlite').read_bytes()
+        assert state.value._open_data_root(state.target)
+        if boundary == 'cancel':
+            state.value.cancel_event.set()
+        else:
+            (state.target / 'library.sqlite').unlink()
+        release.set()
+        _deliver_library_open(state)
+        factory.assert_not_called()
+        assert state.value.library is state.original
+        state.value._drop.assert_not_called()
+        state.value.remember_data_dir.assert_not_called()
+        assert not state.value.working and not state.value.busy
+        if boundary == 'cancel':
+            assert (state.target / 'library.sqlite').read_bytes() == before
+            assert 'cancelled before validation' in state.value.report.call_args.args[0]
+        else:
+            assert not (state.target / 'library.sqlite').exists()
+            assert 'no longer present' in state.value.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('boundary', ['after-migration', 'queued-completion'])
+def test_cancel_after_library_validation_retains_completed_upgrade_without_opening(classes, tmp_path, boundary):
+    import sqlite3
+    from contextlib import closing
+    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
+
+    with _library_open_worker(classes, tmp_path) as state:
+        entered, release = threading.Event(), threading.Event()
+        state.releases.append(release)
+
+        def construct(path, *, semantic_ranker):
+            candidate = LibraryApp(path, semantic_ranker=semantic_ranker)
+            entered.set()
+            assert release.wait(5)
+            return candidate
+
+        classes[0]['LibraryApp'] = construct
+        assert state.value._open_data_root(state.target)
+        assert entered.wait(5)
+        if boundary == 'after-migration':
+            state.value.cancel_event.set()
+        release.set()
+        _library_open_worker_finished(state)
+        if boundary == 'queued-completion':
+            state.value.cancel_event.set()
+        assert len(state.queued) == 1
+        state.queued.pop(0)()
+        assert state.value.library is state.original
+        state.value._drop.assert_not_called()
+        state.value.remember_data_dir.assert_not_called()
+        assert not state.value.working and not state.value.busy
+        state.value.choice.Enable.assert_called_once()
+        state.value.cancel_button.Disable.assert_called_once()
+        assert 'opening was cancelled' in state.value.report.call_args.args[0]
+        assert 'upgrade was retained' in state.value.report.call_args.args[0]
+        with closing(sqlite3.connect(state.target / 'library.sqlite')) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+
+
+@pytest.mark.parametrize('change', ['library', 'root', 'closed', 'deleted', 'newer-job'])
+def test_actual_library_open_does_not_adopt_into_stale_or_dead_host(classes, tmp_path, change):
+    with _library_open_worker(classes, tmp_path) as state:
+        value = state.value
+        entered, release = threading.Event(), threading.Event()
+        state.releases.append(release)
+        candidates = []
+
+        def construct(path, *, semantic_ranker):
+            candidate = LibraryApp(path, semantic_ranker=semantic_ranker)
+            candidates.append(candidate)
+            entered.set()
+            assert release.wait(5)
+            return candidate
+
+        classes[0]['LibraryApp'] = construct
+        assert value._open_data_root(state.target)
+        assert entered.wait(5)
+        if change == 'library':
+            value.library = SimpleNamespace(root=tmp_path / 'different', semantic_ranker=None)
+        elif change == 'root':
+            value.library.root = tmp_path / 'different'
+        elif change == 'closed':
+            value._closing = True
+        elif change == 'deleted':
+            value.IsBeingDeleted = lambda: True
+        else:
+            value._host_job_owner = marker = object()
+        value.report.reset_mock()
+        release.set()
+        _library_open_worker_finished(state)
+        while state.queued:
+            state.queued.pop(0)()
+        assert value.library is not candidates[0]
+        value._drop.assert_not_called()
+        value.remember_data_dir.assert_not_called()
+        value.report.assert_not_called()
+        if change in ('library', 'root'):
+            assert not value.working and not value.busy and value._host_job_owner is None
+            value.choice.Enable.assert_called_once()
+            value.book.Enable.assert_called_once()
+            value.cancel_button.Disable.assert_called_once()
+        else:
+            value.choice.Enable.assert_not_called()
+            value.book.Enable.assert_not_called()
+            value.cancel_button.Disable.assert_not_called()
+            if change == 'newer-job':
+                assert value.working and value.busy and value._host_job_owner is marker
+
+
+def test_real_invalid_library_open_preserves_current_library_and_draft(classes, tmp_path):
+    with _library_open_worker(classes, tmp_path) as state:
+        damaged = b'This is not a SQLite library.'
+        (state.target / 'library.sqlite').write_bytes(damaged)
+        assert state.value._open_data_root(state.target)
+        _deliver_library_open(state)
+        assert state.value.library is state.original
+        state.value._drop.assert_not_called()
+        state.value.remember_data_dir.assert_not_called()
+        assert (state.target / 'library.sqlite').read_bytes() == damaged
+        assert 'database' in state.value.report.call_args.args[0].casefold()
+        assert not state.value.working and not state.value.busy
+        state.value.choice.Enable.assert_called_once()
+        state.value.cancel_button.Disable.assert_called_once()
+
+
+@pytest.mark.parametrize('refusal', ['confirmation', 'busy', 'closed', 'changed-during-confirmation'])
+def test_library_open_refusal_submits_no_validation_or_migration(classes, tmp_path, refusal):
+    with _library_open_worker(classes, tmp_path) as state:
+        value = state.value
+        factory = classes[0]['LibraryApp'] = Mock(wraps=LibraryApp)
+        before = (state.target / 'library.sqlite').read_bytes()
+        if refusal == 'confirmation':
+            value._confirm.return_value = False
+        elif refusal == 'busy':
+            value.working = value.busy = True
+        elif refusal == 'closed':
+            value._closing = True
+        else:
+            def changed():
+                value.library = SimpleNamespace(root=tmp_path / 'different', semantic_ranker=None)
+                return True
+            value._confirm.side_effect = changed
+        if refusal == 'changed-during-confirmation':
+            with pytest.raises(ValueError, match='current library folder changed'):
+                value._open_data_root(state.target)
+        else:
+            assert value._open_data_root(state.target) is False
+        assert state.futures == [] and state.queued == []
+        assert (state.target / 'library.sqlite').read_bytes() == before
+        factory.assert_not_called()
+        value._drop.assert_not_called()
+        value.remember_data_dir.assert_not_called()
+        if refusal in ('busy', 'closed'):
+            value._confirm.assert_not_called()
+
+
+def test_library_open_keeps_remember_before_drop_failure_boundary(classes, tmp_path):
+    with _library_open_worker(classes, tmp_path) as state:
+        state.value.remember_data_dir.side_effect = OSError('location could not be saved')
+        assert state.value._open_data_root(state.target)
+        _deliver_library_open(state)
+        state.value.remember_data_dir.assert_called_once_with(state.target.resolve())
+        state.value._drop.assert_not_called()
+        assert state.value.library is state.original
+        assert not state.value.working and not state.value.busy
+        assert 'location could not be saved' in state.value.report.call_args.args[0]
+
+
+def test_restore_open_confirmation_uses_same_worker_for_library_validation(classes, tmp_path, monkeypatch):
+    from carr_library import library_backup
+
+    with _library_open_worker(classes, tmp_path) as state:
+        value = state.value
+        workspace = state.original.create_workspace('Stored library')
+        state.original.add_text(workspace, 'Actual source', 'Exact restored text.')
+        backup = tmp_path / 'backup'
+        checksum = state.original.backup(backup)
+        original_bytes = (backup / 'library.sqlite').read_bytes()
+        parent = tmp_path / 'restored'
+        parent.mkdir()
+        dialogs = []
+        for path in (backup, parent):
+            dialog = Mock()
+            dialog.ShowModal.return_value = classes[0]['wx'].ID_OK
+            dialog.GetPath.return_value = str(path)
+            dialogs.append(dialog)
+        classes[0]['wx'].DirDialog = Mock(side_effect=dialogs)
+        classes[0]['wx'].MessageBox.return_value = classes[0]['wx'].YES
+        classes[0]['text_dialog'].return_value = checksum
+        restore = library_backup.restore_backup
+        restored, threads = [], []
+
+        def restore_on_worker(*args, **kwargs):
+            threads.append(threading.get_ident())
+            result = restore(*args, **kwargs)
+            restored.append(result)
+            return result
+
+        def construct(path, *, semantic_ranker):
+            threads.append(threading.get_ident())
+            return LibraryApp(path, semantic_ranker=semantic_ranker)
+
+        monkeypatch.setattr(library_backup, 'restore_backup', restore_on_worker)
+        classes[0]['LibraryApp'] = construct
+        value.restore_backup(None)
+        _deliver_library_open(state)
+        assert value.working and value.busy and value.library is state.original
+        value._drop.assert_not_called()
+        value.remember_data_dir.assert_not_called()
+        _deliver_library_open(state)
+        assert len(restored) == 1 and value.library.root == restored[0].resolve()
+        assert threads and len(threads) == 2 and len(set(threads)) == 1
+        assert threads[0] != state.foreground
+        assert value.library.workspaces()[0].id == workspace
+        assert (backup / 'library.sqlite').read_bytes() == original_bytes
+        value.remember_data_dir.assert_called_once_with(value.library.root)
+        value._drop.assert_called_once()
+        assert not value.working and not value.busy and value._host_job_owner is None
+        assert value.choice.Enable.call_count == value.cancel_button.Disable.call_count == 2
+        for dialog in dialogs:
+            dialog.Destroy.assert_called_once()

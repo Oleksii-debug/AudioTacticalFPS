@@ -43,6 +43,27 @@ V3-21 keeps the verified dordiai reference-profile synthesis interface. A
 create/train/update/revoke cloning interface cannot be inferred from that
 synthesis interface.
 
+## Large-source navigation and existing-library opening
+
+The current storage owner adds schema six with one covering index for the exact
+page descriptor columns. The Reader's query, page coordinates, text/hash checks
+and retained-original validation remain unchanged. Existing schemas one through
+five retain their exact definitions. Upgrade occurs only through the existing
+exclusive writer; passive backup verification and restoration preserve the
+snapshot's recorded schema and bytes.
+
+Opening another data folder from the live desktop, including a restored folder,
+now prepares the candidate through the existing desktop worker. The same current
+host adopts it only after validation succeeds. Cancellation prevents adoption
+before or after the worker settles; it does not undo an already committed schema
+upgrade. Initial application startup remains a separate pre-window path.
+
+The observed earlier Windows 2 GiB descriptor-query timeout and the Linux
+success remain tied to their original commit. New migration, rollback, passive
+snapshot, query-plan, Unicode and asynchronous-opening cases require execution
+on the composed candidate. Their source review is not a measured performance
+result. The original large-file sizes and time/resource limits remain required.
+
 ## User instructions and offline package
 
 Start with [the Ukrainian guide](START_V3_UK.txt). Detailed current controls are

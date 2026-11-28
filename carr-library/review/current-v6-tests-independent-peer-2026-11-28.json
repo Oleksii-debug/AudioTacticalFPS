@@ -1,0 +1,161 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "baseline_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "reviewed_sparse_tree": "9fbbe8f571406372b3b8baf71f296694d382b9fa",
+  "scope": "Three test files only, matched to the proposed V6 storage implementation and unchanged current application/Reader/backup fixture APIs. Production's broader independent source review remains separate.",
+  "test_files": [
+    {
+      "path": "carr-library/tests/reader/test_reading_desk.py",
+      "before_blob": "3c7a66bec4a6f790ef535c2aba3c8e85150ea178",
+      "after_blob": "31b0fe693ddbeff962bfda34e63f943a74dedeb1",
+      "before_bytes": 13829,
+      "after_bytes": 20419,
+      "before_sha256": "f5ea4fe613422aa6fc33ec3072ffe7c4e41c811047e0c3b62e6cd5ae0a5ddd83",
+      "after_sha256": "2ca0f2252a51ae4ed5b8858b0c47910dfe28c4721e3b884d32239f490a5125fe",
+      "inverse_exact": true,
+      "old_prefix_exact": true,
+      "hunks": 1,
+      "old_test_functions": 18,
+      "new_test_functions": 20,
+      "old_assert_or_raises_lines": 63,
+      "new_assert_or_raises_lines": 91,
+      "added_test_names": [
+        "test_restored_reader_uses_metadata_index_without_traversing_raw_overflow_rows",
+        "test_indexed_descriptor_inventory_keeps_original_cancellation_and_deadline"
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "before_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "after_blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+      "before_bytes": 15427,
+      "after_bytes": 15514,
+      "before_sha256": "9c5840007b5a590d9374f1bc637236f3e9ea66b6d734fc41319b66c16b143969",
+      "after_sha256": "64203295bed9338f7f2924bd5e03ca34a73cf907c743416ee454c5ff9e2a6c41",
+      "inverse_exact": true,
+      "old_prefix_exact": false,
+      "hunks": 2,
+      "old_test_functions": 12,
+      "new_test_functions": 12,
+      "old_assert_or_raises_lines": 57,
+      "new_assert_or_raises_lines": 57,
+      "added_test_names": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "before_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "after_blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+      "before_bytes": 11001,
+      "after_bytes": 21301,
+      "before_sha256": "226daeb3dd9d2b324ff0367e69cdea350597acbe37621b9a5c6c348710c5cb32",
+      "after_sha256": "0a53816d920bf699792ae7b15169d6966b82c7fd1b6a4bf5b3f19316d947f855",
+      "inverse_exact": true,
+      "old_prefix_exact": false,
+      "hunks": 3,
+      "old_test_functions": 7,
+      "new_test_functions": 15,
+      "old_assert_or_raises_lines": 33,
+      "new_assert_or_raises_lines": 76,
+      "added_test_names": [
+        "test_v6_schema_adds_only_the_exact_reader_descriptor_index",
+        "test_current_writer_adds_descriptor_index_without_retargeting_old_evidence",
+        "test_passive_storage_and_snapshot_keep_the_declared_schema_and_bytes",
+        "test_v6_migration_never_legitimizes_unknown_v5_layout_or_source",
+        "test_v6_index_drift_is_rejected_without_repair_on_passive_or_current_open",
+        "test_descriptor_migration_failure_rolls_back_the_whole_existing_chain",
+        "test_real_process_exit_during_v6_index_migration_keeps_old_or_complete_schema",
+        "test_real_v5_archive_stays_v5_until_explicit_library_open"
+      ]
+    }
+  ],
+  "planned_cases": {
+    "publication_migration_added": 24,
+    "reading_desk_added": 3,
+    "total_added": 27,
+    "breakdown": [
+      {
+        "test": "test_v6_schema_adds_only_the_exact_reader_descriptor_index",
+        "count": 1
+      },
+      {
+        "test": "test_current_writer_adds_descriptor_index_without_retargeting_old_evidence",
+        "count": 3
+      },
+      {
+        "test": "test_passive_storage_and_snapshot_keep_the_declared_schema_and_bytes",
+        "count": 2
+      },
+      {
+        "test": "test_v6_migration_never_legitimizes_unknown_v5_layout_or_source",
+        "count": 4
+      },
+      {
+        "test": "test_v6_index_drift_is_rejected_without_repair_on_passive_or_current_open",
+        "count": 2
+      },
+      {
+        "test": "test_descriptor_migration_failure_rolls_back_the_whole_existing_chain",
+        "count": 6
+      },
+      {
+        "test": "test_real_process_exit_during_v6_index_migration_keeps_old_or_complete_schema",
+        "count": 4
+      },
+      {
+        "test": "test_real_v5_archive_stays_v5_until_explicit_library_open",
+        "count": 2
+      },
+      {
+        "test": "test_restored_reader_uses_metadata_index_without_traversing_raw_overflow_rows",
+        "count": 1
+      },
+      {
+        "test": "test_indexed_descriptor_inventory_keeps_original_cancellation_and_deadline",
+        "count": 2
+      }
+    ]
+  },
+  "source_api_inputs": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "blob": "7b4c490e28567cc15a135aafb434d655345f2292"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/schema_identity.py",
+      "blob": "2c72c6132969cb1076035a47ee87c4573ebd93be"
+    },
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09"
+    }
+  ],
+  "findings": [
+    "The index-shape case compares the full V6 schema with the independently retained V5 identity plus exactly the literal descriptor index and preserves the captured V5 fingerprint.",
+    "Writer migration cases retain original source rows, historical evidence identity, original asset bytes and publication receipts while reopening through the current application.",
+    "Passive V5/V6 storage and snapshots keep declared versions and exact source/snapshot bytes; the historical archive cases delegate to the existing real v1/v2 archive producer and restore test.",
+    "Malformed V5 layouts/source and V6 index drift remain refusal cases. DDL and final-validation failures target the existing transaction, with exact old bytes/schema required after rollback.",
+    "Four actual subprocess cases retain the existing 30-second bound and deliberate exit 73 before/after the real SQLite commit in DELETE/WAL modes; no process success is inferred by this review.",
+    "Reader uses actual imported Unicode text with SQLite overflow payload. EXPLAIN QUERY PLAN and VM OpenRead assertions require the descriptor covering index and absence of the raw page table, with a NOT INDEXED query that must open that table and return the same descriptors.",
+    "Reader roundtrip retains exact source/empty-page/tail text, descriptors, identity, source assets and archive snapshot bytes, without creating a search selection.",
+    "Cancellation/deadline cases arm at the actual descriptor SELECT and require the existing timeout before original-source I/O; the original 60-second API budget stays unchanged.",
+    "The pending-backup fixture changes only the current catalog expectation, preserving the independently selected historical archive envelope.",
+    "No concrete test/API blocker found. All claimed SQLite plans, child outcomes, restore results and capacity behavior remain planned until exact-head execution."
+  ],
+  "inverse_verification": "Full before/after blobs read. Reversing the recorded line hunks exactly recovers all three bb97 preimages. The Reader old file is an exact prefix; the other two have only the explicitly authorized current-schema expressions plus additive tests/import.",
+  "limits": [
+    "No test execution performed.",
+    "No full 2 GiB performance qualification.",
+    "No claim that passive reads migrate old catalogs.",
+    "No review of the separately owned async desktop-open correction."
+  ]
+}
