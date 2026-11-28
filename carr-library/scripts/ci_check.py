@@ -4,11 +4,11 @@ Use only on a trusted synthetic test checkout, never on imported documents.
 """
 import argparse
 from contextlib import contextmanager
-import ctypes
 from functools import lru_cache, partial
+from hashlib import sha256
 import importlib.util
 import math
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
@@ -216,13 +216,26 @@ _PENDING_PROCESS_LOGS = []
 
 @lru_cache(maxsize=1)
 def _windows_launcher():
-    # Reuse the existing standalone launcher at this exact trusted checkout.
+    # Bind the existing launcher and its cleanup helper to one selected
+    # source directory, without importing the application package.
     # No PATH lookup, taskkill ancestry scan or second native process family.
-    spec = importlib.util.spec_from_file_location('_carr_ci_windows_process', WINDOWS_OWNER)
-    if spec is None or spec.loader is None:
-        raise OSError('The current owned Windows process helper is unavailable.')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    owner = WINDOWS_OWNER.resolve(strict=True)
+    directory = owner.parent
+    identity = sha256(str(directory).encode('utf-8')).hexdigest()[:24]
+    name = '_carr_ci_windows_' + identity
+    package = ModuleType(name)
+    package.__package__ = name
+    package.__path__ = [str(directory)]
+    package.__spec__ = importlib.util.spec_from_loader(name, loader=None, is_package=True)
+    package = sys.modules.setdefault(name, package)
+    if getattr(package, '__path__', None) != [str(directory)]:
+        raise OSError('The current owned Windows helper package has another source.')
+    module = importlib.import_module(name + '.windows_process')
+    if Path(module.__file__).resolve(strict=True) != owner:
+        raise OSError('The current owned Windows process helper has another source.')
+    cleanup = importlib.import_module(name + '.cleanup')
+    if Path(cleanup.__file__).resolve(strict=True) != directory / 'cleanup.py':
+        raise OSError('The current owned Windows cleanup helper has another source.')
     return module.WindowsJobProcess
 
 
@@ -304,36 +317,25 @@ def _settle_test_process(process):
     job = getattr(process, '_carr_job', None)
     if job is None or job.handle is None:
         raise OSError('The required suite has no retained Windows job owner.')
+    launcher = _windows_launcher()
+    api = sys.modules.get(launcher.__module__)
+    if api is None or getattr(api, 'WindowsJobProcess', None) is not launcher:
+        raise OSError('The required suite lost its exact private Windows process owner.')
+    # Reuse the already-loaded owner's retained member-handle barrier. Two
+    # attempts share the original ten-second CI envelope; the owner admits at
+    # most five seconds per attempt and retains every uncertain native handle.
     deadline = monotonic() + 10
-    handle = job.handle
-    if not job.api.kernel.TerminateJobObject(handle, 1):
-        raise job.api.error()
-    process.wait(timeout=max(0, deadline - monotonic()))
-    retained = getattr(process, '_handle', None)
-    if retained is not None:
-        retained.Close()
-    # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION, as used by the current capture
-    # settlement boundary. The current launcher remains the sole job owner.
-    class Accounting(ctypes.Structure):
-        _fields_ = [('user_time', ctypes.c_int64), ('kernel_time', ctypes.c_int64),
-                    ('period_user', ctypes.c_int64), ('period_kernel', ctypes.c_int64),
-                    ('page_faults', ctypes.c_uint32), ('total_processes', ctypes.c_uint32),
-                    ('active_processes', ctypes.c_uint32), ('terminated_processes', ctypes.c_uint32)]
-    query = job.api.kernel.QueryInformationJobObject
-    query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
-                      ctypes.c_uint32, ctypes.c_void_p]
-    query.restype = ctypes.c_int
-    while True:
-        accounting = Accounting()
-        if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
-            raise job.api.error()
-        if accounting.active_processes == 0:
-            break
-        if monotonic() >= deadline:
-            raise TimeoutError('The required-suite Windows job did not become empty.')
-        sleep(min(.02, max(0, deadline - monotonic())))
-    # Empty-job confirmation precedes the existing owner's final close.
-    job.close()
+    for attempt in range(2):
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError('The required-suite Windows job did not become quiescent.')
+        try:
+            if api.settle_job(process, timeout=min(5, remaining)) is not True:
+                raise OSError('The required-suite Windows owner did not confirm cleanup.')
+            return
+        except subprocess.TimeoutExpired:
+            if attempt or monotonic() >= deadline:
+                raise
 
 
 @lru_cache(maxsize=1)

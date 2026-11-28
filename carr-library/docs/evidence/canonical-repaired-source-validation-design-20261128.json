@@ -1,20 +1,46 @@
 {
-  "schema": "carr.canonical-repaired-source-validation-design/2",
+  "schema": "carr.canonical-repaired-source-validation-design/3",
   "status": "READY_FOR_SEPARATE_IMMUTABLE_EXECUTION_NOT_RUN",
-  "date": "2026-11-28",
-  "composition_parent": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
-  "additional_component": "d7fda7200a829052102e6059c9fb2b80bac83afe",
-  "original_failed_full_cohort": "efcaeaa77535c9227f04185cf15d175661598fca",
-  "older_source_preflight": {
-    "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
-    "run": 46160204571,
-    "job": 141025625053,
-    "status_at_preparation": "in_progress",
-    "scope": "Original19 repaired modules then complete source. Kept immutable; later audio observations require this additional source validation.",
-    "modified_or_cancelled": false,
-    "observed_prerequisites": "Job metadata confirms steps1–18 success; no active logs read and no inferred collection/runtime counts."
+  "prepared_utc": "2026-11-28 18:01:45 UTC",
+  "composition_parent": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
+  "additional_component": "e0648004199fbeb98071d99ffe97bc9955487048",
+  "previous_design": {
+    "source": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "path": "carr-library/docs/evidence/canonical-repaired-source-validation-design-20261128.json",
+    "git_blob": "73e610bf63a810c5dd3697ea709747dc2e899ef1",
+    "scope": "Historical normal-member repair with27 modules/796 declared cases; its immutable run remains separate."
   },
-  "purpose": "Collect all27 changed test modules against the exact662-file test inventory, then execute the source-reviewed expected796 cases with unchanged first21 main prerequisites and exact class-qualified Counter checks. The final main/installed/native/maintenance/auxiliary cohort and its own artifact verification remain required.",
+  "original_failed_full_cohort": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "prior_immutable_runs": [
+    {
+      "source": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+      "run": 46160204571,
+      "job": 141025625053,
+      "status": "in_progress",
+      "scope": "Earlier19-module collection and full source execution; steps1–23 successful,step24 executing at preparation.",
+      "modified_or_cancelled": false,
+      "historical_success_transfer": false
+    },
+    {
+      "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+      "run": 46164741779,
+      "job": 141039666924,
+      "status": "queued",
+      "scope": "Earlier25-module/733-case validation.",
+      "modified_or_cancelled": false,
+      "historical_success_transfer": false
+    },
+    {
+      "source": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+      "run": 46169540384,
+      "job": 141054586312,
+      "status": "queued",
+      "scope": "Earlier27-module/796-case normal-member repair validation.",
+      "modified_or_cancelled": false,
+      "historical_success_transfer": false
+    }
+  ],
+  "purpose": "Collect all28 changed selected test modules against the exact662-file test inventory, then execute the source-reviewed expected873 cases with unchanged first21 main prerequisites and exact class-qualified Counter checks. The31 additions comprise19 retained normal-member cases and12 constructor/private-loader cases. These are declarations pending actual collection and execution.",
   "workflow": ".github/workflows/carr-canonical-repair-validation.yml",
   "main_workflow_git_blob": "2122f7a0d126e22bd420966968e01c3279476406",
   "copied_main_prerequisites": {
@@ -47,10 +73,15 @@
   },
   "collection": {
     "plan": "carr-library/scripts/integration_collection_plan.json",
-    "plan_sha256": "2854f7a80369197c4b5d19d7351d1823ac64c947b68c1cfd7e88e453c80c0af2",
+    "plan_sha256": "f1d9362966e2175d85f37642f20b8a5f081352cda93cef4389e9ba50bddcdd0f",
     "whole_test_files": 662,
-    "required_modules": 27,
-    "previous_observed_cases": 777,
+    "required_modules": 28,
+    "previous_observed_cases": 842,
+    "new_source_declared_cases": 31,
+    "new_cases_since_a0cc": 12,
+    "expected_cases_after_source_review": 873,
+    "expected_function_keys": 523,
+    "expected_qualified_owners": 34,
     "selectors": [
       {
         "selector": "tests/assistant/test_topic_tools.py",
@@ -133,6 +164,10 @@
         "required": true
       },
       {
+        "selector": "tests/packaging/test_ci_check.py",
+        "required": true
+      },
+      {
         "selector": "tests/packaging/test_native_launcher.py",
         "required": true
       },
@@ -162,21 +197,98 @@
       }
     ],
     "current_actual_collection": "NOT_RUN",
-    "new_source_declared_cases": 19,
-    "expected_cases_after_source_review": 796,
-    "expected_qualified_owners": 28,
-    "expected_function_keys": 450
+    "changed_test_modules": 28,
+    "unchanged_test_inventory_files": 634
   },
   "runtime": {
     "source_runner": "scripts/ci_check.py --jobs 3",
     "source_step_minutes": 90,
-    "exact_required_modules": 27,
-    "exact_required_cases": 796,
+    "exact_required_modules": 28,
+    "exact_required_cases": 873,
     "failures_allowed": 0,
     "skips_allowed": 0,
     "qualified_counter": "Exact freshly collected class/function multiplicities; no leaf-only aggregation.",
     "complete_source_and_installed_before_after_binding": true,
     "status": "NOT_RUN"
+  },
+  "normal_member_cleanup": {
+    "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+    "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
+    "source_path": "carr-library/src/carr_library/audio/windows_process.py",
+    "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+    "canonical_reuse": {
+      "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "scope": "The reviewed885 normal private-Job member inventory/drain methods and settle_job body remain byte-exact in the constructor successor.",
+    "bounds": {
+      "attempt_seconds_max": 5,
+      "member_inventory_cap": 65536,
+      "cumulative_retained_handle_cap": 65536,
+      "inventory_growth_checks_shared_deadline": true,
+      "uncertain_handles_retained": true
+    },
+    "unchanged": [
+      "normal retained-member helpers",
+      "normal settle_job",
+      "read-only active_job_processes",
+      "fa2 original-descendant observer"
+    ],
+    "scope_limit": "Constructor cleanup is now separately repaired and reviewed below; no runtime acceptance is inferred.",
+    "reviews": {
+      "root": "SOURCE_GO_NOT_EXECUTED",
+      "native": "SOURCE_GO_NOT_EXECUTED",
+      "payload": "SOURCE_GO_NOT_EXECUTED",
+      "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
+    },
+    "constructor_successor": "117b6672578d088647a44cf0cf99bcc31bddc7f9"
+  },
+  "constructor_cleanup": {
+    "component": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
+    "source_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+    "test_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
+    "proof_path": "carr-library/docs/evidence/windows-constructor-retained-cleanup-repair-20261128.json",
+    "proof_blob": "ba9d4473024bfef15f12ca6ccf870c5135f48b30",
+    "status": "SOURCE_GO_NOT_EXECUTED",
+    "behavior": [
+      "Resolve the existing cleanup protocol before creating any native owner.",
+      "Retain the same Job and creation-owned leader/thread handles across bounded cleanup refusals.",
+      "Use actual existing CleanupOwner/pending_cleanup/wait_for_cleanup while the constructor frame holds caller streams and temporary scopes.",
+      "Refuse an unwitnessed preclosed adopted handle before raw native use; preserve retryable close markers after failure.",
+      "Clear child-created and Job state only after native completion, then propagate the original constructor failure or deferred interrupt."
+    ],
+    "attempt_seconds": 5,
+    "added_cases": 12,
+    "added_functions": 8,
+    "final_windows_cases": 46,
+    "final_windows_functions": 25,
+    "real_native_observation": "Retain original descendant creation identity and exact Job membership; require same-handle timeout0 completion before the constructor exception escapes caller scopes.",
+    "unknown_native_failure": "Retain uncertain ownership; never fabricate quiescence.",
+    "historical_five_causes": "UNRESOLVED"
+  },
+  "ci_owner": {
+    "component": "e0648004199fbeb98071d99ffe97bc9955487048",
+    "source_blob": "05c0b40b54085965ed8cae8741138a6631e1d659",
+    "test_blob": "bb6a8c31b28d6a870441a26463038b3b30f67bb0",
+    "proof_path": "carr-library/docs/evidence/ci-private-windows-owner-source-repair-20261128.json",
+    "proof_blob": "f329756e5331d73e33ca66238a335ff7b928293e",
+    "status": "SOURCE_GO_NOT_EXECUTED",
+    "behavior": "The selected Windows owner and actual sibling cleanup module share one private package with verified origins before launch. CI normal settlement delegates to that exact loaded owner's retained-member barrier before releasing spools/report paths.",
+    "cleanup_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+    "envelope_seconds": 10,
+    "maximum_attempts": 2,
+    "maximum_attempt_seconds": 5,
+    "retry_exception": "subprocess.TimeoutExpired only",
+    "posix_branch_byte_exact": true,
+    "ci_test_cases_both_platforms": 65,
+    "ci_runner_windows_cases": 65,
+    "ci_runner_linux_cases": 66,
+    "separate_linux_fork_cases": 1,
+    "ci_runner_oracle_byte_exact": true,
+    "older_timeout_original_handle_wait_strengthened_to_ms": 0,
+    "existing_spool_original_handle_wait_ms": 0,
+    "test_case_identities_unchanged": true
   },
   "descendant_observer": {
     "component": "fa2e9d4214742749a65ba24db48e82a0e490c451",
@@ -188,65 +300,8 @@
     "no_test_grace_period_or_retry": true
   },
   "all_original_selected_test_functions_retained": true,
-  "main_and_v3_function_populations_unchanged": false,
-  "full_runtime_acceptance": "NOT_RUN",
-  "full_platform": "NOT_QUALIFIED",
-  "refs_changed_by_source_component": false,
-  "prelaunch_review_correction": {
-    "unlaunched_predecessor": "d4aa2f6208df9bbe0ce97d7b94ead60f4135fdbb",
-    "source_finding": "The unchanged parallel ci_check relay may append a suite verdict immediately after another suite's pytest dot. Reuse the existing main2122 boundary-aware verdict expression exactly, preserving all complete Counter and zero-failure/zero-skip predicates.",
-    "original_pattern": "receipts=re.findall(r'^(PASS|FAIL): ([^\\r\\n]+): junit_passed=(\\d+), failed=(\\d+), skipped=(\\d+), pytest_exit=(-?\\d+)$',text,re.M)",
-    "current_pattern": "receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\\r\\n]+): junit_passed=(\\d+), failed=(\\d+), skipped=(\\d+), pytest_exit=(-?\\d+)$',text,re.M)",
-    "application_or_oracle_change": false,
-    "runtime": "NOT_RUN"
-  },
-  "previous_design": {
-    "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
-    "path": "carr-library/docs/evidence/canonical-repaired-source-validation-design-20261128.json",
-    "status": "historical25-module/733-case declaration; its run remains immutable",
-    "git_blob": "c900056c5fa1d07a6fd55a36c210bc5a2be8d1b2"
-  },
-  "prior_repaired_source_validation": {
-    "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
-    "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
-    "run": 46164741779,
-    "job": 141039666924,
-    "status_at_preparation": "queued",
-    "modified_or_cancelled": false,
-    "missing_successor_scope": "This prior source predates retained Job-member waits and the added19 cases; no result transfers to the successor."
-  },
-  "production_cleanup": {
-    "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
-    "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
-    "source_path": "carr-library/src/carr_library/audio/windows_process.py",
-    "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
-    "canonical_reuse": {
-      "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
-      "path": "carr-library/src/carr_library/audio/windows_job.py",
-      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
-    },
-    "scope": "Reuse canonical per-member identity waits inside the existing stdlib _Job owner. Normal cleanup captures/verifies private Job members, terminates only those handles, waits them and repeats for late descendants without initial bulk termination.",
-    "bounds": {
-      "attempt_seconds_max": 5,
-      "member_inventory_cap": 65536,
-      "cumulative_retained_handle_cap": 65536,
-      "inventory_growth_checks_shared_deadline": true,
-      "uncertain_handles_retained": true
-    },
-    "unchanged": [
-      "stdlib launch/proxy",
-      "launch-failure fallback",
-      "read-only active_job_processes",
-      "fa2 exact original-descendant observer"
-    ],
-    "scope_limit": "The constructor-failure fallback remains byte-exact; this component does not extend normal-settlement qualification to a partially initialized Popen.",
-    "reviews": {
-      "root": "SOURCE_GO_NOT_EXECUTED",
-      "native": "SOURCE_GO_NOT_EXECUTED",
-      "payload": "SOURCE_GO_NOT_EXECUTED",
-      "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
-    }
-  },
+  "main_workflow_byte_exact": true,
+  "current_v3_oracle_not_yet_rebound": true,
   "final_census_reconciliation": {
     "status": "REQUIRED_AFTER_ACTUAL_COLLECTION_BEFORE_FINAL_FULL_COHORT",
     "retained_historical_counts": {
@@ -255,61 +310,81 @@
       "installed_cases": 10296,
       "all_collected_module_cases": 14613
     },
-    "source_declared_added_cases": 19,
+    "source_declared_added_cases": 31,
     "conditional_counts": {
       "source_modules": 548,
-      "source_cases": 13215,
+      "source_cases": 13227,
       "source_selectors": 550,
-      "source_executed_cases": 14101,
       "installed_modules": 421,
-      "installed_cases": 10315,
+      "installed_cases": 10327,
       "installed_selectors": 425,
+      "source_executed_cases": 14113,
       "all_collected_modules": 662,
-      "all_collected_cases": 14632,
+      "all_collected_cases": 14644,
       "all_collected_qualified_owners": 681
     },
     "tracked_test_inventory": {
       "files": 662,
-      "changed_from_efca": 27,
-      "unchanged_from_efca": 635
+      "changed_from_efca": 28,
+      "unchanged_from_efca": 634
     },
     "selected_changed_scope": {
-      "source_modules": 27,
-      "source_unique_cases": 796,
-      "source_weighted_events": 954,
+      "source_modules": 28,
+      "source_unique_cases": 873,
+      "source_weighted_events": 1031,
       "installed_modules": 26,
-      "installed_cases": 777,
-      "source_only_native_launcher_cases": 19
+      "installed_cases": 789,
+      "source_only_cases": 84,
+      "source_only_modules": {
+        "tests.packaging.test_native_launcher": 19,
+        "tests.packaging.test_ci_check": 65
+      }
     },
     "inventory_note": "The662 tracked test files and662 historically collected module identities are different sets; retain the three advisory uncollected files and three collected UI probe modules.",
-    "main_workflow_byte_exact": true,
-    "current_v3_oracle_not_yet_rebound": true,
-    "reader_targets": null
+    "reader_rebind": {
+      "changed_test_blobs": 28,
+      "changed_individual_source_pins": [
+        "carr-library/packaging/build_windows_bundle.py",
+        "carr-library/scripts/ci_check.py",
+        "carr-library/scripts/v3_acceptance_oracles.json after actual collection"
+      ],
+      "census_documents": 4,
+      "targets": null
+    },
+    "actual_census_sha256": null
   },
   "root_composition_review": {
-    "source": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
-    "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
     "status": "SOURCE_GO_NOT_EXECUTED",
-    "exactInverseHunks": 18,
-    "exactInverseFiles": 5,
-    "applicationModifiedPaths": 1,
-    "testModifiedPaths": 4,
-    "wholeOriginalFunctionIdentitiesRetained": true,
-    "newCases": 19,
-    "newFunctions": 9,
-    "canonicalReuseBlob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
-    "mainWorkflowUnchanged": true
+    "native": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
+    "ci": "e0648004199fbeb98071d99ffe97bc9955487048",
+    "sourceParent": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "inverseHunks": 15,
+    "inverseFiles": 4,
+    "normalMemberHelpersUnchanged": true,
+    "normalSettleUnchanged": true,
+    "posixCiUnchanged": true,
+    "constructorAddedCases": 12,
+    "constructorAddedFunctions": 8,
+    "ciTestCases": 65,
+    "ciLinuxAggregate": 66,
+    "ciTightenedRetainedHandleWait": 0,
+    "ciEnvelopeSeconds": 10,
+    "ciAttemptSeconds": 5,
+    "ciMaximumAttempts": 2
   },
   "workflow_review": {
-    "selectors": 27,
-    "declaredCases": 796,
-    "bytes": 23609,
-    "sha256": "246b5398345b2023cfada8ebc5480d5b063a8ab8f5492d194f2541c45b53511d",
+    "selectors": 28,
+    "declaredCases": 873,
+    "bytes": 23657,
+    "sha256": "cb4e19f657fc2103bf325e0519187dade5f7615291eb590b65238bd39671056a",
     "prerequisiteBlocksExact": true,
     "prerequisiteBlockSha256": "76a776089455ea9b7bfcc746abd454d263e5d1d50cb374c71a0cc104bd50a5fa",
-    "timeLimitsAndParserRetained": true,
-    "actualCollection": "NOT_RUN",
     "prerequisiteBlocksUtf8Bytes": 15253,
-    "sameMainBlocks": true
-  }
+    "entire_prior_pre_suites_prefix_exact": true,
+    "timeLimitsAndParserRetained": true,
+    "actualCollection": "NOT_RUN"
+  },
+  "full_runtime_acceptance": "NOT_RUN",
+  "full_platform": "NOT_QUALIFIED",
+  "refs_changed_by_source_component": false
 }

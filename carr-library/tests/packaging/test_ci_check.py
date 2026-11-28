@@ -32,6 +32,7 @@ class CIEntrypointTests(unittest.TestCase):
             owner = root / 'src' / 'carr_library' / 'audio' / 'windows_process.py'
             owner.parent.mkdir(parents=True)
             shutil.copyfile(WINDOWS_OWNER, owner)
+            shutil.copyfile(WINDOWS_OWNER.with_name('cleanup.py'), owner.with_name('cleanup.py'))
             fixture = root / fixture_path
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(source, encoding='utf-8')
@@ -398,7 +399,7 @@ def test_local_only(request):
                 self.assertTrue(all(not directory.exists() for directory in directories))
                 self.assertTrue(all(process.returncode is not None for process in processes))
                 if kernel is not None:
-                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 5000), 0)
+                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 0), 0)
                 elif previous_subreaper is not None:
                     deadline = time.monotonic() + 5
                     while True:
