@@ -1,0 +1,275 @@
+name: CARR signed HTTPS repository controls
+
+on:
+  push:
+    branches: ['carr/ci-signed-https-20261128']
+    paths:
+      - carr-library/**
+      - .github/workflows/signed-https-diagnostic.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-signed-https-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} signed HTTPS source 324 and installed 324
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 190
+    # Seven complete modules per mode retain the existing 600-second child cap.
+    # Only the exact TLS suite receives numeric-loopback admission; six stay offline.
+    # 3 + 5 + 2 + 20 + 75 + 75 + 2 + 3 = 185 minutes, plus 5 minutes job reserve.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and all seven case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -p signed-https-results
+          git rev-parse HEAD > signed-https-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > signed-https-results/tested-tree.txt
+          python -I -B - <<'PY' | tee signed-https-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/security/update_handoff.py":"3625f399f7fb7a34585e4cfd5b8319249ecac3c2","src/carr_library/security/update_host.py":"92a1c1e59c53a00e32c5b68eddfbc910dde0beb2","src/carr_library/security/controller.py":"b26b796732711bb9eeaf7f4975dc7151b292b269","src/carr_library/ui/trust_status.py":"3d82a2d9c38e692862a64729350dc7cb617d55d0","src/carr_library/ui/desktop_app.py":"e0a22fd3d8711659b5ac5bed68b85ef14e1a0823","src/carr_library/__main__.py":"5d59d51884031cb4bbf8fcffcb0c24a208e8734f","tests/security/test_update_handoff.py":"b0e07c3a22a5cede2aa23c84e3ccf6a3af45091b","tests/security/test_update_controller_actions.py":"d701c5c7312911e743eb59615ab025a6cd6ada27","tests/security/test_update_ui.py":"6581b133ce161372c7634cdd63a312f328074b81","docs/MANAGED_UPDATES.md":"2a063fa367d5cc0b4a0894d855dfe7cb3bae7cff","tests/security/__init__.py":"8b137891791fe96927ad78e64b0aad7bded08bdc","tests/security/conftest.py":"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18","tests/security/test_managed_installation.py":"3f0b6e89fd172d3cbb9e8d8b59d9536d08d940ec","packaging/windows_installer/build_setup.py":"7546c3c8b2601a5099143ab1d2231a3c02fd704b","packaging/windows_installer/create_update_target.py":"347846c571030fb30ee809562985ab643c644b6b","packaging/windows_installer/maintenance.py":"61ce446587afc47802c7a375f5623aad69def497","packaging/windows_installer/setup.iss.in":"4b8ad93718e4e04e088478648247552ca1969ac8","packaging/create_delivery.py":"6b105aee0643d3afcac8342a067960d4f30d25ef","packaging/install_windows.py":"e3e7dacdf7cabb8041813525d3749a7572c114ea","src/carr_library/installation_lease.py":"0114cc74398d3846d64babf8eb8cf3996b46e99d","src/carr_library/managed_installation.py":"b68013ba422d40dc0daa5c9be68bd5447af2d0bf","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","scripts/ci_check.py":"15738b819ab50549783667b1e15edcbcc379f674","pyproject.toml":"a18022c687a50f781007a05394a3d92927623448","packaging/trusted-client.lock":"6c4b48ac09572dc259d62d0d801057ab47c04583","src/carr_library/security/_files.py":"eecd5c75f606741d3457ed8aef57f86556230538","src/carr_library/security/anchors.py":"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5","src/carr_library/security/credentials.py":"6c712c24c78b70e072fe4424c477677153338598","src/carr_library/security/boundary.py":"86966ed2abf4350419e87a7eaa10e2c842c4da12","src/carr_library/security/installation.py":"68e0c5d6a7116114597d7cbf55652706d1ffa3f1","src/carr_library/security/managed_installation.py":"e748b475fc1f0bf90c672848b72766f2464019fe","src/carr_library/security/updates.py":"0b61a0e7311258c1d80f09bef446b861b6c1b55e","src/carr_library/security/windows_registration.py":"26c0438eaeb094d67d6f4de2006785d059ffe9c4","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/model_manifest.py":"9e2cb3346ff5439e35427bb1ba46236d093fe53d","src/carr_library/native_file_metadata.py":"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a","src/carr_library/operations/_state.py":"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b","src/carr_library/ingest/writer_guard.py":"2445a40f97cdb45bd590e64da415a18fae31ce54","src/carr_library/backup_files.py":"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972","src/carr_library/backup_capacity.py":"e281ab50c9c34d104367c9765d0585f5b004e68f","src/carr_library/operations/policy_backup.py":"2eb505330a6367fc549de26cf86e095b0ed77785","src/carr_library/application.py":"ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442","src/carr_library/ui/save_all.py":"b255b86315f78c17dce26928424b8fea63c18587","src/carr_library/library_backup.py":"acc61b61d195a3894bf1cc7e67a17694c65bf899","src/carr_library/security/__main__.py":"57dab15a19531f415ec480d66c9b4840d45881bf","src/carr_library/operations/broker.py":"bb33e919c14fee2fd0fd9d9bd9a0fe0e5768042b","src/carr_library/storage/revisions.py":"b1b72dccbedc118cfb0c942661049b359e617457","tests/security/test_managed_host.py":"b61e24a9f8dca7dc17322436067a2eef3827984b","src/carr_library/security/update_https.py":"4fa2200b461481de82592c79928883b2d534608b","tests/security/test_update_https.py":"5add1231db9b3c80a2b1c3283b62b9d10f34117f","tests/loopback/test_update_repository_https.py":"8fbb3bb5f66182dade0f433d77328168b1f4abf0","tests/security/test_updates.py":"296ddf9f7a2c3a93a3f31acc42a90dbe1e5c48c0","tests/packaging/test_ci_check.py":"b5a51b4afb1c1f510f18a4ecf65a12ed538f696d","tests/__init__.py":"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331","src/carr_library/offline_policy.py":"8af7970729ebdbad82c2ebc6888b78efd140bbe5"}''')
+          names = json.loads(r'''{"tests/security/test_update_https.py":["test_repository_origin_and_base_cannot_be_reinterpreted","test_canonical_origin_and_base_remain_exact","test_tuf_object_text_cannot_change_origin_namespace_or_path","test_only_valid_bounded_public_ca_pem_is_admitted","test_deadline_must_be_finite_and_explicit","test_schema_two_admits_only_explicit_network_policy_without_contact_or_authority","test_online_check_and_download_require_a_true_per_operation_choice","test_same_configured_client_still_accepts_a_selected_offline_signed_repository","test_configured_client_refuses_another_origin_before_contact","test_current_controller_rejects_replaced_transport_policy","test_schema_two_refusals_happen_before_cache_or_handoff","test_actual_online_button_defaults_no_and_decline_starts_no_job","test_actual_online_button_carries_consent_only_to_the_explicit_checked_origin","test_actual_stale_online_dialog_cannot_prompt_or_dispatch","test_schema_two_never_authorizes_a_network_address_inside_the_maintenance_request"],"tests/loopback/test_update_repository_https.py":["test_real_tls_signed_download_retains_same_capability_and_network_free_handoff","test_real_schema_two_controller_checks_and_downloads_but_does_not_start_apply","test_real_tls_refuses_untrusted_or_wrong_hostname_certificate_before_http","test_ambient_proxy_cookie_keylog_and_ca_settings_cannot_change_the_direct_request","test_real_redirect_is_refused_without_second_origin_or_target_publication","test_real_http_role_bounds_and_framing_refuse_before_a_release","test_tls_success_never_replaces_real_tuf_signature_freshness_or_target_checks","test_cancelled_real_target_keeps_verified_prefix_and_new_client_resumes","test_whole_deadline_terminates_real_slow_headers_drip_and_tls_handshake","test_cancel_during_real_blocked_tls_handshake_reaps_owned_child","test_blocked_dns_inside_the_real_owned_worker_cannot_outlive_parent_operation","test_numeric_loopback_policy_denies_external_hosts_before_any_child","test_request_budget_is_shared_across_the_same_tuf_operation","test_metadata_requests_share_one_deadline_instead_of_resetting_each_response","test_interrupted_http_target_retains_inactive_bytes_for_full_tuf_reverification","test_chunked_identity_http_body_still_passes_full_signed_target_verification","test_tuf_length_refusal_closes_live_stream_and_reaps_real_child","test_current_signed_metadata_rollback_is_refused_over_real_tls","test_changed_local_worker_request_cannot_change_the_parent_approved_network_scope","test_current_signed_target_length_caps_the_real_worker_before_excess_spooling"],"tests/security/test_updates.py":["test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review","test_signed_wrong_product_channel_schema_or_downgrade_is_refused","test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name","test_tuf_rejects_expired_and_rolled_back_timestamp","test_tuf_rejects_mixed_metadata_and_tampered_target","test_tuf_root_rotation_requires_previous_and_new_authority","test_local_fetcher_has_no_network_or_redirect_fallback","test_cancelled_download_leaves_no_published_package","test_linked_repository_target_rejected","test_fetcher_resource_cap_is_independent_of_signed_length","test_cancelled_actual_copy_retains_inert_prefix_and_fresh_client_appends_only_suffix","test_fresh_python_process_resumes_real_prefix_with_same_independent_root","test_complete_unpublished_copy_remains_inert_until_fresh_full_verification","test_non_aligned_crash_prefix_is_compared_before_resuming_actual_suffix","test_changed_retained_prefix_refuses_without_publishing_or_overwriting_it","test_changed_repository_bytes_cannot_complete_a_retained_download","test_changed_signed_target_requires_new_review_and_does_not_reuse_old_partial_authority","test_expired_fresh_metadata_refuses_before_resuming_existing_bytes","test_linked_or_nonfile_partial_is_not_opened_for_resume","test_partial_mutation_during_resumed_copy_fails_before_target_publication","test_existing_cache_lock_excludes_a_second_resume_owner","test_low_disk_refusal_retains_original_checkpoint","test_complete_cache_is_reused_without_reopening_payload_and_cancellation_still_wins","test_cancellation_during_final_full_hash_verification_prevents_publication","test_late_partial_mutation_during_real_tuf_verification_preserves_foreign_bytes"],"tests/security/test_update_handoff.py":["test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target","test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change","test_same_byte_runtime_root_replacement_never_reuses_owner_configuration","test_owner_configuration_changes_are_refused_before_launch","test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it","test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped","test_only_actual_close_boolean_can_commit_the_exact_owned_handoff","test_visible_commit_survives_postpublication_error_without_terminating_host","test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation","test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction","test_external_host_failure_retains_exact_existing_rollback_and_backup","test_external_host_recovery_finishes_already_committed_b_without_rollback","test_real_application_child_excludes_host_until_its_own_lease_is_released","test_runtime_manifest_survives_only_outside_every_managed_payload","test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library","test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides","test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority","test_sealed_venv_launch_rechecks_each_real_identity_after_review","test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child","test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership","test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics","test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner","test_configuration_requires_both_distinct_protected_identities_before_any_handoff","test_configured_host_arguments_are_the_same_fixed_two_store_cli_contract","test_configuration_cannot_add_an_arbitrary_maintenance_import_path","test_actual_fixed_loader_runs_only_inside_the_complete_configured_runtime","test_borrowed_installation_lease_refuses_wrong_or_expired_native_owners","test_configured_host_reuses_actual_cli_factory_current_schema_two_stores_and_broker","test_missing_pending_credential_refuses_before_schema_open_or_program_changes","test_actual_fresh_factory_helper_owns_native_rollback_and_releases_its_lease"],"tests/security/test_update_controller_actions.py":["test_unconfigured_status_never_creates_update_authority_or_contacts_a_site","test_explicit_current_library_obtains_only_actual_tuf_package_capability","test_wrong_library_is_refused_before_creating_update_cache","test_stale_same_byte_directory_scope_refuses_before_client_or_handoff","test_update_check_outage_preserves_reading_permission_and_starts_no_apply","test_local_apply_never_reinterprets_network_configuration","test_controller_requires_the_real_current_handoff_service","test_apply_cannot_change_the_independently_selected_download_policy","test_malformed_optional_path_preserves_actual_desktop_startup_boundary","test_missing_trusted_runtime_refuses_configuration_before_cache_and_preserves_desktop","test_changed_trusted_runtime_version_refuses_before_constructing_update_client","test_real_trusted_runtime_admission_loads_no_authority_or_network","test_default_private_status_does_not_load_optional_update_dependencies","test_missing_tuf_entrypoint_refuses_before_advertising_configured_updates"],"tests/security/test_update_ui.py":["test_current_run_job_returns_its_real_future_and_preserves_delivery","test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host","test_close_refusal_reaps_real_prepared_host_without_commit","test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner","test_forced_close_drains_the_actual_current_worker_before_application_lease_exit","test_cancellation_after_prepare_and_before_delivery_never_commits","test_original_native_loop_error_survives_real_owned_cleanup","test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge","test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker"],"tests/packaging/test_ci_check.py":["CIEntrypointTests.test_pass","CIEntrypointTests.test_offline_gate_blocks_connections_and_name_resolution","CIEntrypointTests.test_failure_not_green","CIEntrypointTests.test_empty_not_green","CIEntrypointTests.test_skipped_not_green","CIEntrypointTests.test_missing_suite_not_hidden_by_passing_suite","CIEntrypointTests.test_inherited_pytest_addopts_cannot_turn_failure_green","CIEntrypointTests.test_outside_tree_rejected","CIEntrypointTests.test_explicit_nonstrict_xpass_not_green","CIEntrypointTests.test_xfail_not_green","CIEntrypointTests.test_mixed_pass_xpass_not_green","CIEntrypointTests.test_inactive_xfail_marker_allows_pass","CIEntrypointTests.test_parallel_workers_are_real_independent_processes","CIEntrypointTests.test_parallel_missing_suite_cannot_hide_passing_suite","CIEntrypointTests.test_parallel_skips_remain_failed_required_suites","CIEntrypointTests.test_parallel_failures_remain_failed_required_suites","CIEntrypointTests.test_worker_limit_is_explicit_and_bounded","CIEntrypointTests.test_transient_report_cleanup_permission_error_is_retried_before_pass","CIEntrypointTests.test_persistent_report_cleanup_permission_error_is_named_and_never_passes","CIEntrypointTests.test_report_cleanup_permission_error_preserves_original_timeout","CIEntrypointTests.test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed","CIEntrypointTests.test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup","CIEntrypointTests.test_numeric_loopback_requires_the_explicit_fixture_path","CIEntrypointTests.test_inherited_loopback_environment_does_not_change_default_offline_policy","CIEntrypointTests.test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings","CIEntrypointTests.test_owned_runner_accepts_probe_directory_and_explicit_timeout","CIEntrypointTests.test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence","CIEntrypointTests.test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close","CIEntrypointTests.test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup","CIEntrypointTests.test_control_signals_propagate_only_after_real_spooled_child_quiescence","CIEntrypointTests.test_actual_spool_close_errors_preserve_timeout_and_control_signals","CIEntrypointTests.test_actual_spool_close_error_cannot_turn_success_into_a_pass","InstalledIdentityTests.test_declared_wheel_python_excludes_unshipped_developer_probe","InstalledIdentityTests.test_changed_shipped_python_is_rejected","InstalledIdentityTests.test_missing_shipped_python_is_rejected","InstalledIdentityTests.test_unexpected_installed_python_is_rejected","InstalledIdentityTests.test_source_shadowing_is_rejected","InstalledIdentityTests.test_missing_application_root_cannot_shrink_installed_verification","InstalledIdentityTests.test_installed_sync_caller_runs_real_origin_and_offline_child_contract","InstalledIdentityTests.test_installed_sync_caller_cannot_bypass_changed_installed_bytes"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = []
+              for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body:
+                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_'):
+                      actual.append(node.name)
+                  elif isinstance(node, ast.ClassDef):
+                      actual.extend(node.name + '.' + child.name for child in node.body
+                                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)) and child.name.startswith('test_'))
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          assert len(packaged) == 398
+          print(json.dumps({'status': 'PASS', 'component': '71e7f63104501af426eacb5305beb65d734e3655',
+                            'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+          cat > signed-https-results/run-required.py <<'PY'
+          from contextlib import contextmanager
+          import hashlib
+          import importlib.util
+          import json
+          from pathlib import Path
+          import sys
+          
+          mode = sys.argv.pop(1)
+          if mode not in ('source', 'installed') or (mode == 'installed') != ('--installed' in sys.argv):
+              raise SystemExit('Invalid required-suite evidence mode')
+          source = Path('scripts/ci_check.py').resolve(strict=True)
+          raw = source.read_bytes()
+          if hashlib.sha256(raw).hexdigest() != 'cd5175d60156dfa470835e1ec8d8dc1f78f161373fb6fadd9f0bf6baee8a7964':
+              raise SystemExit('Required runner does not match the reviewed source')
+          spec = importlib.util.spec_from_file_location('_signed_https_required', source)
+          runner = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(runner)
+          if runner.SUITE_TIMEOUT_SECONDS != 600:
+              raise SystemExit('Required suite deadline changed')
+          destination = Path('signed-https-results') / mode
+          destination.mkdir(exist_ok=True)
+          selected = ["tests/security/test_update_https.py","tests/loopback/test_update_repository_https.py","tests/security/test_updates.py","tests/security/test_update_handoff.py","tests/security/test_update_controller_actions.py","tests/security/test_update_ui.py","tests/packaging/test_ci_check.py"]
+          original = runner._report_directory
+          
+          @contextmanager
+          def retain_report(suite):
+              if suite not in selected:
+                  raise RuntimeError('Unexpected source suite report')
+              with original(suite) as directory:
+                  try:
+                      yield directory
+                  finally:
+                      report = Path(directory) / 'junit.xml'
+                      if report.is_file():
+                          with report.open('rb') as stream:
+                              value = stream.read(2 * 1024 * 1024 + 1)
+                          if not value or len(value) > 2 * 1024 * 1024:
+                              raise RuntimeError('Required raw JUnit exceeds its evidence bound')
+                          output = destination / (Path(suite).name + '.xml')
+                          with output.open('xb') as stream:
+                              stream.write(value)
+                          print('RAW_JUNIT=' + json.dumps({'mode': mode, 'suite': suite,
+                                'bytes': len(value), 'sha256': hashlib.sha256(value).hexdigest()},
+                                sort_keys=True), flush=True)
+          
+          runner._report_directory = retain_report
+          raise SystemExit(runner.main())
+          PY
+
+      - name: Install this exact application with its test dependencies
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,trusted-client]'
+          python -m pip check
+          python -m pip list --format=json > signed-https-results/installed-packages.json
+      - name: Require all seven source suites and 324 cases
+        id: source
+        timeout-minutes: 75
+        run: |
+          set -euo pipefail
+          set +e
+          python -I -B signed-https-results/run-required.py source --jobs 1 tests/security/test_update_https.py tests/security/test_updates.py tests/security/test_update_handoff.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_ci_check.py 2>&1 | tee signed-https-results/source-offline.txt
+          offline_status=("${PIPESTATUS[@]}")
+          python -I -B signed-https-results/run-required.py source --jobs 1 --allow-loopback tests/loopback/test_update_repository_https.py 2>&1 | tee signed-https-results/source-tls.txt
+          tls_status=("${PIPESTATUS[@]}")
+          set -e
+          test "${offline_status[0]}" -eq 0
+          test "${offline_status[1]}" -eq 0
+          test "${tls_status[0]}" -eq 0
+          test "${tls_status[1]}" -eq 0
+      - name: Require all seven isolated installed suites and 324 cases
+        id: installed
+        timeout-minutes: 75
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          set +e
+          python -I -B signed-https-results/run-required.py installed --installed --jobs 1 tests/security/test_update_https.py tests/security/test_updates.py tests/security/test_update_handoff.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_ci_check.py 2>&1 | tee signed-https-results/installed-offline.txt
+          offline_status=("${PIPESTATUS[@]}")
+          python -I -B signed-https-results/run-required.py installed --installed --jobs 1 --allow-loopback tests/loopback/test_update_repository_https.py 2>&1 | tee signed-https-results/installed-tls.txt
+          tls_status=("${PIPESTATUS[@]}")
+          set -e
+          test "${offline_status[0]}" -eq 0
+          test "${offline_status[1]}" -eq 0
+          test "${tls_status[0]}" -eq 0
+          test "${tls_status[1]}" -eq 0
+      - name: Require 324 actual cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee signed-https-results/verdict.json
+          import hashlib, json, pathlib, re, tomllib, xml.etree.ElementTree as ET
+          root = pathlib.Path('signed-https-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/security/test_update_https.py":86,"tests/loopback/test_update_repository_https.py":31,"tests/security/test_updates.py":45,"tests/security/test_update_handoff.py":69,"tests/security/test_update_controller_actions.py":37,"tests/security/test_update_ui.py":16,"tests/packaging/test_ci_check.py":40}''')
+          assert len(expected) == 7 and sum(expected.values()) == 324
+          results = {}
+          for mode in ('source', 'installed'):
+              actual = []
+              for group in ('offline', 'tls'):
+                  wanted = {name: count for name, count in expected.items()
+                            if name.startswith('tests/loopback/') == (group == 'tls')}
+                  raw = (root / (mode + '-' + group + '.txt')).read_bytes()
+                  assert len(raw) <= 16 * 1024**2
+                  text = raw.decode('utf-8', 'strict')
+                  rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+                  assert len(rows) == len(wanted) and {name: int(count) for name, count, _ in rows} == wanted, (mode, group, rows)
+                  completion = f'Required suites complete: {len(wanted)}; passed={len(wanted)}; failed=0'
+                  assert text.count(completion) == 1
+                  if mode == 'installed':
+                      identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                      assert len(identity_rows) == len(wanted) and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+                  for name, count, seconds in rows:
+                      value = (root / mode / (pathlib.Path(name).name + '.xml')).read_bytes()
+                      assert 0 < len(value) <= 2 * 1024**2
+                      cases = list(ET.fromstring(value).iter('testcase'))
+                      assert len(cases) == int(count) and all(not any(c.find(tag) is not None for tag in ('failure', 'error', 'skipped')) for c in cases), (mode, name)
+                      actual.append({'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds),
+                                     'junit_bytes': len(value), 'junit_sha256': hashlib.sha256(value).hexdigest()})
+              assert len(actual) == 7 and sum(row['passed'] for row in actual) == 324
+              results[mode] = actual
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'network_scope': 'one exact numeric-loopback TLS suite; all other suites offline',
+                            'external_https_endpoint': 'NOT_CONFIGURED',
+                            'configured_apply_native_cycle': 'SEPARATE_REQUIRED_GATE',
+                            'production_publisher': 'NOT_CONFIGURED', 'authenticode': 'NOT_CLAIMED',
+                            'native_ui': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-signed-https-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/signed-https-results/tested-commit.txt
+            carr-library/signed-https-results/tested-tree.txt
+            carr-library/signed-https-results/before-source.json
+            carr-library/signed-https-results/installed-packages.json
+            carr-library/signed-https-results/source-*.txt
+            carr-library/signed-https-results/installed-*.txt
+            carr-library/signed-https-results/source/*.xml
+            carr-library/signed-https-results/installed/*.xml
+            carr-library/signed-https-results/run-required.py
+            carr-library/signed-https-results/verdict.json
+          if-no-files-found: error
+          retention-days: 7
+
