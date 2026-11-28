@@ -1079,30 +1079,90 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self,path):
-        path = Path(path)
+        if self._closing:
+            return False
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return False
+        from ..ingest.writer_guard import _private_root, _regular_if_present
+
+        path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+
+        def selected_identity():
+            # Bind the selected existing objects, not a later directory/catalog
+            # at the same spelling. Ordinary Open still permits schema upgrades.
+            root = _private_root(path)
+            catalog = root / 'library.sqlite'
+            _regular_if_present(catalog)
+            directory_info, catalog_info = root.lstat(), catalog.lstat()
+            return (root, directory_info.st_dev, directory_info.st_ino,
+                    catalog_info.st_dev, catalog_info.st_ino)
+
+        selected = selected_identity()
+        library = self.library
+        library_root = library.root
+        ranker = library.semantic_ranker
         if not self._confirm():
             return False
-        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
-        if self.remember_data_dir is not None:
-            self.remember_data_dir(candidate.root)
-        self._drop()
-        self.library = candidate
-        progress = getattr(self, 'operation_progress', None)
-        if progress is not None:
-            progress.change_root()
-        if getattr(self, 'keyboard_commands', None) is not None:
-            self.keyboard_commands.change_root(candidate.root)
-        self.list_scopes = candidate.list_scopes
-        keyboard = getattr(self, 'keyboard_commands', None)
-        keyboard_notice = keyboard.load_notice if keyboard is not None else ''
-        self.refresh_scopes()
-        if self.scopes:
-            self.choice.SetSelection(0)
-            self.open_selected()
-        self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
-        return True
+        if self._closing or self.working:
+            return False
+        if self.library is not library or library.root != library_root:
+            raise ValueError('The current library folder changed. Choose the folder again.')
+
+        def require_selected():
+            if selected_identity() != selected:
+                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
+
+        require_selected()
+        cancel_event = self.cancel_event
+
+        def stopped():
+            # The worker reads Python state only, never native controls.
+            return (cancel_event.is_set() or self._closing or self.library is not library
+                    or library.root != library_root)
+
+        def cancelled_after_validation():
+            return InterruptedError('Library validation finished; opening was cancelled. '
+                                    'Any completed schema upgrade was retained.')
+
+        def prepare():
+            if stopped():
+                raise InterruptedError('Opening the library folder was cancelled before validation.')
+            require_selected()
+            # LibraryApp closes its SQLite connection and writer guard before
+            # returning. Its per-library cache retains no connection or worker.
+            candidate = LibraryApp(path, semantic_ranker=ranker)
+            if stopped():
+                raise cancelled_after_validation()
+            require_selected()
+            return candidate
+
+        def opened(candidate):
+            if stopped():
+                self.report(str(cancelled_after_validation()))
+                return
+            require_selected()
+            if self.remember_data_dir is not None:
+                self.remember_data_dir(candidate.root)
+            self._drop()
+            self.library = candidate
+            progress = getattr(self, 'operation_progress', None)
+            if progress is not None:
+                progress.change_root()
+            if getattr(self, 'keyboard_commands', None) is not None:
+                self.keyboard_commands.change_root(candidate.root)
+            self.list_scopes = candidate.list_scopes
+            keyboard = getattr(self, 'keyboard_commands', None)
+            keyboard_notice = keyboard.load_notice if keyboard is not None else ''
+            self.refresh_scopes()
+            if self.scopes:
+                self.choice.SetSelection(0)
+                self.open_selected()
+            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+
+        return self.run_job('Checking library folder before opening', prepare, opened) is not None
 
     def open_library_folder(self,event):
         dialog = wx.DirDialog(self,'Choose an existing research-library data folder')

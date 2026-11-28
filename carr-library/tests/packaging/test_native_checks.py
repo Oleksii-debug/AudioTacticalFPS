@@ -443,3 +443,117 @@ def test_trusted_client_stays_unexecuted_after_earlier_native_failure(tmp_path, 
     report = native_checks.check_native_dependencies(tmp_path)
     assert report['status'] == 'FAIL' and report['trusted_client']['status'] == 'NOT_RUN'
     assert 'carr_library.security.updates' not in events
+
+
+def detector_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'][native_checks.OCR_LANGUAGE_WHEEL] = native_checks.OCR_LANGUAGE_SHA256
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def detector_imports(monkeypatch, events, *, failure=None):
+    original = native_checks.import_module
+    identity = {'policy': 'py3langid-0.4.0-bounded-v1', 'package': 'py3langid',
+                'version': '0.4.0', 'model_bytes': 4586720,
+                'model_sha256': 'f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963'}
+
+    def verify():
+        events.append('detector_identity')
+        if failure == 'changed-model':
+            raise RuntimeError('The pinned detector model changed.')
+        return identity
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Installation instantiated an OCR language classifier.')
+
+    def load(name):
+        if name == 'numpy':
+            events.append(name)
+            if failure == 'missing-numpy':
+                raise ImportError('The reviewed numerical runtime is absent.')
+            return SimpleNamespace(__version__='1.26.4' if failure == 'wrong-numpy' else '2.3.5')
+        if name == 'numpy._core._multiarray_umath':
+            events.append(name)
+            return SimpleNamespace()
+        if name == 'carr_library.extract.language_detection':
+            events.append(name)
+            return SimpleNamespace(detector_identity=verify, Detector=forbidden)
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    return identity
+
+
+def test_sealed_ocr_detector_verifies_identity_without_language_inference(tmp_path, monkeypatch):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    identity = detector_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-4:] == ['numpy', 'numpy._core._multiarray_umath',
+                           'carr_library.extract.language_detection', 'detector_identity']
+    assert report['ocr_language_detection'] == {
+        'status': 'PASS', 'identity': identity, 'numpy': '2.3.5', 'inference': 'NOT_RUN'}
+    assert report['ocr']['status'] == 'NOT_INCLUDED'
+    assert report['checks'][-1] == 'Automatic OCR language detector identity'
+
+
+@pytest.mark.parametrize('kind', ['changed-hash', 'foreign-version', 'case-alias', 'duplicate-wheel'])
+def test_unreviewed_ocr_detector_wheel_refuses_before_numerical_import(tmp_path, monkeypatch, kind):
+    manifest = detector_bundle(tmp_path)
+    name = native_checks.OCR_LANGUAGE_WHEEL
+    if kind == 'changed-hash':
+        manifest['files'][name] = 'e' * 64
+    elif kind == 'foreign-version':
+        manifest['files'][name.replace('0.4.0', '9.0.0')] = manifest['files'].pop(name)
+    elif kind == 'case-alias':
+        manifest['files'][name.replace('/py3langid-', '/PY3LANGID-')] = manifest['files'].pop(name)
+    else:
+        manifest['files'][name.replace('0.4.0', '0.3.0')] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['ocr_language_detection']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Automatic OCR language detector identity'
+    assert 'numpy' not in events and 'carr_library.extract.language_detection' not in events
+    assert report['ocr_language_detection']['inference'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('failure', ['missing-numpy', 'wrong-numpy', 'changed-model'])
+def test_ocr_detector_admission_failure_closes_runtime_and_keeps_inference_unrun(
+        tmp_path, monkeypatch, failure):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events,
+        native_handle=SimpleNamespace(close=lambda: events.append('closed')))
+    detector_imports(monkeypatch, events, failure=failure)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['ocr_language_detection']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Automatic OCR language detector identity'
+    assert ('detector_identity' in events) is (failure == 'changed-model')
+    assert events[-1] == 'closed' and events.count('closed') == 1
+    assert report['ocr_language_detection']['inference'] == 'NOT_RUN'
+
+
+def test_included_ocr_detector_remains_unrun_after_earlier_native_failure(tmp_path, monkeypatch):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL'
+    assert report['ocr_language_detection'] == {'status': 'NOT_RUN', 'inference': 'NOT_RUN'}
+    assert 'numpy' not in events and 'carr_library.extract.language_detection' not in events
+
+
+def test_manual_base_profile_does_not_import_optional_language_detector(tmp_path, monkeypatch):
+    bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert report['ocr_language_detection'] == {'status': 'NOT_INCLUDED', 'inference': 'NOT_RUN'}
+    assert all('numpy' not in name and 'language_detection' not in name
+               for name in events if isinstance(name, str))

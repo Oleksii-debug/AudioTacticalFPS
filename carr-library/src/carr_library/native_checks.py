@@ -27,6 +27,8 @@ TRUSTED_WHEELS = {
     'wheelhouse/securesystemslib-1.6.0-py3-none-any.whl':
         '1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e',
 }
+OCR_LANGUAGE_WHEEL = 'wheelhouse/py3langid-0.4.0-py3-none-any.whl'
+OCR_LANGUAGE_SHA256 = 'c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616'
 TARGET = 'Windows x64 / CPython 3.11'
 NATIVE_MODULES = (
     ('wx desktop extension', 'wx._core'),
@@ -97,6 +99,7 @@ def check_native_dependencies(bundle_root):
               'python': platform.python_version(), 'windows_execution': 'NOT_RUN',
               'native_gui': 'NOT_RUN', 'windows_nvda': 'NOT_RUN', 'checks': [],
               'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},
+              'ocr_language_detection': {'status': 'NOT_INCLUDED', 'inference': 'NOT_RUN'},
               'word': {'status': 'NOT_INCLUDED', 'application': 'NOT_RUN', 'user_document': 'NOT_RUN'},
               'trusted_client': {'status': 'NOT_INCLUDED', 'authority': 'NOT_CONFIGURED',
                                  'activation': 'NOT_RUN'}}
@@ -114,6 +117,10 @@ def check_native_dependencies(bundle_root):
                           if name.casefold().startswith(('wheelhouse/tuf-', 'wheelhouse/securesystemslib-'))}
         if trusted_wheels:
             report['trusted_client']['status'] = 'NOT_RUN'
+        detector_wheels = {name: digest for name, digest in manifest['files'].items()
+                           if name.casefold().startswith('wheelhouse/py3langid-')}
+        if detector_wheels:
+            report['ocr_language_detection']['status'] = 'NOT_RUN'
         for name, flag in (('semantic', 'bundled_model'), ('ocr', 'bundled_ocr')):
             if manifest[flag]:
                 report[name]['status'] = 'NOT_RUN'
@@ -148,6 +155,22 @@ def check_native_dependencies(bundle_root):
             report['checks'].append(component)
             report['trusted_client'] = {'status': 'PASS', 'versions': versions,
                                         'authority': 'NOT_CONFIGURED', 'activation': 'NOT_RUN'}
+        if detector_wheels:
+            report['ocr_language_detection']['status'] = 'FAIL'
+            component = 'Automatic OCR language detector identity'
+            if detector_wheels != {OCR_LANGUAGE_WHEEL: OCR_LANGUAGE_SHA256}:
+                raise ValueError('The OCR language detector differs from its sealed reviewed wheel.')
+            numpy = import_module('numpy')
+            if getattr(numpy, '__version__', None) != '2.3.5':
+                raise ValueError('The OCR language detector needs its reviewed NumPy 2.3.5 runtime.')
+            import_module('numpy._core._multiarray_umath')
+            detector = import_module('carr_library.extract.language_detection')
+            # Verify the exact installed sources and embedded model. Bootstrap
+            # does not instantiate a classifier or infer a language.
+            identity = detector.detector_identity()
+            report['ocr_language_detection'] = {'status': 'PASS', 'identity': identity,
+                                                'numpy': '2.3.5', 'inference': 'NOT_RUN'}
+            report['checks'].append(component)
         if manifest['bundled_model']:
             report['semantic']['status'] = 'FAIL'
             component = 'ONNX Runtime offline initialization'

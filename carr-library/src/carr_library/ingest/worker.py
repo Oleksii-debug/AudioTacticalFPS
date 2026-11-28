@@ -4,7 +4,6 @@ This is process isolation with time/resource limits, not an OS security sandbox.
 The existing ingest journal remains the only extraction/checkpoint pipeline.
 """
 from contextlib import ExitStack, closing, contextmanager, redirect_stdout
-from dataclasses import asdict
 from hashlib import sha256
 import json
 import math
@@ -22,6 +21,7 @@ from uuid import uuid4
 
 from .pipeline import Ingest, canonical
 from ..extract.document_formats import MIME_SUFFIXES
+from ..extract.page_ocr import config_dict
 
 MAX_REQUEST = 64_000
 MAX_REPLY = 64_000
@@ -229,7 +229,7 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
                     'metadata', 'config', 'expected_manifest') +
                     (('source_profile',) if expected['version'] >= 2 else ())))
             or config is None
-            or asdict(config) != asdict(validate_configuration(expected['config']))
+            or config_dict(config) != config_dict(validate_configuration(expected['config']))
             or expected['pinned_asset'] not in (None, record.get('asset_sha256'))
             or expected['resume_job'] not in (None, revision)):
         raise ValueError('Import publication attempt changed.')
@@ -243,10 +243,17 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
 
 
 def _reconcile_publication(root, request_id, attempt, *, initial=None):
-    """Recover only a fresh publication from this stopped child, without replay."""
+    """Recover stopped writes; report only this child's fresh publication."""
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
+    from ..application import LibraryApp
+
+    # The owned child is already reaped before this reconciler is called.
+    # Even without a publication candidate, its interrupted SQLite transaction
+    # may need rollback. Use the existing exclusive writer and full checks;
+    # recovery cannot create or migrate a library, or make readers writable.
+    app = LibraryApp(root, require_current_schema=True)
     candidate = record.get('publication_candidate')
     if candidate is None:
         return None
@@ -260,10 +267,8 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
             or type(candidate.get('completed')) is not int or candidate['completed'] < 1
             or not isinstance(candidate.get('manifest'), dict)):
         raise ValueError('Import publication candidate changed.')
-    from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()
@@ -518,7 +523,7 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
     metadata['edition_id'] = metadata.get('edition_id') or uuid4().hex
     record = dict(version=1, request_id=request_id, data_dir=str(Path(root).resolve()),
                   workspace=workspace, source=str(Path(source).absolute()),
-                  metadata=metadata, config=asdict(config), state='pending')
+                  metadata=metadata, config=config_dict(config), state='pending')
     profile = None
     if source_profile is not None:
         from .source_profiles import profile_from_value

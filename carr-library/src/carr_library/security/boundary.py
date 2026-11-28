@@ -44,7 +44,7 @@ class ClientEntitlementProvider:
 
 
 class ClientUpdateProvider:
-    """One explicit offline repository through the canonical update protocol.
+    """One explicit repository through the canonical signed update protocol.
 
 UpdateOffer is display information. Only LocalRepositoryClient.download can
 produce the VerifiedPackage consumed by the existing update transaction.
@@ -61,10 +61,13 @@ produce the VerifiedPackage consumed by the existing update transaction.
         return ProviderCapabilities(CONTRACT_VERSION, frozenset({
             Capability.UPDATE_CHECK, Capability.OFFLINE_UPDATE_IMPORT}))
 
-    def check_release(self, context, *, cancelled=lambda: False):
+    def check_release(self, context, *, cancelled=lambda: False, allow_network=False):
         if type(context) is not IntegrationContext or context != self.context:
             raise TrustError('The update request does not match this installation.')
-        return self.client.check(self.repository, self.target, cancelled=cancelled)
+        if type(allow_network) is not bool:
+            raise TrustError('Network consent must be an explicit boolean choice.')
+        network = {'allow_network': True} if allow_network else {}
+        return self.client.check(self.repository, self.target, cancelled=cancelled, **network)
 
     def check(self, context, *, cancelled):
         release = self.check_release(context, cancelled=cancelled)

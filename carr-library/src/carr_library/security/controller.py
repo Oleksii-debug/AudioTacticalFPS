@@ -40,7 +40,8 @@ class TrustController:
             from .update_handoff import ManagedUpdateHandoffService
             if type(handoff) is not ManagedUpdateHandoffService or updates is None:
                 raise TrustError('Apply requires the reviewed configured maintenance service.')
-            if handoff.configuration.policy != updates.policy:
+            if (handoff.configuration.policy != updates.policy
+                    or handoff.configuration.https != updates.https):
                 raise TrustError('Apply and download must use the same independently trusted publisher policy.')
         self.handoff = handoff
         self.update_library = None
@@ -70,6 +71,10 @@ class TrustController:
             lines.append(self._notice)
         lines.append('Signed offline update checks are available.' if self.updates is not None
                      else 'No signed update source has been configured for this installation.')
+        endpoint = getattr(self.updates, 'endpoint', None)
+        if endpoint is not None:
+            lines.append('The owner configured this HTTPS repository: ' + endpoint
+                         + '\nEach online check, download and final preparation requires your explicit consent.')
         lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')
         return '\n\n'.join(lines)
 
@@ -144,25 +149,34 @@ class TrustController:
                 raise TrustError('The update review belongs to another current library.')
         if self.handoff is not None:
             self.handoff.configuration.check()
+            if self.updates.https != self.handoff.configuration.https:
+                raise TrustError('The configured HTTPS source changed after review.')
 
-    def prepare_apply(self, repository, package, *, restart=False, cancelled=lambda: False):
+    def prepare_apply(self, repository, package, *, restart=False, cancelled=lambda: False, allow_network=False):
         self._update_current()
         if self.handoff is None:
             raise TrustError('An independently configured external update host is required before Apply.')
-        return self.handoff.prepare(repository, package, restart=restart, cancelled=cancelled)
+        network = {'allow_network': True} if allow_network is True else {}
+        if type(allow_network) is not bool:
+            raise TrustError('Network consent must be an explicit boolean choice.')
+        return self.handoff.prepare(repository, package, restart=restart, cancelled=cancelled, **network)
 
-    def check_repository(self, repository, *, cancelled=lambda: False):
+    def check_repository(self, repository, *, cancelled=lambda: False, allow_network=False):
         self._update_current()
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
         return ClientUpdateProvider(self.context, self.updates, repository, self.target).check_release(
-            self.context, cancelled=cancelled)
+            self.context, cancelled=cancelled, allow_network=allow_network)
 
-    def download_review(self, repository, release, *, cancelled=lambda: False):
+    def download_review(self, repository, release, *, cancelled=lambda: False, allow_network=False):
         self._update_current()
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
-        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
+        network = {'allow_network': True} if allow_network is True else {}
+        if type(allow_network) is not bool:
+            raise TrustError('Network consent must be an explicit boolean choice.')
+        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256,
+                                     cancelled=cancelled, **network)
 
 
 def release_text(release):

@@ -3,7 +3,7 @@
 This module stores no receipts and defines no schema. The canonical
 import_publication row remains the sole committed publication authority.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import json
 import re
 
@@ -66,11 +66,13 @@ _LEGACY_CONFIG_FIELDS = frozenset((
 
 
 def validate_configuration(value):
-    """Read either released config shape; reject partial or unknown settings."""
-    from ..extract.page_ocr import Config
-    current = set(asdict(Config()))
+    """Preserve released manual shapes and the explicit automatic opt-in."""
+    from ..extract.page_ocr import Config, config_dict
+    current = set(config_dict(Config()))
     if (not isinstance(value, dict)
-            or set(value) not in (current, _LEGACY_CONFIG_FIELDS)):
+            or set(value) not in (current, _LEGACY_CONFIG_FIELDS,
+                                  current | {'automatic_languages'})
+            or 'automatic_languages' in value and value['automatic_languages'] is not True):
         raise ValueError('Invalid publication configuration fields.')
     if any(type(value[key]) is not int for key in ('dpi', 'timeout', 'max_pixels')):
         raise ValueError('Invalid publication configuration resource limits.')

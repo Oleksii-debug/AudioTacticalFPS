@@ -56,9 +56,9 @@ class PdfProfile:
         return dict(schema=SCHEMA, format='pdf', maximum_bytes=self.maximum_bytes)
 
     def configuration(self, config, runtime_identity, *, pypdf, pdfium):
-        from dataclasses import asdict
+        from ..extract.page_ocr import config_dict
         return dict(adapter=PDF_ADAPTER, kind='physical_page', source_profile=self.to_dict(),
-                    config=asdict(config), runtime_identity=runtime_identity,
+                    config=config_dict(config), runtime_identity=runtime_identity,
                     pypdf=pypdf, pdfium=pdfium)
 
 

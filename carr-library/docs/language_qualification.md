@@ -282,3 +282,7 @@ This closes the software path for recording and reviewing evidence. It does
 not supply actual 135-language qualification, authenticated reviewer identity,
 physical playback, native screen-reader listening, model rights or acoustic
 quality. Those remain separate evidence requirements.
+
+## Interface localization delivery plan
+
+[UI_LOCALIZATION_PLAN.md](UI_LOCALIZATION_PLAN.md) records the required English-default and Ukrainian/Slovak presentation plan, finite coverage inventory, preserved command/data contracts and independent language/native accessibility gates. It does not add translated catalogues, assign canonical locale/voice IDs or turn this matrix into language-quality evidence.

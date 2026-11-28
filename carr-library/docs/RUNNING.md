@@ -470,21 +470,27 @@ The application verifies and activates that separate DLL directory before
 loading wxPython or ONNX Runtime, preserving the original Python runtime files.
 
 The FULL Windows profile uses `packaging/windows-semantic-cp311.lock` and
-`packaging/windows-semantic-sbom.cdx.json`. Its 56 dependency pins include
+`packaging/windows-semantic-sbom.cdx.json`. Its 57 dependency pins include
 `comtypes==1.5.0` for the live Word bridge and the existing reviewed signed-update
 client (`tuf==7.0.1` and `securesystemslib==1.6.0`). Their four supporting
-dependencies were already in the complete profile. Download all 56 wheels into a fresh
+dependencies were already in the complete profile. Download all 57 wheels into a fresh
 wheelhouse with the same target and `--require-hashes` options shown above,
 then pass that complete lock and `--sbom` to the existing bundler. The reviewed
 Word wheel and its original MIT notice are sealed with the other dependencies.
+The same FULL profile adds py3langid 0.4.0 and its original BSD-3-Clause notice for
+bounded automatic OCR language suggestions. It reuses the already pinned
+NumPy 2.3.5; the classifier source files and embedded model have separate exact
+identity checks. This is an optional explicit OCR mode, not language-quality
+qualification or permission to quote unreviewed recognition.
 The existing bootstrap installs the complete `install.lock` once into its new
 private environment; do not add packages to an already installed environment.
 
 Selecting the separately verified spelling wheel adds one component: the FULL
-acceptance package has 57 runtime SBOM components and 58 wheel files, including
+acceptance package has 58 runtime SBOM components and 59 wheel files, including
 the application wheel. The core lock still contains 17 dependencies, and the
 trusted maintenance profile still contains 20. Neither profile implicitly adds
-the Word client.
+the Word client or automatic OCR classifier; manual OCR remains available
+with an independently configured supported Tesseract runtime.
 
 The same FULL environment can perform the configured desktop's signed offline
 Check and Download before it hands an explicitly reviewed Apply to the separately

@@ -354,7 +354,7 @@ package-dir = {"" = "src"}
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
         for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic", "word", "trusted-client"))):
+                               ("windows-semantic", ("desktop", "sync", "semantic", "word", "trusted-client", "ocr-language-detection"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -414,7 +414,7 @@ class FullWordProfileTests(unittest.TestCase):
         word = builder.read_lock(ROOT / "packaging/windows-word-cp311.lock")
         self.assertEqual(word, {"comtypes": ("1.5.0", {
             "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"})})
-        self.assertEqual(len(pins), 56)
+        self.assertEqual(len(pins), 57)
         self.assertEqual(pins["comtypes"], word["comtypes"])
         core = builder.read_lock(ROOT / "packaging/windows-cp311.lock")
         trusted = builder.read_lock(ROOT / "packaging/trusted-client.lock")
@@ -483,7 +483,7 @@ class FullTrustedProfileTests(unittest.TestCase):
         core = builder.read_lock(ROOT / "packaging/windows-cp311.lock")
         review = json.loads((ROOT / "packaging/trusted-client-dependencies.json").read_bytes())
         from carr_library.security.updates import TRUSTED_CLIENT_VERSIONS
-        self.assertEqual(len(pins), 56)
+        self.assertEqual(len(pins), 57)
         self.assertEqual(len(core), 17)
         self.assertEqual(len(set(core) | set(trust)), 20)
         self.assertNotIn("tuf", core)
@@ -504,7 +504,7 @@ class FullTrustedProfileTests(unittest.TestCase):
         components = {row["name"]: row for row in bom["components"]}
         graph = {row["ref"]: set(row.get("dependsOn", [])) for row in bom["dependencies"]}
         self.assertEqual(len(components), len(bom["components"]))
-        self.assertEqual(len(components), 56)
+        self.assertEqual(len(components), 57)
         for name in ("tuf", "securesystemslib"):
             row = next(item for item in review["dependencies"] if item["name"] == name)
             component = components[name]
@@ -573,6 +573,59 @@ class FullTrustedProfileTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unsatisfied Windows dependency"):
                 builder.build_bundle(app, wheels, lock, output)
             self.assertFalse(output.exists())
+
+
+class FullAutomaticOcrProfileTests(unittest.TestCase):
+    def test_existing_builder_seals_detector_notice_and_unchanged_numpy_dependency(self):
+        # Synthetic wheels exercise the existing real builder and verifier.
+        # The inventory suite independently binds the actual upstream wheel/model.
+        with tempfile.TemporaryDirectory(prefix="OCR language bundle ") as directory:
+            root = Path(directory)
+            wheels = root / "wheels"
+            wheels.mkdir()
+            values = [
+                wheel(wheels, "py3langid", "0.4.0", requires=["numpy>=2.0.0"]),
+                wheel(wheels, "numpy", "2.3.5"),
+            ]
+            lock = root / "selected.lock"
+            lock.write_text("".join(builder.wheel_metadata(path)[0] + "=="
+                + str(builder.wheel_metadata(path)[1]) + " --hash=sha256:"
+                + builder.sha256(path) + "\n" for path in values), encoding="utf-8")
+            app = wheel(root, "universal_research_library", entrypoint=True)
+            output = root / "bundle"
+            self.assertEqual(builder.build_bundle(app, wheels, lock, output)["wheels"], 3)
+            installer.verify(output)
+            manifest = json.loads((output / "bundle-manifest.json").read_bytes())
+            relative = "notices/wheels/py3langid-LICENSE.txt"
+            raw = (output / relative).read_bytes()
+            self.assertEqual(raw, (ROOT / "packaging/wheel-notices/py3langid-LICENSE.txt").read_bytes())
+            self.assertEqual(manifest["files"][relative], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                             "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c")
+            notices = json.loads((output / "notices/wheels/SOURCES.json").read_bytes())
+            selected = [row for row in notices if row["component"] == "py3langid"]
+            self.assertEqual(len(selected), 1)
+            self.assertEqual(selected[0]["commit"], "3b99caf00d0dcbc9416a9d06f8e5b690e919a74e")
+            self.assertEqual((output / "wheelhouse" / values[0].name).read_bytes(), values[0].read_bytes())
+            (output / relative).write_bytes(raw + b"\nchanged after sealing")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                installer.verify(output)
+
+    def test_preseal_detector_refuses_missing_numpy_dependency(self):
+        with tempfile.TemporaryDirectory(prefix="incomplete OCR language bundle ") as directory:
+            root = Path(directory)
+            wheels = root / "wheels"
+            wheels.mkdir()
+            detector = wheel(wheels, "py3langid", "0.4.0", requires=["numpy>=2.0.0"])
+            lock = root / "selected.lock"
+            lock.write_text("py3langid==0.4.0 --hash=sha256:" + builder.sha256(detector) + "\n",
+                            encoding="utf-8")
+            app = wheel(root, "universal_research_library", entrypoint=True)
+            output = root / "bundle"
+            with self.assertRaisesRegex(ValueError, "unsatisfied Windows dependency"):
+                builder.build_bundle(app, wheels, lock, output)
+            self.assertFalse(output.exists())
+
 
 
 if __name__ == "__main__":

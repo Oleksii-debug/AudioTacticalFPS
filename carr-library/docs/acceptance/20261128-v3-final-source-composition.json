@@ -1,0 +1,180 @@
+{
+  "schema": "resonance-v3-source-composition/1",
+  "status": "SOURCE_REVIEWED_RUNTIME_ACCEPTANCE_PENDING",
+  "base_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+  "canonical_authority": {
+    "branch": "carr-library",
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "files": {
+      "AGENTS.md": "080bb9104d3224749e9317c2273d803c0ac37835",
+      "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+      "carr-library/docs/acceptance.md": "45752d31899f91bbdc9c71e4b256ac42975beaac"
+    }
+  },
+  "components": [
+    {
+      "id": "bounded-automatic-ocr",
+      "commit": "c2d0db2bbaa93ec085ee7ed4b1867dd888ae56da",
+      "requirements": [
+        "V3-01",
+        "V3-06"
+      ],
+      "description": "Pinned offline detector, explicit bounded regional second OCR pass, raw evidence preservation, passive persisted choices and complete FULL57 closure."
+    },
+    {
+      "id": "consented-signed-https",
+      "commit": "71e7f63104501af426eacb5305beb65d734e3655",
+      "requirements": [
+        "V3-18"
+      ],
+      "description": "Optional fixed-origin HTTPS fetcher under existing TUF authority and existing managed updater, with per-operation consent and bounded owned-process transport."
+    },
+    {
+      "id": "managed-voice-references",
+      "commit": "6ee456da6890afb5216a3f24c76e1b0c28620b8f",
+      "requirements": [
+        "V3-21",
+        "V3-06"
+      ],
+      "description": "Consented immutable reference versions, measured/listened review, explicit installed-voice binding, protected passive exchange/backup, revocation and deletion, existing desktop/engine/cleanup owners."
+    },
+    {
+      "id": "asynchronous-library-open",
+      "commit": "13bfccfefc8ee46de3baff670032fcda922d9672",
+      "requirements": [
+        "V3-07",
+        "V3-10"
+      ],
+      "description": "Library construction uses existing shared desktop worker with cancellation and current-library identity checks; includes bounded large-source receipt observation."
+    },
+    {
+      "id": "selected-chm-copy",
+      "commit": "950741428f87964371a3f90ba1ef17d135b302dd",
+      "requirements": [
+        "V3-01"
+      ],
+      "description": "Private independent CHM copy closes its descriptors before the actual selected CHMLib reader opens it, with unchanged provenance and complete native format gate."
+    },
+    {
+      "id": "stopped-import-writer",
+      "commit": "d864e5e97c52662cc0cb27cf827eec8092659618",
+      "requirements": [
+        "V3-06",
+        "V3-07"
+      ],
+      "description": "After confirmed native-family quiescence, existing current-schema-only LibraryApp writer admission recovers an interrupted transaction even when no publication candidate exists."
+    },
+    {
+      "id": "ui-localization-plan",
+      "commit": "4fb92b157ccc6598f86a9b982c0b142ae2eb8c39",
+      "requirements": [
+        "V3-10",
+        "V3-15"
+      ],
+      "description": "English-default UI plan with Ukrainian and Slovak catalogue, review and accessibility stages; no translated-catalogue or language-quality completion claim."
+    }
+  ],
+  "composition": {
+    "merged_worker_git_blob": "6064e04a74d5c960dc4df0654288dbdf4abcc4c8",
+    "worker_merge": "Exact stopped-writer reconciler function applied to OCR worker; all OCR config serialization deltas preserved.",
+    "managed_updates_document_merge": "Only the exact FULL56 paragraph becomes the reviewed FULL57 paragraph; the complete HTTPS appendix is retained.",
+    "source_pin_consumers": 26,
+    "unresolved_source_pins": 0,
+    "declared_package_python": 389,
+    "declared_bootstrap_python": 15,
+    "declared_python_total": 404,
+    "workflow_count": 24,
+    "diagnostic_workflows_adopted": 0,
+    "runtime_closure": {
+      "core": 17,
+      "trusted_client": 20,
+      "full": 57,
+      "selected_sbom_components": 58,
+      "full_wheels_including_application_and_spelling": 59
+    },
+    "preserved": {
+      "database_schema": 5,
+      "managed_update_helpers": 7,
+      "managed_update_trust_anchors": 2,
+      "production_vector_backend": "existing canonical implementation"
+    },
+    "test_selection": "Existing whole suites and strict runner are retained; new OCR, HTTPS, voice and writer cases are selected in ordinary source and installed FULL acceptance.",
+    "full_bundle_script": "One tracked PowerShell script preserves the original full-bundle scope and its firewall cleanup; extracted commands are reviewed against the prior inline body.",
+    "git_blob_pin_occurrences": 567,
+    "strict_runner_sha256": "cd5175d60156dfa470835e1ec8d8dc1f78f161373fb6fadd9f0bf6baee8a7964",
+    "strict_runner_sha256_consumers": [
+      ".github/workflows/canonical-managed-recovery.yml",
+      ".github/workflows/carr-fluidsynth.yml"
+    ]
+  },
+  "focused_forecasts_not_results": {
+    "ocr": {
+      "whole_modules": 12,
+      "cases_per_mode": 282,
+      "source": "6ab97768ea1cf74c3809beb7972c836525ff1168",
+      "run": 46180148267
+    },
+    "https": {
+      "whole_modules": 7,
+      "cases_per_mode": 324,
+      "new_cases": 117,
+      "source": "7b8de35786ad83074fd9d65dcf532019ed1b653e",
+      "run": 46179472714
+    },
+    "voices": {
+      "whole_modules": 6,
+      "cases_per_mode": 103,
+      "source": "53e430768253e05be05159316b9ae328690b095c",
+      "run": 46180561127
+    },
+    "stopped_writer": {
+      "whole_modules": 3,
+      "cases_per_mode": 65,
+      "source": "afbd804c72348c5de11e05ff56afa78f64721672",
+      "run": 46180409091
+    },
+    "library_open": {
+      "whole_modules": 12,
+      "cases_per_mode": 372,
+      "source": "13bfccfefc8ee46de3baff670032fcda922d9672",
+      "run": 46176168613
+    },
+    "selected_conversion": {
+      "whole_modules": 3,
+      "cases_per_mode": 118,
+      "source": "950741428f87964371a3f90ba1ef17d135b302dd",
+      "run": 46177154213
+    }
+  },
+  "historical_evidence": {
+    "commit": "393a813898e850137882581bafd305bebc81a5d9",
+    "primary_register": "20261128-c7-primary-acceptance-register.json",
+    "prior_terminal_jobs": 43,
+    "prior_pass_jobs": 42,
+    "prior_failed_jobs": 1,
+    "separate_chm_failure": "20261128-c7-selected-conversion-terminal.json",
+    "rules": [
+      "Prior PASS observations remain bound to their exact source and runtime profile.",
+      "The c7 interrupted-writer failure and native CHM failure remain recorded; proposed fixes require actual later execution.",
+      "Forecast case counts and source review are not runtime results.",
+      "Opaque artifact archives were not treated as inspected members."
+    ]
+  },
+  "separate_required_inputs": [
+    "Owner-supplied private cloning runtime access, authorized reference audio and real multilingual inference/voice-quality qualification.",
+    "Actual owner publisher endpoint, signing/publishing authority and deployment access.",
+    "Physical Windows11 keyboard/NVDA, user hardware/audio devices and actual Microsoft Word execution.",
+    "Exact model/profile/source rights and per-language qualification for the canonical135 entries."
+  ],
+  "release_status": "NO_DISTRIBUTABLE_RELEASE_OR_PUBLISHER_DEPLOYMENT",
+  "main_gate": {
+    "commit": "b6e04936d10001ab10b3cef5f314b39ccc05262c",
+    "workflow_git_blob": "891d51d4f0ec2177ece1387e3c4183cbf2aa9bc7",
+    "script_git_blob": "2debcd55aadba61ac9af846ec9a18380e179be10",
+    "old_timeout_lines_retained": 62,
+    "new_tls_steps": 2,
+    "helper_trigger_paths": 2,
+    "maximum_run_scalar_characters": 12091
+  }
+}

@@ -82,6 +82,8 @@ class TrustStatusDialog(wx.Dialog):
             add('Check renewal now', self.on_refresh)
         if controller.updates is not None:
             add('Check offline update repository', self.on_update)
+            if getattr(controller.updates, 'endpoint', None) is not None:
+                add('Check configured HTTPS repository', self.on_https_update)
         actions.Add(wx.Button(self, wx.ID_CANCEL, label='Close'), 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
@@ -120,6 +122,24 @@ class TrustStatusDialog(wx.Dialog):
             lambda cancelled, progress: self.controller.check_repository(repository, cancelled=cancelled),
             done=lambda release: show_update_review(self.frame, self.controller, repository, release))
 
+    def on_https_update(self, event=None):
+        endpoint = getattr(self.controller.updates, 'endpoint', None)
+        if endpoint is None or not self._current():
+            return
+        answer = wx.MessageBox(
+            'Contact this owner-configured HTTPS repository to check signed update metadata?\n\n'
+            + endpoint + '\n\nNo update is applied by this check. No cookies, proxy settings '
+              'or library documents are sent.',
+            'Allow this signed update check?', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
+        if answer != wx.YES or not self._current():
+            return
+        self.EndModal(wx.ID_OK)
+        _run_update_job(self.frame, self.controller, 'Check configured signed HTTPS update',
+            lambda cancelled, progress: self.controller.check_repository(
+                endpoint, cancelled=cancelled, allow_network=True),
+            done=lambda release: show_update_review(
+                self.frame, self.controller, endpoint, release))
+
 
 def show_permission_review(frame, controller, review):
     with GrantReviewDialog(frame, review) as dialog:
@@ -138,7 +158,13 @@ def show_update_review(frame, controller, repository, release):
     dialog = wx.Dialog(frame, title='Review signed update', size=(740, 540),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(dialog, value=release_text(release), style=wx.TE_MULTILINE | wx.TE_READONLY)
+    network = (getattr(controller.updates, 'endpoint', None) is not None
+               and repository == controller.updates.endpoint)
+    description = release_text(release)
+    if network:
+        description += ('\n\nDownload will contact this exact configured HTTPS repository again '
+                        'and verify current signed metadata before retaining the package:\n' + repository)
+    text = wx.TextCtrl(dialog, value=description, style=wx.TE_MULTILINE | wx.TE_READONLY)
     text.SetName('Verified update details')
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
     buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
@@ -153,7 +179,8 @@ def show_update_review(frame, controller, repository, release):
     finally:
         dialog.Destroy()
     _run_update_job(frame, controller, 'Prepare signed update package',
-        lambda cancelled, progress: controller.download_review(repository, release, cancelled=cancelled),
+        lambda cancelled, progress: controller.download_review(
+            repository, release, cancelled=cancelled, **({'allow_network': True} if network else {})),
         done=lambda package: show_prepared_update(frame, controller, repository, package),
         current=current)
 
@@ -251,7 +278,7 @@ def _run_update_job(frame, controller, title, operation, *, done, current=None):
     def work():
         if stopped():
             raise TrustError('The update review is no longer current.')
-        # Offline preparation does not claim byte progress or network transfer.
+        # Preparation reports no invented byte progress or network throughput.
         return operation(stopped, lambda *args: None)
 
     def failed(error):
@@ -284,6 +311,12 @@ def show_prepared_update(frame, controller, repository, package):
         'Unsaved-work refusal keeps the application open and cancels the handoff. The host waits for '
         'the real installation lease, creates a verified backup, applies the standard setup and checks health. '
         'A failure keeps the exact prior version or records the existing recovery transaction.')
+    network = (getattr(controller.updates, 'endpoint', None) is not None
+               and repository == controller.updates.endpoint)
+    if network:
+        message += ('\n\nPreparing this Apply will contact the configured HTTPS repository once more '
+                    'to recheck current signed metadata. The external maintenance host receives '
+                    'only the verified offline snapshot and never contacts this address:\n' + repository)
     text = wx.TextCtrl(dialog, value=message, style=wx.TE_MULTILINE | wx.TE_READONLY)
     text.SetName('Reviewed update and backup handoff')
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
@@ -304,13 +337,16 @@ def show_prepared_update(frame, controller, repository, package):
         should_restart = bool(restart.GetValue())
     finally:
         dialog.Destroy()
-    prepare_update_apply(frame, controller, repository, package, restart=should_restart)
+    prepare_update_apply(frame, controller, repository, package, restart=should_restart,
+                         **({'allow_network': True} if network else {}))
 
 
-def prepare_update_apply(frame, controller, repository, package, *, restart=False):
+def prepare_update_apply(frame, controller, repository, package, *, restart=False, allow_network=False):
     """Transfer after normal Close; retain suppressed callbacks for final drain."""
     from ..security.update_handoff import DesktopUpdateOwners
     current = _update_scope_current(frame, controller)
+    if type(allow_network) is not bool:
+        raise TrustError('Network consent must be an explicit boolean choice.')
     if not current() or getattr(frame, 'working', False):
         return None
     owners = getattr(frame, '_update_owners', None)
@@ -328,7 +364,8 @@ def prepare_update_apply(frame, controller, repository, package, *, restart=Fals
         if stopped():
             raise TrustError('The approved update review is no longer current.')
         owner = owners.remember(controller.prepare_apply(
-            repository, package, restart=restart, cancelled=stopped))
+            repository, package, restart=restart, cancelled=stopped,
+            **({'allow_network': True} if allow_network is True else {})))
         if stopped():
             owner.abort()
             raise InterruptedError('Update preparation cancelled before desktop Close.')

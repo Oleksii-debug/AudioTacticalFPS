@@ -63,7 +63,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.service": {
         "relative": "carr_library/conversion/service.py",
-        "git_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be"
+        "git_blob": "e388e722c87a619fb8a04a9ac935a54e025f8ea8"
     },
     "carr_library.conversion.office": {
         "relative": "carr_library/conversion/office.py",
@@ -71,7 +71,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.worker": {
         "relative": "carr_library/conversion/worker.py",
-        "git_blob": "f095f56ad5352730a81471235362f1fcd3d535b8"
+        "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad"
     },
     "carr_library.conversion.models": {
         "relative": "carr_library/conversion/models.py",
@@ -83,7 +83,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.adapters": {
         "relative": "carr_library/conversion/adapters.py",
-        "git_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd"
+        "git_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad"
     },
     "carr_library.extract.document_formats": {
         "relative": "carr_library/extract/document_formats.py",
@@ -99,15 +99,15 @@ MODULE_PINS = {
     },
     "carr_library.extract.page_ocr": {
         "relative": "carr_library/extract/page_ocr.py",
-        "git_blob": "59898013025d896862dbb14e3931ad88500a9014"
+        "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437"
     },
     "carr_library.ingest.worker": {
         "relative": "carr_library/ingest/worker.py",
-        "git_blob": "28936731768f4ee57e6e9568bf4fafc26d4eedaa"
+        "git_blob": "6064e04a74d5c960dc4df0654288dbdf4abcc4c8"
     },
     "carr_library.ingest.pipeline": {
         "relative": "carr_library/ingest/pipeline.py",
-        "git_blob": "26a89507b7ba4dcb61a986753b17bd07a3a8591e"
+        "git_blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3"
     },
     "carr_library.catalog.intake": {
         "relative": "carr_library/catalog/intake.py",

@@ -236,7 +236,7 @@ jobs:
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           assert commit == '${{ github.event.pull_request.head.sha || github.sha }}'
           selected = sorted(source.rglob('*.py'))
-          assert len(selected) == 382
+          assert len(selected) == 389
           hashes = {}
           for path in selected:
               relative = path.relative_to(source)
@@ -259,7 +259,7 @@ jobs:
           selected = 'tests/audio/test_music_adapters.py'
           path = pathlib.Path('scripts/ci_check.py').resolve()
           runner_sha = hashlib.sha256(path.read_bytes()).hexdigest()
-          assert runner_sha == 'd9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895'
+          assert runner_sha == 'cd5175d60156dfa470835e1ec8d8dc1f78f161373fb6fadd9f0bf6baee8a7964'
           spec = importlib.util.spec_from_file_location('_carr_fluid_ci_check', path)
           runner = importlib.util.module_from_spec(spec)
           sys.modules[spec.name] = runner

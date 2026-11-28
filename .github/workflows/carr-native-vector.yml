@@ -62,7 +62,7 @@ jobs:
           git rev-parse 'HEAD^{tree}' > native-vector-results/tested-tree.txt
           python -I -B - <<'PY'
           import hashlib, json, pathlib, tomllib
-          pins = {"src/carr_library/semantic.py":"8b16631ba663c328b7be24a9c3d08eb9e2ad29b9","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","pyproject.toml":"a18022c687a50f781007a05394a3d92927623448","scripts/benchmark_native_vector.py":"7a2e64e176a2a20acc6e24abb027b11b4eee4be7","docs/licenses/sqlite-vec-MIT.txt":"9c106bc48c760f7ed9f5b8255dea7adeef029cbe"}
+          pins = {"src/carr_library/semantic.py":"8b16631ba663c328b7be24a9c3d08eb9e2ad29b9","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","scripts/benchmark_native_vector.py":"7a2e64e176a2a20acc6e24abb027b11b4eee4be7","docs/licenses/sqlite-vec-MIT.txt":"9c106bc48c760f7ed9f5b8255dea7adeef029cbe"}
           for name, expected in pins.items():
               raw = pathlib.Path(name).read_bytes()
               assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name

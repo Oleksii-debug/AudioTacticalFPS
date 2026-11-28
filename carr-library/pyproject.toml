@@ -32,9 +32,11 @@ license-files = [
   "src/carr_library/citations/_vendor_citeproc/AGPLv3",
   "src/carr_library/extract/TESSDATA_FAST_LICENSE",
   "src/carr_library/extract/TESSDATA_BEST_LICENSE",
+  "src/carr_library/extract/PY3LANGID_LICENSE",
 ]
 
 [project.optional-dependencies]
+ocr-language-detection = ["py3langid==0.4.0", "numpy==2.3.5"]
 word = ["comtypes==1.5.0; sys_platform == 'win32'"]
 desktop = ["wxPython==4.2.4"]
 sync = ["cryptography==50.0.2"]
@@ -114,7 +116,7 @@ bootstrap = "bootstrap"
 "*" = ["*.sql", "*.md", "LICENSE", "UPSTREAM.json", "_rispy_LICENSE"]
 "carr_library.citations" = ["_vendor_citeproc/*", "styles/*"]
 "carr_library.reader" = ["spellcheck_backend.json"]
-"carr_library.extract" = ["ocr-model-catalog.json", "TESSDATA_FAST_LICENSE", "TESSDATA_BEST_LICENSE"]
+"carr_library.extract" = ["ocr-model-catalog.json", "TESSDATA_FAST_LICENSE", "TESSDATA_BEST_LICENSE", "ocr-language-detector.json", "PY3LANGID_LICENSE"]
 
 "carr_library.language_qualification" = ["data/*.md"]
 
