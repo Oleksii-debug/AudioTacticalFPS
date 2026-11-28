@@ -276,7 +276,9 @@
       "carr_library.ui.builtin_keyboard_commands",
       "carr_library.reader.live_playback",
       "carr_library.native_runtime",
-      "carr_library.audio.jobs"
+      "carr_library.audio.jobs",
+      "carr_library.audio.playback_processing",
+      "carr_library.audio.capture_types"
     ],
     "checks": {
       "named read-only native source control": 1,
@@ -310,7 +312,11 @@
       "native Unicode cursor roundtrip 8": 1,
       "native Unicode cursor roundtrip 11": 1,
       "native Unicode cursor roundtrip 38": 1,
-      "native Unicode cursor roundtrip 78": 1
+      "native Unicode cursor roundtrip 78": 1,
+      "actual SAPI PCM receives independent FFmpeg playback controls": 1,
+      "stretched reader labels original-time mapping as estimated": 1,
+      "preparation retains controlled PCM and keeps exact original source": 1,
+      "stop releases independent playback PCM": 1
     },
     "fields": {
       "status": "PASS",
@@ -325,12 +331,14 @@
       "actual_sapi_pcm.frames",
       "actual_sapi_pcm.sample_rate",
       "actual_sapi_pcm.synthesis_frames",
-      "actual_sapi_pcm.synthesis_sample_rate"
+      "actual_sapi_pcm.synthesis_sample_rate",
+      "actual_sapi_pcm.controlled_frames"
     ],
     "digest_fields": [
       "actual_sapi_pcm.pcm_sha256",
       "actual_sapi_pcm.source_sha256",
-      "actual_sapi_pcm.ffmpeg_sha256"
+      "actual_sapi_pcm.ffmpeg_sha256",
+      "actual_sapi_pcm.controlled_pcm_sha256"
     ],
     "exact_metrics": {
       "actual_sapi_pcm.playback_tempo": 1.25,
