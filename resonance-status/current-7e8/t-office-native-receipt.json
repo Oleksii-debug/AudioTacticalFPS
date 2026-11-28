@@ -1,0 +1,419 @@
+{
+  "schema": "carr-current-office-native-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree_sha": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "git_blob": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7"
+    },
+    "acceptance_helper": {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "git_blob": "49b391b9c045a6dc95a808b05dd736b785c06086"
+    },
+    "preflight_line": 216,
+    "pin_count": 13,
+    "pins": {
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/current_office_acceptance.py": "49b391b9c045a6dc95a808b05dd736b785c06086",
+      "scripts/prepare_current_office_runtime.py": "c8d14e0086509728f65e4ee64cda414cc7a3a62e",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+      "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "tests/audio/test_capture_ownership.py": "da772baa8345117b1db94c14b83a2ef8d8385974",
+      "tests/conversion/test_office_selection.py": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "tests/extract/test_odf_empty_page_variants.py": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c",
+      "tests/search/test_literal_unicode_memory.py": "d14ad96454e8131437e17e42d20108394546c0bb"
+    },
+    "all_pins_match_exact_tree": true,
+    "helper_module_origins": {
+      "carr_library": {
+        "relative": "carr_library/__init__.py",
+        "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"
+      },
+      "carr_library.audio.jobs": {
+        "relative": "carr_library/audio/jobs.py",
+        "git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+      },
+      "carr_library.audio.paths": {
+        "relative": "carr_library/audio/paths.py",
+        "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+      },
+      "carr_library.audio.capture_process": {
+        "relative": "carr_library/audio/capture_process.py",
+        "git_blob": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+      },
+      "carr_library.audio.capture_types": {
+        "relative": "carr_library/audio/capture_types.py",
+        "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      "carr_library.audio.windows_job": {
+        "relative": "carr_library/audio/windows_job.py",
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      "carr_library.audio.cleanup": {
+        "relative": "carr_library/audio/cleanup.py",
+        "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      "carr_library.native_file_metadata": {
+        "relative": "carr_library/native_file_metadata.py",
+        "git_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+      },
+      "carr_library.conversion": {
+        "relative": "carr_library/conversion/__init__.py",
+        "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6"
+      },
+      "carr_library.conversion.service": {
+        "relative": "carr_library/conversion/service.py",
+        "git_blob": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5"
+      },
+      "carr_library.conversion.office": {
+        "relative": "carr_library/conversion/office.py",
+        "git_blob": "789b362329970564229bc9dc669c57059953c28a"
+      },
+      "carr_library.conversion.worker": {
+        "relative": "carr_library/conversion/worker.py",
+        "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad"
+      },
+      "carr_library.conversion.models": {
+        "relative": "carr_library/conversion/models.py",
+        "git_blob": "eedd0780c167f101b7493f0186fc406739c95f0e"
+      },
+      "carr_library.conversion.capabilities": {
+        "relative": "carr_library/conversion/capabilities.py",
+        "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903"
+      },
+      "carr_library.conversion.adapters": {
+        "relative": "carr_library/conversion/adapters.py",
+        "git_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad"
+      },
+      "carr_library.extract.document_formats": {
+        "relative": "carr_library/extract/document_formats.py",
+        "git_blob": "3e788c31efd61c2a1fae06a0f2b6a8849649e346"
+      },
+      "carr_library.extract.document_formats_xml": {
+        "relative": "carr_library/extract/document_formats_xml.py",
+        "git_blob": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab"
+      },
+      "carr_library.extract.document_formats_text": {
+        "relative": "carr_library/extract/document_formats_text.py",
+        "git_blob": "4ced9b1b5813b27d6b74db90a3ec3be6e89dece2"
+      },
+      "carr_library.extract.page_ocr": {
+        "relative": "carr_library/extract/page_ocr.py",
+        "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437"
+      },
+      "carr_library.ingest.worker": {
+        "relative": "carr_library/ingest/worker.py",
+        "git_blob": "96318bf135f8df81028323c0dbcd4685827c8cef"
+      },
+      "carr_library.ingest.pipeline": {
+        "relative": "carr_library/ingest/pipeline.py",
+        "git_blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3"
+      },
+      "carr_library.catalog.intake": {
+        "relative": "carr_library/catalog/intake.py",
+        "git_blob": "6e363c7501a9803551046a01cee0024bf117cdc1"
+      },
+      "carr_library.data_paths": {
+        "relative": "carr_library/data_paths.py",
+        "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600"
+      },
+      "carr_library.operations": {
+        "relative": "carr_library/operations/__init__.py",
+        "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"
+      },
+      "carr_library.operations.broker": {
+        "relative": "carr_library/operations/broker.py",
+        "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+      },
+      "carr_library.operations.models": {
+        "relative": "carr_library/operations/models.py",
+        "git_blob": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af"
+      },
+      "carr_library.operations._locks": {
+        "relative": "carr_library/operations/_locks.py",
+        "git_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2"
+      },
+      "carr_library.operations._state": {
+        "relative": "carr_library/operations/_state.py",
+        "git_blob": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b"
+      }
+    },
+    "all_28_module_pins_match_exact_tree": true,
+    "checkout_head_lines": [
+      102,
+      127,
+      130
+    ]
+  },
+  "execution": {
+    "run_id": 46177365238,
+    "job_id": 141078991229,
+    "job_name": "Windows actual selected LibreOffice through current owners",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T20:38:55Z",
+    "completed_at": "2026-11-28T20:42:02Z",
+    "python": "3.11.9 x64",
+    "runner": "windows-2022",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Require exact reviewed current source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Install this exact application before native network isolation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Acquire and administratively extract the one pinned public LibreOffice runtime",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Block outbound networking for the actual Python and LibreOffice executables",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Require real source conversions of all five selected LibreOffice formats",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Require real isolated installed conversions of all five selected LibreOffice formats",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Verify native policy, remove owned rules and restore original profiles",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 21,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 22,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 23,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "runtime": {
+    "line": 442,
+    "value": {
+      "schema": "carr-current-office-runtime/1",
+      "status": "PASS",
+      "scope": "Pinned public CI acquisition only; conversion acceptance remains NOT_RUN.",
+      "runtime": {
+        "name": "libreoffice",
+        "version": "26.8.3.1",
+        "upstream_commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+        "filename": "LibreOffice_26.8.3_Win_x86-64.msi",
+        "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+        "maximum_bytes": 536870912,
+        "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+        "hash_authority": "Microsoft winget-pkgs commit eb172399c084b8b1e06a868d026405291a0cfe37; exact official vendor URL",
+        "source": {
+          "git": "https://github.com/LibreOffice/core",
+          "commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+          "tag": "libreoffice-26.8.3.1"
+        },
+        "license": "MPL-2.0 / LGPL-3.0-or-later as applicable; installed LICENSE and third-party notices remain authoritative"
+      },
+      "donor_lock_git_blob": "c5822c7ff56d5139da911ea153a8fdcd626d70dd",
+      "cleanup_helper_git_blob": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "root": "D:\\a\\_temp\\carr-current-office-46177365238-1",
+      "root_identity": [
+        977148357,
+        562949953424142
+      ],
+      "selected": "D:\\a\\_temp\\carr-current-office-46177365238-1\\expanded\\program\\soffice.com",
+      "archive": {
+        "bytes": 376311808,
+        "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
+      },
+      "expanded_entries": 21038,
+      "expanded_bytes": 1603968965
+    }
+  },
+  "modes": {
+    "source": {
+      "summary": {
+        "line": 572,
+        "value": {
+          "checks": 20,
+          "formats": 5,
+          "mode": "source",
+          "report_sha256": "750b617160b25ad26e2779bb67006fc8b36a65670c6600e19a70cdf304dcc4ff",
+          "result": "PASS"
+        }
+      },
+      "verdict": {
+        "line": 573,
+        "value": {
+          "status": "PASS",
+          "mode": "source",
+          "current_owner_quiet": true,
+          "source_unchanged": true,
+          "report_sha256": "750b617160b25ad26e2779bb67006fc8b36a65670c6600e19a70cdf304dcc4ff"
+        }
+      },
+      "formats": [
+        ".doc",
+        ".ppt",
+        ".xls",
+        ".wpd",
+        ".pdb"
+      ],
+      "native_owners_required_by_executed_wrapper": 9,
+      "source_and_loaded_module_origins_required": 28,
+      "original_bytes_unchanged_required": true,
+      "empty_broker_leases_required": true
+    },
+    "installed": {
+      "summary": {
+        "line": 659,
+        "value": {
+          "checks": 20,
+          "formats": 5,
+          "mode": "installed",
+          "report_sha256": "c0e816de43ececa35f7c4c20a8d6dd88c74edbd5c8b16a2defdb204f985e4163",
+          "result": "PASS"
+        }
+      },
+      "verdict": {
+        "line": 660,
+        "value": {
+          "status": "PASS",
+          "mode": "installed",
+          "current_owner_quiet": true,
+          "source_unchanged": true,
+          "report_sha256": "c0e816de43ececa35f7c4c20a8d6dd88c74edbd5c8b16a2defdb204f985e4163"
+        }
+      },
+      "formats": [
+        ".doc",
+        ".ppt",
+        ".xls",
+        ".wpd",
+        ".pdb"
+      ],
+      "native_owners_required_by_executed_wrapper": 9,
+      "source_and_loaded_module_origins_required": 28,
+      "original_bytes_unchanged_required": true,
+      "empty_broker_leases_required": true
+    }
+  },
+  "counts": {
+    "native_conversion_formats_per_mode": 5,
+    "checks_per_mode": 20,
+    "total_native_conversion_cases": 10,
+    "native_owners_per_mode": 9,
+    "ordinary_pytest_suites_in_this_job": 0
+  },
+  "evidence_contract": {
+    "report_bodies": "The complete per-mode report bodies are retained by the job artifact. The closed log prints their SHA256 and PASS summaries; this receipt independently checks the exact executed wrapper and helper pins, not a separately downloaded report body.",
+    "checks": [
+      "source_modules_before",
+      "loaded_modules_before",
+      "selected_runtime_before",
+      "selected_runtime_version",
+      "actual_binary_fixture_doc",
+      "actual_binary_fixture_ppt",
+      "actual_binary_fixture_xls",
+      "synthetic_wpd_bytes",
+      "synthetic_pdb_bytes",
+      "conversion_doc",
+      "conversion_ppt",
+      "conversion_xls",
+      "conversion_wpd",
+      "conversion_pdb",
+      "native_owner_settlement",
+      "resource_leases_released",
+      "selected_runtime_after",
+      "source_modules_after",
+      "loaded_modules_after",
+      "temporary_files_removed"
+    ],
+    "mode_wrappers": "Both exact wrappers required complete stage, exact ordered format list, all original_before==original_after, 20 unique required checks, nine constructed native owners with zero exit and closed native/process handles and diagnostic streams, 28 unchanged source/loaded origins, no remaining broker leases, and current source pins unchanged.",
+    "runtime_acquisition_scope": "The acquisition report's conversion NOT_RUN wording describes the acquisition step only; later source and installed native checks both executed successfully.",
+    "network": "The job successfully activated and checked four executable-specific outbound firewall rules, then checked/removes owned rules and restored original profiles. No general OS sandbox claim."
+  },
+  "artifact": {
+    "id": 15280760588,
+    "name": "carr-current-office-native-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 20488,
+    "digest": "sha256:393c30819421c6e43b5b43d0974628e1802dac649281529b5690a330b08df4ef",
+    "expired": false,
+    "metadata_only": true
+  },
+  "raw_log": {
+    "sha": "707ecd4f89ccaf6074d675ac87286616b4c9d9c9",
+    "bytes": 90722,
+    "sha256": "2e0c264786f2e8feed743641667011510fab59a53cad0c619306511dcece789a",
+    "readback_exact": true,
+    "lines": 775
+  },
+  "limits": {
+    "gui": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "arbitrary_document_fidelity": "NOT_QUALIFIED",
+    "quotation": "NOT_QUALIFIED",
+    "operating_system_sandbox": "NOT_CLAIMED",
+    "acoustic_output": "NOT_RUN",
+    "other_heads": "No result transfer to U/W/X; exact T only.",
+    "portable_Windows": "Separate job; this native receipt does not imply its 221+221 result.",
+    "artifact_body_download": "NOT_RUN"
+  }
+}

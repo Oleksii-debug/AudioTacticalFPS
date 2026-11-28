@@ -1,0 +1,90 @@
+{
+  "schema": "carr.metadata-evidence-commit.v1",
+  "status": "RECORDED_CLOSED_RESULTS_CURRENT_CI_PENDING",
+  "parent": "a934a86f49aa5918dc6f3e9452712928c71e310e",
+  "implementation_head": "2856de32a2e463dd3a78864191512787af6242b9",
+  "branch": "carr/evidence-current-20261128-5a9e",
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/t-office-native-receipt.json",
+      "sha": "7a4a5f7113ed053180bc3a193936985b8227aac4",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 16123,
+      "sha256": "27c2d1c94487582db10ed85522cf82720faeb8994cd96c3e469f79a760ee45f0"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-office-windows-receipt.json",
+      "sha": "383576003ad1e2c74f8a5927ecb1d80eeda3e4d5",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 8912,
+      "sha256": "2c83938b961deb8f6cffc8b17cbb9a93ef404caedc6528793829cfb7a76b0273"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-office-complete-receipt.json",
+      "sha": "bc426c6ad0673ea21294a94a927b31abad39ff95",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 2463,
+      "sha256": "f8b112f9140277498e1999eacbe861d9328e31c8b9de33f58e06dd232964c9f9"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-capacity-linux-contracts.json",
+      "sha": "c26c794dd9b0d8a4f1bc041ad17895dcd4149eb4",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 8101,
+      "sha256": "291d774fe494bae5a56ea55965fdec0e6ea5940d30fb90f36578d1f19ed82023"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-capacity-linux-contracts-141079045500.txt",
+      "sha": "a96c3c13460d26c52305fae5107a0b1fe8b6a1ec",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 297366,
+      "sha256": "b7d3f1306a1ff280faa741ab1deeec1dd08a0a9ddde711425c05798a78c2df7b"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-https-windows-closed-failure.json",
+      "sha": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 34013,
+      "sha256": "c1eaa5911e6e3e04cc111fc02de43d0328b1d025ea0699111f1886ad7e201f0c"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-https-windows-failure-141078866194.txt",
+      "sha": "efc723ccf14e46c6c1c8c32e2e5cb1c888cbb970",
+      "kind": "closed_actual_source_scoped_evidence",
+      "bytes": 419807,
+      "sha256": "c9f274b63a1ea6600e37d1a7804f5edd6702c4e779b17b3fe657bfc523f0cb8e"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-office-windows.txt",
+      "sha": "b23f66724d85987efcd218f43b3ffc91eb90365b",
+      "kind": "closed_actual_log",
+      "bytes": 217410,
+      "sha256": "699af79ebfb40b5b8b26be3a0496deac47ba63d497c77a58caeae85cfea6c5b6"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-office-native.txt",
+      "sha": "707ecd4f89ccaf6074d675ac87286616b4c9d9c9",
+      "kind": "closed_actual_log",
+      "bytes": 90722,
+      "sha256": "2e0c264786f2e8feed743641667011510fab59a53cad0c619306511dcece789a"
+    },
+    {
+      "path": "resonance-status/current-7e8/e2_current_required_gate_snapshot.json",
+      "sha": "0069de905824f6022da3cdce28f03937c25863c2",
+      "kind": "required_gate_snapshot",
+      "bytes": 16402,
+      "sha256": "99df0852ec97980583ba25b97f5b0982621a0fc6d4a3444114a1635d942f7a61",
+      "schema": "carr.current-required-executions.v1",
+      "status": "ACTUAL_PENDING",
+      "source_commit": "2856de32a2e463dd3a78864191512787af6242b9"
+    }
+  ],
+  "source_test_workflow_changes": 0,
+  "summary": {
+    "office": "Full T portable and actual native conversions PASS.",
+    "capacity": "Both OS prerequisite19+19 suites PASS; all four actual corpus profiles pending.",
+    "https": "T Windows FAIL in fixture stdout decoding:598PASS34FAIL, all32 TLS case executionsPASS. Explicit stream fixture correction in preparation; no current success claimed."
+  },
+  "merge": false,
+  "release": false
+}

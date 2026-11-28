@@ -1,0 +1,259 @@
+{
+  "schema": "carr-canonical-office-windows-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "branch": "carr/ci-canonical-fixes-20261128-5a9e",
+    "workflow": ".github/workflows/carr-canonical-regressions.yml",
+    "workflow_git_blob": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+    "source_manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "root_proof": "10b3344aa1bb8118b45d40329ecc66e0dd4852d9",
+    "declared_python_files": 409,
+    "source_pin_count": 13,
+    "source_pins": {
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/current_office_acceptance.py": "49b391b9c045a6dc95a808b05dd736b785c06086",
+      "scripts/prepare_current_office_runtime.py": "c8d14e0086509728f65e4ee64cda414cc7a3a62e",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+      "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "tests/audio/test_capture_ownership.py": "da772baa8345117b1db94c14b83a2ef8d8385974",
+      "tests/conversion/test_office_selection.py": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "tests/extract/test_odf_empty_page_variants.py": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c",
+      "tests/search/test_literal_unicode_memory.py": "d14ad96454e8131437e17e42d20108394546c0bb"
+    },
+    "preflight_line": 237,
+    "packaged_source_map": {
+      "entries": 409,
+      "serialization": "UTF-8 JSON.stringify of the exact ordered packaged_source object printed in the closed preflight log, no final newline",
+      "bytes": 44685,
+      "sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba"
+    },
+    "verification": "Run/job head, direct checkout, immutable Git commit tree, all actual preflight pins and declared paths agree with T. The final closed verifier confirms the complete source map is unchanged; each installed child independently matches all 409 declared Python files.",
+    "checkout_head_lines": [
+      102,
+      130
+    ]
+  },
+  "execution": {
+    "run_id": 46177365238,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141078991219,
+    "job_name": "windows-2022 current Office, XML and capture source 221 and installed 221",
+    "started_at": "2026-11-28T20:41:42Z",
+    "completed_at": "2026-11-28T20:43:22Z",
+    "status": "completed",
+    "conclusion": "success",
+    "os": "windows-2022",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "log_access": "Fetched only after the job completed."
+  },
+  "tests": {
+    "source": [
+      {
+        "line": 547,
+        "status": "PASS",
+        "suite": "tests/conversion/test_office_selection.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 5.02
+      },
+      {
+        "line": 595,
+        "status": "PASS",
+        "suite": "tests/search/test_literal_unicode_memory.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 11.69
+      },
+      {
+        "line": 682,
+        "status": "PASS",
+        "suite": "tests/extract/test_odf_empty_page_variants.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.58
+      },
+      {
+        "line": 754,
+        "status": "PASS",
+        "suite": "tests/audio/test_capture_ownership.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.92
+      }
+    ],
+    "installed": [
+      {
+        "line": 860,
+        "status": "PASS",
+        "suite": "tests/conversion/test_office_selection.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.78
+      },
+      {
+        "line": 909,
+        "status": "PASS",
+        "suite": "tests/search/test_literal_unicode_memory.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 10.84
+      },
+      {
+        "line": 997,
+        "status": "PASS",
+        "suite": "tests/extract/test_odf_empty_page_variants.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.62
+      },
+      {
+        "line": 1070,
+        "status": "PASS",
+        "suite": "tests/audio/test_capture_ownership.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.94
+      }
+    ],
+    "per_mode": {
+      "whole_suites": 4,
+      "passed": 221,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total_passed": 442,
+    "declared_python_files": 409,
+    "installed_identity_lines": [
+      775,
+      862,
+      911,
+      999
+    ],
+    "strict_aggregate_lines": [
+      {
+        "number": 755,
+        "text": "Required suites complete: 4; passed=4; failed=0"
+      },
+      {
+        "number": 1071,
+        "text": "Required suites complete: 4; passed=4; failed=0"
+      }
+    ]
+  },
+  "final_verdict": {
+    "line": 1134,
+    "value": {
+      "declared_python_count": 409,
+      "native_converters": "SEPARATE_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 3.78,
+            "passed": 68,
+            "suite": "tests/conversion/test_office_selection.py"
+          },
+          {
+            "elapsed_seconds": 10.84,
+            "passed": 30,
+            "suite": "tests/search/test_literal_unicode_memory.py"
+          },
+          {
+            "elapsed_seconds": 0.62,
+            "passed": 69,
+            "suite": "tests/extract/test_odf_empty_page_variants.py"
+          },
+          {
+            "elapsed_seconds": 1.94,
+            "passed": 54,
+            "suite": "tests/audio/test_capture_ownership.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 5.02,
+            "passed": 68,
+            "suite": "tests/conversion/test_office_selection.py"
+          },
+          {
+            "elapsed_seconds": 11.69,
+            "passed": 30,
+            "suite": "tests/search/test_literal_unicode_memory.py"
+          },
+          {
+            "elapsed_seconds": 0.58,
+            "passed": 69,
+            "suite": "tests/extract/test_odf_empty_page_variants.py"
+          },
+          {
+            "elapsed_seconds": 1.92,
+            "passed": 54,
+            "suite": "tests/audio/test_capture_ownership.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "artifact": {
+    "id": 15280790179,
+    "name": "carr-canonical-regressions-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 32889,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280790179",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15280790179/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:43:18Z",
+    "expires_at": "2026-12-05T20:43:17Z",
+    "updated_at": "2026-11-28T20:43:18Z",
+    "digest": "sha256:77e2b45877ec5be89d39ff44c2cd858d286bda74878d2cad642dc48ce781ea27",
+    "workflow_run": {
+      "id": 46177365238,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-fixes-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "GitHub artifact API metadata only; archive not downloaded or inspected in this receipt."
+  },
+  "log": {
+    "git_blob": "b23f66724d85987efcd218f43b3ffc91eb90365b",
+    "bytes": 217410,
+    "sha256": "699af79ebfb40b5b8b26be3a0496deac47ba63d497c77a58caeae85cfea6c5b6",
+    "lines": 1197,
+    "source": "GitHub closed job log API",
+    "parsing": "Line references count the unmodified retrieved text; timestamp prefixes and optional trailing CR are removed only for strict row/JSON parsing."
+  },
+  "limits": [
+    "All original whole-suite and process deadlines remain unchanged.",
+    "This is exact-T Windows source and isolated-installed portable evidence. Native LibreOffice has a distinct actual receipt 7a4a5f7113ed053180bc3a193936985b8227aac4.",
+    "No native converter, physical audio, NVDA or arbitrary-document fidelity qualification is inferred from these portable tests. No result transfer to U/W/X."
+  ]
+}
