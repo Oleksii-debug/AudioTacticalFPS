@@ -256,13 +256,36 @@ def _check_odf_visibility(root, budget):
     blocked = {TEXT + name for name in ('tracked-changes', 'change', 'change-start',
         'change-end', 'hidden-text', 'hidden-paragraph', 'conditional-text',
         'script', 'execute-macro')}
+    # ODF 1.3 §§16.11, 16.13-16.15 and 19.475 permit disabled page
+    # variants. LibreOffice may emit empty variants for otherwise plain XLS cells.
+    # Admit only exact empty variant containers in their declared style ancestry;
+    # populated, foreign, body-level or otherwise hidden content stays refused.
+    empty_variants = set()
+    variants = {STYLE + name for name in
+                ('header-left', 'header-first', 'footer-left', 'footer-first')}
+    if root.tag == OFFICE + 'document-styles':
+        for styles in root:
+            budget.check()
+            if styles.tag != OFFICE + 'master-styles':
+                continue
+            for page in styles:
+                budget.check()
+                if page.tag != STYLE + 'master-page':
+                    continue
+                for variant in page:
+                    budget.check()
+                    if (variant.tag in variants
+                            and variant.attrib == {STYLE + 'display': 'false'}
+                            and not len(variant) and not (variant.text or '').strip()
+                            and not (variant.tail or '').strip()):
+                        empty_variants.add(variant)
     for element in root.iter():
         budget.check()
         if element.tag in blocked or element.tag == OFFICE + 'scripts' and len(element):
             raise ValueError('Conditional, changed or active document text requires review.')
         if (element.get(TEXT + 'display') in ('none', 'false')
                 or element.get(FO + 'visibility') in ('hidden', 'collapse')
-                or element.get(STYLE + 'display') == 'false'):
+                or element.get(STYLE + 'display') == 'false' and element not in empty_variants):
             raise ValueError('Hidden document text requires review.')
 
 

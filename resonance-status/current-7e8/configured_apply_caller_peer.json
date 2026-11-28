@@ -1,0 +1,54 @@
+{
+  "schema": "carr-bounded-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "checkpoint": "5df2987a712d19299da60025346599911b2796d3",
+  "scope": "Current configured Apply caller, native-control handlers, real worker delivery tests and guide",
+  "selected_sources": {
+    "security/controller.py": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+    "ui/trust_status.py": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+    "ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+    "__main__.py": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+    "docs/MANAGED_UPDATES.md": "ff5dcdb62c32bab790498790c3ca3e840fdc4d43"
+  },
+  "tests": {
+    "tests/security/test_update_controller_actions.py": {
+      "sha": "03af4ddd2a58e1bceb1857ce1301ab9b314d3397",
+      "count": 15,
+      "functions": 9
+    },
+    "tests/security/test_update_ui.py": {
+      "sha": "6581b133ce161372c7634cdd63a312f328074b81",
+      "count": 16,
+      "functions": 9
+    }
+  },
+  "inverse": {
+    "five_original_existing_preimages": true,
+    "ui_race_hunk_to_c382": true,
+    "old_ui_15_bodies_preserved": true,
+    "new_test_changes": "Future import plus one appended real-interleaving regression"
+  },
+  "actual_api_reads": [
+    "current DesktopFrame single ThreadPoolExecutor, run_job/on_close",
+    "current save_all.defer_close without GUI import",
+    "UpdateHandoff desktop_close_guard/commit/abort and DesktopUpdateOwners",
+    "actual installed_entrypoint around main and current configuration/fixture APIs"
+  ],
+  "findings": [
+    "Explicit configuration requires its independent digest, exact current library and captured ancestor identities, and the same current publisher policy for download, preparation and Apply. Existing offline TUF and fixed host boundaries remain authoritative.",
+    "Apply defaults Cancel with restart unchecked. Existing normal Close/veto/closing acknowledgement executes under the actual owner lock before COMMIT. Suppressed current-library callbacks and forced Close retain owners for the primary entrypoint final drain under its real application lease.",
+    "Desktop run_job adds only return of its existing Future. It retains the real current executor, operation/error delivery, progress observer behavior and Close implementation.",
+    "The initial c382 observer had a FINISHED-before-original-callback ordering race. The successor queues only its observational post on that same single-worker executor. It cannot precede the original worker callback, and shutdown retains the owner for final drain.",
+    "The appended deterministic test blocks the actual worker immediately before the original wx post, registers the second callback against the actual FINISHED Future, drains the early queue, and then releases the original post. It proves no abort before delivery and actual later COMMIT; it does not substitute the native process, Future or executor.",
+    "All 15 controller cases and original 15 UI cases remain. Real synthetic TUF/prepared process/lease tests distinguish COMMIT from activation; native controls remain inert observers. Guide states current offline-only integration, private provisioning prerequisites and pending compiled current activation/restart qualification."
+  ],
+  "qualification": {
+    "parser": "NOT_RUN",
+    "source": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "native": "NOT_RUN",
+    "donor_results_transferred": false,
+    "refs_changed": false
+  }
+}

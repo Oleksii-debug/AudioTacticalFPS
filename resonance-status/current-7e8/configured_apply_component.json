@@ -1,0 +1,1075 @@
+{
+  "schema": "carr-current-apply-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "canonical_base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "latest_parent_for_root_composition": "a3b0ba90373aa0abe7c06eec62c451c531db7d36",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/security/update_handoff.py",
+      "before": null,
+      "after": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+      "bytes": 34348,
+      "sha256": "2a362899daa4a69aba2fe41310d3b628406e78043da5f1b7580345de177da970",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_host.py",
+      "before": null,
+      "after": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+      "bytes": 17327,
+      "sha256": "99422419372fc207b731b57bb6d460edc0a57b0244ac0d3c00141ac3df1e013a",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_runtime.py",
+      "before": null,
+      "after": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+      "bytes": 21512,
+      "sha256": "24b100a660a1a8f486d1d7b2e67d78ea2789062fdad4cc648b68852828befee4",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "before": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "after": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+      "bytes": 13471,
+      "sha256": "aa8a75ed2e1a0358b0e781095366c8c8311c52ab29826d0f054bbb8a136a7dbb",
+      "hunks": [
+        {
+          "old_line": 30,
+          "new_line": 30,
+          "removed": [
+            "                 context=None, automatic_refresh=False):"
+          ],
+          "added": [
+            "                 context=None, automatic_refresh=False, handoff=None, provisioning=None):"
+          ]
+        },
+        {
+          "old_line": 39,
+          "new_line": 39,
+          "removed": [],
+          "added": [
+            "        if handoff is not None and provisioning is not None:",
+            "            raise TrustError('Choose a prepared host or an explicit preparation recipe.')",
+            "        if handoff is not None:",
+            "            from .update_handoff import ManagedUpdateHandoffService",
+            "            if type(handoff) is not ManagedUpdateHandoffService or updates is None:",
+            "                raise TrustError('Apply requires the reviewed configured maintenance service.')",
+            "            if handoff.configuration.policy != updates.policy:",
+            "                raise TrustError('Apply and download must use the same independently trusted publisher policy.')",
+            "        if provisioning is not None:",
+            "            from .update_runtime import UpdateHostProvisioning",
+            "            if type(provisioning) is not UpdateHostProvisioning or updates is None or provisioning.policy != updates.policy:",
+            "                raise TrustError('Preparation requires the same explicitly configured publisher policy.')",
+            "        self.handoff, self.provisioning = handoff, provisioning",
+            "        self.update_library = None",
+            "        self.update_directories = None"
+          ]
+        },
+        {
+          "old_line": 130,
+          "new_line": 145,
+          "removed": [],
+          "added": [
+            "    def _update_current(self):",
+            "        if self.update_library is not None:",
+            "            from .update_handoff import _same_directories",
+            "            _same_directories(self.update_directories)",
+            "            if str(self.update_library.root) != self.update_directories[-1][0]:",
+            "                raise TrustError('The update review belongs to another current library.')",
+            "        if self.handoff is not None:",
+            "            self.handoff.configuration.check()",
+            "        if self.provisioning is not None:",
+            "            self.provisioning.check()",
+            "",
+            "    def prepare_update_host(self, *, cancelled=lambda: False):",
+            "        self._update_current()",
+            "        if self.provisioning is None:",
+            "            raise TrustError('No new owner-approved maintenance preparation is pending.')",
+            "        from .update_runtime import prepare_update_host",
+            "        from .update_handoff import OwnerUpdateConfiguration, ManagedUpdateHandoffService",
+            "        result = prepare_update_host(self.provisioning, cancelled=cancelled)",
+            "        configuration = OwnerUpdateConfiguration(result['configuration'], result['configuration_sha256'])",
+            "        self.handoff = ManagedUpdateHandoffService(configuration)",
+            "        self.provisioning = None",
+            "        self.updates = configuration.client()",
+            "        self._notice = ('Maintenance runtime prepared. Configuration: ' + result['configuration']",
+            "                        + '\\nConfiguration SHA256: ' + result['configuration_sha256'])",
+            "        return result",
+            "",
+            "    def prepare_apply(self, repository, package, *, restart=False, cancelled=lambda: False):",
+            "        self._update_current()",
+            "        if self.handoff is None:",
+            "            raise TrustError('Prepare the explicitly configured external update host before Apply.')",
+            "        return self.handoff.prepare(repository, package, restart=restart, cancelled=cancelled)",
+            ""
+          ]
+        },
+        {
+          "old_line": 131,
+          "new_line": 178,
+          "removed": [],
+          "added": [
+            "        self._update_current()"
+          ]
+        },
+        {
+          "old_line": 137,
+          "new_line": 185,
+          "removed": [],
+          "added": [
+            "        self._update_current()"
+          ]
+        },
+        {
+          "old_line": 150,
+          "new_line": 199,
+          "removed": [],
+          "added": [
+            "",
+            "def configured_update_controller(path, expected_sha256, library):",
+            "    \"\"\"Load only an explicit, independently hashed owner policy for this library.\"\"\"",
+            "    from ._files import json_value",
+            "    from .update_handoff import (ManagedUpdateHandoffService,",
+            "        OwnerUpdateConfiguration, _digest, _directory_rows)",
+            "    raw = read_bytes(path, 65536)",
+            "    if sha256(raw).hexdigest() != _digest(expected_sha256):",
+            "        raise TrustError('The explicit owner update configuration changed.')",
+            "    value = json_value(raw, maximum=65536)",
+            "    kind = value.get('kind') if type(value) is dict else None",
+            "    if kind == 'carr-managed-update-provision':",
+            "        from .update_runtime import UpdateHostProvisioning",
+            "        configuration = UpdateHostProvisioning(path, expected_sha256)",
+            "        if configuration.library != library.root:",
+            "            raise TrustError('This owner update configuration belongs to another selected library.')",
+            "        selected = configuration.value['repository']",
+            "        from .updates import LocalRepositoryClient",
+            "        client = LocalRepositoryClient(configuration.work / 'download-cache' / 'offline', configuration.policy)",
+            "        options = {'provisioning': configuration}",
+            "        target = selected['target']",
+            "    elif kind == 'carr-managed-update-host':",
+            "        configuration = OwnerUpdateConfiguration(path, expected_sha256)",
+            "        if configuration.library != library.root:",
+            "            raise TrustError('This owner update configuration belongs to another selected library.')",
+            "        client = configuration.client()",
+            "        options = {'handoff': ManagedUpdateHandoffService(configuration)}",
+            "        target = configuration.target",
+            "    else:",
+            "        raise TrustError('No supported explicit owner update configuration was selected.')",
+            "    if configuration.library != library.root:",
+            "        raise TrustError('This owner update configuration belongs to another selected library.')",
+            "    controller = TrustController(updates=client, target=target,",
+            "        context=IntegrationContext(configuration.policy.product,",
+            "            str(configuration.policy.current_build), configuration.policy.channel), **options)",
+            "    controller.update_library = library",
+            "    controller.update_directories = _directory_rows(library.root)",
+            "    return controller",
+            ""
+          ]
+        }
+      ],
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "before": "723e983a3ded2d7975521e945c385e3390149771",
+      "after": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+      "bytes": 21109,
+      "sha256": "9fb9a1d75ac0c80b2579fbe1af7c86256bcf3f93d945c9e3de94598a9d4f20bf",
+      "hunks": [
+        {
+          "old_line": 6,
+          "new_line": 6,
+          "removed": [],
+          "added": [
+            "from ..security._files import TrustError",
+            ""
+          ]
+        },
+        {
+          "old_line": 12,
+          "new_line": 14,
+          "removed": [],
+          "added": [
+            "def _scope_current(frame, controller):",
+            "    \"\"\"Bind an explicit review to this live host and selected client.\"\"\"",
+            "    library = getattr(frame, 'library', None)",
+            "    root = str(getattr(library, 'root', ''))",
+            "    configured = getattr(frame, 'trust_controller', None)",
+            "",
+            "    def current():",
+            "        active = getattr(frame, 'library', None)",
+            "        return (not getattr(frame, '_closing', False)",
+            "                and active is library",
+            "                and str(getattr(active, 'root', '')) == root",
+            "                and getattr(frame, 'trust_controller', None) is configured",
+            "                and (configured is None or configured is controller))",
+            "    return current",
+            "",
+            ""
+          ]
+        },
+        {
+          "old_line": 41,
+          "new_line": 59,
+          "removed": [],
+          "added": [
+            "        self._current = _scope_current(frame, controller)"
+          ]
+        },
+        {
+          "old_line": 65,
+          "new_line": 84,
+          "removed": [],
+          "added": [
+            "            if controller.provisioning is not None:",
+            "                add('Prepare update host', self.on_prepare_host)"
+          ]
+        },
+        {
+          "old_line": 93,
+          "new_line": 114,
+          "removed": [],
+          "added": [
+            "    def on_prepare_host(self, event=None):",
+            "        if not self._current() or self.controller.provisioning is None:",
+            "            return",
+            "        recipe = self.controller.provisioning",
+            "        message = ('Prepare a separate maintenance runtime from the exact approved current installation?\\n\\n'",
+            "                   'Destination: ' + str(recipe.destination) + '\\nSource bundle SHA256: '",
+            "                   + recipe.source['bundle_sha256']",
+            "                   + '\\n\\nThis uses the existing offline installer. The current program, private models '",
+            "                     'and research library are not copied or replaced. A failed attempt is retained for review.')",
+            "        if wx.MessageBox(message, 'Prepare update host',",
+            "                         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:",
+            "            return",
+            "        if not self._current():",
+            "            return",
+            "        self.EndModal(wx.ID_OK)",
+            "        _run_update_job(self.frame, self.controller, 'Prepare external update host',",
+            "            lambda cancelled, progress: self.controller.prepare_update_host(cancelled=cancelled),",
+            "            done=lambda value: self.frame.report('Update host prepared.\\nConfiguration: '",
+            "                + value['configuration'] + '\\nConfiguration SHA256: ' + value['configuration_sha256']))",
+            ""
+          ]
+        },
+        {
+          "old_line": 115,
+          "new_line": 156,
+          "removed": [],
+          "added": [
+            "    current = _update_scope_current(frame, controller)",
+            "    if not current():",
+            "        return"
+          ]
+        },
+        {
+          "old_line": 128,
+          "new_line": 172,
+          "removed": [
+            "        if dialog.ShowModal() != wx.ID_OK:"
+          ],
+          "added": [
+            "        if dialog.ShowModal() != wx.ID_OK or not current():"
+          ]
+        },
+        {
+          "old_line": 132,
+          "new_line": 176,
+          "removed": [
+            "    frame.run_job('Prepare signed update package',",
+            "        lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),",
+            "        done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)",
+            "            + '\\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))"
+          ],
+          "added": [
+            "    _run_update_job(frame, controller, 'Prepare signed update package',",
+            "        lambda cancelled, progress: controller.download_review(repository, release, cancelled=cancelled),",
+            "        done=lambda package: show_prepared_update(frame, controller, repository, package),",
+            "        current=current)"
+          ]
+        },
+        {
+          "old_line": 201,
+          "new_line": 245,
+          "removed": [],
+          "added": [
+            "",
+            "def _update_scope_current(frame, controller):",
+            "    base = _scope_current(frame, controller)",
+            "    def current():",
+            "        if not base():",
+            "            return False",
+            "        if controller.update_library is not None and frame.library is not controller.update_library:",
+            "            return False",
+            "        try:",
+            "            controller._update_current()",
+            "        except (ValueError, OSError, RuntimeError):",
+            "            return False",
+            "        return True",
+            "    return current",
+            "",
+            "",
+            "def _run_update_job(frame, controller, title, operation, *, done, current=None):",
+            "    \"\"\"Use only the current host worker and its cancellation/delivery boundary.\"\"\"",
+            "    current = current or _update_scope_current(frame, controller)",
+            "    if not current():",
+            "        return None",
+            "",
+            "    def stopped():",
+            "        return not current() or frame.cancel_event.is_set()",
+            "",
+            "    def work():",
+            "        if stopped():",
+            "            raise TrustError('The update review is no longer current.')",
+            "        # Offline preparation does not claim byte progress or network transfer.",
+            "        return operation(stopped, lambda *args: None)",
+            "",
+            "    def failed(error):",
+            "        if not current():",
+            "            return",
+            "        value = getattr(error, 'update_host_prepared', None)",
+            "        if value is not None:",
+            "            frame.report('The update host configuration was published. Final observation needs review.\\n'",
+            "                         + value['configuration'] + '\\nSHA256: ' + value['configuration_sha256'])",
+            "        else:",
+            "            frame.report('Update operation stopped: ' + str(error)",
+            "                         + '\\nThe installed application and previously verified package are retained.')",
+            "    return frame.run_job(title, work,",
+            "        done=lambda value: done(value) if current() else None, failed=failed)",
+            "",
+            "",
+            "def show_prepared_update(frame, controller, repository, package):",
+            "    current = _update_scope_current(frame, controller)",
+            "    if not current():",
+            "        return",
+            "    if controller.handoff is None:",
+            "        frame.report('Verified package retained: ' + str(package.path)",
+            "            + '\\nApply needs the explicitly configured external update host. '",
+            "              'Use Help, License and signed updates, Prepare update host when an owner recipe is configured.')",
+            "        return",
+            "    dialog = wx.Dialog(frame, title='Apply reviewed update', size=(760, 560),",
+            "                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)",
+            "    layout = wx.BoxSizer(wx.VERTICAL)",
+            "    message = (release_text(package.release) + '\\n\\nInstallation: ' + str(controller.handoff.configuration.root)",
+            "        + '\\nResearch library: ' + str(controller.handoff.configuration.library)",
+            "        + '\\n\\nApply first prepares a verified offline handoff. '",
+            "        'When the separate host is ready, this application will ask its existing windows to close normally. '",
+            "        'Unsaved-work refusal keeps the application open and cancels the handoff. The host waits for '",
+            "        'the real installation lease, creates a verified backup, applies the standard setup and checks health. '",
+            "        'A failure keeps the exact prior version or records the existing recovery transaction.')",
+            "    text = wx.TextCtrl(dialog, value=message, style=wx.TE_MULTILINE | wx.TE_READONLY)",
+            "    text.SetName('Reviewed update and backup handoff')",
+            "    layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)",
+            "    restart = wx.CheckBox(dialog, label='Restart this verified library after successful update')",
+            "    restart.SetValue(False)",
+            "    restart.SetName('Restart after verified update')",
+            "    layout.Add(restart, 0, wx.ALL, 8)",
+            "    buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)",
+            "    dialog.FindWindow(wx.ID_OK).SetLabel('Close application and apply this update')",
+            "    dialog.FindWindow(wx.ID_OK).SetName('Close application and apply this update')",
+            "    dialog.FindWindow(wx.ID_CANCEL).SetDefault()",
+            "    layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)",
+            "    dialog.SetSizer(layout)",
+            "    text.SetFocus()",
+            "    try:",
+            "        if dialog.ShowModal() != wx.ID_OK or not current():",
+            "            return",
+            "        should_restart = bool(restart.GetValue())",
+            "    finally:",
+            "        dialog.Destroy()",
+            "    prepare_update_apply(frame, controller, repository, package, restart=should_restart)",
+            "",
+            "",
+            "def prepare_update_apply(frame, controller, repository, package, *, restart=False):",
+            "    \"\"\"Transfer after normal Close; retain suppressed callbacks for final drain.\"\"\"",
+            "    from ..security.update_handoff import DesktopUpdateOwners",
+            "    current = _update_scope_current(frame, controller)",
+            "    if not current() or getattr(frame, 'working', False):",
+            "        return None",
+            "    owners = getattr(frame, '_update_owners', None)",
+            "    if owners is None:",
+            "        owners = DesktopUpdateOwners(frame.executor)",
+            "        frame._update_owners = owners",
+            "    elif owners.executor is not frame.executor or owners.closed:",
+            "        raise TrustError('The prepared update belongs to another or closed desktop worker.')",
+            "    delivery = {'called': False}",
+            "",
+            "    def stopped():",
+            "        return owners.closed or not current() or frame.cancel_event.is_set()",
+            "",
+            "    def operation():",
+            "        if stopped():",
+            "            raise TrustError('The approved update review is no longer current.')",
+            "        owner = owners.remember(controller.prepare_apply(",
+            "            repository, package, restart=restart, cancelled=stopped))",
+            "        if stopped():",
+            "            owner.abort()",
+            "            raise InterruptedError('Update preparation cancelled before desktop Close.')",
+            "        return owner",
+            "",
+            "    def abort(owner, message):",
+            "        future = owners.abort_later(owner)",
+            "        if future is None:",
+            "            return",
+            "        def settled(value):",
+            "            try:",
+            "                value.result()",
+            "                notice = message",
+            "            except BaseException as error:",
+            "                notice = message + '\\nOwned helper cleanup needs attention: ' + str(error)",
+            "            def report():",
+            "                if current():",
+            "                    frame.report(notice)",
+            "            wx.CallAfter(report)",
+            "        future.add_done_callback(settled)",
+            "",
+            "    def done(owner):",
+            "        delivery['called'] = True",
+            "        if stopped() or getattr(frame, 'working', False):",
+            "            abort(owner, 'The update handoff was cancelled before application replacement.')",
+            "            return",
+            "        try:",
+            "            with owner.desktop_close_guard():",
+            "                accepted = frame.Close()",
+            "                if accepted is not True or not getattr(frame, '_closing', False):",
+            "                    abort(owner, 'Application Close was refused. The prepared update was cancelled.')",
+            "                    return",
+            "                frame.update_handoff_receipt = owner.commit_after_close(host_closed=True)",
+            "        except BaseException as error:",
+            "            receipt = getattr(error, 'update_handoff', None)",
+            "            if receipt is not None:",
+            "                frame.update_handoff_receipt = receipt",
+            "            elif not owner.transferred:",
+            "                abort(owner, 'The update was not handed to the maintenance host.')",
+            "            raise",
+            "",
+            "    future = frame.run_job('Prepare reviewed update handoff', operation, done=done)",
+            "    if future is None:",
+            "        return None",
+            "",
+            "    def settled(value):",
+            "        try:",
+            "            owner = value.result()",
+            "        except BaseException:",
+            "            return",
+            "        if stopped():",
+            "            owners.abort_later(owner)",
+            "            return",
+            "        def delivery_finished():",
+            "            # Current run_job suppresses a stale library/closed-host callback.",
+            "            # Its preceding CallAfter is authoritative; no stale owner may close",
+            "            # a replacement library when our observational callback follows.",
+            "            if not delivery['called'] or stopped():",
+            "                owners.abort_later(owner)",
+            "        # A Future becomes FINISHED before its existing run_job callbacks",
+            "        # have necessarily posted their native delivery. A newly registered",
+            "        # callback may run immediately on this thread. Queue the observer on",
+            "        # the same single-worker executor: that task cannot run until the",
+            "        # original finish callback has returned and posted its wx apply.",
+            "        try:",
+            "            owners.executor.submit(lambda: wx.CallAfter(delivery_finished))",
+            "        except RuntimeError:",
+            "            # Accepted/forced Close can already have shut down this executor.",
+            "            # The owner remains retained for the entrypoint's final drain.",
+            "            return",
+            "    future.add_done_callback(settled)",
+            "    return future",
+            "",
+            "",
+            "def run_update_aware_desktop(desktop, frame):",
+            "    \"\"\"Run the original native loop, then settle its prepared update owners.",
+            "",
+            "    The primary entrypoint still holds its actual application lease throughout",
+            "    this function. A normal committed handoff is retained by its external host;",
+            "    all uncommitted supervisors settle before that lease can be released.",
+            "    \"\"\"",
+            "    import sys",
+            "    try:",
+            "        frame.Show()",
+            "        desktop.MainLoop()",
+            "    finally:",
+            "        owners = getattr(frame, '_update_owners', None)",
+            "        if owners is not None:",
+            "            original = sys.exc_info()[1]",
+            "            frame.cancel_event.set()",
+            "            try:",
+            "                owners.close()",
+            "            except BaseException as error:",
+            "                if original is None:",
+            "                    raise",
+            "                # Keep the original native-loop exception as the primary error.",
+            "                original.update_handoff_cleanup_error = error",
+            ""
+          ]
+        }
+      ],
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+      "after": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "bytes": 74674,
+      "sha256": "af9a7725ef0578d744ed9681a629fe03b9c589dba28400701e4d39507df7abde",
+      "hunks": [
+        {
+          "old_line": 891,
+          "new_line": 891,
+          "removed": [],
+          "added": [
+            "        return future"
+          ]
+        }
+      ],
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "before": "f5c7da411569cfabed560530997f77a2f0580740",
+      "after": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+      "bytes": 21165,
+      "sha256": "9dc544f6e0d6372786e57ba775d0a0ec0d9a9d44e2287954edeb015e07105c1b",
+      "hunks": [
+        {
+          "old_line": 98,
+          "new_line": 98,
+          "removed": [],
+          "added": [
+            "    if arguments and arguments[0] == 'prepare-update-host':",
+            "        from .security.update_runtime import main as prepare_update_host_main",
+            "        return prepare_update_host_main(arguments[1:])"
+          ]
+        },
+        {
+          "old_line": 102,
+          "new_line": 105,
+          "removed": [],
+          "added": [
+            "    parser.add_argument('--update-configuration', type=Path,",
+            "                        help='Explicit owner offline-update configuration or host-preparation recipe')",
+            "    parser.add_argument('--update-configuration-sha256',",
+            "                        help='Independently supplied SHA256 of that exact owner configuration')"
+          ]
+        },
+        {
+          "old_line": 161,
+          "new_line": 168,
+          "removed": [],
+          "added": [
+            "    if (args.update_configuration is None) != (args.update_configuration_sha256 is None):",
+            "        parser.error('Supply both --update-configuration and its independent --update-configuration-sha256.')"
+          ]
+        },
+        {
+          "old_line": 309,
+          "new_line": 318,
+          "removed": [
+            "        frame.Show()",
+            "        desktop.MainLoop()"
+          ],
+          "added": [
+            "        if args.update_configuration is not None:",
+            "            try:",
+            "                from .security.controller import configured_update_controller",
+            "                frame.trust_controller = configured_update_controller(args.update_configuration,",
+            "                    args.update_configuration_sha256, app)",
+            "            except (ValueError, RuntimeError, OSError, ImportError) as error:",
+            "                frame.report('Updates are unavailable for this explicit configuration: ' + str(error)",
+            "                             + '\\nReading, saving, export, backup and recovery remain available.')",
+            "        from .ui.trust_status import run_update_aware_desktop",
+            "        run_update_aware_desktop(desktop, frame)"
+          ]
+        }
+      ],
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/security/test_update_handoff.py",
+      "before": null,
+      "after": "8debef39e3f9eb296eecf1dc24f302ae255540a4",
+      "bytes": 35241,
+      "sha256": "33dafce6812b1cdc0ed81f74ec25eaf82bcef1004c30a31ce36d141787769645",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_runtime.py",
+      "before": null,
+      "after": "5bd75e89658c642759532a2e0fcf51dceae792cc",
+      "bytes": 19732,
+      "sha256": "22d5be00638a07ea1f91965968f62bd8a5c0d9ecea968378acdf8a8b97b2b046",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_controller_actions.py",
+      "before": null,
+      "after": "03af4ddd2a58e1bceb1857ce1301ab9b314d3397",
+      "bytes": 7063,
+      "sha256": "173c849f4ce14ebb1aef39ced514725a67f40dafe85d7138d6b0f9d74178edde",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_ui.py",
+      "before": null,
+      "after": "6581b133ce161372c7634cdd63a312f328074b81",
+      "bytes": 19489,
+      "sha256": "62af320d9dd11f410760a0339cecdc36f23ac2dd60438cf9f0b4cf759add97b3",
+      "hunks": null,
+      "inverse_verified": "new path absent from canonical7e8"
+    },
+    {
+      "path": "carr-library/docs/MANAGED_UPDATES.md",
+      "before": "a16cf118e9054244e9e76b9e0c79352372a2dc5b",
+      "after": "ff5dcdb62c32bab790498790c3ca3e840fdc4d43",
+      "bytes": 15823,
+      "sha256": "0863e7597c4e0523ea320f3d1a433ab0818ccd57caf1371c217e84714093dbd6",
+      "hunks": [
+        {
+          "old_line": 11,
+          "new_line": 11,
+          "removed": [
+            "endpoint, renewal policy or signing key. The normal client review dialog still",
+            "prepares a verified package; applying it requires an external idle maintenance",
+            "host outside the program directory. That host must be supplied by the explicit",
+            "installation integration and must not stop an unrelated application or job."
+          ],
+          "added": [
+            "endpoint, renewal policy or signing key. The client review dialog prepares a verified package and offers a separate,",
+            "explicit Apply action when an independently configured external maintenance",
+            "host is available. That host uses the existing transaction and must remain",
+            "outside the program and research directories. It never stops an unrelated",
+            "application or job.",
+            "",
+            "",
+            "## Configure the explicit offline Apply flow",
+            "",
+            "The current integration accepts a selected local, signed repository. It does",
+            "not discover an endpoint, perform background update checks, or turn a URL into",
+            "an updater policy. Both the owner configuration and its independently supplied",
+            "SHA256 are required. An unavailable update configuration leaves reading, saving,",
+            "export, backups and recovery available.",
+            "",
+            "Launch the desktop through its verified installed Python entrypoint when",
+            "supplying these arguments:",
+            "",
+            "```powershell",
+            "& 'C:\\Program Files\\Resonance\\app\\.venv\\Scripts\\python.exe' -I -B -m carr_library `",
+            "  --data-dir 'D:\\Research\\MyLibrary' `",
+            "  --update-configuration 'D:\\UpdatePolicy\\prepared-owner.json' `",
+            "  --update-configuration-sha256 <independently-supplied-64-character-sha256>",
+            "```",
+            "",
+            "The ordinary native launcher keeps its existing argument contract. Do not pass",
+            "these configuration arguments to that launcher or substitute an ambient Python.",
+            "The library in the configuration must equal the current selected library.",
+            "Changing its object, root, configuration or captured directory identity makes a",
+            "pending review stale; it cannot close a replacement library.",
+            "",
+            "The owner supplies one of two bounded, data-only JSON documents:",
+            "",
+            "| Document | Required authority and paths | Effect |",
+            "| --- | --- | --- |",
+            "| `carr-managed-update-provision`, schema 1 | Exact A bundle, ownership and setup hashes; independent publisher policy; selected library; separate program, recovery and new external runtime paths; new runtime-manifest and prepared-configuration paths; protected anchor reference and binding | Enables **Prepare update host**. It grants no permission to Apply. |",
+            "| `carr-managed-update-host`, schema 1 | Exact external-runtime manifest and its digest; fixed interpreter and maintenance paths; the same publisher, library, program, recovery and protected-anchor identities | Enables a separate Apply review after the package has been verified. |",
+            "",
+            "The publisher policy contains its independent TUF bootstrap bytes and digest,",
+            "product, channel, current build, data schema, package/unpacked byte limits and",
+            "file limit. The repository object has the exact target name, a finite timeout,",
+            "and `endpoint: null` and `tls_ca_pem: null`. Non-null transport fields are",
+            "refused by this local integration. The anchor object contains only its protected",
+            "reference, binding and profile ID; it does not contain a credential or create a",
+            "new authority. A missing Windows vault anchor must be resolved by the owner",
+            "through the existing provisioning policy.",
+            "",
+            "Program, research library, recovery work and external runtime must be separate.",
+            "Recovery work must share the installation filesystem. The owner document and",
+            "external runtime manifest stay outside every managed payload, so replacing the",
+            "application or retaining a failed attempt cannot rewrite its authority.",
+            "",
+            "### Prepare the external host",
+            "",
+            "Open **Help → License and signed updates → Prepare update host** when an explicit",
+            "preparation recipe is configured. Review the displayed destination and source",
+            "bundle hash. The confirmation defaults to **No**. Preparation runs in the",
+            "desktop's existing cancellable worker.",
+            "",
+            "Preparation takes a real shared installation lease, verifies the complete",
+            "manifest-declared A distribution and its ownership receipt, and copies only",
+            "those verified distribution files. It copies the current seven maintenance",
+            "helpers: `maintenance.py`, `installation_lease.py`, `bundle_verifier.py`,",
+            "`managed_installation.py`, `windows_job.py`, `cleanup.py` and",
+            "`capture_types.py`. The active virtual environment, private models, voices,",
+            "references, state and research library are excluded. Exact reviewed pip",
+            "implementation files under the packaged runtime remain subject to the same",
+            "ownership, path and hash checks; this is not an admission for arbitrary",
+            "`models` directories.",
+            "",
+            "The existing offline installer creates a fresh environment at its final",
+            "external path using the current owned-process runner. The host then checks its",
+            "actual installed updater/TUF/cryptography imports, seals the complete runtime,",
+            "and publishes the new manifest and owner configuration without replacing a",
+            "competing destination. A failed attempt is retained for review. A visible",
+            "configuration remains reported as published even if its final acknowledgment",
+            "fails; retrying does not silently replace it.",
+            "",
+            "The same explicit preparation is available without opening the desktop:",
+            "",
+            "```powershell",
+            "& 'C:\\Program Files\\Resonance\\app\\.venv\\Scripts\\python.exe' -I -B -m carr_library `",
+            "  prepare-update-host --recipe 'D:\\UpdatePolicy\\approved-recipe.json' `",
+            "  --recipe-sha256 <independently-supplied-64-character-sha256>",
+            "```",
+            "",
+            "Keep the returned configuration path and SHA256. Later desktop launches must",
+            "select that exact prepared configuration. Its external files are reverified",
+            "before the supervisor is launched; an earlier successful preparation is not a",
+            "lasting exemption from file identity checks.",
+            "",
+            "### Review, close and transfer",
+            "",
+            "1. Choose **Check offline update repository** and select the signed repository",
+            "   folder. Review the exact release, product, channel, source commit, size and",
+            "   package digest, then choose **Download verified package**.",
+            "2. In **Apply reviewed update**, review the installation and research-library",
+            "   paths. **Cancel** is the default. The optional **Restart this verified",
+            "   library after successful update** checkbox is initially clear.",
+            "3. Choose **Close application and apply this update**. The current worker",
+            "   captures the exact signed metadata and target into a private handoff and",
+            "   starts the independently sealed supervisor. READY is bound to the actual",
+            "   live process, complete release and exact request digest. READY does not",
+            "   permit installation.",
+            "4. The desktop asks its existing windows to close normally. A native veto,",
+            "   unsaved-work refusal, cancellation or changed library aborts the prepared",
+            "   supervisor. Only an accepted Close with the host's actual closing state",
+            "   publishes the durable COMMIT decision.",
+            "5. The supervisor freshly verifies the retained release and waits for the real",
+            "   exclusive installation lease. The existing transaction then owns backup,",
+            "   setup, full wrapper health, protected-anchor advancement and recovery.",
+            "   A still-running application or worker prevents this admission.",
+            "",
+            "The desktop creates no second executor. The current `run_job` returns its actual",
+            "Future, while retaining its existing callback/error behavior. A callback",
+            "suppressed after a library switch or forced Close cannot discard a prepared",
+            "owner: the main entrypoint drains that same worker and settles uncommitted",
+            "supervisors before its application lease exits. A committed supervisor is an",
+            "explicit ownership transfer and is never described as a child the desktop has",
+            "already reaped.",
+            "",
+            "If COMMIT publication becomes uncertain, the retained handoff receipt says so;",
+            "the desktop does not kill a supervisor that may have observed approval. Its",
+            "fixed protocol still requires the exact COMMIT before any setup child exists.",
+            "Use the retained report and transaction journal to establish the outcome.",
+            "",
+            "When restart was explicitly selected, the completed host rechecks B's full",
+            "owned installation, exact installed interpreter and original library, then",
+            "uses `-I -B -X utf8 -m carr_library` through that installed Python. It passes the",
+            "same independently hashed update configuration and the selected library.",
+            "The restart receipt says `STARTED_NOT_QUALIFIED`: starting a process is not proof",
+            "that its native window, accessibility or complete user workflow succeeded.",
+            "",
+            "### Retained outcome and recovery",
+            "",
+            "A prepared receipt is not an activation receipt. Each private handoff retains",
+            "its request, decision and bounded `result.json`; its transaction phase comes",
+            "from the existing journal. Do not infer success from READY, normal application",
+            "exit or the disappearance of a process.",
+            "",
+            "A pending transaction can be recovered only through the same sealed external",
+            "runtime and exact owner configuration:",
+            "",
+            "```powershell",
+            "& 'D:\\UpdateHost\\app\\.venv\\Scripts\\python.exe' -I -B -m carr_library.security.update_host `",
+            "  --configuration 'D:\\UpdatePolicy\\prepared-owner.json' `",
+            "  --configuration-sha256 <independently-supplied-64-character-sha256> --recover",
+            "```",
+            "",
+            "Recovery obtains the existing exclusive lease and follows the recorded",
+            "transaction phase. It does not lower a committed protected anchor, retarget",
+            "research data, select another publisher, or request a restart implicitly."
+          ]
+        },
+        {
+          "old_line": 82,
+          "new_line": 230,
+          "removed": [],
+          "added": [
+            "The added configured-flow suites exercise real TUF, filesystem/lease, exact",
+            "runtime-seal and short-process boundaries. Current desktop delivery tests execute",
+            "the actual run_job/on_close/finalizer bodies with the current ThreadPoolExecutor",
+            "and a real prepared child; their native controls are inert observers. They do",
+            "not qualify wx focus, a compiled setup or restart. The current configured",
+            "Prepare/Apply/restart native cycle remains required. Historical results from a",
+            "different execution stack do not establish it for this implementation.",
+            ""
+          ]
+        }
+      ],
+      "inverse_verified": true
+    }
+  ],
+  "whole_contracts": {
+    "tests/security/test_update_handoff.py": {
+      "git_blob": "8debef39e3f9eb296eecf1dc24f302ae255540a4",
+      "count": 53,
+      "functions": [
+        "test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target",
+        "test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change",
+        "test_same_byte_runtime_root_replacement_never_reuses_owner_configuration",
+        "test_owner_configuration_changes_are_refused_before_launch",
+        "test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it",
+        "test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped",
+        "test_only_actual_close_boolean_can_commit_the_exact_owned_handoff",
+        "test_visible_commit_survives_postpublication_error_without_terminating_host",
+        "test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation",
+        "test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction",
+        "test_external_host_failure_retains_exact_existing_rollback_and_backup",
+        "test_external_host_recovery_finishes_already_committed_b_without_rollback",
+        "test_real_application_child_excludes_host_until_its_own_lease_is_released",
+        "test_runtime_manifest_survives_only_outside_every_managed_payload",
+        "test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library",
+        "test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides",
+        "test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority",
+        "test_sealed_venv_launch_rechecks_each_real_identity_after_review",
+        "test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child",
+        "test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership",
+        "test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics",
+        "test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner"
+      ],
+      "function_cases": {
+        "test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target": 2,
+        "test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change": 5,
+        "test_same_byte_runtime_root_replacement_never_reuses_owner_configuration": 1,
+        "test_owner_configuration_changes_are_refused_before_launch": 1,
+        "test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it": 1,
+        "test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped": 3,
+        "test_only_actual_close_boolean_can_commit_the_exact_owned_handoff": 1,
+        "test_visible_commit_survives_postpublication_error_without_terminating_host": 1,
+        "test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation": 1,
+        "test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction": 1,
+        "test_external_host_failure_retains_exact_existing_rollback_and_backup": 3,
+        "test_external_host_recovery_finishes_already_committed_b_without_rollback": 1,
+        "test_real_application_child_excludes_host_until_its_own_lease_is_released": 1,
+        "test_runtime_manifest_survives_only_outside_every_managed_payload": 4,
+        "test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library": 4,
+        "test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides": 1,
+        "test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority": 7,
+        "test_sealed_venv_launch_rechecks_each_real_identity_after_review": 8,
+        "test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child": 2,
+        "test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership": 2,
+        "test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics": 2,
+        "test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner": 1
+      }
+    },
+    "tests/security/test_update_runtime.py": {
+      "git_blob": "5bd75e89658c642759532a2e0fcf51dceae792cc",
+      "count": 40,
+      "functions": [
+        "test_preparation_copies_only_exact_distribution_then_seals_new_offline_host",
+        "test_wrong_independent_a_identity_is_refused_before_copy_or_child",
+        "test_changed_exact_distribution_source_never_starts_offline_installer",
+        "test_changed_fixed_helper_is_refused_before_import_or_copy",
+        "test_explicit_external_destination_cannot_overlap_or_replace_owned_material",
+        "test_cancellation_before_preparation_creates_no_runtime_or_receipts",
+        "test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched",
+        "test_real_competing_publication_is_never_overwritten",
+        "test_visible_final_configuration_retains_truth_if_acknowledgment_fails",
+        "test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code",
+        "test_pip_code_exception_preserves_every_private_component_refusal",
+        "test_pip_code_exception_is_closed_to_exact_observed_relative_files",
+        "test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity"
+      ],
+      "function_cases": {
+        "test_preparation_copies_only_exact_distribution_then_seals_new_offline_host": 1,
+        "test_wrong_independent_a_identity_is_refused_before_copy_or_child": 3,
+        "test_changed_exact_distribution_source_never_starts_offline_installer": 3,
+        "test_changed_fixed_helper_is_refused_before_import_or_copy": 3,
+        "test_explicit_external_destination_cannot_overlap_or_replace_owned_material": 4,
+        "test_cancellation_before_preparation_creates_no_runtime_or_receipts": 1,
+        "test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched": 1,
+        "test_real_competing_publication_is_never_overwritten": 1,
+        "test_visible_final_configuration_retains_truth_if_acknowledgment_fails": 1,
+        "test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code": 2,
+        "test_pip_code_exception_preserves_every_private_component_refusal": 11,
+        "test_pip_code_exception_is_closed_to_exact_observed_relative_files": 4,
+        "test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity": 5
+      }
+    },
+    "tests/security/test_update_controller_actions.py": {
+      "git_blob": "03af4ddd2a58e1bceb1857ce1301ab9b314d3397",
+      "count": 15,
+      "functions": [
+        "test_unconfigured_status_never_creates_update_authority_or_contacts_a_site",
+        "test_explicit_current_library_obtains_only_actual_tuf_package_capability",
+        "test_wrong_library_is_refused_before_creating_update_cache",
+        "test_stale_same_byte_directory_scope_refuses_before_client_or_handoff",
+        "test_explicit_preparation_changes_only_this_controller_to_verified_apply_service",
+        "test_update_check_outage_preserves_reading_permission_and_starts_no_apply",
+        "test_local_apply_never_reinterprets_network_configuration",
+        "test_controller_requires_the_real_current_handoff_or_preparation_service",
+        "test_apply_cannot_change_the_independently_selected_download_policy"
+      ],
+      "function_cases": {
+        "test_unconfigured_status_never_creates_update_authority_or_contacts_a_site": 1,
+        "test_explicit_current_library_obtains_only_actual_tuf_package_capability": 1,
+        "test_wrong_library_is_refused_before_creating_update_cache": 1,
+        "test_stale_same_byte_directory_scope_refuses_before_client_or_handoff": 3,
+        "test_explicit_preparation_changes_only_this_controller_to_verified_apply_service": 1,
+        "test_update_check_outage_preserves_reading_permission_and_starts_no_apply": 1,
+        "test_local_apply_never_reinterprets_network_configuration": 4,
+        "test_controller_requires_the_real_current_handoff_or_preparation_service": 2,
+        "test_apply_cannot_change_the_independently_selected_download_policy": 1
+      }
+    },
+    "tests/security/test_update_ui.py": {
+      "git_blob": "6581b133ce161372c7634cdd63a312f328074b81",
+      "count": 16,
+      "functions": [
+        "test_current_run_job_returns_its_real_future_and_preserves_delivery",
+        "test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host",
+        "test_close_refusal_reaps_real_prepared_host_without_commit",
+        "test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner",
+        "test_forced_close_drains_the_actual_current_worker_before_application_lease_exit",
+        "test_cancellation_after_prepare_and_before_delivery_never_commits",
+        "test_original_native_loop_error_survives_real_owned_cleanup",
+        "test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge",
+        "test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker"
+      ],
+      "function_cases": {
+        "test_current_run_job_returns_its_real_future_and_preserves_delivery": 2,
+        "test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host": 1,
+        "test_close_refusal_reaps_real_prepared_host_without_commit": 2,
+        "test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner": 4,
+        "test_forced_close_drains_the_actual_current_worker_before_application_lease_exit": 2,
+        "test_cancellation_after_prepare_and_before_delivery_never_commits": 1,
+        "test_original_native_loop_error_survives_real_owned_cleanup": 2,
+        "test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge": 1,
+        "test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker": 1
+      }
+    }
+  },
+  "totals": {
+    "new_wholes": 4,
+    "cases": 124,
+    "functions": 53
+  },
+  "copied_fixture_companions": [
+    {
+      "path": "tests/security/__init__.py",
+      "git_blob": "8b137891791fe96927ad78e64b0aad7bded08bdc"
+    },
+    {
+      "path": "tests/security/conftest.py",
+      "git_blob": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18"
+    },
+    {
+      "path": "tests/security/test_managed_installation.py",
+      "git_blob": "d2286bdcfe80f82731ff1d1831adb4b876ea8443"
+    },
+    {
+      "path": "packaging/windows_installer/build_setup.py",
+      "git_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b"
+    },
+    {
+      "path": "packaging/windows_installer/create_update_target.py",
+      "git_blob": "347846c571030fb30ee809562985ab643c644b6b"
+    },
+    {
+      "path": "packaging/windows_installer/maintenance.py",
+      "git_blob": "61ce446587afc47802c7a375f5623aad69def497"
+    },
+    {
+      "path": "packaging/windows_installer/setup.iss.in",
+      "git_blob": "4b8ad93718e4e04e088478648247552ca1969ac8"
+    },
+    {
+      "path": "packaging/create_delivery.py",
+      "git_blob": "6b105aee0643d3afcac8342a067960d4f30d25ef"
+    },
+    {
+      "path": "packaging/install_windows.py",
+      "git_blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea"
+    },
+    {
+      "path": "src/carr_library/__main__.py",
+      "git_blob": "7ad3f9faecfe14df53933e6a5c05e534934510ab"
+    },
+    {
+      "path": "src/carr_library/installation_lease.py",
+      "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d"
+    },
+    {
+      "path": "src/carr_library/managed_installation.py",
+      "git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf"
+    },
+    {
+      "path": "src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    {
+      "path": "src/carr_library/audio/cleanup.py",
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+    },
+    {
+      "path": "src/carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    }
+  ],
+  "notes": [
+    "All selected four test files are staged together; test_update_ui imports test_update_controller_actions, which imports the handoff/runtime fixtures.",
+    "The current maintenance closure is seven files, with capture_types rather than the removed audio.models/process stack.",
+    "The UI tests read current desktop_app/trust_status source through find_spec from the actual selected package and execute unchanged AST bodies. Those two files require source-before/after binding; this is not an assertion that a native wx module was imported on Linux.",
+    "No existing current tests or workflow inventories have been modified. A separate focused source, isolated installed and current compiled native acceptance gate is being prepared; root owns publication.",
+    "Current library_backup is the L language successor acc61, without an edit from this component.",
+    "The original FINISHED-Future observer race is repaired by submitting only the observational wx delivery post to the same existing single-worker executor. The original worker completion callback posts first; executor shutdown retains the owner for the entrypoint's final drain. The added actual-Future interleaving case preserves all prior 15 UI cases."
+  ],
+  "bounds": {
+    "new_whole_test_limit_seconds": 600,
+    "supervisor_ready_seconds": 300,
+    "precommit_abort_wait_seconds": [
+      5,
+      5
+    ],
+    "owner_close_timeout_range": [
+      1,
+      300
+    ],
+    "owner_operation_timeout_range": [
+      60,
+      7200
+    ],
+    "existing_transaction_native_limits": "UNCHANGED",
+    "executor": "existing ThreadPoolExecutor only, final drain before actual application lease release"
+  },
+  "peers": {
+    "core": "501a41eb742c9d84c741e91f8d0be8daf63bafb0",
+    "local_popen_aliases": "180a24dcddd173a242ffe3f24f1ae09532e59694",
+    "runtime_wording_and_core_tests_53_40": "6b70c6ff4f6f7f89e68c273ff6bde65a8c6138e0",
+    "caller_source_controller15_ui16_and_guide": "57d656732388b80440d64b6cc024ae3734ff4198"
+  },
+  "scope": {
+    "supported": "Explicit independently hashed owner configuration, existing signed offline repository, exact external host preparation, normal Close/COMMIT/current transaction and optional installed entrypoint restart",
+    "not_in_this_component": [
+      "HTTPS repository transport",
+      "background update scheduler",
+      "new publisher or anchor provisioning",
+      "obsolete installer or audio execution stack"
+    ]
+  },
+  "qualification": {
+    "static_review": "ACCEPTED_STATIC_NOT_RUN",
+    "parser": "NOT_RUN",
+    "portable_source": "NOT_RUN",
+    "isolated_installed": "NOT_RUN",
+    "current_compiled_native_cycle": "NOT_RUN",
+    "donor_actual_cycle": "8c0fb2482e5f3795b08abe91c9694cfb4ddd69fc; historical only, no current transfer"
+  },
+  "refs_changed": false,
+  "supersedes_checkpoint": "5df2987a712d19299da60025346599911b2796d3"
+}

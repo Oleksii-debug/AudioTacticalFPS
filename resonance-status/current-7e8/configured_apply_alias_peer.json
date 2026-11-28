@@ -1,0 +1,72 @@
+{
+  "schema": "carr-current-apply-alias-followup/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "base_peer": "501a41eb742c9d84c741e91f8d0be8daf63bafb0",
+  "scope": "Exactly two real Popen local import aliases; current source ownership/transaction bodies are unchanged.",
+  "files": [
+    {
+      "key": "handoff_alias",
+      "old": "77de6962b965f9dc6c9301148f0838899e83bf79",
+      "new": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+      "hunks": [
+        {
+          "oldLine": 21,
+          "newLine": 21,
+          "before": [],
+          "after": [
+            "from subprocess import Popen"
+          ]
+        },
+        {
+          "oldLine": 655,
+          "newLine": 656,
+          "before": [
+            "        process = subprocess.Popen([str(executable), '-I', '-B', '-m',"
+          ],
+          "after": [
+            "        process = Popen([str(executable), '-I', '-B', '-m',"
+          ]
+        }
+      ],
+      "exact": true
+    },
+    {
+      "key": "host_alias",
+      "old": "a6202de12d8f4916f67e5f5bf9f60d099e188ad1",
+      "new": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+      "hunks": [
+        {
+          "oldLine": 19,
+          "newLine": 19,
+          "before": [],
+          "after": [
+            "from subprocess import Popen"
+          ]
+        },
+        {
+          "oldLine": 250,
+          "newLine": 251,
+          "before": [
+            "        process = subprocess.Popen([str(python), '-I', '-B', '-X', 'utf8', '-m', 'carr_library',"
+          ],
+          "after": [
+            "        process = Popen([str(python), '-I', '-B', '-X', 'utf8', '-m', 'carr_library',"
+          ]
+        }
+      ],
+      "exact": true
+    }
+  ],
+  "runtime_unchanged": "097dd033351ac777c1343818362584eb4c408ede",
+  "findings": [
+    "Each full source equals its accepted predecessor after only adding 'from subprocess import Popen' and replacing the sole launch call with that genuine alias.",
+    "Global subprocess.Popen class identity and cached asyncio subclass inheritance remain untouched. Command arguments, descriptors, environment, direct-PID/READY and restart ownership semantics are byte-identical.",
+    "This is an import alias enabling scoped test observation, not a new process owner. Prior source peer501a applies to every other byte."
+  ],
+  "validation": {
+    "parser": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "refs": "UNCHANGED"
+}

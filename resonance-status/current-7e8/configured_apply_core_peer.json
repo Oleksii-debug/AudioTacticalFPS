@@ -1,0 +1,61 @@
+{
+  "schema": "carr-current-apply-adapter-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "scope": "Current-owner adapter source only; UI/entrypoint finalization, tests, workflow and actual installation qualification are separate.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/security/update_handoff.py",
+      "canonical_preimage": null,
+      "successor": "77de6962b965f9dc6c9301148f0838899e83bf79",
+      "reviewed_donor": "72ec774f28f195589498d95a76da788dbcc3416c",
+      "donor_hunks": 6,
+      "donor_inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_host.py",
+      "canonical_preimage": null,
+      "successor": "a6202de12d8f4916f67e5f5bf9f60d099e188ad1",
+      "reviewed_donor": "10ef4bbcf783e6beeeccea7f1eeb5fce33f273ff",
+      "donor_hunks": 2,
+      "donor_inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_runtime.py",
+      "canonical_preimage": null,
+      "successor": "097dd033351ac777c1343818362584eb4c408ede",
+      "reviewed_donor": "b511efb6bf5ff6d38d1e6df42854501150b20065",
+      "donor_hunks": 7,
+      "donor_inverse_exact": true
+    }
+  ],
+  "current_sources": {
+    "maintenance": "61ce446587afc47802c7a375f5623aad69def497",
+    "security_managed_installation": "65131da37888860f9027c48dac752da32c8c21e4",
+    "security_installation": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+    "installation_lease": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+    "security_updates": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+    "security_files": "eecd5c75f606741d3457ed8aef57f86556230538",
+    "capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "findings": [
+    "Exactly6/2/7 donor diff hunks; all inverse ranges reconstruct accepted72ec/10ef/b511 byte-exactly. The unchanged runtime-seal, strict direct PID/READY, current directory/file hashes, protected anchor, COMMIT and checked restart bodies were read with current owner APIs.",
+    "Owner configuration and preparation reject endpoint or TLS material and validate the finite timeout; config.client now returns the actual current LocalRepositoryClient. Snapshot capture accesses its current cache/metadata fields directly. No obsolete ConfiguredRepositoryClient or online worker is restored.",
+    "Host and runtime both require exactly the seven helpers declared by current maintenance61ce. Current copied windows_job/cleanup/capture_types are the maintenance process closure; no removed models/process owner is included.",
+    "Actual current capture_process.run_process accepts owned_tree, budget/cancelled/watch/cwd/env and returns the expected result. Current capture_types fields match both finite preparation calls; AudioCleanupPending is settled through wait_for_cleanup inside the still-held installation lease before scopes unwind.",
+    "Current ManagedUpdateTransaction constructor and apply/recover/adapter APIs match the unchanged supervisor. The existing native exclusive lease is borrowed through _HeldMaintenance and checked at yield boundaries. The current busy refusal text matches exactly; no fresh lease is relabelled.",
+    "DesktopUpdateOwners only retains prepared supervisors and borrows the passed executor. Its close marks itself closed, drains current executor jobs, then aborts retained uncommitted owners; transferred owners are retained by the separate supervisor and never claimed reaped. A late remember after Close aborts the actual owner and refuses. Failed executor submission retains the owner for the main-thread drain.",
+    "All primary source/release/history bytes remain authenticated through current TUF and exact independent configuration. The parent source must still prove its real main-loop-finally calls the new owner drain before releasing the application lease; that caller is outside this source-only peer."
+  ],
+  "limits": {
+    "parser": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "native_Apply": "NOT_RUN",
+    "installation_mutation": "NOT_RUN",
+    "UI_lifecycle_integration": "SEPARATE_PEER",
+    "current_private_or_production_deployment": "NOT_RUN"
+  },
+  "refs": "UNCHANGED"
+}

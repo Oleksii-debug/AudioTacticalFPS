@@ -91,7 +91,7 @@ MODULE_PINS = {
     },
     "carr_library.extract.document_formats_xml": {
         "relative": "carr_library/extract/document_formats_xml.py",
-        "git_blob": "a09bc00a438e14ee631978498884961e8e396f00"
+        "git_blob": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5"
     },
     "carr_library.extract.document_formats_text": {
         "relative": "carr_library/extract/document_formats_text.py",
@@ -461,7 +461,7 @@ def _odf_visibility_rows(raw):
                     or attributes.get(style_ns + 'display') == 'false')
                 self.hidden += int(matches)
                 row = dict(node=self.nodes, tag=tag, attributes=visible,
-                    current_hidden_guard_matches=matches,
+                    hidden_attribute_matches=matches,
                     ancestors=self.stack[-8:], ancestor_depth=len(self.stack),
                     ancestor_context_truncated=len(self.stack) > 8,
                     identity_attributes=interesting)
@@ -484,7 +484,7 @@ def _odf_visibility_rows(raw):
         def close(self):
             require(not self.stack, 'XML diagnostic ended with incomplete ancestry.')
             return dict(nodes=self.nodes, visibility_attribute_count=self.attributes,
-                matching_hidden_element_count=self.hidden,
+                matching_hidden_attribute_element_count=self.hidden,
                 retained_rows=len(self.rows), omitted_rows=self.omitted, rows=self.rows)
 
     parser = DefusedXMLParser(target=Collector(), forbid_dtd=True,
@@ -551,7 +551,7 @@ def diagnose_xls_intermediate(root, source, original, before, office, broker, ob
         native_export_seconds=40, fixed_input_filter='MS Excel 97', fixed_output_filter='calc8',
         private_profile_sha256=sha256(raw_profile).hexdigest(), archive=archive,
         zip_members=len(entries), xml=members,
-        visibility_predicate_source_git_blob='a09bc00a438e14ee631978498884961e8e396f00',
+        visibility_attribute_reference_git_blob='50dbde1921f67077751bcc5c2d8e9133d8b6c6a5',
         qualification='No conversion success or document-visibility approval is inferred.')
 
 

@@ -1,0 +1,111 @@
+{
+  "schema": "carr-current-apply-workflow-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "path": ".github/workflows/carr-canonical-apply.yml",
+  "workflow_git_blob": "babbcb313173163f078898431093afe08dcc7b65",
+  "seed": "c6ec7d265b9deb93812f2ffa8b85ca05d553a77c",
+  "source_component": "19133737e867c23df24df2f26fac5b271b8ca65e",
+  "source_pin_count": 49,
+  "current_base": "a3b0ba90373aa0abe7c06eec62c451c531db7d36",
+  "pins_independently_matched": "All 49 equal the exact canonical 7e8 map plus final Apply component and the current L library_backup acc61; no mismatch.",
+  "suites": {
+    "tests/security/test_update_handoff.py": 53,
+    "tests/security/test_update_runtime.py": 40,
+    "tests/security/test_update_controller_actions.py": 15,
+    "tests/security/test_update_ui.py": 16
+  },
+  "functions_total": 53,
+  "actual_function_names": {
+    "tests/security/test_update_handoff.py": [
+      "test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target",
+      "test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change",
+      "test_same_byte_runtime_root_replacement_never_reuses_owner_configuration",
+      "test_owner_configuration_changes_are_refused_before_launch",
+      "test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it",
+      "test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped",
+      "test_only_actual_close_boolean_can_commit_the_exact_owned_handoff",
+      "test_visible_commit_survives_postpublication_error_without_terminating_host",
+      "test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation",
+      "test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction",
+      "test_external_host_failure_retains_exact_existing_rollback_and_backup",
+      "test_external_host_recovery_finishes_already_committed_b_without_rollback",
+      "test_real_application_child_excludes_host_until_its_own_lease_is_released",
+      "test_runtime_manifest_survives_only_outside_every_managed_payload",
+      "test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library",
+      "test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides",
+      "test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority",
+      "test_sealed_venv_launch_rechecks_each_real_identity_after_review",
+      "test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child",
+      "test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership",
+      "test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics",
+      "test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner"
+    ],
+    "tests/security/test_update_runtime.py": [
+      "test_preparation_copies_only_exact_distribution_then_seals_new_offline_host",
+      "test_wrong_independent_a_identity_is_refused_before_copy_or_child",
+      "test_changed_exact_distribution_source_never_starts_offline_installer",
+      "test_changed_fixed_helper_is_refused_before_import_or_copy",
+      "test_explicit_external_destination_cannot_overlap_or_replace_owned_material",
+      "test_cancellation_before_preparation_creates_no_runtime_or_receipts",
+      "test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched",
+      "test_real_competing_publication_is_never_overwritten",
+      "test_visible_final_configuration_retains_truth_if_acknowledgment_fails",
+      "test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code",
+      "test_pip_code_exception_preserves_every_private_component_refusal",
+      "test_pip_code_exception_is_closed_to_exact_observed_relative_files",
+      "test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity"
+    ],
+    "tests/security/test_update_controller_actions.py": [
+      "test_unconfigured_status_never_creates_update_authority_or_contacts_a_site",
+      "test_explicit_current_library_obtains_only_actual_tuf_package_capability",
+      "test_wrong_library_is_refused_before_creating_update_cache",
+      "test_stale_same_byte_directory_scope_refuses_before_client_or_handoff",
+      "test_explicit_preparation_changes_only_this_controller_to_verified_apply_service",
+      "test_update_check_outage_preserves_reading_permission_and_starts_no_apply",
+      "test_local_apply_never_reinterprets_network_configuration",
+      "test_controller_requires_the_real_current_handoff_or_preparation_service",
+      "test_apply_cannot_change_the_independently_selected_download_policy"
+    ],
+    "tests/security/test_update_ui.py": [
+      "test_current_run_job_returns_its_real_future_and_preserves_delivery",
+      "test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host",
+      "test_close_refusal_reaps_real_prepared_host_without_commit",
+      "test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner",
+      "test_forced_close_drains_the_actual_current_worker_before_application_lease_exit",
+      "test_cancellation_after_prepare_and_before_delivery_never_commits",
+      "test_original_native_loop_error_survives_real_owned_cleanup",
+      "test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge",
+      "test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker"
+    ]
+  },
+  "companion_count": 15,
+  "source_before_after": "Pinned source compiled before work, exact hashes and full declared package-source inventory rechecked after both modes.",
+  "installed_origin": "Current a384 ci_check starts each installed child with -I, verifies the selected installed carr_library/bootstrap declared Python bytes against the checkout before pytest, and rejects all skips/XFAIL/XPASS. The four exact origin receipts are required.",
+  "commands": "Four explicit whole modules, --jobs 1; installed uses --installed and -I. No replacement runner, no new network exception.",
+  "strict_verdict": "Four exact counts 53+40+15+16=124 in each mode, zero failures/skips, exactly one all-four-success aggregate per mode, strict UTF-8 and CRLF-compatible anchored line matching.",
+  "bounds": {
+    "suite_seconds": 600,
+    "source_step_minutes": 45,
+    "installed_step_minutes": 45,
+    "job_minutes": 130,
+    "declared_steps_minutes": 125,
+    "retained_named_files": 7
+  },
+  "dependencies": "Current declared [test,trusted-client] extras and pip check; no invented dependency lock qualification.",
+  "qualification": {
+    "parser": "NOT_RUN",
+    "source": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "native_cycle": "SEPARATE_REQUIRED_GATE",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "nvda": "NOT_RUN"
+  },
+  "seed_forward_inverse": {
+    "operations": 20,
+    "full_forward_equal": true,
+    "full_inverse_equal": true
+  },
+  "refs_changed": false
+}
