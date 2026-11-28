@@ -1,0 +1,1607 @@
+{
+  "schema": "carr-full-cohort-readiness-and-failure-coverage/1",
+  "date": "2026-11-28",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "status": "SOURCE_ONLY_NO_ADDITIONAL_STATIC_BLOCKER",
+  "reviewed_source": {
+    "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+    "tracked_leaf_files": 2201
+  },
+  "scope": {
+    "bounded_to": "Twelve current cohort workflows and their concrete dependent gate/binding/benchmark/CI scripts, plus consolidation of the already reviewed 32-failure source dispositions.",
+    "prior_non_v3_oracle_review": "Retained; no new broad review of the 39 JSON oracles.",
+    "application_edits": 0,
+    "test_edits": 0,
+    "workflow_edits": 0,
+    "oracle_edits": 0,
+    "evidence_files_added": 1,
+    "executed_tests": 0,
+    "workflow_launches": 0,
+    "ref_mutations": 0,
+    "runtime_outcome_audit": "No new runtime result is claimed; later validation runs are independently preserved by their owners."
+  },
+  "workflow_count": 12,
+  "expected_job_executions": 27,
+  "workflows": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+      "sha256": "60f08a02d03651c757f16677c56c2ec13347c39173795d2e25d80c59e70a51b7",
+      "utf8_bytes": 210816,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "integrated-desktop",
+          "os": "windows-2022",
+          "timeout_minutes": 360
+        },
+        {
+          "id": "keyboard-native",
+          "os": "windows-2022",
+          "timeout_minutes": 12
+        }
+      ],
+      "gates": [
+        "Complete literal source selection, exact V3 module/function/multiplicity inventory, zero failed or skipped required cases.",
+        "Complete installed JUnit module/function Counter equals V3 oracle; source and installed payload bound before and after.",
+        "Existing native, public wheel, sealed bundle, standard O-to-A-to-B and repair/uninstall lifecycle gates remain.",
+        "Separate explicit local-planning loopback gate and separate local-translation acceptance described below.",
+        "Keyboard job retains 11 selected modules and five existing native probes."
+      ],
+      "local_translation": {
+        "source_cases": 328,
+        "installed_cases": 328,
+        "native_flows": 8,
+        "local_loopback_cases_per_population": 42,
+        "existing_cases_per_population": 286,
+        "distinction": "The 328/328 plus 8 acceptance is not the separate explicit local-planning loopback gate."
+      }
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "git_blob": "87f5f3aeba9c2d8a6445bf5c002ec828193693a3",
+      "sha256": "1cb9bf29b1c02a08fbe0796426aab7c5f9aec74fe60d1aaf26cc0485ff675ca7",
+      "utf8_bytes": 6295,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-audio",
+          "os": "windows-2022",
+          "timeout_minutes": 40
+        }
+      ],
+      "gates": [
+        "Actual SAPI, Windows vault and native audio receipt.",
+        "Playback device availability receipt and exact r7 effects, clips and publication contracts.",
+        "Existing complete audio selection including tests/audio/test_windows_process.py through tests/audio; its 46 cases replace the former 15 without removing old identities.",
+        "Mandatory native audio cases must pass; only the existing explicit platform or optional-engine skips remain visible.",
+        "Installed application self-test."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "git_blob": "071b297771d16a762d62d80af3f780da2343a207",
+      "sha256": "3f7f49b7e924aa3ea8a25c87e2b96536af7e7c2c1883e7098ee57dfd034f4d75",
+      "utf8_bytes": 7352,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-bibliography",
+          "os": "windows-2022",
+          "timeout_minutes": 30
+        }
+      ],
+      "gates": [
+        "Build, verify and install exact source wheel.",
+        "Existing native citation styles receipt.",
+        "All 28 selected strict bibliography, replay and export suites, without required skips."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-native-launcher.yml",
+      "git_blob": "794048714f5f5c08e0f44ef7fe3f8776d8858895",
+      "sha256": "4d27a3aa3cb43b967b803372da52821b6896f09261464cbd7a860367028cde7b",
+      "utf8_bytes": 3927,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "native-launcher",
+          "os": "windows-2022",
+          "timeout_minutes": 15
+        }
+      ],
+      "gates": [
+        "Complete test_native_launcher.py and test_windows_bundle.py unittest modules.",
+        "MSVC native launcher and controlled child build.",
+        "Existing exact nine native launcher behavior checks and source/executable receipts."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "git_blob": "2948f76744098977518b5540a278445a5acab905",
+      "sha256": "a09c53bfbb8dab7e67683de9418040cb0361400fe49837c908634e3cf26164d2",
+      "utf8_bytes": 2927,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-sync",
+          "os": "windows-2022",
+          "timeout_minutes": 20
+        }
+      ],
+      "gates": [
+        "Existing source crypto, history and controller pytest selection.",
+        "Isolated installed transfer selection through current ci_check PYTEST_CHILD and retained process/spool owner; zero failed or skipped installed cases.",
+        "Actual native encrypted publication and restoration."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "0f8a2e278022accf96a196cd35b08781de0a8243",
+      "sha256": "2e3cb10fb9179a95952cfff81372ba03144f036f5153b478a56487167d9e358a",
+      "utf8_bytes": 54800,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 5,
+      "jobs": [
+        {
+          "id": "probe-contracts",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 15
+        },
+        {
+          "id": "retained-corpus",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 125,
+          "needs": "probe-contracts",
+          "matrix": [
+            {
+              "books": 1000,
+              "segments": 20
+            },
+            {
+              "books": 10000,
+              "segments": 20
+            },
+            {
+              "books": 50000,
+              "segments": 20
+            }
+          ]
+        },
+        {
+          "id": "capacity",
+          "os": "windows-2022",
+          "timeout_minutes": 90
+        }
+      ],
+      "gates": [
+        "Small real corpus and indexed scoped-validation contracts.",
+        "Three retained-corpus scales with complete recovery and backup; each dependent scale remains required after probe-contracts.",
+        "Separate Windows fresh 1000/10000/50000 catalogue measurements, full uncapped traversal, 20 latency samples and five restart probes per scale.",
+        "Actual wheel, fixture, harness and full installed source identities; raw measurement statistics and final strict measurement gate.",
+        "Full tracked/installed before-and-after equality."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "48b849be38af6dc2332cb8c60f604786cf7c05c0",
+      "sha256": "2befeeac31415a8ac6b31bdc04a5a76388ea52b4ad8d1ca6230de4b62ede1240",
+      "utf8_bytes": 26665,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 6,
+      "jobs": [
+        {
+          "id": "actual-size",
+          "timeout_minutes": 180,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "txt_mib": 257,
+              "pdf_mib": 129
+            },
+            {
+              "os": "windows-2022",
+              "txt_mib": 257,
+              "pdf_mib": 129
+            },
+            {
+              "os": "ubuntu-24.04",
+              "txt_mib": 2048,
+              "pdf_mib": 2048
+            },
+            {
+              "os": "windows-2022",
+              "txt_mib": 2048,
+              "pdf_mib": 2048
+            }
+          ]
+        },
+        {
+          "id": "legacy-queue",
+          "timeout_minutes": 90,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "pcm_mib": 513
+            },
+            {
+              "os": "windows-2022",
+              "pcm_mib": 513
+            }
+          ]
+        }
+      ],
+      "gates": [
+        "Four installed profile, backup and parser contract selections plus actual retained-byte, owned import/recovery and rebackup measurements.",
+        "Two independent actual 513 MiB legacy queue archive, explicit migration and complete rebackup jobs.",
+        "Whole tracked/installed bindings before and after each job."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "41d280580a71ee9b76981c3016eca6c4be7a0d5c",
+      "sha256": "71cc8a7c7a7b00cd177b888af417c02e293d46674be1f1188fc73da81f2992b8",
+      "utf8_bytes": 27737,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "managed-update",
+          "os": "windows-2022",
+          "timeout_minutes": 60
+        }
+      ],
+      "gates": [
+        "Ten strict selected source recovery, authority, packaging and publication suites, without skips.",
+        "Historical immutable A remains 665acf2c1fdb5a30a05ef31c482eb02dcaf1e141 with its 17 pins; current B keeps its 18-pin profile.",
+        "Both exact source wheels and actual setups.",
+        "Actual A-to-B, full-wrapper rollback, Repair and Uninstall.",
+        "Before tracked-source binding and later complete source/installed bindings."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-portable-shared.yml",
+      "git_blob": "0182b46011c7a75d02fe5ff020a9f665506949cd",
+      "sha256": "9043f90e982b0e135c37e9ef3c71da17d58d1d3a13b65322bace18da2a0c56f5",
+      "utf8_bytes": 24794,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "portable-shared-contracts",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 25
+        }
+      ],
+      "gates": [
+        "All 190 unique existing portable source selectors under strict ci_check.",
+        "Two explicitly selected real numeric-loopback planning/translation modules.",
+        "Before-and-after full source/installed binding."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "git_blob": "29feda836fac3b1ea17d50bf696c11562c4e8793",
+      "sha256": "768cb87b5797793116deb0554f507979e256b5f722a7d2137fe9cbf4c897d114",
+      "utf8_bytes": 16579,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "signed-client",
+          "timeout_minutes": 20,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "required_cases": 229,
+              "selectors": 21
+            },
+            {
+              "os": "windows-2022",
+              "required_cases": 230,
+              "selectors": 11
+            }
+          ]
+        }
+      ],
+      "gates": [
+        "Exact platform-specific source selector arrays, with zero required skips; unknown or missing RUNNER_OS refuses.",
+        "Linux excludes only the actual Windows-vault case from the entitlement module; Windows retains its entire 31-case module.",
+        "Separate mandatory actual Windows Credential Manager test and installed native trust controls on Windows.",
+        "Complete source/installed bindings before and after."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "git_blob": "a04d211791b2fb18e5e99cea092daf0df1eb9e2b",
+      "sha256": "ec7a6cf3da3cec5f4e2325696d963529af0ba2bda3c4c942851f28bfe232d34f",
+      "utf8_bytes": 15329,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "source-and-installed",
+          "timeout_minutes": 30,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04"
+            },
+            {
+              "os": "windows-2022"
+            }
+          ]
+        }
+      ],
+      "gates": [
+        "29 strict source modules and 28 isolated installed modules on each OS.",
+        "Two explicit real loopback planning/translation selectors on each OS.",
+        "Complete source/installed bindings before and after."
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-native.yml",
+      "git_blob": "72510f8b15c2ee2b216684587e55982cb5b4bac2",
+      "sha256": "c77a2ef70df9f4567f2834dbd31aec9a57e6bdc33f212201b079caa3629ed5e1",
+      "utf8_bytes": 25181,
+      "pull_request_carr_library": true,
+      "checkout_exact_pr_head": true,
+      "cancel_in_progress": false,
+      "expected_jobs": 4,
+      "jobs": [
+        {
+          "id": "canonical-native",
+          "os": "windows-2022",
+          "timeout_minutes": 60,
+          "matrix": [
+            {
+              "lane": "reading",
+              "spelling": true,
+              "ffmpeg": false
+            },
+            {
+              "lane": "media",
+              "spelling": false,
+              "ffmpeg": true
+            },
+            {
+              "lane": "workspaces",
+              "spelling": false,
+              "ffmpeg": false
+            },
+            {
+              "lane": "assistant",
+              "spelling": false,
+              "ffmpeg": false
+            }
+          ]
+        }
+      ],
+      "gates": [
+        "Installed application self-test in each lane.",
+        "Thirteen existing feature invocations across twelve producer paths; each command propagates failure.",
+        "Spelling and sealed FFmpeg preparation only in their declared lanes.",
+        "Complete tracked and installed payload identity before and after every lane."
+      ]
+    }
+  ],
+  "canonical_native_invocations": [
+    {
+      "line": 320,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-spelling-review.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+        "git_blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c"
+      }
+    },
+    {
+      "line": 327,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/canonical-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/canonical-native-speech-preparation.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "git_blob": "473d989a3af4a2c0fc81a44a49791355f05ebd11"
+      }
+    },
+    {
+      "line": 334,
+      "command": "& $env:CARR_PYTHON -I -B tests/ui/probe_large_source_import_native.py 2>&1 | Tee-Object 'ci-results/canonical-native-large-source-import.txt'",
+      "producer": {
+        "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+        "git_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9"
+      }
+    },
+    {
+      "line": 341,
+      "command": "& $env:CARR_PYTHON -I -B tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/canonical-native-search-pages.txt'",
+      "producer": {
+        "path": "carr-library/tests/ui/probe_search_pages_native.py",
+        "git_blob": "1624d7b4088ca59b7c8efa0ae7b9c8c216c150dc"
+      }
+    },
+    {
+      "line": 348,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_media_conversion_smoke.py --native --output ci-results/canonical-native-media-conversion.json 2>&1 | Tee-Object 'ci-results/canonical-native-media-conversion.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+        "git_blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335"
+      }
+    },
+    {
+      "line": 355,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-book-batch.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_book_batch_smoke.py",
+        "git_blob": "b9b19f887fecde562dedead6e1d06970d26d3f2d"
+      }
+    },
+    {
+      "line": 362,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-playback-controls.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+        "git_blob": "770581569654dfb453ff7710854ff35342257665"
+      }
+    },
+    {
+      "line": 369,
+      "command": "& $env:CARR_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object 'ci-results/canonical-native-operations.txt'",
+      "producer": {
+        "path": "carr-library/tests/ui/native_operations_smoke.py",
+        "git_blob": "1e964d56e3e3f03baafd84d7e381bd75084d9c02"
+      }
+    },
+    {
+      "line": 376,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_legacy_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-reading-history.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+        "git_blob": "84058ab564e8283c438f64901fbd30c2d47a2a4d"
+      }
+    },
+    {
+      "line": 383,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_backup_repository_smoke.py --native --source-root src 2>&1 | Tee-Object 'ci-results/canonical-native-backup-repository.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_backup_repository_smoke.py",
+        "git_blob": "8d8b535373ca95f5b6cfa95b18703287d537809b"
+      }
+    },
+    {
+      "line": 390,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/canonical-native-assistant-schedule.json 2>&1 | Tee-Object 'ci-results/canonical-native-assistant-schedule.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+        "git_blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e"
+      }
+    },
+    {
+      "line": 397,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_translation_structure_smoke.py --output ci-results/canonical-native-translation-structure.json 2>&1 | Tee-Object 'ci-results/canonical-native-translation-structure.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_translation_structure_smoke.py",
+        "git_blob": "3c249b3dbabd63ac4253400319c0848a4ff76f61"
+      }
+    },
+    {
+      "line": 404,
+      "command": "& $env:CARR_PYTHON -I -B scripts/windows_translation_structure_smoke.py --local --output ci-results/canonical-native-translation-structure-local.json 2>&1 | Tee-Object 'ci-results/canonical-native-translation-structure-local.txt'",
+      "producer": {
+        "path": "carr-library/scripts/windows_translation_structure_smoke.py",
+        "git_blob": "3c249b3dbabd63ac4253400319c0848a4ff76f61"
+      }
+    }
+  ],
+  "readiness_findings": [
+    {
+      "id": "windows-population",
+      "finding": "The existing Windows module grows from 15 to 46 cases, +31. Main selects it in both source and installed populations; audio selects it through its complete tests/audio directory. The three mandatory Windows audio node IDs remain present.",
+      "required_pending_action": "Use fresh collection to update the V3/source/installed and reader census maps; no additional workflow literal count requires editing."
+    },
+    {
+      "id": "main-counters",
+      "finding": "Main source and installed complete populations are derived from scripts/v3_acceptance_oracles.json. No literal old 13196, 14082, 10296, 5947 or 5619 population count appears in any of the twelve current workflow bodies.",
+      "bindings": [
+        {
+          "path": ".github/workflows/carr-windows.yml",
+          "git_blob": "2122f7a0d126e22bd420966968e01c3279476406"
+        },
+        {
+          "path": "carr-library/scripts/v3_acceptance_oracles.json",
+          "git_blob": "5e310a4a3ce5636762dc163b58447f22e7214576"
+        }
+      ]
+    },
+    {
+      "id": "main-binding-pins",
+      "finding": "The fixed binding config still correctly pins unchanged main workflow 2122 and source-wheel recipe bba3. Complete tracked Git blob/SHA and installed payload equality include all newly changed source and test bytes.",
+      "bindings": [
+        {
+          "path": "carr-library/scripts/current_source_binding.json",
+          "git_blob": "18d33e57f6a8916f62ac7cbfd93ec4ea045ce612"
+        },
+        {
+          "path": "carr-library/scripts/current_source_binding.py",
+          "git_blob": "88f7f89a900c4f317e85e64fcc3e8ada8255d1cb"
+        },
+        {
+          "path": "carr-library/packaging/source_wheel.py",
+          "git_blob": "bba3d0cda29b475d51347434d832af9187840547"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-and-profile",
+      "finding": "Capacity dynamically hashes the current fixture, harness and full installed source inventory. The search fixture and publication-identity correction require no separate literal hash update. Current total_editions and cumulative traversal semantics remain bounded by the selected 1000-page operation slice; the remaining foreign probe uses the current 60-second cap.",
+      "bindings": [
+        {
+          "path": "carr-library/scripts/benchmark_library_capacity.py",
+          "git_blob": "0ad8d926ac42cfefc4242c6aea5f99ec9423af58"
+        },
+        {
+          "path": "carr-library/scripts/benchmark_library_corpus.py",
+          "git_blob": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+          "git_blob": "93a1002de14138315ff6258f63894f1cf00dede3"
+        },
+        {
+          "path": "carr-library/scripts/large_source_acceptance.py",
+          "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+        }
+      ]
+    },
+    {
+      "id": "ci-owner",
+      "finding": "Dependent scripts reuse the current CI owner rather than a second process supervisor. The dedicated CI module still has 65 cases; the Linux CI-runner aggregate 66 adds its separate fork case. This audit does not add any test identity.",
+      "bindings": [
+        {
+          "path": "carr-library/scripts/ci_check.py",
+          "git_blob": "05c0b40b54085965ed8cae8741138a6631e1d659"
+        },
+        {
+          "path": "carr-library/scripts/ci_audio_check.py",
+          "git_blob": "d458b2044f72fcf59e293b251217601bec25b193"
+        },
+        {
+          "path": "carr-library/scripts/installed_sync_probe.py",
+          "git_blob": "59edc6866765692a518b5f48058b6c44e8b3a397"
+        },
+        {
+          "path": "carr-library/scripts/ci_runner_oracle.json",
+          "git_blob": "a7a0fc329cc470e5cb6feaded864d3e27360e805"
+        }
+      ]
+    },
+    {
+      "id": "local-translation-distinction",
+      "finding": "The main workflow's separate explicit local-planning loopback gate remains distinct from local_translation_acceptance.py, which requires 328 source + 328 installed + 8 native with 42 local + 286 existing cases per population. No transfer or merger of these receipts is permitted."
+    }
+  ],
+  "pending_qualification_updates": [
+    "Actual observed V3 source and installed Counters after finite collection.",
+    "Complete and qualified census and changed-test blob map, retaining all 662 inventory paths.",
+    "Final artifact reader source/helper/test pins and actual completed-run/job/artifact target."
+  ],
+  "finite_validation_declaration": {
+    "changed_modules": 35,
+    "unchanged_dependent_modules": 2,
+    "total_selectors": 37,
+    "cases": 1129,
+    "function_keys": 650,
+    "qualified_owners": 43,
+    "test_inventory_paths": 662,
+    "derivation": {
+      "previous_modules": 28,
+      "previous_cases": 873,
+      "added_changed_modules": 7,
+      "added_changed_cases": 168,
+      "unchanged_dependents": [
+        {
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "cases": 5
+        },
+        {
+          "path": "tests/transcription/test_supplied_worker_bridge.py",
+          "cases": 83
+        }
+      ]
+    },
+    "status": "EXPECTED_NOT_OBSERVED_BY_THIS_AUDIT"
+  },
+  "frozen_reference_rule": {
+    "instruction": "Keep the exact candidate refs unchanged until every queued or active job in the cohort completes. Preserve every actual failure and do not transfer PASS across source heads. Root owns all refs and run control.",
+    "all_workflows_checkout_exact_pr_head": true,
+    "legacy_cancel_in_progress_true": [
+      ".github/workflows/carr-audio.yml",
+      ".github/workflows/carr-bibliography.yml",
+      ".github/workflows/carr-native-launcher.yml",
+      ".github/workflows/carr-sync.yml"
+    ],
+    "consequence": "A head change could cancel those four legacy workflows; the frozen-reference rule preserves their exact-source evidence.",
+    "no_ref_or_run_action_performed": true
+  },
+  "observed_failure_source": {
+    "run_id": 46160204571,
+    "job_id": 141025625053,
+    "attempt": 1,
+    "head": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "conclusion": "failure",
+    "raw": {
+      "chars": 6065957,
+      "utf8_bytes": 6065969,
+      "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+      "lines": 63329
+    },
+    "source_execution": {
+      "selectors": 550,
+      "modules": 548,
+      "passed": 14050,
+      "failed": 32,
+      "skipped": 0,
+      "case_starts": 14082,
+      "required_inventory_step": "SKIPPED",
+      "after_binding_step": "SKIPPED"
+    },
+    "collection_descriptor": {
+      "rows": 19,
+      "summary_lines": 1,
+      "utf8_bytes": 50864,
+      "sha256": "c43c93cb797f65820ed297f7922859338c40d8eadbddd77b5d92c4dd3384839d",
+      "framing": "Original 19 printed row JSON strings plus original summary JSON string, each followed by LF; no JSON reserialization."
+    },
+    "durable_observed_proof": {
+      "path": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
+      "git_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c"
+    }
+  },
+  "failure_coverage": {
+    "failed_occurrences": 32,
+    "unique_nodeids": 31,
+    "categories": {
+      "retained_observation_fixture": 6,
+      "topic_catalogue_fixture": 2,
+      "process_source_coverage_only": 10,
+      "capacity_search_profile_contract": 8,
+      "native_ui_fixture": 1,
+      "payload_fixture_contract": 5
+    },
+    "rows": [
+      {
+        "occurrence": 1,
+        "nodeid": "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[opening]",
+        "observed_raw_log_line": 7132,
+        "observed_failure_summary": "FAILED tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[opening] - IndexError: list index out of range",
+        "observed_test_git_blob": "840e8ded068db1d9252c85b769a644ce0df16e00",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_playback.py",
+          "git_blob": "74af31749289f3fe5004998267da6384d86e1673"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Retain the actual backend reference through failed retry; require null handle and empty quarantine only after confirmed close.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/efca-audio-native-observation-fixture-repair-20261128.json",
+          "git_blob": "95b413f1d975bba730b02842cb2bea22645d85ad"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 2,
+        "nodeid": "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[closing]",
+        "observed_raw_log_line": 7133,
+        "observed_failure_summary": "FAILED tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[closing] - IndexError: list index out of range",
+        "observed_test_git_blob": "840e8ded068db1d9252c85b769a644ce0df16e00",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_playback.py",
+          "git_blob": "74af31749289f3fe5004998267da6384d86e1673"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Retain the actual backend reference through failed retry; require null handle and empty quarantine only after confirmed close.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/efca-audio-native-observation-fixture-repair-20261128.json",
+          "git_blob": "95b413f1d975bba730b02842cb2bea22645d85ad"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 3,
+        "nodeid": "tests/audio/test_audio_signal_measurements.py::test_actual_running_ffmpeg_process_is_terminated_by_cancellation",
+        "observed_raw_log_line": 7192,
+        "observed_failure_summary": "FAILED tests/audio/test_audio_signal_measurements.py::test_actual_running_ffmpeg_process_is_terminated_by_cancellation - assert ([])",
+        "observed_test_git_blob": "82c5afcb1455fe69cbc3d69ec2598e2e43d6b305",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_audio_signal_measurements.py",
+          "git_blob": "d84ae32dadcb95844903ef0d1ea87bbc9cb636ff"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Observe the actual owned launch and cancellation/close rather than a retired launcher seam.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/efca-audio-native-observation-fixture-repair-20261128.json",
+          "git_blob": "95b413f1d975bba730b02842cb2bea22645d85ad"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 4,
+        "nodeid": "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools",
+        "observed_raw_log_line": 16259,
+        "observed_failure_summary": "FAILED tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools - AssertionError: assert frozenset({'a...onvert', ...}) == frozenset({'a...atalog', ...})",
+        "observed_test_git_blob": "12f3b139024483a730f29315a936106a61418725",
+        "current_test": {
+          "path": "carr-library/tests/assistant/test_topic_tools.py",
+          "git_blob": "c56bc8fa6249f4bfe5105ba71815ad6c3a6cea4d"
+        },
+        "category": "topic_catalogue_fixture",
+        "source_disposition": "Retain exact equality with the current 23-tool catalogue. This one identity failed twice through directory and explicit selection.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/audio-observed-topic-tool-inventory-repair-20261128.json",
+          "git_blob": "8c503de592f99e82404b2c3ae01a504d794175d0"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 5,
+        "nodeid": "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[False]",
+        "observed_raw_log_line": 30677,
+        "observed_failure_summary": "FAILED tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[False] - AssertionError: assert [('terminate-...se-job', 101)] == [('terminate-...ses', 0), ...]",
+        "observed_test_git_blob": "1feefefff2168cd59d0bad1581b82c218c875601",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_windows_process.py",
+          "git_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Current native model and settlement clock observation retain exact ownership/close requirements; current module additionally exercises the retained-member and constructor boundaries.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 6,
+        "nodeid": "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[True]",
+        "observed_raw_log_line": 30713,
+        "observed_failure_summary": "FAILED tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[True] - AssertionError: assert [('terminate-...se-job', 101)] == [('terminate-...ses', 0), ...]",
+        "observed_test_git_blob": "1feefefff2168cd59d0bad1581b82c218c875601",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_windows_process.py",
+          "git_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Current native model and settlement clock observation retain exact ownership/close requirements; current module additionally exercises the retained-member and constructor boundaries.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 7,
+        "nodeid": "tests/transcription/test_supplied_worker_bridge.py::test_actual_child_timeout_is_failed_and_original_remains",
+        "observed_raw_log_line": 31858,
+        "observed_failure_summary": "FAILED tests/transcription/test_supplied_worker_bridge.py::test_actual_child_timeout_is_failed_and_original_remains - assert 'time allowance' in \"[WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\\\\\Users\\\\\\\\RUNNER~1\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\carr-engine-input-6wys7x23\\\\\\\\stdin.bin'\"",
+        "observed_test_git_blob": "c2536d290c531bbddaad9766d445f1869f97fbfa",
+        "current_test": {
+          "path": "carr-library/tests/transcription/test_supplied_worker_bridge.py",
+          "git_blob": "c2536d290c531bbddaad9766d445f1869f97fbfa"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Unchanged explicit dependent test reaches transcription_host, engines._run finally, engines._stop and recording_process._stop_owned. The original timeout must remain visible after confirmed descendant settlement.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+          "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 8,
+        "nodeid": "tests/search/test_search_pagination.py::test_explicit_character_budget_stops_before_second_source",
+        "observed_raw_log_line": 37943,
+        "observed_failure_summary": "FAILED tests/search/test_search_pagination.py::test_explicit_character_budget_stops_before_second_source - ValueError: One source page exceeds the configured search character budget.",
+        "observed_test_git_blob": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+        "current_test": {
+          "path": "carr-library/tests/search/test_search_pagination.py",
+          "git_blob": "cad332e434597eee7523f7281057351312b315d1"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Use a 14-character budget so both 13/14-character sources fit individually, while their combined 27 characters still require the exact continuation.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/search/pagination.py",
+            "git_blob": "826678774cd1a48a10e6857db361e439afafeaef"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 9,
+        "nodeid": "tests/e2e/test_large_pdf_original.py::test_large_pending_aggregate_budget_fails_before_copying_original",
+        "observed_raw_log_line": 38923,
+        "observed_failure_summary": "FAILED tests/e2e/test_large_pdf_original.py::test_large_pending_aggregate_budget_fails_before_copying_original - Failed: The aggregate budget must reject before original bytes are copied.",
+        "observed_test_git_blob": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+        "current_test": {
+          "path": "carr-library/tests/e2e/test_large_pdf_original.py",
+          "git_blob": "24d33d8b0388b4cd76bbd6a2698552f36957bad2"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Patch the actual fresh pending capacity mapping before any copy; accept/check the current cancelled keyword in the deliberate foreign-replacement refusal.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/pending_backup.py",
+            "git_blob": "03c87bf27d517f95569451b59e75290dcedffcb1"
+          },
+          {
+            "path": "carr-library/src/carr_library/backup_capacity.py",
+            "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+          },
+          {
+            "path": "carr-library/src/carr_library/reader/source_file.py",
+            "git_blob": "8c5c85ef6357904845dc68b9e5be9c4731d09b68"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 10,
+        "nodeid": "tests/e2e/test_large_pdf_original.py::test_original_view_verification_failure_preserves_a_foreign_copy_replacement",
+        "observed_raw_log_line": 38924,
+        "observed_failure_summary": "FAILED tests/e2e/test_large_pdf_original.py::test_original_view_verification_failure_preserves_a_foreign_copy_replacement - TypeError: test_original_view_verification_failure_preserves_a_foreign_copy_replacement.<locals>.replaced() got an unexpected keyword argument 'cancelled'",
+        "observed_test_git_blob": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+        "current_test": {
+          "path": "carr-library/tests/e2e/test_large_pdf_original.py",
+          "git_blob": "24d33d8b0388b4cd76bbd6a2698552f36957bad2"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Patch the actual fresh pending capacity mapping before any copy; accept/check the current cancelled keyword in the deliberate foreign-replacement refusal.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/pending_backup.py",
+            "git_blob": "03c87bf27d517f95569451b59e75290dcedffcb1"
+          },
+          {
+            "path": "carr-library/src/carr_library/backup_capacity.py",
+            "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+          },
+          {
+            "path": "carr-library/src/carr_library/reader/source_file.py",
+            "git_blob": "8c5c85ef6357904845dc68b9e5be9c4731d09b68"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 11,
+        "nodeid": "tests/ui/test_live_playback_controls.py::test_unavailable_runtime_refuses_changed_playback_until_explicit_reset",
+        "observed_raw_log_line": 42038,
+        "observed_failure_summary": "FAILED tests/ui/test_live_playback_controls.py::test_unavailable_runtime_refuses_changed_playback_until_explicit_reset - AttributeError: 'LiveReadingDialog' object has no attribute 'playback_volume'",
+        "observed_test_git_blob": "649c0f921acea26292fbaad2d5660aee3309b747",
+        "current_test": {
+          "path": "carr-library/tests/ui/test_live_playback_controls.py",
+          "git_blob": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e"
+        },
+        "category": "native_ui_fixture",
+        "source_disposition": "Supply the actual current effect controls while preserving unavailable-runtime refusal and explicit-reset assertions.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+          "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 12,
+        "nodeid": "tests/audio/test_native_sapi.py::test_native_engine_stop_waits_for_existing_job_accounting",
+        "observed_raw_log_line": 48935,
+        "observed_failure_summary": "FAILED tests/audio/test_native_sapi.py::test_native_engine_stop_waits_for_existing_job_accounting - AssertionError: assert ['terminate-f...se-empty-job'] == ['terminate-f...ive', 0), ...]",
+        "observed_test_git_blob": "72ce61d953b4e9def75913e50a95a18508f3b874",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_native_sapi.py",
+          "git_blob": "bf396d164e9fbb1b65f791e5fd20efb662dea572"
+        },
+        "category": "retained_observation_fixture",
+        "source_disposition": "Use current native settlement model and actual clock/sleep observer while preserving required ownership/close ordering.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 13,
+        "nodeid": "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools",
+        "observed_raw_log_line": 49857,
+        "observed_failure_summary": "FAILED tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools - AssertionError: assert frozenset({'a...onvert', ...}) == frozenset({'a...atalog', ...})",
+        "observed_test_git_blob": "12f3b139024483a730f29315a936106a61418725",
+        "current_test": {
+          "path": "carr-library/tests/assistant/test_topic_tools.py",
+          "git_blob": "c56bc8fa6249f4bfe5105ba71815ad6c3a6cea4d"
+        },
+        "category": "topic_catalogue_fixture",
+        "source_disposition": "Retain exact equality with the current 23-tool catalogue. This one identity failed twice through directory and explicit selection.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/audio-observed-topic-tool-inventory-repair-20261128.json",
+          "git_blob": "8c503de592f99e82404b2c3ae01a504d794175d0"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 14,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]",
+        "observed_raw_log_line": 55799,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg] - AssertionError: A returned operation still owned a live descendant.",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 15,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity]",
+        "observed_raw_log_line": 55802,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity] - AssertionError: A returned operation still owned a live descendant.",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 16,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech]",
+        "observed_raw_log_line": 55805,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech] - PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-engine-input-6ir3mj15\\\\stdin.bin'",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 17,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg]",
+        "observed_raw_log_line": 55806,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg] - AssertionError: A returned operation still owned a live descendant.",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 18,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity]",
+        "observed_raw_log_line": 55809,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity] - AssertionError: A returned operation still owned a live descendant.",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 19,
+        "nodeid": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech]",
+        "observed_raw_log_line": 55812,
+        "observed_failure_summary": "FAILED tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech] - PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-engine-input-8kzjpcoj\\\\stdin.bin'",
+        "observed_test_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+        "current_test": {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Real original-handle assertions remain. FFmpeg and identity adapters route through capture.stop, ingest._stop and recording_process._stop_owned; speech routes through engines._run finally and engines._stop to the same owner.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+          "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 20,
+        "nodeid": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[completed-leader]",
+        "observed_raw_log_line": 56677,
+        "observed_failure_summary": "FAILED tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[completed-leader] - AssertionError: An inner Calibre-style child escaped the existing native family.",
+        "observed_test_git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+        "current_test": {
+          "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+          "git_blob": "fb2749990a814a9b2d564d91b71d689bf6303ec4"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Existing outer recording_process.run_process finally reaches the current normal settlement owner. Revised observer retains the original process handle and exact job membership and requires zero-wait completion.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+          "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 21,
+        "nodeid": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[diagnostic-cap]",
+        "observed_raw_log_line": 56680,
+        "observed_failure_summary": "FAILED tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[diagnostic-cap] - AssertionError: An inner Calibre-style child escaped the existing native family.",
+        "observed_test_git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+        "current_test": {
+          "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+          "git_blob": "fb2749990a814a9b2d564d91b71d689bf6303ec4"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Existing outer recording_process.run_process finally reaches the current normal settlement owner. Revised observer retains the original process handle and exact job membership and requires zero-wait completion.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+          "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 22,
+        "nodeid": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[adapter-timeout]",
+        "observed_raw_log_line": 56683,
+        "observed_failure_summary": "FAILED tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[adapter-timeout] - AssertionError: An inner Calibre-style child escaped the existing native family.",
+        "observed_test_git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+        "current_test": {
+          "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+          "git_blob": "fb2749990a814a9b2d564d91b71d689bf6303ec4"
+        },
+        "category": "process_source_coverage_only",
+        "source_disposition": "Existing outer recording_process.run_process finally reaches the current normal settlement owner. Revised observer retains the original process handle and exact job membership and requires zero-wait completion.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/audio/windows_process.py",
+            "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/recording_process.py",
+            "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9"
+          },
+          {
+            "path": "carr-library/src/carr_library/audio/cleanup.py",
+            "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+          "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": "UNKNOWN; neither the actual holder of the historical stdin handle nor the precise runtime mechanism is established by this source audit."
+      },
+      {
+        "occurrence": 23,
+        "nodeid": "tests/ingest/test_source_profile_compatibility.py::test_publication_identity_rejects_crossed_profile_version[large-as-legacy]",
+        "observed_raw_log_line": 57655,
+        "observed_failure_summary": "FAILED tests/ingest/test_source_profile_compatibility.py::test_publication_identity_rejects_crossed_profile_version[large-as-legacy] - Failed: DID NOT RAISE <class 'ValueError'>",
+        "observed_test_git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+        "current_test": {
+          "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+          "git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Preserve supplied profile authority for strict downgrade rejection; require exact saved-child acknowledgement, failed-sync byte retention and replay without rescanning.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+            "git_blob": "93a1002de14138315ff6258f63894f1cf00dede3"
+          },
+          {
+            "path": "carr-library/src/carr_library/ingest/batches.py",
+            "git_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 24,
+        "nodeid": "tests/ingest/test_source_profile_compatibility.py::test_small_page_budget_preserves_current_cursor_schema_and_saved_child",
+        "observed_raw_log_line": 57656,
+        "observed_failure_summary": "FAILED tests/ingest/test_source_profile_compatibility.py::test_small_page_budget_preserves_current_cursor_schema_and_saved_child - assert b'{\"batch_id\"...08dd9b773\"}\\n' == b'{\"batch_id\"...08dd9b773\"}\\n'",
+        "observed_test_git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+        "current_test": {
+          "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+          "git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Preserve supplied profile authority for strict downgrade rejection; require exact saved-child acknowledgement, failed-sync byte retention and replay without rescanning.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+            "git_blob": "93a1002de14138315ff6258f63894f1cf00dede3"
+          },
+          {
+            "path": "carr-library/src/carr_library/ingest/batches.py",
+            "git_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 25,
+        "nodeid": "tests/ingest/test_source_profile_compatibility.py::test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement",
+        "observed_raw_log_line": 57710,
+        "observed_failure_summary": "FAILED tests/ingest/test_source_profile_compatibility.py::test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement - assert (b'{\"batch_id\"...f58a98688\"}\\n' == b'{\"batch_id\"...f58a98688\"}\\n'",
+        "observed_test_git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+        "current_test": {
+          "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+          "git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Preserve supplied profile authority for strict downgrade rejection; require exact saved-child acknowledgement, failed-sync byte retention and replay without rescanning.",
+        "related_source": [
+          {
+            "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+            "git_blob": "93a1002de14138315ff6258f63894f1cf00dede3"
+          },
+          {
+            "path": "carr-library/src/carr_library/ingest/batches.py",
+            "git_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 26,
+        "nodeid": "tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views",
+        "observed_raw_log_line": 58377,
+        "observed_failure_summary": "FAILED tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views - AttributeError: 'SearchPage' object has no attribute 'scope_editions'",
+        "observed_test_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+        "current_test": {
+          "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+          "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Unchanged benchmark tests exercise current total_editions/cumulative source_pages_examined fields and the 60-second search-operation cap.",
+        "related_source": [
+          {
+            "path": "carr-library/scripts/benchmark_library_corpus.py",
+            "git_blob": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a"
+          },
+          {
+            "path": "carr-library/src/carr_library/search/pagination.py",
+            "git_blob": "826678774cd1a48a10e6857db361e439afafeaef"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 27,
+        "nodeid": "tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits",
+        "observed_raw_log_line": 58378,
+        "observed_failure_summary": "FAILED tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits - AssertionError: {\"phase\": \"fixture-construction\", \"books\": 16, \"requested_books\": 16, \"seconds\": 0.2329658999997264}",
+        "observed_test_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+        "current_test": {
+          "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+          "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a"
+        },
+        "category": "capacity_search_profile_contract",
+        "source_disposition": "Unchanged benchmark tests exercise current total_editions/cumulative source_pages_examined fields and the 60-second search-operation cap.",
+        "related_source": [
+          {
+            "path": "carr-library/scripts/benchmark_library_corpus.py",
+            "git_blob": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a"
+          },
+          {
+            "path": "carr-library/src/carr_library/search/pagination.py",
+            "git_blob": "826678774cd1a48a10e6857db361e439afafeaef"
+          }
+        ],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+          "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 28,
+        "nodeid": "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[False]",
+        "observed_raw_log_line": 59943,
+        "observed_failure_summary": "FAILED tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[False] - assert (0 == 1)",
+        "observed_test_git_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
+        "current_test": {
+          "path": "carr-library/tests/spelling/test_spellcheck.py",
+          "git_blob": "8ed09f73c4a915d830fb553694e891f27b62696a"
+        },
+        "category": "payload_fixture_contract",
+        "source_disposition": "Observe the actual recording_process launch while preserving real child execution, limits, timeout and cancellation assertions.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+          "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 29,
+        "nodeid": "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[True]",
+        "observed_raw_log_line": 59945,
+        "observed_failure_summary": "FAILED tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[True] - ValueError: Spelling review could not finish within its worker limits. Check the dictionary or review a smaller passage. Audio worker exceeded its time allowance; completed chunks remain reusable.",
+        "observed_test_git_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
+        "current_test": {
+          "path": "carr-library/tests/spelling/test_spellcheck.py",
+          "git_blob": "8ed09f73c4a915d830fb553694e891f27b62696a"
+        },
+        "category": "payload_fixture_contract",
+        "source_disposition": "Observe the actual recording_process launch while preserving real child execution, limits, timeout and cancellation assertions.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+          "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 30,
+        "nodeid": "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common]",
+        "observed_raw_log_line": 60473,
+        "observed_failure_summary": "FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common] - AssertionError: assert (False)",
+        "observed_test_git_blob": "0c9fe584b8a534f32bf4ffd46e623d8e65f25278",
+        "current_test": {
+          "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+          "git_blob": "e2420920571f711c14808ee365ff99e0e52679b0"
+        },
+        "category": "payload_fixture_contract",
+        "source_disposition": "Preserve explicitly archived muted=False, all three empty voice identities and exact retained/live bytes.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+          "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 31,
+        "nodeid": "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common]",
+        "observed_raw_log_line": 60475,
+        "observed_failure_summary": "FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common] - AssertionError: assert (False)",
+        "observed_test_git_blob": "0c9fe584b8a534f32bf4ffd46e623d8e65f25278",
+        "current_test": {
+          "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+          "git_blob": "e2420920571f711c14808ee365ff99e0e52679b0"
+        },
+        "category": "payload_fixture_contract",
+        "source_disposition": "Preserve explicitly archived muted=False, all three empty voice identities and exact retained/live bytes.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+          "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      },
+      {
+        "occurrence": 32,
+        "nodeid": "tests/storage/test_scan_pages_backup.py::test_declared_scan_summary_is_revalidated_against_hashed_batch_records",
+        "observed_raw_log_line": 61427,
+        "observed_failure_summary": "FAILED tests/storage/test_scan_pages_backup.py::test_declared_scan_summary_is_revalidated_against_hashed_batch_records - AssertionError: Regex pattern did not match.",
+        "observed_test_git_blob": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+        "current_test": {
+          "path": "carr-library/tests/storage/test_scan_pages_backup.py",
+          "git_blob": "e00deb82f8b74801278e2d724ee2f00ff71401c6"
+        },
+        "category": "payload_fixture_contract",
+        "source_disposition": "Keep the forged summary internally valid, then require the unchanged independent hashed-batch summary mismatch.",
+        "related_source": [],
+        "proof": {
+          "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+          "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+        },
+        "status": "SOURCE_COVERAGE_ONLY_RUNTIME_NOT_ESTABLISHED",
+        "actual_process_cause": null
+      }
+    ],
+    "process_uncertainty": {
+      "cases": 10,
+      "actual_root_cause": "UNKNOWN",
+      "historical_stdin_handle_holder": "UNKNOWN",
+      "current_owner": {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+      },
+      "source_only_conclusion": "Current call paths reach the stronger normal same-Job member settlement owner. That establishes which code must be reexecuted; it does not prove the cause of the older failures or their runtime resolution.",
+      "distinct_boundaries": "Constructor cleanup 117 and outer CI family settle e064 protect separate boundaries. Neither is asserted to explain these already-started operation failures.",
+      "unchanged_dependent_test": {
+        "path": "carr-library/tests/transcription/test_supplied_worker_bridge.py",
+        "git_blob": "c2536d290c531bbddaad9766d445f1869f97fbfa"
+      }
+    },
+    "scope_limit": "This map covers only the exact 32 failed executions in the completed historical 2410 source run. It does not classify later repair-validation outcomes or claim that every later failure has been resolved."
+  },
+  "proof_bindings": [
+    {
+      "path": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
+      "git_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c"
+    },
+    {
+      "path": "carr-library/docs/evidence/efca-audio-native-observation-fixture-repair-20261128.json",
+      "git_blob": "95b413f1d975bba730b02842cb2bea22645d85ad"
+    },
+    {
+      "path": "carr-library/docs/evidence/audio-observed-topic-tool-inventory-repair-20261128.json",
+      "git_blob": "8c503de592f99e82404b2c3ae01a504d794175d0"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-windows-member-settlement-repair-20261128.json",
+      "git_blob": "dc74c2a07a7b4ad700a5a3d7ab2d28d6f1025699"
+    },
+    {
+      "path": "carr-library/docs/evidence/windows-constructor-retained-cleanup-repair-20261128.json",
+      "git_blob": "ba9d4473024bfef15f12ca6ccf870c5135f48b30"
+    },
+    {
+      "path": "carr-library/docs/evidence/ci-private-windows-owner-source-repair-20261128.json",
+      "git_blob": "f329756e5331d73e33ca66238a335ff7b928293e"
+    },
+    {
+      "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
+      "git_blob": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
+    },
+    {
+      "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
+      "git_blob": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
+    },
+    {
+      "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
+      "git_blob": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
+    }
+  ],
+  "runtime_limits": {
+    "current_head_pass_established": false,
+    "runtime_result": "NOT_ESTABLISHED_BY_THIS_SOURCE_AUDIT",
+    "no_pass_transfer": true,
+    "archive_downloaded_or_decoded": false,
+    "additional_runtime_required_only_for_this_document": false,
+    "explanation": "This single documentation addition creates no new release gate and requires no separate execution merely to qualify the document. The eventual application composition must still satisfy all existing required same-head runtime gates."
+  }
+}

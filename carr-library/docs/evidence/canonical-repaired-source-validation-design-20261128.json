@@ -1,87 +1,65 @@
 {
-  "schema": "carr.canonical-repaired-source-validation-design/4",
+  "schema": "carr.canonical-repaired-source-validation-design/5",
   "status": "SOURCE_REVIEWED_NOT_EXECUTED",
-  "prepared_utc": "2026-11-28 18:37:36 UTC",
   "composition_base": {
-    "commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
-    "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
-    "tracked_leaf_files": 2195
+    "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+    "tracked_leaf_files": 2201
   },
-  "components": [
-    {
-      "commit": "9e27b5a977101bf44ee6ef782a5520987badd4fd",
-      "tree": "98db63e75b82ee51cbe608cd3024ef49d8eecd14",
-      "scope": "One closed-schema product correction, benchmark current-owner metrics and three observed test fixtures.",
-      "source_review": "ROOT_AND_NATIVE_AND_PAYLOAD_SOURCE_GO_NOT_EXECUTED"
-    },
-    {
-      "commit": "0cdeb6d8da88a4c8f39a30660af4a5606d2cefaf",
-      "tree": "d040ac536f0311acc73af29986917706f5d434e3",
-      "scope": "Calibre original retained process identity and complete live UI control fixture.",
-      "source_review": "ROOT_AND_PAYLOAD_SOURCE_GO_NOT_EXECUTED"
-    },
-    {
-      "commit": "d5ccb054a65a56df3a54912d9baf2f1ce7ea08c5",
-      "tree": "446392e653b0a4232e9ec00527b165ded2e681ce",
-      "scope": "Actual spelling launcher, passive mute/voice choice and internally valid scan-summary tampering fixtures.",
-      "source_review": "ROOT_AND_NATIVE_AND_CAPACITY_SOURCE_GO_NOT_EXECUTED"
-    }
-  ],
-  "prior_design": {
-    "source_commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
-    "git_blob": "914851c3e99316c59d4ea311856b5a462f1206ba"
+  "resource_component": {
+    "commit": "8311a60b1589de50d22d4a5787df39573c0470b4",
+    "tree": "ca85f0507e68af78c361eb2018ea607f87a4d105",
+    "test_path": "carr-library/tests/operations/test_resources.py",
+    "test_blob": "8a89170f3410f16d9cf8d355cfc3846d70c86793",
+    "proof_path": "carr-library/docs/evidence/resource-active-timeout-fixture-repair-20261128.json",
+    "proof_blob": "52bf229e79b55a318a264ad7e926f90b066da769",
+    "behavior": "Use a broker-module-local clock to observe real held native ownership at9ms then expiry at exactly10ms. Preserve no-reclaim/denied-capacity assertions and actual release, while avoiding the observed host-speed assumption before entering the test body.",
+    "application_changes": 0,
+    "new_cases": 0,
+    "removed_cases": 0
   },
-  "observed_predecessors": [
-    {
-      "source": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
-      "run": 46160204571,
-      "job": 141025625053,
-      "attempt": 1,
-      "conclusion": "failure",
-      "source_suites": 550,
-      "source_case_starts": 14082,
-      "passed": 14050,
-      "failed": 32,
+  "observed_trigger": {
+    "source": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "run": 46169540384,
+    "job": 141054586312,
+    "attempt": 1,
+    "conclusion": "failure",
+    "runtime": {
+      "cases": 796,
+      "passed": 793,
+      "failed": 3,
       "skipped": 0,
-      "collection_selectors": 19,
-      "collection_cases": 531,
-      "proof": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
-      "proof_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c",
-      "source_result_transfer": false
+      "passed_suites": 25,
+      "failed_suites": 2
     },
-    {
-      "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
-      "run": 46164741779,
-      "job": 141039666924,
-      "attempt": 1,
-      "conclusion": "failure",
-      "source_suites": 25,
-      "source_case_starts": 733,
-      "passed": 726,
-      "failed": 7,
-      "skipped": 0,
-      "collection_selectors": 25,
-      "collection_cases": 733,
-      "proof": "carr-library/docs/evidence/da87-repair-validation-observed-failure-20261128.json",
-      "proof_blob": "6533363ef462c4fcab40b2535f060a49cc33ea6e",
-      "source_result_transfer": false
-    }
-  ],
-  "prior_immutable_runs": [
-    {
-      "source": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
-      "run": 46169540384,
-      "job": 141054586312,
-      "scope": "27 selectors / 796 source-declared cases; predates constructor and CI owner."
+    "log": {
+      "utf8_bytes": 1165540,
+      "sha256": "182b5b420cb2a1e89fad2c109f541a615adbabc11f62a441518a0cb204c94998"
     },
-    {
-      "source": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
-      "run": 46173946747,
-      "job": 141068318537,
-      "scope": "28 selectors / 873 source-declared cases; predates these newly observed fixture/product repairs."
-    }
-  ],
-  "purpose": "Collect and execute the complete changed-test scope plus two unchanged dependent modules at one immutable successor, preserving the exact main prerequisites, full source/installed binding, zero-failure and zero-skip gates.",
+    "proof_path": "carr-library/docs/evidence/a0cc-repair-validation-observed-failure-20261128.json",
+    "proof_blob": "21ef59b26abbe56862602ff599e1e5c3f23b8cf0",
+    "process_observation": "33 owned-audio,34 Windows-process and53 native-SAPI cases passed at a0cc only. That source predates constructor/CI revisions; no successor pass transfer.",
+    "new_failure": "The10ms allowance expired at reserve()'s initial production checkpoint, before the test with-body. No product defect was identified."
+  },
+  "previous_complete_changed_scope": {
+    "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "run": 46177403179,
+    "job": 141079113039,
+    "attempt": 1,
+    "selectors": 37,
+    "changed_test_modules": 35,
+    "unchanged_dependents": [
+      "tests/packaging/test_library_corpus_benchmark.py",
+      "tests/transcription/test_supplied_worker_bridge.py"
+    ],
+    "expected_cases": 1129,
+    "expected_qualified_owners": 43,
+    "expected_function_keys": 650,
+    "design_blob": "4e9056336b84f2d133e4e4c579b21c859cb89744",
+    "source_ref_remains_frozen": true,
+    "result": "PENDING_SEPARATE_ACTUAL_COLLECTION_AND_EXECUTION"
+  },
+  "purpose": "Recollect and execute only the one newly changed resource test module; retain every other code/test byte from the frozen5a01 source and its separate37-selector validation.",
   "workflow": ".github/workflows/carr-canonical-repair-validation.yml",
   "main_workflow_git_blob": "2122f7a0d126e22bd420966968e01c3279476406",
   "copied_main_prerequisites": {
@@ -115,316 +93,75 @@
   "collection": {
     "status": "NOT_RUN",
     "plan_path": "carr-library/scripts/integration_collection_plan.json",
-    "plan_sha256": "5a190c4e2273ffc4034661f6057da144aa16b7c549fa41630aa9ca0d1e67df49",
+    "plan_sha256": "22e0d248b9b1e5e7f9c05efd0b4314d41f9675fbacd08fcb4272a448b04180b5",
     "tracked_test_files": 662,
-    "changed_test_modules": 35,
-    "unchanged_dependent_modules": [
-      "tests/packaging/test_library_corpus_benchmark.py",
-      "tests/transcription/test_supplied_worker_bridge.py"
-    ],
+    "changed_from_immediate_base": 1,
+    "changed_from_historical_efca": 35,
+    "required_modules": 1,
     "selectors": [
-      "tests/assistant/test_topic_tools.py",
-      "tests/assistant/test_translation_structure.py",
-      "tests/assistant/test_typed_local_tools.py",
-      "tests/assistant/test_workflow_templates.py",
-      "tests/audio/test_audio_signal_measurements.py",
-      "tests/audio/test_capture_ownership.py",
-      "tests/audio/test_managed_playback_queue.py",
-      "tests/audio/test_media_conversion.py",
-      "tests/audio/test_native_process_compatibility.py",
-      "tests/audio/test_native_sapi.py",
-      "tests/audio/test_owned_audio_processes.py",
-      "tests/audio/test_playback.py",
-      "tests/audio/test_recording.py",
-      "tests/audio/test_recording_controls.py",
-      "tests/audio/test_windows_process.py",
-      "tests/conversion/test_calibre_process_ownership.py",
-      "tests/e2e/test_large_pdf_original.py",
-      "tests/e2e/test_search_pages_cli.py",
-      "tests/e2e/test_source_file.py",
-      "tests/e2e/test_streamed_source_import.py",
-      "tests/ingest/test_scan_pagination.py",
-      "tests/ingest/test_source_profile_compatibility.py",
-      "tests/operations/test_resources.py",
-      "tests/packaging/test_ci_check.py",
-      "tests/packaging/test_library_corpus_benchmark.py",
-      "tests/packaging/test_native_launcher.py",
-      "tests/search/test_search_pagination.py",
-      "tests/search/test_source_pagination.py",
-      "tests/spelling/test_component.py",
-      "tests/spelling/test_spellcheck.py",
-      "tests/storage/test_canonical_common_backup.py",
-      "tests/storage/test_recording_backup.py",
-      "tests/storage/test_scan_pages_backup.py",
-      "tests/test_transcription_job_binding.py",
-      "tests/transcription/test_supplied_worker_bridge.py",
-      "tests/ui/test_live_playback_controls.py",
-      "tests/ui/test_media_conversion.py"
+      "tests/operations/test_resources.py"
     ],
-    "source_declared_expected_cases": 1129,
-    "source_declared_qualified_owners": 43,
-    "source_declared_function_identities": 650,
-    "source_declared_qualified_counter_sha256": "7161f86c3257353dfc374531cfa8a7bd5d11a726460101be1b9d2763fdb3d7b8",
-    "unchanged_dependent_justification": {
-      "tests/packaging/test_library_corpus_benchmark.py": "Its five unchanged cases execute the corrected benchmark and current search scope/budget metrics.",
-      "tests/transcription/test_supplied_worker_bridge.py": "Its 83 unchanged cases include the actual timeout/retained-original failure whose call path now reaches the current shared Windows member barrier."
-    },
-    "test_bodies_executed_by_collection": false,
-    "prior_counter_retention": "All historical functions and multiplicities remain, with only the already reviewed 31 added Windows owner cases across 17 new function identities from 885/117."
+    "source_declared_expected_cases": 68,
+    "source_declared_qualified_owners": 1,
+    "source_declared_function_keys": 35,
+    "source_declared_qualified_sha256": "25ab66d1d52c988d38a0d1df5444cadd3dfd5b459af784f852e5490787346836",
+    "test_bodies_executed_by_collection": false
   },
   "runtime": {
     "status": "NOT_RUN",
-    "exact_suite_verdicts": 37,
-    "exact_case_starts": 1129,
+    "exact_suite_verdicts": 1,
+    "exact_case_starts": 68,
     "exact_class_qualified_counter": true,
     "failures_allowed": 0,
     "skips_allowed": 0,
     "source_step_timeout_minutes": 90,
     "job_timeout_minutes": 360,
-    "complete_before_after_source_and_installed_binding": true,
-    "protected_inventory_producer_proof_required": true
+    "complete_before_after_source_and_installed_binding": true
   },
-  "inherited_owner_repairs": {
-    "normal_member_cleanup": {
-      "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
-      "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
-      "source_path": "carr-library/src/carr_library/audio/windows_process.py",
-      "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
-      "canonical_reuse": {
-        "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
-        "path": "carr-library/src/carr_library/audio/windows_job.py",
-        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
-      },
-      "scope": "The reviewed885 normal private-Job member inventory/drain methods and settle_job body remain byte-exact in the constructor successor.",
-      "bounds": {
-        "attempt_seconds_max": 5,
-        "member_inventory_cap": 65536,
-        "cumulative_retained_handle_cap": 65536,
-        "inventory_growth_checks_shared_deadline": true,
-        "uncertain_handles_retained": true
-      },
-      "unchanged": [
-        "normal retained-member helpers",
-        "normal settle_job",
-        "read-only active_job_processes",
-        "fa2 original-descendant observer"
-      ],
-      "scope_limit": "Constructor cleanup is now separately repaired and reviewed below; no runtime acceptance is inferred.",
-      "reviews": {
-        "root": "SOURCE_GO_NOT_EXECUTED",
-        "native": "SOURCE_GO_NOT_EXECUTED",
-        "payload": "SOURCE_GO_NOT_EXECUTED",
-        "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
-      },
-      "constructor_successor": "117b6672578d088647a44cf0cf99bcc31bddc7f9"
+  "complete_census_procedure": [
+    "Read and independently verify the completed5a01 actual37-row payload, full662 blobs, source/run/job/attempt and exact identities. Retain its runtime outcome separately.",
+    "Use the successful5a01 collection rows to refresh all35 historical changed modules plus the two explicit unchanged dependents. Preserve all old cases and only the actually observed31 added Windows cases.",
+    "Read this successor's actual one-row68-case payload and complete662-file binding. Confirm the only changed test blob relative5a01 is test_resources and its full35-function/68-case Counter is unchanged.",
+    "Refresh only that module's blob and origin using the second receipt, preserving the first receipt and all earlier provenance. Derive the full maps and digests from these two actual observations.",
+    "Retain three exact selected UI probes outside the tracked plan, both source directory overlaps, six partial installed selectors, three corrected identity rows and all historical receipts.",
+    "Independently review four census documents and V3, then rebind reader constants/config/overlay and materialize the16 exact reader paths with targets null.",
+    "Freeze the eventual complete candidate and require its complete12-workflow/27-job cohort. These finite observations do not replace final source, installed, native or archive acceptance."
+  ],
+  "expected_complete_counts": {
+    "counts": {
+      "source_modules": 548,
+      "source_cases": 13227,
+      "source_selectors": 550,
+      "installed_modules": 421,
+      "installed_cases": 10327,
+      "installed_selectors": 425
     },
-    "constructor_cleanup": {
-      "component": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
-      "source_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
-      "test_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
-      "proof_path": "carr-library/docs/evidence/windows-constructor-retained-cleanup-repair-20261128.json",
-      "proof_blob": "ba9d4473024bfef15f12ca6ccf870c5135f48b30",
-      "status": "SOURCE_GO_NOT_EXECUTED",
-      "behavior": [
-        "Resolve the existing cleanup protocol before creating any native owner.",
-        "Retain the same Job and creation-owned leader/thread handles across bounded cleanup refusals.",
-        "Use actual existing CleanupOwner/pending_cleanup/wait_for_cleanup while the constructor frame holds caller streams and temporary scopes.",
-        "Refuse an unwitnessed preclosed adopted handle before raw native use; preserve retryable close markers after failure.",
-        "Clear child-created and Job state only after native completion, then propagate the original constructor failure or deferred interrupt."
-      ],
-      "attempt_seconds": 5,
-      "added_cases": 12,
-      "added_functions": 8,
-      "final_windows_cases": 46,
-      "final_windows_functions": 25,
-      "real_native_observation": "Retain original descendant creation identity and exact Job membership; require same-handle timeout0 completion before the constructor exception escapes caller scopes.",
-      "unknown_native_failure": "Retain uncertain ownership; never fabricate quiescence.",
-      "historical_five_causes": "UNRESOLVED"
-    },
-    "ci_owner": {
-      "component": "e0648004199fbeb98071d99ffe97bc9955487048",
-      "source_blob": "05c0b40b54085965ed8cae8741138a6631e1d659",
-      "test_blob": "bb6a8c31b28d6a870441a26463038b3b30f67bb0",
-      "proof_path": "carr-library/docs/evidence/ci-private-windows-owner-source-repair-20261128.json",
-      "proof_blob": "f329756e5331d73e33ca66238a335ff7b928293e",
-      "status": "SOURCE_GO_NOT_EXECUTED",
-      "behavior": "The selected Windows owner and actual sibling cleanup module share one private package with verified origins before launch. CI normal settlement delegates to that exact loaded owner's retained-member barrier before releasing spools/report paths.",
-      "cleanup_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
-      "envelope_seconds": 10,
-      "maximum_attempts": 2,
-      "maximum_attempt_seconds": 5,
-      "retry_exception": "subprocess.TimeoutExpired only",
-      "posix_branch_byte_exact": true,
-      "ci_test_cases_both_platforms": 65,
-      "ci_runner_windows_cases": 65,
-      "ci_runner_linux_cases": 66,
-      "separate_linux_fork_cases": 1,
-      "ci_runner_oracle_byte_exact": true,
-      "older_timeout_original_handle_wait_strengthened_to_ms": 0,
-      "existing_spool_original_handle_wait_ms": 0,
-      "test_case_identities_unchanged": true
-    },
-    "descendant_observer": {
-      "component": "fa2e9d4214742749a65ba24db48e82a0e490c451",
-      "historical_five_causes": "UNRESOLVED; exact same-object Windows execution remains required. The new production repair is source-reviewed, not proof of the historical cause.",
-      "required_observation": "Original descendant creation identity and exact Job membership before cleanup; same retained handle must be signaled at the first post-return native wait with timeout0.",
-      "no_grace_period_or_retry": true,
-      "peer_review": "SOURCE_GO_NOT_EXECUTED",
-      "observer_component_unchanged": true,
-      "no_test_grace_period_or_retry": true
-    }
+    "source_executed_cases": 14113
   },
-  "root_composition_review": {
-    "source_inverses": {
-      "capacity": {
-        "files": 5,
-        "hunks": 12
-      },
-      "native": {
-        "files": 2,
-        "hunks": 7
-      },
-      "payload": {
-        "files": 3,
-        "hunks": 4
-      }
-    },
-    "all23_inverse_hunks_reconstruct_complete_previous_files": true,
-    "all_previous_leaves_retained": true,
-    "component_path_conflicts": 0,
-    "delta": [
-      {
-        "component": "capacityObservedRepair",
-        "changes": [
-          {
-            "path": "carr-library/docs/evidence/2410-source-capacity-contract-repair-20261128.json",
-            "before": null,
-            "after": "0c23701db7f7c86e9d2184e1080af7ce69dfcaa6"
-          },
-          {
-            "path": "carr-library/scripts/benchmark_library_corpus.py",
-            "before": "6df0e216253cbe5124062b33fb7cc7eebcd7e290",
-            "after": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a"
-          },
-          {
-            "path": "carr-library/src/carr_library/ingest/publication_identity.py",
-            "before": "0e586de91ed9f69408813c77e8c9e8c58a6a4434",
-            "after": "93a1002de14138315ff6258f63894f1cf00dede3"
-          },
-          {
-            "path": "carr-library/tests/e2e/test_large_pdf_original.py",
-            "before": "3331990d4ab2502b27e9ba84be5a2a0913714546",
-            "after": "24d33d8b0388b4cd76bbd6a2698552f36957bad2"
-          },
-          {
-            "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
-            "before": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
-            "after": "1f1eead6f607b2fa3b49c981e6138446cbd6c777"
-          },
-          {
-            "path": "carr-library/tests/search/test_search_pagination.py",
-            "before": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
-            "after": "cad332e434597eee7523f7281057351312b315d1"
-          }
-        ]
-      },
-      {
-        "component": "nativeObservedRepair",
-        "changes": [
-          {
-            "path": "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json",
-            "before": null,
-            "after": "02dd3cbd1b002065e32cf473c35fe4b59b509701"
-          },
-          {
-            "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
-            "before": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
-            "after": "fb2749990a814a9b2d564d91b71d689bf6303ec4"
-          },
-          {
-            "path": "carr-library/tests/ui/test_live_playback_controls.py",
-            "before": "649c0f921acea26292fbaad2d5660aee3309b747",
-            "after": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e"
-          }
-        ]
-      },
-      {
-        "component": "payloadRepair",
-        "changes": [
-          {
-            "path": "carr-library/docs/evidence/2410-spellcheck-passive-backup-fixture-repair-20261128.json",
-            "before": null,
-            "after": "6dbd01f0c58c43586ecd0bac2d00c157a6121dbe"
-          },
-          {
-            "path": "carr-library/tests/spelling/test_spellcheck.py",
-            "before": "d89668f669cd23a6f807283d5ade87ce009662d3",
-            "after": "8ed09f73c4a915d830fb553694e891f27b62696a"
-          },
-          {
-            "path": "carr-library/tests/storage/test_canonical_common_backup.py",
-            "before": "0c9fe584b8a534f32bf4ffd46e623d8e65f25278",
-            "after": "e2420920571f711c14808ee365ff99e0e52679b0"
-          },
-          {
-            "path": "carr-library/tests/storage/test_scan_pages_backup.py",
-            "before": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
-            "after": "e00deb82f8b74801278e2d724ee2f00ff71401c6"
-          }
-        ]
-      }
-    ]
+  "reader": {
+    "source_preparation_commit": "b8979a9428e75fbd8254de2181fcd7776e13c4d1",
+    "source_preparation_blob": "325d1d50cf982e21a6de47bff62fb371cde9dfbc",
+    "individual32_pin_changes_in_this_component": 0,
+    "targets": null,
+    "census_activation": false
+  },
+  "readiness": {
+    "commit": "15b8d60e660ed23bdc96092f90f43cf2d4879183",
+    "proof_blob": "ab79e98fa42a969ee1917154d99d01800cb24d81",
+    "workflows": 12,
+    "expected_job_executions": 27,
+    "document_only_new_gate": false
+  },
+  "root_review": {
+    "complete_function_inverse_exact": true,
+    "all_other_test_bytes_exact": true,
+    "all_original_assertions_retained": true,
+    "module_local_clock_only": true,
+    "real_native_ownership_preserved": true,
+    "source_review": "SOURCE_GO_NOT_EXECUTED"
   },
   "main_workflow_byte_exact": true,
   "current_v3_oracle_not_yet_rebound": true,
-  "final_census_reconciliation": {
-    "status": "REQUIRED_AFTER_ACTUAL_COLLECTION",
-    "conditional_selected_counts": {
-      "counts": {
-        "source_modules": 548,
-        "source_cases": 13227,
-        "source_selectors": 550,
-        "installed_modules": 421,
-        "installed_cases": 10327,
-        "installed_selectors": 425
-      },
-      "source_executed_cases": 14113
-    },
-    "actual_current_counts": null,
-    "all_four_census_documents_required": true,
-    "all_old_receipts_and_three_identity_corrections_retained": true,
-    "unchanged_dependent_selectors": [
-      "tests/packaging/test_library_corpus_benchmark.py",
-      "tests/transcription/test_supplied_worker_bridge.py"
-    ],
-    "tracked_inventory_note": "The 662 tracked test blobs and 662 collected module identities remain different sets. The selected 553 test blobs include three UI probes outside the tracked test collection plan."
-  },
-  "reader": {
-    "source_component": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a",
-    "targets": null,
-    "member_limit_bytes": 4194304,
-    "source_output_measurement": {
-      "kind": "NORMALIZED_COMPLETED_LOG_OBSERVATION_NOT_ARCHIVE_MEMBER_BYTES",
-      "raw_log_lines": {
-        "first": 6612,
-        "last": 63234
-      },
-      "timestamp_prefix_removed_lf": {
-        "bytes": 3471318,
-        "sha256": "21cc1ac3d21cf703eab94ff52d53b2d129205610c495418e7fa7283d6b9bfe20"
-      },
-      "timestamp_and_ansi_removed_lf": {
-        "bytes": 3469998,
-        "sha256": "97e2d2bb57e51f67f1171bbb6eb9f26076ba43f1a294205a3bd8a4c70f4d1cd2"
-      },
-      "first_line": "============================= test session starts =============================",
-      "last_line": "Required suites complete: 550; passed=533; failed=17",
-      "reader_member_limit_bytes": 4194304,
-      "limit_change": "NOT_JUSTIFIED"
-    },
-    "rebind_after_actual_census": true
-  },
-  "final_full_cohort_replacement": false,
   "full_runtime_acceptance": "NOT_RUN",
   "full_platform": "NOT_QUALIFIED",
   "refs_changed_by_source_component": false

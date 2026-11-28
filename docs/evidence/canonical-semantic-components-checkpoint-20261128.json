@@ -1,6 +1,6 @@
 {
   "schema": "carr.canonical-semantic-component-registry/2",
-  "status": "ORIGINAL_FULL_COHORT_AND_TWO_SOURCE_PROBES_FAILED_OBSERVED_CURRENT1129_VALIDATION_QUEUED",
+  "status": "THREE_SOURCE_FAILURE_OBSERVATIONS_RETAINED_COMPLEMENTARY1129_AND68_VALIDATIONS_PENDING",
   "date": "2026-11-28 14:42:50 UTC",
   "canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
   "source_base": "87d1ec6a05963531c5c1907f74884faddac2093e",
@@ -512,12 +512,12 @@
     }
   ],
   "current_frozen_source": {
-    "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
-    "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
-    "branch": "carr/canonical-repair-validation-5a01-20261128-d3a",
-    "run": 46177403179,
-    "job": 141079113039,
-    "role": "Focused37-selector validation of all35 changed test modules plus benchmark and supplied-worker dependencies; full cohort still required.",
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+    "branch": "carr/canonical-repair-validation-3e7a-20261128-d3a",
+    "run": 46179522913,
+    "job": 141085689433,
+    "role": "Narrow one-module resource-fixture validation; does not replace the complementary5a01 full changed-test scope or final full cohort.",
     "runtime_acceptance": "NOT_RUN"
   },
   "current_full_collection": {
@@ -554,34 +554,31 @@
   },
   "current_finite_collection": {
     "test_blobs": 662,
-    "changed_from_efca": 35,
-    "required_modules": 37,
-    "unchanged_dependent_selectors": [
-      "tests/packaging/test_library_corpus_benchmark.py",
-      "tests/transcription/test_supplied_worker_bridge.py"
-    ],
-    "previous_observed_cases": 1098,
-    "added_source_declared_cases": 31,
-    "new_cases_in_latest_three_components": 0,
-    "source_declared_expected_cases": 1129,
-    "source_declared_qualified_owners": 43,
-    "source_declared_function_identities": 650,
-    "plan_sha256": "5a190c4e2273ffc4034661f6057da144aa16b7c549fa41630aa9ca0d1e67df49",
+    "changed_from_immediate_base": 1,
+    "changed_from_historical_efca": 35,
+    "required_modules": 1,
+    "unchanged_dependent_selectors": [],
+    "previous_observed_cases": 68,
+    "added_source_declared_cases": 0,
+    "source_declared_expected_cases": 68,
+    "source_declared_qualified_owners": 1,
+    "source_declared_function_identities": 35,
+    "plan_sha256": "22e0d248b9b1e5e7f9c05efd0b4314d41f9675fbacd08fcb4272a448b04180b5",
     "current_actual_cases": null,
     "status": "NOT_RUN",
-    "run": 46177403179,
-    "job": 141079113039
+    "run": 46179522913,
+    "job": 141085689433
   },
   "main_draft": {
     "source": "cb3febddd155d8280baae37c04e4b8a7b4a49790",
     "blob": "2122f7a0d126e22bd420966968e01c3279476406",
     "status": "SOURCE_GO_NOT_EXECUTED"
   },
-  "runtime_acceptance": "EFCA_FAILED_2410_FAILED_DA87_FAILED_CURRENT1129_NOT_EXECUTED",
+  "runtime_acceptance": "EFCA_FAILED_2410_FAILED_DA87_FAILED_A0CC_FAILED_CURRENT_COMPLEMENTARY_VALIDATIONS_PENDING",
   "historical_pass_transfer": false,
   "full_platform_qualification": "NOT_QUALIFIED",
   "reader": {
-    "status": "REPAIRED35_TEST_CENSUS_PLUS31_ADDITIVE_CASES_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
+    "status": "TWO_COMPLEMENTARY_ACTUAL_COLLECTIONS_PENDING_35_SELECTED_TEST_BINDINGS_AND31_ADDITIVE_CASES",
     "component": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a",
     "tree": "89934ab1538cc74b4bc63245142e779a3927fd87",
     "script_blob": "a80be7e29d2e86a6c54b41bafc73312dfeb4455e",
@@ -745,18 +742,37 @@
       "canonical_e885_digest": "SUPERSEDED_UNACTIVATED_25_MODULE_CONDITIONAL_VALUE",
       "windows_process_binding": "Complete source and installed payload inventory; not an individual32-pin entry.",
       "finite_collection_modules": 37,
-      "finite_collection_cases": 1129
+      "finite_collection_cases": 1129,
+      "actual_receipt_sequence": [
+        {
+          "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+          "run": 46177403179,
+          "selectors": 37,
+          "expected_cases": 1129,
+          "expected_additions": 31
+        },
+        {
+          "source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+          "run": 46179522913,
+          "selectors": 1,
+          "expected_cases": 68,
+          "expected_additions": 0,
+          "only_changed_test": "tests/operations/test_resources.py"
+        }
+      ]
     },
     "latest_source_pin_review": {
-      "status": "COMPOSED5A01_REVIEW_PENDING_OR_REPORTED_SEPARATELY",
-      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
-      "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+      "source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+      "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+      "all32_pins_equal_reviewed5a01": true,
+      "preparation_commit": "b8979a9428e75fbd8254de2181fcd7776e13c4d1",
+      "preparation_blob": "325d1d50cf982e21a6de47bff62fb371cde9dfbc",
+      "preparation_map_sha256": "a76d27d61588df3507869ff1df3bb0e54132972b213a557f7d16075af9bb9550",
       "selected_test_paths": 553,
-      "selected_test_blobs_changed": 35,
-      "selected_test_blobs_unchanged": 518,
-      "all662_plan_blobs_verified": true,
-      "actual_population_activation": false,
-      "targets_remain_null": true
+      "changed_selected_test_blobs": 35,
+      "latest_changed_selected_blob": "8a89170f3410f16d9cf8d355cfc3846d70c86793",
+      "targets_remain_null": true,
+      "actual_population_activation": false
     },
     "actual2410_source_output_measurement": {
       "kind": "NORMALIZED_COMPLETED_LOG_OBSERVATION_NOT_ARCHIVE_MEMBER_BYTES",
@@ -1150,9 +1166,10 @@
     "ci_private_owner_and_member_settlement": "e0648004199fbeb98071d99ffe97bc9955487048",
     "observed_source_capacity_and_profile": "9e27b5a977101bf44ee6ef782a5520987badd4fd",
     "observed_native_fixtures": "0cdeb6d8da88a4c8f39a30660af4a5606d2cefaf",
-    "observed_spellcheck_passive_backup_fixtures": "d5ccb054a65a56df3a54912d9baf2f1ce7ea08c5"
+    "observed_spellcheck_passive_backup_fixtures": "d5ccb054a65a56df3a54912d9baf2f1ce7ea08c5",
+    "resource_timeout_fixture": "8311a60b1589de50d22d4a5787df39573c0470b4"
   },
-  "updated_utc": "2026-11-28 18:44:22 UTC",
+  "updated_utc": "2026-11-28 19:08:20 UTC",
   "observed_source_preflights": {
     "full2410": {
       "status": "completed",
@@ -1424,6 +1441,245 @@
       },
       "after_binding": "SKIPPED",
       "protected_inventory_step": "SKIPPED; ROOT_AND_PAYLOAD_INDEPENDENT_COMPLETE_COUNTER_RECONCILIATION"
+    },
+    "finiteA0cc": {
+      "schema": "carr.repaired-source-validation-state/2",
+      "status": "completed",
+      "commit": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+      "tree": "45dc2e69832562560146031e9258bac1fb4c4d7f",
+      "files": 2193,
+      "branch": "carr/canonical-repair-validation-a0cc-20261128-d3a",
+      "run": 46169540384,
+      "job": 141054586312,
+      "attempt": 1,
+      "created_at": "2026-11-28T17:15:54Z",
+      "latest_observed_utc": "2026-11-28 19:08:20 UTC",
+      "source_reviews": {
+        "root": "SOURCE_GO_NOT_EXECUTED_18_EXACT_INVERSE_HUNKS",
+        "native": "SOURCE_GO_NOT_EXECUTED",
+        "capacity": "SOURCE_GO_NOT_EXECUTED",
+        "payload": "SOURCE_GO_NOT_EXECUTED_EXACT_COMPOSITION_PLAN_AND_GATE"
+      },
+      "repaired_components": {
+        "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+        "capacity_fixtures_and_budget": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+        "native_adjacent_fixtures": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+        "payload_fixtures": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+        "translation_and_scope": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+        "launcher": "41a4cfac622478d66500505a9e620d05de9fb215",
+        "trusted_linux_selection": "4d0f060be6d8b376972bd0882e0e62bc5d1d5272",
+        "topic_tool_inventory": "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
+        "native_observation_fixtures": "d076cace0ed999b9b615929a7610302b3b233396",
+        "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451",
+        "retained_windows_member_settlement": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+        "retained_member_fixture_companion": "d7fda7200a829052102e6059c9fb2b80bac83afe"
+      },
+      "collection": {
+        "test_blobs": 662,
+        "changed_from_efca": 27,
+        "required_modules": 27,
+        "previous_observed_cases": 777,
+        "added_source_declared_cases": 19,
+        "source_declared_expected_cases": 796,
+        "source_declared_qualified_owners": 28,
+        "source_declared_function_identities": 450,
+        "plan_sha256": "2854f7a80369197c4b5d19d7351d1823ac64c947b68c1cfd7e88e453c80c0af2",
+        "current_actual_cases": 796,
+        "status": "COLLECTED_NOT_EXECUTED",
+        "qualified_owners": 28,
+        "function_keys": 450,
+        "payload": {
+          "bytes": 72407,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "3b5ecc2743413d4908ae9d0ea9812d5c782a56d971aaad8daf706ecf7ce0a80f"
+        },
+        "all662_blobs_verified": true
+      },
+      "runtime": {
+        "first21_main_prerequisites_exact": true,
+        "prerequisites_sha256": "76a776089455ea9b7bfcc746abd454d263e5d1d50cb374c71a0cc104bd50a5fa",
+        "source_runner": "unchanged ci_check.py --jobs 3",
+        "required_source_cases": 796,
+        "exact_qualified_counter": true,
+        "failures_allowed": 0,
+        "skips_allowed": 0,
+        "complete_before_after_source_and_installed_binding": true,
+        "status": "FAILED"
+      },
+      "normal_windows_settlement": {
+        "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+        "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
+        "source_path": "carr-library/src/carr_library/audio/windows_process.py",
+        "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+        "canonical_reuse": {
+          "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+          "path": "carr-library/src/carr_library/audio/windows_job.py",
+          "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+        },
+        "scope": "Reuse canonical per-member identity waits inside the existing stdlib _Job owner. Normal cleanup captures/verifies private Job members, terminates only those handles, waits them and repeats for late descendants without initial bulk termination.",
+        "bounds": {
+          "attempt_seconds_max": 5,
+          "member_inventory_cap": 65536,
+          "cumulative_retained_handle_cap": 65536,
+          "inventory_growth_checks_shared_deadline": true,
+          "uncertain_handles_retained": true
+        },
+        "unchanged": [
+          "stdlib launch/proxy",
+          "launch-failure fallback",
+          "read-only active_job_processes",
+          "fa2 exact original-descendant observer"
+        ],
+        "scope_limit": "The constructor-failure fallback remains byte-exact; this component does not extend normal-settlement qualification to a partially initialized Popen.",
+        "reviews": {
+          "root": "SOURCE_GO_NOT_EXECUTED",
+          "native": "SOURCE_GO_NOT_EXECUTED",
+          "payload": "SOURCE_GO_NOT_EXECUTED",
+          "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
+        }
+      },
+      "five_historical_descendant_causes": "UNRESOLVED. The current source now waits on exact retained private Job member handles; the five historical failures are not causally assigned without new same-object Windows execution.",
+      "final_census_reconciliation": {
+        "status": "REQUIRED_AFTER_ACTUAL_COLLECTION_BEFORE_FINAL_FULL_COHORT",
+        "retained_historical_counts": {
+          "source_cases": 13196,
+          "source_executed_cases": 14082,
+          "installed_cases": 10296,
+          "all_collected_module_cases": 14613
+        },
+        "source_declared_added_cases": 19,
+        "conditional_counts": {
+          "source_modules": 548,
+          "source_cases": 13215,
+          "source_selectors": 550,
+          "source_executed_cases": 14101,
+          "installed_modules": 421,
+          "installed_cases": 10315,
+          "installed_selectors": 425,
+          "all_collected_modules": 662,
+          "all_collected_cases": 14632,
+          "all_collected_qualified_owners": 681
+        },
+        "tracked_test_inventory": {
+          "files": 662,
+          "changed_from_efca": 27,
+          "unchanged_from_efca": 635
+        },
+        "selected_changed_scope": {
+          "source_modules": 27,
+          "source_unique_cases": 796,
+          "source_weighted_events": 954,
+          "installed_modules": 26,
+          "installed_cases": 777,
+          "source_only_native_launcher_cases": 19
+        },
+        "inventory_note": "The662 tracked test files and662 historically collected module identities are different sets; retain the three advisory uncollected files and three collected UI probe modules.",
+        "main_workflow_byte_exact": true,
+        "current_v3_oracle_not_yet_rebound": true,
+        "reader_targets": null
+      },
+      "final_full_cohort_replacement": false,
+      "full_platform": "NOT_QUALIFIED",
+      "scope_note": "Immutable predecessor; this source predates the constructor and CI ownership corrections. No result transfers to3ad.",
+      "conclusion": "failure",
+      "job_api_observation": {
+        "status": "completed",
+        "conclusion": "failure",
+        "first23_steps": "SUCCESS",
+        "failed_step": 24,
+        "skipped_acceptance_steps": [
+          25,
+          26
+        ],
+        "completed_raw_log_independently_read": true
+      },
+      "observed_proof": {
+        "commit": "9a81555435e60838170207d95d7ce926ba451aad",
+        "path": "carr-library/docs/evidence/a0cc-repair-validation-observed-failure-20261128.json",
+        "git_blob": "21ef59b26abbe56862602ff599e1e5c3f23b8cf0"
+      },
+      "actual_runtime": {
+        "suites": 27,
+        "passed_suites": 25,
+        "failed_suites": 2,
+        "case_starts": 796,
+        "passed": 793,
+        "failed": 3,
+        "skipped": 0,
+        "qualified_owners": 28,
+        "function_keys": 450,
+        "qualified_counter_sha256": "f6dffb0942749156893d58f5336f1a3aea46c763fe4fac3356f311b57bca80ff",
+        "suite_counts_exact": true,
+        "qualified_counts_exact": true,
+        "no_unknown_markers": true
+      },
+      "decoded_log": {
+        "characters": 1165538,
+        "utf8_bytes": 1165540,
+        "sha256": "182b5b420cb2a1e89fad2c109f541a615adbabc11f62a441518a0cb204c94998"
+      },
+      "artifact": {
+        "id": 15276795998,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3Njc5NTk5OA==",
+        "name": "carr-canonical-repair-validation-a0cc341320c6d9efaae6b4b610ecf821f19cdf42-1",
+        "size_in_bytes": 313336,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276795998",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276795998/zip",
+        "expired": false,
+        "digest": "sha256:a4c4c07486675a86e641d39bc1fb2c4628e0bbdb6982e042a2a8c8c037ac8f09",
+        "created_at": "2026-11-28T18:51:32Z",
+        "updated_at": "2026-11-28T18:51:32Z",
+        "expires_at": "2026-12-05T18:51:31Z",
+        "workflow_run": {
+          "id": 46169540384,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-repair-validation-a0cc-20261128-d3a",
+          "head_sha": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42"
+        }
+      },
+      "after_binding": "SKIPPED",
+      "protected_inventory_step": "SKIPPED; ROOT_AND_PAYLOAD_INDEPENDENT_COMPLETE_COUNTER_RECONCILIATION",
+      "process_results": {
+        "owned_audio": {
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        "windows_process": {
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0
+        },
+        "native_sapi": {
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0
+        },
+        "source_only": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+        "no_successor_transfer": true
+      }
     }
+  },
+  "complementary_full_changed_scope": {
+    "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "run": 46177403179,
+    "job": 141079113039,
+    "attempt": 1,
+    "selectors": 37,
+    "cases": 1129,
+    "function_keys": 650,
+    "qualified_owners": 43,
+    "status": "queued",
+    "actual_receipt": "PENDING"
+  },
+  "full_cohort_readiness": {
+    "commit": "15b8d60e660ed23bdc96092f90f43cf2d4879183",
+    "proof_blob": "ab79e98fa42a969ee1917154d99d01800cb24d81",
+    "workflows": 12,
+    "expected_jobs": 27,
+    "source_review": "GO",
+    "runtime_transfer": false
   }
 }
