@@ -1,0 +1,115 @@
+{
+  "schema": "carr-terminal-contract-summary/1",
+  "status": "BOTH_OS_TERMINAL_SUCCESS_ACTUAL_LOGS",
+  "head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "run_id": 46173395543,
+  "run_attempt": 1,
+  "workflow": {
+    "path": ".github/workflows/carr-v3-contracts.yml",
+    "git_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb"
+  },
+  "source_inventory": "committed-python-inventory.json",
+  "selected_test_inventory": "selected-test-inventory.json",
+  "jobs": [
+    {
+      "os": "linux",
+      "job_id": 141066645990,
+      "status": {
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:08:39Z",
+        "completed_at": "2026-11-28T20:09:56Z"
+      },
+      "log": {
+        "sha256": "234a5518aae5efffe26bd204d354e29c0d995321f45e6dde09f4676c7a554c62",
+        "bytes": 306210,
+        "first_line": "﻿2026-11-28T20:08:40.2439612Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T20:09:53.3861202Z Cleaning up orphan processes"
+      },
+      "receipt": "linux-receipt.json",
+      "phases": [
+        {
+          "name": "source",
+          "n": 23,
+          "passed": 514,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed",
+          "n": 22,
+          "passed": 469,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed-loopback",
+          "n": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        }
+      ],
+      "installed_whole_namespace_verdicts": 24,
+      "artifact_id": 15279441367,
+      "artifact_digest": "sha256:113197923addd24271df8c28fb7c2a13029bc547556d4a8870695fb7efa5791e"
+    },
+    {
+      "os": "windows",
+      "job_id": 141066645804,
+      "status": {
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T20:03:43Z",
+        "completed_at": "2026-11-28T20:11:33Z"
+      },
+      "log": {
+        "sha256": "94d3314b3bb456cfa940e4e96e98acf4d729f03f65c26c4c4c531a3027b1edc2",
+        "bytes": 305576,
+        "first_line": "﻿2026-11-28T20:03:44.7670675Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T20:11:32.4656069Z Cleaning up orphan processes"
+      },
+      "receipt": "windows-receipt.json",
+      "phases": [
+        {
+          "name": "source",
+          "n": 23,
+          "passed": 514,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed",
+          "n": 22,
+          "passed": 469,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed-loopback",
+          "n": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        }
+      ],
+      "installed_whole_namespace_verdicts": 24,
+      "artifact_id": 15278962502,
+      "artifact_digest": "sha256:d015a09ca9e1c0dffac07e535db14e794ab05563c7fc767f37e5b36db5d5e245"
+    }
+  ],
+  "limits": [
+    "All verdicts and counts are parsed independently from each terminal job's own full raw log.",
+    "Every declared installed Python file is checked by the executed policy, but no per-file runtime SHA rows are emitted; the inventory is the exact committed source reference.",
+    "Artifact API digests and upload confirmations are received; archive bytes and member contents are not separately received.",
+    "These are the23 source/22 installed/2 loopback contract selectors only, not focused/native/full-MAIN/capacity acceptance.",
+    "The separately prepared request-identity, source-file fixture, stopped-writer, Calibre and trusted-client successor components have not run in this666 job and remain NOT_RUN."
+  ]
+}
