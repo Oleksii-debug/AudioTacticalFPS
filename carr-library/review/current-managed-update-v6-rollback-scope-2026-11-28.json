@@ -1,0 +1,255 @@
+{
+  "schema": "carr-managed-schema-rollback-audit/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewed_at_utc": "2026-11-28 18:13:33 UTC",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "current_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "current_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+    "managed_A_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "managed_A_tree": "7113483d1d6287ed60c5115704232d66f7dde501"
+  },
+  "conclusion": "The native managed gate proves program and complete installer-wrapper recovery plus preservation/backup of a synthetic library read by the external B host. It does not prove that A can reopen a library migrated by B. Exact A supports catalog schemas1–5 and refuses6.",
+  "observed_source_contract": [
+    {
+      "boundary": "External host identity",
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "lines": [
+        186,
+        205
+      ],
+      "finding": "The workflow installs the exact B wheel into the external host environment and runs the native probe through that host. The A setup is built from the fixed distinct commit."
+    },
+    {
+      "boundary": "Synthetic research library",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "lines": [
+        149,
+        179
+      ],
+      "finding": "After installing A, the already-imported B-host LibraryApp creates the synthetic library and source. The transaction uses that same app. Under current B this is schema6 from creation, not an A-created schema5 catalog migrated inside the update."
+    },
+    {
+      "boundary": "Installed A activity",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        180,
+        205,
+        226,
+        235
+      ],
+      "finding": "Installed A's Python holds the shared application lease, then restored A's launcher performs --check-installation. No call passes the synthetic library path to A for opening."
+    },
+    {
+      "boundary": "Lease and installation checks",
+      "paths": [
+        "carr-library/scripts/windows_standard_installer_smoke.py",
+        "carr-library/packaging/native-launcher/launcher.c",
+        "carr-library/src/carr_library/native_checks.py"
+      ],
+      "finding": "HOLD_APPLICATION acquires only application_lease. The identical A/B launcher maps --check-installation to native_checks --bundle-root, which checks installation/native dependencies rather than opening the synthetic research database."
+    },
+    {
+      "boundary": "Health of B",
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "git_blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "lines": [
+        295,
+        306
+      ],
+      "finding": "WindowsBundleAdapter.health runs the installed B --self-test plus package-version verification. self_test creates and reopens its own TemporaryDirectory library; it never receives the live research root."
+    },
+    {
+      "boundary": "Rollback and backup assertions",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        209,
+        269
+      ],
+      "finding": "An injected refusal after real B health verifies A app/cache/owner/marker/uninstaller/registration/shortcuts and protected sequence1, then searches the same B-host app. Successful apply restores the backup into a new root using B-host LibraryApp. The original-source check retrieves the synthetic 'immutable' quotation; it is not an A-against-V6 test or a complete arbitrary user-data byte census."
+    }
+  ],
+  "protections": [
+    {
+      "boundary": "Default old-client schema admission",
+      "paths": [
+        "carr-library/src/carr_library/security/updates.py",
+        "carr-library/src/carr_library/security/__main__.py"
+      ],
+      "finding": "UpdatePolicy.data_schema defaults to max(SCHEMAS); _release requires exact equality and refuses unsupported migration. updates.py is byte-identical in A and B, so A's default policy is5 and rejects a signed6 target before it becomes a verified package. The existing command-line client uses that default."
+    },
+    {
+      "boundary": "Explicit synthetic policy",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        87,
+        105
+      ],
+      "finding": "The probe's signed target and UpdatePolicy both derive max(SCHEMAS) from B. That permits B-host policy6/release6 while replacing an A package; it does not exercise the normal A-client policy5 refusal."
+    },
+    {
+      "boundary": "Precommit recovery",
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "lines": [
+        331,
+        357,
+        391,
+        418
+      ],
+      "finding": "Before protected anchor advancement, recovery restores only the program and standard installer wrapper. The live research root is never replaced with its earlier backup. In apply(), activation and the initial health check run while the existing exclusive installation lease and data writer owner are held; recover() separately holds its existing idle and installation guards."
+    },
+    {
+      "boundary": "Committed recovery",
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "lines": [
+        337,
+        356,
+        403,
+        413
+      ],
+      "finding": "Once the protected anchor names B, recovery health-checks and completes B or requires reviewed recovery. It never automatically rolls the program back to A or restores old research data, so this path does not silently discard post-upgrade work."
+    },
+    {
+      "boundary": "Preserved strict schema admission",
+      "independent_peer": {
+        "tree": "df96fb104f7baeca4bf8488d9de07e7eba4b7fe6",
+        "review": "a6e12dd079c1139807dec9d6c64767ee9621443a"
+      },
+      "finding": "Exact A LibraryApp requests CURRENT_SCHEMA_VERSION5 and Storage rejects an existing6 catalog. Current B Storage also refuses an explicit6-to5 request; neither owner provides a downgrade. No guard or index removal is proposed."
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "acceptance_scope",
+      "finding": "full_wrapper_rollback/actual_backup_restore/user_source_preserved do not qualify A reopening a B-migrated catalog. A native PASS must retain that limitation."
+    },
+    {
+      "kind": "cross_schema_update_boundary",
+      "finding": "The supplied default old-client route refuses schema5-to6. The explicit external B-host program transaction does not independently derive the installed A reader's supported schema or guarantee its ability to read the host library after precommit package rollback. Opening an old library with B before constructing the transaction can migrate it before this transaction's backup, so that backup is not a demonstrated pre-migration V5 checkpoint."
+    },
+    {
+      "kind": "post_upgrade_reopen",
+      "finding": "There is no automatic downgrade preserving later B user work. Restoring a separately retained older backup to a new root is a different reviewed recovery operation, not proof that A can read the current6 database."
+    }
+  ],
+  "bounded_followup_options_not_implemented": [
+    "Name the managed receipt's program/wrapper scope and record host/A/B data-schema identities; label cross-schema A-reopen unsupported or NOT_RUN instead of inferring it from wrapper rollback.",
+    "Add a focused refusal control for the old default policy versus a schema6 signed target, and a separately named source/backup/migration control proving A refuses6 without a forced downgrade and that B-era work remains preserved.",
+    "If a cross-schema automatic update is required, design its reviewed pre-migration checkpoint and old/new host compatibility admission through the existing owner. Do not strip the index, lower user_version, or restore over post-upgrade work as a shortcut."
+  ],
+  "execution": {
+    "new_execution": "NOT_RUN",
+    "actual_managed_job_reinterpreted_as_schema_rollback": false,
+    "source_or_test_edits": 0,
+    "ref_mutations": 0,
+    "qualification_transfer": false
+  },
+  "inventory": [
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "utf8_bytes": 16700,
+      "sha256": "93d530cd6290c7b3a5c9119f2ddadc3ae6200bcd2858af34a804466ae448670e"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "utf8_bytes": 17382,
+      "sha256": "2876cbee356c909c4b736837ace505d2704767ff74f711afb1a0a294d5f9e0a8"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "git_blob": "65131da37888860f9027c48dac752da32c8c21e4",
+      "utf8_bytes": 24747,
+      "sha256": "cb2fc44f7f601ba83e34d36780014a7ba94e823ce6c7d7d0f5d437ad04521024"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "utf8_bytes": 14139,
+      "sha256": "1214febd0e4b34450e57e9d0707cdc1db928aca3ed197749315ccf6d6ba48777"
+    },
+    {
+      "path": "carr-library/src/carr_library/managed_installation.py",
+      "git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "utf8_bytes": 4177,
+      "sha256": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93"
+    },
+    {
+      "path": "carr-library/docs/MANAGED_UPDATES.md",
+      "git_blob": "a16cf118e9054244e9e76b9e0c79352372a2dc5b",
+      "utf8_bytes": 6799,
+      "sha256": "ea8a53136b3c9e6f7d07241ba01e1a0b5e04a780d46e8e30ba82b88a3aa83cc8"
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "git_blob": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "utf8_bytes": 26314,
+      "sha256": "dee20a5a9d5dac7599a2194fe547bfd3dbb01141c628c6eecc874b7d11f27625"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "utf8_bytes": 3166,
+      "sha256": "49aec3a083f51fb514c238ea70494c65886452bee6a1c454784644a12c6e8b20"
+    },
+    {
+      "path": "carr-library/tests/security/test_updates.py",
+      "git_blob": "82c11347dcafbd650d862a3eaeb4648947b38f96",
+      "utf8_bytes": 7066,
+      "sha256": "d7b1744e52d04ba20815d000e6c3a373150b4f710394e64dab90d15bb3136f55"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "git_blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "utf8_bytes": 26039,
+      "sha256": "f36b52d91b776857e5ab5c56dd08da5a9784a38dfd88dc4832b9a53047ae64c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_checks.py",
+      "git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+      "utf8_bytes": 7487,
+      "sha256": "80590fa9df271bd0135eb91299f7b6dcd789e9878a6181f396ff6dccd02454f2"
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "git_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "utf8_bytes": 20747,
+      "sha256": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "git_blob": "74ddaae7760dc84ee90d77ea51ea25910a4a0037",
+      "utf8_bytes": 19944,
+      "sha256": "6cf6965293eba166ba3e46f88e2a9f9380f9a98543796cb5dac6f3762f81ff0d"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "git_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "utf8_bytes": 8287,
+      "sha256": "b9893e3d55d2e30049c6b35192e0a7c12717d3788ba40bd4e8bd1b51d0c26aa8"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "git_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "utf8_bytes": 3917,
+      "sha256": "b8dac9de3fa02b02aa7fd1e44064c334aa6df1a91c80d9e5103be20b2ccd8c96"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+      "utf8_bytes": 11448,
+      "sha256": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87"
+    }
+  ],
+  "independent_old_A_proof": {
+    "tree": "df96fb104f7baeca4bf8488d9de07e7eba4b7fe6",
+    "review": "a6e12dd079c1139807dec9d6c64767ee9621443a",
+    "readback": "Exact peer JSON fetched and inspected",
+    "old_updates_git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+    "old_updates_same_current_blob": true,
+    "old_launcher_same_current_blob": true
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "carr-source-compatibility-audit/1",
+  "status": "SOURCE_COMPATIBILITY_BOUNDARY_CONFIRMED_NOT_RUN",
+  "scope": "Independent old managed A Storage/LibraryApp admission of a catalog already migrated to V6; updater, health, release metadata and native probe execution are outside this component.",
+  "old_release": {
+    "commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "tree": "7113483d1d6287ed60c5115704232d66f7dde501"
+  },
+  "current_release": {
+    "commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+    "storage_unchanged_from": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8"
+  },
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "release": "A",
+      "git_blob": "5c36c07970c1c2bea2cefa76f0e0c0b791be743f",
+      "sha256": "aaf658a4110ba125da4159040d7b148279a1b2bc78ca308d20bd2f66a2c73c91",
+      "bytes": 71895
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "release": "A",
+      "git_blob": "4c0e675c6dad55c611636dfe8ae3d03f982f8841",
+      "sha256": "05b728387f87853fab928d1c583ee18858d0545b45e880e520b132c498b7ecd5",
+      "bytes": 28096
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "release": "B",
+      "git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "sha256": "dfbb89ecac6b8696470ce9073c095db92357b7cced1c8aacaacf782749aad8dc",
+      "bytes": 82362
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "release": "B",
+      "git_blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "sha256": "3d15288564ba9fd7d9d807fbb9cd4c1f5fde2f74568ccc3f70c3ab24d9c14159",
+      "bytes": 30372
+    }
+  ],
+  "findings": [
+    {
+      "boundary": "A LibraryApp constructor",
+      "evidence": "The existing exclusive-writer scope constructs Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION).",
+      "derived_result": "A's declared current schema is 5; an already migrated V6 catalog is not admitted."
+    },
+    {
+      "boundary": "A Storage existing-catalog admission",
+      "evidence": "SCHEMAS contains only 1,2,3,4,5. The only live-upgrade condition is existing3/4 and requested4/5 with increasing version.",
+      "derived_result": "Both Storage(path) and Storage(path,schema_version=5) on version6 reach ValueError('unsupported or mismatched schema version; no live upgrade'). Requested schema_version=6 is rejected by the argument guard before connection."
+    },
+    {
+      "boundary": "A failure lifetime",
+      "evidence": "The constructor uses the existing transaction context. BaseException rolls back an active transaction; constructor failure closes the connection.",
+      "derived_result": "The refused version does not enter the live-upgrade statements. No runtime catalog-byte or sidecar claim is made from source review."
+    },
+    {
+      "boundary": "A old exact schema signature",
+      "evidence": "_check_schema compares the full sqlite_master signature and user_version to the exact released SCHEMA.",
+      "derived_result": "The V6 covering index is not silently treated as V5. No version-guard weakening or index stripping is proposed."
+    },
+    {
+      "boundary": "Current B downgrade behavior",
+      "evidence": "The migration condition requires version < schema_version; versions3/4/5 can upgrade through6. Existing6 with explicit target5 reaches the same mismatch refusal.",
+      "derived_result": "The current Storage API also supplies no V6-to-V5 downgrade route."
+    },
+    {
+      "boundary": "Public owner methods",
+      "evidence": "Both reviewed modules expose only the named forward migrate_v2_snapshot helper. LibraryApp.restore_workspace updates workspace_meta.archived only.",
+      "derived_result": "No catalog downgrade API exists in the reviewed Storage/LibraryApp owners; restoring an independently preserved older backup is a different operation."
+    }
+  ],
+  "qualification": [
+    "This is a read-only source result, not execution of A against a V6 database.",
+    "It does not establish which binary opens application data in the managed native smoke or health/rollback flow; that separate audit is owned by /root/locate_project.",
+    "A release-selector rollback is not, by itself, proof that the selected old application's data schema remains compatible.",
+    "No product source, schema guard, migration, test, workflow or reference was modified."
+  ]
+}
