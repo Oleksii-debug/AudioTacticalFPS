@@ -14,7 +14,7 @@ import threading
 import time
 from typing import Protocol
 
-from .anchors import validate_profile_id, validate_reference
+from .credentials import validate_profile_id, validate_reference
 from ..delivery_contract import Capability, ProviderCapabilities, Readiness, provider_status
 from ._files import TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
 from .entitlements import EntitlementStore, ReviewRequired
