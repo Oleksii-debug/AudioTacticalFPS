@@ -1,0 +1,24 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "observed_at": "2026-11-28 11:57:35 UTC",
+  "path": "carr-library/tests/language_qualification/test_evidence_backup.py",
+  "before": "4f7be3ea121c8458f12c0183f35680f250bec22c",
+  "after": "9ba06b4748dfce5ddfaee2970897df1b0eb925b7",
+  "prior_peer": "414790d55b31bc4eeaaad6d61f036ec4774dc0db",
+  "inverse": "The complete accepted30-case/8-function predecessor is an exact byte prefix; removing only the appended one function reconstructs it.",
+  "cases": 31,
+  "functions": 9,
+  "added_function": "test_absent_namespace_first_save_cannot_cross_the_current_backup_writer",
+  "findings": [
+    "The transparent wrapper delegates the actual current language snapshot_guard within real create_backup. No state_lock or writer implementation is replaced.",
+    "Current create_backup acquires exclusive_writer before _locked_sidecars; EvidenceStore._change must acquire the same writer before publishing even when the evidence namespace did not exist at backup entry.",
+    "The attempted first save requires actual WriterBusy and empty exact state. Its directory preparation does not create evidence bytes or add a sidecar.",
+    "After the actual backup releases its writer, the same first save must succeed. Read-only verification and restoration of the completed earlier snapshot must remain without evidence, while current live state stays saved.",
+    "All existing30 backup cases and their current standard/capacity APIs remain unchanged. Total core59+backup31 is90; UI is a separate review."
+  ],
+  "exclusions": [
+    "No pytest/native execution or runtime result is claimed.",
+    "No source, product deadline, backup ownership or review authority change."
+  ]
+}

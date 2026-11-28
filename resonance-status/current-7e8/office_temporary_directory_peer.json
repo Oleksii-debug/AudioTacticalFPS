@@ -1,0 +1,58 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current Office acceptance temporary-parent correction and its two exact workflow pins",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "before": "60983f66821556b33aa0c09820bc290eea47ac39",
+      "after": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+      "hunks": [
+        {
+          "old_line": 511,
+          "new_line": 511,
+          "removed": [
+            "    root = Path(tempfile.mkdtemp(prefix='carr-current-office-')).absolute()"
+          ],
+          "added": [
+            "    temporary_parent = directory(Path(os.environ['RUNNER_TEMP']))",
+            "    root = Path(tempfile.mkdtemp(prefix='carr-current-office-', dir=temporary_parent)).absolute()"
+          ]
+        },
+        {
+          "old_line": 516,
+          "new_line": 517,
+          "removed": [],
+          "added": [
+            "        directory(root)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "before": "08dfdae5a668938b50a7d7643a5bd9e2a2f042b6",
+      "after": "3d8d00b6a688be9e83acd37f870ccf51ead3b18d",
+      "replacement_count": 2
+    }
+  ],
+  "findings": [
+    "Independently fetched all four complete blobs. The helper inverse comprises exactly the explicit checked RUNNER_TEMP parent passed to mkdtemp and a fresh directory(root) admission inside the existing try, before library creation.",
+    "The actual directory validator still requires an absolute canonical path, rejects symbolic links and reparse points at every ancestor, and requires actual directory type; it is unchanged.",
+    "The private generated root is still under the existing first-error/finally owner settlement, tree cleanup, loaded/source rechecks and final strict result contract. No conversion, fixture recipe, native owner, format/check count or deadline changed.",
+    "The complete workflow predecessor is reconstructed by replacing exactly two occurrences of the new helper Git blob with the old helper Git blob; every other byte is identical."
+  ],
+  "actual_context": {
+    "job": 140973430410,
+    "status": "CLOSED_FAIL",
+    "known_boundary": "fixture_doc, read_file(flat), directory(path.parent) canonical-path comparison before native DOC export",
+    "observed_temp_spelling": "NOT_IN_RETAINED_EXCERPT",
+    "causal_claim": "The change selects and verifies the workflow-owned parent explicitly. It does not assert that an 8.3 spelling caused the historical failure."
+  },
+  "inverse_verified": true,
+  "execution": "NOT_RUN",
+  "refs_changed": false,
+  "supersedes": "dffa60241fcf24987833d71d6cc2f8630ed34480",
+  "metadata_correction": "Corrects the workflow path label; all hashes, inverses and verdict are unchanged."
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "carr-current-office-fixture-directory-correction/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "65d777df7aea69db817b4d82359a89c80800ae58",
+    "tree": "4e431eb57da1814857e857966dd6308c3ed05b02",
+    "parent": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "trigger": "carr/ci-canonical-fixes-20261128-5a9e",
+    "files": 1366,
+    "changes": 4,
+    "product_unchanged": true,
+    "manifest": "01fa13cbaf9dc0fd282345aaed5ab6bb345024f6",
+    "full_tree_equal": true,
+    "readback": true
+  },
+  "actual_receipt": "36431d1cd8f094ab2f52fd0c3f4b90a85a46ea4c",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "before": "60983f66821556b33aa0c09820bc290eea47ac39",
+      "sha": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+      "operations": [
+        {
+          "before": "    root = Path(tempfile.mkdtemp(prefix='carr-current-office-')).absolute()\n",
+          "after": "    temporary_parent = directory(Path(os.environ['RUNNER_TEMP']))\n    root = Path(tempfile.mkdtemp(prefix='carr-current-office-', dir=temporary_parent)).absolute()\n",
+          "count": 1
+        },
+        {
+          "before": "    pending = None\n    try:\n        library = root / 'library'\n",
+          "after": "    pending = None\n    try:\n        directory(root)\n        library = root / 'library'\n",
+          "count": 1
+        }
+      ],
+      "utf8": {
+        "bytes": 34346,
+        "sha256": "dd5f79596b7274aa61c5f272fea040be8b3951e7fdc63b4b664864cf21aa3a90"
+      },
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "before": "08dfdae5a668938b50a7d7643a5bd9e2a2f042b6",
+      "sha": "3d8d00b6a688be9e83acd37f870ccf51ead3b18d",
+      "operations": [
+        {
+          "before": "60983f66821556b33aa0c09820bc290eea47ac39",
+          "after": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+          "count": 2
+        }
+      ],
+      "utf8": {
+        "bytes": 31558,
+        "sha256": "06cb4265ca8e9bc2f53d423d00a4f9dff9db4e8f1439d460da40d025ddc42213"
+      },
+      "inverse_exact": true
+    }
+  ],
+  "peer": "9e3a57723e315e1c1c1f857dfbd716291dd13590",
+  "unchanged": [
+    "All product/test files and 28 source/loaded pins.",
+    "Directory ancestry/canonical/reparse guards, resource limits, original inputs, receipt rules and cleanup.",
+    "Five actual formats,20 checks,nine native owners and all workflow success assertions."
+  ],
+  "qualification": "The new explicit validated RUNNER_TEMP root must execute; actual prior error does not establish a specific short-path spelling or a new PASS."
+}

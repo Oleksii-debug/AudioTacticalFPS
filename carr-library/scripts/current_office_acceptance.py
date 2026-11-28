@@ -508,11 +508,13 @@ def qualify(args, report):
     report['selected_runtime'] = dict(version=VERSION, selected=str(office),
         components_sha256=selected_hash, inventory=selected_before)
     report['checks'].append('selected_runtime_before')
-    root = Path(tempfile.mkdtemp(prefix='carr-current-office-')).absolute()
+    temporary_parent = directory(Path(os.environ['RUNNER_TEMP']))
+    root = Path(tempfile.mkdtemp(prefix='carr-current-office-', dir=temporary_parent)).absolute()
     broker = None
     observer = ObservedJobs()
     pending = None
     try:
+        directory(root)
         library = root / 'library'
         library.mkdir()
         broker = ResourceBroker.for_app(library, limits=ResourceLimits(cpu_slots=2,

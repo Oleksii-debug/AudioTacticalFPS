@@ -52,6 +52,13 @@ from .legacy_transcription import (
     snapshot_guard as _legacy_asr_guard, capture_live as _capture_legacy_asr,
     check_live as _check_legacy_asr, snapshot_entries as _legacy_asr_entries,
 )
+from .language_qualification.backup import (
+    MAX_STATE_BYTES as MAX_LANGUAGE_EVIDENCE_BYTES,
+    is_state_path as _language_evidence_path, state_paths as _language_evidence_files,
+    validate_state_tree as _validate_language_evidence,
+    snapshot_guard as _language_evidence_guard,
+    prepare_restored_inventory as _prepare_language_evidence_restore,
+)
 from .operations.policy_backup import (
     MAX_BYTES as MAX_RESOURCE_POLICY,
     is_state_path as _resource_policy_path, state_paths as _resource_policy_files,
@@ -348,7 +355,8 @@ def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
-            or _recording_path(value) or _media_path(value) or _book_path(value)):
+            or _recording_path(value) or _media_path(value) or _book_path(value)
+            or _language_evidence_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
             or not _PROJECT_ID.fullmatch(parts[1])):
@@ -434,6 +442,7 @@ def _sidecar_info(root, relative):
              _media_limit(relative) if _media_path(relative) else
              _book_limit(relative) if _book_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
+             MAX_LANGUAGE_EVIDENCE_BYTES if _language_evidence_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
     minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
@@ -497,6 +506,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     translation = _translation_files(root)
     transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
+    language_evidence = _language_evidence_files(root, cancelled=cancelled)
     recordings = _recording_files(root, cancelled=cancelled)
     media = _media_files(root, cancelled=cancelled)
     books = _book_files(root, cancelled=cancelled)
@@ -545,6 +555,9 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
         stack.enter_context(_resource_policy_guard(root, cancelled=cancelled))
         if _resource_policy_files(root, cancelled=cancelled) != resource_policy:
             raise RestoreError('Resource allowances changed before backup; retry after the update.')
+        stack.enter_context(_language_evidence_guard(root, cancelled=cancelled))
+        if _language_evidence_files(root, cancelled=cancelled) != language_evidence:
+            raise RestoreError('Language evidence changed before backup; retry after the update.')
         stack.enter_context(_legacy_ui_guard(root))
         stack.enter_context(_appearance_guard(root))
         keymap_lock = root / 'keyboard-shortcuts.json.lock'
@@ -572,6 +585,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or _translation_files(root) != translation
                     or _transcription_files(root) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
+                    or _language_evidence_files(root, cancelled=cancelled) != language_evidence
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
                     or _book_files(root, cancelled=cancelled) != books
@@ -723,6 +737,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
     for path in _transcription_files(root, cancelled=cancelled):
         add(path)
     for path in _resource_policy_files(root, cancelled=cancelled):
+        add(path)
+    for path in _language_evidence_files(root, cancelled=cancelled):
         add(path)
     for path in _recording_files(root, cancelled=cancelled):
         add(path)
@@ -930,6 +946,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_legacy_asr(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_language_evidence(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
@@ -1262,6 +1279,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                 raise RestoreError('Historical transcription sidecar byte limit')
             if _resource_policy_path(entry[field]) and entry['size_bytes'] > MAX_RESOURCE_POLICY:
                 raise RestoreError('resource policy sidecar byte limit')
+            if _language_evidence_path(entry[field]) and entry['size_bytes'] > MAX_LANGUAGE_EVIDENCE_BYTES:
+                raise RestoreError('language evidence sidecar byte limit')
             if _reader_path(entry[field]):
                 reader_total += entry['size_bytes']
                 reader_count += 1
@@ -1404,6 +1423,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)
                 _validate_translations(storage.db, checked_root, cancelled=cancelled)
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
+                _validate_language_evidence(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
                 _validate_recordings(storage.db, checked_root, cancelled=cancelled)
                 _validate_media(storage.db, checked_root, cancelled=cancelled)
@@ -1473,6 +1493,9 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         stage = Path(tmp)
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
             copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
+        sidecars = _prepare_language_evidence_restore(stage / SIDECARS, sidecars, cancelled=cancelled)
+        if sum(row['size_bytes'] for row in sidecars) > max_sidecar_bytes:
+            raise RestoreError('Restored passive evidence exceeds the sidecar byte budget.')
         pending = {'assets': [], 'paths': []}
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending

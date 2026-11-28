@@ -1,0 +1,334 @@
+{
+  "schema": "carr-current-language-workflow-operations/1",
+  "status": "REVIEW_READY_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-canonical-language.yml",
+  "preimage": null,
+  "sha": "c6ec7d265b9deb93812f2ffa8b85ca05d553a77c",
+  "readback_exact": true,
+  "base_head": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+  "source_component": "8bc6cae03f055d9bf6315bff51f36c7944504396",
+  "seed": {
+    "path": ".github/workflows/carr-canonical-regressions.yml",
+    "sha": "33a6602c8420e1ed80071a5d479819d461e99a33",
+    "extraction": "Exact prefix ending before the first '  office-native:' line; the current Office/native job is excluded entirely from this new workflow.",
+    "portable_prefix_digest": {
+      "sha256": "593e90072c3b411ef867d5a306415e00a7e110c3d722eee1565510e8bfece979",
+      "bytes": 8128
+    },
+    "full_inverse": "Reverse the32 listed literal operations, then append the unchanged suffix from the immutable seed at '  office-native:'. This reconstructs the entire original seed byte-exactly.",
+    "seed_unmodified": true
+  },
+  "operations": [
+    {
+      "before": "name: CARR current Office and source mapping regressions",
+      "after": "name: CARR current language evidence regressions"
+    },
+    {
+      "before": "branches: ['carr/ci-canonical-fixes-*']",
+      "after": "branches: ['carr/ci-canonical-language-*']"
+    },
+    {
+      "before": ".github/workflows/carr-canonical-regressions.yml",
+      "after": ".github/workflows/carr-canonical-language.yml"
+    },
+    {
+      "before": "group: carr-canonical-regressions-${{ github.sha }}",
+      "after": "group: carr-canonical-language-${{ github.sha }}"
+    },
+    {
+      "before": "name: ${{ matrix.os }} current source and installed regressions",
+      "after": "name: ${{ matrix.os }} current language evidence source 160 and installed 160"
+    },
+    {
+      "before": "timeout-minutes: 25",
+      "after": "timeout-minutes: 150\n    # Five complete modules per mode retain their own 600-second child limits.\n    # 3 checkout + 5 Python + 2 binding + 20 installation + 55 source + 55 installed\n    # + 2 verification + 3 retention = 145 minutes, with 5 minutes job reserve."
+    },
+    {
+      "before": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:",
+      "after": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        timeout-minutes: 3\n        with:"
+    },
+    {
+      "before": "      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n        with:",
+      "after": "      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n        timeout-minutes: 5\n        with:"
+    },
+    {
+      "before": "      - name: Require exact reviewed source and existing case inventory\n        run: |",
+      "after": "      - name: Require exact reviewed source and all five case inventories\n        timeout-minutes: 2\n        run: |"
+    },
+    {
+      "before": "          mkdir -p canonical-regression-results",
+      "after": "          test \"$(git rev-parse HEAD)\" = \"$GITHUB_SHA\"\n          mkdir -p canonical-regression-results"
+    },
+    {
+      "before": "          import ast, hashlib, json, pathlib",
+      "after": "          import ast, hashlib, json, pathlib, tomllib"
+    },
+    {
+      "before": "          pins = json.loads(r'''{\"src/carr_library/conversion/office.py\":\"c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d\",\"tests/conversion/test_office_selection.py\":\"e25cb03ddbe31543b99e7af2baadb46dc31477c8\",\"src/carr_library/search/literal.py\":\"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c\",\"tests/search/test_literal_unicode_memory.py\":\"d14ad96454e8131437e17e42d20108394546c0bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"scripts/prepare_current_office_runtime.py\":\"564ef966574c941058d995623a3fcc07f5e0f00f\",\"scripts/current_office_acceptance.py\":\"60983f66821556b33aa0c09820bc290eea47ac39\"}''')",
+      "after": "          pins = json.loads(r'''{\"src/carr_library/language_qualification/evidence.py\":\"5985ded77c2ce8ecc77c2c86a6771c4024b2bf06\",\"src/carr_library/language_qualification/backup.py\":\"52a87f1e91e7750fd7bfe458761d4d9ea35ddac7\",\"src/carr_library/language_qualification/catalog.py\":\"4bcab32d9b2539c64a9e7d7045a8767858fa4e7c\",\"src/carr_library/ui/language_matrix.py\":\"caa0375c92f82682b0056c026d358a7e0c390716\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"tests/language_qualification/test_evidence.py\":\"b95dfb9ffe2a4bbcd2aac69c392931881382a14d\",\"tests/language_qualification/test_evidence_backup.py\":\"9ba06b4748dfce5ddfaee2970897df1b0eb925b7\",\"tests/language_qualification/test_evidence_ui.py\":\"e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30\",\"tests/language_qualification/evidence_fixture.py\":\"72944369f7304650e8742f97372d41415e3e35da\",\"tests/language_qualification/test_catalog.py\":\"df1151479d9e5e81178d04f0e4cac02dea210141\",\"tests/language_qualification/test_ui.py\":\"11364b15ab8b24a8c07cd75729c2620c3239a23c\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"src/carr_library/language_qualification/__init__.py\":\"9a6572a3c1a7e46d859d6cb8242c65880b02f285\",\"src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md\":\"caea8c5a8a5698971d75a565cba9a5a9c00b411f\",\"src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md\":\"8081b24c7c33eff578e7896052d4221cfff8c684\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/engines.py\":\"b2d86c5235f3169a859d93780f3e43e589a4816c\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/ui/desktop_app.py\":\"3514c85ce92736ee26446d8b2bd6aabbf6f61b9c\",\"src/carr_library/ui/audio_studio.py\":\"69cef4a5401e8d6701ef3dcc773105895dd0c828\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/runtime_settings.py\":\"7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7\"}''')"
+    },
+    {
+      "before": "          names = json.loads(r'''{\"tests/conversion/test_office_selection.py\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_queued_selection_refuses_new_authority_before_worker\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_live_office_staging_observes_actual_held_files_without_cached_size\",\"test_live_office_staging_keeps_actual_alias_type_and_parent_refusals\",\"test_live_office_metadata_errors_propagate_once_and_close_owned_handles\",\"test_live_office_staging_rechecks_actual_root_and_parent_identity\",\"test_live_office_staging_keeps_existing_finite_budgets\",\"test_office_run_retains_strict_audit_after_actual_native_child_exit\"],\"tests/search/test_literal_unicode_memory.py\":[\"test_long_unicode_native_trigram_preserves_source_exact_spans\",\"test_compact_unicode_mapping_matches_existing_cluster_oracle\",\"test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster\",\"test_long_unicode_mapping_cancels_during_cluster_scan\",\"test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation\",\"test_real_app_long_unicode_copy_context_and_scope\",\"test_bulk_ascii_runs_match_all_boundaries\",\"test_bulk_ascii_runs_keep_checkpoints_and_bounded_work\",\"test_bulk_ascii_runs_keep_mark_cluster_edges\",\"test_bulk_ascii_runs_keep_validation_and_stop\",\"test_ascii_runs_keep_current_pagination_source_authority_and_cleanup\"]}''')",
+      "after": "          names = json.loads(r'''{\"tests/language_qualification/test_catalog.py\":[\"test_exact_pinned_source_bytes_and_135_stable_unique_entries\",\"test_geographic_order_and_overlaps_are_preserved_without_double_counting\",\"test_source_lines_reconstruct_every_selected_geographic_row\",\"test_ambiguous_groups_named_standards_and_ndebele_remain_distinct\",\"test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified\",\"test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent\",\"test_search_uses_unicode_names_countries_and_fixed_region\",\"test_tampered_selection_or_audit_is_rejected\",\"test_structural_tags_preserve_script_region_variants_and_extensions\",\"test_unsafe_or_malformed_tags_are_rejected\",\"test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name\",\"test_partial_group_resource_does_not_qualify_every_variety\",\"test_binding_is_explicit_and_cannot_be_a_verification_certificate\",\"test_catalog_and_matrix_do_not_launch_processes_or_discover_resources\",\"test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices\"],\"tests/language_qualification/test_ui.py\":[\"test_initial_view_and_filters_never_discover_voices\",\"test_all_22_capabilities_full_source_labels_and_geography_are_readable\",\"test_filter_preserves_canonical_order_and_preferred_selection_when_hidden\",\"test_inventory_counts_stay_separate_and_never_infer_language_bindings\",\"test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker\",\"test_cancelled_enumeration_retains_previous_inventory\",\"test_changed_library_or_busy_frame_cannot_apply_an_old_inventory\",\"test_existing_registry_notice_records_are_readable_without_language_inference\"],\"tests/language_qualification/test_evidence.py\":[\"test_passive_import_and_zero_default_never_execute_or_accept_reviews\",\"test_import_refuses_forged_or_ambiguous_observation_shapes\",\"test_import_uses_strict_real_json_snapshot_decoder\",\"test_review_binds_complete_observation_and_explicit_distinct_provenance\",\"test_scoped_assessment_never_upgrades_partial_failed_or_unexecuted_tests\",\"test_all_twenty_two_capabilities_require_one_exact_selected_context_and_scope\",\"test_real_token_cas_and_noop_preserve_files_and_detect_same_revision_changes\",\"test_real_directory_substitution_is_not_silently_adopted\",\"test_linked_or_nonregular_evidence_is_refused_without_modification\",\"test_original_cancellation_objects_leave_real_state_and_cleanup_unchanged\",\"test_final_callback_cannot_replace_state_or_scope_before_actual_publication\",\"test_visible_late_commit_is_reported_without_repeating_or_erasing_it\",\"test_review_history_preserves_all_prior_rejections_and_revocations\",\"test_collection_bounds_refuse_before_unbounded_history_processing\",\"test_current_native_writer_owners_refuse_mutation_until_released\",\"test_current_json_publication_value_error_retains_the_actual_commit\",\"test_current_multilingual_voices_do_not_change_recorded_review_authority\"],\"tests/language_qualification/test_evidence_backup.py\":[\"test_real_backups_preserve_history_but_restored_positive_reviews_are_dormant\",\"test_resigned_invalid_typed_evidence_cannot_be_restored\",\"test_unknown_reserved_namespace_cannot_be_omitted_or_copied_opaquely\",\"test_portable_case_alias_is_rejected_before_looking_for_copied_state\",\"test_cancelled_dormancy_preparation_preserves_exact_copied_bytes_and_exception\",\"test_only_exact_writer_temporaries_are_excluded_from_passive_backup\",\"test_current_manifest_binding_refuses_resigned_size_or_digest_changes\",\"test_current_backup_refuses_a_live_case_alias_instead_of_omitting_evidence\",\"test_absent_namespace_first_save_cannot_cross_the_current_backup_writer\"],\"tests/language_qualification/test_evidence_ui.py\":[\"test_controller_requires_explicit_configuration_and_retains_exact_review_details\",\"test_worker_and_result_callbacks_reject_current_library_changes\",\"test_controller_snapshot_cannot_overwrite_a_concurrent_actual_review\",\"test_report_is_create_only_passive_and_never_roundtrips_as_approval\",\"test_cancelled_report_preserves_original_exception_and_creates_nothing\",\"test_report_rechecks_actual_state_after_the_last_callback\",\"test_actual_native_review_callback_uses_live_fields_and_bound_selected_record\",\"test_native_callback_never_publishes_unconfirmed_or_stale_review\",\"test_native_import_requires_explicit_yes_and_stays_passive\",\"test_late_committed_failure_retains_receipt_without_applying_old_library\",\"test_current_failure_preserves_original_error_and_only_applies_actual_commit\",\"test_late_success_retains_exact_result_without_delivering_it_to_changed_library\",\"test_current_engine_voice_inventory_preserves_passive_selected_evidence\"]}''')"
+    },
+    {
+      "before": "              compile(raw, name, 'exec')",
+      "after": "              if path.suffix == '.py':\n                  compile(raw, name, 'exec')"
+    },
+    {
+      "before": "          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names}, sort_keys=True))",
+      "after": "          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          packaged = declared_source()\n          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,\n                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))"
+    },
+    {
+      "before": "        id: runtime\n        run: |",
+      "after": "        id: runtime\n        timeout-minutes: 20\n        run: |"
+    },
+    {
+      "before": "      - name: Require both complete source suites\n        id: source",
+      "after": "      - name: Require all five complete source suites and 160 cases\n        id: source\n        timeout-minutes: 55"
+    },
+    {
+      "before": "python -B scripts/ci_check.py --jobs 1 tests/conversion/test_office_selection.py tests/search/test_literal_unicode_memory.py",
+      "after": "python -B scripts/ci_check.py --jobs 1 tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_evidence.py tests/language_qualification/test_evidence_backup.py tests/language_qualification/test_evidence_ui.py"
+    },
+    {
+      "before": "      - name: Require both isolated installed suites\n        id: installed",
+      "after": "      - name: Require all five isolated installed suites and 160 cases\n        id: installed\n        timeout-minutes: 55"
+    },
+    {
+      "before": "python -I -B scripts/ci_check.py --installed --jobs 1 tests/conversion/test_office_selection.py tests/search/test_literal_unicode_memory.py",
+      "after": "python -I -B scripts/ci_check.py --installed --jobs 1 tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_evidence.py tests/language_qualification/test_evidence_backup.py tests/language_qualification/test_evidence_ui.py"
+    },
+    {
+      "before": "      - name: Require exact counts and unchanged reviewed source\n        if:",
+      "after": "      - name: Require 160 cases per mode and unchanged reviewed source\n        timeout-minutes: 2\n        if:"
+    },
+    {
+      "before": "          import hashlib, json, pathlib, re",
+      "after": "          import hashlib, json, pathlib, re, tomllib"
+    },
+    {
+      "before": "          expected = {'tests/conversion/test_office_selection.py': 38, 'tests/search/test_literal_unicode_memory.py': 30}",
+      "after": "          expected = json.loads(r'''{\"tests/language_qualification/test_catalog.py\":32,\"tests/language_qualification/test_ui.py\":8,\"tests/language_qualification/test_evidence.py\":59,\"tests/language_qualification/test_evidence_backup.py\":31,\"tests/language_qualification/test_evidence_ui.py\":30}''')\n          assert len(expected) == 5 and sum(expected.values()) == 160"
+    },
+    {
+      "before": "assert len(rows) == 2 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)",
+      "after": "assert len(rows) == 5 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)"
+    },
+    {
+      "before": "assert text.count('Required suites complete: 2; passed=2; failed=0') == 1",
+      "after": "assert text.count('Required suites complete: 5; passed=5; failed=0') == 1"
+    },
+    {
+      "before": "assert text.count('PASS: isolated installed package bytes match this exact source checkout; ') == 2",
+      "after": "identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\\d+) declared Python files\\r?$', text, re.M)\n                  assert len(identity_rows) == 5 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows"
+    },
+    {
+      "before": "          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,\n                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN', 'native_converters': 'SEPARATE_JOB'}, sort_keys=True))",
+      "after": "          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'\n          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,\n                            'declared_python_count': before['declared_python_count'],\n                            'native_ui': 'NOT_RUN', 'language_quality': 'NOT_RUN',\n                            'reviewer_authentication': 'NOT_PROVIDED', 'current_device_qualification': 'NOT_RUN',\n                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))"
+    },
+    {
+      "before": "      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "after": "      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        timeout-minutes: 3"
+    },
+    {
+      "before": "name: carr-canonical-regressions-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}",
+      "after": "name: carr-canonical-language-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}"
+    },
+    {
+      "before": "          path: carr-library/canonical-regression-results/",
+      "after": "          path: |\n            carr-library/canonical-regression-results/tested-commit.txt\n            carr-library/canonical-regression-results/tested-tree.txt\n            carr-library/canonical-regression-results/before-source.json\n            carr-library/canonical-regression-results/installed-packages.json\n            carr-library/canonical-regression-results/source.txt\n            carr-library/canonical-regression-results/installed.txt\n            carr-library/canonical-regression-results/verdict.json"
+    },
+    {
+      "before": "elapsed_seconds=([\\d.]+)$', text, re.M)",
+      "after": "elapsed_seconds=([\\d.]+)\\r?$', text, re.M)"
+    },
+    {
+      "before": "canonical-regression-results",
+      "after": "canonical-language-results",
+      "all": 16
+    }
+  ],
+  "pins": {
+    "src/carr_library/language_qualification/evidence.py": "5985ded77c2ce8ecc77c2c86a6771c4024b2bf06",
+    "src/carr_library/language_qualification/backup.py": "52a87f1e91e7750fd7bfe458761d4d9ea35ddac7",
+    "src/carr_library/language_qualification/catalog.py": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c",
+    "src/carr_library/ui/language_matrix.py": "caa0375c92f82682b0056c026d358a7e0c390716",
+    "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "tests/language_qualification/test_evidence.py": "b95dfb9ffe2a4bbcd2aac69c392931881382a14d",
+    "tests/language_qualification/test_evidence_backup.py": "9ba06b4748dfce5ddfaee2970897df1b0eb925b7",
+    "tests/language_qualification/test_evidence_ui.py": "e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30",
+    "tests/language_qualification/evidence_fixture.py": "72944369f7304650e8742f97372d41415e3e35da",
+    "tests/language_qualification/test_catalog.py": "df1151479d9e5e81178d04f0e4cac02dea210141",
+    "tests/language_qualification/test_ui.py": "11364b15ab8b24a8c07cd75729c2620c3239a23c",
+    "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+    "src/carr_library/language_qualification/__init__.py": "9a6572a3c1a7e46d859d6cb8242c65880b02f285",
+    "src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md": "caea8c5a8a5698971d75a565cba9a5a9c00b411f",
+    "src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md": "8081b24c7c33eff578e7896052d4221cfff8c684",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/audio/engines.py": "b2d86c5235f3169a859d93780f3e43e589a4816c",
+    "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+    "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+    "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+    "src/carr_library/ui/desktop_app.py": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+    "src/carr_library/ui/audio_studio.py": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+    "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+    "src/carr_library/runtime_settings.py": "7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7"
+  },
+  "required_functions": {
+    "tests/language_qualification/test_catalog.py": [
+      "test_exact_pinned_source_bytes_and_135_stable_unique_entries",
+      "test_geographic_order_and_overlaps_are_preserved_without_double_counting",
+      "test_source_lines_reconstruct_every_selected_geographic_row",
+      "test_ambiguous_groups_named_standards_and_ndebele_remain_distinct",
+      "test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified",
+      "test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent",
+      "test_search_uses_unicode_names_countries_and_fixed_region",
+      "test_tampered_selection_or_audit_is_rejected",
+      "test_structural_tags_preserve_script_region_variants_and_extensions",
+      "test_unsafe_or_malformed_tags_are_rejected",
+      "test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name",
+      "test_partial_group_resource_does_not_qualify_every_variety",
+      "test_binding_is_explicit_and_cannot_be_a_verification_certificate",
+      "test_catalog_and_matrix_do_not_launch_processes_or_discover_resources",
+      "test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices"
+    ],
+    "tests/language_qualification/test_ui.py": [
+      "test_initial_view_and_filters_never_discover_voices",
+      "test_all_22_capabilities_full_source_labels_and_geography_are_readable",
+      "test_filter_preserves_canonical_order_and_preferred_selection_when_hidden",
+      "test_inventory_counts_stay_separate_and_never_infer_language_bindings",
+      "test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker",
+      "test_cancelled_enumeration_retains_previous_inventory",
+      "test_changed_library_or_busy_frame_cannot_apply_an_old_inventory",
+      "test_existing_registry_notice_records_are_readable_without_language_inference"
+    ],
+    "tests/language_qualification/test_evidence.py": [
+      "test_passive_import_and_zero_default_never_execute_or_accept_reviews",
+      "test_import_refuses_forged_or_ambiguous_observation_shapes",
+      "test_import_uses_strict_real_json_snapshot_decoder",
+      "test_review_binds_complete_observation_and_explicit_distinct_provenance",
+      "test_scoped_assessment_never_upgrades_partial_failed_or_unexecuted_tests",
+      "test_all_twenty_two_capabilities_require_one_exact_selected_context_and_scope",
+      "test_real_token_cas_and_noop_preserve_files_and_detect_same_revision_changes",
+      "test_real_directory_substitution_is_not_silently_adopted",
+      "test_linked_or_nonregular_evidence_is_refused_without_modification",
+      "test_original_cancellation_objects_leave_real_state_and_cleanup_unchanged",
+      "test_final_callback_cannot_replace_state_or_scope_before_actual_publication",
+      "test_visible_late_commit_is_reported_without_repeating_or_erasing_it",
+      "test_review_history_preserves_all_prior_rejections_and_revocations",
+      "test_collection_bounds_refuse_before_unbounded_history_processing",
+      "test_current_native_writer_owners_refuse_mutation_until_released",
+      "test_current_json_publication_value_error_retains_the_actual_commit",
+      "test_current_multilingual_voices_do_not_change_recorded_review_authority"
+    ],
+    "tests/language_qualification/test_evidence_backup.py": [
+      "test_real_backups_preserve_history_but_restored_positive_reviews_are_dormant",
+      "test_resigned_invalid_typed_evidence_cannot_be_restored",
+      "test_unknown_reserved_namespace_cannot_be_omitted_or_copied_opaquely",
+      "test_portable_case_alias_is_rejected_before_looking_for_copied_state",
+      "test_cancelled_dormancy_preparation_preserves_exact_copied_bytes_and_exception",
+      "test_only_exact_writer_temporaries_are_excluded_from_passive_backup",
+      "test_current_manifest_binding_refuses_resigned_size_or_digest_changes",
+      "test_current_backup_refuses_a_live_case_alias_instead_of_omitting_evidence",
+      "test_absent_namespace_first_save_cannot_cross_the_current_backup_writer"
+    ],
+    "tests/language_qualification/test_evidence_ui.py": [
+      "test_controller_requires_explicit_configuration_and_retains_exact_review_details",
+      "test_worker_and_result_callbacks_reject_current_library_changes",
+      "test_controller_snapshot_cannot_overwrite_a_concurrent_actual_review",
+      "test_report_is_create_only_passive_and_never_roundtrips_as_approval",
+      "test_cancelled_report_preserves_original_exception_and_creates_nothing",
+      "test_report_rechecks_actual_state_after_the_last_callback",
+      "test_actual_native_review_callback_uses_live_fields_and_bound_selected_record",
+      "test_native_callback_never_publishes_unconfirmed_or_stale_review",
+      "test_native_import_requires_explicit_yes_and_stays_passive",
+      "test_late_committed_failure_retains_receipt_without_applying_old_library",
+      "test_current_failure_preserves_original_error_and_only_applies_actual_commit",
+      "test_late_success_retains_exact_result_without_delivering_it_to_changed_library",
+      "test_current_engine_voice_inventory_preserves_passive_selected_evidence"
+    ]
+  },
+  "cases": {
+    "tests/language_qualification/test_catalog.py": 32,
+    "tests/language_qualification/test_ui.py": 8,
+    "tests/language_qualification/test_evidence.py": 59,
+    "tests/language_qualification/test_evidence_backup.py": 31,
+    "tests/language_qualification/test_evidence_ui.py": 30
+  },
+  "checks": {
+    "forward_reverse_exact": true,
+    "all30_pins_equal_K_plus_ten_path_component": true,
+    "all_five_inventories_equal_exact_test_blobs": true,
+    "all62_function_names_exact": true,
+    "installed_file_count": "Derived at runtime from current pyproject declared packages, then required in all five isolated child identity rows. Current proposed tree has380 declared Python files; no380/378 constant drives the gate.",
+    "source_file_checks": "SHA256 of every declared Python file before and after both modes, plus fresh exact Git blobs for30 bound sources/tests/data/policy inputs."
+  },
+  "selection_authorization": {
+    "runner_sha": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "rules": "Current run_suite accepts an explicitly named existing in-tree path. The only fixed suite authorization list is for --allow-loopback, which this workflow never supplies. New offline whole modules therefore require no runner authorization, pyproject or networking-policy change.",
+    "source_command_flags": "-B scripts/ci_check.py --jobs 1",
+    "installed_command_flags": "-I -B scripts/ci_check.py --installed --jobs 1",
+    "unchanged_child_seconds": 600,
+    "unchanged_offline_policy": true,
+    "unchanged_xfail_xpass_refusal": true,
+    "unchanged_native_family_owner": true
+  },
+  "actual_K_boundary_correction": {
+    "finding": "Root observed actual K Windows68 source and68 installed PASS, followed by a false-negative verifier because decoded CRLF left a terminal CR.",
+    "fix": "Only the two complete verdict/identity row patterns accept optional CR immediately before line end. UTF8 remains strict; no ANSI or broad whitespace normalization."
+  },
+  "budget": {
+    "ordinary_child_seconds": 600,
+    "source_wholes": 5,
+    "source_jobs": 1,
+    "installed_wholes": 5,
+    "installed_jobs": 1,
+    "source_step_minutes": 55,
+    "installed_step_minutes": 55,
+    "checkout_minutes": 3,
+    "python_setup_minutes": 5,
+    "binding_minutes": 2,
+    "installation_minutes": 20,
+    "verification_minutes": 2,
+    "retention_minutes": 3,
+    "sum_step_minutes": 145,
+    "job_minutes": 150,
+    "job_reserve_minutes": 5,
+    "aggregate_cannot_create_false_PASS": true
+  },
+  "retention": {
+    "artifacts": 1,
+    "paths": [
+      "tested-commit.txt",
+      "tested-tree.txt",
+      "before-source.json",
+      "installed-packages.json",
+      "source.txt",
+      "installed.txt",
+      "verdict.json"
+    ],
+    "days": 7,
+    "log_validation_bytes_per_mode": 16777216,
+    "runtime_binaries": "NOT_RETAINED"
+  },
+  "qualification": {
+    "portable_source160": "NOT_RUN",
+    "portable_installed160": "NOT_RUN",
+    "native_UI": "NOT_RUN",
+    "language_quality": "NOT_RUN",
+    "reviewer_authentication": "NOT_PROVIDED",
+    "current_device_qualification": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "NVDA": "NOT_RUN"
+  },
+  "local_parser": "NOT_RUN",
+  "refs": "UNCHANGED"
+}
