@@ -1,10 +1,12 @@
 """Desktop launcher and installed-package diagnostic entrypoint."""
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict
 import json
 from pathlib import Path
 import sqlite3
 import sys
+import threading
 from tempfile import TemporaryDirectory
 
 
@@ -60,6 +62,74 @@ def self_test():
             'workspace isolation', 'saved research', 'reopen persistence', 'academic reading list',
             'bibliography export', 'backup and restore'],
             'native_gui': 'NOT_RUN', 'windows_nvda': 'NOT_RUN'}
+
+
+@contextmanager
+def _semantic_cancellation():
+    """Keep Ctrl+C with this bounded invocation and restore the prior handler."""
+    import signal
+    stopped = threading.Event()
+    main_thread = threading.current_thread() is threading.main_thread()
+    if main_thread:
+        previous = signal.signal(signal.SIGINT, lambda number, frame: stopped.set())
+    try:
+        yield stopped.is_set
+    finally:
+        if main_thread:
+            signal.signal(signal.SIGINT, previous)
+
+
+def _run_semantic_operation(app, args):
+    """Expose the one existing corpus owner without accepting partial search."""
+    from .operations import ResourceCancelled
+    workspace, = args.workspaces
+    options = {name: getattr(args, name) for name in
+               ('collection', 'title', 'author', 'language', 'edition')}
+    with _semantic_cancellation() as cancelled:
+        try:
+            if args.semantic_index_status:
+                status = app.semantic_index_status(workspace, cancelled=cancelled, **options)
+                report = status.to_dict()
+                exit_code = 0
+            elif args.index_semantic:
+                if app.semantic_ranker is None:
+                    raise RuntimeError('Building the semantic index requires the verified local model. '
+                                       + app.semantic_notice)
+                status = app.index_semantic(workspace, cancelled=cancelled, **options,
+                    batch_windows=args.index_batch_windows, max_batches=args.index_max_batches,
+                    timeout=args.index_timeout)
+                report = status.to_dict()
+                # A committed batch checkpoint is resumable, not a complete index.
+                exit_code = 0 if status.complete else 3
+            else:
+                if app.semantic_ranker is None:
+                    raise RuntimeError('Indexed search requires the verified local model. '
+                                       + app.semantic_notice)
+                if not 1 <= args.limit_per_library <= 10000:
+                    raise ValueError('Indexed --limit-per-library must be from 1 to 10000.')
+                notices = []
+                page = app.search_indexed(workspace, args.search, **options,
+                    limit=args.limit_per_library, result_mode=args.result_mode,
+                    timeout=args.search_timeout if args.search_timeout is not None else 60.0,
+                    cancelled=cancelled, on_status=notices.append)
+                report = {'query': args.search, 'mode': 'indexed', 'workspace': workspace,
+                    'generation': page.generation, 'indexed_windows': page.indexed_windows,
+                    'requested_limit': page.requested_limit, 'scope_editions': page.scope_editions,
+                    'scanned_segments': page.scanned_segments, 'next_cursor': None,
+                    'ordering': page.ordering, 'notices': notices,
+                    'results': [asdict(hit) for hit in page.results]}
+                exit_code = 0
+            if cancelled():
+                raise InterruptedError('Semantic operation cancelled; committed index batches remain resumable.')
+        except (TimeoutError, InterruptedError, ResourceCancelled):
+            if not cancelled():
+                raise
+            print('Research Library: Semantic operation cancelled. Build or resume the index '
+                  'with the same library and filters to continue.', file=sys.stderr)
+            return 130
+        # Keep exact decoded Unicode through isolated Windows console encodings.
+        print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
+        return exit_code
 
 
 from .installation_lease import installed_entrypoint
@@ -135,11 +205,22 @@ def main(argv=None):
                           help='Print active library names and stable IDs as JSON, without opening the desktop')
     research.add_argument('--search', metavar='TEXT',
                           help='Search explicitly selected libraries and print source excerpts as JSON')
+    research.add_argument('--semantic-index-status', action='store_true',
+                          help='Report the durable semantic index for one selected library and its filters')
+    research.add_argument('--index-semantic', action='store_true',
+                          help='Build or resume the durable semantic index for one selected library and its filters')
     from .acquisition.cli import add_arguments, validate_arguments
     add_arguments(parser, research)
     parser.add_argument('--workspace', action='append', dest='workspaces',
-                        help='Library ID for --search; repeat to include another library')
-    parser.add_argument('--search-mode', choices=('phrase', 'word', 'terms', 'thematic', 'semantic'),
+                        help='Library ID for search or indexing; indexed operations require exactly one')
+    parser.add_argument('--collection', help='Collection ID for semantic index status, build, or indexed search')
+    parser.add_argument('--index-batch-windows', type=int, default=128,
+                        help='Source windows per durable semantic-index batch')
+    parser.add_argument('--index-max-batches', type=int, default=10000,
+                        help='Maximum batches in this build/resume invocation; incomplete checkpoints return exit 3')
+    parser.add_argument('--index-timeout', type=float, default=3600.0,
+                        help='Cooperative build/resume deadline in seconds, at most 3600')
+    parser.add_argument('--search-mode', choices=('phrase', 'word', 'terms', 'thematic', 'semantic', 'indexed'),
                         default='phrase', help='Retrieval method for --search')
     parser.add_argument('--result-mode', choices=('short', 'thematic'), default='short',
                         help='Short quotations or contiguous thematic excerpts')
@@ -148,7 +229,7 @@ def main(argv=None):
     parser.add_argument('--language', help='Exact language code filter for --search')
     parser.add_argument('--edition', help='Exact edition filter for --search')
     parser.add_argument('--limit-per-library', type=int, default=20,
-                        help='Maximum results from each selected library, 1 to 100')
+                        help='Maximum results per library: 1 to 100, or 1 to 10000 for indexed search')
     parser.add_argument('--search-pages', action='store_true',
                         help='Use bounded resumable source pages, including scopes larger than 500 editions/20 libraries')
     parser.add_argument('--search-cursor',
@@ -169,10 +250,11 @@ def main(argv=None):
     ocr_operation = (args.list_ocr_models or args.install_ocr_models is not None
                      or args.verify_ocr_models is not None)
     operations = (args.self_test, bool(args.backup), bool(args.restore), args.document_formats,
-                  args.list_libraries, args.search is not None, args.lookup_doi is not None,
+                  args.list_libraries, args.search is not None, args.semantic_index_status,
+                  args.index_semantic, args.lookup_doi is not None,
                   audio_requested(args), ocr_operation)
     if sum(bool(operation) for operation in operations) > 1:
-        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, DOI lookup, audio, or OCR models.')
+        parser.error('Choose one operation: desktop, self-test, backup, restore, document formats, list libraries, search, semantic index status/build, DOI lookup, audio, or OCR models.')
     validate_audio_arguments(args, parser)
     validate_arguments(parser, args)
     if (args.search_pages or args.search_cursor is not None or args.search_timeout is not None
@@ -191,8 +273,27 @@ def main(argv=None):
     args.ocr_profile = args.ocr_profile or 'fast'
     if args.search is not None and not args.workspaces:
         parser.error('--search requires at least one --workspace; use --list-libraries to find its ID.')
-    if args.workspaces and args.search is None and args.lookup_doi is None:
-        parser.error('--workspace is used with --search or --lookup-doi.')
+    indexed_operation = (args.semantic_index_status or args.index_semantic or
+                         (args.search is not None and args.search_mode == 'indexed'))
+    if indexed_operation and (not args.workspaces or len(args.workspaces) != 1):
+        parser.error('Semantic index operations require exactly one --workspace.')
+    if args.workspaces and args.search is None and args.lookup_doi is None and not indexed_operation:
+        parser.error('--workspace is used with --search, --lookup-doi, or a semantic index operation.')
+    if args.collection is not None and not indexed_operation:
+        parser.error('--collection requires a semantic index operation.')
+    if not args.index_semantic and (args.index_batch_windows != 128 or
+            args.index_max_batches != 10000 or args.index_timeout != 3600.0):
+        parser.error('Index build budgets require --index-semantic.')
+    if args.index_semantic and (not 1 <= args.index_batch_windows <= 512 or
+            not 1 <= args.index_max_batches <= 10000 or not 0 < args.index_timeout <= 3600.0):
+        parser.error('Use 1–512 windows, 1–10000 batches, and a finite index deadline of at most 3600 seconds.')
+    if args.search_mode == 'indexed' and args.search_timeout is not None and not 0 < args.search_timeout <= 60.0:
+        parser.error('Indexed search requires a finite deadline of at most 60 seconds.')
+    if args.search_mode == 'indexed' and args.search is None:
+        parser.error('--search-mode indexed requires --search.')
+    if args.search_mode == 'indexed' and (args.search_pages or args.search_cursor is not None or
+            args.search_page_sources != 500 or args.search_library_budget != 20):
+        parser.error('Indexed search ranks the complete selected scope and does not accept source-page cursors or budgets.')
     native_handle = None
     try:
         if args.document_formats:
@@ -262,6 +363,8 @@ def main(argv=None):
                 model_notice = f'Local semantic model unavailable: {exc}. Literal and thematic keyword search remain available.'
         app = LibraryApp(args.data_dir, semantic_ranker=ranker)
         app.semantic_notice = ' '.join(filter(None, (location_notice, model_notice)))
+        if indexed_operation:
+            return _run_semantic_operation(app, args)
         if args.lookup_doi is not None:
             from .acquisition.cli import run
             return run(app, args)
