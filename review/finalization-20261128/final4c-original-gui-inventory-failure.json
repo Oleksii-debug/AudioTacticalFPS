@@ -1,0 +1,27 @@
+{
+  "schema": "carr-actual-failure/1",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run": 46172162899,
+  "job": 141062780641,
+  "conclusion": "failure",
+  "raw_log": "79b5d5a42bee6f3fcacf31cb0f99e5f940b7b6e9",
+  "actual_failure": {
+    "function": "source_inventory(args.source_b)",
+    "line": 132,
+    "exception": "RuntimeError",
+    "message": "The complete actual source inventory is empty.",
+    "boundary": "before native execute()"
+  },
+  "source_probe": "db959e91a9e97d7ebfa7bda8358013e9dba8fa95",
+  "reviewed_successor": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+  "correction_scope": "Sole --full-tree argument on actual Git ls-tree invoked from carr-library; unchanged repository-relative filter and path binding.",
+  "correction_approval": "fcdc17a01197f97816c05b8525a23f5879a25821",
+  "archive": {
+    "id": 15278210774,
+    "size_in_bytes": 25230,
+    "sha256": "75e2fa1c52d1880f92a4a7a44faa0926ac8b5cd83dac45ff8f73006285e5f13a"
+  },
+  "actual_gui_criteria": "NOT_RUN",
+  "runtime_of_corrected_successor": "PENDING",
+  "scope": "Original failure retained; no product cause inferred."
+}

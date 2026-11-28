@@ -1,0 +1,122 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "root",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "6fc3059bbb874727c452c98c8fa2bf688bd01d44",
+      "sha": "d4003207d00cfa778e040cf9724ee3ff37889c9e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "before": "d56d538d21a63aee7efa5ff6235b11d30d95bd91",
+      "sha": "9fadc9808c4a9797e98dea658c473fc2ef21e14e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_publication.py",
+      "before": null,
+      "sha": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "ace043864e24613e050fe294a08e936ab9068713",
+      "sha": "48bd839be7d9303a32614db35200f860b29b43f3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before": "bf89105bb14393b599583e84399cb7bac0260666",
+      "sha": "c8147e8af4cb0360a320f6e6e78505e879a6e98c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_policy.py",
+      "before": null,
+      "sha": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_import_groups.py",
+      "before": null,
+      "sha": "ff8520ae96b0ff478c0b03dc20b03824f9dfdfe4"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_group_authority.py",
+      "before": null,
+      "sha": "8dc5f4a5569ee9ac9b470d8c8fcf85e9dcab6c5e"
+    }
+  ],
+  "peer_reviews": [
+    "4fa3bb539e4072fb2a189a9cc64ba37f54b4d0b1",
+    "03362a46a74f1338bb03aef3be39de94abbefce5",
+    "d748524401a2a0f9a420e34820e7b652f486a14c",
+    "9906010f4fe736a145e5f8269211732e09892142"
+  ],
+  "unchanged_storage": "86ca8fe2fd34b9e1a77394f86674a8515e47ca7d",
+  "ordinary_owner_byte_proof": [
+    {
+      "name": "run_request",
+      "unchanged": true,
+      "baseChars": 608,
+      "currentChars": 608
+    },
+    {
+      "name": "_run_request",
+      "unchanged": true,
+      "baseChars": 4080,
+      "currentChars": 4080
+    },
+    {
+      "name": "_execute_request",
+      "unchanged": true,
+      "baseChars": 2353,
+      "currentChars": 2353
+    },
+    {
+      "name": "_resource_limits",
+      "unchanged": true,
+      "baseChars": 690,
+      "currentChars": 690
+    },
+    {
+      "name": "_publication_state",
+      "unchanged": true,
+      "baseChars": 5632,
+      "currentChars": 5632
+    },
+    {
+      "name": "record_publication_candidate",
+      "unchanged": true,
+      "baseChars": 2278,
+      "currentChars": 2278
+    },
+    {
+      "name": "isolated_render_fingerprint",
+      "unchanged": true,
+      "baseChars": 1439,
+      "currentChars": 1439
+    },
+    {
+      "name": "isolated_render_file_fingerprint",
+      "unchanged": true,
+      "baseChars": 1912,
+      "currentChars": 1912
+    }
+  ],
+  "product_contract": [
+    "One explicitly selected bounded OriginalTextProfile group uses the same current native _invoke, resource broker, admission barrier and writer, with no new receipt store/schema/producer.",
+    "Complete baseline and pre-COMMIT Storage._check remain; each member stages via real SAVEPOINT, and terminal journal states occur only after actual outer COMMIT.",
+    "All surviving member checkpoint payload dimensions charged before first new checkpoint; payload content remains independently verified against complete original bytes and stored pages.",
+    "Final caller callback precedes complete source/attempt/candidate/receipt validation, all-member final request checks, retained-source freshness sweep and native root/writer/database identity check. Recovery uses the same authorities.",
+    "Group initial scope authorization shares the actual writer connection, avoiding own-read lock failure after cache spill; ordinary read/storage context behavior remains.",
+    "Exact prior receipts recover before issuing new attempts; explicit run loads saved batch instead of sidecar-reconciled view; no over-policy ordinary fallback.",
+    "Every group member is acknowledged in one real batch replacement after native family settlement, with post-callback captured owner checks."
+  ],
+  "authored_tests": {
+    "native_cases": 16,
+    "authority_cases": 18,
+    "native_case_scope": "Actual policy limits1/2/1000 are exercised with1–3 actual members; this is not an actual1000-book qualification. Genuine child os._exit(73)/cancel before and after COMMIT, realcache_size=1 spill, exact originals/quotes/receipts, existing defaultroute, actual broker cancellation and lostbatch ack.",
+    "authority_case_scope": "Actual current private publisher and journal. In-process SystemExit deliberately does not claim native process death. Exactsource, caps, stalecheckpoints, fullcatalog integrity and lateauthority changes are tested."
+  },
+  "runtime": "NOT_RUN: source/isolated-installed native tests and exact-head twelve tiers/fourlargest actual backups remain mandatory. No 50000-book throughput success inferred.",
+  "superseded_review": "08de36a891dd283d39a267705a85e11707ab9344 batch67208 complete-sidecar claim superseded by c8147/03362."
+}

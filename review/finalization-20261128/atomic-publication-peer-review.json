@@ -1,0 +1,35 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "reader_review",
+  "at": "2026-11-28 20:17:11 UTC",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/group_publication.py",
+      "sha": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "d4003207d00cfa778e040cf9724ee3ff37889c9e",
+      "preimage": "6fc3059bbb874727c452c98c8fa2bf688bd01d44"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "sha": "9fadc9808c4a9797e98dea658c473fc2ef21e14e",
+      "preimage": "d56d538d21a63aee7efa5ff6235b11d30d95bd91"
+    }
+  ],
+  "scope": [
+    "Full publisher and streamed reader read, full normalized App diff and actual current Storage, journal, retained-source, native metadata and writer guard dependencies.",
+    "Genuine one outer Storage BEGIN IMMEDIATE/COMMIT with per-member SAVEPOINTs, unchanged full baseline/final Storage._check and original ordinary import paths.",
+    "All existing member checkpoint payload dimensions are charged before new payload writes; actual payloads then independently match source fragments and published pages.",
+    "After final caller cancellation callback, exact requests, symmetric identity fields, candidate/receipt/source/checkpoint/page and native namespace checks precede COMMIT; recovery repeats final current-request and retained-source freshness checks.",
+    "App _import_read uses the owned group connection after cache spill; ordinary self.read behavior remains. Actual two-member small-cache regression remains required.",
+    "Journal completion occurs only after genuine catalog COMMIT, and interrupted post-commit settlement retains recoverable receipts."
+  ],
+  "limits": [
+    "Source review only; no native worker, crash, capacity or throughput success inferred.",
+    "Worker/batch orchestration is separately authored and reviewed."
+  ]
+}

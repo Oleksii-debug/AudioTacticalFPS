@@ -1,0 +1,18 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "reader_review",
+  "at": "2026-11-28 20:31:20 UTC",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "sha": "c8147e8af4cb0360a320f6e6e78505e879a6e98c",
+  "preimage": "67208f46989b3121f22351807a60f31fa719cb87",
+  "path": "carr-library/src/carr_library/ingest/batches.py",
+  "prior_review": "88d64312cd162cc93ce7d6fb59c6d32c898bc9f8",
+  "scope": [
+    "Exact mechanical diff uses existing raw _load under the same batch lock only for explicit atomic groups, with immediate saved workspace check and unchanged collection authorization.",
+    "Ordinary get() route remains unchanged. A matching external complete request sidecar can no longer bypass actual worker receipt/source recovery by get()->_reconcile promotion before the group branch."
+  ],
+  "required_runtime": [
+    "Genuine matching complete sidecar with absent or mismatched publication receipt must fail verification."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "release_audit",
+  "status": "SOURCE_APPROVED",
+  "reviewed_manifest": "a400ff7b030e7714939571b1c47eeacd52b0e1c1",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "scope": "Exact five-file metadata suite partition; no production or runtime verdict.",
+  "files": [
+    {
+      "path": "carr-library/tests/audio/__init__.py",
+      "before": null,
+      "sha": "eca47a76cb115d76f54050569c5b8b08c4f246ed"
+    },
+    {
+      "path": "carr-library/tests/audio/_media_metadata_fixture.py",
+      "before": null,
+      "sha": "97379460c96ed5f2f31ec4eccc62ae56a38330b5"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "before": null,
+      "sha": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "before": "81ae9c633154a8d437340908914bdffb54ccff6e",
+      "sha": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0"
+    },
+    {
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "before": "8c7bf50def5bf66dca6eba4942aac3315133c184",
+      "sha": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea"
+    }
+  ],
+  "verification": {
+    "original_fixture_prefix_byte_exact": true,
+    "all14_decorated_function_bodies_byte_exact": true,
+    "functions": [
+      {
+        "name": "test_real_current_remux_preserves_packets_chapters_and_exact_sources",
+        "byteExact": true,
+        "oldChars": 1669,
+        "newChars": 1669
+      },
+      {
+        "name": "test_existing_cover_and_tag_removal_are_explicit",
+        "byteExact": true,
+        "oldChars": 966,
+        "newChars": 966
+      },
+      {
+        "name": "test_typed_choices_reject_unsupported_or_ambiguous_fields",
+        "byteExact": true,
+        "oldChars": 508,
+        "newChars": 508
+      },
+      {
+        "name": "test_reviewed_original_identity_and_bytes_cannot_be_replaced",
+        "byteExact": true,
+        "oldChars": 1102,
+        "newChars": 1102
+      },
+      {
+        "name": "test_new_folder_is_create_only_and_parent_identity_is_reviewed",
+        "byteExact": true,
+        "oldChars": 759,
+        "newChars": 759
+      },
+      {
+        "name": "test_last_real_caller_callback_cannot_mutate_authorized_bytes",
+        "byteExact": true,
+        "oldChars": 1671,
+        "newChars": 1671
+      },
+      {
+        "name": "test_precancel_and_actual_completed_remux_cancel_never_publish",
+        "byteExact": true,
+        "oldChars": 997,
+        "newChars": 997
+      },
+      {
+        "name": "test_genuine_committed_directory_survives_final_move_exception",
+        "byteExact": true,
+        "oldChars": 1071,
+        "newChars": 1071
+      },
+      {
+        "name": "test_equal_bytes_in_foreign_directory_do_not_authenticate_a_failed_move",
+        "byteExact": true,
+        "oldChars": 921,
+        "newChars": 921
+      },
+      {
+        "name": "test_cover_requires_a_complete_actual_still_image",
+        "byteExact": true,
+        "oldChars": 502,
+        "newChars": 502
+      },
+      {
+        "name": "test_unsupported_audio_container_is_refused_without_conversion",
+        "byteExact": true,
+        "oldChars": 295,
+        "newChars": 295
+      },
+      {
+        "name": "test_processor_bytes_are_rechecked_after_the_final_real_caller_callback",
+        "byteExact": true,
+        "oldChars": 1904,
+        "newChars": 1904
+      },
+      {
+        "name": "test_late_cancel_keeps_the_genuine_completed_folder_and_receipt",
+        "byteExact": true,
+        "oldChars": 825,
+        "newChars": 825
+      },
+      {
+        "name": "test_final_group_holds_earlier_file_until_later_real_descriptor_read",
+        "byteExact": true,
+        "oldChars": 1696,
+        "newChars": 1696
+      }
+    ],
+    "authored_parametrized_cases": {
+      "remux": 14,
+      "authority": 33,
+      "total": 47
+    },
+    "fixture_scope": "Unchanged function-scoped actual FFmpeg, ffprobe, source bytes, current service and native owners; no fixture cache or substitute result.",
+    "helper_globals": "All patches still target the same imported production module objects; no test patches a moved helper's module-local binding.",
+    "package_import_scan": {
+      "files": 65,
+      "all_fetched": true,
+      "bare_sibling_or_relative_imports": 0,
+      "existing_qualified_sibling_imports": "tests.audio.*",
+      "tests_root_init": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "caveat": "Static compatibility review; runtime import collection remains required."
+    },
+    "workflow_mechanical_reversal_exact": true,
+    "workflow_changes": "Only new test compile inputs and the remux file before the retained file in both existing source/isolated-installed lists.",
+    "unchanged_limits": {
+      "per_suite_seconds": 600,
+      "context_minutes": 12,
+      "workers": 2,
+      "job_minutes": 35
+    },
+    "unchanged_acceptance": "Full package/source/bootstrap/metadata proofs, all 23 origins, independent installed execution and no-skip/nonempty checks remain."
+  },
+  "original_runtime_failure": {
+    "raw_log": "75baf9206b202eebe35c0d57f00393a44343e00c",
+    "status": "FAILURE_RETAINED"
+  },
+  "runtime": "NOT_RUN",
+  "final_refs_changed": false
+}

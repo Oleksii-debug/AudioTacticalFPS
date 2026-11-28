@@ -1,0 +1,12 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "reviewer": "release_audit",
+  "verdict": "SOURCE_APPROVED",
+  "path": "carr-library/src/carr_library/ingest/batches.py",
+  "sha": "c8147e8af4cb0360a320f6e6e78505e879a6e98c",
+  "base": "67208f46989b3121f22351807a60f31fa719cb87",
+  "supersedes_batch_only": "08de36a891dd283d39a267705a85e11707ab9344",
+  "finding": "The pre-branch get()->_reconcile view could promote a completed request sidecar before the explicit group had proved its real publication receipt.",
+  "correction": "Only explicit group execution loads the actual persisted batch under the same existing batch lock, repeats workspace equality and retains collection authorization. Ordinary get/list/reconciliation behavior remains unchanged. Actual worker receipt recovery now owns the sidecar distinction.",
+  "runtime": "NOT_RUN; actual forged matching sidecar negative and ordinary-route controls remain required."
+}

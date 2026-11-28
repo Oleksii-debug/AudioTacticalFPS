@@ -1,0 +1,87 @@
+{
+  "schema": "carr-exact-source-overlay/1",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "base_tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a",
+  "prepared_tree": "1355f3bfaf1dd31a9fb6452a5af1b9bd02930915",
+  "verified_files": 1535,
+  "status": "PUBLISHED_RUNTIME_PENDING",
+  "branch": "carr/canonical-atomic-import-groups-review-20261128",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "d4003207d00cfa778e040cf9724ee3ff37889c9e",
+      "preimage": "6fc3059bbb874727c452c98c8fa2bf688bd01d44"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "sha": "9fadc9808c4a9797e98dea658c473fc2ef21e14e",
+      "preimage": "d56d538d21a63aee7efa5ff6235b11d30d95bd91"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_publication.py",
+      "sha": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_policy.py",
+      "sha": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "sha": "48bd839be7d9303a32614db35200f860b29b43f3",
+      "preimage": "ace043864e24613e050fe294a08e936ab9068713"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "sha": "c8147e8af4cb0360a320f6e6e78505e879a6e98c",
+      "preimage": "bf89105bb14393b599583e84399cb7bac0260666"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_import_groups.py",
+      "sha": "f85434f46803fa679f6293d07f1c2d1523418d76",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_group_authority.py",
+      "sha": "8dc5f4a5569ee9ac9b470d8c8fcf85e9dcab6c5e",
+      "preimage": null
+    },
+    {
+      "path": ".github/workflows/carr-canonical-atomic-import-groups-review.yml",
+      "sha": "bab0b1c84a19e1bb08eb94fb5e865c04ede14774",
+      "preimage": null
+    }
+  ],
+  "source_review_records": [
+    "d748524401a2a0f9a420e34820e7b652f486a14c",
+    "cc006baf8a86db739774097e2d8e745dc4fcb0f7",
+    "08de36a891dd283d39a267705a85e11707ab9344",
+    "03362a46a74f1338bb03aef3be39de94abbefce5",
+    "9906010f4fe736a145e5f8269211732e09892142"
+  ],
+  "tests": {
+    "native": 18,
+    "authority": 18,
+    "source_installed_suites": 19,
+    "linux_extra_suites": 1
+  },
+  "runtime": "NOT_RUN; no throughput acceptance and no source/ref change on final910.",
+  "notes": [
+    "Default per-request supervisor/parser/Storage validation retains exact behavior.",
+    "Explicit finite group uses current owners, actual source/receipt proof and full baseline+precommit Storage checks before one catalog COMMIT.",
+    "Full source/bootstrap/package/dist-info/head/helper proof is retained in the new focused gate; all existing maintained gates remain unchanged."
+  ],
+  "head": "3c9dc266f04dde6ae88e320c042305a533d01c4c",
+  "tree": "1355f3bfaf1dd31a9fb6452a5af1b9bd02930915",
+  "published_at": "2026-11-28 20:35:32 UTC",
+  "ref": "refs/heads/carr/canonical-atomic-import-groups-review-20261128",
+  "review_records": [
+    "d748524401a2a0f9a420e34820e7b652f486a14c",
+    "cc006baf8a86db739774097e2d8e745dc4fcb0f7",
+    "08de36a891dd283d39a267705a85e11707ab9344",
+    "03362a46a74f1338bb03aef3be39de94abbefce5",
+    "9906010f4fe736a145e5f8269211732e09892142",
+    "cd703e7786e5fa409283a025a3854a2e513b0eec"
+  ]
+}

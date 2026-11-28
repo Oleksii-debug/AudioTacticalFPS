@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "kind": "completed-final4c-Windows-large-import-results",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run": 46172162687,
+  "observed_at": "2026-11-28 20:17:48 UTC",
+  "workflow_conclusion": "failure",
+  "workflow_failure_scope": "Both 513 MiB legacy jobs failed in contract preflight; actual PCM step did not execute. The four TXT/PDF jobs passed. Existing failure evidence remains unchanged.",
+  "linux_evidence": "1a73691da0a33d807f97f52b7334b0bf60f3c101",
+  "script": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+  "workflow_blob": "8e327268a9ed86ac36630f9f0ab44077cfec4f9c",
+  "windows": [
+    {
+      "job": 141062778554,
+      "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:26:45Z",
+      "completed_at": "2026-11-28T19:56:42Z",
+      "steps": [
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T19:26:54Z",
+          "completed_at": "2026-11-28T19:27:45Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T19:27:45Z",
+          "completed_at": "2026-11-28T19:28:30Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T19:28:30Z",
+          "completed_at": "2026-11-28T19:56:37Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T19:56:37Z",
+          "completed_at": "2026-11-28T19:56:38Z"
+        }
+      ],
+      "raw_log_sha": "cc892e43857360c8d418ee98937fdb767e288d2e",
+      "contracts": [
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 9.94
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.72
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 21.88
+        },
+        {
+          "suite": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 44.3
+        }
+      ],
+      "passed": 96,
+      "artifact": {
+        "id": 15278666411,
+        "name": "carr-large-windows-2022-2048-2048-4c8689770894a07201e049fc72286fbd7d597f15-1",
+        "bytes": 5589,
+        "sha256": "sha256:a8dabcc53c91a96e7909bd8fe5e5456185e91a5bebcd06451bdb13f97d90d833",
+        "expired": false
+      },
+      "limits": "Actual script remains under its original 7200-second owned import timeout and actual 60-second ReadingDesk checks. No policy, schema, oracle, or runtime input changed.",
+      "scope": "Actual checkout and successful step exit confirmed from API plus completed log. Saved artifact JSON is not decoded here; do not invent per-phase timings or numerical metrics."
+    },
+    {
+      "job": 141062778604,
+      "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "conclusion": "success",
+      "started_at": "2026-11-28T20:08:07Z",
+      "completed_at": "2026-11-28T20:11:39Z",
+      "steps": [
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T20:08:15Z",
+          "completed_at": "2026-11-28T20:08:58Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T20:08:58Z",
+          "completed_at": "2026-11-28T20:09:34Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T20:09:34Z",
+          "completed_at": "2026-11-28T20:11:35Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T20:11:35Z",
+          "completed_at": "2026-11-28T20:11:36Z"
+        }
+      ],
+      "raw_log_sha": "e1e600743579d15f24af05d2eeb8e3373d8a9313",
+      "contracts": [
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 8.86
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.55
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 16.84
+        },
+        {
+          "suite": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 35.38
+        }
+      ],
+      "passed": 96,
+      "artifact": {
+        "id": 15279142181,
+        "name": "carr-large-windows-2022-257-129-4c8689770894a07201e049fc72286fbd7d597f15-1",
+        "bytes": 5573,
+        "sha256": "sha256:ff3c50b93ab27c6d1aa09caba13c0df935866e115aab20c7e2a5d4a44dec2fad",
+        "expired": false
+      },
+      "limits": "Actual script remains under its original 7200-second owned import timeout and actual 60-second ReadingDesk checks. No policy, schema, oracle, or runtime input changed.",
+      "scope": "Actual checkout and successful step exit confirmed from API plus completed log. Saved artifact JSON is not decoded here; do not invent per-phase timings or numerical metrics."
+    }
+  ]
+}

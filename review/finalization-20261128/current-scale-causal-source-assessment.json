@@ -1,0 +1,75 @@
+{
+  "schema": "carr-current-capacity-causal-review/1",
+  "reviewed_current_head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "old_tested_head": "57bd81ebabc0df2ffc4106c44b94805ee2da7588",
+  "old_tested_run": 46136589122,
+  "evidence": {
+    "decoded_records": "d9e3b91199bbe03e570ba2b7fc2ae12886054df2",
+    "old_phase_summary": "14db645ed9adaf71efd8d7225e934bba7061b167",
+    "independent_current_call_chain": "8324ff9d6c22565535d271924a927b2a3e9b1c20"
+  },
+  "linux_backup": {
+    "observed_failure": "Old production library_backup.verify_backup called backup_budget.preflight and refused current free memory after creating the archive. Search completed; restore did not.",
+    "raw_log": "73f7176a8a2a062243dd385f2103a1cf3b6726d2",
+    "actual_import_api_seconds": 6965.7270241760025,
+    "actual_search_scenario_seconds": 2912.1211367489996,
+    "actual_primary_worker_exit_records": 51,
+    "selected_old_backup_memory_bytes": 4294967296,
+    "old_production_guard": {
+      "source": "8a3bf0e3987706b223751c6dd7cee5ca106154bc",
+      "library": "f096cccaa7e1312a295362da7a6d7242993433ef",
+      "linux_observation": "os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')",
+      "comparison": "available_memory < selected.memory_bytes"
+    },
+    "current_source": {
+      "library_backup": "df4999eae321ffd226f7f9a9ded01cc736042157",
+      "named_capacity": "07c1eb9ee435ef0489f997711251d02eb476c79f",
+      "benchmark_backup": "8e9339c80adcb4fd8f76adf126179e87f529475a",
+      "generator": "1fc678a5ff8cbca280b9b6ee4edd2cc9424690bf"
+    },
+    "source_conclusion": "The exact obsolete production backup_budget call path is absent in the current canonical backup owner. Current create/verify/restore retain explicit observed per-phase admission using Linux MemAvailable with cgroup clamp or Windows GlobalMemoryStatusEx.",
+    "retained_limits": "The 50k backup declaration remains 4 GiB; benchmark admission requires that allowance plus 64 MiB. Named research-library-v1 bounds and streamed ownership remain.",
+    "limitations": [
+      "No simultaneous old SC_AVPHYS_PAGES and MemAvailable reading was captured at refusal; a historical false positive is not proved.",
+      "Removing the old guard does not prove current machine resources suffice. All current largest-tier create/verify/fresh-restore rounds remain required.",
+      "Measured logical disk categories overlap. Own-process peaks are not simultaneous family peaks or OS caps."
+    ]
+  },
+  "windows_import": {
+    "observed_failure": "Old Windows50k resume exhausted its actual declared 14400-second allowance; complete imported count was not reported, and catalog/search/backup were not run.",
+    "raw_log": "5c514bd633c2c52495fac0959ff91dbc19aa179b",
+    "old_windows_10000_import_api_seconds": 4417.345461499999,
+    "old_windows_10000_actual_primary_worker_exits": 11,
+    "current_sources": {
+      "app": "6fc3059bbb874727c452c98c8fa2bf688bd01d44",
+      "batches": "bf89105bb14393b599583e84399cb7bac0260666",
+      "worker": "ace043864e24613e050fe294a08e936ab9068713",
+      "storage": "86ca8fe2fd34b9e1a77394f86674a8515e47ca7d",
+      "catalog_benchmark": "8e7a62521979b02e0f99caa14550e205f6090895",
+      "workflow": "207fadaaff90c81d32d3f162119bccd27edfa348"
+    },
+    "current_call_chain": "Each fresh admitted row calls app.resume_import -> worker._execute_request -> one current owned Python via _invoke. Completed/reconciled rows may return without launch.",
+    "worker_count_scope": "For fresh50k, the source implies one primary child per actually attempted new source (the authored crash already commits the first). This is not a measured current50k count.",
+    "current_slice_semantics": "The benchmark's slice_items1000 stops via the existing post-durable-row callback; it does not group native workers or publication.",
+    "repeated_full_checks": "At least parent LibraryApp initialization, child LibraryApp initialization and the current publisher precommit each run a whole-catalog check for each successful fresh source. Raw/digest, integrity and FTS checks remain.",
+    "changes_that_do_not_resolve_this": "The ID/scalar insert and symmetric equality optimization already existed in old57. V6 page_descriptor addresses reader metadata; backup profile/descriptor lifetime changes do not remove import scans.",
+    "retained_allowances": {
+      "child_seconds": 600,
+      "admission_seconds": 60,
+      "resume_seconds": 14400,
+      "step_minutes": 245
+    },
+    "conclusion": "UNRESOLVED_RELEASE_RISK. No source-supported claim that old Windows timeout is fixed; process count and repeated whole-catalog checks warrant bounded current measurement before another long attempt.",
+    "next_diagnostic": {
+      "product_base": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "books": 500,
+      "segments_per_book": 40,
+      "script": "c30b8adbc8ba6af8556cff8efad802558aeed9fc",
+      "workflow": "8952ed88eb32214271132079636744ac7d198724",
+      "scope": "Current installed API route unchanged; parent cProfile only, existing real per-child exit records, 570-second cooperative/600-second owned-family bound. Profiling overhead disclosed; no acceptance transfer.",
+      "status": "SOURCE_REVIEW_PENDING"
+    }
+  },
+  "current_qualification": "NOT_ASSERTED",
+  "approvals_or_product_edits": "This is an evidence/source comparison only; no threshold, product, final ref or healthy run was changed."
+}

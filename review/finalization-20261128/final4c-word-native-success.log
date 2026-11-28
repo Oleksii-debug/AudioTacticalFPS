@@ -1,0 +1,871 @@
+﻿2026-11-28T20:12:51.0342304Z Current runner version: '2.338.2'
+2026-11-28T20:12:51.0378100Z ##[group]Runner Image Provisioner
+2026-11-28T20:12:51.0379331Z Hosted Compute Agent
+2026-11-28T20:12:51.0380197Z Version: 20261111.635
+2026-11-28T20:12:51.0381207Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T20:12:51.0382395Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T20:12:51.0383456Z Worker ID: {7f686113-9af4-4472-a3b0-a8e923423219}
+2026-11-28T20:12:51.0384629Z Region: eastus
+2026-11-28T20:12:51.0385416Z Cloud: Azure
+2026-11-28T20:12:51.0386248Z ##[endgroup]
+2026-11-28T20:12:51.0388282Z ##[group]Operating System
+2026-11-28T20:12:51.0389275Z Microsoft Windows Server 2022
+2026-11-28T20:12:51.0390390Z 10.0.20348
+2026-11-28T20:12:51.0391342Z Datacenter
+2026-11-28T20:12:51.0392257Z ##[endgroup]
+2026-11-28T20:12:51.0393138Z ##[group]Runner Image
+2026-11-28T20:12:51.0394040Z Image: windows-2022
+2026-11-28T20:12:51.0394943Z Version: 20261123.376.1
+2026-11-28T20:12:51.0397307Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T20:12:51.0399994Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T20:12:51.0401607Z ##[endgroup]
+2026-11-28T20:12:51.0403263Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T20:12:51.0405765Z Contents: read
+2026-11-28T20:12:51.0406686Z Metadata: read
+2026-11-28T20:12:51.0407531Z ##[endgroup]
+2026-11-28T20:12:51.0410463Z Secret source: Actions
+2026-11-28T20:12:51.0411850Z Cache mode: write
+2026-11-28T20:12:51.0412951Z Prepare workflow directory
+2026-11-28T20:12:51.0993180Z Prepare all required actions
+2026-11-28T20:12:51.1066653Z Getting action download info
+2026-11-28T20:12:51.2731441Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T20:12:51.3880444Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T20:12:51.5256389Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T20:12:51.7301814Z Uses: Oleksii-debug/AudioTacticalFPS/.github/workflows/carr-component-word.yml@refs/pull/143/merge (4d2461bc3a35368b6d4666db736fab16dedc68a3)
+2026-11-28T20:12:51.7307489Z Complete job name: Current Word citation composition / Windows actual current Word citations and modal ownership
+2026-11-28T20:12:51.9123687Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T20:12:51.9125248Z with:
+2026-11-28T20:12:51.9125834Z   ref: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:51.9126593Z   persist-credentials: false
+2026-11-28T20:12:51.9127280Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:12:51.9132075Z   token: ***
+2026-11-28T20:12:51.9132605Z   ssh-strict: true
+2026-11-28T20:12:51.9133138Z   ssh-user: git
+2026-11-28T20:12:51.9133692Z   clean: true
+2026-11-28T20:12:51.9134116Z   sparse-checkout-cone-mode: true
+2026-11-28T20:12:51.9134604Z   fetch-depth: 1
+2026-11-28T20:12:51.9134996Z   fetch-tags: false
+2026-11-28T20:12:51.9135406Z   show-progress: true
+2026-11-28T20:12:51.9135820Z   lfs: false
+2026-11-28T20:12:51.9136198Z   submodules: false
+2026-11-28T20:12:51.9136609Z   set-safe-directory: true
+2026-11-28T20:12:51.9137076Z   allow-unsafe-pr-checkout: false
+2026-11-28T20:12:51.9137750Z env:
+2026-11-28T20:12:51.9138274Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:51.9138898Z   PYTHONUTF8: 1
+2026-11-28T20:12:51.9139309Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:12:51.9139790Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:12:51.9140267Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:12:51.9140682Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:51.9141145Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:12:51.9141594Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:51.9142013Z   DO_NOT_TRACK: 1
+2026-11-28T20:12:51.9144130Z ##[endgroup]
+2026-11-28T20:12:52.0675973Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:12:52.0678999Z ##[group]Getting Git version info
+2026-11-28T20:12:52.0680173Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T20:12:52.1699789Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T20:12:52.5059191Z git version 2.56.1.windows.1
+2026-11-28T20:12:52.5104506Z ##[endgroup]
+2026-11-28T20:12:52.5120252Z Temporarily overriding HOME='D:\a\_temp\e934739f-305c-4ec8-9982-47ee1569ded8' before making global git config changes
+2026-11-28T20:12:52.5122764Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:12:52.5132756Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:12:52.5741699Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T20:12:52.5745629Z ##[group]Determining repository object format
+2026-11-28T20:12:52.5747764Z ##[endgroup]
+2026-11-28T20:12:52.5749677Z ##[group]Initializing the repository
+2026-11-28T20:12:52.5758246Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:12:52.6396020Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T20:12:52.6432927Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:12:52.7002996Z ##[endgroup]
+2026-11-28T20:12:52.7004771Z ##[group]Disabling automatic garbage collection
+2026-11-28T20:12:52.7011844Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T20:12:52.7287349Z ##[endgroup]
+2026-11-28T20:12:52.7289115Z ##[group]Setting up auth
+2026-11-28T20:12:52.7290526Z Removing SSH command configuration
+2026-11-28T20:12:52.7299904Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:12:52.7580750Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:12:54.0658621Z Removing HTTP extra header
+2026-11-28T20:12:54.0668605Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:12:54.0948476Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:12:54.5472825Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:12:54.5474794Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:12:54.5758297Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:12:55.0170143Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T20:12:55.0533523Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:55.0827320Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:55.1165253Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:55.1464927Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:55.1755504Z ##[endgroup]
+2026-11-28T20:12:55.1756119Z ##[group]Fetching the repository
+2026-11-28T20:12:55.1767281Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:56.9425952Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:12:56.9452556Z  * branch            4c8689770894a07201e049fc72286fbd7d597f15 -> FETCH_HEAD
+2026-11-28T20:12:56.9462434Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4c8689770894a07201e049fc72286fbd7d597f15^{object}
+2026-11-28T20:12:56.9780028Z 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:56.9803957Z ##[endgroup]
+2026-11-28T20:12:56.9804416Z ##[group]Determining the checkout info
+2026-11-28T20:12:56.9804931Z ##[endgroup]
+2026-11-28T20:12:56.9812038Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T20:12:57.0141633Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T20:12:57.0413161Z ##[group]Checking out the ref
+2026-11-28T20:12:57.0420983Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:57.4441541Z Note: switching to '4c8689770894a07201e049fc72286fbd7d597f15'.
+2026-11-28T20:12:57.4442241Z 
+2026-11-28T20:12:57.4442590Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T20:12:57.4443393Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T20:12:57.4444168Z state without impacting any branches by switching back to a branch.
+2026-11-28T20:12:57.4444672Z 
+2026-11-28T20:12:57.4444863Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T20:12:57.4445788Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T20:12:57.4446342Z 
+2026-11-28T20:12:57.4446573Z   git switch -c <new-branch-name>
+2026-11-28T20:12:57.4446877Z 
+2026-11-28T20:12:57.4447034Z Or undo this operation with:
+2026-11-28T20:12:57.4447310Z 
+2026-11-28T20:12:57.4447447Z   git switch -
+2026-11-28T20:12:57.4447648Z 
+2026-11-28T20:12:57.4449141Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T20:12:57.4449730Z 
+2026-11-28T20:12:57.4450287Z HEAD is now at 4c86897 Complete current Resonance public implementation and exact installed acceptance
+2026-11-28T20:12:57.4473441Z ##[endgroup]
+2026-11-28T20:12:57.4887800Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T20:12:57.5168284Z 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:57.5197427Z ##[group]Removing auth
+2026-11-28T20:12:57.5197933Z Removing SSH command configuration
+2026-11-28T20:12:57.5205674Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:12:57.5485841Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:12:58.0055599Z Removing HTTP extra header
+2026-11-28T20:12:58.0065571Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:12:58.0353649Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:12:58.5072551Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:12:58.5079578Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:12:58.5337329Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:12:58.5338671Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:12:58.5339440Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:12:58.5340035Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:12:58.5371186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:12:58.5622762Z D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:58.5656743Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-fe1ee4bc\-aac6\-4540\-acb0\-1b60b54bf006\.config
+2026-11-28T20:12:58.5949989Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:12:58.6204733Z D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:58.6236828Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-fe1ee4bc\-aac6\-4540\-acb0\-1b60b54bf006\.config
+2026-11-28T20:12:58.6517256Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:12:58.6762490Z /github/runner_temp/git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:58.6791698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fe1ee4bc\-aac6\-4540\-acb0\-1b60b54bf006\.config
+2026-11-28T20:12:58.7070685Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:12:58.7312924Z /github/runner_temp/git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config
+2026-11-28T20:12:58.7341646Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fe1ee4bc\-aac6\-4540\-acb0\-1b60b54bf006\.config
+2026-11-28T20:12:58.7615934Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:12:59.2249201Z Removing credentials config 'D:\a\_temp\git-credentials-fe1ee4bc-aac6-4540-acb0-1b60b54bf006.config'
+2026-11-28T20:12:59.2259775Z ##[endgroup]
+2026-11-28T20:12:59.2625720Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T20:12:59.2626193Z with:
+2026-11-28T20:12:59.2626381Z   python-version: 3.11
+2026-11-28T20:12:59.2626592Z   check-latest: false
+2026-11-28T20:12:59.2632101Z   token: ***
+2026-11-28T20:12:59.2632656Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T20:12:59.2633338Z   update-environment: true
+2026-11-28T20:12:59.2633755Z   allow-prereleases: false
+2026-11-28T20:12:59.2634117Z   freethreaded: false
+2026-11-28T20:12:59.2634398Z env:
+2026-11-28T20:12:59.2634768Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:59.2635263Z   PYTHONUTF8: 1
+2026-11-28T20:12:59.2635565Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:12:59.2635939Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:12:59.2636308Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:12:59.2636583Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:59.2636885Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:12:59.2637285Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:59.2637495Z   DO_NOT_TRACK: 1
+2026-11-28T20:12:59.2637681Z ##[endgroup]
+2026-11-28T20:12:59.3945091Z ##[group]Installed versions
+2026-11-28T20:12:59.4076739Z Successfully set up CPython (3.11.9)
+2026-11-28T20:12:59.4077544Z ##[endgroup]
+2026-11-28T20:12:59.4319746Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T20:12:59.4320179Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T20:12:59.4320719Z [36;1m& python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T20:12:59.4321250Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:12:59.4321578Z [36;1m& python -m pip install --no-deps .[0m
+2026-11-28T20:12:59.4321921Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:12:59.4322231Z [36;1m& python -m pip check[0m
+2026-11-28T20:12:59.4322507Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:12:59.4323193Z [36;1m& python -I -B -c "import importlib.metadata as m; assert m.version('comtypes') == '1.5.0'; print('Exact optional Windows Word dependency: comtypes 1.5.0')"[0m
+2026-11-28T20:12:59.4323881Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:12:59.4485673Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:12:59.4486044Z env:
+2026-11-28T20:12:59.4486303Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:12:59.4486635Z   PYTHONUTF8: 1
+2026-11-28T20:12:59.4486841Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:12:59.4487090Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:12:59.4487331Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:12:59.4487526Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:59.4487752Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:12:59.4487965Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:12:59.4488171Z   DO_NOT_TRACK: 1
+2026-11-28T20:12:59.4488447Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:12:59.4488926Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:12:59.4489396Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:12:59.4489812Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:12:59.4490243Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:12:59.4490574Z ##[endgroup]
+2026-11-28T20:13:04.4182715Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T20:13:04.5769755Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-11-28T20:13:04.7405227Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T20:13:04.7455148Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T20:13:04.8332406Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 5))
+2026-11-28T20:13:04.8380780Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T20:13:05.1697971Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 8))
+2026-11-28T20:13:05.1803704Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T20:13:05.2534140Z      ---------------------------------------- 4.0/4.0 MB 59.9 MB/s  0:00:00
+2026-11-28T20:13:05.5152818Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 185))
+2026-11-28T20:13:05.5244860Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T20:13:05.6286372Z      ---------------------------------------- 12.6/12.6 MB 131.3 MB/s  0:00:00
+2026-11-28T20:13:05.8628475Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 258))
+2026-11-28T20:13:05.8752508Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T20:13:05.9567127Z      ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-11-28T20:13:06.0042428Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 342))
+2026-11-28T20:13:06.0090690Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T20:13:06.0680223Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 345))
+2026-11-28T20:13:06.0768426Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T20:13:06.2140419Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 348))
+2026-11-28T20:13:06.2217433Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T20:13:06.2713696Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-11-28T20:13:06.3135145Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 371))
+2026-11-28T20:13:06.3198576Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T20:13:06.3880456Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 374))
+2026-11-28T20:13:06.3966836Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T20:13:06.4791660Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 377))
+2026-11-28T20:13:06.4850676Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T20:13:06.7558720Z      ---------------------------------------- 16.5/16.5 MB 61.2 MB/s  0:00:00
+2026-11-28T20:13:06.8174365Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T20:13:06.8241958Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T20:13:06.8777870Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T20:13:06.8834548Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T20:13:06.9492305Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 411))
+2026-11-28T20:13:06.9553022Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T20:13:07.2157841Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T20:13:07.2488638Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T20:13:07.2909618Z      ---------------------------------------- 3.8/3.8 MB 114.9 MB/s  0:00:00
+2026-11-28T20:13:07.4261602Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T20:13:07.4339795Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T20:13:07.4952848Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 419))
+2026-11-28T20:13:07.5031010Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T20:13:07.5601766Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 423))
+2026-11-28T20:13:07.5710907Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T20:13:07.6292375Z      ---------------------------------------- 4.6/4.6 MB 70.0 MB/s  0:00:00
+2026-11-28T20:13:07.6752273Z Collecting tuf==7.0.1 (from -r packaging/windows-cp311.lock (line 425))
+2026-11-28T20:13:07.6804006Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-11-28T20:13:07.7367186Z Collecting securesystemslib==1.6.0 (from -r packaging/windows-cp311.lock (line 427))
+2026-11-28T20:13:07.7485496Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-11-28T20:13:07.7809375Z      ---------------------------------------- 874.8/874.8 kB 38.3 MB/s  0:00:00
+2026-11-28T20:13:07.8240510Z Collecting urllib3==2.8.0 (from -r packaging/windows-cp311.lock (line 429))
+2026-11-28T20:13:07.8300279Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-28T20:13:08.0619092Z Installing collected packages: pylatexenc, urllib3, typing-extensions, securesystemslib, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, tuf, python-docx, py3langid, cffi, cryptography
+2026-11-28T20:13:20.5487153Z 
+2026-11-28T20:13:20.5505701Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 securesystemslib-1.6.0 tuf-7.0.1 typing-extensions-4.16.0 urllib3-2.8.0 wxpython-4.2.4
+2026-11-28T20:13:21.6745094Z Processing .\.
+2026-11-28T20:13:21.6781787Z   Installing build dependencies: started
+2026-11-28T20:13:24.2902471Z   Installing build dependencies: finished with status 'done'
+2026-11-28T20:13:24.2918647Z   Getting requirements to build wheel: started
+2026-11-28T20:13:25.0646620Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T20:13:25.0673930Z   Preparing metadata (pyproject.toml): started
+2026-11-28T20:13:25.8652854Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T20:13:25.8722569Z Building wheels for collected packages: universal-research-library
+2026-11-28T20:13:25.8748566Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T20:13:27.8706888Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T20:13:28.0336039Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2337316 sha256=3735c7343efa71fdf867e820e423fb4252699619bf44b47cad36d78f6a83f37f
+2026-11-28T20:13:28.0338027Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-nxor_cgd\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T20:13:28.0419586Z Successfully built universal-research-library
+2026-11-28T20:13:28.0696029Z Installing collected packages: universal-research-library
+2026-11-28T20:13:31.4494529Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T20:13:31.8439930Z No broken requirements found.
+2026-11-28T20:13:31.9372016Z Exact optional Windows Word dependency: comtypes 1.5.0
+2026-11-28T20:13:32.0512203Z ##[group]Run set -euo pipefail
+2026-11-28T20:13:32.0513080Z [36;1mset -euo pipefail[0m
+2026-11-28T20:13:32.0513369Z [36;1mmkdir -p ci-word-controls-components[0m
+2026-11-28T20:13:32.0513741Z [36;1mcat > ci-word-controls-components/check.py <<'PY'[0m
+2026-11-28T20:13:32.0514112Z [36;1mfrom __future__ import annotations[0m
+2026-11-28T20:13:32.0514400Z [36;1mimport hashlib[0m
+2026-11-28T20:13:32.0514613Z [36;1mimport importlib[0m
+2026-11-28T20:13:32.0514856Z [36;1mimport importlib.metadata as metadata[0m
+2026-11-28T20:13:32.0515137Z [36;1mimport importlib.util[0m
+2026-11-28T20:13:32.0515355Z [36;1mimport json[0m
+2026-11-28T20:13:32.0515551Z [36;1mimport os[0m
+2026-11-28T20:13:32.0515751Z [36;1mfrom pathlib import Path[0m
+2026-11-28T20:13:32.0515982Z [36;1mimport stat[0m
+2026-11-28T20:13:32.0516177Z [36;1mimport subprocess[0m
+2026-11-28T20:13:32.0516388Z [36;1mimport sys[0m
+2026-11-28T20:13:32.0516573Z [36;1mimport sysconfig[0m
+2026-11-28T20:13:32.0516804Z [36;1mimport tomllib[0m
+2026-11-28T20:13:32.0517003Z [36;1m[0m
+2026-11-28T20:13:32.0517215Z [36;1mPROJECT = Path(__file__).resolve().parents[1][0m
+2026-11-28T20:13:32.0517552Z [36;1mOUT = PROJECT / "ci-word-controls-components"[0m
+2026-11-28T20:13:32.0517838Z [36;1mMAX_FILE = 16 * 1024 * 1024[0m
+2026-11-28T20:13:32.0518075Z [36;1mMAX_TOTAL = 128 * 1024 * 1024[0m
+2026-11-28T20:13:32.0518306Z [36;1mNATIVE = {[0m
+2026-11-28T20:13:32.0518620Z [36;1m    "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),[0m
+2026-11-28T20:13:32.0519091Z [36;1m    "office": ("scripts/windows_word_citations_smoke.py", [], 360),[0m
+2026-11-28T20:13:32.0519426Z [36;1m}[0m
+2026-11-28T20:13:32.0519599Z [36;1mSELECTED = ([0m
+2026-11-28T20:13:32.0519800Z [36;1m    "application.py",[0m
+2026-11-28T20:13:32.0520030Z [36;1m    "backup_files.py",[0m
+2026-11-28T20:13:32.0520272Z [36;1m    "citations/documents.py",[0m
+2026-11-28T20:13:32.0520525Z [36;1m    "citations/csl.py",[0m
+2026-11-28T20:13:32.0520769Z [36;1m    "citations/regeneration.py",[0m
+2026-11-28T20:13:32.0521077Z [36;1m    "citations/word_com.py",[0m
+2026-11-28T20:13:32.0521382Z [36;1m    "citations/bibliography_workbench.py",[0m
+2026-11-28T20:13:32.0521678Z [36;1m    "reader/narration_text.py",[0m
+2026-11-28T20:13:32.0521923Z [36;1m    "audio/jobs.py",[0m
+2026-11-28T20:13:32.0522342Z [36;1m    "research/academic_library.py",[0m
+2026-11-28T20:13:32.0522619Z [36;1m    "research/export_file.py",[0m
+2026-11-28T20:13:32.0522873Z [36;1m    "ui/desktop_app.py",[0m
+2026-11-28T20:13:32.0523120Z [36;1m    "ui/academic_library_dialog.py",[0m
+2026-11-28T20:13:32.0523390Z [36;1m    "ui/citation_styles_dialog.py",[0m
+2026-11-28T20:13:32.0523651Z [36;1m    "ui/word_citations_dialog.py",[0m
+2026-11-28T20:13:32.0523912Z [36;1m    "ui/operation_progress.py",[0m
+2026-11-28T20:13:32.0524155Z [36;1m    "progress.py",[0m
+2026-11-28T20:13:32.0524379Z [36;1m    "operations/__init__.py",[0m
+2026-11-28T20:13:32.0524625Z [36;1m    "operations/admission.py",[0m
+2026-11-28T20:13:32.0524872Z [36;1m)[0m
+2026-11-28T20:13:32.0525034Z [36;1m[0m
+2026-11-28T20:13:32.0525197Z [36;1mdef stamp(info):[0m
+2026-11-28T20:13:32.0525549Z [36;1m    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,[0m
+2026-11-28T20:13:32.0526089Z [36;1m            info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))[0m
+2026-11-28T20:13:32.0526481Z [36;1m[0m
+2026-11-28T20:13:32.0526673Z [36;1mdef read(path, maximum=MAX_FILE):[0m
+2026-11-28T20:13:32.0526934Z [36;1m    before = path.lstat()[0m
+2026-11-28T20:13:32.0527259Z [36;1m    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1[0m
+2026-11-28T20:13:32.0527666Z [36;1m            or getattr(before, "st_file_attributes", 0) & 0x400[0m
+2026-11-28T20:13:32.0528030Z [36;1m            or not 0 <= before.st_size <= maximum):[0m
+2026-11-28T20:13:32.0529870Z [36;1m        raise AssertionError("Not an admitted regular proof file: " + str(path))[0m
+2026-11-28T20:13:32.0530376Z [36;1m    with path.open("rb") as stream:[0m
+2026-11-28T20:13:32.0530723Z [36;1m        if stamp(os.fstat(stream.fileno())) != stamp(before):[0m
+2026-11-28T20:13:32.0531147Z [36;1m            raise AssertionError("Proof file changed before read.")[0m
+2026-11-28T20:13:32.0531525Z [36;1m        raw = stream.read(maximum + 1)[0m
+2026-11-28T20:13:32.0531818Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-11-28T20:13:32.0532302Z [36;1m    if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:[0m
+2026-11-28T20:13:32.0532852Z [36;1m        raise AssertionError("Proof file changed during read.")[0m
+2026-11-28T20:13:32.0533186Z [36;1m    return raw[0m
+2026-11-28T20:13:32.0533372Z [36;1m[0m
+2026-11-28T20:13:32.0533539Z [36;1mdef git(*arguments):[0m
+2026-11-28T20:13:32.0533904Z [36;1m    result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,[0m
+2026-11-28T20:13:32.0534431Z [36;1m                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)[0m
+2026-11-28T20:13:32.0534853Z [36;1m    if len(result.stdout) > 2 * 1024 * 1024:[0m
+2026-11-28T20:13:32.0535211Z [36;1m        raise AssertionError("Git proof exceeded its bound.")[0m
+2026-11-28T20:13:32.0535541Z [36;1m    return result.stdout[0m
+2026-11-28T20:13:32.0535763Z [36;1m[0m
+2026-11-28T20:13:32.0535926Z [36;1mdef sha(raw):[0m
+2026-11-28T20:13:32.0536158Z [36;1m    return hashlib.sha256(raw).hexdigest()[0m
+2026-11-28T20:13:32.0536414Z [36;1m[0m
+2026-11-28T20:13:32.0536581Z [36;1mdef committed_sources():[0m
+2026-11-28T20:13:32.0536882Z [36;1m    head = git("rev-parse", "HEAD").decode("ascii").strip()[0m
+2026-11-28T20:13:32.0537245Z [36;1m    expected = os.environ["CARR_COMPONENT_HEAD"][0m
+2026-11-28T20:13:32.0537565Z [36;1m    if head != expected or len(head) != 40:[0m
+2026-11-28T20:13:32.0537973Z [36;1m        raise AssertionError("Checkout is not the exact selected event head.")[0m
+2026-11-28T20:13:32.0538357Z [36;1m    tracked = {}[0m
+2026-11-28T20:13:32.0538550Z [36;1m    total = 0[0m
+2026-11-28T20:13:32.0538922Z [36;1m    for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):[0m
+2026-11-28T20:13:32.0539346Z [36;1m        if not record:[0m
+2026-11-28T20:13:32.0539667Z [36;1m            continue[0m
+2026-11-28T20:13:32.0539922Z [36;1m        header, raw_name = record.split(b"\t", 1)[0m
+2026-11-28T20:13:32.0540296Z [36;1m        mode, kind, identity = header.decode("ascii").split(" ")[0m
+2026-11-28T20:13:32.0540650Z [36;1m        name = raw_name.decode("utf-8")[0m
+2026-11-28T20:13:32.0540910Z [36;1m        if kind != "blob":[0m
+2026-11-28T20:13:32.0541134Z [36;1m            continue[0m
+2026-11-28T20:13:32.0541445Z [36;1m        relative = Path(name).relative_to("carr-library").as_posix()[0m
+2026-11-28T20:13:32.0541906Z [36;1m        if not (relative.endswith(".py") or relative == "pyproject.toml"[0m
+2026-11-28T20:13:32.0542331Z [36;1m                or relative == "scripts/about_native_oracle.json"[0m
+2026-11-28T20:13:32.0542758Z [36;1m                or relative.startswith(("src/carr_library/", "bootstrap/"))[0m
+2026-11-28T20:13:32.0543323Z [36;1m                   and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):[0m
+2026-11-28T20:13:32.0543762Z [36;1m            continue[0m
+2026-11-28T20:13:32.0544000Z [36;1m        if mode not in ("100644", "100755"):[0m
+2026-11-28T20:13:32.0544353Z [36;1m            raise AssertionError("Unexpected proof source mode.")[0m
+2026-11-28T20:13:32.0544705Z [36;1m        raw = read(PROJECT / relative)[0m
+2026-11-28T20:13:32.0544974Z [36;1m        total += len(raw)[0m
+2026-11-28T20:13:32.0545246Z [36;1m        if total > MAX_TOTAL or len(tracked) >= 5000:[0m
+2026-11-28T20:13:32.0546134Z [36;1m            raise AssertionError("Source proof exceeded its bound.")[0m
+2026-11-28T20:13:32.0546642Z [36;1m        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T20:13:32.0547081Z [36;1m                              usedforsecurity=False).hexdigest()[0m
+2026-11-28T20:13:32.0547388Z [36;1m        if actual != identity:[0m
+2026-11-28T20:13:32.0547785Z [36;1m            raise AssertionError("Source bytes differ from exact Git head: " + relative)[0m
+2026-11-28T20:13:32.0548213Z [36;1m        tracked[relative] = sha(raw)[0m
+2026-11-28T20:13:32.0548598Z [36;1m    if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:[0m
+2026-11-28T20:13:32.0549091Z [36;1m        raise AssertionError("Source proof lost its checkout identity.")[0m
+2026-11-28T20:13:32.0549460Z [36;1m    return head, tracked[0m
+2026-11-28T20:13:32.0549672Z [36;1m[0m
+2026-11-28T20:13:32.0549844Z [36;1mdef expected_package():[0m
+2026-11-28T20:13:32.0550239Z [36;1m    configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))[0m
+2026-11-28T20:13:32.0550694Z [36;1m    setup = configuration["tool"]["setuptools"][0m
+2026-11-28T20:13:32.0550992Z [36;1m    packages = setup["packages"][0m
+2026-11-28T20:13:32.0551292Z [36;1m    patterns = setup.get("package-data", {})[0m
+2026-11-28T20:13:32.0551736Z [36;1m    if setup.get("include-package-data") is not False or type(packages) is not list:[0m
+2026-11-28T20:13:32.0552342Z [36;1m        raise AssertionError("This gate requires the current explicit package declarations.")[0m
+2026-11-28T20:13:32.0552841Z [36;1m    expected = {"carr_library": {}, "bootstrap": {}}[0m
+2026-11-28T20:13:32.0553145Z [36;1m    for package in packages:[0m
+2026-11-28T20:13:32.0553474Z [36;1m        root, *parts = package.split(".")[0m
+2026-11-28T20:13:32.0553910Z [36;1m        if root not in expected or not all(part.isidentifier() for part in (root, *parts)):[0m
+2026-11-28T20:13:32.0555053Z [36;1m            raise AssertionError("Unexpected package declaration.")[0m
+2026-11-28T20:13:32.0555932Z [36;1m        source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")[0m
+2026-11-28T20:13:32.0556797Z [36;1m        directory = source_root.joinpath(*parts)[0m
+2026-11-28T20:13:32.0557369Z [36;1m        candidates = set(directory.glob("*.py"))[0m
+2026-11-28T20:13:32.0558019Z [36;1m        for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:[0m
+2026-11-28T20:13:32.0559906Z [36;1m            candidates.update(path for path in directory.glob(pattern) if path.is_file())[0m
+2026-11-28T20:13:32.0560679Z [36;1m        for path in candidates:[0m
+2026-11-28T20:13:32.0561187Z [36;1m            relative = path.relative_to(source_root).as_posix()[0m
+2026-11-28T20:13:32.0561796Z [36;1m            expected[root][relative] = sha(read(path))[0m
+2026-11-28T20:13:32.0562267Z [36;1m    if not all(expected.values()):[0m
+2026-11-28T20:13:32.0562845Z [36;1m        raise AssertionError("Missing declared package inventory.")[0m
+2026-11-28T20:13:32.0563425Z [36;1m    return expected[0m
+2026-11-28T20:13:32.0563748Z [36;1m[0m
+2026-11-28T20:13:32.0564002Z [36;1mdef capture(mode):[0m
+2026-11-28T20:13:32.0564399Z [36;1m    if mode not in ("source", "installed"):[0m
+2026-11-28T20:13:32.0564737Z [36;1m        raise AssertionError("Unknown origin mode.")[0m
+2026-11-28T20:13:32.0565091Z [36;1m    head, source = committed_sources()[0m
+2026-11-28T20:13:32.0565399Z [36;1m    expected = expected_package()[0m
+2026-11-28T20:13:32.0565665Z [36;1m    if mode == "source":[0m
+2026-11-28T20:13:32.0565963Z [36;1m        sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)][0m
+2026-11-28T20:13:32.0566288Z [36;1m    roots, inventories = {}, {}[0m
+2026-11-28T20:13:32.0566578Z [36;1m    for name in ("carr_library", "bootstrap"):[0m
+2026-11-28T20:13:32.0567025Z [36;1m        root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent[0m
+2026-11-28T20:13:32.0567820Z [36;1m        source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()[0m
+2026-11-28T20:13:32.0568351Z [36;1m        if mode == "source" and root != source_root:[0m
+2026-11-28T20:13:32.0568753Z [36;1m            raise AssertionError("Source mode imported another package.")[0m
+2026-11-28T20:13:32.0569357Z [36;1m        if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):[0m
+2026-11-28T20:13:32.0569949Z [36;1m            raise AssertionError("Installed mode was source-shadowed.")[0m
+2026-11-28T20:13:32.0570303Z [36;1m        actual = {}[0m
+2026-11-28T20:13:32.0570522Z [36;1m        if mode == "source":[0m
+2026-11-28T20:13:32.0570848Z [36;1m            paths = [root / relative for relative in expected[name]][0m
+2026-11-28T20:13:32.0571174Z [36;1m        else:[0m
+2026-11-28T20:13:32.0571459Z [36;1m            paths = [path for path in root.rglob("*") if path.is_file()[0m
+2026-11-28T20:13:32.0571960Z [36;1m                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")][0m
+2026-11-28T20:13:32.0572375Z [36;1m        for path in paths:[0m
+2026-11-28T20:13:32.0572705Z [36;1m            actual[path.relative_to(root).as_posix()] = sha(read(path))[0m
+2026-11-28T20:13:32.0573069Z [36;1m        if actual != expected[name]:[0m
+2026-11-28T20:13:32.0573524Z [36;1m            raise AssertionError("Declared installed/source package inventory differs: " + name)[0m
+2026-11-28T20:13:32.0573975Z [36;1m        roots[name] = str(root)[0m
+2026-11-28T20:13:32.0574232Z [36;1m        inventories[name] = actual[0m
+2026-11-28T20:13:32.0574662Z [36;1m    selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}[0m
+2026-11-28T20:13:32.0575216Z [36;1m    purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)[0m
+2026-11-28T20:13:32.0575724Z [36;1m    distributions = [d for d in metadata.distributions(path=[str(purelib)])[0m
+2026-11-28T20:13:32.0576215Z [36;1m                     if d.metadata.get("Name") == "universal-research-library"][0m
+2026-11-28T20:13:32.0576587Z [36;1m    if len(distributions) != 1:[0m
+2026-11-28T20:13:32.0576994Z [36;1m        raise AssertionError("Exactly one installed project distribution is required.")[0m
+2026-11-28T20:13:32.0577434Z [36;1m    distribution = distributions[0][0m
+2026-11-28T20:13:32.0577768Z [36;1m    info = {}[0m
+2026-11-28T20:13:32.0578007Z [36;1m    for member in distribution.files or ():[0m
+2026-11-28T20:13:32.0578314Z [36;1m        if ".dist-info/" not in str(member):[0m
+2026-11-28T20:13:32.0578587Z [36;1m            continue[0m
+2026-11-28T20:13:32.0578917Z [36;1m        path = Path(distribution.locate_file(member)).resolve(strict=True)[0m
+2026-11-28T20:13:32.0579318Z [36;1m        if not path.is_relative_to(purelib):[0m
+2026-11-28T20:13:32.0579703Z [36;1m            raise AssertionError("Distribution metadata escaped purelib.")[0m
+2026-11-28T20:13:32.0580096Z [36;1m        info[str(member)] = sha(read(path))[0m
+2026-11-28T20:13:32.0580467Z [36;1m    if not info or not any(name.endswith("/METADATA") for name in info):[0m
+2026-11-28T20:13:32.0580947Z [36;1m        raise AssertionError("Installed distribution metadata is absent.")[0m
+2026-11-28T20:13:32.0581607Z [36;1m    return dict(schema="carr-canonical-word-controls-proof/1", head=head, mode=mode,[0m
+2026-11-28T20:13:32.0582440Z [36;1m                source=source, roots=roots, packages=inventories, selected_files=selected,[0m
+2026-11-28T20:13:32.0582980Z [36;1m                installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))[0m
+2026-11-28T20:13:32.0583340Z [36;1m[0m
+2026-11-28T20:13:32.0583511Z [36;1mdef save(path, value):[0m
+2026-11-28T20:13:32.0583863Z [36;1m    raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-11-28T20:13:32.0584252Z [36;1m    if len(raw) > 8 * 1024 * 1024:[0m
+2026-11-28T20:13:32.0584693Z [36;1m        raise AssertionError("Proof receipt exceeded its bound.")[0m
+2026-11-28T20:13:32.0585068Z [36;1m    with path.open("xb") as stream:[0m
+2026-11-28T20:13:32.0585330Z [36;1m        stream.write(raw)[0m
+2026-11-28T20:13:32.0585552Z [36;1m[0m
+2026-11-28T20:13:32.0585734Z [36;1mdef identity(mode, stage, label):[0m
+2026-11-28T20:13:32.0585993Z [36;1m    actual = capture(mode)[0m
+2026-11-28T20:13:32.0586264Z [36;1m    before = OUT / (label + "-before.json")[0m
+2026-11-28T20:13:32.0586549Z [36;1m    if stage == "before":[0m
+2026-11-28T20:13:32.0586776Z [36;1m        save(before, actual)[0m
+2026-11-28T20:13:32.0587010Z [36;1m    elif stage == "after":[0m
+2026-11-28T20:13:32.0587303Z [36;1m        expected = json.loads(read(before, 8 * 1024 * 1024))[0m
+2026-11-28T20:13:32.0587626Z [36;1m        if actual != expected:[0m
+2026-11-28T20:13:32.0588120Z [36;1m            raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")[0m
+2026-11-28T20:13:32.0588658Z [36;1m        save(OUT / (label + "-after.json"), actual)[0m
+2026-11-28T20:13:32.0588935Z [36;1m    else:[0m
+2026-11-28T20:13:32.0589174Z [36;1m        raise AssertionError("Unknown proof phase.")[0m
+2026-11-28T20:13:32.0589679Z [36;1m    python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)[0m
+2026-11-28T20:13:32.0590317Z [36;1m    print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],[0m
+2026-11-28T20:13:32.0590788Z [36;1m                          package_python_files=python_files,[0m
+2026-11-28T20:13:32.0591201Z [36;1m                          package_entries=sum(map(len, actual["packages"].values())),[0m
+2026-11-28T20:13:32.0591638Z [36;1m                          selected_files=len(actual["selected_files"]),[0m
+2026-11-28T20:13:32.0592003Z [36;1m                          source_files=len(actual["source"]),[0m
+2026-11-28T20:13:32.0592390Z [36;1m                          dist_info_files=len(actual["installed_dist_info"]),[0m
+2026-11-28T20:13:32.0592914Z [36;1m                          inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),[0m
+2026-11-28T20:13:32.0593347Z [36;1m          flush=True)[0m
+2026-11-28T20:13:32.0593552Z [36;1m[0m
+2026-11-28T20:13:32.0593715Z [36;1mdef native_run(name):[0m
+2026-11-28T20:13:32.0593977Z [36;1m    relative, arguments, seconds = NATIVE[name][0m
+2026-11-28T20:13:32.0594645Z [36;1m    specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")[0m
+2026-11-28T20:13:32.0595275Z [36;1m    runner = importlib.util.module_from_spec(specification)[0m
+2026-11-28T20:13:32.0595652Z [36;1m    specification.loader.exec_module(runner)[0m
+2026-11-28T20:13:32.0595972Z [36;1m    return runner._run_test_process([0m
+2026-11-28T20:13:32.0596371Z [36;1m        [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],[0m
+2026-11-28T20:13:32.0596820Z [36;1m        env=dict(os.environ), cwd=PROJECT, timeout=seconds)[0m
+2026-11-28T20:13:32.0597113Z [36;1m[0m
+2026-11-28T20:13:32.0597283Z [36;1mdef office_result(path):[0m
+2026-11-28T20:13:32.0597594Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T20:13:32.0597889Z [36;1m    rows = [][0m
+2026-11-28T20:13:32.0598113Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T20:13:32.0598441Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T20:13:32.0598755Z [36;1m            try:[0m
+2026-11-28T20:13:32.0598982Z [36;1m                value = json.loads(line)[0m
+2026-11-28T20:13:32.0599257Z [36;1m            except ValueError:[0m
+2026-11-28T20:13:32.0599495Z [36;1m                continue[0m
+2026-11-28T20:13:32.0599936Z [36;1m            if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":[0m
+2026-11-28T20:13:32.0600414Z [36;1m                rows.append(value)[0m
+2026-11-28T20:13:32.0601217Z [36;1m    if len(rows) != 1:[0m
+2026-11-28T20:13:32.0601682Z [36;1m        raise AssertionError("Missing unique actual Office availability or qualification report.")[0m
+2026-11-28T20:13:32.0602142Z [36;1m    row = rows[0][0m
+2026-11-28T20:13:32.0602494Z [36;1m    if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":[0m
+2026-11-28T20:13:32.0603095Z [36;1m        raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")[0m
+2026-11-28T20:13:32.0603552Z [36;1m    if row.get("status") == "NOT_RUN":[0m
+2026-11-28T20:13:32.0603907Z [36;1m        if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0[0m
+2026-11-28T20:13:32.0604389Z [36;1m                or row.get("check_names") != [] or not isinstance(row.get("reason"), str)[0m
+2026-11-28T20:13:32.0604800Z [36;1m                or not row["reason"].strip()):[0m
+2026-11-28T20:13:32.0605285Z [36;1m            raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")[0m
+2026-11-28T20:13:32.0605772Z [36;1m    elif row.get("status") == "PASS":[0m
+2026-11-28T20:13:32.0606183Z [36;1m        criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",[0m
+2026-11-28T20:13:32.0606700Z [36;1m                    "single_word_undo_restores_snapshot", "real_edit_retains_ids",[0m
+2026-11-28T20:13:32.0607154Z [36;1m                    "real_bibliography_refresh", "native_story_structure",[0m
+2026-11-28T20:13:32.0607607Z [36;1m                    "actual_word_save_readback", "foreign_active_document_refused",[0m
+2026-11-28T20:13:32.0608014Z [36;1m                    "original_and_prose_preserved"}[0m
+2026-11-28T20:13:32.0608466Z [36;1m        expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}[0m
+2026-11-28T20:13:32.0609101Z [36;1m        origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",[0m
+2026-11-28T20:13:32.0609701Z [36;1m                   "carr_library.citations.documents", "carr_library.citations.csl",[0m
+2026-11-28T20:13:32.0610256Z [36;1m                   "carr_library.citations.regeneration", "carr_library.citations.word_com",[0m
+2026-11-28T20:13:32.0610882Z [36;1m                   "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",[0m
+2026-11-28T20:13:32.0611616Z [36;1m                   "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",[0m
+2026-11-28T20:13:32.0612108Z [36;1m                   "carr_library.ui.word_citations_dialog"}[0m
+2026-11-28T20:13:32.0612571Z [36;1m        if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False[0m
+2026-11-28T20:13:32.0613065Z [36;1m                or type(row.get("checks")) is not int or row["checks"] != 20[0m
+2026-11-28T20:13:32.0613546Z [36;1m                or type(row.get("check_names")) is not list or len(row["check_names"]) != 20[0m
+2026-11-28T20:13:32.0614116Z [36;1m                or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):[0m
+2026-11-28T20:13:32.0614756Z [36;1m            raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")[0m
+2026-11-28T20:13:32.0615204Z [36;1m    else:[0m
+2026-11-28T20:13:32.0615618Z [36;1m        raise AssertionError("Actual Office execution failed; it cannot become an availability result.")[0m
+2026-11-28T20:13:32.0616144Z [36;1m    save(OUT / "native-office-result.json", row)[0m
+2026-11-28T20:13:32.0616529Z [36;1m    print(json.dumps(dict(status=row["status"], native="office",[0m
+2026-11-28T20:13:32.0617011Z [36;1m                          checks=row["checks"], actual_office=row["actual_office"])), flush=True)[0m
+2026-11-28T20:13:32.0617393Z [36;1m[0m
+2026-11-28T20:13:32.0617568Z [36;1mdef native_result(name, path):[0m
+2026-11-28T20:13:32.0617876Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T20:13:32.0618243Z [36;1m    rows = [][0m
+2026-11-28T20:13:32.0618464Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T20:13:32.0618790Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T20:13:32.0619106Z [36;1m            try:[0m
+2026-11-28T20:13:32.0619328Z [36;1m                value = json.loads(line)[0m
+2026-11-28T20:13:32.0619600Z [36;1m            except ValueError:[0m
+2026-11-28T20:13:32.0619838Z [36;1m                continue[0m
+2026-11-28T20:13:32.0620191Z [36;1m            if isinstance(value, dict) and "actual_native_word_controls" in value:[0m
+2026-11-28T20:13:32.0620589Z [36;1m                rows.append(value)[0m
+2026-11-28T20:13:32.0620893Z [36;1m    if name != "word-controls" or len(rows) != 1:[0m
+2026-11-28T20:13:32.0621337Z [36;1m        raise AssertionError("Missing unique actual current Word-controls report.")[0m
+2026-11-28T20:13:32.0621738Z [36;1m    row = rows[0][0m
+2026-11-28T20:13:32.0622068Z [36;1m    criteria = ("actual_formatter_handoff", "actual_native_word_controls",[0m
+2026-11-28T20:13:32.0622559Z [36;1m                "create_only_copy", "typed_locator_review", "insert_edit_refresh",[0m
+2026-11-28T20:13:32.0623013Z [36;1m                "current_schema_preserved", "exact_desktop_executor",[0m
+2026-11-28T20:13:32.0623503Z [36;1m                "uncertain_host_inspection", "pending_owner_retained", "source_preserved")[0m
+2026-11-28T20:13:32.0624039Z [36;1m    origins = {"carr_library.application", "carr_library.backup_files",[0m
+2026-11-28T20:13:32.0624536Z [36;1m               "carr_library.citations.documents", "carr_library.citations.csl",[0m
+2026-11-28T20:13:32.0625086Z [36;1m               "carr_library.citations.regeneration", "carr_library.citations.word_com",[0m
+2026-11-28T20:13:32.0625645Z [36;1m               "carr_library.ui.desktop_app", "carr_library.ui.academic_library_dialog",[0m
+2026-11-28T20:13:32.0626222Z [36;1m               "carr_library.ui.citation_styles_dialog", "carr_library.ui.word_citations_dialog",[0m
+2026-11-28T20:13:32.0626858Z [36;1m               "carr_library.citations.bibliography_workbench", "carr_library.research.export_file"}[0m
+2026-11-28T20:13:32.0627430Z [36;1m    if (row.get("result") != "PASS" or type(row.get("checks")) is not int[0m
+2026-11-28T20:13:32.0627877Z [36;1m            or row["checks"] <= 0 or set(row.get("origins", {})) != origins[0m
+2026-11-28T20:13:32.0628357Z [36;1m            or any(row.get(flag) != "PASS" for flag in criteria)[0m
+2026-11-28T20:13:32.0628722Z [36;1m            or any(row.get(flag) != "NOT_RUN" for flag in[0m
+2026-11-28T20:13:32.0629165Z [36;1m                   ("actual_office", "actual_com_attachment", "physical_keyboard", "NVDA"))):[0m
+2026-11-28T20:13:32.0629718Z [36;1m        raise AssertionError("Actual current Word-controls criteria did not pass.")[0m
+2026-11-28T20:13:32.0630179Z [36;1m    save(OUT / ("native-" + name + "-result.json"), row)[0m
+2026-11-28T20:13:32.0630609Z [36;1m    print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],[0m
+2026-11-28T20:13:32.0631110Z [36;1m                          firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)[0m
+2026-11-28T20:13:32.0631471Z [36;1m[0m
+2026-11-28T20:13:32.0631638Z [36;1mif __name__ == "__main__":[0m
+2026-11-28T20:13:32.0631875Z [36;1m    command = sys.argv[1][0m
+2026-11-28T20:13:32.0632118Z [36;1m    if command == "identity":[0m
+2026-11-28T20:13:32.0632366Z [36;1m        identity(*sys.argv[2:])[0m
+2026-11-28T20:13:32.0632612Z [36;1m    elif command == "native":[0m
+2026-11-28T20:13:32.0632892Z [36;1m        raise SystemExit(native_run(sys.argv[2]))[0m
+2026-11-28T20:13:32.0633180Z [36;1m    elif command == "result":[0m
+2026-11-28T20:13:32.0633466Z [36;1m        native_result(sys.argv[2], Path(sys.argv[3]))[0m
+2026-11-28T20:13:32.0633789Z [36;1m    elif command == "office-result":[0m
+2026-11-28T20:13:32.0634069Z [36;1m        office_result(Path(sys.argv[2]))[0m
+2026-11-28T20:13:32.0634390Z [36;1m    else:[0m
+2026-11-28T20:13:32.0634635Z [36;1m        raise AssertionError("Unknown proof command.")[0m
+2026-11-28T20:13:32.0634924Z [36;1mPY[0m
+2026-11-28T20:13:32.0636932Z [36;1mpython -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/_word_com_fixture.py tests/citations/test_word_com.py tests/citations/test_word_com_csl.py tests/citations/test_word_com_sources.py tests/citations/test_word_com_authority.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_datastore.py tests/citations/test_word_com_runtime.py tests/ui/test_word_citations_dialog.py[0m
+2026-11-28T20:13:32.0653404Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-28T20:13:32.0653800Z env:
+2026-11-28T20:13:32.0654051Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:13:32.0654379Z   PYTHONUTF8: 1
+2026-11-28T20:13:32.0654583Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:13:32.0654820Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:13:32.0655050Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:13:32.0655256Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:13:32.0655480Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:13:32.0655685Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:13:32.0655891Z   DO_NOT_TRACK: 1
+2026-11-28T20:13:32.0656147Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.0656582Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:13:32.0657012Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.0657394Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.0657780Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.0658084Z ##[endgroup]
+2026-11-28T20:13:32.5049909Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T20:13:32.5050353Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T20:13:32.5050716Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-11-28T20:13:32.5051299Z [36;1m& python -I -B ci-word-controls-components/check.py identity installed before native-word-controls[0m
+2026-11-28T20:13:32.5051901Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }[0m
+2026-11-28T20:13:32.5052710Z [36;1m$helperHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash[0m
+2026-11-28T20:13:32.5053581Z [36;1m$receiptHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/native-word-controls-before.json' -Algorithm SHA256).Hash[0m
+2026-11-28T20:13:32.5054195Z [36;1m$nativeExit = 1[0m
+2026-11-28T20:13:32.5054394Z [36;1mtry {[0m
+2026-11-28T20:13:32.5055010Z [36;1m  & python -I -B ci-word-controls-components/check.py native word-controls 2>&1 | Tee-Object 'ci-word-controls-components/native-word-controls.txt'[0m
+2026-11-28T20:13:32.5055710Z [36;1m  $nativeExit = $LASTEXITCODE[0m
+2026-11-28T20:13:32.5055959Z [36;1m} finally {[0m
+2026-11-28T20:13:32.5057162Z [36;1m  if ((Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-word-controls-components/native-word-controls-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }[0m
+2026-11-28T20:13:32.5058666Z [36;1m  & python -I -B ci-word-controls-components/check.py identity installed after native-word-controls[0m
+2026-11-28T20:13:32.5059272Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }[0m
+2026-11-28T20:13:32.5059618Z [36;1m}[0m
+2026-11-28T20:13:32.5059827Z [36;1mif ($nativeExit -ne 0) { exit $nativeExit }[0m
+2026-11-28T20:13:32.5060453Z [36;1m& python -I -B ci-word-controls-components/check.py result word-controls ci-word-controls-components/native-word-controls.txt[0m
+2026-11-28T20:13:32.5061105Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:13:32.5099927Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:13:32.5100260Z env:
+2026-11-28T20:13:32.5100513Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:13:32.5100840Z   PYTHONUTF8: 1
+2026-11-28T20:13:32.5101048Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:13:32.5101291Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:13:32.5101521Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:13:32.5101709Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:13:32.5101923Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:13:32.5102126Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:13:32.5102318Z   DO_NOT_TRACK: 1
+2026-11-28T20:13:32.5102575Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.5103012Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:13:32.5103462Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.5103856Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.5104245Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:13:32.5104553Z ##[endgroup]
+2026-11-28T20:13:38.9354235Z {"status": "PASS", "proof": "native-word-controls", "phase": "before", "head": "4c8689770894a07201e049fc72286fbd7d597f15", "package_python_files": 422, "package_entries": 494, "selected_files": 19, "source_files": 1213, "dist_info_files": 20, "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"}
+2026-11-28T20:15:41.2310786Z PASS: actual nested-modal failure returns child before parent
+2026-11-28T20:15:41.2314247Z PASS: actual failed modal owners receive one native destruction each
+2026-11-28T20:15:41.2317102Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2320640Z PASS: native key down
+2026-11-28T20:15:41.2325803Z PASS: native key released
+2026-11-28T20:15:41.2326823Z PASS: native key down
+2026-11-28T20:15:41.2329552Z PASS: native key released
+2026-11-28T20:15:41.2332321Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2335188Z PASS: native key down
+2026-11-28T20:15:41.2338186Z PASS: native key released
+2026-11-28T20:15:41.2340927Z PASS: native key down
+2026-11-28T20:15:41.2343583Z PASS: native key released
+2026-11-28T20:15:41.2346619Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2349394Z PASS: native key down
+2026-11-28T20:15:41.2354409Z PASS: native key released
+2026-11-28T20:15:41.2355824Z PASS: actual current preview preserves both reviewed reference occurrences
+2026-11-28T20:15:41.2358990Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2362079Z PASS: native key down
+2026-11-28T20:15:41.2367359Z PASS: native key released
+2026-11-28T20:15:41.2371762Z CARR_WORD_CONTROLS_STATE {"phase": "word-factory-entry", "waiting": "Actual current CSL formatting did not finish.", "formatter_destroy_returned": true, "formatter_deaths": 1, "word_dialogs": 0, "formatter_native_alive": false, "formatter_owner_alive": false, "desktop_status": "Research library opened."}
+2026-11-28T20:15:41.2374150Z PASS: Word dialog opens after formatter modal return and owner withdrawal
+2026-11-28T20:15:41.2376630Z PASS: formatter receives one real native destruction before any Word host use
+2026-11-28T20:15:41.2379291Z PASS: opening Word controls starts no external mutation or new Desktop executor
+2026-11-28T20:15:41.2381416Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2383617Z PASS: native key down
+2026-11-28T20:15:41.2385631Z PASS: native key released
+2026-11-28T20:15:41.2387842Z PASS: controlled picker belongs to the explicit new-copy action
+2026-11-28T20:15:41.2389916Z PASS: real publisher creates exactly the new captured DOCX copy
+2026-11-28T20:15:41.2391828Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2393957Z PASS: native key down
+2026-11-28T20:15:41.2395881Z PASS: native key released
+2026-11-28T20:15:41.2397871Z PASS: native key down
+2026-11-28T20:15:41.2399846Z PASS: native key released
+2026-11-28T20:15:41.2401983Z PASS: native key down
+2026-11-28T20:15:41.2403874Z PASS: native key released
+2026-11-28T20:15:41.2405857Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2407780Z PASS: native modifier down
+2026-11-28T20:15:41.2409761Z PASS: native key down
+2026-11-28T20:15:41.2412301Z PASS: native key released
+2026-11-28T20:15:41.2414881Z PASS: native key released
+2026-11-28T20:15:41.2417320Z PASS: native ASCII text accepted
+2026-11-28T20:15:41.2419483Z PASS: native key down
+2026-11-28T20:15:41.2421793Z PASS: native key released
+2026-11-28T20:15:41.2424115Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2426263Z PASS: native key down
+2026-11-28T20:15:41.2428546Z PASS: native key released
+2026-11-28T20:15:41.2430918Z PASS: unchecked typed locator refuses before external mutation
+2026-11-28T20:15:41.2433133Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2451011Z PASS: native key down
+2026-11-28T20:15:41.2451420Z PASS: native key released
+2026-11-28T20:15:41.2451872Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2452362Z PASS: native key down
+2026-11-28T20:15:41.2452719Z PASS: native key released
+2026-11-28T20:15:41.2453346Z PASS: native insertion preserves old occurrence and explicit source locator
+2026-11-28T20:15:41.2454093Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2454545Z PASS: native key down
+2026-11-28T20:15:41.2454892Z PASS: native key released
+2026-11-28T20:15:41.2455289Z PASS: native key down
+2026-11-28T20:15:41.2457389Z PASS: native key released
+2026-11-28T20:15:41.2459664Z PASS: native key down
+2026-11-28T20:15:41.2461893Z PASS: native key released
+2026-11-28T20:15:41.2464272Z PASS: native key down
+2026-11-28T20:15:41.2467305Z PASS: native key released
+2026-11-28T20:15:41.2468937Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2471134Z PASS: native modifier down
+2026-11-28T20:15:41.2473374Z PASS: native key down
+2026-11-28T20:15:41.2475625Z PASS: native key released
+2026-11-28T20:15:41.2477800Z PASS: native key released
+2026-11-28T20:15:41.2480037Z PASS: native ASCII text accepted
+2026-11-28T20:15:41.2482247Z PASS: native key down
+2026-11-28T20:15:41.2484545Z PASS: native key released
+2026-11-28T20:15:41.2486855Z PASS: real locator text event withdraws its previous review
+2026-11-28T20:15:41.2488959Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2491105Z PASS: native key down
+2026-11-28T20:15:41.2493340Z PASS: native key released
+2026-11-28T20:15:41.2495643Z PASS: changed unchecked locator causes no second host mutation
+2026-11-28T20:15:41.2497793Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2499940Z PASS: native key down
+2026-11-28T20:15:41.2502200Z PASS: native key released
+2026-11-28T20:15:41.2504524Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2506713Z PASS: native key down
+2026-11-28T20:15:41.2508877Z PASS: native key released
+2026-11-28T20:15:41.2511183Z PASS: native edit keeps stable occurrence IDs
+2026-11-28T20:15:41.2513412Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2515576Z PASS: native key down
+2026-11-28T20:15:41.2517807Z PASS: native key released
+2026-11-28T20:15:41.2520080Z PASS: actual refresh retains source bytes and never implicitly saves Word
+2026-11-28T20:15:41.2522205Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2524376Z PASS: native key down
+2026-11-28T20:15:41.2526576Z PASS: native key released
+2026-11-28T20:15:41.2529056Z PASS: uncertain host outcome blocks replay and keeps explicit inspect reachable
+2026-11-28T20:15:41.2531121Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2533285Z PASS: native key down
+2026-11-28T20:15:41.2535506Z PASS: native key released
+2026-11-28T20:15:41.2537912Z PASS: explicit inspect reconciles the issued result without another mutation
+2026-11-28T20:15:41.2539978Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2542176Z PASS: native key down
+2026-11-28T20:15:41.2544488Z PASS: native key released
+2026-11-28T20:15:41.2546861Z PASS: one actual Desktop worker retains the pending host result
+2026-11-28T20:15:41.2549041Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2551595Z PASS: native key down
+2026-11-28T20:15:41.2553915Z PASS: native key released
+2026-11-28T20:15:41.2556247Z PASS: native Close waits for real worker return without destroying its owner
+2026-11-28T20:15:41.2558628Z PASS: actual close receives one destruction and keeps the completed result
+2026-11-28T20:15:41.2562079Z CARR_WORD_CONTROLS_STATE {"phase": "word-factory-entry", "waiting": "Late completed host result did not safely close the actual dialog.", "formatter_destroy_returned": true, "formatter_deaths": 1, "word_dialogs": 1, "formatter_native_alive": false, "formatter_owner_alive": false, "desktop_status": "Word citation action; complete; 100%; Applying one native undo group to the working copy; The operation returned its verified result.."}
+2026-11-28T20:15:41.2564430Z PASS: Word dialog opens after formatter modal return and owner withdrawal
+2026-11-28T20:15:41.2565653Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2568014Z PASS: native key down
+2026-11-28T20:15:41.2570226Z PASS: native key released
+2026-11-28T20:15:41.2572541Z PASS: controlled picker belongs to the explicit new-copy action
+2026-11-28T20:15:41.2574713Z PASS: named control is alive, visible and enabled
+2026-11-28T20:15:41.2576786Z PASS: native key down
+2026-11-28T20:15:41.2579002Z PASS: native key released
+2026-11-28T20:15:41.2581324Z PASS: dead native peer leaves the actual Desktop worker retained
+2026-11-28T20:15:41.2583695Z PASS: late replay never destroys another native peer or starts a host mutation
+2026-11-28T20:15:41.2585886Z PASS: every Word host mutation ran on the existing worker rather than GUI
+2026-11-28T20:15:41.2588248Z PASS: every original and retained source stays byte-exact
+2026-11-28T20:15:41.2590511Z PASS: all selected installed sources remain exact
+2026-11-28T20:15:41.2592772Z PASS: the native probe bytes remain exact
+2026-11-28T20:15:41.2595063Z PASS: the owned-modal helper bytes remain exact
+2026-11-28T20:15:41.2621793Z {"result": "PASS", "checks": 118, "check_names": ["actual nested-modal failure returns child before parent", "actual failed modal owners receive one native destruction each", "named control is alive, visible and enabled", "native key down", "native key released", "native key down", "native key released", "named control is alive, visible and enabled", "native key down", "native key released", "native key down", "native key released", "named control is alive, visible and enabled", "native key down", "native key released", "actual current preview preserves both reviewed reference occurrences", "named control is alive, visible and enabled", "native key down", "native key released", "Word dialog opens after formatter modal return and owner withdrawal", "formatter receives one real native destruction before any Word host use", "opening Word controls starts no external mutation or new Desktop executor", "named control is alive, visible and enabled", "native key down", "native key released", "controlled picker belongs to the explicit new-copy action", "real publisher creates exactly the new captured DOCX copy", "named control is alive, visible and enabled", "native key down", "native key released", "native key down", "native key released", "native key down", "native key released", "named control is alive, visible and enabled", "native modifier down", "native key down", "native key released", "native key released", "native ASCII text accepted", "native key down", "native key released", "named control is alive, visible and enabled", "native key down", "native key released", "unchecked typed locator refuses before external mutation", "named control is alive, visible and enabled", "native key down", "native key released", "named control is alive, visible and enabled", "native key down", "native key released", "native insertion preserves old occurrence and explicit source locator", "named control is alive, visible and enabled", "native key down", "native key released", "native key down", "native key released", "native key down", "native key released", "native key down", "native key released", "named control is alive, visible and enabled", "native modifier down", "native key down", "native key released", "native key released", "native ASCII text accepted", "native key down", "native key released", "real locator text event withdraws its previous review", "named control is alive, visible and enabled", "native key down", "native key released", "changed unchecked locator causes no second host mutation", "named control is alive, visible and enabled", "native key down", "native key released", "named control is alive, visible and enabled", "native key down", "native key released", "native edit keeps stable occurrence IDs", "named control is alive, visible and enabled", "native key down", "native key released", "actual refresh retains source bytes and never implicitly saves Word", "named control is alive, visible and enabled", "native key down", "native key released", "uncertain host outcome blocks replay and keeps explicit inspect reachable", "named control is alive, visible and enabled", "native key down", "native key released", "explicit inspect reconciles the issued result without another mutation", "named control is alive, visible and enabled", "native key down", "native key released", "one actual Desktop worker retains the pending host result", "named control is alive, visible and enabled", "native key down", "native key released", "native Close waits for real worker return without destroying its owner", "actual close receives one destruction and keeps the completed result", "Word dialog opens after formatter modal return and owner withdrawal", "named control is alive, visible and enabled", "native key down", "native key released", "controlled picker belongs to the explicit new-copy action", "named control is alive, visible and enabled", "native key down", "native key released", "dead native peer leaves the actual Desktop worker retained", "late replay never destroys another native peer or starts a host mutation", "every Word host mutation ran on the existing worker rather than GUI", "every original and retained source stays byte-exact", "all selected installed sources remain exact", "the native probe bytes remain exact", "the owned-modal helper bytes remain exact"], "origins": {"carr_library.application": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py", "carr_library.backup_files": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\backup_files.py", "carr_library.citations.documents": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\citations\\documents.py", "carr_library.citations.csl": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\citations\\csl.py", "carr_library.citations.regeneration": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\citations\\regeneration.py", "carr_library.citations.word_com": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\citations\\word_com.py", "carr_library.ui.desktop_app": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "carr_library.ui.academic_library_dialog": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\academic_library_dialog.py", "carr_library.ui.citation_styles_dialog": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\citation_styles_dialog.py", "carr_library.ui.word_citations_dialog": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\word_citations_dialog.py", "carr_library.citations.bibliography_workbench": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\citations\\bibliography_workbench.py", "carr_library.research.export_file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\research\\export_file.py"}, "source_sha256": "2a6c0b27dff94453ea81056dc49fa0bec004bf39bed32700c199d56978d05582", "actual_formatter_handoff": "PASS", "actual_native_word_controls": "PASS", "create_only_copy": "PASS", "typed_locator_review": "PASS", "insert_edit_refresh": "PASS", "current_schema_preserved": "PASS", "exact_desktop_executor": "PASS", "uncertain_host_inspection": "PASS", "pending_owner_retained": "PASS", "source_preserved": "PASS", "actual_office": "NOT_RUN", "actual_com_attachment": "NOT_RUN", "physical_keyboard": "NOT_RUN", "NVDA": "NOT_RUN", "controlled_seams": ["external Word protocol", "file-picker answers"], "script_sha256": "4533bebf138820ff5e114fcf0ab20edf0a2ae9023930100b0b4a6988d8e8d17a", "helper_sha256": "3fd8a18c613cc7360a42b3cc17ef59f0d12640564cc0f07c369923a26681d835"}
+2026-11-28T20:15:47.3598457Z {"status": "PASS", "proof": "native-word-controls", "phase": "after", "head": "4c8689770894a07201e049fc72286fbd7d597f15", "package_python_files": 422, "package_entries": 494, "selected_files": 19, "source_files": 1213, "dist_info_files": 20, "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"}
+2026-11-28T20:15:47.4589394Z {"status": "PASS", "native": "word-controls", "checks": 118, "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"}
+2026-11-28T20:15:47.5154806Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T20:15:47.5155253Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T20:15:47.5155627Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-11-28T20:15:47.5156191Z [36;1m& python -I -B ci-word-controls-components/check.py identity installed before native-office[0m
+2026-11-28T20:15:47.5156778Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }[0m
+2026-11-28T20:15:47.5157414Z [36;1m$helperHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash[0m
+2026-11-28T20:15:47.5158569Z [36;1m$receiptHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash[0m
+2026-11-28T20:15:47.5160040Z [36;1m$nativeExit = 1[0m
+2026-11-28T20:15:47.5160246Z [36;1mtry {[0m
+2026-11-28T20:15:47.5160817Z [36;1m  & python -I -B ci-word-controls-components/check.py native office 2>&1 | Tee-Object 'ci-word-controls-components/native-office.txt'[0m
+2026-11-28T20:15:47.5161433Z [36;1m  $nativeExit = $LASTEXITCODE[0m
+2026-11-28T20:15:47.5161676Z [36;1m} finally {[0m
+2026-11-28T20:15:47.5162838Z [36;1m  if ((Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }[0m
+2026-11-28T20:15:47.5164260Z [36;1m  & python -I -B ci-word-controls-components/check.py identity installed after native-office[0m
+2026-11-28T20:15:47.5164825Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }[0m
+2026-11-28T20:15:47.5165172Z [36;1m}[0m
+2026-11-28T20:15:47.5165381Z [36;1mif ($nativeExit -ne 0) { exit $nativeExit }[0m
+2026-11-28T20:15:47.5165955Z [36;1m& python -I -B ci-word-controls-components/check.py office-result ci-word-controls-components/native-office.txt[0m
+2026-11-28T20:15:47.5166543Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T20:15:47.5205354Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T20:15:47.5205693Z env:
+2026-11-28T20:15:47.5205942Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:15:47.5206272Z   PYTHONUTF8: 1
+2026-11-28T20:15:47.5206476Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:15:47.5206721Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:15:47.5206949Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:15:47.5207138Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:15:47.5207356Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:15:47.5207559Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:15:47.5207760Z   DO_NOT_TRACK: 1
+2026-11-28T20:15:47.5208028Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:15:47.5208497Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:15:47.5208945Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:15:47.5209338Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:15:47.5209741Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:15:47.5210054Z ##[endgroup]
+2026-11-28T20:15:53.8246114Z {"status": "PASS", "proof": "native-office", "phase": "before", "head": "4c8689770894a07201e049fc72286fbd7d597f15", "package_python_files": 422, "package_entries": 494, "selected_files": 19, "source_files": 1213, "dist_info_files": 20, "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"}
+2026-11-28T20:15:54.3335252Z {"actual_nvda": "NOT_RUN", "actual_office": "NOT_RUN", "check_names": [], "checks": 0, "native_keyboard": "NOT_RUN", "reason": "Desktop Microsoft Word is not installed or registered.", "schema": "carr-native-current-word-citations/1", "status": "NOT_RUN"}
+2026-11-28T20:16:00.4589804Z {"status": "PASS", "proof": "native-office", "phase": "after", "head": "4c8689770894a07201e049fc72286fbd7d597f15", "package_python_files": 422, "package_entries": 494, "selected_files": 19, "source_files": 1213, "dist_info_files": 20, "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"}
+2026-11-28T20:16:00.5578735Z {"status": "NOT_RUN", "native": "office", "checks": 0, "actual_office": "NOT_RUN"}
+2026-11-28T20:16:00.6185815Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T20:16:00.6186290Z with:
+2026-11-28T20:16:00.6186647Z   name: canonical-word-controls-native-4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:16:00.6187122Z   path: carr-library/ci-word-controls-components/
+2026-11-28T20:16:00.6187426Z   if-no-files-found: error
+2026-11-28T20:16:00.6187830Z   retention-days: 14
+2026-11-28T20:16:00.6188037Z   compression-level: 6
+2026-11-28T20:16:00.6188239Z   overwrite: false
+2026-11-28T20:16:00.6188437Z   include-hidden-files: false
+2026-11-28T20:16:00.6188657Z   archive: true
+2026-11-28T20:16:00.6188832Z env:
+2026-11-28T20:16:00.6189066Z   CARR_COMPONENT_HEAD: 4c8689770894a07201e049fc72286fbd7d597f15
+2026-11-28T20:16:00.6189377Z   PYTHONUTF8: 1
+2026-11-28T20:16:00.6189573Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T20:16:00.6189814Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T20:16:00.6190045Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:16:00.6190270Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T20:16:00.6190489Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:16:00.6190696Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T20:16:00.6190892Z   DO_NOT_TRACK: 1
+2026-11-28T20:16:00.6191159Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:16:00.6191598Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T20:16:00.6192036Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:16:00.6192445Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:16:00.6192835Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T20:16:00.6193140Z ##[endgroup]
+2026-11-28T20:16:00.7901036Z With the provided path, there will be 10 files uploaded
+2026-11-28T20:16:00.7906375Z Artifact name is valid!
+2026-11-28T20:16:00.7908070Z Root directory input is valid!
+2026-11-28T20:16:00.9754474Z Uploading artifact: canonical-word-controls-native-4c8689770894a07201e049fc72286fbd7d597f15.zip
+2026-11-28T20:16:00.9794868Z Beginning upload of artifact content to blob storage
+2026-11-28T20:16:01.1490086Z Uploaded bytes 344054
+2026-11-28T20:16:01.1657937Z Finished uploading artifact content to blob storage!
+2026-11-28T20:16:01.1659997Z SHA256 digest of uploaded artifact is 6f3dda278085718253488605650f58b775eae2d095a90f148c8f9237ec95cabc
+2026-11-28T20:16:01.1660916Z Finalizing artifact upload
+2026-11-28T20:16:01.4817862Z Artifact canonical-word-controls-native-4c8689770894a07201e049fc72286fbd7d597f15 successfully finalized. Artifact ID 15279212650
+2026-11-28T20:16:01.4819190Z Artifact canonical-word-controls-native-4c8689770894a07201e049fc72286fbd7d597f15 has been successfully uploaded! Final size is 344054 bytes. Artifact ID is 15279212650
+2026-11-28T20:16:01.4824065Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46172162899/artifacts/15279212650
+2026-11-28T20:16:01.5110550Z Post job cleanup.
+2026-11-28T20:16:01.6654739Z Post job cleanup.
+2026-11-28T20:16:01.8909403Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T20:16:01.9173431Z git version 2.56.1.windows.1
+2026-11-28T20:16:01.9230642Z Temporarily overriding HOME='D:\a\_temp\c16f9c39-2628-4d08-810b-4f953a80d07c' before making global git config changes
+2026-11-28T20:16:01.9232089Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:16:01.9241205Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T20:16:01.9509299Z Removing SSH command configuration
+2026-11-28T20:16:01.9518883Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:16:01.9791676Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T20:16:02.4476505Z Removing HTTP extra header
+2026-11-28T20:16:02.4486674Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:16:02.4766207Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T20:16:02.9169586Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:16:02.9181295Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:16:02.9464290Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T20:16:03.4443293Z Cleaning up orphan processes

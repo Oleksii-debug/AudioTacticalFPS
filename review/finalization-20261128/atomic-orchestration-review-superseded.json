@@ -1,0 +1,55 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "reviewer": "release_audit",
+  "time_utc": "2026-11-28T20:20:00Z",
+  "verdict": "SOURCE_APPROVED",
+  "scope": "Explicit current-owner atomic import policy and parent/native worker/batch bridge; runtime remains NOT_RUN.",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "sha": "48bd839be7d9303a32614db35200f860b29b43f3",
+      "base": "ace043864e24613e050fe294a08e936ab9068713"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "sha": "67208f46989b3121f22351807a60f31fa719cb87",
+      "base": "bf89105bb14393b599583e84399cb7bac0260666"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_policy.py",
+      "sha": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c",
+      "base": null
+    }
+  ],
+  "findings_closed": [
+    {
+      "old": "36f1b229aa95165fb89cb9dcf298c0d4eea7d262",
+      "issue": "Actual ResourceBroker constructor cancellation occurred outside the existing ResourceCancelled/Timeout handler.",
+      "correction": "48bd moves construction, root/type validation, and request preparation under that same handler; no fresh attempt is issued while waiting."
+    },
+    {
+      "old": "04d86c80583f8d1bd6aa5b3bf55d3b4bea7b8adb",
+      "issue": "Post-cancellation/progress ownership checks, complete-sidecar receipt bypass, and over-policy fallback.",
+      "correction": "67208 checks captured app binding after cancellation without opening a new SQLite reader while the child may hold EXCLUSIVE; checked saved-progress boundaries retain actual authorization, every eligible member preflights before work, completed requests require actual receipt recovery, and explicit lower group policy refuses instead of invoking ordinary import."
+    }
+  ],
+  "reviewed_contracts": [
+    "Original default batch and worker bodies remain except additive optional route, exact existing receipt-proof extraction, and bounded action dispatch.",
+    "The existing import-admission NativeLock remains held while individual request locks are genuinely probed and released sequentially; no new supervisor or per-request lock collection.",
+    "Full frozen request equality after resource admission; original per-attempt fingerprints, current source profile and historical identity retained.",
+    "The same _invoke bootstrap, owned native family settlement, timeout, stream and resource release governs one group; reply is at most existing 64000 bytes, exact group message at most 256 KiB and native timeout at most 600 seconds.",
+    "Parent result settlement independently checks the actual full catalog and immutable publication receipts, never accepting complete solely from the small child reply.",
+    "Actual committed prior receipts are recovered before candidate clearing; group settlement is required before final saved request outcomes.",
+    "One durable batch acknowledgement covers the real committed group before progress delivery; request and batch IDs remain unchanged.",
+    "Conservative primary disk declaration includes observed catalog bytes +10*actual planned source bytes +2*selected checkpoint allowance +128 MiB; memory 3 GiB and temporary disk 512 MiB are unchanged.",
+    "Policy maxima: 1000 requests, 64 MiB source, 262144 fragments, 512 MiB checkpoints, 16 MiB identity; explicit singleton policy remains group mode."
+  ],
+  "dependencies": {
+    "publisher": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac",
+    "application": "d4003207d00cfa778e040cf9724ee3ff37889c9e",
+    "streamed_ingest": "9fadc9808c4a9797e98dea658c473fc2ef21e14e",
+    "peer_review": "4fa3bb539e4072fb2a189a9cc64ba37f54b4d0b1",
+    "batch_peer_review": "88d64312cd162cc93ce7d6fb59c6d32c898bc9f8"
+  },
+  "runtime": "NOT_RUN: real cancellation, crash/recovery, cache-spill, membership, native owner and corpus acceptance still required; no 50000-book throughput claim."
+}

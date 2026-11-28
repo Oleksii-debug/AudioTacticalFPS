@@ -1,0 +1,168 @@
+{
+  "kind": "metadata-measured-suite-partition",
+  "status": "SOURCE_REVIEW_REQUEST",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "paths": [
+    {
+      "path": "carr-library/tests/audio/__init__.py",
+      "before": null,
+      "sha": "eca47a76cb115d76f54050569c5b8b08c4f246ed",
+      "characters": 85
+    },
+    {
+      "path": "carr-library/tests/audio/_media_metadata_fixture.py",
+      "before": null,
+      "sha": "97379460c96ed5f2f31ec4eccc62ae56a38330b5",
+      "characters": 4858
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "before": null,
+      "sha": "83c03d55dd18715d63d8f5766fb617aa3e5c06b3",
+      "characters": 3518
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "before": "81ae9c633154a8d437340908914bdffb54ccff6e",
+      "sha": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+      "characters": 13162
+    },
+    {
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "before": "8c7bf50def5bf66dca6eba4942aac3315133c184",
+      "sha": "3376c2ba8d9b796681e74c4584ab0e7f1e01abea",
+      "characters": 24734
+    }
+  ],
+  "unchanged_product": "carr-library/src/carr_library/audio/media_metadata.py @ ab820b16645de8382b3bf675ee058340f6b95833",
+  "actual_failure": {
+    "collected": 47,
+    "completed_cases_per_context": 38,
+    "unfinished_case": "test_genuine_committed_directory_survives_final_move_exception[SystemExit]",
+    "timeout_seconds": 600,
+    "exact_source": "81ae9c633154a8d437340908914bdffb54ccff6e",
+    "raw": "75baf9206b202eebe35c0d57f00393a44343e00c",
+    "timeout_lines": [
+      {
+        "prefix": "tests/audio/test_media_metadata.py::test_genuine_committed_directory_survives_final_move_exception[SystemExit] FAIL: tests/audio/test_media_metadata.py: required suite did not complete cleanly: TimeoutExpired: Command '[",
+        "tail": "\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\audio\\\\test_media_metadata.py']' timed out after 600 seconds"
+      },
+      {
+        "prefix": "tests/audio/test_media_metadata.py::test_genuine_committed_directory_survives_final_move_exception[SystemExit] FAIL: tests/audio/test_media_metadata.py: required suite did not complete cleanly: TimeoutExpired: Command '[",
+        "tail": "\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\audio\\\\test_media_metadata.py']' timed out after 600 seconds"
+      }
+    ]
+  },
+  "source_finding": "The exact selected ci_check.py e5b03c3591431d8478c308ff8e78c8016ea9d753 requires an existing filesystem path before invoking pytest; :: node selectors are not supported by this version.",
+  "function_proof": {
+    "functionsByFile": {
+      "remux": [
+        "test_real_current_remux_preserves_packets_chapters_and_exact_sources",
+        "test_existing_cover_and_tag_removal_are_explicit"
+      ],
+      "authority": [
+        "test_typed_choices_reject_unsupported_or_ambiguous_fields",
+        "test_reviewed_original_identity_and_bytes_cannot_be_replaced",
+        "test_new_folder_is_create_only_and_parent_identity_is_reviewed",
+        "test_last_real_caller_callback_cannot_mutate_authorized_bytes",
+        "test_precancel_and_actual_completed_remux_cancel_never_publish",
+        "test_genuine_committed_directory_survives_final_move_exception",
+        "test_equal_bytes_in_foreign_directory_do_not_authenticate_a_failed_move",
+        "test_cover_requires_a_complete_actual_still_image",
+        "test_unsupported_audio_container_is_refused_without_conversion",
+        "test_processor_bytes_are_rechecked_after_the_final_real_caller_callback",
+        "test_late_cancel_keeps_the_genuine_completed_folder_and_receipt",
+        "test_final_group_holds_earlier_file_until_later_real_descriptor_read"
+      ],
+      "fixture": [
+        "png",
+        "actual",
+        "run",
+        "encoded",
+        "plan",
+        "inspect",
+        "packet_hash",
+        "assert_complete"
+      ]
+    },
+    "decorated_functions": [
+      "test_real_current_remux_preserves_packets_chapters_and_exact_sources",
+      "test_existing_cover_and_tag_removal_are_explicit",
+      "test_typed_choices_reject_unsupported_or_ambiguous_fields",
+      "test_reviewed_original_identity_and_bytes_cannot_be_replaced",
+      "test_new_folder_is_create_only_and_parent_identity_is_reviewed",
+      "test_last_real_caller_callback_cannot_mutate_authorized_bytes",
+      "test_precancel_and_actual_completed_remux_cancel_never_publish",
+      "test_genuine_committed_directory_survives_final_move_exception",
+      "test_equal_bytes_in_foreign_directory_do_not_authenticate_a_failed_move",
+      "test_cover_requires_a_complete_actual_still_image",
+      "test_unsupported_audio_container_is_refused_without_conversion",
+      "test_processor_bytes_are_rechecked_after_the_final_real_caller_callback",
+      "test_late_cancel_keeps_the_genuine_completed_folder_and_receipt",
+      "test_final_group_holds_earlier_file_until_later_real_descriptor_read"
+    ],
+    "helpers": [
+      "png",
+      "actual",
+      "run",
+      "encoded",
+      "plan",
+      "inspect",
+      "packet_hash",
+      "assert_complete"
+    ],
+    "byte_exact": true
+  },
+  "case_counts": {
+    "test_real_current_remux_preserves_packets_chapters_and_exact_sources": 8,
+    "test_existing_cover_and_tag_removal_are_explicit": 6,
+    "test_typed_choices_reject_unsupported_or_ambiguous_fields": 10,
+    "test_reviewed_original_identity_and_bytes_cannot_be_replaced": 6,
+    "test_new_folder_is_create_only_and_parent_identity_is_reviewed": 1,
+    "test_last_real_caller_callback_cannot_mutate_authorized_bytes": 4,
+    "test_precancel_and_actual_completed_remux_cancel_never_publish": 1,
+    "test_genuine_committed_directory_survives_final_move_exception": 3,
+    "test_equal_bytes_in_foreign_directory_do_not_authenticate_a_failed_move": 1,
+    "test_cover_requires_a_complete_actual_still_image": 3,
+    "test_unsupported_audio_container_is_refused_without_conversion": 1,
+    "test_processor_bytes_are_rechecked_after_the_final_real_caller_callback": 1,
+    "test_late_cancel_keeps_the_genuine_completed_folder_and_receipt": 1,
+    "test_final_group_holds_earlier_file_until_later_real_descriptor_read": 1
+  },
+  "changes": [
+    "The entire original 8-helper prefix is moved byte-exact to _media_metadata_fixture.py; fixture still authors real media, current service, actual FFmpeg/ffprobe and cleanup per case.",
+    "The first two decorated native remux/keep/remove functions (14 cases) move byte-exact to test_media_metadata_remux.py. Remaining 12 decorated authority/commit functions (33 cases) remain byte-exact in test_media_metadata.py.",
+    "Both test files explicitly import the unchanged actual fixture/helpers; tests/audio/__init__.py establishes the genuine package. All 65 existing audio files were read; no bare sibling import or relative import depends on its prior namespace behavior.",
+    "Only the two existing reusable source/installed selector commands add the remux file before the retained authority file. Existing compile command additionally compiles the package/helper/two suites.",
+    "Every 600-second suite / 12-minute context / 2-worker / 35-minute job limit, all 23 origins, full before-after proofs, native workflow and product bytes remain unchanged."
+  ],
+  "maintained_selector_scan": [
+    {
+      "path": ".github/workflows/carr-component-media-metadata.yml",
+      "before": "8c7bf50def5bf66dca6eba4942aac3315133c184",
+      "change": "two explicit selectors and compile list only"
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "selected": "b576249c004a7e72f1f5f6316574b5741cb347af",
+      "change": "none: existing tests/audio directory selection includes both files"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "selected": "ce649967e6a4d35367774fca54a599de36107122",
+      "change": "none: no explicit monolithic metadata selector in this maintained workflow"
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "selected": "ec75121b8211987e5c0ff7bb4f2bbc02c9d617bb",
+      "change": "none: retains same-commit local calls to the reusable metadata common/native workflows"
+    }
+  ],
+  "readback": "PASS",
+  "runtime": "NOT_RUN",
+  "scope": [
+    "No fixture cache, synthetic replacement of actual processing, product optimization, timeout widening, or removed case.",
+    "Original 4c failure stays recorded; source-only partition is not a runtime pass.",
+    "All healthy/queued old jobs retained; no new isolated matrix."
+  ]
+}

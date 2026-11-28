@@ -1,0 +1,119 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "root",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "base": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "branch": "carr/canonical-atomic-import-groups-review-20261128",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "6fc3059bbb874727c452c98c8fa2bf688bd01d44",
+      "sha": "d4003207d00cfa778e040cf9724ee3ff37889c9e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "before": "d56d538d21a63aee7efa5ff6235b11d30d95bd91",
+      "sha": "9fadc9808c4a9797e98dea658c473fc2ef21e14e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_publication.py",
+      "before": null,
+      "sha": "c9e2f31c9da9be96434df1e9ed19fa7a5a0fe6ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "ace043864e24613e050fe294a08e936ab9068713",
+      "sha": "48bd839be7d9303a32614db35200f860b29b43f3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before": "bf89105bb14393b599583e84399cb7bac0260666",
+      "sha": "c8147e8af4cb0360a320f6e6e78505e879a6e98c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/group_policy.py",
+      "before": null,
+      "sha": "f3895fa0c1cf543dbabf85e15d8f1afa18df1d6c"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_import_groups.py",
+      "before": null,
+      "sha": "f85434f46803fa679f6293d07f1c2d1523418d76"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_atomic_group_authority.py",
+      "before": null,
+      "sha": "8dc5f4a5569ee9ac9b470d8c8fcf85e9dcab6c5e"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-atomic-import-groups-review.yml",
+      "before": null,
+      "sha": "bab0b1c84a19e1bb08eb94fb5e865c04ede14774"
+    }
+  ],
+  "previous_review": "cc006baf8a86db739774097e2d8e745dc4fcb0f7",
+  "verification": {
+    "native_delta": "Only adds actual first journal terminal UPDATE/pre-journal-COMMIT crash73/cancel phase. Own journal reads confirm1uncommitted complete row while separate actual catalog has all3committed receipts; existing native recovery/originals/IDs/cleanup assertions unchanged.",
+    "native_cases": 18,
+    "authority_cases": 18,
+    "gate": "New focused reusable/push workflow based on exact bb8 full identity helper. Nineteen relevant suites plus LinuxPOSIX. Existing historical34suite gate unchanged.",
+    "origin_files": [
+      "application.py",
+      "ingest/batches.py",
+      "ingest/scan_pages.py",
+      "ingest/batch_scan.py",
+      "ingest/source_profiles.py",
+      "ingest/streamed_text.py",
+      "ingest/streamed_ingest.py",
+      "ingest/worker.py",
+      "ingest/group_policy.py",
+      "ingest/group_publication.py",
+      "ingest/publication_identity.py",
+      "ingest/retained_assets.py",
+      "ingest/pipeline.py",
+      "ingest/snapshot_guard.py",
+      "ingest/writer_guard.py",
+      "library_backup.py",
+      "pending_backup.py",
+      "backup_files.py",
+      "backup_capacity.py",
+      "storage/revisions.py",
+      "storage/schema_identity.py",
+      "catalog/intake.py",
+      "catalog/registration.py",
+      "operations/broker.py",
+      "operations/admission.py",
+      "operations/models.py",
+      "operations/_state.py",
+      "operations/_locks.py",
+      "audio/jobs.py",
+      "audio/capture_types.py",
+      "audio/capture_process.py",
+      "audio/cleanup.py"
+    ],
+    "suites": [
+      "tests/ingest/test_atomic_import_groups.py",
+      "tests/ingest/test_atomic_group_authority.py",
+      "tests/e2e/test_import_batches.py",
+      "tests/ingest/test_profiled_batch_pages.py",
+      "tests/ingest/test_batch_scan.py",
+      "tests/ingest/test_original_text_profile.py",
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/ingest/test_canonical_publication_binding.py",
+      "tests/ingest/test_worker_process_ownership.py",
+      "tests/ingest/test_worker_isolated_launch.py",
+      "tests/ingest/test_stopped_worker_catalog_recovery.py",
+      "tests/e2e/test_import_worker_publication.py",
+      "tests/storage/test_pending_backup.py",
+      "tests/storage/test_complete_pending_backup.py",
+      "tests/storage/test_research_backup_capacity.py",
+      "tests/operations/test_resources.py",
+      "tests/storage/test_streamed_source_backup.py",
+      "tests/storage/test_large_source_backup.py"
+    ],
+    "limits": "35min job,12min per source/installed context, existing600s per suite,2workers; allfullsource/package/bootstrap/head/test/helper/distinfo/no-skip gates retained.",
+    "syntax_static": "Bracket/string balance reviewed; actual Python compilation/collection remains required."
+  },
+  "runtime": "NOT_RUN; this source approval authorizes exact isolated9path publication and real two-OS source/-I tests, not release qualification or corpus PASS."
+}
