@@ -1,0 +1,42 @@
+{
+  "schema": "carr-current-corpus-contract-partial-evidence/1",
+  "status": "FAILED",
+  "target": "498661d965e9aad886e5e168640795557bd19fdf",
+  "run_id": 46161690082,
+  "job_id": 141038686295,
+  "os": "ubuntu-24.04",
+  "contexts": {
+    "source": {
+      "passed": 157,
+      "failed": 1,
+      "skipped": 0
+    },
+    "installed": {
+      "passed": 157,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "suites": 9,
+  "proof": {
+    "head": "498661d965e9aad886e5e168640795557bd19fdf",
+    "package_python_files": 406,
+    "package_entries": 478,
+    "selected_files": 40,
+    "source_files": 1201,
+    "dist_info_files": 20,
+    "inventory_sha256": "0492ba8a96ff9aa1da72a8983d48406b31e2c5879a2e70f01379c3720608954c",
+    "all_four_before_after_equal": true
+  },
+  "raw_blob": "f34b4a66d1d74a8078fa782ca21f874581350e73",
+  "failure": "Only test_first_use_guard_preparation_is_measured_before_the_full_immutable_baseline asserts a persistent lock-file change after the real guard has been released. Actual complete backup/verify/restore returned VERIFIED, and the full before/after inventories were equal.",
+  "source_explanation": "Independently fetched pinned FileLock3.29.0 _unix.py and _windows.py: actual native release attempts disposable lock-file unlink. Observe the real held lock and native competing-owner refusal instead of requiring a residual file.",
+  "candidate_test": {
+    "path": "carr-library/tests/scale/test_library_backup_benchmark.py",
+    "preimage": "db500b88c19ed629f571b7037eeaeba43f1f259d",
+    "sha": "785d538be6e3bc5e95c55368f43d9fb07ddf3334"
+  },
+  "windows": "QUEUED",
+  "actual_12_tiers": "NOT_RUN",
+  "runtime_correction": "NOT_RUN"
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "carr-release-audit-lane-checkpoint/1",
+  "as_of_utc": "2026-11-28T17:41:02Z",
+  "active": [
+    {
+      "scope": "Installed GUI activation",
+      "head": "3f11f78ee2afb0fdd6d9c304496c13c3d0d0cd36",
+      "run": 46170598586,
+      "job": 141057914588,
+      "status": "QUEUED",
+      "manifest": "f2151d7ff0860d5420ab3ec57a9b00c20894c89c",
+      "native_source": "7b812a51fcb4e2c4b2bb277a822564531bb6e1f1",
+      "packaging_approval": "f9a7864d4479c43db8e413e57bde3f626e032595"
+    },
+    {
+      "scope": "Activation source and installed",
+      "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+      "run": 46167582919,
+      "jobs": [
+        141048441342,
+        141048441559
+      ],
+      "status": "QUEUED",
+      "manifest": "70f0b4d3682057434baa40f48e2f5a760cace9ce"
+    },
+    {
+      "scope": "Current actual corpus adapter",
+      "head": "498661d965e9aad886e5e168640795557bd19fdf",
+      "run": 46161690082,
+      "windows_job": 141038685937,
+      "windows": "QUEUED",
+      "linux_job": 141038686295,
+      "linux": "FAILED157pass1authored-fixture-failure each context",
+      "evidence": "6d3972cdeafcd09c8d0c125366381a41d37be0dd",
+      "root_approved_fixes": {
+        "guard_lifetime": "785d538be6e3bc5e95c55368f43d9fb07ddf3334",
+        "free_disk_race": "c17d9cc46b25e51e1507b9b257c6628f2a6bbdf2"
+      },
+      "actual_tiers": "NOT_RUN"
+    },
+    {
+      "scope": "Old57 remaining completed artifact reader",
+      "head": "2f6875c493edb21730aa27b5d9f93de818dfb9d8",
+      "run": 46170923882,
+      "job": 141058930184,
+      "status": "QUEUED",
+      "manifest": "136c470dd40e2fb7b482c7f135d2849f836bcdf6",
+      "selection": "f1a435451592aa23fb68abf41fbd5db6db514e41",
+      "independent_review": "4f47c4aa8634fbb6f048d933d2751f4c221daa83",
+      "scope_limit": "Six completed artifact downloads only; no corpus replay."
+    }
+  ],
+  "completed": {
+    "external_maintenance525": {
+      "evidence": "e463a1b791e8eb8169bfdd1e49d6fa4d1ea7e773",
+      "status": "PASS",
+      "scope": "Actual immutableA17 to B18 external operator; installed GUI NOT_EXPOSED on that head",
+      "common_evidence": "75db6aa9ff4c6b9180cbd42e01c9a1cd9b132a3c"
+    },
+    "old57_capacity": {
+      "run": 46136589122,
+      "success_jobs": 9,
+      "failed_jobs": 3,
+      "windows2GiB": "9bed1fe11a6c4112fad7e1ed8a6697ea5e2734ee",
+      "linux50k": "00c27f9dea8a5903a57d9f4b936e769c1df2d8a8",
+      "windows50k": "ec1d11e66e6ae4dedc520835da9d5889ffff9ee6",
+      "completed_remaining_report_metrics": "Awaiting read-only artifact reader; no inferred phase/RSS/complete-count figures"
+    },
+    "schema6": {
+      "source": "148edc6271a6bb048dac72d2146320a9c60b9e41",
+      "tests": "2b37ba97c17ee5bdf673c301943c0298ba1f8579",
+      "workflow": "80cc49939c73831f9461793fbec0727b22390bba",
+      "signed_target_consumer_scan": "51c3038c7524974267c9eae1d3db5f27bfa52efb",
+      "runtime": "Importer-owned pending actual qualification"
+    }
+  },
+  "notes": [
+    "No final/canonical ref changed and no healthy job manually cancelled.",
+    "Root owns final composition/PR/merge and selects both current corpus fixture corrections.",
+    "Current maintenance open_existing_library deliberately requires current schema; existing5 data with a6 host safely refuses before mutation. Existing native fixtures seed current-host data; no old5-data migration-through-update claim.",
+    "Source approvals and old/component results do not qualify the eventual final caller commit."
+  ]
+}

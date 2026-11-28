@@ -1,4 +1,4 @@
-name: Canonical historical import adoption review
+name: Canonical V6 descriptor and historical recovery review
 
 on:
   workflow_call:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: canonical-historical-adoption-${{ github.event.pull_request.head.sha || github.sha }}
+  group: canonical-descriptor-recovery-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 env:
@@ -23,7 +23,7 @@ env:
 
 jobs:
   common:
-    name: ${{ matrix.os }} source and isolated installed historical import evidence and explicit adoption
+    name: ${{ matrix.os }} source and isolated installed V6 schema and historical import recovery
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:
@@ -112,6 +112,8 @@ jobs:
               "audio/capture_process.py",
               "audio/cleanup.py",
               "reader/context.py",
+              "reader/reading_desk.py",
+              "audio/legacy_playlist_state.py",
               "ingest/snapshot_guard.py",
               "ingest/writer_guard.py",
               "ui/backup_capacity.py",
@@ -290,7 +292,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-historical-adoption-components/check.py scripts/ci_check.py tests/citations/test_historical_text_attestation.py tests/ingest/test_historical_adoption.py tests/ui/test_historical_imports.py
+          python -I -B -m py_compile ci-historical-adoption-components/check.py scripts/ci_check.py tests/citations/test_historical_text_attestation.py tests/ingest/test_historical_adoption.py tests/ui/test_historical_imports.py tests/storage/test_descriptor_index_migration.py tests/storage/backup_compat_fixture.py scripts/legacy_playlist_acceptance.py
       - name: Require current source historical import adoption and retained-source contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
@@ -324,6 +326,14 @@ jobs:
             tests/ingest/test_worker_publication_boundary.py
             tests/ingest/test_canonical_publication_binding.py
             tests/e2e/test_import_worker_publication.py
+            tests/storage/test_canonical_common_backup.py
+            tests/storage/test_descriptor_index_migration.py
+            tests/storage/test_publication_migration.py
+            tests/storage/test_academic_migration.py
+            tests/storage/test_backup_schema_identity.py
+            tests/storage/test_schema_boundary.py
+            tests/storage/test_legacy_playlist_backup.py
+            tests/reader/test_reading_desk.py
           )
           python scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-historical-adoption-components/source-tests.txt || result=$?
           python ci-historical-adoption-components/check.py identity source after source
@@ -361,6 +371,14 @@ jobs:
             tests/ingest/test_worker_publication_boundary.py
             tests/ingest/test_canonical_publication_binding.py
             tests/e2e/test_import_worker_publication.py
+            tests/storage/test_canonical_common_backup.py
+            tests/storage/test_descriptor_index_migration.py
+            tests/storage/test_publication_migration.py
+            tests/storage/test_academic_migration.py
+            tests/storage/test_backup_schema_identity.py
+            tests/storage/test_schema_boundary.py
+            tests/storage/test_legacy_playlist_backup.py
+            tests/reader/test_reading_desk.py
           )
           python -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-historical-adoption-components/installed-tests.txt || result=$?
           python -I -B ci-historical-adoption-components/check.py identity installed after installed
@@ -368,7 +386,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: canonical-historical-adoption-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          name: canonical-descriptor-recovery-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/ci-historical-adoption-components/
           if-no-files-found: error
           retention-days: 14

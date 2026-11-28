@@ -3,7 +3,7 @@
 These tests exercise the same public import and backup APIs. They qualify the
 measurement adapter, not the final 50k-book or 2GiB source tiers.
 """
-from contextlib import closing
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import importlib.util
 import json
@@ -322,19 +322,38 @@ def test_invalid_caller_resources_are_refused_before_any_fixture_creation(adapte
 
 
 def test_first_use_guard_preparation_is_measured_before_the_full_immutable_baseline(
-        adapter, tmp_path):
+        adapter, tmp_path, monkeypatch):
+    from filelock import FileLock, Timeout
+
     directory, _ = prepared(adapter, tmp_path)
     root = directory / "library"
     guard = root / "keyboard-shortcuts.json.lock"
     assert not guard.exists()
+    actual, held = adapter.library_backup._locked_sidecars, []
+
+    @contextmanager
+    def observed(*args, **options):
+        with actual(*args, **options) as check:
+            assert Path(args[0]) == root
+            assert guard.is_file() and guard.stat().st_size == 0
+            # Observe the real held native guard, not persistence after release.
+            # The pinned FileLock removes its disposable file on ordinary release.
+            with pytest.raises(Timeout):
+                with FileLock(str(guard), timeout=0):
+                    raise AssertionError("A competing owner acquired the held guard.")
+            held.append(True)
+            yield check
+
+    monkeypatch.setattr(adapter.library_backup, "_locked_sidecars", observed)
     before = adapter._inventory(root, adapter.catalog.Deadline(30), 10000, identities=True)
     result = run(adapter, directory)
     preparation = result["guard_preparation"]
     assert result["status"] == "BACKUP_RESTORE_VERIFIED"
+    assert held == [True, True]  # Explicit preparation, then the measured backup.
     assert preparation["before"] == before
     assert preparation["after"] == result["source_inventory"]
-    assert preparation["before"] != preparation["after"]
-    assert guard.is_file() and guard.stat().st_size == 0
+    if guard.exists():  # Windows may retain a disposable lock if deletion is denied.
+        assert guard.is_file() and guard.stat().st_size == 0
     assert preparation["before"]["logical_bytes"] == preparation["after"]["logical_bytes"]
     assert preparation["ignored_paths"] == []
     assert result["source_inventory_equal"] is True

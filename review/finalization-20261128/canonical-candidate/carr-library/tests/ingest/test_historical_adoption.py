@@ -16,6 +16,8 @@ from uuid import uuid4
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp, _CatalogPublisher
 from carr_library.catalog.intake import snapshot
 from carr_library.catalog.registration import Registration
@@ -88,6 +90,7 @@ def fixture_backup(tmp_path, *, batch=False, current_receipt=False, large_field=
     backup = tmp_path / "old-backup"
     app.backup(backup)
     manifest = json.loads((backup / "manifest.json").read_bytes())
+    released_v5_snapshot(backup, manifest)
     pending = manifest["pending"]
     assert pending["version"] == 1 and manifest["sidecars"] == []
     # Current complete backups place their (empty here) sidecar tree under a

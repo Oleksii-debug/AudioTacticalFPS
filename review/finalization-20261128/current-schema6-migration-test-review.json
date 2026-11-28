@@ -1,0 +1,21 @@
+{
+  "schema": "carr-v6-regression-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "test": "c1d969fbae1041c99182953963a1a45f1f5bc07e",
+  "helper": "dab049996779e01fb8b4056e434222a06f220081",
+  "production_review": "148edc6271a6bb048dac72d2146320a9c60b9e41",
+  "scope": "Finite API, real SQLite/child ownership, exact source and backup semantics",
+  "findings": [
+    "Literal released fingerprint assertions and real populated3/4/5 migrations preserve saved source/evidence rows and exact new index layout.",
+    "Native EXPLAIN checks the covering index root and absence of table OpenRead/DeferredSeek; real stored digest rows match hashes of actual imported raw text.",
+    "Actual disk refusal, three BaseExceptions after real index creation, native DDL error and invalid old schema/data retain old database bytes/version.",
+    "Owned subprocesses execute exact imported Storage and exit73 before/after the real commit under DELETE/WAL; both branches recover the expected exact schema and full data.",
+    "Real current2MiB owned TXT import, observed hasher reads through EOF/closed descriptor and cancellation, unchanged-mtime source drift and changed stored digest retain the original trust boundary.",
+    "Current v6 and explicitly authored released-v5 backup copies verify/restore byte-inert; normal App upgrade then preserves receipts/descriptors/full source/Unicode copy and produces a new v6 backup. All direct SQLite handles use closing."
+  ],
+  "limits": [
+    "The disk refusal substitutes only measured free bytes; it is not an actual full-volume test.",
+    "Small native opcode and migration controls make no elapsed-performance or2GiB qualification claim."
+  ],
+  "runtime": "NOT_RUN"
+}

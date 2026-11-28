@@ -1,0 +1,532 @@
+{
+  "schema": "carr-source-review-checkpoint/1",
+  "kind": "v6-covering-descriptor-and-historical-recovery-closure",
+  "base": "6e8acb4d0a7054e258971a28c4873b3694a61c3b",
+  "base_tree": "3a662f55508379dcd2a7041bc93c5f1b46f9db32",
+  "source_status": "SOURCE_APPROVED",
+  "workflow_status": "SOURCE_REVIEW_PENDING",
+  "runtime_status": "NOT_RUN",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "preimage": "c59589a52c98a99d67c00c1ce7d5e58ff60c7948",
+      "base_preimage": "c59589a52c98a99d67c00c1ce7d5e58ff60c7948",
+      "sha": "86ca8fe2fd34b9e1a77394f86674a8515e47ca7d",
+      "role": "production"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "preimage": "beeba1f56e0faa6474fa6b590b6d49fed09b4dc6",
+      "base_preimage": "beeba1f56e0faa6474fa6b590b6d49fed09b4dc6",
+      "sha": "4d41ecb53f71b34c451db95bbe1e4620a937d7fe",
+      "role": "production"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "preimage": "0be3fb6ea0c14424f1ae516dcde4662b0fb6e469",
+      "base_preimage": "0be3fb6ea0c14424f1ae516dcde4662b0fb6e469",
+      "sha": "311253aa4b49c9aa17444532f2b7648c5fb8008f",
+      "role": "production"
+    },
+    {
+      "path": "carr-library/tests/storage/backup_compat_fixture.py",
+      "preimage": "d859713ad5d19c4c4aaa4ace60bed7414aae926c",
+      "base_preimage": "d859713ad5d19c4c4aaa4ace60bed7414aae926c",
+      "sha": "dab049996779e01fb8b4056e434222a06f220081",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "preimage": "1d2507efc9626a29064f65c4f6d54131e51b5d66",
+      "base_preimage": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "sha": "78ee07c4954f74cd824506fcf663bcb87c787642",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "preimage": "cd8af6b68206e19068657dc3116bf12ada43851b",
+      "base_preimage": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "sha": "0eca8d5b95b9acc2f6bc4231b59b872446c36494",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_historical_adoption.py",
+      "preimage": "a2ce05035b8f89bceab669abc5e0fd7d3ee696c7",
+      "base_preimage": "a2ce05035b8f89bceab669abc5e0fd7d3ee696c7",
+      "sha": "a5b9e36aedff529d72025867224ec5f5b489b953",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+      "preimage": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "base_preimage": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "sha": "db0ad5761d3023380908b36b64f3181d84a6fd45",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "preimage": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "base_preimage": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "sha": "787028fd491e4b423da5c78bf71291f0933710a0",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "preimage": "7b98744c40cf29ded0ded58a79cabbd33294b09b",
+      "base_preimage": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "sha": "7717625938bd863c8f49efd17bd7bcc857e701c7",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "preimage": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "base_preimage": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "sha": "882b0b2faf5cf2070aab9c445d63213c048bae15",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": "carr-library/tests/storage/test_descriptor_index_migration.py",
+      "preimage": null,
+      "base_preimage": null,
+      "sha": "c1d969fbae1041c99182953963a1a45f1f5bc07e",
+      "role": "test_or_acceptance_fixture"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-historical-adoption-review.yml",
+      "preimage": "97fa9fdf733386c29dfb4548afc0965f926344c0",
+      "base_preimage": "97fa9fdf733386c29dfb4548afc0965f926344c0",
+      "sha": "90a0551960d0616174019d8dc7cd0a96a4d97dac",
+      "role": "reusable_gate"
+    }
+  ],
+  "qualified_component_dependencies": [
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+      "preimage": "eb7419b36929c5704796afbd318242be3d7f606d",
+      "sha": "ea335cab01e4b926438161343f1dd1deced37aaf",
+      "reason": "Existing qualified released-v2 queue compatibility; retained by final composition and required by unchanged appended playlist backup cases."
+    },
+    {
+      "path": "carr-library/tests/audio/test_legacy_playlist.py",
+      "preimage": "482510e974f83995c0b207a6c131591358896a5c",
+      "sha": "f7a3dbe88801c64b827d69f10dc49f3a2c541358",
+      "reason": "Existing qualified released-v2 queue compatibility; retained by final composition and required by unchanged appended playlist backup cases."
+    }
+  ],
+  "prior_source_checkpoint": "a9c9185d8cdbadbee2cd0eed7895165d9ba4fe00",
+  "source_reviews": {
+    "root": "bf795ddbe54de7ec86b44723c6c17a983bbcc293",
+    "fixtures": "6e00e1c9cb1fceead2a49091abb1ce6ea7357991",
+    "production": "148edc6271a6bb048dac72d2146320a9c60b9e41",
+    "tests": "2b37ba97c17ee5bdf673c301943c0298ba1f8579"
+  },
+  "tests": {
+    "new_native_sqlite_and_import_cases": 24,
+    "selected_suites": 32,
+    "all_previous_adoption_suites_retained": 24,
+    "contexts": [
+      "ubuntu source",
+      "ubuntu isolated installed",
+      "windows source",
+      "windows isolated installed"
+    ]
+  },
+  "version_consumer_scan": {
+    "base": "716d2972d162a833deafb88beb2941968abb44a4",
+    "files": 390,
+    "matches": [
+      {
+        "path": "carr-library/src/carr_library/acquisition/providers.py",
+        "sha": "18c38efeb7f2757f6733c752a330baece3fa5101",
+        "hits": [
+          {
+            "text": "Schemas are based on the providers' primary documentation:",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "sha": "0bb4383866a7320a370aad314a999c3cb57f3de9",
+        "hits": [
+          {
+            "text": "from .storage.revisions import (Storage, Page, CURRENT_SCHEMA_VERSION,",
+            "line": 37
+          },
+          {
+            "text": "                                _schema_signature, _expected_signature)",
+            "line": 38
+          },
+          {
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+            "line": 176
+          },
+          {
+            "text": "                if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):",
+            "line": 211
+          },
+          {
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+            "line": 228
+          },
+          {
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+            "line": 450
+          },
+          {
+            "text": "            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+            "line": 684
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/legacy_project.py",
+        "sha": "eb7d5a5858c63273e629461e40441a2f243d34d2",
+        "hits": [
+          {
+            "text": "\"\"\"Explicit, source-pinned import of canonical Studio project schemas one and two.",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_historical.py",
+        "sha": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+        "hits": [
+          {
+            "text": "_BASE = {'version', 'kind', 'schema_version', 'schema_fingerprint', 'database', 'assets'}",
+            "line": 30
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+        "sha": "a09bc00a438e14ee631978498884961e8e396f00",
+        "hits": [
+          {
+            "text": "REL = '{http://schemas.openxmlformats.org/package/2006/relationships}'",
+            "line": 33
+          },
+          {
+            "text": "R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'",
+            "line": 34
+          },
+          {
+            "text": "CT = '{http://schemas.openxmlformats.org/package/2006/content-types}'",
+            "line": 35
+          },
+          {
+            "text": "P = '{http://schemas.openxmlformats.org/presentationml/2006/main}'",
+            "line": 36
+          },
+          {
+            "text": "A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'",
+            "line": 37
+          },
+          {
+            "text": "X = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'",
+            "line": 38
+          },
+          {
+            "text": "MC = '{http://schemas.openxmlformats.org/markup-compatibility/2006}'",
+            "line": 39
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+        "sha": "a2f59b8b5840e2c425fe428fe856a20bbf9c424e",
+        "hits": [
+          {
+            "text": "    unsupported.add('{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent')",
+            "line": 39
+          },
+          {
+            "text": "        if rel.reltype != 'http://schemas.microsoft.com/office/2007/relationships/stylesWithEffects':",
+            "line": 52
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/restore.py",
+        "sha": "7c752b0203eb3d85bf3dfdeb2dea9a8c76013f37",
+        "hits": [
+          {
+            "text": "                if db.execute('PRAGMA user_version').fetchone()[0] != 1 or _signature(db) != _signature(reference.db):",
+            "line": 90
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/legacy_transcription_schema.py",
+        "sha": "739de92ff47bd45873d6c51bb082b2875255b680",
+        "hits": [
+          {
+            "text": "\"\"\"Passive canonical ASR schemas, reused from e69ba240 without its service.",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "sha": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+        "hits": [
+          {
+            "text": "Version 2 also identifies the exact schema, not just its numeric user_version.",
+            "line": 8
+          },
+          {
+            "text": "historical state-v3/v4/v5 and common-v4 schemas are dispatched by exact envelopes.",
+            "line": 12
+          },
+          {
+            "text": "from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION",
+            "line": 79
+          },
+          {
+            "text": "from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint",
+            "line": 80
+          },
+          {
+            "text": "            with closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+            "line": 904
+          },
+          {
+            "text": "            with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:",
+            "line": 920
+          },
+          {
+            "text": "                fingerprint = schema_fingerprint(snapshot_storage.db)",
+            "line": 924
+          },
+          {
+            "text": "            manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,",
+            "line": 980
+          },
+          {
+            "text": "                schema_fingerprint=fingerprint,",
+            "line": 981
+          },
+          {
+            "text": "        fields.add('schema_fingerprint')",
+            "line": 1125
+          },
+          {
+            "text": "        fingerprint = manifest['schema_fingerprint']",
+            "line": 1146
+          },
+          {
+            "text": "                or fingerprint != expected_schema_fingerprint(manifest['schema_version'])):",
+            "line": 1148
+          },
+          {
+            "text": "        fingerprint = schema_fingerprint(db)",
+            "line": 1354
+          },
+          {
+            "text": "        if fingerprint != expected_schema_fingerprint(library_manifest['schema_version']):",
+            "line": 1355
+          },
+          {
+            "text": "                and fingerprint != library_manifest['schema_fingerprint']):",
+            "line": 1358
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/pending_backup.py",
+        "sha": "4c66c61fd8bc565f7f761490e2b3489899b50d2f",
+        "hits": [
+          {
+            "text": "from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint",
+            "line": 36
+          },
+          {
+            "text": "        version = db.execute('PRAGMA user_version').fetchone()[0]",
+            "line": 214
+          },
+          {
+            "text": "        if version not in (3, 4, 5) or schema_fingerprint(db) != expected_schema_fingerprint(version):",
+            "line": 215
+          },
+          {
+            "text": "        if signature(db) != signature(expected) or db.execute('PRAGMA user_version').fetchone()[0] != 0:",
+            "line": 396
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/search/ranked_scope.py",
+        "sha": "b7c1e4abb77b2e4477a3bf2fd2a27a53de3fb2f6",
+        "hits": [
+          {
+            "text": "    db.execute(\"PRAGMA user_version=\" + str(_VERSION))",
+            "line": 72
+          },
+          {
+            "text": "                            or candidate.execute(\"PRAGMA user_version\").fetchone()[0] != _VERSION):",
+            "line": 559
+          },
+          {
+            "text": "                            or index.execute(\"PRAGMA user_version\").fetchone()[0] != _VERSION):",
+            "line": 575
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/security/updates.py",
+        "sha": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+        "hits": [
+          {
+            "text": "from ..storage.revisions import SCHEMAS",
+            "line": 20
+          },
+          {
+            "text": "    data_schema: int = max(SCHEMAS)",
+            "line": 49
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic_cache.py",
+        "sha": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+        "hits": [
+          {
+            "text": "            version = db.execute('PRAGMA user_version').fetchone()[0]",
+            "line": 187
+          },
+          {
+            "text": "                    db.execute('PRAGMA user_version=2')",
+            "line": 194
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "sha": "c59589a52c98a99d67c00c1ce7d5e58ff60c7948",
+        "hits": [
+          {
+            "text": "PRAGMA user_version=1;",
+            "line": 45
+          },
+          {
+            "text": ").replace('PRAGMA user_version=1;', 'PRAGMA user_version=2;')",
+            "line": 115
+          },
+          {
+            "text": "SCHEMA_V3 = SCHEMA_V2.replace('PRAGMA user_version=2;', '') + RESEARCH_SCHEMA + '\\nPRAGMA user_version=3;\\n'",
+            "line": 116
+          },
+          {
+            "text": "SCHEMA_V4 = SCHEMA_V3.replace('PRAGMA user_version=3;', '') + ACADEMIC_SCHEMA + '\\nPRAGMA user_version=4;\\n'",
+            "line": 117
+          },
+          {
+            "text": "SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\\nPRAGMA user_version=5;\\n'",
+            "line": 134
+          },
+          {
+            "text": "CURRENT_SCHEMA_VERSION = 5",
+            "line": 135
+          },
+          {
+            "text": "CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION",
+            "line": 137
+          },
+          {
+            "text": "SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}",
+            "line": 138
+          },
+          {
+            "text": "def _expected_signature(version):",
+            "line": 148
+          },
+          {
+            "text": "        reference.executescript(SCHEMAS[version])",
+            "line": 150
+          },
+          {
+            "text": "        if schema_version is not None and (type(schema_version) is not int or schema_version not in SCHEMAS):",
+            "line": 169
+          },
+          {
+            "text": "                version = self.db.execute('PRAGMA user_version').fetchone()[0]",
+            "line": 178
+          },
+          {
+            "text": "                    for line in SCHEMAS[version].splitlines():",
+            "line": 185
+          },
+          {
+            "text": "                        self.db.execute(f'PRAGMA user_version={version}')",
+            "line": 208
+          },
+          {
+            "text": "                elif version not in SCHEMAS or (schema_version is not None and version != schema_version):",
+            "line": 211
+          },
+          {
+            "text": "        if (self.db.execute('PRAGMA user_version').fetchone()[0] != self.schema_version or",
+            "line": 243
+          },
+          {
+            "text": "                _schema_signature(self.db) != _expected_signature(self.schema_version)):",
+            "line": 244
+          },
+          {
+            "text": "                db.execute('PRAGMA user_version=3')",
+            "line": 591
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/schema_identity.py",
+        "sha": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+        "hits": [
+          {
+            "text": "The numeric user_version alone cannot distinguish unreleased layouts that used",
+            "line": 3
+          },
+          {
+            "text": "from .revisions import _expected_signature, _schema_signature",
+            "line": 12
+          },
+          {
+            "text": "    payload = dict(format='carr-sqlite-schema-v1', user_version=version,",
+            "line": 16
+          },
+          {
+            "text": "def schema_fingerprint(db):",
+            "line": 23
+          },
+          {
+            "text": "    version = db.execute('PRAGMA user_version').fetchone()[0]",
+            "line": 25
+          },
+          {
+            "text": "def expected_schema_fingerprint(version):",
+            "line": 29
+          },
+          {
+            "text": "    return _fingerprint(version, _expected_signature(version))",
+            "line": 31
+          }
+        ]
+      }
+    ]
+  },
+  "unchanged_source_authority": {
+    "reading_desk": "7b4c490e28567cc15a135aafb434d655345f2292",
+    "schema_identity": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+    "application": "104ee1aec40ce52f92d72643e04a31be755138c6",
+    "backup_historical": "2163ab422bce1697e966ea47e949386da38b48f0",
+    "research_merge": "e93239675ee52efb095e3efd93f5abc5abdb85a2",
+    "incremental_backup": "0f28c9c05d81d50ceed3cbd19b4e76b5445c8863"
+  },
+  "measured_original_failure": "546e05aaa84743f37c328e51370b4c1dd188ed53",
+  "limits": {
+    "reader_seconds": 60,
+    "source_digest_and_descriptor_query": "unchanged",
+    "large_gate_fixture": "exact actual 2GiB TXT with full original hash; separate pending rerun"
+  }
+}

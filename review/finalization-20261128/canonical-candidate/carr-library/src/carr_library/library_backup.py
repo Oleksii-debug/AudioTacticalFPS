@@ -14,8 +14,8 @@ Live audio jobs must release their project locks. Assistant
 publications share the application writer and state guards; a backup may borrow
 only its own live same-process/thread execution guard.
 Legacy version 1 backups and newer backups are accepted only for an exact
-supported V3, V4 or V5 database schema. Older snapshots are restored unchanged;
-opening the restored library performs the normal checked upgrade to V5.
+supported V3, V4, V5 or V6 database schema. Older snapshots are restored unchanged;
+opening the restored library performs the normal checked upgrade to the current schema.
 Restoration always creates a new data directory and never merges or overwrites.
 """
 from contextlib import closing, contextmanager, ExitStack, nullcontext
@@ -1139,7 +1139,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             fields.add('pending')
     if (set(manifest) != fields
             or manifest['kind'] != 'carr-library'
-            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
+            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)
             or type(manifest['assets']) is not list or len(manifest['assets']) > limits['asset_count']):
         raise RestoreError('unsupported library manifest')
     if manifest['version'] >= 2:

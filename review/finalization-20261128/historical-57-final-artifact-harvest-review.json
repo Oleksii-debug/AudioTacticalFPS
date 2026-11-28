@@ -1,0 +1,76 @@
+{
+  "schema": "carr-reader-old57-artifact-selection-review/1",
+  "status": "SOURCE_APPROVED",
+  "selection": "f1a435451592aa23fb68abf41fbd5db6db514e41",
+  "workflow": "e10fd119a6cca155a75737408ab4b6f350320cf5",
+  "workflow_preimage": "c899cdbca6c2c625687020a2a40e485c4a3f034b",
+  "unchanged_reader": "295fe8d939557d9e700449ede8e0de7187242b1d",
+  "observed_run": {
+    "id": 46136589122,
+    "head": "57bd81ebabc0df2ffc4106c44b94805ee2da7588",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "fresh_api_matches": [
+    {
+      "tier": "books-10000",
+      "os": "ubuntu-24.04",
+      "job": 140987993389,
+      "artifact": 15265151455,
+      "matched": true,
+      "conclusion": "success",
+      "bytes": 17004199
+    },
+    {
+      "tier": "books-10000",
+      "os": "windows-2022",
+      "job": 140987993410,
+      "artifact": 15267108726,
+      "matched": true,
+      "conclusion": "success",
+      "bytes": 17004023
+    },
+    {
+      "tier": "text-2g",
+      "os": "ubuntu-24.04",
+      "job": 140987993386,
+      "artifact": 15268076856,
+      "matched": true,
+      "conclusion": "failure",
+      "bytes": 129313
+    },
+    {
+      "tier": "text-2g",
+      "os": "windows-2022",
+      "job": 140987993337,
+      "artifact": 15271395465,
+      "matched": true,
+      "conclusion": "success",
+      "bytes": 144464
+    },
+    {
+      "tier": "books-50000",
+      "os": "ubuntu-24.04",
+      "job": 140987993353,
+      "artifact": 15271459002,
+      "matched": true,
+      "conclusion": "failure",
+      "bytes": 84686760
+    },
+    {
+      "tier": "books-50000",
+      "os": "windows-2022",
+      "job": 140987993495,
+      "artifact": 15272444518,
+      "matched": true,
+      "conclusion": "failure",
+      "bytes": 84636409
+    }
+  ],
+  "checks": [
+    "Only three owned branch/concurrency/artifact names change.",
+    "All six selected API job/artifact names,IDs,sizes,digests,head and conclusions independently matched.",
+    "Unchanged bounded reader retains failed outcomes and saved reports; no corpus replay or filesystem extraction."
+  ],
+  "boundary": "Source/orchestration and metadata review. Actual evidence-reader execution pending; old57 outcomes cannot qualify canonical current implementation."
+}

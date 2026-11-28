@@ -7,6 +7,8 @@ import wave
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp
 from carr_library.audio.legacy_playlist_state import (
     NAME, MAX_STATE_BYTES, decode_queue, validate_queue, validate_historical)
@@ -38,6 +40,7 @@ def _archive(tmp_path, *, width=2):
     create_backup(app, folder)
     metadata = json.loads((folder / 'manifest.json').read_bytes())
     assert metadata['version'] == 2
+    released_v5_snapshot(folder, metadata)
     selected = tmp_path / 'source.wav'
     with wave.open(str(selected), 'wb') as out:
         out.setnchannels(1)
