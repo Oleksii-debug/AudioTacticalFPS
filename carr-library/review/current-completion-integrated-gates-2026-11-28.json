@@ -1,0 +1,109 @@
+{
+  "schema": "carr-ci-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "scope": "Add acceptance for current shared identities, remote STT, voice preferences, OpenAlex/ISBN and production extensions; pin optional Word COM binding",
+  "old_selector_preservation": true,
+  "source": {
+    "focused": 58,
+    "main_integrated": 258,
+    "main_portable": 210,
+    "audio_strict": 91
+  },
+  "loopback": "Existing numeric-loopback policy only; add one explicit STT selector without opening default offline access.",
+  "native": {
+    "live_reading": 47,
+    "effect_controls": 196,
+    "sapi_studio": 23,
+    "transcription": {
+      "source": 29,
+      "installed": 29,
+      "origins": 9,
+      "watchdog": 180
+    },
+    "saved_identity_inspection": "current installed native host"
+  },
+  "runtime_profiles": {
+    "desktop": 19,
+    "semantic": 55,
+    "optional_spelling_sealed": 56
+  },
+  "old_timeouts_and_old_predicates": "Preserved; new bounded steps for new native and loopback procedures.",
+  "main_previous_failure": "The old source list actually contained248 selectors, including bootstrap/semantic_compat/test_probe.py. Retained all248, added10; new exact258 guard.",
+  "new_selectors": {
+    "focused": [
+      "tests/operations/test_records.py",
+      "tests/operations/test_provider_records.py",
+      "tests/ui/test_operations_dialog.py",
+      "tests/e2e/test_operations_cli.py",
+      "tests/ui/test_desktop_handlers.py",
+      "tests/e2e/test_provider_transcription.py",
+      "tests/ui/test_provider_transcription.py",
+      "tests/reader/test_voice_preferences.py",
+      "tests/audio/test_production_extensions.py",
+      "tests/audio/test_music_directions.py",
+      "tests/audio/test_audio_backup.py",
+      "tests/acquisition/test_providers.py",
+      "tests/acquisition/test_acquisition_security.py",
+      "tests/acquisition/test_acquisition_workflow.py",
+      "tests/acquisition/test_acquisition_cli.py",
+      "tests/ui/test_native_acquisition.py::test_openalex_named_control_is_passive_and_keeps_existing_defaults",
+      "tests/ui/test_native_acquisition.py::test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi",
+      "tests/ui/test_native_acquisition.py::test_openalex_selection_change_revokes_queued_preview",
+      "tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults",
+      "tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save",
+      "tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent",
+      "tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review",
+      "tests/packaging/test_word_binding_inventory.py"
+    ],
+    "main_integrated": [
+      "tests/operations/test_records.py",
+      "tests/operations/test_provider_records.py",
+      "tests/ui/test_operations_dialog.py",
+      "tests/e2e/test_operations_cli.py",
+      "tests/e2e/test_provider_transcription.py",
+      "tests/ui/test_provider_transcription.py",
+      "tests/reader/test_voice_preferences.py",
+      "tests/audio/test_production_extensions.py",
+      "tests/audio/test_music_directions.py",
+      "tests/packaging/test_word_binding_inventory.py"
+    ],
+    "main_portable": [
+      "tests/operations/test_records.py",
+      "tests/operations/test_provider_records.py",
+      "tests/e2e/test_provider_transcription.py",
+      "tests/ui/test_provider_transcription.py",
+      "tests/reader/test_voice_preferences.py",
+      "tests/audio/test_production_extensions.py",
+      "tests/audio/test_music_directions.py",
+      "tests/audio/test_audio_backup.py",
+      "tests/acquisition/test_providers.py",
+      "tests/acquisition/test_acquisition_security.py",
+      "tests/acquisition/test_acquisition_workflow.py",
+      "tests/acquisition/test_acquisition_cli.py",
+      "tests/ui/test_native_acquisition.py::test_openalex_named_control_is_passive_and_keeps_existing_defaults",
+      "tests/ui/test_native_acquisition.py::test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi",
+      "tests/ui/test_native_acquisition.py::test_openalex_selection_change_revokes_queued_preview",
+      "tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults",
+      "tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save",
+      "tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent",
+      "tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review",
+      "tests/packaging/test_word_binding_inventory.py"
+    ],
+    "main_installed": [
+      "tests/operations/test_records.py",
+      "tests/operations/test_provider_records.py",
+      "tests/ui/test_operations_dialog.py",
+      "tests/e2e/test_operations_cli.py",
+      "tests/ui/test_desktop_handlers.py",
+      "tests/e2e/test_provider_transcription.py",
+      "tests/ui/test_provider_transcription.py",
+      "tests/reader/test_voice_preferences.py",
+      "tests/audio/test_production_extensions.py",
+      "tests/audio/test_music_directions.py",
+      "tests/packaging/test_word_binding_inventory.py"
+    ]
+  },
+  "execution": "NOT_RUN",
+  "peer_correction": "Independent audio review found the existing managed installer B18 guard. Updated only B to19; historical A17 remains unchanged."
+}

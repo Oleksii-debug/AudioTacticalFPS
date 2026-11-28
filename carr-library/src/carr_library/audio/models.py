@@ -177,6 +177,8 @@ class Role:
     pitch: int = 0
     volume: float = 1.0
     effects: tuple[Effect, ...] = ()
+    route: str = 'stereo'
+    stem_channels: int = 2
 
     def __post_init__(self):
         text(self.name, 'Role name', 80)
@@ -185,6 +187,14 @@ class Role:
         text(self.voice, 'Voice', 2048)
         text(self.language, 'Language', 80)
         number(self.pan, -1, 1, 'Pan')
+        if self.route not in ('stereo', 'left', 'right'):
+            raise ValueError('Choose stereo placement, left-only routing or right-only routing.')
+        if self.route != 'stereo' and self.pan != 0:
+            raise ValueError('Explicit channel routing requires centered pan; routing is applied after role effects.')
+        if type(self.stem_channels) is not int or self.stem_channels not in (1, 2):
+            raise ValueError('Choose one or two channels for the independent role stem.')
+        if self.stem_channels == 1 and self.name in ('Sound effects', 'Music (dry)'):
+            raise ValueError('Rename this role before selecting a mono stem; that label is reserved for a non-voice stem.')
         if type(self.rate) is not int or type(self.pitch) is not int:
             raise ValueError('Speech rate and pitch must be integers.')
         number(self.rate, -10, 10, 'Speech rate')
@@ -193,9 +203,17 @@ class Role:
         if not isinstance(self.effects, tuple) or len(self.effects) > 16 or not all(isinstance(e, Effect) for e in self.effects):
             raise ValueError('Invalid or excessive effects chain.')
 
+    def to_dict(self):
+        value = asdict(self)
+        if self.route == 'stereo' and self.stem_channels == 2:
+            value.pop('route')
+            value.pop('stem_channels')
+        return value
+
     @classmethod
     def from_dict(cls, value):
-        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects'), 'role')
+        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects',
+                               'route', 'stem_channels'), 'role')
         return cls(**{**value, 'effects': tuple(Effect.from_dict(e) for e in value.get('effects', ()))})
 
 
@@ -288,6 +306,47 @@ class Clip:
         text(self.title, 'Clip title', 500, empty=True)
 
 
+MUSIC_GENRES = ('ambient', 'cinematic', 'classical', 'electronic')
+MUSIC_INSTRUMENTS = ('piano', 'strings', 'organ', 'brass', 'woodwind', 'mallet', 'synth')
+MUSIC_KEYS = ('C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B')
+MUSIC_METERS = ('3/4', '4/4', '6/8')
+
+
+@dataclass(frozen=True)
+class MusicDirection:
+    """Explicit compositional choices, never executable prompt/filter text."""
+    genre: str = 'cinematic'
+    instrumentation: str = 'piano'
+    key: str = 'C'
+    mode: str = 'major'
+    meter: str = '4/4'
+    intensity: float = 0.5
+    fade_in: float = 0.0
+    fade_out: float = 0.0
+
+    def __post_init__(self):
+        if self.genre not in MUSIC_GENRES or self.instrumentation not in MUSIC_INSTRUMENTS:
+            raise ValueError('Choose a supported composition preset and instrument family.')
+        if self.key not in MUSIC_KEYS or self.mode not in ('major', 'minor') or self.meter not in MUSIC_METERS:
+            raise ValueError('Choose a supported key, major/minor mode and 3/4, 4/4 or 6/8 meter.')
+        number(self.intensity, 0, 1, 'Music intensity')
+        number(self.fade_in, 0, 60, 'Music fade-in seconds')
+        number(self.fade_out, 0, 60, 'Music fade-out seconds')
+
+    @property
+    def quarter_beats(self):
+        numerator, denominator = (int(value) for value in self.meter.split('/'))
+        return numerator * 4 / denominator
+
+    @classmethod
+    def from_dict(cls, value):
+        fields = ('genre', 'instrumentation', 'key', 'mode', 'meter', 'intensity', 'fade_in', 'fade_out')
+        value = _strict(value, fields, 'music direction')
+        if set(value) != set(fields):
+            raise ValueError('A saved music direction must contain every declared choice.')
+        return cls(**value)
+
+
 @dataclass(frozen=True)
 class MusicCue:
     mood: str = 'calm'
@@ -296,8 +355,11 @@ class MusicCue:
     seed: int = 0
     engine: str = 'procedural'
     model_manifest: str | None = None
+    direction: MusicDirection | None = None
 
     def __post_init__(self):
+        if self.direction is not None and type(self.direction) is not MusicDirection:
+            raise ValueError('Choose a validated optional music direction.')
         text(self.mood, 'Music mood', 80)
         if self.mood not in ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark'):
             raise ValueError('Choose a supported music mood: calm, suspense, bright, sad, neutral, energetic or dark.')
@@ -319,6 +381,13 @@ class MusicCue:
             raise ValueError('Procedural music does not use an installed asset manifest.')
 
 
+    def to_dict(self):
+        value = asdict(self)
+        if self.direction is None:
+            value.pop('direction')
+        return value
+
+
 @dataclass(frozen=True)
 class Scene:
     id: str
@@ -327,8 +396,12 @@ class Scene:
     music: MusicCue | None = None
     clips: tuple[Clip, ...] = ()
     minimum_duration: float = 0.0
+    effects: tuple[Effect, ...] = ()
+    mix: float = 1.0
 
     def __post_init__(self):
+        master_chain(self.effects)
+        number(self.mix, 0, 1, 'Scene dry/wet mix')
         identity(self.id)
         text(self.title, 'Scene title', 500)
         if not isinstance(self.events, tuple) or len(self.events) > 100000:
@@ -361,6 +434,7 @@ class ProductionPlan:
     input_kind: str = 'script'
     master_effects: tuple[Effect, ...] = ()
     master_mix: float = 1.0
+    master_enabled: bool = False
 
     def __post_init__(self):
         text(self.title, 'Project title', 500)
@@ -368,8 +442,12 @@ class ProductionPlan:
             raise ValueError('Choose explicit script or literal narration input.')
         text(self.original_script, 'Original script', 16 * 1024 * 1024, empty=True,
              allow_formfeed=self.input_kind == 'narration')
-        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3):
+        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3, 4):
             raise ValueError('Unsupported production project version.')
+        if type(self.master_enabled) is not bool or (self.schema_version < 4 and self.master_enabled):
+            raise ValueError('An explicit master-processing flag belongs only to version four.')
+        if self.schema_version == 4 and not self.master_enabled and (self.master_effects or self.master_mix != 1):
+            raise ValueError('Enable the declared master chain before applying its settings.')
         master_chain(self.master_effects)
         number(self.master_mix, 0, 1, 'Master dry/wet mix')
         if self.schema_version < 3 and (self.master_effects or self.master_mix != 1):
@@ -380,6 +458,11 @@ class ProductionPlan:
             raise ValueError('Role names must be unique.')
         if not isinstance(self.scenes, tuple) or not self.scenes or len(self.scenes) > 100000 or not all(isinstance(s, Scene) for s in self.scenes):
             raise ValueError('A production needs scenes.')
+        extended = (any(role.route != 'stereo' or role.stem_channels != 2 for role in self.roles)
+                    or any(scene.effects or scene.mix != 1 or (scene.music and scene.music.direction is not None)
+                           for scene in self.scenes))
+        if extended and self.schema_version < 4:
+            raise ValueError('Music directions, scene processing and explicit routing require version four.')
         if len({s.id for s in self.scenes}) != len(self.scenes):
             raise ValueError('Scene identities must be unique.')
         if self.schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):
@@ -409,7 +492,8 @@ class ProductionPlan:
             raise ValueError('Literal narration lines require narration input mode.')
         if self.output_format not in FORMATS or type(self.sample_rate) is not int or self.sample_rate not in SAMPLE_RATES:
             raise ValueError('Unsupported audio output format or sample rate.')
-        for effects in (self.master_effects, *(role.effects for role in self.roles)):
+        for effects in (self.master_effects, *(role.effects for role in self.roles),
+                        *(scene.effects for scene in self.scenes)):
             for effect in effects:
                 validate_graphic_equalizer_rate(effect, self.sample_rate)
         if type(self.export_stems) is not bool or type(self.disk_budget_bytes) is not int or self.disk_budget_bytes < 1024 ** 2:
@@ -421,11 +505,18 @@ class ProductionPlan:
 
     def to_dict(self):
         data = asdict(self)
+        data['roles'] = tuple(role.to_dict() for role in self.roles)
+        if self.schema_version < 4:
+            data.pop('master_enabled')
         if self.schema_version < 3:
             # Existing v1/v2 plan bytes and content-cache keys are unchanged.
             data.pop('master_effects')
             data.pop('master_mix')
         for scene, original in zip(data['scenes'], self.scenes):
+            scene['music'] = original.music.to_dict() if original.music is not None else None
+            if self.schema_version < 4:
+                scene.pop('effects')
+                scene.pop('mix')
             if self.schema_version == 1:
                 # Preserve all existing saved-plan/cache fingerprints verbatim.
                 scene.pop('clips')
@@ -443,18 +534,27 @@ class ProductionPlan:
 
     @classmethod
     def _from_dict(cls, value):
-        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix'), 'project')
+        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix', 'master_enabled'), 'project')
         version = value.get('schema_version', 1)
         master_fields = {'master_effects', 'master_mix'}
-        if version == 3:
+        if version in (3, 4):
             if (not master_fields <= value.keys() or type(value['master_effects']) not in (list, tuple)
                     or len(value['master_effects']) > 16):
                 raise ValueError('Version three requires an explicit bounded master chain and dry/wet mix.')
         elif master_fields.intersection(value):
             raise ValueError('Master fields cannot be hidden in a legacy project version.')
+        if version == 4:
+            if type(value.get('master_enabled')) is not bool:
+                raise ValueError('Version four requires an explicit master-processing choice.')
+        elif 'master_enabled' in value:
+            raise ValueError('Version four settings cannot be hidden in a legacy project.')
+        if version != 4 and any({'route', 'stem_channels'}.intersection(role) for role in value['roles']):
+            raise ValueError('Role routing cannot be hidden in a legacy project.')
         scenes = []
         for item in value['scenes']:
-            fields = ('id', 'title', 'events', 'music') + (('clips', 'minimum_duration') if version in (2, 3) else ())
+            fields = (('id', 'title', 'events', 'music')
+                      + (('clips', 'minimum_duration') if version in (2, 3, 4) else ())
+                      + (('effects', 'mix') if version == 4 else ()))
             item = _strict(item, fields, 'scene')
             events = []
             for event in item['events']:
@@ -466,11 +566,20 @@ class ProductionPlan:
                 events.append(constructor(**{k: v for k, v in event.items() if k != 'kind'}))
             music = item.get('music')
             if music is not None:
-                music = MusicCue(**_strict(music, ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'), 'music cue'))
+                music = _strict(music, ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest')
+                                + (('direction',) if version == 4 else ()), 'music cue')
+                if 'direction' in music:
+                    music = {**music, 'direction': MusicDirection.from_dict(music['direction'])}
+                music = MusicCue(**music)
             clips = tuple(Clip(**_strict(clip, ('id', 'asset', 'start', 'gain_db', 'pan', 'track',
                 'trim_start', 'duration', 'fade_in', 'fade_out', 'title'), 'clip')) for clip in item.get('clips', ()))
+            if version == 4 and (not {'effects', 'mix'} <= item.keys()
+                                 or type(item['effects']) not in (list, tuple) or len(item['effects']) > 16):
+                raise ValueError('Version four requires a bounded scene chain and dry/wet choice.')
             scenes.append(Scene(item['id'], item['title'], tuple(events), music, clips,
-                                item.get('minimum_duration', 0.0)))
+                                item.get('minimum_duration', 0.0),
+                                tuple(Effect.from_dict(effect) for effect in item.get('effects', ())),
+                                item.get('mix', 1.0)))
         master = ({'master_effects': tuple(Effect.from_dict(item) for item in value['master_effects'])}
-                  if version == 3 else {})
+                  if version in (3, 4) else {})
         return cls(**{**value, **master, 'roles': tuple(Role.from_dict(r) for r in value['roles']), 'scenes': tuple(scenes)})

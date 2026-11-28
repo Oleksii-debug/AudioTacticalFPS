@@ -1,0 +1,421 @@
+[
+  {
+    "path": ".github/workflows/carr-windows.yml",
+    "sha256": "ed96d972f406391daefef0ea2bbea8702a2249c3fff33e139905df8b06e50b7c",
+    "bytes": 145815,
+    "preimage": "0458f86701421fa32347b9d7ce3c9f5824ed65ac",
+    "inverse": [
+      {
+        "start": 240,
+        "removed": [
+          "          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'"
+        ],
+        "added": [
+          "          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'"
+        ]
+      },
+      {
+        "start": 307,
+        "removed": [
+          "          & $env:CARR_PYTHON -I -B -c \"import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==55 and actual==pins; print(json.dumps(actual,sort_keys=True))\" | Tee-Object 'ci-results/full-lock-source-inventory.json'"
+        ],
+        "added": [
+          "          & $env:CARR_PYTHON -I -B -c \"import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))\" | Tee-Object 'ci-results/full-lock-source-inventory.json'"
+        ]
+      },
+      {
+        "start": 379,
+        "removed": [
+          "          & $env:CARR_PYTHON -I -B scripts/windows_provider_transcription_smoke.py --expect-installed --report ci-results/native-transcription-installed.json 2>&1 | Tee-Object 'ci-results/native-transcription-installed.txt'",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ],
+        "added": []
+      },
+      {
+        "start": 769,
+        "removed": [
+          "            'tests/ui/test_silence_review.py',",
+          "            'tests/operations/test_records.py',",
+          "            'tests/operations/test_provider_records.py',",
+          "            'tests/ui/test_operations_dialog.py',",
+          "            'tests/e2e/test_operations_cli.py',",
+          "            'tests/e2e/test_provider_transcription.py',",
+          "            'tests/ui/test_provider_transcription.py',",
+          "            'tests/reader/test_voice_preferences.py',",
+          "            'tests/audio/test_production_extensions.py',",
+          "            'tests/audio/test_music_directions.py',",
+          "            'tests/packaging/test_word_binding_inventory.py'"
+        ],
+        "added": [
+          "            'tests/ui/test_silence_review.py'"
+        ]
+      },
+      {
+        "start": 785,
+        "removed": [
+          "          if ($suites.Count -ne 258 -or @($suites | Select-Object -Unique).Count -ne 258 -or $serialSuites.Count -ne 4 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ],
+        "added": [
+          "          if ($suites.Count -ne 247 -or @($suites | Select-Object -Unique).Count -ne 247 -or $serialSuites.Count -ne 4 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ]
+      },
+      {
+        "start": 888,
+        "removed": [
+          "          # The selected spelling wheel extends the reviewed 55-pin source SBOM."
+        ],
+        "added": [
+          "          # The selected spelling wheel extends the reviewed 54-pin source SBOM."
+        ]
+      },
+      {
+        "start": 900,
+        "removed": [
+          "          assert len(pins) == len(base['components']) == len(actual) == 55"
+        ],
+        "added": [
+          "          assert len(pins) == len(base['components']) == len(actual) == 54"
+        ]
+      },
+      {
+        "start": 914,
+        "removed": [
+          "          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=55; optional_component='spylls==0.1.7+carr.1'; sealed_components=56 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'"
+        ],
+        "added": [
+          "          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=54; optional_component='spylls==0.1.7+carr.1'; sealed_components=55 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'"
+        ]
+      },
+      {
+        "start": 993,
+        "removed": [
+          "          & $installedPython -I -B scripts/windows_provider_transcription_smoke.py --expect-installed --report ci-results/full-bundle-native-transcription.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-transcription.txt'",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ],
+        "added": []
+      },
+      {
+        "start": 1097,
+        "removed": [
+          "          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'"
+        ],
+        "added": [
+          "          & $installedPython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'"
+        ]
+      },
+      {
+        "start": 1337,
+        "removed": [
+          "              'tests/ui/test_silence_review.py',",
+          "              'tests/operations/test_records.py',",
+          "              'tests/operations/test_provider_records.py',",
+          "              'tests/ui/test_operations_dialog.py',",
+          "              'tests/e2e/test_operations_cli.py',",
+          "              'tests/ui/test_desktop_handlers.py',",
+          "              'tests/e2e/test_provider_transcription.py',",
+          "              'tests/ui/test_provider_transcription.py',",
+          "              'tests/reader/test_voice_preferences.py',",
+          "              'tests/audio/test_production_extensions.py',",
+          "              'tests/audio/test_music_directions.py',",
+          "              'tests/packaging/test_word_binding_inventory.py'"
+        ],
+        "added": [
+          "              'tests/ui/test_silence_review.py'"
+        ]
+      },
+      {
+        "start": 1372,
+        "removed": [
+          "          & $python -I -B -c \"import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_windows_installed_binding_has_exact_version_license_and_dynamic_active_object_api','test_optional_extra_excludes_other_platforms_and_keeps_base_dependencies_passive','test_current_completed_render_is_inspected_without_engine_or_output_mutation','test_actual_completed_pcm_flows_through_current_studio_worker_and_saved_report','test_zero_pauses_preserve_engine_arguments_utterance_slices_and_saved_bytes','test_actual_graphic_equalizer_changes_only_selected_frequency_bands','test_actual_installed_detector_model_code_and_notice_match_reviewed_admission','test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence','test_actual_manual_override_never_loads_or_executes_language_detector','test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-18]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-54]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))\" | Tee-Object 'ci-results/full-bundle-workflows.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c \"import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_current_completed_render_is_inspected_without_engine_or_output_mutation','test_actual_completed_pcm_flows_through_current_studio_worker_and_saved_report','test_zero_pauses_preserve_engine_arguments_utterance_slices_and_saved_bytes','test_actual_graphic_equalizer_changes_only_selected_frequency_bands','test_actual_installed_detector_model_code_and_notice_match_reviewed_admission','test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence','test_actual_manual_override_never_loads_or_executes_language_detector','test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-18]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-54]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))\" | Tee-Object 'ci-results/full-bundle-workflows.json'"
+        ]
+      },
+      {
+        "start": 1850,
+        "removed": [
+          "            tests/operations/test_records.py",
+          "            tests/operations/test_provider_records.py",
+          "            tests/e2e/test_provider_transcription.py",
+          "            tests/ui/test_provider_transcription.py",
+          "            tests/reader/test_voice_preferences.py",
+          "            tests/audio/test_production_extensions.py",
+          "            tests/audio/test_music_directions.py",
+          "            tests/audio/test_audio_backup.py",
+          "            tests/acquisition/test_providers.py",
+          "            tests/acquisition/test_acquisition_security.py",
+          "            tests/acquisition/test_acquisition_workflow.py",
+          "            tests/acquisition/test_acquisition_cli.py",
+          "            tests/ui/test_native_acquisition.py::test_openalex_named_control_is_passive_and_keeps_existing_defaults",
+          "            tests/ui/test_native_acquisition.py::test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi",
+          "            tests/ui/test_native_acquisition.py::test_openalex_selection_change_revokes_queued_preview",
+          "            tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults",
+          "            tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save",
+          "            tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent",
+          "            tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review",
+          "            tests/packaging/test_word_binding_inventory.py"
+        ],
+        "added": []
+      },
+      {
+        "start": 1883,
+        "removed": [
+          "          if [[ \"${#suites[@]}\" -ne 210 || \"${#serial_suites[@]}\" -ne 2 || $((${#parallel_suites[@]} + ${#serial_suites[@]})) -ne \"${#suites[@]}\" ]]; then"
+        ],
+        "added": [
+          "          if [[ \"${#suites[@]}\" -ne 190 || \"${#serial_suites[@]}\" -ne 2 || $((${#parallel_suites[@]} + ${#serial_suites[@]})) -ne \"${#suites[@]}\" ]]; then"
+        ]
+      },
+      {
+        "start": 1896,
+        "removed": [
+          "          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt"
+        ],
+        "added": [
+          "          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "sha256": "2b57f3ecc2219feaad8af77789f2fb923ce5327674f1f7dd9eece87216239301",
+    "bytes": 20461,
+    "preimage": "2f6105d188f6d58c978787eac49e073d9f023fde",
+    "inverse": [
+      {
+        "start": 106,
+        "removed": [
+          "            & $python -I -B -c \"import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(19,'2.4.6'),'windows-semantic':(55,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0' and actual['comtypes']=='1.5.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))\" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json"
+        ],
+        "added": [
+          "            & $python -I -B -c \"import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(18,'2.4.6'),'windows-semantic':(54,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))\" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json"
+        ]
+      },
+      {
+        "start": 156,
+        "removed": [
+          "          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58) { throw 'Required suite inventory differs.' }"
+        ],
+        "added": [
+          "          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35) { throw 'Required suite inventory differs.' }"
+        ]
+      },
+      {
+        "start": 161,
+        "removed": [
+          "          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ],
+        "added": [
+          "          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ]
+      },
+      {
+        "start": 172,
+        "removed": [
+          "          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58) { throw 'Required suite inventory differs.' }"
+        ],
+        "added": [
+          "          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35) { throw 'Required suite inventory differs.' }"
+        ]
+      },
+      {
+        "start": 177,
+        "removed": [
+          "          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ],
+        "added": [
+          "          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+        ]
+      },
+      {
+        "start": 183,
+        "removed": [
+          "      - name: Require explicit synthetic transcription loopback in both origins",
+          "        if: always() && steps.identity_before.outcome == 'success'",
+          "        timeout-minutes: 4",
+          "        run: |",
+          "          & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object current-completion-results/transcription-http-source.txt",
+          "          $sourceStatus = $LASTEXITCODE",
+          "          & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object current-completion-results/transcription-http-installed.txt",
+          "          $installedStatus = $LASTEXITCODE",
+          "          if ($sourceStatus -ne 0 -or $installedStatus -ne 0) { exit 1 }"
+        ],
+        "added": []
+      },
+      {
+        "start": 212,
+        "removed": [
+          "      - name: Exercise current native reviewed transcription in both origins",
+          "        if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'",
+          "        timeout-minutes: 8",
+          "        run: |",
+          "          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_provider_transcription_smoke.py --source . --report current-completion-results/native-transcription-source.json 2>&1 | Tee-Object current-completion-results/native-transcription-source.txt",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
+          "          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_provider_transcription_smoke.py --expect-installed --report current-completion-results/native-transcription-installed.json 2>&1 | Tee-Object current-completion-results/native-transcription-installed.txt",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
+          "          & $env:CARR_CURRENT_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object current-completion-results/native-operation-identities.txt",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ],
+        "added": []
+      },
+      {
+        "start": 225,
+        "removed": [
+          "          & $env:CARR_CURRENT_PYTHON -I -B -c \"import json,pathlib; root=pathlib.Path('current-completion-results'); read=lambda name: [json.loads(line) for line in (root/name).read_text(encoding='utf-8-sig').splitlines() if line.lstrip().startswith('{')]; live=read('native-live-reading.txt')[-1]; effects=read('native-effects.txt')[-1]; source=json.loads((root/'native-ocr-source.json').read_text()); installed=json.loads((root/'native-ocr-installed.json').read_text()); assert live['status']=='PASS' and len(live['checks'])==len(set(live['checks']))==47 and live['actual_sapi_pcm']; assert effects['status']=='PASS' and effects['checks']==196; assert source['result']==installed['result']=='PASS' and source['check_count']==28 and installed['check_count']==26 and len(source['source_sha256'])==len(installed['source_sha256'])==6; silence_source=json.loads((root/'native-silence-source.json').read_text()); silence_installed=json.loads((root/'native-silence-installed.json').read_text()); assert silence_source['mode']=='source' and silence_installed['mode']=='installed'; assert all(x['schema']=='carr-native-silence-review/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==26 and len(x['origins'])==8 and x['origins']==x['origins_after'] and x['actual_current_pcm']=='EXECUTED' and x['manual_nvda']=='NOT_RUN' for x in (silence_source,silence_installed)); transcription_source=json.loads((root/'native-transcription-source.json').read_text()); transcription_installed=json.loads((root/'native-transcription-installed.json').read_text()); assert transcription_source['mode']=='source' and transcription_installed['mode']=='installed'; assert all(x['schema']=='carr-native-provider-transcription/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==29 and len(x['origins'])==9 and x['origins']==x['origins_after'] and x['existing_worker_broker_ledger']=='EXECUTED' and x['metrics']['synthetic_provider_requests']==1 and x['metrics']['explicit_approvals']==2 and x['actual_remote_api']=='NOT_RUN' and x['manual_nvda']=='NOT_RUN' for x in (transcription_source,transcription_installed)); operations=read('native-operation-identities.txt')[-1]; assert operations['status']==operations['saved_identity_inspection']==operations['readonly_identity_focus']=='PASS'; print(json.dumps(dict(status='PASS',transcription_source_checks=29,transcription_installed_checks=29,saved_identity_inspection='PASS',live_reading_checks=47,effect_control_checks=196,ocr_source_checks=28,ocr_installed_checks=26,silence_source_checks=26,silence_installed_checks=26,nvda='NOT_RUN',physical_listening='NOT_RUN')))\" 2>&1 | Tee-Object current-completion-results/native-required-summary.json"
+        ],
+        "added": [
+          "          & $env:CARR_CURRENT_PYTHON -I -B -c \"import json,pathlib; root=pathlib.Path('current-completion-results'); read=lambda name: [json.loads(line) for line in (root/name).read_text(encoding='utf-8-sig').splitlines() if line.lstrip().startswith('{')]; live=read('native-live-reading.txt')[-1]; effects=read('native-effects.txt')[-1]; source=json.loads((root/'native-ocr-source.json').read_text()); installed=json.loads((root/'native-ocr-installed.json').read_text()); assert live['status']=='PASS' and len(live['checks'])==len(set(live['checks']))==41 and live['actual_sapi_pcm']; assert effects['status']=='PASS' and effects['checks']==182; assert source['result']==installed['result']=='PASS' and source['check_count']==28 and installed['check_count']==26 and len(source['source_sha256'])==len(installed['source_sha256'])==6; silence_source=json.loads((root/'native-silence-source.json').read_text()); silence_installed=json.loads((root/'native-silence-installed.json').read_text()); assert silence_source['mode']=='source' and silence_installed['mode']=='installed'; assert all(x['schema']=='carr-native-silence-review/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==26 and len(x['origins'])==8 and x['origins']==x['origins_after'] and x['actual_current_pcm']=='EXECUTED' and x['manual_nvda']=='NOT_RUN' for x in (silence_source,silence_installed)); print(json.dumps(dict(status='PASS',live_reading_checks=41,effect_control_checks=182,ocr_source_checks=28,ocr_installed_checks=26,silence_source_checks=26,silence_installed_checks=26,nvda='NOT_RUN',physical_listening='NOT_RUN')))\" 2>&1 | Tee-Object current-completion-results/native-required-summary.json"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-audio.yml",
+    "sha256": "593fd3d53c6975d079a8f942ce364f4af10ea95e868a8afbc53d2bbe3d94624b",
+    "bytes": 14831,
+    "preimage": "6c37088d4d6053edba43fad9e24cd398fa722b88",
+    "inverse": [
+      {
+        "start": 119,
+        "removed": [
+          "          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/audio/test_capture_ownership.py tests/audio/test_owned_audio_processes.py tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/ui/test_recording_dialog.py tests/ui/test_operation_progress.py tests/ui/test_audio_clips.py tests/ui/test_audio_publication.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_publication_fsync.py tests/audio/test_clips.py tests/audio/test_effect_editing.py tests/ui/test_audio_effect_editing.py tests/audio/test_master_effects.py tests/reader/test_live_speech.py tests/ui/test_live_reading.py tests/storage/test_live_reading_backup.py tests/storage/test_optional_backup_roots.py tests/reader/test_media_overlay.py tests/reader/test_publication_state.py tests/ui/test_media_overlay.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/reader/test_pacing.py tests/ui/test_paced_reading.py tests/ui/test_paced_reader_hooks.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/reader/test_speech_normalization.py tests/ui/test_speech_preparation.py tests/ui/test_speech_preparation_hooks.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_plans.py tests/storage/test_book_audio_backup.py tests/ui/test_book_batch_dialog.py tests/conversion/test_calibre_selection.py tests/conversion/test_calibre_process_ownership.py tests/assistant/test_typed_local_tools.py tests/assistant/test_scheduling.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/storage/test_scoped_locator_capacity.py tests/packaging/test_library_corpus_benchmark.py tests/audio/test_book_batch.py tests/assistant/test_translation_structure.py tests/ui/test_translation_structure.py tests/test_translation_cli.py tests/storage/test_translation_structure_backup.py tests/test_open_existing_library.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py tests/audio/test_silence_review.py tests/ui/test_silence_review.py tests/e2e/test_provider_transcription.py tests/ui/test_provider_transcription.py tests/ui/test_desktop_handlers.py tests/reader/test_voice_preferences.py tests/audio/test_production_extensions.py tests/audio/test_music_directions.py tests/audio/test_audio_backup.py tests/packaging/test_word_binding_inventory.py 2>&1 | Tee-Object audio-ci-results/strict-recording-controls.txt"
+        ],
+        "added": [
+          "          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/audio/test_capture_ownership.py tests/audio/test_owned_audio_processes.py tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/ui/test_recording_dialog.py tests/ui/test_operation_progress.py tests/ui/test_audio_clips.py tests/ui/test_audio_publication.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_publication_fsync.py tests/audio/test_clips.py tests/audio/test_effect_editing.py tests/ui/test_audio_effect_editing.py tests/audio/test_master_effects.py tests/reader/test_live_speech.py tests/ui/test_live_reading.py tests/storage/test_live_reading_backup.py tests/storage/test_optional_backup_roots.py tests/reader/test_media_overlay.py tests/reader/test_publication_state.py tests/ui/test_media_overlay.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/reader/test_pacing.py tests/ui/test_paced_reading.py tests/ui/test_paced_reader_hooks.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/reader/test_speech_normalization.py tests/ui/test_speech_preparation.py tests/ui/test_speech_preparation_hooks.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_plans.py tests/storage/test_book_audio_backup.py tests/ui/test_book_batch_dialog.py tests/conversion/test_calibre_selection.py tests/conversion/test_calibre_process_ownership.py tests/assistant/test_typed_local_tools.py tests/assistant/test_scheduling.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/storage/test_scoped_locator_capacity.py tests/packaging/test_library_corpus_benchmark.py tests/audio/test_book_batch.py tests/assistant/test_translation_structure.py tests/ui/test_translation_structure.py tests/test_translation_cli.py tests/storage/test_translation_structure_backup.py tests/test_open_existing_library.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py tests/audio/test_silence_review.py tests/ui/test_silence_review.py 2>&1 | Tee-Object audio-ci-results/strict-recording-controls.txt"
+        ]
+      },
+      {
+        "start": 154,
+        "removed": [
+          "          python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object audio-ci-results/local-translation-http.txt"
+        ],
+        "added": [
+          "          python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object audio-ci-results/local-translation-http.txt"
+        ]
+      },
+      {
+        "start": 157,
+        "removed": [
+          "      - name: Exercise installed native reviewed transcription without a paid API",
+          "        timeout-minutes: 4",
+          "        run: |",
+          "          python -I -B scripts/windows_provider_transcription_smoke.py --expect-installed --report audio-ci-results/native-transcription.json 2>&1 | Tee-Object audio-ci-results/native-transcription.txt",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ],
+        "added": []
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-publication.yml",
+    "sha256": "90e42c5ea9860097c34728284049a50a3df7ec57fe6d298e453140707c543e23",
+    "bytes": 12706,
+    "preimage": "e426f960d28b9e38a486dc400fe816801209cd4f",
+    "inverse": [
+      {
+        "start": 49,
+        "removed": [
+          "      - name: Build the source-bound wheel and install the reviewed 55-pin runtime"
+        ],
+        "added": [
+          "      - name: Build the source-bound wheel and install the unchanged 54-pin runtime"
+        ]
+      },
+      {
+        "start": 84,
+        "removed": [
+          "          assert len(pins) == 55 and actual == pins"
+        ],
+        "added": [
+          "          assert len(pins) == 54 and actual == pins"
+        ]
+      },
+      {
+        "start": 87,
+        "removed": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-55-pins.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-54-pins.json'"
+        ]
+      },
+      {
+        "start": 92,
+        "removed": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-55-pins-after-test-tools.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-54-pins-after-test-tools.json'"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-managed-update.yml",
+    "sha256": "b6e29d79707f15c2304ac30461402a3d60c9029a4e29569bea9dd400ca3e9dfa",
+    "bytes": 16700,
+    "preimage": "4a3d9493c8d551fdd101d97327a907101d80b3df",
+    "inverse": [
+      {
+        "start": 77,
+        "removed": [
+          "          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Historical A: 17 pinned core wheels; current B: 19 pinned core wheels including the reviewed detector and optional Word binding; current 55-wheel semantic profile is qualified separately'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')"
+        ],
+        "added": [
+          "          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Historical A: 17 pinned core wheels; current B: 18 pinned core wheels including the reviewed detector; current 54-wheel semantic profile is qualified separately'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')"
+        ]
+      },
+      {
+        "start": 155,
+        "removed": [
+          "              $expectedPinCount = if ($label -eq 'a') { 17 } else { 19 }"
+        ],
+        "added": [
+          "              $expectedPinCount = if ($label -eq 'a') { 17 } else { 18 }"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/scripts/current_completion_suites.json",
+    "sha256": "1be0d8df31afa16258a139c3c016d22b54cc78ba71f2cdb043b7664d3870aa63",
+    "bytes": 3051,
+    "preimage": "074cd0e3046fa5e4ecee2249ba58935e87ceaf92",
+    "inverse": [
+      {
+        "start": 35,
+        "removed": [
+          "  \"tests/ui/test_silence_review.py\",",
+          "  \"tests/operations/test_records.py\",",
+          "  \"tests/operations/test_provider_records.py\",",
+          "  \"tests/ui/test_operations_dialog.py\",",
+          "  \"tests/e2e/test_operations_cli.py\",",
+          "  \"tests/ui/test_desktop_handlers.py\",",
+          "  \"tests/e2e/test_provider_transcription.py\",",
+          "  \"tests/ui/test_provider_transcription.py\",",
+          "  \"tests/reader/test_voice_preferences.py\",",
+          "  \"tests/audio/test_production_extensions.py\",",
+          "  \"tests/audio/test_music_directions.py\",",
+          "  \"tests/audio/test_audio_backup.py\",",
+          "  \"tests/acquisition/test_providers.py\",",
+          "  \"tests/acquisition/test_acquisition_security.py\",",
+          "  \"tests/acquisition/test_acquisition_workflow.py\",",
+          "  \"tests/acquisition/test_acquisition_cli.py\",",
+          "  \"tests/ui/test_native_acquisition.py::test_openalex_named_control_is_passive_and_keeps_existing_defaults\",",
+          "  \"tests/ui/test_native_acquisition.py::test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi\",",
+          "  \"tests/ui/test_native_acquisition.py::test_openalex_selection_change_revokes_queued_preview\",",
+          "  \"tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults\",",
+          "  \"tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save\",",
+          "  \"tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent\",",
+          "  \"tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review\",",
+          "  \"tests/packaging/test_word_binding_inventory.py\""
+        ],
+        "added": [
+          "  \"tests/ui/test_silence_review.py\""
+        ]
+      }
+    ]
+  }
+]

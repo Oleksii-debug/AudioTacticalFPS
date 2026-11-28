@@ -201,3 +201,58 @@ def test_graphic_equalizer_numeric_fields_preserve_omitted_zero_settings_and_byp
                              enabled=False)
     assert len(effect_fields('graphic_equalizer', fields).parameters) == 10
     assert all(spec['label'].endswith('Hz band gain') for spec in definitions.values())
+
+
+def test_music_native_fields_use_the_single_typed_direction_policy():
+    from dataclasses import asdict
+    from carr_library.audio.models import MusicDirection
+    values = {name: str(value) for name, value in asdict(MusicDirection()).items()}
+    assert audio_effects.music_direction_fields(values) == MusicDirection()
+    changed = {**values, 'genre': 'classical', 'instrumentation': 'strings',
+               'key': 'D', 'mode': 'minor', 'meter': '3/4', 'intensity': '.4'}
+    assert audio_effects.music_direction_fields(changed) == MusicDirection(
+        'classical', 'strings', 'D', 'minor', '3/4', .4)
+
+
+@pytest.mark.parametrize('name,value', [('intensity', 'nan'), ('fade_in', '-1'), ('fade_out', '61'),
+                                      ('meter', '7/8'), ('key', 'H'), ('genre', 'command'),
+                                      ('instrumentation', '../model'), ('intensity', 1)])
+def test_native_direction_fields_refuse_untyped_or_unbounded_choices(name, value):
+    from dataclasses import asdict
+    from carr_library.audio.models import MusicDirection
+    values = {field: str(current) for field, current in asdict(MusicDirection()).items()}
+    values[name] = value
+    with pytest.raises(ValueError):
+        audio_effects.music_direction_fields(values)
+
+
+def test_native_routing_requires_explicit_centered_pan_and_typed_mono_choice():
+    from carr_library.audio.models import Role
+    original = Role('Alice', pan=.25)
+    with pytest.raises(ValueError, match='centered'):
+        audio_effects.route_fields(original, 'left', '1', '.25')
+    selected = audio_effects.route_fields(original, 'left', '1', '0')
+    assert selected.route == 'left' and selected.stem_channels == 1 and selected.pan == 0
+    assert original.pan == .25 and original.route == 'stereo'
+
+
+@pytest.mark.parametrize('scope', ['scene', 'music', 'routing'])
+def test_existing_studio_accepts_one_explicit_extension_as_one_undoable_draft_edit(dialog, monkeypatch, scope):
+    from carr_library.audio.models import MusicCue, MusicDirection
+    window, errors, messages, refreshed = dialog
+    original = window.controller.script
+    def accept(parent, editor, **options):
+        if scope == 'scene':
+            editor.add(('scene', editor.plan.scenes[0].id), Effect('gain', (('gain_db', -2),)))
+            editor.set_scene_mix(editor.plan.scenes[0].id, .5)
+        elif scope == 'music':
+            editor.set_music(editor.plan.scenes[0].id, MusicCue(direction=MusicDirection(key='D')))
+        else:
+            editor.set_route('Narrator', 'left', 1)
+        return editor.script()
+    monkeypatch.setattr(audio_effects, 'show_effect_editor', accept)
+    AudioStudioDialog.add_effect(window)
+    assert errors == [] and len(refreshed) == 1 and messages
+    assert window.controller.draft.source_text == original
+    assert len(window.controller.draft.edits) == 1
+    assert window.controller.draft.undo() and window.controller.script == original

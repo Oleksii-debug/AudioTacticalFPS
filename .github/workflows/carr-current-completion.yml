@@ -104,7 +104,7 @@ jobs:
           & $python -m pip list --format=json | Set-Content current-completion-results/installed-packages.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($IsWindows) {
-            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(18,'2.4.6'),'windows-semantic':(54,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
+            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(19,'2.4.6'),'windows-semantic':(55,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0' and actual['comtypes']=='1.5.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           "CARR_CURRENT_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -154,12 +154,12 @@ jobs:
         timeout-minutes: 20
         run: |
           $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
-          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35) { throw 'Required suite inventory differs.' }
+          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58) { throw 'Required suite inventory differs.' }
           $serialInventory = @(Get-Content scripts/ocr_acceptance_serial_suites.json -Raw | ConvertFrom-Json)
           if ($serialInventory.Count -ne 8 -or @($serialInventory | Select-Object -Unique).Count -ne 8) { throw 'OCR scheduling inventory differs.' }
           $serialSuites = @($suites | Where-Object { $_ -in $serialInventory })
           $parallelSuites = @($suites | Where-Object { $_ -notin $serialInventory })
-          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
+          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
           & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 3 @parallelSuites 2>&1 | Tee-Object 'current-completion-results/source-suites.txt'
           $parallelStatus = $LASTEXITCODE
           & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 1 @serialSuites 2>&1 | Tee-Object -Append 'current-completion-results/source-suites.txt'
@@ -170,17 +170,26 @@ jobs:
         timeout-minutes: 20
         run: |
           $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
-          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35) { throw 'Required suite inventory differs.' }
+          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58) { throw 'Required suite inventory differs.' }
           $serialInventory = @(Get-Content scripts/ocr_acceptance_serial_suites.json -Raw | ConvertFrom-Json)
           if ($serialInventory.Count -ne 8 -or @($serialInventory | Select-Object -Unique).Count -ne 8) { throw 'OCR scheduling inventory differs.' }
           $serialSuites = @($suites | Where-Object { $_ -in $serialInventory })
           $parallelSuites = @($suites | Where-Object { $_ -notin $serialInventory })
-          if ($suites.Count -ne 35 -or @($suites | Select-Object -Unique).Count -ne 35 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
+          if ($suites.Count -ne 58 -or @($suites | Select-Object -Unique).Count -ne 58 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
           & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 3 @parallelSuites 2>&1 | Tee-Object 'current-completion-results/installed-suites.txt'
           $parallelStatus = $LASTEXITCODE
           & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 @serialSuites 2>&1 | Tee-Object -Append 'current-completion-results/installed-suites.txt'
           $serialStatus = $LASTEXITCODE
           if ($parallelStatus -ne 0 -or $serialStatus -ne 0) { exit 1 }
+      - name: Require explicit synthetic transcription loopback in both origins
+        if: always() && steps.identity_before.outcome == 'success'
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object current-completion-results/transcription-http-source.txt
+          $sourceStatus = $LASTEXITCODE
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object current-completion-results/transcription-http-installed.txt
+          $installedStatus = $LASTEXITCODE
+          if ($sourceStatus -ne 0 -or $installedStatus -ne 0) { exit 1 }
       - name: Exercise current native reading, effect controls and OCR in both origins
         if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'
         timeout-minutes: 8
@@ -201,10 +210,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_studio_silence_smoke.py --expect-installed --report current-completion-results/native-silence-installed.json 2>&1 | Tee-Object current-completion-results/native-silence-installed.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise current native reviewed transcription in both origins
+        if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'
+        timeout-minutes: 8
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_provider_transcription_smoke.py --source . --report current-completion-results/native-transcription-source.json 2>&1 | Tee-Object current-completion-results/native-transcription-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/windows_provider_transcription_smoke.py --expect-installed --report current-completion-results/native-transcription-installed.json 2>&1 | Tee-Object current-completion-results/native-transcription-installed.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object current-completion-results/native-operation-identities.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete native receipts for every added control
         if: always() && runner.os == 'Windows' && steps.identity_before.outcome == 'success'
         run: |
-          & $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; root=pathlib.Path('current-completion-results'); read=lambda name: [json.loads(line) for line in (root/name).read_text(encoding='utf-8-sig').splitlines() if line.lstrip().startswith('{')]; live=read('native-live-reading.txt')[-1]; effects=read('native-effects.txt')[-1]; source=json.loads((root/'native-ocr-source.json').read_text()); installed=json.loads((root/'native-ocr-installed.json').read_text()); assert live['status']=='PASS' and len(live['checks'])==len(set(live['checks']))==41 and live['actual_sapi_pcm']; assert effects['status']=='PASS' and effects['checks']==182; assert source['result']==installed['result']=='PASS' and source['check_count']==28 and installed['check_count']==26 and len(source['source_sha256'])==len(installed['source_sha256'])==6; silence_source=json.loads((root/'native-silence-source.json').read_text()); silence_installed=json.loads((root/'native-silence-installed.json').read_text()); assert silence_source['mode']=='source' and silence_installed['mode']=='installed'; assert all(x['schema']=='carr-native-silence-review/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==26 and len(x['origins'])==8 and x['origins']==x['origins_after'] and x['actual_current_pcm']=='EXECUTED' and x['manual_nvda']=='NOT_RUN' for x in (silence_source,silence_installed)); print(json.dumps(dict(status='PASS',live_reading_checks=41,effect_control_checks=182,ocr_source_checks=28,ocr_installed_checks=26,silence_source_checks=26,silence_installed_checks=26,nvda='NOT_RUN',physical_listening='NOT_RUN')))" 2>&1 | Tee-Object current-completion-results/native-required-summary.json
+          & $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; root=pathlib.Path('current-completion-results'); read=lambda name: [json.loads(line) for line in (root/name).read_text(encoding='utf-8-sig').splitlines() if line.lstrip().startswith('{')]; live=read('native-live-reading.txt')[-1]; effects=read('native-effects.txt')[-1]; source=json.loads((root/'native-ocr-source.json').read_text()); installed=json.loads((root/'native-ocr-installed.json').read_text()); assert live['status']=='PASS' and len(live['checks'])==len(set(live['checks']))==47 and live['actual_sapi_pcm']; assert effects['status']=='PASS' and effects['checks']==196; assert source['result']==installed['result']=='PASS' and source['check_count']==28 and installed['check_count']==26 and len(source['source_sha256'])==len(installed['source_sha256'])==6; silence_source=json.loads((root/'native-silence-source.json').read_text()); silence_installed=json.loads((root/'native-silence-installed.json').read_text()); assert silence_source['mode']=='source' and silence_installed['mode']=='installed'; assert all(x['schema']=='carr-native-silence-review/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==26 and len(x['origins'])==8 and x['origins']==x['origins_after'] and x['actual_current_pcm']=='EXECUTED' and x['manual_nvda']=='NOT_RUN' for x in (silence_source,silence_installed)); transcription_source=json.loads((root/'native-transcription-source.json').read_text()); transcription_installed=json.loads((root/'native-transcription-installed.json').read_text()); assert transcription_source['mode']=='source' and transcription_installed['mode']=='installed'; assert all(x['schema']=='carr-native-provider-transcription/1' and x['status']=='PASS' and len(x['checks'])==len(set(x['checks']))==29 and len(x['origins'])==9 and x['origins']==x['origins_after'] and x['existing_worker_broker_ledger']=='EXECUTED' and x['metrics']['synthetic_provider_requests']==1 and x['metrics']['explicit_approvals']==2 and x['actual_remote_api']=='NOT_RUN' and x['manual_nvda']=='NOT_RUN' for x in (transcription_source,transcription_installed)); operations=read('native-operation-identities.txt')[-1]; assert operations['status']==operations['saved_identity_inspection']==operations['readonly_identity_focus']=='PASS'; print(json.dumps(dict(status='PASS',transcription_source_checks=29,transcription_installed_checks=29,saved_identity_inspection='PASS',live_reading_checks=47,effect_control_checks=196,ocr_source_checks=28,ocr_installed_checks=26,silence_source_checks=26,silence_installed_checks=26,nvda='NOT_RUN',physical_listening='NOT_RUN')))" 2>&1 | Tee-Object current-completion-results/native-required-summary.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reverify exact source, wheel payload and installed RECORD after execution
         if: always() && steps.identity_before.outcome == 'success'

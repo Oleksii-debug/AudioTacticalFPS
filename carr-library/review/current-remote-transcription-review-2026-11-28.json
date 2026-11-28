@@ -1,0 +1,113 @@
+{
+  "schema": "carr-reuse-and-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "source_tree": "3e9151b01504ee89506f690252b25f2808bc6489",
+  "requirement": "Current V3-11 explicit remote speech transcription through existing providers and shared owners",
+  "new_runtime_owner": false,
+  "new_job_store": false,
+  "inputs": {
+    "format": "PCM16 RIFF/RF64 WAV",
+    "minimum_seconds": 0.1,
+    "maximum_bytes": 33554432,
+    "channels": [
+      1,
+      2
+    ],
+    "sample_rate": [
+      8000,
+      192000
+    ],
+    "model_ids": [
+      "scribe_v2",
+      "scribe_v3"
+    ],
+    "language": "auto or two/three lowercase letters"
+  },
+  "response_bounds": {
+    "bytes": 8388608,
+    "word_entries": 50000,
+    "transcript_utf8_bytes": 1048576,
+    "total_entry_text_utf8_bytes": 1048576
+  },
+  "reuse": [
+    "Exact current verified-reader WAV parser body shared with immutable bytes",
+    "Existing ProviderProfile, DirectTransport, ProviderGateway, account-bound vault and BudgetLedger",
+    "Existing ConnectionsController recoverable no-clobber result export",
+    "Existing per-library ResourceBroker and root/policy authority",
+    "Existing DesktopFrame.run_job with reviewed settled(False) source-owner cleanup; no new executor",
+    "Existing strict ci_check offline/loopback policy with one exact authorized selector"
+  ],
+  "compatibility": [
+    "Original text ProviderRequest and CAPABILITIES unchanged",
+    "Original non-STT profiles, wire formats, transport defaults and method calls remain unchanged",
+    "Default wav_info results and all old parser checks retained",
+    "Existing budget ledger schema, approval and retry/reconciliation rules unchanged"
+  ],
+  "shared_identity": "One run UUID is admitted as provider:<UUID> and passed only by the typed STT caller to the same existing ledger operation ID. Preview uses ephemeral provider-stt IDs.",
+  "host_dependency": {
+    "source": "e5a07847826b94f7bd67929bbed02dd3dcbc3e68",
+    "tree": "1da84adf6a48a50d4b514297afb28497f9b838c6",
+    "semantics": "settled(False) detaches old STT flow; delivered=True follows done/failed and permits preview->paid phase."
+  },
+  "tests": {
+    "status": "NOT_RUN",
+    "portable": [
+      {
+        "path": "tests/e2e/test_provider_transcription.py",
+        "planned": 106
+      },
+      {
+        "path": "tests/ui/test_provider_transcription.py",
+        "planned": 20
+      }
+    ],
+    "explicit_loopback": {
+      "path": "tests/loopback/test_provider_transcription_http.py",
+      "planned": 16,
+      "scope": "Actual numeric-loopback HTTP framing; DNS/TLS/vault/provider responses controlled; no public or paid API."
+    },
+    "existing_policy": "tests/packaging/test_ci_check.py retains all old tests/assertions and extends its existing selector exercise."
+  },
+  "native": {
+    "path": "scripts/windows_provider_transcription_smoke.py",
+    "schema": "carr-native-provider-transcription/1",
+    "arguments": "(--source . | --expect-installed) [--report PATH]",
+    "planned_unique_checks": 29,
+    "module_origins": 9,
+    "watchdog_seconds": 180,
+    "real": "Current native Settings/form controls, desktop worker, broker, PCM parser, ledger and create-only export",
+    "controlled": "Picker/consent decisions, provider transport, credential vault",
+    "not_run": [
+      "Paid remote API",
+      "Actual account and OS vault",
+      "Microphone capture",
+      "Recognition accuracy",
+      "Manual NVDA"
+    ]
+  },
+  "peers": {
+    "audio_core": "CLEAR on a1483cecedde76b6dd8eb6d0844e66e702d313be; no parser or gateway change afterward except root-owned service/controller binding refinements",
+    "parent": "Source/UI refinement requests implemented: current root/store/policy, same ledger/reservation identity and existing host settlement",
+    "audio_final": {
+      "verdict": "CLEAR",
+      "tree": "a6cb84b79bca9f4e7e92398abaa3159cea5d9cec",
+      "review_blob": "eb64f5d30269e619a131408f92a5caf6b9106adf",
+      "scope": "Final same-root service/controller/broker guards, one actual ledger/reservation UUID, new tests and actual-current native API/worker/lifetime",
+      "execution": "NOT_RUN"
+    }
+  },
+  "official": [
+    {
+      "url": "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
+      "reviewed_utc_date": "2026-11-28"
+    },
+    {
+      "url": "https://elevenlabs.io/docs/api-reference/speech-to-text/convert.md",
+      "reviewed_utc_date": "2026-11-28"
+    }
+  ],
+  "composition_note": "Audio's route_channels-only ffmpeg hunk on 4b8838 is disjoint from this exact wav_info parser extraction; compose both hunks rather than overwrite either.",
+  "source_inverse": "current-remote-transcription-inverse-2026-11-28.json",
+  "execution": "None. A planned case count is not observed qualification."
+}

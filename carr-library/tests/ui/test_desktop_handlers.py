@@ -1070,6 +1070,9 @@ def test_old_library_job_callback_cannot_touch_new_window_state(classes, tmp_pat
     value.run_job('Old scope', lambda: None, received.append)
     future.set_result({'state': 'complete'})
     value.library = SimpleNamespace(root=tmp_path / 'new')
+    # A newer live operation now owns this same host's controls and progress.
+    # Same-old-job cleanup on a root change is tested separately below.
+    value._host_job_owner = object()
     value.report.reset_mock()
     value.cancel_button.reset_mock()
     classes[1].pop()()
@@ -1186,3 +1189,170 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         done.assert_called_once_with({'state': 'complete'})
         failed.assert_not_called()
         assert output.read_bytes() == b'One actual publication'
+
+
+
+@pytest.mark.parametrize('result_kind', ['success', 'error'])
+@pytest.mark.parametrize('change', ['app', 'root'])
+def test_same_live_host_settles_controls_after_library_change_without_delivering_old_outcome(classes, result_kind, change):
+    value = frame(classes)
+    value.library = SimpleNamespace(root=Path('/first-library'))
+    future = Future()
+    value.executor.submit.return_value = future
+    done, failed, settled = Mock(), Mock(), Mock()
+    value.run_job('Owned task', lambda: None, done, failed, settled=settled)
+    if change == 'app':
+        value.library = SimpleNamespace(root=Path('/second-library'))
+    else:
+        value.library.root = Path('/second-library')
+    value.report.reset_mock()
+    if result_kind == 'success':
+        future.set_result('private old result')
+    else:
+        future.set_exception(ValueError('private old failure'))
+    classes[1].pop()()
+    assert not value.working and not value.busy and value._host_job_owner is None
+    value.choice.Enable.assert_called_once()
+    value.book.Enable.assert_called_once()
+    value.cancel_button.Disable.assert_called_once()
+    done.assert_not_called()
+    failed.assert_not_called()
+    value.report.assert_not_called()
+    settled.assert_called_once_with(False)
+
+
+def test_old_host_delivery_never_cleans_controls_or_progress_of_a_newer_job(classes):
+    value = frame(classes)
+    first, second = Future(), Future()
+    value.executor.submit.side_effect = [first, second]
+    old_done, new_done, old_settled = Mock(), Mock(), Mock()
+    value.run_job('First', lambda: None, old_done, settled=old_settled)
+    first.set_result('old')
+    # Model an already acknowledged old job whose delayed native callback has
+    # not yet been drained; the second task owns the same live frame now.
+    value._finish_job_controls()
+    value.run_job('Second', lambda: None, new_done)
+    marker = value._host_job_owner
+    value.choice.Enable.reset_mock()
+    value.cancel_button.Disable.reset_mock()
+    value.report.reset_mock()
+    classes[1].pop(0)()
+    assert value.working and value.busy and value._host_job_owner is marker
+    value.choice.Enable.assert_not_called()
+    value.cancel_button.Disable.assert_not_called()
+    old_done.assert_not_called()
+    old_settled.assert_called_once_with(False)
+    value.report.assert_not_called()
+    second.set_result('current')
+    classes[1].pop(0)()
+    new_done.assert_called_once_with('current')
+    assert not value.working and not value.busy
+
+
+def test_normal_settlement_observer_follows_result_and_cannot_replace_a_committed_outcome(classes):
+    value = frame(classes)
+    future = Future()
+    value.executor.submit.return_value = future
+    seen = []
+    def settled(delivered):
+        seen.append(('settled', delivered))
+        raise RuntimeError('observer only')
+    value.run_job('Commit', lambda: None, lambda result: seen.append(('result', result)), settled=settled)
+    future.set_result('durable')
+    classes[1].pop()()
+    assert seen == [('result', 'durable'), ('settled', True)]
+    assert not value.working and value._host_job_owner is None
+    assert 'observer only' not in repr(value.report.call_args_list)
+
+
+def test_actual_host_worker_changes_library_without_blocking_foreground_or_leaving_it_disabled(classes):
+    from concurrent.futures import ThreadPoolExecutor
+    value = frame(classes)
+    value.library = SimpleNamespace(root=Path('/first-library'))
+    entered, release = threading.Event(), threading.Event()
+    foreground, workers = threading.get_ident(), []
+    value.executor = ThreadPoolExecutor(max_workers=1)
+    delivered, settled = Mock(), Mock()
+    def work():
+        workers.append(threading.get_ident())
+        entered.set()
+        assert release.wait(3)
+        return 'old result'
+    try:
+        value.run_job('Threaded owner', work, delivered, settled=settled)
+        assert entered.wait(3) and value.working
+        value.library = SimpleNamespace(root=Path('/second-library'))
+        release.set()
+        value.executor.shutdown(wait=True)
+        while classes[1]:
+            classes[1].pop(0)()
+        assert workers and all(worker != foreground for worker in workers)
+        assert not value.working and not value.busy
+        delivered.assert_not_called()
+        settled.assert_called_once_with(False)
+    finally:
+        release.set()
+        value.executor.shutdown(wait=True)
+
+
+def test_closed_or_deleted_host_never_receives_settlement_observer(classes):
+    for deleted in (False, True):
+        value = frame(classes)
+        future = Future()
+        value.executor.submit.return_value = future
+        settled = Mock()
+        value.run_job('Closed owner', lambda: None, settled=settled)
+        if deleted:
+            value.IsBeingDeleted = lambda: True
+        else:
+            value._closing = True
+        future.set_result('old')
+        while classes[1]:
+            classes[1].pop(0)()
+        settled.assert_not_called()
+        value.choice.Enable.assert_not_called()
+
+
+
+@pytest.mark.parametrize('change', ['app', 'root'])
+def test_submission_error_after_scope_change_settles_without_old_error_or_progress(classes, change):
+    value = frame(classes)
+    value.library = SimpleNamespace(root=Path('/first-library'))
+    done, failed, settled = Mock(), Mock(), Mock()
+    def refuse(*args, **kwargs):
+        if change == 'app':
+            value.library = SimpleNamespace(root=Path('/second-library'))
+        else:
+            value.library.root = Path('/second-library')
+        value.report.reset_mock()
+        raise RuntimeError('private old submission failure')
+    value.executor.submit.side_effect = refuse
+    value.run_job('Old submission', lambda: None, done, failed, settled=settled)
+    assert not value.working and not value.busy and value._host_job_owner is None
+    value.choice.Enable.assert_called_once()
+    value.report.assert_not_called()
+    done.assert_not_called()
+    failed.assert_not_called()
+    settled.assert_called_once_with(False)
+
+
+def test_result_callback_can_start_next_phase_before_previous_settlement_observer(classes):
+    value = frame(classes)
+    first, second = Future(), Future()
+    value.executor.submit.side_effect = [first, second]
+    events = []
+    def next_phase(result):
+        events.append(('preview', result))
+        value.run_job('Approved phase', lambda: None,
+            lambda result: events.append(('complete', result)),
+            settled=lambda delivered: events.append(('second-settled', delivered)))
+    value.run_job('Review phase', lambda: None, next_phase,
+        settled=lambda delivered: events.append(('first-settled', delivered)))
+    first.set_result('reviewed')
+    classes[1].pop(0)()
+    assert value.working and events == [('preview', 'reviewed'), ('first-settled', True)]
+    second.set_result('saved')
+    classes[1].pop(0)()
+    assert not value.working
+    assert events == [('preview', 'reviewed'), ('first-settled', True),
+                      ('complete', 'saved'), ('second-settled', True)]

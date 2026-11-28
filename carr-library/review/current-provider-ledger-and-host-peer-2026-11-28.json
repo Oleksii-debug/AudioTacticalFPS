@@ -1,0 +1,44 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "tree": "3d3d94721cf85eb423f5475c7ec50401aa891a48",
+  "source": "9bd2d5351495b5de9b7d19dea50d5e914178e006",
+  "tests": "9f3edeb0e89f4ea189be11faa8f1dfabd4e40d6a",
+  "basis": {
+    "providers": "d095586c56423b5ff272a381f5db8bc793277db5",
+    "existing_schema": "operation(id,job,request_hash,estimate_micros,state,output_sha256)",
+    "id_rule": "[a-zA-Z0-9_-]{1,100}",
+    "states": [
+      "reserved",
+      "cancelled_before_send",
+      "complete",
+      "uncertain",
+      "reconciled_no_charge"
+    ]
+  },
+  "findings": [
+    "Exact current columns/states/parent identities and translation suffix IDs remain compatible.",
+    "Read-only URI, query_only, authorizer, transaction and finite SQLite cell/row/byte/time/cancellation bounds retain metadata-only scope.",
+    "Projection never instantiates BudgetLedger, ProviderGateway or a credential vault, and exposes no operation control.",
+    "Canonical row SHA is explicitly distinct from file-byte SHA; model/runtime/timestamps/approved total budget are absent, not inferred.",
+    "Nine test functions exercise actual current ledger APIs, five states, parent identity, invalid data, missing ledger, view/alias/lock, limits and current-root binding."
+  ],
+  "limits": [
+    "This is a bounded ledger compatibility and fixture review, not execution.",
+    "General eight-owner operation-record projection and host UI are independently reviewed."
+  ],
+  "host_peer": {
+    "tree": "1da84adf6a48a50d4b514297afb28497f9b838c6",
+    "source": "e5a07847826b94f7bd67929bbed02dd3dcbc3e68",
+    "tests": "7207eaaa474c2c59efdaa439765af45f989805a1",
+    "status": "SOURCE_REVIEWED_NOT_RUN",
+    "findings": [
+      "Per-job identity separates same-live-host control cleanup from source-owner result/error/progress delivery.",
+      "Settled(False) is once-only for stale/superseded/busy ownership; normal done/failed precedes Settled(True), allowing preview to start its approved next phase.",
+      "Closed/deleted hosts receive no native access or settlement callback.",
+      "Submission-scope change now suppresses stale presentation after cleanup.",
+      "The old no-touch-new-window case explicitly models its newer active host token; all original assertions are retained.",
+      "Eleven added modeled/actual-threaded cases cover old root/object mutation, stale errors, actual worker completion, deleted/newer host, submission refusal and phase sequencing."
+    ]
+  }
+}

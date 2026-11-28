@@ -309,7 +309,7 @@ def test_refresh_preserves_exact_displayed_operation_or_clears_selection(change)
                                        busy=False, snapshot=None, status='Updated', control=Mock())
     for name in ('detail', 'cpu', 'memory', 'disk', 'free', 'gpu', 'maximum', 'reservations', 'status'):
         setattr(native, name, Mock())
-    native.buttons = {key: Mock() for key in ('refresh', 'pause', 'cancel', 'save')}
+    native.buttons = {key: Mock() for key in ('refresh', 'inspect', 'pause', 'cancel', 'save')}
     native.render()
     if change in ('insert', 'reorder'):
         assert native.selection().key == chosen.key
@@ -355,3 +355,89 @@ def test_native_destroy_identity_does_not_require_a_live_derived_wrapper(own_win
         controller.dispose.assert_called_once_with()
     else:
         controller.dispose.assert_not_called()
+
+
+
+def _inspectable(frame):
+    from carr_library.assistant import AssistantService, Scope
+    workspace = frame.library.create_workspace('Saved identities')
+    service = AssistantService(frame.library)
+    identity = service.submit(service.preview('List books', Scope(workspace)))
+    view = controller(frame)
+    assert view.refresh()
+    frame.finish()
+    return view, 'assistant:' + identity
+
+
+def test_identity_inspection_uses_existing_worker_and_refresh_clears_saved_detail(tmp_path):
+    frame = QueuedFrame(LibraryApp(tmp_path / 'library'))
+    view, key = _inspectable(frame)
+    assert view.inspected is None
+    assert view.inspect(key) and view.busy and frame.working
+    assert view.inspected is None and len(frame.pending) == 1
+    frame.finish()
+    assert not view.busy and view.inspected[0] == key
+    assert view.inspected[1].key == key and view.inspect_focus == key
+    assert 'were not reverified' in view.status
+    assert view.refresh()
+    frame.finish()
+    assert view.inspected is None and view.inspect_focus is None
+
+
+@pytest.mark.parametrize('change', ['library', 'close', 'dispose'])
+def test_identity_result_cannot_reach_a_replaced_or_closed_view(tmp_path, change):
+    frame = QueuedFrame(LibraryApp(tmp_path / 'library'))
+    view, key = _inspectable(frame)
+    assert view.inspect(key)
+    if change == 'library':
+        frame.library = LibraryApp(tmp_path / 'other')
+    elif change == 'close':
+        assert view.close() is False
+    else:
+        view.dispose()
+    frame.finish()
+    assert view.inspected is None
+    assert view.closed or view.close_pending
+    assert not frame.cancel_event.is_set()
+
+
+def test_identity_selection_is_exact_and_read_errors_are_redacted(tmp_path, monkeypatch):
+    from carr_library.operations import OperationFacade
+    frame = QueuedFrame(LibraryApp(tmp_path / 'library'))
+    view, key = _inspectable(frame)
+    assert not view.inspect('studio:' + key.partition(':')[2])
+    assert not frame.pending and view.inspected is None
+    def failed(*args, **kwargs):
+        raise ValueError('PRIVATE original /secret/path checkpoint')
+    monkeypatch.setattr(OperationFacade, 'record', failed)
+    assert view.inspect(key)
+    frame.finish()
+    assert not view.busy and view.inspected is None
+    assert 'PRIVATE' not in view.status and '/secret/path' not in view.status
+
+
+def test_identity_read_runs_off_the_foreground_thread_with_actual_facade(tmp_path, monkeypatch):
+    from carr_library.assistant import AssistantService, Scope
+    from carr_library.operations import OperationFacade
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Real worker')
+    service = AssistantService(app)
+    identity = service.submit(service.preview('List books', Scope(workspace)))
+    frame = ThreadedFrame(app)
+    view = controller(frame)
+    owner, threads = get_ident(), []
+    original = OperationFacade.record
+    def observed(self, *args, **kwargs):
+        threads.append(get_ident())
+        return original(self, *args, **kwargs)
+    monkeypatch.setattr(OperationFacade, 'record', observed)
+    try:
+        assert view.refresh()
+        frame.drain()
+        assert view.inspect('assistant:' + identity)
+        frame.drain()
+        assert threads and all(value != owner for value in threads)
+        assert view.inspected[1].id == identity and not view.busy
+    finally:
+        view.dispose()
+        frame.executor.shutdown(wait=True, cancel_futures=True)

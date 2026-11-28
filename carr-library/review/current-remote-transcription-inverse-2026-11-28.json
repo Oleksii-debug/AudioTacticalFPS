@@ -1,0 +1,622 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "base": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "source_tree": "3e9151b01504ee89506f690252b25f2808bc6489",
+  "modified": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "before_git_blob": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "after_git_blob": "f4105d4d4f8f229b8adee54a5bf70a5f09e24ecf",
+      "before": {
+        "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+        "bytes": 33646
+      },
+      "after": {
+        "sha256": "de1225f37f35df547a31dcf9fa57284df232b8524b797212bd570f3675e33fdd",
+        "bytes": 33773
+      },
+      "hunks": [
+        {
+          "old_start": 1700,
+          "old_end": 5654,
+          "new_start": 1700,
+          "new_end": 1775,
+          "before": "        total = os.fstat(stream.fileno()).st_size\n        head = stream.read(12)\n        if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':\n            raise ValueError('Audio must be a PCM WAV file.')\n        rf64 = head[:4] == b'RF64'\n        declared = struct.unpack('<I', head[4:8])[0]\n        if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):\n            raise ValueError('WAV size declaration does not match the file.')\n        data64, frames64, format_info, result = None, None, None, None\n        # An attacker cannot make us traverse millions of tiny metadata chunks.\n        for _ in range(1024):\n            if stream.tell() == total:\n                break\n            header = stream.read(8)\n            if len(header) != 8:\n                raise ValueError('Truncated WAV chunk header.')\n            name, size = struct.unpack('<4sI', header)\n            declared_chunk_size = size\n            at = stream.tell()\n            if size == 0xffffffff:\n                if name != b'data' or not rf64 or data64 is None:\n                    raise ValueError('Invalid RF64 size reference.')\n                size = data64\n            if at + size + (size & 1) > total:\n                raise ValueError('Truncated WAV chunk.')\n            if name == b'ds64':\n                if not rf64 or data64 is not None or not 28 <= size <= 65536:\n                    raise ValueError('Invalid RF64 size table.')\n                riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))\n                if not table and riff_size + 8 > total:\n                    raise ValueError('RF64 audio is truncated.')\n                if table or riff_size + 8 != total:\n                    raise ValueError('Unsupported or inconsistent RF64 size table.')\n            elif name == b'fmt ':\n                if format_info is not None or not 16 <= size <= 65536:\n                    raise ValueError('Duplicate or invalid WAV format.')\n                encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))\n                if encoding == 65534 and size >= 40:\n                    extended = stream.read(24)\n                    extension_size, valid_bits = struct.unpack('<HH', extended[:4])\n                    if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):\n                        raise ValueError('Expected uncompressed integer PCM.')\n                    encoding = 1\n                if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:\n                    raise ValueError('Expected mono or stereo PCM16 WAV.')\n                format_info = (rate, channels, align)\n            elif name == b'data':\n                if rf64 and declared_chunk_size != 0xffffffff:\n                    raise ValueError('RF64 data requires its 64-bit size sentinel.')\n                if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):\n                    raise ValueError('Duplicate, empty or invalid WAV audio data.')\n                rate, channels, align = format_info\n                if size % align:\n                    raise ValueError('Incomplete audio frame.')\n                if frames64 not in (None, 0, size // align):\n                    raise ValueError('RF64 frame count does not match its PCM data.')\n                if rf64 and size != data64:\n                    raise ValueError('RF64 data size does not match its size table.')\n                result = WaveInfo(rate, channels, size // align, at, size)\n            stream.seek(at + size + (size & 1))\n        if stream.tell() != total:\n            raise ValueError('Too many WAV metadata chunks.')\n        if result is not None:\n            return result\n    raise ValueError('No valid PCM audio data found.')\n",
+          "after": "        return _wav_info_reader(stream, os.fstat(stream.fileno()).st_size)\n"
+        },
+        {
+          "old_start": 5656,
+          "old_end": 5869,
+          "new_start": 1777,
+          "new_end": 2090,
+          "before": "def trusted_ffmpeg(path):\n    path = Path(path)\n    if not path.is_absolute() or not path.is_file():\n        raise ValueError('Select an installed FFmpeg executable using its absolute path.')\n    return str(path)\n",
+          "after": "def wav_info_bytes(raw):\n    \"\"\"Apply the same bounded PCM16 parser to an immutable approved payload.\"\"\"\n    from io import BytesIO\n    if type(raw) is not bytes:\n        raise ValueError('Audio payload must be immutable bytes.')\n    with BytesIO(raw) as stream:\n        return _wav_info_reader(stream, len(raw))\n"
+        },
+        {
+          "old_start": 5871,
+          "old_end": 5936,
+          "new_start": 2092,
+          "new_end": 5781,
+          "before": "def _ffmpeg_environment():\n    return native_audio_environment()\n",
+          "after": "def _wav_info_reader(stream, total):\n    head = stream.read(12)\n    if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':\n        raise ValueError('Audio must be a PCM WAV file.')\n    rf64 = head[:4] == b'RF64'\n    declared = struct.unpack('<I', head[4:8])[0]\n    if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):\n        raise ValueError('WAV size declaration does not match the file.')\n    data64, frames64, format_info, result = None, None, None, None\n    # An attacker cannot make us traverse millions of tiny metadata chunks.\n    for _ in range(1024):\n        if stream.tell() == total:\n            break\n        header = stream.read(8)\n        if len(header) != 8:\n            raise ValueError('Truncated WAV chunk header.')\n        name, size = struct.unpack('<4sI', header)\n        declared_chunk_size = size\n        at = stream.tell()\n        if size == 0xffffffff:\n            if name != b'data' or not rf64 or data64 is None:\n                raise ValueError('Invalid RF64 size reference.')\n            size = data64\n        if at + size + (size & 1) > total:\n            raise ValueError('Truncated WAV chunk.')\n        if name == b'ds64':\n            if not rf64 or data64 is not None or not 28 <= size <= 65536:\n                raise ValueError('Invalid RF64 size table.')\n            riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))\n            if not table and riff_size + 8 > total:\n                raise ValueError('RF64 audio is truncated.')\n            if table or riff_size + 8 != total:\n                raise ValueError('Unsupported or inconsistent RF64 size table.')\n        elif name == b'fmt ':\n            if format_info is not None or not 16 <= size <= 65536:\n                raise ValueError('Duplicate or invalid WAV format.')\n            encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))\n            if encoding == 65534 and size >= 40:\n                extended = stream.read(24)\n                extension_size, valid_bits = struct.unpack('<HH', extended[:4])\n                if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):\n                    raise ValueError('Expected uncompressed integer PCM.')\n                encoding = 1\n            if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:\n                raise ValueError('Expected mono or stereo PCM16 WAV.')\n            format_info = (rate, channels, align)\n        elif name == b'data':\n            if rf64 and declared_chunk_size != 0xffffffff:\n                raise ValueError('RF64 data requires its 64-bit size sentinel.')\n            if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):\n                raise ValueError('Duplicate, empty or invalid WAV audio data.')\n            rate, channels, align = format_info\n            if size % align:\n                raise ValueError('Incomplete audio frame.')\n            if frames64 not in (None, 0, size // align):\n                raise ValueError('RF64 frame count does not match its PCM data.')\n            if rf64 and size != data64:\n                raise ValueError('RF64 data size does not match its size table.')\n            result = WaveInfo(rate, channels, size // align, at, size)\n        stream.seek(at + size + (size & 1))\n    if stream.tell() != total:\n        raise ValueError('Too many WAV metadata chunks.')\n    if result is not None:\n        return result\n    raise ValueError('No valid PCM audio data found.')\n"
+        },
+        {
+          "old_start": 5938,
+          "old_end": 5938,
+          "new_start": 5783,
+          "new_end": 6065,
+          "before": "",
+          "after": "def trusted_ffmpeg(path):\n    path = Path(path)\n    if not path.is_absolute() or not path.is_file():\n        raise ValueError('Select an installed FFmpeg executable using its absolute path.')\n    return str(path)\n\n\ndef _ffmpeg_environment():\n    return native_audio_environment()\n\n\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before_git_blob": "d095586c56423b5ff272a381f5db8bc793277db5",
+      "after_git_blob": "e85b80cdf4f50c96bb9e1245762f433419f93e0b",
+      "before": {
+        "sha256": "911c42762801ca3f9101bf99ce1be33e7c64fd33c9cc47d7e2065e0119fd046f",
+        "bytes": 61711
+      },
+      "after": {
+        "sha256": "f35af9f6b773bf412db2954fa771724ac6fc48eec377c7ed9b6c6915b7de6062",
+        "bytes": 67659
+      },
+      "hunks": [
+        {
+          "old_start": 516,
+          "old_end": 558,
+          "new_start": 516,
+          "new_end": 565,
+          "before": "from dataclasses import asdict, dataclass\n",
+          "after": "from dataclasses import asdict, dataclass, field\n"
+        },
+        {
+          "old_start": 1067,
+          "old_end": 1067,
+          "new_start": 1074,
+          "new_end": 1212,
+          "before": "",
+          "after": "MAX_TRANSCRIPTION_AUDIO = 32 * 1024 * 1024\nMAX_TRANSCRIPTION_RESPONSE = 8 * 1024 * 1024\nTRANSCRIPTION_MODELS = ('scribe_v2', 'scribe_v3')\n"
+        },
+        {
+          "old_start": 7052,
+          "old_end": 7188,
+          "new_start": 7197,
+          "new_end": 7340,
+          "before": "                or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):\n",
+          "after": "                or set(self.capabilities) - (CAPABILITIES | {'translation', 'stt'}) or len(set(self.capabilities)) != len(self.capabilities)):\n"
+        },
+        {
+          "old_start": 7445,
+          "old_end": 7657,
+          "new_start": 7597,
+          "new_end": 8132,
+          "before": "        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:\n            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')\n",
+          "after": "        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects', 'stt'}:\n            raise ProviderError('The speech/music adapter only supports its typed audio capabilities.')\n        if 'stt' in self.capabilities and (\n                self.provider != 'elevenlabs' or self.capabilities != ('stt',)\n                or self.model not in TRANSCRIPTION_MODELS):\n            raise ProviderError('Transcription needs a separate ElevenLabs profile with an explicitly selected Scribe v2 or v3 model.')\n"
+        },
+        {
+          "old_start": 23417,
+          "old_end": 23631,
+          "new_start": 23892,
+          "new_end": 24187,
+          "before": "class GoogleTranslationRequest:\n    \"\"\"A separate request type keeps every existing audio/LLM approval hash stable.\"\"\"\n    text: str = ''\n    source: str = 'auto'\n    target: str = 'en'\n    operation: str = 'text'\n",
+          "after": "class AudioTranscriptionRequest:\n    \"\"\"One immutable PCM-WAV payload; old text requests and approval hashes stay exact.\"\"\"\n    audio: bytes = field(repr=False)\n    language: str = 'auto'\n    audio_sha256: str = field(init=False)\n    _info: object = field(init=False, repr=False, compare=False)\n"
+        },
+        {
+          "old_start": 23661,
+          "old_end": 24691,
+          "new_start": 24217,
+          "new_end": 24688,
+          "before": "        if self.operation not in ('text', 'languages'):\n            raise ProviderError('Unsupported Google Basic v2 operation.')\n        if not isinstance(self.target, str) or not _LANGUAGE.fullmatch(self.target):\n            raise ProviderError('Choose a supported target language code.')\n        if self.source != 'auto' and (\n                not isinstance(self.source, str) or not _LANGUAGE.fullmatch(self.source)):\n            raise ProviderError('Choose a supported source language code or auto detection.')\n        if self.operation == 'languages':\n            if self.text != '' or self.source != 'auto' or self.target != 'en':\n                raise ProviderError('Language discovery sends only the fixed NMT language-list query.')\n        elif (not isinstance(self.text, str) or not self.text.strip()\n              or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Translate a nonempty plain-text chunk of at most 5000 characters to a different language.')\n",
+          "after": "        from .audio.ffmpeg import wav_info_bytes\n        if type(self.audio) is not bytes or not 1 <= len(self.audio) <= MAX_TRANSCRIPTION_AUDIO:\n            raise ProviderError('Select one PCM16 WAV file of at most 32 MiB.')\n        if self.language != 'auto' and (\n                type(self.language) is not str or not re.fullmatch(r'[a-z]{2,3}', self.language)):\n            raise ProviderError('Use auto or an explicit two- or three-letter lowercase language code.')\n"
+        },
+        {
+          "old_start": 24704,
+          "old_end": 24876,
+          "new_start": 24701,
+          "new_end": 25158,
+          "before": "            self.text.encode('utf-8', errors='strict')\n        except UnicodeError:\n            raise ProviderError('Translation text contains invalid Unicode.') from None\n",
+          "after": "            info = wav_info_bytes(self.audio)\n        except (ValueError, OSError, OverflowError):\n            raise ProviderError('Select a complete mono or stereo PCM16 WAV file.') from None\n        if info.frames * 10 < info.rate:\n            raise ProviderError('Transcription requires at least 100 milliseconds of audio.')\n        object.__setattr__(self, '_info', info)\n        object.__setattr__(self, 'audio_sha256', sha256(self.audio).hexdigest())\n"
+        },
+        {
+          "old_start": 24917,
+          "old_end": 24946,
+          "new_start": 25199,
+          "new_end": 25220,
+          "before": "        return 'translation'\n",
+          "after": "        return 'stt'\n"
+        },
+        {
+          "old_start": 24947,
+          "old_end": 24947,
+          "new_start": 25221,
+          "new_end": 25478,
+          "before": "",
+          "after": "    @property\n    def source(self):\n        return {'sha256': self.audio_sha256, 'bytes': len(self.audio),\n                'format': 'pcm16-wav', 'sample_rate': self._info.rate,\n                'channels': self._info.channels, 'frames': self._info.frames}\n\n"
+        },
+        {
+          "old_start": 24983,
+          "old_end": 25065,
+          "new_start": 25514,
+          "new_end": 25868,
+          "before": "        return _digest({'profile': profile.fingerprint, 'request': asdict(self)})\n",
+          "after": "        return _digest({'profile': profile.fingerprint, 'request': {\n            'schema': 'carr-provider-transcription-request/1', 'capability': 'stt',\n            'source': self.source, 'language': self.language, 'timestamps': 'word',\n            'diarize': False, 'tag_audio_events': False, 'webhook': False,\n            'use_multi_channel': False}})\n"
+        },
+        {
+          "old_start": 25067,
+          "old_end": 25067,
+          "new_start": 25870,
+          "new_end": 27229,
+          "before": "",
+          "after": "def _transcription_wire(profile, request):\n    if (type(request) is not AudioTranscriptionRequest or profile.provider != 'elevenlabs'\n            or profile.capabilities != ('stt',) or profile.model not in TRANSCRIPTION_MODELS):\n        raise ProviderError('Use the exact typed audio request and reviewed transcription profile.')\n    boundary = 'carr-' + request.audio_sha256\n    marker = ('--' + boundary).encode('ascii')\n    if marker in request.audio:\n        raise ProviderError('The selected file cannot be represented by this bounded multipart request.')\n    fields = [('model_id', profile.model), ('timestamps_granularity', 'word'),\n              ('diarize', 'false'), ('tag_audio_events', 'false'), ('file_format', 'other'),\n              ('webhook', 'false'), ('use_multi_channel', 'false')]\n    if request.language != 'auto':\n        fields.append(('language_code', request.language))\n    pieces = [marker + b'\\r\\nContent-Disposition: form-data; name=\"' + name.encode('ascii')\n              + b'\"\\r\\n\\r\\n' + value.encode('ascii') + b'\\r\\n' for name, value in fields]\n    pieces.extend((marker + b'\\r\\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"'\n                   b'\\r\\nContent-Type: audio/wav\\r\\n\\r\\n', request.audio,\n                   b'\\r\\n' + marker + b'--\\r\\n'))\n    return '/speech-to-text', b''.join(pieces), boundary\n"
+        },
+        {
+          "old_start": 25068,
+          "old_end": 25068,
+          "new_start": 27230,
+          "new_end": 27231,
+          "before": "",
+          "after": "\n"
+        },
+        {
+          "old_start": 25092,
+          "old_end": 25231,
+          "new_start": 27255,
+          "new_end": 27470,
+          "before": "class LocalTranslationRequest(GoogleTranslationRequest):\n    \"\"\"One bounded local protocol; no remote model selector or secret payload.\"\"\"\n",
+          "after": "class GoogleTranslationRequest:\n    \"\"\"A separate request type keeps every existing audio/LLM approval hash stable.\"\"\"\n    text: str = ''\n    source: str = 'auto'\n    target: str = 'en'\n    operation: str = 'text'\n\n"
+        },
+        {
+          "old_start": 25260,
+          "old_end": 25318,
+          "new_start": 27499,
+          "new_end": 27499,
+          "before": "        from .assistant.translation_local import language\n",
+          "after": ""
+        },
+        {
+          "old_start": 25374,
+          "old_end": 25521,
+          "new_start": 27555,
+          "new_end": 28014,
+          "before": "            raise ProviderError('Unsupported local translation operation.')\n        language(self.source, auto=True)\n        language(self.target)\n",
+          "after": "            raise ProviderError('Unsupported Google Basic v2 operation.')\n        if not isinstance(self.target, str) or not _LANGUAGE.fullmatch(self.target):\n            raise ProviderError('Choose a supported target language code.')\n        if self.source != 'auto' and (\n                not isinstance(self.source, str) or not _LANGUAGE.fullmatch(self.source)):\n            raise ProviderError('Choose a supported source language code or auto detection.')\n"
+        },
+        {
+          "old_start": 25643,
+          "old_end": 26020,
+          "new_start": 28136,
+          "new_end": 28529,
+          "before": "                raise ProviderError('Local language discovery is a fixed request without selected text.')\n        elif (type(self.text) is not str or not self.text.strip()\n                or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Choose a nonempty bounded local translation chunk and a different target.')\n",
+          "after": "                raise ProviderError('Language discovery sends only the fixed NMT language-list query.')\n        elif (not isinstance(self.text, str) or not self.text.strip()\n              or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Translate a nonempty plain-text chunk of at most 5000 characters to a different language.')\n"
+        },
+        {
+          "old_start": 26117,
+          "old_end": 26211,
+          "new_start": 28626,
+          "new_end": 28714,
+          "before": "            raise ProviderError('Local translation text contains invalid Unicode.') from None\n",
+          "after": "            raise ProviderError('Translation text contains invalid Unicode.') from None\n"
+        },
+        {
+          "old_start": 26212,
+          "old_end": 26212,
+          "new_start": 28715,
+          "new_end": 28784,
+          "before": "",
+          "after": "    @property\n    def capability(self):\n        return 'translation'\n"
+        },
+        {
+          "old_start": 26213,
+          "old_end": 26790,
+          "new_start": 28785,
+          "new_end": 28903,
+          "before": "def _local_translation_wire(profile, request):\n    from .assistant.translation_local import request as local_request\n    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) is not LocalTranslationRequest:\n        raise ProviderError('Use the exact typed request for the local translator profile.')\n    payload = ({'target': 'en'} if request.operation == 'languages' else\n               {'q': request.text, 'source': request.source, 'target': request.target})\n    route, body, _ = local_request('translation.' + request.operation, payload)\n    return route, body\n",
+          "after": "    def fingerprint(self, profile):\n        return _digest({'profile': profile.fingerprint, 'request': asdict(self)})\n"
+        },
+        {
+          "old_start": 26792,
+          "old_end": 26792,
+          "new_start": 28905,
+          "new_end": 28906,
+          "before": "",
+          "after": "\n"
+        },
+        {
+          "old_start": 26816,
+          "old_end": 26988,
+          "new_start": 28930,
+          "new_end": 29069,
+          "before": "class GoogleAdvancedTranslationRequest(GoogleTranslationRequest):\n    \"\"\"Distinct payload keeps every existing Basic v2 approval hash unchanged.\"\"\"\n    glossary: str = ''\n\n",
+          "after": "class LocalTranslationRequest(GoogleTranslationRequest):\n    \"\"\"One bounded local protocol; no remote model selector or secret payload.\"\"\"\n"
+        },
+        {
+          "old_start": 27017,
+          "old_end": 27017,
+          "new_start": 29098,
+          "new_end": 29156,
+          "before": "",
+          "after": "        from .assistant.translation_local import language\n"
+        },
+        {
+          "old_start": 27073,
+          "old_end": 27722,
+          "new_start": 29212,
+          "new_end": 29359,
+          "before": "            raise ProviderError('Unsupported Google Advanced v3 operation.')\n        if not isinstance(self.target, str) or not _ADVANCED_LANGUAGE.fullmatch(self.target):\n            raise ProviderError('Choose a supported target language code.')\n        if self.source != 'auto' and (\n                not isinstance(self.source, str) or not _ADVANCED_LANGUAGE.fullmatch(self.source)):\n            raise ProviderError('Choose a supported source language code or auto detection.')\n        if not isinstance(self.glossary, str) or len(self.glossary) > 512:\n            raise ProviderError('Choose a bounded glossary resource name or leave it empty.')\n",
+          "after": "            raise ProviderError('Unsupported local translation operation.')\n        language(self.source, auto=True)\n        language(self.target)\n"
+        },
+        {
+          "old_start": 27764,
+          "old_end": 28254,
+          "new_start": 29401,
+          "new_end": 29858,
+          "before": "            if self.text != '' or self.source != 'auto' or self.target != 'en' or self.glossary:\n                raise ProviderError('Language discovery sends only the fixed NMT language-list query.')\n        elif (not isinstance(self.text, str) or not self.text.strip()\n              or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Translate a nonempty plain-text chunk of at most 5000 characters to a different language.')\n",
+          "after": "            if self.text != '' or self.source != 'auto' or self.target != 'en':\n                raise ProviderError('Local language discovery is a fixed request without selected text.')\n        elif (type(self.text) is not str or not self.text.strip()\n                or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Choose a nonempty bounded local translation chunk and a different target.')\n"
+        },
+        {
+          "old_start": 28351,
+          "old_end": 28439,
+          "new_start": 29955,
+          "new_end": 30049,
+          "before": "            raise ProviderError('Translation text contains invalid Unicode.') from None\n",
+          "after": "            raise ProviderError('Local translation text contains invalid Unicode.') from None\n"
+        },
+        {
+          "old_start": 28441,
+          "old_end": 29052,
+          "new_start": 30051,
+          "new_end": 30628,
+          "before": "def google_glossary(profile, value, source):\n    parent = google_v3_parent(profile.endpoint)\n    if not isinstance(value, str):\n        raise ProviderError('Choose a glossary resource name or leave it empty.')\n    if not value:\n        return ''\n    prefix = parent + '/glossaries/'\n    if (source == 'auto' or parent.endswith('/locations/global')\n            or not value.startswith(prefix) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value[len(prefix):])):\n        raise ProviderError('A glossary needs an explicit source language and the same non-global project/location as this profile.')\n    return value\n",
+          "after": "def _local_translation_wire(profile, request):\n    from .assistant.translation_local import request as local_request\n    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) is not LocalTranslationRequest:\n        raise ProviderError('Use the exact typed request for the local translator profile.')\n    payload = ({'target': 'en'} if request.operation == 'languages' else\n               {'q': request.text, 'source': request.source, 'target': request.target})\n    route, body, _ = local_request('translation.' + request.operation, payload)\n    return route, body\n"
+        },
+        {
+          "old_start": 29054,
+          "old_end": 30223,
+          "new_start": 30630,
+          "new_end": 30825,
+          "before": "def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary=''):\n    \"\"\"One version-aware factory for gateway, approvals and durable checkpoints.\"\"\"\n    if not isinstance(profile, ProviderProfile):\n        raise ProviderError('Choose a typed Google Translation profile.')\n    if profile.provider == LOCAL_TRANSLATION_PROVIDER:\n        if not isinstance(glossary, str) or glossary:\n            raise ProviderError('The reviewed local translation protocol does not accept a glossary.')\n        return LocalTranslationRequest(text, source, target, operation)\n    if profile.provider == 'google-translation-v2':\n        if not isinstance(glossary, str) or glossary:\n            raise ProviderError('Glossaries require an Advanced v3 profile.')\n        return GoogleTranslationRequest(text, source, target, operation)\n    if profile.provider != 'google-translation-v3':\n        raise ProviderError('Choose a Google Basic v2 or Advanced v3 translation profile.')\n    request = GoogleAdvancedTranslationRequest(text, source, target, operation, glossary)\n    google_glossary(profile, request.glossary, request.source)\n    return request\n",
+          "after": "@dataclass(frozen=True)\nclass GoogleAdvancedTranslationRequest(GoogleTranslationRequest):\n    \"\"\"Distinct payload keeps every existing Basic v2 approval hash unchanged.\"\"\"\n    glossary: str = ''\n"
+        },
+        {
+          "old_start": 30224,
+          "old_end": 30224,
+          "new_start": 30826,
+          "new_end": 32277,
+          "before": "",
+          "after": "    def __post_init__(self):\n        if self.operation not in ('text', 'languages'):\n            raise ProviderError('Unsupported Google Advanced v3 operation.')\n        if not isinstance(self.target, str) or not _ADVANCED_LANGUAGE.fullmatch(self.target):\n            raise ProviderError('Choose a supported target language code.')\n        if self.source != 'auto' and (\n                not isinstance(self.source, str) or not _ADVANCED_LANGUAGE.fullmatch(self.source)):\n            raise ProviderError('Choose a supported source language code or auto detection.')\n        if not isinstance(self.glossary, str) or len(self.glossary) > 512:\n            raise ProviderError('Choose a bounded glossary resource name or leave it empty.')\n        if self.operation == 'languages':\n            if self.text != '' or self.source != 'auto' or self.target != 'en' or self.glossary:\n                raise ProviderError('Language discovery sends only the fixed NMT language-list query.')\n        elif (not isinstance(self.text, str) or not self.text.strip()\n              or len(self.text) > 5000 or '\\x00' in self.text or self.source == self.target):\n            raise ProviderError('Translate a nonempty plain-text chunk of at most 5000 characters to a different language.')\n        try:\n            self.text.encode('utf-8', errors='strict')\n        except UnicodeError:\n            raise ProviderError('Translation text contains invalid Unicode.') from None\n"
+        },
+        {
+          "old_start": 30225,
+          "old_end": 30463,
+          "new_start": 32278,
+          "new_end": 32324,
+          "before": "def _advanced_wire(profile, request):\n    if profile.provider != 'google-translation-v3' or type(request) is not GoogleAdvancedTranslationRequest:\n        raise ProviderError('Use the typed request for the selected Advanced v3 adapter.')\n",
+          "after": "\ndef google_glossary(profile, value, source):\n"
+        },
+        {
+          "old_start": 30511,
+          "old_end": 31142,
+          "new_start": 32372,
+          "new_end": 32890,
+          "before": "    model = parent + '/models/' + profile.model\n    glossary = google_glossary(profile, request.glossary, request.source)\n    if request.operation == 'languages':\n        body = {'displayLanguageCode': 'en', 'model': model}\n        return '/supportedLanguages?' + urlencode(body), body\n    body = {'contents': [request.text], 'targetLanguageCode': request.target,\n            'mimeType': 'text/plain', 'model': model}\n    if request.source != 'auto':\n        body['sourceLanguageCode'] = request.source\n    if glossary:\n        body['glossaryConfig'] = {'glossary': glossary, 'ignoreCase': False}\n    return ':translateText', body\n",
+          "after": "    if not isinstance(value, str):\n        raise ProviderError('Choose a glossary resource name or leave it empty.')\n    if not value:\n        return ''\n    prefix = parent + '/glossaries/'\n    if (source == 'auto' or parent.endswith('/locations/global')\n            or not value.startswith(prefix) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value[len(prefix):])):\n        raise ProviderError('A glossary needs an explicit source language and the same non-global project/location as this profile.')\n    return value\n"
+        },
+        {
+          "old_start": 31144,
+          "old_end": 31144,
+          "new_start": 32892,
+          "new_end": 34982,
+          "before": "",
+          "after": "def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary=''):\n    \"\"\"One version-aware factory for gateway, approvals and durable checkpoints.\"\"\"\n    if not isinstance(profile, ProviderProfile):\n        raise ProviderError('Choose a typed Google Translation profile.')\n    if profile.provider == LOCAL_TRANSLATION_PROVIDER:\n        if not isinstance(glossary, str) or glossary:\n            raise ProviderError('The reviewed local translation protocol does not accept a glossary.')\n        return LocalTranslationRequest(text, source, target, operation)\n    if profile.provider == 'google-translation-v2':\n        if not isinstance(glossary, str) or glossary:\n            raise ProviderError('Glossaries require an Advanced v3 profile.')\n        return GoogleTranslationRequest(text, source, target, operation)\n    if profile.provider != 'google-translation-v3':\n        raise ProviderError('Choose a Google Basic v2 or Advanced v3 translation profile.')\n    request = GoogleAdvancedTranslationRequest(text, source, target, operation, glossary)\n    google_glossary(profile, request.glossary, request.source)\n    return request\n\n\ndef _advanced_wire(profile, request):\n    if profile.provider != 'google-translation-v3' or type(request) is not GoogleAdvancedTranslationRequest:\n        raise ProviderError('Use the typed request for the selected Advanced v3 adapter.')\n    parent = google_v3_parent(profile.endpoint)\n    model = parent + '/models/' + profile.model\n    glossary = google_glossary(profile, request.glossary, request.source)\n    if request.operation == 'languages':\n        body = {'displayLanguageCode': 'en', 'model': model}\n        return '/supportedLanguages?' + urlencode(body), body\n    body = {'contents': [request.text], 'targetLanguageCode': request.target,\n            'mimeType': 'text/plain', 'model': model}\n    if request.source != 'auto':\n        body['sourceLanguageCode'] = request.source\n    if glossary:\n        body['glossaryConfig'] = {'glossary': glossary, 'ignoreCase': False}\n    return ':translateText', body\n\n\n"
+        },
+        {
+          "old_start": 47114,
+          "old_end": 47224,
+          "new_start": 50952,
+          "new_end": 51097,
+          "before": "    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):\n",
+          "after": "    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None,\n             speech_boundary=None):\n"
+        },
+        {
+          "old_start": 47313,
+          "old_end": 47384,
+          "new_start": 51186,
+          "new_end": 51290,
+          "before": "                          credential_expires_at=credential_expires_at)\n",
+          "after": "                          credential_expires_at=credential_expires_at, speech_boundary=speech_boundary)\n"
+        },
+        {
+          "old_start": 47642,
+          "old_end": 47747,
+          "new_start": 51548,
+          "new_end": 51689,
+          "before": "    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):\n",
+          "after": "    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None,\n              speech_boundary=None):\n"
+        },
+        {
+          "old_start": 48064,
+          "old_end": 48064,
+          "new_start": 52006,
+          "new_end": 52848,
+          "before": "",
+          "after": "        speech = profile.provider == 'elevenlabs' and profile.capabilities == ('stt',)\n        if speech:\n            if (method != 'POST' or route != '/speech-to-text' or type(payload) is not bytes\n                    or not 0 < len(payload) <= MAX_TRANSCRIPTION_AUDIO + 8192\n                    or type(speech_boundary) is not str\n                    or not re.fullmatch(r'carr-[0-9a-f]{64}', speech_boundary)\n                    or not payload.startswith(('--' + speech_boundary + '\\r\\n').encode('ascii'))\n                    or not payload.endswith(('--' + speech_boundary + '--\\r\\n').encode('ascii'))):\n                raise ProviderError('Invalid bounded transcription multipart request.')\n        elif speech_boundary is not None:\n            raise ProviderError('Multipart audio is restricted to the explicit transcription adapter.')\n"
+        },
+        {
+          "old_start": 49372,
+          "old_end": 49464,
+          "new_start": 54156,
+          "new_end": 54311,
+          "before": "        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE\n",
+          "after": "        maximum = (MAX_TRANSCRIPTION_RESPONSE if speech else\n                   MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE)\n"
+        },
+        {
+          "old_start": 51803,
+          "old_end": 52034,
+          "new_start": 56650,
+          "new_end": 56984,
+          "before": "                headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',\n                         'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',\n",
+          "after": "                headers={**headers, 'Host': host_header,\n                         'Content-Type': ('multipart/form-data; boundary=' + speech_boundary if speech else 'application/json'),\n                         'Accept': 'application/json' if speech or google or local_translation or route.endswith('/completions') else 'audio/mpeg',\n"
+        },
+        {
+          "old_start": 52312,
+          "old_end": 52458,
+          "new_start": 57262,
+          "new_end": 57418,
+          "before": "            if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':\n",
+          "after": "            if (speech or advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':\n"
+        },
+        {
+          "old_start": 54149,
+          "old_end": 54315,
+          "new_start": 59109,
+          "new_end": 59302,
+          "before": "        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):\n",
+          "after": "        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest, AudioTranscriptionRequest)) or not isinstance(approval, JobApproval):\n"
+        },
+        {
+          "old_start": 55349,
+          "old_end": 55349,
+          "new_start": 60336,
+          "new_end": 60682,
+          "before": "",
+          "after": "        if ((request.capability == 'stt') != (type(request) is AudioTranscriptionRequest)\n                or (type(request) is AudioTranscriptionRequest and (\n                    profile.provider != 'elevenlabs' or profile.capabilities != ('stt',)))):\n            raise ProviderError('Transcription requires the separately typed audio request.')\n"
+        },
+        {
+          "old_start": 56102,
+          "old_end": 56155,
+          "new_start": 61435,
+          "new_end": 61656,
+          "before": "        if type(request) is LocalTranslationRequest:\n",
+          "after": "        speech_boundary = None\n        if type(request) is AudioTranscriptionRequest:\n            route, raw, speech_boundary = _transcription_wire(profile, request)\n        elif type(request) is LocalTranslationRequest:\n"
+        },
+        {
+          "old_start": 57625,
+          "old_end": 57686,
+          "new_start": 63126,
+          "new_end": 63284,
+          "before": "        raw = _json(body)\n        if len(raw) > MAX_REQUEST:\n",
+          "after": "        if speech_boundary is None:\n            raw = _json(body)\n        if len(raw) > (MAX_TRANSCRIPTION_AUDIO + 8192 if speech_boundary else MAX_REQUEST):\n"
+        },
+        {
+          "old_start": 59662,
+          "old_end": 59662,
+          "new_start": 65260,
+          "new_end": 65375,
+          "before": "",
+          "after": "            if speech_boundary is not None:\n                transport_options['speech_boundary'] = speech_boundary\n"
+        },
+        {
+          "old_start": 60156,
+          "old_end": 60218,
+          "new_start": 65869,
+          "new_end": 66166,
+          "before": "            if isinstance(request, GoogleTranslationRequest):\n",
+          "after": "            if type(request) is AudioTranscriptionRequest:\n                from .provider_speech import decode_transcription_response\n                decode_transcription_response(request, output, secret=secret, cancelled=cancelled)\n            elif isinstance(request, GoogleTranslationRequest):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "before_git_blob": "13aa48dfa9d158fd249704c2236947b39e54399a",
+      "after_git_blob": "5637fe13134f7e1b0da66be00f4e62412b1dc270",
+      "before": {
+        "sha256": "08c1123d8cbd4e6d5db1c1fd34e644cc5af27109f8748bc23e355f9ca9ee238e",
+        "bytes": 19063
+      },
+      "after": {
+        "sha256": "1f3d29506959b7677fbc80fbb1bdc3896768c85c1c61aa0f1e71102304a26ed1",
+        "bytes": 20635
+      },
+      "hunks": [
+        {
+          "old_start": 469,
+          "old_end": 543,
+          "new_start": 469,
+          "new_end": 570,
+          "before": "                         ProviderProfile, ProviderRequest, ProviderError,\n",
+          "after": "                         ProviderProfile, ProviderRequest, AudioTranscriptionRequest, ProviderError,\n"
+        },
+        {
+          "old_start": 1556,
+          "old_end": 1594,
+          "new_start": 1583,
+          "new_end": 2239,
+          "before": "            cancelled=lambda: False):\n",
+          "after": "            cancelled=lambda: False, source_guard=None, operation_id=None):\n        if source_guard is not None and (type(request) is not AudioTranscriptionRequest or not callable(source_guard)):\n            raise ProviderError('A source guard applies only to the typed transcription request.')\n        if operation_id is not None and (type(request) is not AudioTranscriptionRequest\n                or type(operation_id) is not str or len(operation_id) != 32\n                or any(character not in '0123456789abcdef' for character in operation_id)):\n            raise ProviderError('A shared operation identity requires one typed transcription request.')\n"
+        },
+        {
+          "old_start": 2392,
+          "old_end": 2429,
+          "new_start": 3037,
+          "new_end": 3116,
+          "before": "        operation = uuid.uuid4().hex\n",
+          "after": "        operation = uuid.uuid4().hex if operation_id is None else operation_id\n"
+        },
+        {
+          "old_start": 2693,
+          "old_end": 2693,
+          "new_start": 3380,
+          "new_end": 3460,
+          "before": "",
+          "after": "                if source_guard is not None:\n                    source_guard()\n"
+        },
+        {
+          "old_start": 3072,
+          "old_end": 3072,
+          "new_start": 3839,
+          "new_end": 4051,
+          "before": "",
+          "after": "                elif type(request) is AudioTranscriptionRequest:\n                    from ..provider_speech import transcription_result\n                    result = transcription_result(profile, request, result)\n"
+        },
+        {
+          "old_start": 3213,
+          "old_end": 3213,
+          "new_start": 4192,
+          "new_end": 4428,
+          "before": "",
+          "after": "            # A verified paid result is durable before a stale source/cancellation\n            # can refuse publication; recovery never requires another paid call.\n            if source_guard is not None:\n                source_guard()\n"
+        },
+        {
+          "old_start": 7853,
+          "old_end": 7915,
+          "new_start": 9068,
+          "new_end": 9145,
+          "before": "                'ElevenLabs speech, music and sound effects',\n",
+          "after": "                'ElevenLabs speech, transcription, music and sound effects',\n"
+        },
+        {
+          "old_start": 11077,
+          "old_end": 11211,
+          "new_start": 12307,
+          "new_end": 12489,
+          "before": "                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])\n",
+          "after": "                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects', 'Speech transcription (explicit PCM-WAV file)'])\n"
+        },
+        {
+          "old_start": 11270,
+          "old_end": 11357,
+          "new_start": 12548,
+          "new_end": 12642,
+          "before": "                local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)\n",
+          "after": "                local, capabilities = False, (('tts', 'music', 'sound_effects', 'stt')[cap],)\n"
+        },
+        {
+          "old_start": 15866,
+          "old_end": 15866,
+          "new_start": 17151,
+          "new_end": 17438,
+          "before": "",
+          "after": "                if profile.capabilities == ('stt',):\n                    from .provider_speech import show_remote_transcription\n                    self.EndModal(wx.ID_OK)\n                    wx.CallAfter(show_remote_transcription, frame, controller, profile)\n                    return\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "before_git_blob": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "after_git_blob": "1cdddc8c3dacac7288622e4f7d18c32648bd4268",
+      "before": {
+        "sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895",
+        "bytes": 16654
+      },
+      "after": {
+        "sha256": "dc2ef8838882bbf975bc595df1009cbe0ab1952366b60dccaf3ef677a8c7001c",
+        "bytes": 16743
+      },
+      "hunks": [
+        {
+          "old_start": 12494,
+          "old_end": 12684,
+          "new_start": 12494,
+          "new_end": 12759,
+          "before": "            'tests/loopback/test_translation_local_adapter.py'):\n        print('FAIL: numeric loopback is limited to the two explicit local planning/translation HTTP fixtures.', flush=True)\n",
+          "after": "            'tests/loopback/test_translation_local_adapter.py',\n            'tests/loopback/test_provider_transcription_http.py'):\n        print('FAIL: numeric loopback is limited to the explicit planning, translation and transcription HTTP fixtures.', flush=True)\n"
+        },
+        {
+          "old_start": 15410,
+          "old_end": 15529,
+          "new_start": 15485,
+          "new_end": 15618,
+          "before": "                        help='Only the explicit synthetic planning/translation fixtures may use numeric loopback TCP')\n",
+          "after": "                        help='Only the explicit synthetic planning/translation/transcription fixtures may use numeric loopback TCP')\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before_git_blob": "89ee1ac625aeae12ec4052b2b263ae2e6db888d5",
+      "after_git_blob": "ec20c5f908d67ada48d3ca0ac2d19e1e3456bfa6",
+      "before": {
+        "sha256": "751b72933469abc50a1056bbe0c70e028425c0f41ce577b86b41497dbcb5c459",
+        "bytes": 37854
+      },
+      "after": {
+        "sha256": "b2ef62e9d1889b8861864bdd833b4862e43783f6d77007e57f7fa7ae8e8b951b",
+        "bytes": 37938
+      },
+      "hunks": [
+        {
+          "old_start": 19768,
+          "old_end": 19877,
+          "new_start": 19768,
+          "new_end": 19886,
+          "before": "        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)\n",
+          "after": "        self.assertIn('limited to the explicit planning, translation and transcription HTTP fixtures', result.stdout)\n"
+        },
+        {
+          "old_start": 21338,
+          "old_end": 21412,
+          "new_start": 21347,
+          "new_end": 21496,
+          "before": "                     'tests/loopback/test_translation_local_adapter.py'):\n",
+          "after": "                     'tests/loopback/test_translation_local_adapter.py',\n                     'tests/loopback/test_provider_transcription_http.py'):\n"
+        }
+      ]
+    }
+  ],
+  "added": [
+    {
+      "path": "carr-library/src/carr_library/provider_speech.py",
+      "git_blob": "fde2598d0ea264c1961ed21efbf9583384e93102",
+      "sha256": "be1e3623089734ab987cb3d9dd1abc545891b405e23fdf358b91c3e2d202eaa5",
+      "bytes": 15391
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_speech.py",
+      "git_blob": "bcf14b7f92b7d194d5533f19150ca49984a7a062",
+      "sha256": "78f50b30e41d0c3c5d06d5314e1d094fc3cc63789c767ab9713aeae05c8b19b9",
+      "bytes": 10668
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "git_blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "sha256": "5fdf392a25196f9bc37242653ca4bc05b9bb53b1cd32fb1708c7576b9fb839f1",
+      "bytes": 28235
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "git_blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "sha256": "dfcb75dc94e6d160c36b0632b5436349b3e704cf43ecbebd92e6bcd0390ba8f7",
+      "bytes": 18550
+    },
+    {
+      "path": "carr-library/tests/loopback/test_provider_transcription_http.py",
+      "git_blob": "4a09abe298b009ba90933ffab11b76365119cba8",
+      "sha256": "ba2305c014e89b050a031d27522a34962019f3b6f1682f11703fb5955864d6ed",
+      "bytes": 9276
+    },
+    {
+      "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+      "git_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+      "sha256": "df495a1e819900846453e428d2f1965b3c3a3fbac4b9cb037f38151723a96e56",
+      "bytes": 21968
+    },
+    {
+      "path": "carr-library/docs/REMOTE_SPEECH_TRANSCRIPTION.md",
+      "git_blob": "7345d72d5fa966cb13bfd79f913c4d194f4e7950",
+      "sha256": "eb47622f57b52ee0fe55638e84af3644565a8ab48b52047931a30e1d4d048dfb",
+      "bytes": 8178
+    }
+  ]
+}

@@ -252,3 +252,86 @@ def test_graphic_equalizer_roundtrips_role_master_presets_and_unchanged_source(t
     assert bypassed.scenes == plan.scenes and bypassed.master_effects == plan.master_effects
     editor.bypass('Alice', 0)
     assert editor.script() == before
+
+
+def test_scene_targets_append_after_every_legacy_role_and_master_target():
+    editor = RoleEffectEditor('# Same\nAlice: First.\n# Same\nAlice: Second.')
+    assert editor.targets[:len(editor.roles) + 1] == (*editor.roles, None)
+    assert editor.targets[-2:] == (('scene', 'scene-000001'), ('scene', 'scene-000002'))
+    assert editor.script() == editor.original_script
+
+
+def test_scene_chain_and_dry_wet_edit_keep_other_scene_and_source_words_exact():
+    source = ('[role Alice voice=fixture:a]\r\n# Same\r\nAlice:  First 😀.  \r\n'
+              '# Same\r\nAlice:  Second українською.  \r\n')
+    editor = RoleEffectEditor(source)
+    target = ('scene', 'scene-000002')
+    editor.add(target, Effect('equalizer', (('frequency', 500), ('gain_db', -2), ('q', 1))))
+    editor.add(target, Effect('gain', (('gain_db', -3),)))
+    editor.move(target, 1, 0)
+    editor.bypass(target, 1)
+    editor.set_scene_mix(target[1], .25)
+    updated = editor.script()
+    before, after = parse_script(source), parse_script(updated)
+    assert updated.startswith('[role Alice voice=fixture:a]\r\n# Same\r\nAlice:  First 😀.  \r\n')
+    assert updated.endswith('Alice:  Second українською.  \r\n')
+    assert after.scenes[0] == before.scenes[0]
+    assert after.scenes[1].events == before.scenes[1].events
+    assert after.scenes[1].effects == editor.effects(target)
+    assert after.scenes[1].mix == .25 and after.master_enabled is False
+
+
+def test_scene_extension_keeps_existing_master_chain_and_processing_enabled():
+    source = '[master mix=.5]\n[master-effect gain gain_db=-3]\n# First\nOriginal.'
+    editor = RoleEffectEditor(source)
+    editor.add(('scene', 'scene-000001'), Effect('gain', (('gain_db', -2),)))
+    updated = parse_script(editor.script())
+    assert updated.schema_version == 4 and updated.master_enabled is True
+    assert updated.master_effects == editor.plan.master_effects
+    assert updated.master_mix == .5
+    editor.add(None, Effect('highpass', (('frequency', 80),)))
+    final = parse_script(editor.script())
+    assert final.master_enabled and final.master_effects == editor.effects(None)
+    assert final.scenes[0].effects == updated.scenes[0].effects
+
+
+def test_music_directions_edit_only_one_exact_scene_and_preserve_engine_selection():
+    from carr_library.audio.models import MusicCue, MusicDirection
+    source = '[music mood=calm seed=4]\nNarrator: First.\n# Next\n[music mood=sad seed=7]\nNarrator: Second.'
+    editor = RoleEffectEditor(source)
+    old = editor.plan.scenes[1].music
+    changed = replace(old, direction=MusicDirection('classical', 'strings', 'D', 'minor', '3/4', .4, .1, .2))
+    editor.set_music('scene-000002', changed)
+    final = parse_script(editor.script())
+    assert final.scenes[0] == editor.plan.scenes[0]
+    assert final.scenes[1].music == changed
+    assert final.scenes[1].events == editor.plan.scenes[1].events
+    assert final.scenes[1].music.engine == old.engine and final.scenes[1].music.seed == 7
+    editor.set_music('scene-000002', None)
+    removed = parse_script(editor.script())
+    assert removed.scenes[0].music == editor.plan.scenes[0].music
+    assert removed.scenes[1].music is None
+
+
+@pytest.mark.parametrize('explicit', [True, False])
+def test_route_rewrite_preserves_role_order_words_and_unchanged_settings(explicit):
+    source = ('[role Alice pan=.25 voice=fixture:a]\n' if explicit else '')
+    source += 'Narrator: Before.\nAlice: Exact words.\nBob: Other words.'
+    editor = RoleEffectEditor(source)
+    editor.set_route('Alice', 'right', 1, 0)
+    final = parse_script(editor.script())
+    assert [role.name for role in final.roles] == [role.name for role in editor.plan.roles]
+    assert final.roles[0] == editor.plan.roles[0] and final.roles[-1] == editor.plan.roles[-1]
+    before = next(role for role in editor.plan.roles if role.name == 'Alice')
+    assert next(role for role in final.roles if role.name == 'Alice') == replace(
+        before, route='right', stem_channels=1, pan=0)
+    assert final.scenes == editor.plan.scenes
+    assert all(line in editor.script() for line in ('Narrator: Before.', 'Alice: Exact words.', 'Bob: Other words.'))
+
+
+@pytest.mark.parametrize('name', ['Sound effects', 'Music (dry)'])
+def test_mono_voice_stem_cannot_reuse_a_non_voice_stem_label(name):
+    from carr_library.audio.models import Role
+    assert Role(name).stem_channels == 2
+    with pytest.raises(ValueError, match='reserved'):
+        Role(name, stem_channels=1)

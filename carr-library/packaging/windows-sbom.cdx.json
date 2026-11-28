@@ -36,6 +36,10 @@
       {
         "name": "carr:automatic-ocr-language-addition",
         "value": "Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0."
+      },
+      {
+        "name": "carr:active-word-binding-addition",
+        "value": "Manually reviewed additive inventory: comtypes 1.5.0, MIT; exact official PyPI wheel SHA256 and upstream tag source; no declared runtime dependencies. Existing uv inventory retained; this addition is not a new uv resolution. Microsoft Word is not included."
       }
     ]
   },
@@ -387,6 +391,40 @@
           "value": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-word-comtypes@1.5.0",
+      "name": "comtypes",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/comtypes@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:artifact",
+          "value": "comtypes-1.5.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:upstream:commit",
+          "value": "7732dc3de25797e658d26f375e78310bd7febbda"
+        },
+        {
+          "name": "carr:runtime:platform",
+          "value": "win32"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -442,7 +480,8 @@
         "carr-academic-pylatexenc@2.11",
         "carr-academic-quickjs-ng@0.18.0.2",
         "cryptography-3@50.0.2",
-        "py3langid@0.4.0"
+        "py3langid@0.4.0",
+        "carr-word-comtypes@1.5.0"
       ]
     },
     {
@@ -483,6 +522,10 @@
       "dependsOn": [
         "numpy-4@2.4.6"
       ]
+    },
+    {
+      "ref": "carr-word-comtypes@1.5.0",
+      "dependsOn": []
     }
   ]
 }

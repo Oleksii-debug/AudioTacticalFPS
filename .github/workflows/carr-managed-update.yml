@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Historical A: 17 pinned core wheels; current B: 18 pinned core wheels including the reviewed detector; current 54-wheel semantic profile is qualified separately'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='Historical A: 17 pinned core wheels; current B: 19 pinned core wheels including the reviewed detector and optional Word binding; current 55-wheel semantic profile is qualified separately'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -153,7 +153,7 @@ jobs:
               & $python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $pins = @(Select-String -Path packaging/windows-cp311.lock -Pattern '^[A-Za-z][A-Za-z0-9_.-]*==')
-              $expectedPinCount = if ($label -eq 'a') { 17 } else { 18 }
+              $expectedPinCount = if ($label -eq 'a') { 17 } else { 19 }
               if ($pins.Count -ne $expectedPinCount) { throw ('The reviewed ' + $label + ' core lock must retain all ' + $expectedPinCount + ' exact pins.') }
               & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $application .
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

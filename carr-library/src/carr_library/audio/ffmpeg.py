@@ -54,70 +54,82 @@ def wav_info(path):
     which must never disagree with the duration accepted during preflight.
     """
     with verified_reader(path) as stream:
-        total = os.fstat(stream.fileno()).st_size
-        head = stream.read(12)
-        if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
-            raise ValueError('Audio must be a PCM WAV file.')
-        rf64 = head[:4] == b'RF64'
-        declared = struct.unpack('<I', head[4:8])[0]
-        if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):
-            raise ValueError('WAV size declaration does not match the file.')
-        data64, frames64, format_info, result = None, None, None, None
-        # An attacker cannot make us traverse millions of tiny metadata chunks.
-        for _ in range(1024):
-            if stream.tell() == total:
-                break
-            header = stream.read(8)
-            if len(header) != 8:
-                raise ValueError('Truncated WAV chunk header.')
-            name, size = struct.unpack('<4sI', header)
-            declared_chunk_size = size
-            at = stream.tell()
-            if size == 0xffffffff:
-                if name != b'data' or not rf64 or data64 is None:
-                    raise ValueError('Invalid RF64 size reference.')
-                size = data64
-            if at + size + (size & 1) > total:
-                raise ValueError('Truncated WAV chunk.')
-            if name == b'ds64':
-                if not rf64 or data64 is not None or not 28 <= size <= 65536:
-                    raise ValueError('Invalid RF64 size table.')
-                riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))
-                if not table and riff_size + 8 > total:
-                    raise ValueError('RF64 audio is truncated.')
-                if table or riff_size + 8 != total:
-                    raise ValueError('Unsupported or inconsistent RF64 size table.')
-            elif name == b'fmt ':
-                if format_info is not None or not 16 <= size <= 65536:
-                    raise ValueError('Duplicate or invalid WAV format.')
-                encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))
-                if encoding == 65534 and size >= 40:
-                    extended = stream.read(24)
-                    extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
-                        raise ValueError('Expected uncompressed integer PCM.')
-                    encoding = 1
-                if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
-                    raise ValueError('Expected mono or stereo PCM16 WAV.')
-                format_info = (rate, channels, align)
-            elif name == b'data':
-                if rf64 and declared_chunk_size != 0xffffffff:
-                    raise ValueError('RF64 data requires its 64-bit size sentinel.')
-                if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
-                    raise ValueError('Duplicate, empty or invalid WAV audio data.')
-                rate, channels, align = format_info
-                if size % align:
-                    raise ValueError('Incomplete audio frame.')
-                if frames64 not in (None, 0, size // align):
-                    raise ValueError('RF64 frame count does not match its PCM data.')
-                if rf64 and size != data64:
-                    raise ValueError('RF64 data size does not match its size table.')
-                result = WaveInfo(rate, channels, size // align, at, size)
-            stream.seek(at + size + (size & 1))
-        if stream.tell() != total:
-            raise ValueError('Too many WAV metadata chunks.')
-        if result is not None:
-            return result
+        return _wav_info_reader(stream, os.fstat(stream.fileno()).st_size)
+
+
+def wav_info_bytes(raw):
+    """Apply the same bounded PCM16 parser to an immutable approved payload."""
+    from io import BytesIO
+    if type(raw) is not bytes:
+        raise ValueError('Audio payload must be immutable bytes.')
+    with BytesIO(raw) as stream:
+        return _wav_info_reader(stream, len(raw))
+
+
+def _wav_info_reader(stream, total):
+    head = stream.read(12)
+    if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
+        raise ValueError('Audio must be a PCM WAV file.')
+    rf64 = head[:4] == b'RF64'
+    declared = struct.unpack('<I', head[4:8])[0]
+    if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):
+        raise ValueError('WAV size declaration does not match the file.')
+    data64, frames64, format_info, result = None, None, None, None
+    # An attacker cannot make us traverse millions of tiny metadata chunks.
+    for _ in range(1024):
+        if stream.tell() == total:
+            break
+        header = stream.read(8)
+        if len(header) != 8:
+            raise ValueError('Truncated WAV chunk header.')
+        name, size = struct.unpack('<4sI', header)
+        declared_chunk_size = size
+        at = stream.tell()
+        if size == 0xffffffff:
+            if name != b'data' or not rf64 or data64 is None:
+                raise ValueError('Invalid RF64 size reference.')
+            size = data64
+        if at + size + (size & 1) > total:
+            raise ValueError('Truncated WAV chunk.')
+        if name == b'ds64':
+            if not rf64 or data64 is not None or not 28 <= size <= 65536:
+                raise ValueError('Invalid RF64 size table.')
+            riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))
+            if not table and riff_size + 8 > total:
+                raise ValueError('RF64 audio is truncated.')
+            if table or riff_size + 8 != total:
+                raise ValueError('Unsupported or inconsistent RF64 size table.')
+        elif name == b'fmt ':
+            if format_info is not None or not 16 <= size <= 65536:
+                raise ValueError('Duplicate or invalid WAV format.')
+            encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))
+            if encoding == 65534 and size >= 40:
+                extended = stream.read(24)
+                extension_size, valid_bits = struct.unpack('<HH', extended[:4])
+                if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    raise ValueError('Expected uncompressed integer PCM.')
+                encoding = 1
+            if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
+                raise ValueError('Expected mono or stereo PCM16 WAV.')
+            format_info = (rate, channels, align)
+        elif name == b'data':
+            if rf64 and declared_chunk_size != 0xffffffff:
+                raise ValueError('RF64 data requires its 64-bit size sentinel.')
+            if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
+                raise ValueError('Duplicate, empty or invalid WAV audio data.')
+            rate, channels, align = format_info
+            if size % align:
+                raise ValueError('Incomplete audio frame.')
+            if frames64 not in (None, 0, size // align):
+                raise ValueError('RF64 frame count does not match its PCM data.')
+            if rf64 and size != data64:
+                raise ValueError('RF64 data size does not match its size table.')
+            result = WaveInfo(rate, channels, size // align, at, size)
+        stream.seek(at + size + (size & 1))
+    if stream.tell() != total:
+        raise ValueError('Too many WAV metadata chunks.')
+    if result is not None:
+        return result
     raise ValueError('No valid PCM audio data found.')
 
 
@@ -363,6 +375,43 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
             raise RuntimeError('The voice processor returned an invalid waveform.')
         if file_identity(regular_file(source)) != identity:
             raise RuntimeError('An audio input changed during processing. Restart the production.')
+        check_cancelled(cancelled)
+        publish_noreplace(target, output, cancelled=cancelled)
+    return output
+
+
+
+def route_channels(source, output, *, ffmpeg, route, cancelled=lambda: False):
+    """Route the averaged stereo programme to an isolated channel or mono stem.
+
+    This is an explicit bounded matrix after role effects, independent of pan.
+    Averaging never amplifies the input peak; no hidden limiter or resampling is
+    added. The unselected output channel is digital zero, including effect tails.
+    """
+    if route not in ('left', 'right', 'mono', 'mono-left', 'mono-right'):
+        raise ValueError('Choose left-only, right-only or mono channel routing.')
+    source, output = Path(source).absolute(), _destination(output)
+    identity = file_identity(regular_file(source))
+    channels = 1 if route.startswith('mono') else 2
+    matrix = {'left': 'pan=stereo|c0=0.5*c0+0.5*c1|c1=0*c0',
+              'right': 'pan=stereo|c0=0*c0|c1=0.5*c0+0.5*c1',
+              'mono': 'pan=mono|c0=0.5*c0+0.5*c1',
+              'mono-left': 'pan=mono|c0=c0', 'mono-right': 'pan=mono|c0=c1'}[route]
+    with tempfile.TemporaryDirectory(prefix='.route-', dir=output.parent) as folder:
+        target = Path(folder) / 'routed.wav'
+        with verified_reader(source, expected_identity=identity):
+            info = wav_info(source)
+            if info.channels != 2 or info.frames < 1 or info.rate not in SAMPLE_RATES:
+                raise ValueError('Channel routing needs a nonempty supported stereo PCM programme.')
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                '-vn', '-af', matrix, '-ar', str(info.rate), '-ac', str(channels),
+                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],
+                cancelled=cancelled)
+            result = wav_info(target)
+            if (result.frames, result.rate, result.channels) != (info.frames, info.rate, channels):
+                raise RuntimeError('Channel routing changed the exact programme frame geometry.')
+            if file_identity(regular_file(source)) != identity:
+                raise RuntimeError('The routing source changed during processing.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output

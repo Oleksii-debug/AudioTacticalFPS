@@ -780,13 +780,42 @@ class DesktopFrame(WorkspaceFrame):
             progress.request_cancel()
         self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
 
-    def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
-        if self._closing:
+    def run_job(self, title, operation, done=None, failed=None, *, progress_total=None,
+                progress_unit='items', settled=None):
+        if settled is not None and not callable(settled):
+            raise TypeError('Use a callable task-settlement observer.')
+        observed = [False]
+
+        def notify_settled(delivered):
+            if observed[0]:
+                return
+            observed[0] = True
+            if settled is not None:
+                try:
+                    settled(delivered)
+                except Exception:
+                    # Settlement is an observer, never a replacement outcome
+                    # or permission to report into a different library.
+                    pass
+
+        def alive():
+            if self._closing:
+                return False
+            try:
+                deleted = getattr(self, 'IsBeingDeleted', None)
+                return not callable(deleted) or not deleted()
+            except (RuntimeError, ReferenceError):
+                return False
+
+        if not alive():
             return
         if self.working:
             self.report('An operation is already running. Wait or choose Cancel current operation.')
+            notify_settled(False)
             return
         library = getattr(self, 'library', None)
+        library_root = getattr(library, 'root', None)
+        job_owner = self._host_job_owner = object()
         progress = getattr(self, 'operation_progress', None)
         token = None
         progress_error = None
@@ -833,21 +862,44 @@ class DesktopFrame(WorkspaceFrame):
                         observe(lambda: binding.__exit__(*error))
             future = self.executor.submit(observed_operation)
         except Exception as exc:
-            self._finish_job_controls()
-            if progress is not None and token is not None:
-                observe(lambda: progress.fail(exc, token=token))
-            self.report(f'{title}: could not start: {exc}')
-            if failed is not None:
-                failed(exc)
+            if alive() and getattr(self, '_host_job_owner', None) is job_owner:
+                self._finish_job_controls()
+                self._host_job_owner = None
+                if (getattr(self, 'library', None) is not library
+                        or getattr(library, 'root', None) != library_root):
+                    notify_settled(False)
+                    return
+                if progress is not None and token is not None:
+                    observe(lambda: progress.fail(exc, token=token))
+                self.report(f'{title}: could not start: {exc}')
+                try:
+                    if failed is not None:
+                        failed(exc)
+                finally:
+                    notify_settled(True)
             return
 
         def finish(future):
             if self._closing:
                 return
             def apply():
-                if self._closing or getattr(self, 'library', None) is not library:
+                if not alive():
+                    return
+                if getattr(self, '_host_job_owner', None) is not job_owner:
+                    # An obsolete delivery must not enable another job's
+                    # controls or overwrite its status/progress.
+                    notify_settled(False)
+                    return
+                if (getattr(self, 'library', None) is not library
+                        or getattr(library, 'root', None) != library_root):
+                    # This same live host still owns its control cleanup after
+                    # a library change, but no old result/error/progress.
+                    self._finish_job_controls()
+                    self._host_job_owner = None
+                    notify_settled(False)
                     return
                 self._finish_job_controls()
+                self._host_job_owner = None
                 try:
                     result = future.result()
                 except Exception as exc:
@@ -857,8 +909,11 @@ class DesktopFrame(WorkspaceFrame):
                         else:
                             observe(lambda: progress.fail(exc, token=token))
                     self.report(f'{title}: {exc}')
-                    if failed is not None:
-                        failed(exc)
+                    try:
+                        if failed is not None:
+                            failed(exc)
+                    finally:
+                        notify_settled(True)
                     return
                 summary = title + (': result returned.' if progress is not None else ': complete.')
                 if progress is not None and token is not None and progress_error is None:
@@ -886,6 +941,8 @@ class DesktopFrame(WorkspaceFrame):
                     self.report(f'{title}: result returned, but its display failed: {exc}')
                     if failed is not None:
                         failed(exc)
+                finally:
+                    notify_settled(True)
             wx.CallAfter(apply)
         future.add_done_callback(finish)
 

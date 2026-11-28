@@ -62,8 +62,9 @@ def _workspace(value):
 
 
 class _Budget:
-    def __init__(self, cancelled):
+    def __init__(self, cancelled, *, capture=False):
         self.cancelled, self.entries, self.bytes = cancelled, 0, 0
+        self.capture, self.checksums, self.limits = capture, {}, {}
 
     def entry(self):
         _check(self.cancelled)
@@ -79,7 +80,13 @@ class _Budget:
         self.bytes += info.st_size
         if self.bytes > _MAX_METADATA_BYTES:
             raise ResourceStateError('Saved operation metadata exceeds the dashboard read budget.')
-        value = read_json(path, limit=maximum)
+        if self.capture:
+            from ..audio.model_manifest import _read_json_snapshot
+            value, checksum = _read_json_snapshot(path, max_bytes=maximum)
+            self.checksums[Path(path)] = checksum
+            self.limits[Path(path)] = maximum
+        else:
+            value = read_json(path, limit=maximum)
         _check(self.cancelled)
         return value
 
@@ -121,7 +128,7 @@ def resource_view(snapshot):
         request = ResourceRequest.from_dict(row['request'])
         operation = row.get('operation_id')
         if (type(operation) is not str or re.fullmatch(
-                r'(?:asr|studio|document|assistant|translation|import|recording|media):[0-9a-f]{32}', operation) is None):
+                r'(?:asr|studio|document|assistant|translation|import|recording|media|provider):[0-9a-f]{32}', operation) is None):
             operation = 'other'
         leases.append({
             'id': row['id'], 'operation_id': operation,
@@ -197,13 +204,14 @@ class OperationFacade:
             return ('pause', 'cancel')
         return ()
 
-    def _read_view(self, kind, identity, budget):
+    def _read_view(self, kind, identity, budget, *, _metadata=None):
         self._validate_scope()
         path = self._path(kind, identity)
         data = budget.read(path, _LOCATIONS[kind][2])
         if type(data) is not dict:
             raise ValueError('An operation checkpoint must be an object.')
         workspace, completed, total, updated, bound = None, None, None, '', True
+        supporting = {}
         unit = 'steps'
         if kind == 'assistant':
             from ..assistant.validation import validate_job
@@ -216,11 +224,11 @@ class OperationFacade:
             phase = ('Stored assistant checkpoint; completed steps.' if bound else
                      'Archived assistant approval needs review in Local assistant.')
         elif kind == 'translation':
-            from ..assistant.translation_state import validate_translation_job, split_text
+            from ..assistant.translation_state import validate_translation_job, job_parts
             validate_translation_job(data, identity=identity)
             bound = data['library_root'] == str(self.root)
             status = data['status'] if bound else 'attention'
-            completed, total = len(data['receipts']), len(split_text(data['source_text']))
+            completed, total = len(data['receipts']), len(job_parts(data)[0])
             updated, unit = _stamp(data['updated']), 'chunks'
             phase = ('Stored translation checkpoint; accepted chunks.' if bound else
                      'Archived translation binding; reopen Translation to review access.')
@@ -235,6 +243,7 @@ class OperationFacade:
             definition = validate_definition(budget.read(path.parent / 'definition.json', 8 * 1024 * 1024),
                                              job_id=identity)
             validate_job(data, definition, job_id=identity)
+            supporting['definition'] = definition
             status, completed, total = data['status'], data['completed'], data['total']
             updated, unit = _stamp(data['updated']), 'files'
             phase = 'Stored conversion checkpoint; verify outputs in Audio and video conversion.'
@@ -250,9 +259,8 @@ class OperationFacade:
         elif kind == 'document':
             # The existing worker's metadata envelope, without opening its
             # selected source or treating a publication hint as a receipt.
-            if (type(data.get('version')) is not int or data['version'] != 1
-                    or data.get('request_id') != identity or data.get('data_dir') != str(self.root)):
-                raise ValueError('Import request binding changed.')
+            from ..ingest.worker import validate_request_metadata
+            validate_request_metadata(data, root=self.root, request_id=identity)
             workspace = _workspace(data.get('workspace'))
             if workspace is None:
                 raise ValueError('An import request needs a workspace.')
@@ -304,6 +312,7 @@ class OperationFacade:
                                                       'cancelled', 'failed', 'complete')):
                     raise ValueError('Invalid transcription execution record.')
                 status, updated = execution['state'], _stamp(execution['updated'])
+                supporting['execution'] = execution
                 if (status == 'complete' and (type(execution['exit_code']) is not int or execution['exit_code'] != 0)
                         or status != 'complete' and execution['exit_code'] is not None):
                     raise ValueError('Invalid recorded transcription exit state.')
@@ -323,6 +332,8 @@ class OperationFacade:
         if total is not None and (completed is not None and completed > total):
             raise ValueError('Recorded operation counts are inconsistent.')
         _check(budget.cancelled)
+        if _metadata is not None:
+            _metadata.update(checkpoint=data, supporting=supporting, path=path)
         return OperationView(kind, identity, workspace, status, completed, total, phase, updated,
             self._controls(kind, status, bound=bound), path.relative_to(self.root).as_posix(), unit=unit)
 
@@ -371,15 +382,91 @@ class OperationFacade:
                             directory + '/' + suffix)
                     if workspace is None or value.workspace in (None, workspace):
                         values.append(value)
+        from .provider_records import read_rows, view as provider_view
+        for row in read_rows(self.root, cancelled=cancelled):
+            budget.entry()
+            values.append(provider_view(row))
+        self._validate_scope()
         _check(cancelled)
         return self._live(sorted(values, key=lambda row: (row.kind, row.id))[:limit], cancelled=cancelled)
 
     def get(self, kind, identity, *, workspace=None, cancelled=lambda: False):
+        self._validate_scope()
         self._authorize(workspace)
-        value = self._read_view(kind, identity, _Budget(cancelled))
+        if kind == 'provider':
+            from .provider_records import read_rows, view as provider_view
+            value = provider_view(read_rows(self.root, selected=identity, cancelled=cancelled)[0])
+            self._validate_scope()
+        else:
+            value = self._read_view(kind, identity, _Budget(cancelled))
         if workspace is not None and value.workspace not in (None, workspace):
             raise PermissionError('The saved operation belongs to another workspace.')
         return self._live((value,), cancelled=cancelled)[0]
+
+    def record(self, kind, identity, *, workspace=None, maximum_identities=256,
+               cancelled=lambda: False):
+        """Inspect exact saved identities without opening input/output media or any engine."""
+        if type(maximum_identities) is not int or not 1 <= maximum_identities <= 1000:
+            raise ValueError('Choose from 1 through 1000 displayed content identities.')
+        self._validate_scope()
+        self._authorize(workspace)
+        if kind == 'provider':
+            from .provider_records import read_rows, record as provider_record
+            result = provider_record(read_rows(self.root, selected=identity, cancelled=cancelled)[0])
+            self._validate_scope()
+            self._authorize(workspace)
+            return result
+        budget, captured = _Budget(cancelled, capture=True), {}
+        view = self._read_view(kind, identity, budget, _metadata=captured)
+        if workspace is not None and view.workspace not in (None, workspace):
+            raise PermissionError('The saved operation belongs to another workspace.')
+        self._authorize(view.workspace)
+        data, supporting, path = captured['checkpoint'], captured['supporting'], captured['path']
+        primary_checksum = budget.checksums[path]
+
+        def optional(candidate, maximum):
+            _check(cancelled)
+            selected = local_path(candidate, root=self.root)
+            if not os.path.lexists(selected):
+                return None
+            return budget.read(selected, maximum)
+
+        if kind == 'studio' and view.status == 'complete':
+            value = optional(path.parent / 'renders' / data['run_key'] / 'complete.json', 16 * 1024 * 1024)
+            if value is not None:
+                supporting['complete'] = value
+        elif kind == 'asr' and view.status == 'complete':
+            value = optional(path.parent / 'logs' / 'completion-v1.json', 16 * 1024 * 1024)
+            if value is not None:
+                supporting['completion'] = value
+        elif kind == 'media':
+            receipts = []
+            from ..audio.media_types import MAX_RECEIPT_BYTES
+            for row in supporting['definition']['inputs'][:data['completed']]:
+                value = optional(path.parent / 'results' / f"{row['index']:06d}" / 'receipt.json',
+                                 MAX_RECEIPT_BYTES)
+                if value is None:
+                    raise ValueError('A completed media item has no saved receipt.')
+                receipts.append((row, value))
+            supporting['media_receipts'] = tuple(receipts)
+        from .records import project_record
+        checksums = tuple((selected.relative_to(self.root).as_posix(), checksum)
+            for selected, checksum in budget.checksums.items() if selected != path)
+        result = project_record(view, data, supporting, checkpoint_sha256=primary_checksum,
+            supporting_checksums=checksums, maximum_identities=maximum_identities, cancelled=cancelled)
+        # Mutable execution/progress sidecars can advance independently of an
+        # immutable job definition. Recheck every captured metadata file in the
+        # same finite read budget, then the primary checkpoint, before returning.
+        snapshots = tuple(budget.checksums.items())
+        for selected, expected in (*((p, h) for p, h in snapshots if p != path),
+                                   (path, primary_checksum)):
+            budget.read(local_path(selected, root=self.root), budget.limits[selected])
+            if budget.checksums[selected] != expected:
+                raise ResourceStateError('The operation changed during inspection. Refresh its saved identities.')
+        self._validate_scope()
+        self._authorize(view.workspace)
+        _check(cancelled)
+        return result
 
     def resources(self, *, cancelled=lambda: False):
         self._validate_scope()

@@ -46,13 +46,8 @@ def _path(root, request_id):
     return _directory(root) / (request_id + '.json')
 
 
-def load_request(root, request_id):
-    path = _path(root, request_id)
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import request file.')
-    record = json.loads(path.read_text(encoding='utf-8'))
+def validate_request_metadata(record, *, root, request_id):
+    """Validate the existing request envelope without opening its selected source."""
     if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2, 3)
             or record.get('request_id') != request_id
             or record.get('data_dir') != str(Path(root).resolve())):
@@ -66,6 +61,16 @@ def load_request(root, request_id):
     elif 'source_profile' in record:
         raise ValueError('Legacy import cannot acquire a streamed source profile.')
     return record
+
+
+def load_request(root, request_id):
+    path = _path(root, request_id)
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise ValueError('Invalid import request file.')
+    record = json.loads(path.read_text(encoding='utf-8'))
+    return validate_request_metadata(record, root=root, request_id=request_id)
 
 
 def _store(root, request_id, record, *, create=False):

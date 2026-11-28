@@ -253,6 +253,103 @@ class SpeechSettings:
                 raise ValueError('The selected voice does not support ' + control + '.')
 
 
+
+MAX_FAVORITE_VOICES = 256
+MAX_LANGUAGE_DEFAULTS = 64
+
+
+def _language_key(value):
+    if type(value) is not str or not re.fullmatch(r'[A-Za-z]{2,8}(?:[-_][A-Za-z0-9]{1,8})*', value):
+        raise ValueError('Use an explicit language code for a saved voice default.')
+    if len(value) > 80:
+        raise ValueError('The language code is too long.')
+    return value.replace('_', '-').lower()
+
+
+def _voice_signature(voice):
+    if type(voice) is not Voice or not voice.available:
+        raise ValueError('Choose a currently available local voice.')
+    SpeechSettings(voice.id, 'en')
+    return text_hash(json.dumps(dict(id=voice.id, engine=voice.engine, revision=voice.revision,
+                                    languages=voice.languages, controls=voice.controls),
+                                sort_keys=True, ensure_ascii=False))
+
+
+@dataclass(frozen=True)
+class VoicePreferences:
+    """Explicit local choices; restoring them never opens an engine or plays audio."""
+    favorites: tuple[str, ...] = ()
+    defaults: tuple[tuple[str, str, str], ...] = ()
+
+    def __post_init__(self):
+        if type(self.favorites) is not tuple or len(self.favorites) > MAX_FAVORITE_VOICES:
+            raise ValueError('Choose at most 256 favorite local voices.')
+        for voice in self.favorites:
+            SpeechSettings(voice, 'en')
+        if len(set(self.favorites)) != len(self.favorites):
+            raise ValueError('Favorite voices must be unique.')
+        if type(self.defaults) is not tuple or len(self.defaults) > MAX_LANGUAGE_DEFAULTS:
+            raise ValueError('Choose at most 64 explicit language defaults.')
+        languages = set()
+        for row in self.defaults:
+            if type(row) is not tuple or len(row) != 3:
+                raise ValueError('Invalid saved language voice.')
+            language, voice, signature = row
+            if _language_key(language) != language or language in languages:
+                raise ValueError('Saved language defaults must be canonical and unique.')
+            SpeechSettings(voice, language)
+            if type(signature) is not str or not re.fullmatch('[0-9a-f]{64}', signature):
+                raise ValueError('A saved voice default needs its reviewed voice identity.')
+            languages.add(language)
+
+    def to_dict(self):
+        return {'favorites': list(self.favorites),
+                'defaults': [dict(language=language, voice=voice, signature=signature)
+                             for language, voice, signature in self.defaults]}
+
+    @classmethod
+    def from_dict(cls, value):
+        if (type(value) is not dict or set(value) != {'favorites', 'defaults'}
+                or type(value['favorites']) is not list or type(value['defaults']) is not list):
+            raise ValueError('Invalid saved local voice preferences.')
+        rows = []
+        for row in value['defaults']:
+            if type(row) is not dict or set(row) != {'language', 'voice', 'signature'}:
+                raise ValueError('Invalid saved language default.')
+            rows.append((row['language'], row['voice'], row['signature']))
+        return cls(tuple(value['favorites']), tuple(rows))
+
+    def favorite(self, voice, enabled=True):
+        SpeechSettings(voice, 'en')
+        if type(enabled) is not bool:
+            raise ValueError('Favorite selection must be explicit.')
+        values = tuple(item for item in self.favorites if item != voice)
+        return replace(self, favorites=(*values, voice) if enabled else values)
+
+    def for_language(self, language, voice):
+        language = _language_key(language)
+        rows = tuple(row for row in self.defaults if row[0] != language)
+        if voice is None:
+            return replace(self, defaults=rows)
+        signature = _voice_signature(voice)
+        # This is a choice among the current voice's declared languages, not a
+        # request to install or substitute another engine.
+        if not any(_language_key(item).split('-')[0] == language.split('-')[0]
+                   for item in voice.languages):
+            raise ValueError('The selected voice does not declare this language.')
+        return replace(self, defaults=(*rows, (language, voice.id, signature)))
+
+    def selected(self, language, voices):
+        language = _language_key(language)
+        row = next((row for row in self.defaults if row[0] == language), None)
+        if row is None:
+            return None
+        matches = [voice for voice in voices if type(voice) is Voice and voice.id == row[1]]
+        if len(matches) != 1 or not matches[0].available:
+            return None
+        return matches[0] if _voice_signature(matches[0]) == row[2] else None
+
+
 def _key(digest, location):
     # A long book has one resume position, not one row for every page. The
     # complete location/digest remain in that row and must match on load.
@@ -269,10 +366,17 @@ def decode_positions(raw):
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Invalid number.')))
     except (UnicodeError, RecursionError) as exc:
         raise ValueError('Live reading state must be bounded UTF-8 JSON.') from exc
-    if (type(value) is not dict or set(value) != {'schema', 'positions'}
-            or value['schema'] != 'carr-live-reading/1' or type(value['positions']) is not list
+    if type(value) is not dict:
+        raise ValueError('Unsupported live reading state.')
+    version = value.get('schema')
+    expected = ({'schema', 'positions'} if version == 'carr-live-reading/1'
+                else {'schema', 'positions', 'voice_preferences'}
+                if version == 'carr-live-reading/2' else set())
+    if (not expected or set(value) != expected or type(value['positions']) is not list
             or len(value['positions']) > MAX_POSITIONS):
         raise ValueError('Unsupported live reading state.')
+    if version == 'carr-live-reading/2':
+        VoicePreferences.from_dict(value['voice_preferences'])
     rows = {}
     for row in value['positions']:
         if (type(row) is not dict or set(row) != {'key', 'text_sha256', 'characters', 'cursor',
@@ -306,11 +410,39 @@ class SpeechPositionStore:
         self.root = checked_directory(root)
         self.path = self.root / FILENAME
 
-    def _read(self):
+    def _value(self):
         if not optional_present(self.path):
-            return {}
+            return {'schema': 'carr-live-reading/1', 'positions': []}
         value = read_json(self.path, limit=MAX_STATE_BYTES)
-        return decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
+        decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
+        return value
+
+    def _read(self):
+        return decode_positions(json.dumps(self._value(), ensure_ascii=False).encode('utf-8'))
+
+    def preferences(self):
+        value = self._value()
+        return (VoicePreferences.from_dict(value['voice_preferences'])
+                if value['schema'] == 'carr-live-reading/2' else VoicePreferences())
+
+    def save_preferences(self, preferences, *, expected=None, guard=lambda: None):
+        if type(preferences) is not VoicePreferences:
+            raise ValueError('Validated local voice preferences are required.')
+        if expected is not None and type(expected) is not VoicePreferences:
+            raise ValueError('A validated previous voice preference is required.')
+        with exclusive_writer(self.root):
+            guard()
+            value = self._value()
+            current = (VoicePreferences.from_dict(value['voice_preferences'])
+                       if value['schema'] == 'carr-live-reading/2' else VoicePreferences())
+            if expected is not None and current != expected:
+                raise ValueError('Local voice preferences changed. Refresh before saving.')
+            updated = {'schema': 'carr-live-reading/2', 'positions': value['positions'],
+                       'voice_preferences': preferences.to_dict()}
+            decode_positions(json.dumps(updated, ensure_ascii=False).encode('utf-8'))
+            guard()
+            atomic_json(self.path, updated)
+        return preferences
 
     def load(self, text, location=None):
         _text(text)
@@ -336,9 +468,12 @@ class SpeechPositionStore:
         decode_positions(json.dumps({'schema': 'carr-live-reading/1', 'positions': [row]}).encode())
         with exclusive_writer(self.root):
             guard()
-            rows = self._read()
+            previous = self._value()
+            rows = decode_positions(json.dumps(previous, ensure_ascii=False).encode('utf-8'))
             rows[row['key']] = row
-            value = {'schema': 'carr-live-reading/1', 'positions': list(rows.values())}
+            value = {'schema': previous['schema'], 'positions': list(rows.values())}
+            if previous['schema'] == 'carr-live-reading/2':
+                value['voice_preferences'] = previous['voice_preferences']
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
             atomic_json(self.path, value)

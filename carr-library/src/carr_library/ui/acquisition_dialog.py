@@ -15,7 +15,7 @@ from .catalog_tools_dialog import _collection_choices, _workspace
 
 MAX_PREVIEW_CHARACTERS = 2_000_000
 PROVIDERS = (('crossref', 'Crossref'), ('europe_pmc', 'Europe PMC'),
-             ('unpaywall', 'Unpaywall'))
+             ('unpaywall', 'Unpaywall'), ('openalex', 'OpenAlex'))
 
 
 def _value(value):
@@ -96,12 +96,13 @@ def _set_complete(control, text):
 class AcquisitionDialog(wx.Dialog):
     def __init__(self, frame, workspace, collections=(), *, collection=None,
                  selected_metadata=None, selected_panel=None, selected_selection=None):
-        super().__init__(frame, title='Find a source by DOI', size=(820, 720))
+        super().__init__(frame, title='Find a source by DOI or ISBN', size=(820, 780))
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.host_scope = getattr(frame, 'active', None)
         self.selected_metadata, self.selected_panel = selected_metadata, selected_panel
         self.selected_selection = selected_selection
         self.preview = None
+        self.isbn_previews = ()
         self.pending = self._closed = self._close_when_idle = False
         self.changed = False
         self._request = self._generation = 0
@@ -115,7 +116,7 @@ class AcquisitionDialog(wx.Dialog):
 
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self, label=(
-            'Look up a DOI, review provider metadata, then choose whether to save a reference,\n'
+            'Look up a DOI or search deposited Crossref ISBNs, review the exact record, then save a reference,\n'
             'update the selected book, or download a source you have permission to use.'))
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         layout.Add(wx.StaticText(self, label='DOI or https://doi.org/ link'), 0,
@@ -125,15 +126,16 @@ class AcquisitionDialog(wx.Dialog):
         self.doi.SetMaxLength(2100)
         self.doi.Bind(wx.EVT_TEXT, self.on_request_changed)
         layout.Add(self.doi, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.online = wx.CheckBox(self, label='Allow online DOI lookup and source download for this dialog')
-        self.online.SetName('Allow online DOI lookup and source download for this dialog')
+        self.online = wx.CheckBox(self, label='Allow online DOI or ISBN lookup and source download for this dialog')
+        self.online.SetName('Allow online DOI or ISBN lookup and source download for this dialog')
         self.online.SetValue(False)
         self.online.Bind(wx.EVT_CHECKBOX, self.on_online_changed)
         layout.Add(self.online, 0, wx.EXPAND | wx.ALL, 8)
         layout.Add(wx.StaticText(self, label=(
-            'Only the entered DOI and, for Unpaywall, your email are sent to the selected providers.\n'
+            'Only the entered DOI or ISBN and, for Unpaywall DOI lookup, your email are sent.\n'
             'Private documents, notes and saved quotations are never uploaded.')), 0,
             wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self, label='Providers for DOI lookup'), 0, wx.LEFT | wx.RIGHT, 8)
         provider_row = wx.BoxSizer(wx.HORIZONTAL)
         self.providers = {}
         for identity, label in PROVIDERS:
@@ -154,6 +156,23 @@ class AcquisitionDialog(wx.Dialog):
         self.lookup_button = wx.Button(self, label='&Look up DOI')
         self.lookup_button.Bind(wx.EVT_BUTTON, self.lookup)
         layout.Add(self.lookup_button, 0, wx.EXPAND | wx.ALL, 8)
+
+        layout.Add(wx.StaticText(self, label='ISBN: Crossref DOI records, including chapters; not every book'), 0,
+                   wx.LEFT | wx.RIGHT, 8)
+        isbn_row = wx.BoxSizer(wx.HORIZONTAL)
+        self.isbn = wx.TextCtrl(self)
+        self.isbn.SetName('ISBN-10 or ISBN-13 for exact Crossref lookup')
+        self.isbn.SetMaxLength(64)
+        self.isbn.Bind(wx.EVT_TEXT, self.on_request_changed)
+        isbn_row.Add(self.isbn, 1, wx.EXPAND | wx.ALL, 4)
+        self.isbn_lookup_button = wx.Button(self, label='Search &ISBN in Crossref')
+        self.isbn_lookup_button.Bind(wx.EVT_BUTTON, self.lookup_isbn)
+        isbn_row.Add(self.isbn_lookup_button, 0, wx.ALL, 4)
+        layout.Add(isbn_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+        self.isbn_matches = wx.Choice(self, choices=[])
+        self.isbn_matches.SetName('Crossref ISBN matches; choose a deposited DOI to review')
+        self.isbn_matches.Bind(wx.EVT_CHOICE, self.on_isbn_selected)
+        layout.Add(self.isbn_matches, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.tabs = wx.Notebook(self)
         metadata_page, source_page = wx.Panel(self.tabs), wx.Panel(self.tabs)
@@ -250,12 +269,14 @@ class AcquisitionDialog(wx.Dialog):
 
     def _enabled(self):
         idle = not self.pending and not self._closed
-        for control in (self.doi, *self.providers.values(), self.collection, self.sources):
+        for control in (self.doi, self.isbn, *self.providers.values(), self.collection, self.sources):
             control.Enable(idle)
         self.email.Enable(idle and self.providers['unpaywall'].GetValue())
         # Consent can be revoked even during a network request.
         self.online.Enable(not self._closed)
         self.lookup_button.Enable(idle)
+        self.isbn_lookup_button.Enable(idle)
+        self.isbn_matches.Enable(idle and bool(self.isbn_previews))
         self.save_button.Enable(idle and self.preview is not None)
         self.apply_button.Enable(idle and self.preview is not None and self.selected_metadata is not None
                                  and self._applied_token is None)
@@ -270,8 +291,11 @@ class AcquisitionDialog(wx.Dialog):
         self.status.SetValue(message)
         self.status.SetFocus()
 
-    def _clear_preview(self):
+    def _clear_preview(self, *, clear_isbn=True):
         self.preview = None
+        if clear_isbn:
+            self.isbn_previews = ()
+            self.isbn_matches.Set([])
         self.metadata_preview.SetValue('')
         self.sources.Set([])
         self.source_preview.SetValue('')
@@ -416,26 +440,66 @@ class AcquisitionDialog(wx.Dialog):
             return False
         self._clear_preview()
 
-        def show(preview):
-            if preview.workspace != self.workspace:
-                raise ValueError('The lookup returned a preview for another library.')
-            rendered = metadata_text(preview)
-            _set_complete(self.metadata_preview, rendered)
-            self.preview = preview
-            self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
-                              for index, source in enumerate(preview.sources, 1)])
-            if preview.sources:
-                self.sources.SetSelection(0)
-                self.on_source_changed()
-            else:
-                self.source_preview.SetValue('No source locations were reported by the selected providers.')
-            self.tabs.SetSelection(0)
-            self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
-            self.metadata_preview.SetFocus()
-
         return self._start('Looking up DOI', lambda cancelled: self.library.lookup_doi(
             self.workspace, doi, online_allowed=True, providers=providers,
-            unpaywall_email=email, cancelled=cancelled), show, network=True)
+            unpaywall_email=email, cancelled=cancelled), self._show_preview, network=True)
+
+    def _show_preview(self, preview):
+        if preview.workspace != self.workspace:
+            raise ValueError('The lookup returned a preview for another library.')
+        rendered = metadata_text(preview)
+        _set_complete(self.metadata_preview, rendered)
+        self.preview = preview
+        self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
+                          for index, source in enumerate(preview.sources, 1)])
+        if preview.sources:
+            self.sources.SetSelection(0)
+            self.on_source_changed()
+        else:
+            self.source_preview.SetValue('No source locations were reported by the selected providers.')
+        self.tabs.SetSelection(0)
+        self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
+        self.metadata_preview.SetFocus()
+
+    def lookup_isbn(self, event=None):
+        if not self._available():
+            return False
+        self._online_allowed = bool(self.online.GetValue())
+        try:
+            if not self._online_allowed:
+                raise ValueError('Enable online access explicitly before looking up an ISBN.')
+            from ..acquisition.models import normalize_lookup_isbn
+            isbn = normalize_lookup_isbn(self.isbn.GetValue())
+        except ValueError as exc:
+            self._message(str(exc))
+            return False
+        self._clear_preview()
+
+        def show(result):
+            if (result.isbn != isbn or any(row.workspace != self.workspace for row in result.previews)):
+                raise ValueError('The ISBN lookup returned a result for another request or library.')
+            self.isbn_previews = result.previews
+            self.isbn_matches.Set([f'{index}. {row.metadata.title or "Title not supplied"} — DOI {row.doi}'
+                                   for index, row in enumerate(result.previews, 1)])
+            self.status.SetValue(f'Returned {len(result.previews)} of {result.total_results} reported matches. '
+                + result.coverage + ' Choose a DOI record explicitly to review; nothing has been saved.')
+            self.isbn_matches.SetFocus()
+
+        return self._start('Looking up deposited Crossref ISBN', lambda cancelled: self.library.lookup_isbn(
+            self.workspace, isbn, online_allowed=True, cancelled=cancelled), show, network=True)
+
+    def on_isbn_selected(self, event=None):
+        if not self._available():
+            return False
+        index = self.isbn_matches.GetSelection()
+        if not 0 <= index < len(self.isbn_previews):
+            return False
+        selected = self.isbn_previews[index]
+        self._generation += 1
+        self._clear_preview(clear_isbn=False)
+        self._show_preview(selected)
+        self._enabled()
+        return True
 
     def save_reference(self, event=None):
         if not self._available():

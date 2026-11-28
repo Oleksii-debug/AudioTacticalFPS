@@ -28,7 +28,7 @@ def declaration():
 
 
 @pytest.mark.parametrize("prefix,numpy_version,count", [
-    ("windows", "2.4.6", 18), ("windows-semantic", "2.3.5", 54)])
+    ("windows", "2.4.6", 19), ("windows-semantic", "2.3.5", 55)])
 def test_exact_detector_inventory_preserves_each_reviewed_numpy_profile(
         prefix, numpy_version, count):
     build = builder()

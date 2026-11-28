@@ -9,7 +9,7 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
-                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS, PAUSE_FIELDS)
+                                 SpeechSettings, VoicePreferences, select_range, text_hash, MAX_TEXT_CHARACTERS, PAUSE_FIELDS)
 from ..reader.reading_state import ReadingLocation
 
 
@@ -121,6 +121,7 @@ class LiveReadingDialog:
         self.cleanup_pending = False
         self.warning = ''
         self.voice_rows, self.device_ids = [], [None]
+        self.voice_preferences = VoicePreferences()
         self.player = WavePlayer()
         from .operation_progress import operation_progress_for
         self.progress = operation_progress_for(parent)
@@ -192,6 +193,10 @@ class LiveReadingDialog:
                 ('seek', 'Seek within utterance', self.seek),
                 ('resume', 'Restore saved text cursor', self.restore_cursor),
                 ('where', 'Where am I?', self.where),
+                ('favorite', 'Add selected voice to favorites', lambda event: self.save_voice_preference('favorite')),
+                ('voice_default', 'Save selected voice for this language', lambda event: self.save_voice_preference('default')),
+                ('use_voice_default', 'Use saved voice for this language', self.use_voice_default),
+                ('clear_voice_default', 'Clear saved voice for this language', lambda event: self.save_voice_preference('clear')),
                 ('close', '&Close reader', self.close)):
             button = wx.Button(self.dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
             button.SetName(label.replace('&', ''))
@@ -312,6 +317,9 @@ class LiveReadingDialog:
             control.Enable(idle)
         for key in ('voices', 'read', 'prepare', 'resume'):
             self.controls[key].Enable(idle)
+        for key in ('favorite', 'voice_default', 'use_voice_default', 'clear_voice_default'):
+            if key in self.controls:
+                self.controls[key].Enable(idle)
         ready = self.session is not None and self.session.current is not None and self.future is None
         self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
         self.controls['pause'].Enable(self.playing and self.player.native is not None)
@@ -330,6 +338,11 @@ class LiveReadingDialog:
                 control.Enable(supported and self.session is None and self.future is None)
                 if not supported:
                     control.ChangeValue(default)
+            if 'favorite' in self.controls:
+                label = ('Remove selected voice from favorites' if voice.id in self.voice_preferences.favorites
+                         else 'Add selected voice to favorites')
+                self.controls['favorite'].SetLabel(label)
+                self.controls['favorite'].SetName(label)
 
     def _work(self, action, done):
         if self.future is not None or self.closed:
@@ -364,18 +377,86 @@ class LiveReadingDialog:
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            preferences = SpeechPositionStore(self.root).preferences()
+            self.guard()
+            return voices, devices, preferences
         def discovered(result):
+            self.guard()
             self.voice_rows = list(result[0])
-            self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
-                                for voice in self.voice_rows])
-            self.voice.SetSelection(self.wx.NOT_FOUND)
+            self.voice_preferences = result[2]
+            self._show_voice_preferences()
+            selected = self.voice_preferences.selected(self.language.GetValue().strip(), self.voice_rows)
+            if selected is not None:
+                self.voice.SetSelection(self.voice_rows.index(selected))
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            self._say(f'{len(self.voice_rows)} local voices found. '
+                      + ('Your explicitly saved language voice is selected; press Read when ready. '
+                         if selected is not None else 'Choose one explicitly; no voice was substituted. ')
+                      + 'Voice controls are independent of playback speed and pitch.')
         self._work(discover, discovered)
+
+    def _show_voice_preferences(self, selected_id=None):
+        self.voice.SetItems([('Favorite: ' if voice.id in self.voice_preferences.favorites else '')
+                             + voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
+                             for voice in self.voice_rows])
+        matches = [index for index, voice in enumerate(self.voice_rows) if voice.id == selected_id]
+        self.voice.SetSelection(matches[0] if len(matches) == 1 else self.wx.NOT_FOUND)
+
+    def use_voice_default(self, event=None):
+        if self.closed or self.future is not None or self.session is not None:
+            return
+        try:
+            self.guard()
+            selected = self.voice_preferences.selected(self.language.GetValue().strip(), self.voice_rows)
+            self.voice.SetSelection(self.voice_rows.index(selected) if selected is not None else self.wx.NOT_FOUND)
+            self._voice_controls()
+            self._say('Saved voice selected. Press Read when ready.' if selected is not None else
+                      'No unchanged, available saved voice matches this language. Refresh and choose explicitly.')
+        except (ValueError, OSError, RuntimeError) as exc:
+            self._error(exc)
+
+    def save_voice_preference(self, action):
+        if self.closed or self.future is not None or self.session is not None:
+            return
+        try:
+            if action not in ('favorite', 'default', 'clear'):
+                raise ValueError('Choose an explicit voice preference action.')
+            self.guard()
+            index = self.voice.GetSelection()
+            selected = self.voice_rows[index] if 0 <= index < len(self.voice_rows) else None
+            if action != 'clear' and selected is None:
+                raise ValueError('Choose a current local voice first.')
+            language = self.language.GetValue().strip()
+            self.cancelled.clear()
+            def checked():
+                self.guard()
+                if self._stopped():
+                    raise InterruptedError('Saving the local voice preference was cancelled.')
+            def save():
+                checked()
+                store = SpeechPositionStore(self.root)
+                preferences = store.preferences()
+                if action == 'clear':
+                    updated = preferences.for_language(language, None)
+                else:
+                    voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+                    matches = [voice for voice in voices if voice.id == selected.id]
+                    if len(matches) != 1 or matches[0] != selected or not selected.available:
+                        raise ValueError('The selected voice changed. Refresh and review it again.')
+                    updated = (preferences.favorite(selected.id, selected.id not in preferences.favorites)
+                               if action == 'favorite' else preferences.for_language(language, selected))
+                return store.save_preferences(updated, expected=preferences, guard=checked)
+            def saved(preferences):
+                self.guard()
+                self.voice_preferences = preferences
+                self._show_voice_preferences(selected.id if selected is not None else None)
+                self._voice_controls()
+                self._say('Local voice preference saved. Nothing was played or installed.')
+            self._work(save, saved)
+        except (ValueError, OSError, RuntimeError) as exc:
+            self._error(exc)
 
     def _settings(self):
         index = self.voice.GetSelection()

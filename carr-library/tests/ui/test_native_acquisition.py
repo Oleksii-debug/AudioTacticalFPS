@@ -850,3 +850,265 @@ def test_windows_native_dialog_async_lookup_focus_and_close(tmp_path):
         form.Destroy()
         host.Destroy()
         app.ProcessPendingEvents()
+
+
+
+def test_openalex_named_control_is_passive_and_keeps_existing_defaults(setup):
+    form, frame, library = setup
+    assert form.providers['openalex'].name == 'Query OpenAlex'
+    assert form.providers['openalex'].GetValue() is False
+    assert form.providers['crossref'].GetValue() is True
+    assert not form.online.GetValue() and not form.email.enabled
+    assert library.calls == frame.jobs == []
+
+
+def test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi(setup):
+    import json
+    from carr_library.acquisition.providers import parse_openalex
+    from carr_library.acquisition.service import AcquisitionPreview
+    form, frame, library = setup
+    raw = json.dumps({'id': 'https://openalex.org/W123', 'doi': 'https://doi.org/10.1234/reading',
+                      'title': 'Current OpenAlex preview'}).encode()
+    metadata = parse_openalex(raw, '10.1234/reading')
+    library.preview = AcquisitionPreview('openalex-current', 'a', metadata.doi, metadata,
+        (metadata,), (), metadata.warnings, '2026-11-28T12:00:00Z')
+    form.doi.SetValue(metadata.doi)
+    form.providers['crossref'].SetValue(False)
+    form.providers['openalex'].SetValue(True)
+    form.email.SetValue('PRIVATE-UNSELECTED-CONTACT@example.org')
+    assert form.lookup() is False and frame.jobs == library.calls == []
+    form.online.SetValue(True)
+    assert form.lookup() is True and library.calls == []
+    frame.finish()
+    kind, workspace, args, options = library.calls[0]
+    assert (kind, workspace, args) == ('lookup', 'a', (metadata.doi,))
+    assert options['providers'] == ('openalex',) and options['online_allowed'] is True
+    assert options['unpaywall_email'] == ''
+    assert form.preview is library.preview and form.metadata_preview.focused
+    assert metadata.raw_sha256 in form.metadata_preview.GetValue()
+    assert 'Provider: openalex' in form.metadata_preview.GetValue()
+    assert 'PRIVATE-UNSELECTED' not in form.metadata_preview.GetValue()
+    assert form.save_button.enabled and not form.download_button.enabled
+
+
+def test_openalex_selection_change_revokes_queued_preview(setup):
+    form, frame, library = setup
+    form.doi.SetValue('10.1234/reading')
+    form.providers['crossref'].SetValue(False)
+    form.providers['openalex'].SetValue(True)
+    form.online.SetValue(True)
+    assert form.lookup()
+    form.providers['openalex'].SetValue(False)
+    form.on_request_changed()
+    assert frame.cancel_event.is_set()
+    frame.finish()
+    assert form.preview is None and form.metadata_preview.GetValue() == ''
+    assert not form.save_button.enabled and not form.download_button.enabled
+
+
+
+def _isbn_ui_result():
+    from carr_library.acquisition.providers import parse_crossref_isbn
+    from carr_library.acquisition.service import AcquisitionPreview, IsbnSearchPreview
+    import json
+    raw = json.dumps({'status': 'ok', 'message-type': 'work-list', 'message': {
+        'total-results': 2, 'items-per-page': 10, 'items': [
+            {'DOI': '10.1234/isbn-a', 'ISBN': ['9780306406157'], 'title': ['Deposited book']},
+            {'DOI': '10.1234/isbn-b', 'ISBN': ['0306406152'], 'title': ['Deposited chapter'],
+             'type': 'book-chapter'}]}}).encode()
+    parsed = parse_crossref_isbn(raw, '9780306406157')
+    rows = tuple(AcquisitionPreview(f'isbn-preview-{index}', 'a', item.doi, item, (item,),
+        item.locations, item.warnings, '2026-11-28T12:00:00Z') for index, item in enumerate(parsed.records))
+    return IsbnSearchPreview(parsed.isbn, parsed.total_results, rows)
+
+
+def _bind_isbn_ui_library(library):
+    result = _isbn_ui_result()
+    def lookup(workspace, isbn, **options):
+        library._call('isbn', workspace, (isbn,), options)
+        return result
+    library.lookup_isbn = lookup
+    return result
+
+
+def test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults(setup):
+    form, frame, library = setup
+    assert form.isbn.name == 'ISBN-10 or ISBN-13 for exact Crossref lookup'
+    assert form.isbn.max_length == 64
+    assert form.isbn_matches.name == 'Crossref ISBN matches; choose a deposited DOI to review'
+    assert form.isbn_matches.GetSelection() == -1 and not form.isbn_matches.enabled
+    assert form.providers['crossref'].GetValue() is True
+    assert form.doi.focused and not form.online.GetValue()
+    assert form.preview is None and form.isbn_previews == ()
+    assert library.calls == frame.jobs == []
+
+
+def test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save(setup):
+    form, frame, library = setup
+    result = _bind_isbn_ui_library(library)
+    form.isbn.SetValue('ISBN-10: 0-306-40615-2')
+    form.email.SetValue('UNSELECTED-PRIVATE@example.org')
+    assert not form.lookup_isbn() and frame.jobs == library.calls == []
+    form.online.SetValue(True)
+    assert form.lookup_isbn() and not library.calls
+    frame.finish()
+    kind, workspace, args, options = library.calls[0]
+    assert (kind, workspace, args) == ('isbn', 'a', ('9780306406157',))
+    assert set(options) == {'online_allowed', 'cancelled'} and options['online_allowed'] is True
+    assert form.preview is None and not form.save_button.enabled
+    assert form.isbn_matches.GetSelection() == -1 and form.isbn_matches.focused
+    assert 'Returned 2 of 2' in form.status.GetValue()
+    assert 'not a complete book database' in form.status.GetValue()
+    form.isbn_matches.SetSelection(1)
+    assert form.on_isbn_selected()
+    assert form.preview is result.previews[1] and form.metadata_preview.focused
+    assert '10.1234/isbn-b' in form.metadata_preview.GetValue()
+    assert result.previews[1].metadata.raw_sha256 in form.metadata_preview.GetValue()
+    assert form.save_button.enabled and not form.rights.GetValue() and not form.download_button.enabled
+    assert form.save_reference()
+    frame.finish()
+    assert library.calls[1][0] == 'save' and library.calls[1][2][0] is result.previews[1]
+    assert len([row for row in library.calls if row[0] == 'isbn']) == 1
+
+
+@pytest.mark.parametrize('changed', ('isbn', 'topic', 'consent', 'close'))
+def test_isbn_late_reply_cannot_restore_revoked_selection_or_consent(setup, changed):
+    form, frame, library = setup
+    _bind_isbn_ui_library(library)
+    form.isbn.SetValue('9780306406157')
+    form.online.SetValue(True)
+    assert form.lookup_isbn()
+    frame.work()  # Actual existing worker callback is queued before scope revocation.
+    if changed == 'isbn':
+        form.isbn.SetValue('9781861972712')
+        form.on_request_changed()
+    elif changed == 'topic':
+        frame.active = ('a', 'different-topic')
+    elif changed == 'consent':
+        form.online.SetValue(False)
+        form.on_online_changed()
+    else:
+        form.close()
+    while frame.wx.callbacks:
+        frame.wx.callbacks.pop(0)()
+    assert form.preview is None and form.isbn_previews == ()
+    assert form.metadata_preview.GetValue() == ''
+    assert not form.save_button.enabled and not form.download_button.enabled
+    assert all(row[0] == 'isbn' for row in library.calls)
+
+
+def test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review(setup):
+    form, frame, library = setup
+    _bind_isbn_ui_library(library)
+    form.online.SetValue(True)
+    form.isbn.SetValue('9780306406158')
+    assert not form.lookup_isbn() and frame.jobs == library.calls == []
+    form.isbn.SetValue('9780306406157')
+    assert form.lookup_isbn()
+    frame.finish()
+    form.isbn_matches.SetSelection(0)
+    assert form.on_isbn_selected() and form.preview is not None
+    form.isbn.SetValue('9781861972712')
+    form.on_request_changed()
+    assert form.preview is None and form.isbn_previews == ()
+    assert form.isbn_matches.items == [] and not form.save_button.enabled
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Actual wx window probe requires Windows desktop')
+def test_windows_native_isbn_choice_keeps_explicit_selection_focus_and_same_worker(tmp_path):
+    """Actual widgets/event loop with controlled provider reply; no public query."""
+    wx = pytest.importorskip('wx')
+    module = _load(Path(carr_library.__file__).resolve().parent / 'ui' / 'acquisition_dialog.py',
+                   'carr_library.ui._isbn_native_probe')
+    app = wx.GetApp() or wx.App(False)
+    library = Library(tmp_path)
+    result = _bind_isbn_ui_library(library)
+    failures, timers = [], []
+    alive = [True]
+
+    class NativeHost(wx.Frame):
+        def __init__(self):
+            super().__init__(None, title='Synthetic ISBN dialog probe')
+            self.library, self.active, self.book = library, ('a', None), None
+            self.working = self.busy = self._closing = False
+            self.cancel_event = threading.Event()
+            self.executor = ThreadPoolExecutor(max_workers=1)
+            self.status = wx.TextCtrl(self)
+        def _workspace(self): return self.active[0]
+        def report(self, value): self.status.SetValue(value)
+        def run_job(self, title, operation, done, failed):
+            self.cancel_event.clear()
+            self.working = self.busy = True
+            def completed(future):
+                def apply():
+                    self.working = self.busy = False
+                    try: value = future.result()
+                    except Exception as exc: failed(exc)
+                    else: done(value)
+                wx.CallAfter(apply)
+            self.executor.submit(operation).add_done_callback(completed)
+
+    host = NativeHost()
+    form = module.AcquisitionDialog(host, 'a')
+    deadline = time.monotonic() + 8
+
+    def ready():
+        if not alive[0]:
+            return
+        try:
+            if form.pending:
+                if time.monotonic() >= deadline:
+                    raise AssertionError('Native ISBN completion exceeded 8 seconds.')
+                timers.append(wx.CallLater(10, ready))
+                return
+            assert form.preview is None and not form.save_button.IsEnabled()
+            assert form.isbn_matches.GetCount() == 2 and form.isbn_matches.GetSelection() == -1
+            assert wx.Window.FindFocus() is form.isbn_matches
+            assert 'choose a deposited DOI' in form.isbn_matches.GetName()
+            form.isbn_matches.SetSelection(1)
+            event = wx.CommandEvent(wx.EVT_CHOICE.typeId, form.isbn_matches.GetId())
+            event.SetEventObject(form.isbn_matches)
+            form.isbn_matches.GetEventHandler().ProcessEvent(event)
+            assert form.preview is result.previews[1]
+            assert '10.1234/isbn-b' in form.metadata_preview.GetValue()
+            assert wx.Window.FindFocus() is form.metadata_preview
+            assert form.save_button.IsEnabled() and not form.download_button.IsEnabled()
+            assert not form.rights.GetValue() and len(library.calls) == 1
+            form.close()
+        except BaseException as exc:
+            failures.append(exc)
+            form.cancel_operation()
+            form.EndModal(wx.ID_CANCEL)
+
+    def begin():
+        if not alive[0]:
+            return
+        try:
+            assert not form.online.GetValue() and not library.calls
+            form.isbn.SetValue('0-306-40615-2')
+            form.online.SetValue(True)
+            form.on_online_changed()
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, form.isbn_lookup_button.GetId())
+            event.SetEventObject(form.isbn_lookup_button)
+            form.isbn_lookup_button.GetEventHandler().ProcessEvent(event)
+            assert form.pending
+            timers.append(wx.CallLater(10, ready))
+        except BaseException as exc:
+            failures.append(exc)
+            form.EndModal(wx.ID_CANCEL)
+
+    try:
+        host.Show()
+        wx.CallAfter(begin)
+        assert form.ShowModal() == wx.ID_CANCEL
+        if failures:
+            raise failures[0]
+    finally:
+        alive[0] = False
+        for timer in timers:
+            timer.Stop()
+        form.dispose()
+        host.executor.shutdown(wait=True, cancel_futures=True)
+        form.Destroy()
+        host.Destroy()
+        app.ProcessPendingEvents()

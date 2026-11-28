@@ -145,3 +145,60 @@ invalid policy rejection, durable policy changes and deferred native destruction
 It reports NOT_RUN/exit 77 outside Windows. Even a future PASS for that probe
 does not establish manual NVDA usability, measured hardware capacity, actual
 ASR inference or any audio quality claim.
+
+
+## Inspect a saved operation's identities
+
+Select a row in **Tasks and resources**, then choose **Inspect identities**. The
+existing background worker loads a bounded record and places keyboard focus at
+the beginning of the read-only **Selected operation details** field. Refresh
+clears that observation. Changing the selected library or closing the dialog
+prevents an old result from reaching another window.
+
+The record includes the current owner and operation ID, saved workspace/project
+and parent where available, source and result hashes, selected adapter/model
+identities, settings digest, recorded allowance, state, checkpoint identity,
+timestamps and an error category. Unknown historical fields are explicitly
+listed as unavailable. An original path, private title, transcript, credential
+reference or device name is not copied into the shared view.
+
+This is an observation of **recorded metadata**. Reading it does not reopen
+original documents, recordings or rendered audio, load a model, contact a
+provider, resume a job, grant permission, validate the current output bytes or
+change a paid request's charge state. Use the original workflow for verification,
+resume, export or explicit billing reconciliation.
+
+The current projection reuses the existing assistant, local transcription,
+document import (all three request versions), import batch, production,
+translation (including structured jobs), recording, media conversion and provider
+ledger owners. It does not create another job database. JSON checkpoint digests
+cover the exact bytes read. A mutable checkpoint or supporting execution record
+that changes during inspection causes the view to request a refresh.
+
+Provider rows come from the existing budget ledger through a bounded read-only
+SQLite connection. Their state distinctions remain visible: reserved,
+cancelled before sending, complete, uncertain and explicitly reconciled without
+charge. The amount is the saved per-request estimate, not a newly inferred total
+approval or actual bill. The request and response digests are available; the
+ledger does not store the selected model, source-file hash, currency or timestamps,
+so those values are not inferred from a current account or an arbitrary export
+folder. For this owner, checkpoint_encoding is canonical_owner_row: the
+checkpoint digest covers its six saved columns in canonical JSON, not the bytes
+of the entire SQLite database. A completed response digest does not certify an
+exported file still exists.
+
+The standalone entry point uses the same service:
+
+~~~text
+python -m carr_library.operations_cli --data-dir LIBRARY list
+python -m carr_library.operations_cli --data-dir LIBRARY --workspace WORKSPACE inspect document REQUEST_ID
+python -m carr_library.operations_cli --data-dir LIBRARY inspect provider OPERATION_ID
+python -m carr_library.operations_cli --data-dir LIBRARY inspect studio PROJECT_ID --maximum-identities 256
+~~~
+
+Each source/artifact inventory displays at most 256 identities by default; choose
+1 through 1000 in the CLI. The record gives the full recorded count and omitted
+count. The source-selection digest includes every saved source identity even
+when only part of the list is displayed. Metadata reads, row discovery and
+provider query time remain bounded. Missing or malformed receipts are never
+converted into successful fresh-output verification.

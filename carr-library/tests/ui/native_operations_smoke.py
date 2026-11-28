@@ -91,6 +91,18 @@ def run_native_operations(frame, directory):
     assert state.get('close_dispatched_during_initialization')
     assert not frame.working
 
+    from hashlib import sha256
+    from uuid import uuid4
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import prepare_request
+    workspace = frame.library.create_workspace('Native saved identity inspection')
+    original = Path(directory) / 'unopened-original.txt'
+    request = prepare_request(frame.library.root, workspace, original,
+        dict(title='Native identity fixture', authors=(), language=None, edition=None, volume=None,
+             collections=(), work_id=uuid4().hex, edition_id=uuid4().hex), Config(),
+        expected_manifest=dict(sha256='a' * 64, size=123, mime='text/plain'))
+    checkpoint = frame.library.root / 'import-requests' / (request['request_id'] + '.json')
+    checkpoint_before = checkpoint.read_bytes()
     actual = create_operations_dialog(frame)
 
     def loaded():
@@ -140,6 +152,37 @@ def run_native_operations(frame, directory):
             assert actual.controller.status.startswith('Resource allowances saved.'), actual.controller.status
             assert actual.controller.policy.to_dict() == state['saved_limits']
             state['policy_saved'] = True
+            actual.pages.SetSelection(0)
+            index = next(i for i, row in enumerate(actual._displayed_jobs)
+                         if row.key == 'document:' + request['request_id'])
+            actual.listing.SetSelection(index)
+            actual.selected()
+            assert actual.buttons['inspect'].GetName() == 'Inspect identities'
+            assert actual.buttons['inspect'].IsEnabled()
+            click(actual.buttons['inspect'])
+            wx.CallLater(25, identities_loaded)
+        except BaseException:
+            fail(actual)
+
+    def identities_loaded():
+        if actual.controller.closed:
+            return
+        try:
+            assert time.monotonic() < deadline, 'Native saved identities did not load.'
+            if actual.controller.busy:
+                wx.CallLater(25, identities_loaded)
+                return
+            assert actual.controller.inspected[0] == 'document:' + request['request_id']
+            detail = actual.detail.GetValue()
+            assert actual.detail.GetName() == 'Selected operation details'
+            assert actual.detail.GetWindowStyleFlag() & wx.TE_READONLY
+            assert 'Recorded metadata' in detail and 'source-000001' in detail
+            assert 'a' * 64 in detail and sha256(checkpoint_before).hexdigest() in detail
+            assert 'Input selection SHA-256:' in detail and 'Adapter selection SHA-256:' in detail
+            assert not original.exists() and checkpoint.read_bytes() == checkpoint_before
+            wx.YieldIfNeeded()
+            assert wx.Window.FindFocus() is actual.detail
+            state['saved_identity_inspection'] = True
             actual.close()
         except BaseException:
             fail(actual)
@@ -166,7 +209,7 @@ def run_native_operations(frame, directory):
             wx.YieldIfNeeded()
     if errors:
         raise AssertionError('\n'.join(errors))
-    assert state.get('policy_saved')
+    assert state.get('policy_saved') and state.get('saved_identity_inspection')
     assert ResourceBroker.for_app(frame.library.root).limits.to_dict() == state['saved_limits']
     detached = create_operations_dialog(frame)
     controller = detached.controller
@@ -219,6 +262,7 @@ def run_native_operations(frame, directory):
     return {'status': 'PASS', 'host_executor_initialization': 'PASS',
             'native_close_during_initialization': 'PASS',
             'named_controls_and_policy_save': 'PASS', 'native_destruction': 'PASS',
+            'saved_identity_inspection': 'PASS', 'readonly_identity_focus': 'PASS',
             'manual_nvda': 'NOT_RUN', 'measured_hardware_capacity': 'NOT_RUN'}
 
 

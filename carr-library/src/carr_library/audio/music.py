@@ -6,7 +6,7 @@ Long scores are disk-backed, hash-checked chunks, never a full in-memory wave.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
@@ -20,6 +20,7 @@ import sys
 import tempfile
 import wave
 
+from .models import MusicDirection, MUSIC_KEYS
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
@@ -29,6 +30,35 @@ MOODS = ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark')
 MUSICGEN_SOURCE = '896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'
 ACESTEP_SOURCE = 'ca1e85fe9430179831e6bc6be790c332190a3866'
 FLUIDSYNTH_API_SOURCE = '5500b60788287ceb7297f628f75c488d2720f61a'
+
+
+DIRECTION_REVISION = 1
+# General MIDI program numbers, zero-based. Procedural audio remains explicitly
+# labelled a tone preview; the selected instruments are carried in its SMF.
+INSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),
+                       'brass': (61, 60), 'woodwind': (73, 71), 'mallet': (11, 8),
+                       'synth': (80, 89)}
+
+
+def _direction_options(direction):
+    if direction is None:
+        return {}
+    if type(direction) is not MusicDirection:
+        raise ValueError('Choose a validated music direction.')
+    return {'direction': direction}
+
+
+def _bar_beats(direction):
+    return 4 if direction is None else direction.quarter_beats
+
+
+def _prompt(mood, tempo, direction):
+    legacy = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'
+    if direction is None:
+        return legacy
+    return (legacy + f' {direction.genre} composition; {direction.instrumentation}; '
+            f'{direction.key} {direction.mode}; {direction.meter} meter; '
+            f'{direction.intensity * 100:g} percent musical intensity.')
 
 
 @dataclass(frozen=True)
@@ -56,33 +86,45 @@ def _settings(duration, mood, tempo, seed, gain, sample_rate):
     return frames, tempo
 
 
-def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames):
+def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames, direction=None):
     """Compose a bounded group of bars with stable per-bar random decisions."""
-    minor = mood in ('suspense', 'sad', 'dark')
+    _direction_options(direction)
+    minor = mood in ('suspense', 'sad', 'dark') if direction is None else direction.mode == 'minor'
     scale = (0, 2, 3, 5, 7, 8, 10) if minor else (0, 2, 4, 5, 7, 9, 11)
-    root = 57 if minor else 60
+    root = (57 if minor else 60) if direction is None else 60 + MUSIC_KEYS.index(direction.key)
     progression = (0, 5, 3, 4) if minor else (0, 3, 5, 4)
+    if direction is not None:
+        progression = {'ambient': (0, 3, 0, 4), 'cinematic': progression,
+                       'classical': (0, 3, 4, 0), 'electronic': (0, 5, 3, 4)}[direction.genre]
+    beats = _bar_beats(direction)
     beat = sample_rate * 60 / tempo
     notes = []
     for bar in range(first_bar, first_bar + bar_count):
-        start = round(bar * 4 * beat)
+        start = round(bar * beats * beat)
         if start >= total_frames:
             break
-        end = min(total_frames, round((bar + 1) * 4 * beat))
+        end = min(total_frames, round((bar + 1) * beats * beat))
         random_source = random.Random(hashlib.sha256(f'{seed}/{bar}/{mood}'.encode('ascii')).digest())
         degree = progression[bar % len(progression)]
         for step in (0, 2, 4):
             pitch = root - 12 + scale[(degree + step) % 7] + 12 * ((degree + step) // 7)
-            notes.append(Note(start, end, pitch, 44 if mood == 'calm' else 50, 1))
-        melody_steps = 4 if mood in ('calm', 'sad') else 8
+            velocity = 44 if mood == 'calm' else 50
+            if direction is not None:
+                velocity = round(velocity * direction.intensity)
+            notes.append(Note(start, end, pitch, velocity, 1))
+        melody_steps = (4 if mood in ('calm', 'sad') else 8) if direction is None else {
+            'ambient': 2, 'cinematic': 4, 'classical': 6, 'electronic': 8}[direction.genre]
         for position in range(melody_steps):
-            begin = round((bar * 4 + position * 4 / melody_steps) * beat)
-            stop = min(total_frames, round((bar * 4 + (position + .85) * 4 / melody_steps) * beat))
+            begin = round((bar * beats + position * beats / melody_steps) * beat)
+            stop = min(total_frames, round((bar * beats + (position + .85) * beats / melody_steps) * beat))
             if begin >= total_frames or stop <= begin:
                 break
             selection = (degree + random_source.choice((0, 2, 4, 6))) % 7
             pitch = root + scale[selection] + (12 if mood in ('bright', 'energetic') and position % 3 == 0 else 0)
-            notes.append(Note(begin, stop, pitch, random_source.randrange(54, 79), 0))
+            velocity = random_source.randrange(54, 79)
+            if direction is not None:
+                velocity = round(velocity * direction.intensity)
+            notes.append(Note(begin, stop, pitch, velocity, 0))
     return tuple(notes)
 
 
@@ -97,23 +139,34 @@ def _vlq(value):
 
 
 def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
-                first_bar=0, start_frame=0):
+                first_bar=0, start_frame=0, direction=None):
     """Write SMF type 0 incrementally; no full-project event list in RAM."""
     ticks = 480
     micros = round(60_000_000 / tempo)
     end_frame = start_frame + frames
-    bar_count = math.ceil(end_frame / (sample_rate * 240 / tempo))
+    direction_options = _direction_options(direction)
+    bar_count = math.ceil(end_frame / (sample_rate * _bar_beats(direction) * 60 / tempo))
     last_tick = 0
     with Path(path).open('xb') as stream:
         stream.write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, ticks))
         stream.write(b'MTrk\x00\x00\x00\x00')
         stream.write(b'\x00\xff\x51\x03' + micros.to_bytes(3, 'big'))
-        stream.write(b'\x00\xc0\x04\x00\xc1\x58')
+        if direction is None:
+            stream.write(b'\x00\xc0\x04\x00\xc1\x58')
+        else:
+            numerator, denominator = (int(part) for part in direction.meter.split('/'))
+            stream.write(b'\x00\xff\x58\x04' + bytes((numerator, denominator.bit_length() - 1, 24, 8)))
+            signatures = ((0, 7, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5) if direction.mode == 'major'
+                          else (-3, 4, -1, -6, 1, -4, 3, -2, -7, 0, -5, 2))
+            stream.write(b'\x00\xff\x59\x02' + bytes((signatures[MUSIC_KEYS.index(direction.key)] & 255,
+                                                       int(direction.mode == 'minor'))))
+            first_program, second_program = INSTRUMENT_PROGRAMS[direction.instrumentation]
+            stream.write(bytes((0, 0xc0, first_program, 0, 0xc1, second_program)))
         for first in range(first_bar, bar_count, 4):
             if cancelled():
                 raise InterruptedError('Music generation cancelled.')
             notes = _notes_for_bars(first, min(4, bar_count-first), sample_rate=sample_rate,
-                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame)
+                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame, **direction_options)
             events = []
             for note in notes:
                 begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
@@ -160,9 +213,9 @@ def _atomic_json(path, data):
 
 
 def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total_frames, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, cancelled):
+                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None):
     notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,
-                            mood=mood, seed=seed, total_frames=total_frames)
+                            mood=mood, seed=seed, total_frames=total_frames, **_direction_options(direction))
     graph, labels = [], []
     for number, note in enumerate(notes):
         start = max(start_frame, note.start) - start_frame
@@ -244,7 +297,7 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 
 
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
-                          manifest, previous, cancelled):
+                          manifest, previous, cancelled, direction=None):
     options = manifest.settings
     if options.get('source_revision') != MUSICGEN_SOURCE:
         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
@@ -266,7 +319,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
-    prompt = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'
+    prompt = _prompt(mood, tempo, direction)
     request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
                'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
                'prompt': prompt, 'output': str(raw)}
@@ -456,17 +509,18 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
 
 
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled):
+                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
     # Recreate one preceding bar so release envelopes survive ordinary joins.
     score_first = max(0, first_bar - 1)
-    score_start = round(score_first * sample_rate * 240 / tempo)
+    score_start = round(score_first * sample_rate * _bar_beats(direction) * 60 / tempo)
     preroll = start_frame - score_start
     with tempfile.TemporaryDirectory(prefix='.fluidsynth-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
         midi, raw = stage / 'score.mid', stage / 'raw.wav'
         _write_midi(midi, frames=frame_count + preroll, sample_rate=sample_rate, mood=mood,
-                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled)
+                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled,
+                    **_direction_options(direction))
         check = lambda: _stage_budget(stage, cancelled)
         soundfont = manifest.asset(options['soundfont'])
         if options.get('backend', 'cli') == 'cli':
@@ -577,7 +631,7 @@ print(json.dumps(receipt))
 
 
 def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain,
-                         ffmpeg, manifest, cancelled):
+                         ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
     with tempfile.TemporaryDirectory(prefix='.ace-step-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
@@ -590,6 +644,13 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                    'inference_steps': options.get('inference_steps', 8 if options['model_name'].endswith('turbo') else 32),
                    'keyscale': 'A minor' if mood in ('suspense', 'sad', 'dark') else 'C major',
                    'prompt': f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'}
+        worker = _ACESTEP_WORKER
+        if direction is not None:
+            _direction_options(direction)
+            request.update(keyscale=f'{direction.key} {direction.mode}',
+                           prompt=_prompt(mood, tempo, direction),
+                           timesignature=direction.meter.split('/')[0])
+            worker = _ACESTEP_WORKER.replace("timesignature='4'", "timesignature=job['timesignature']")
         environment = offline_environment()
         # Caller environment cannot select another model, backend or remote cache.
         environment = {k: v for k, v in environment.items() if not k.upper().startswith('ACESTEP_')}
@@ -597,7 +658,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
             ACESTEP_DISABLE_TQDM='1', HF_HOME=str(stage / 'hf-cache'), TORCH_HOME=str(stage / 'torch-cache'),
             TRANSFORMERS_CACHE=str(stage / 'transformers-cache'), TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
         check = lambda: _stage_budget(stage, cancelled)
-        result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+        result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', worker],
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                       timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
         check()
@@ -629,7 +690,7 @@ def music_capabilities():
 
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, direction=None):
     """Compose/render/resume a local cue. Refuse overwrite, silent fallback and egress.
 
     Checkpoints use stable bar/chunk identities. A changed score needs a new
@@ -637,6 +698,11 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     limit. The final WAV automatically switches to RF64 when required.
     """
     frames, tempo = _settings(duration, mood, tempo, seed, gain, sample_rate)
+    direction_options = _direction_options(direction)
+    fade_in_frames = 0 if direction is None or direction.fade_in == 0 else max(1, round(direction.fade_in * sample_rate))
+    fade_out_frames = 0 if direction is None or direction.fade_out == 0 else max(1, round(direction.fade_out * sample_rate))
+    if fade_in_frames + fade_out_frames > frames:
+        raise ValueError('Music transition fades exceed the measured cue duration.')
     if type(max_output_bytes) is not int or max_output_bytes < 1 or frames * 2 > max_output_bytes:
         raise ValueError('Music exceeds the selected output disk budget; raise it explicitly or split the project.')
     if engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
@@ -660,6 +726,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 'ffmpeg_sha256': digest_file(binary),
                 'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    if direction is not None:
+        settings.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION)
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
@@ -672,11 +740,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     else:
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
-    bytes_needed = frames * 4 + 8 * 1024 * 1024  # chunks plus final PCM and small metadata
+    fades = direction is not None and (direction.fade_in or direction.fade_out)
+    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024  # chunks, output and optional transition stage
     if shutil.disk_usage(target.parent).free < bytes_needed:
         raise OSError('Insufficient free disk for music chunks and the final output.')
     if engine in ('procedural', 'fluidsynth'):
-        chunk_size = sample_rate * 16 * 60 / tempo  # four bars; globally rounded boundaries
+        chunk_size = sample_rate * (4 * _bar_beats(direction)) * 60 / tempo  # four bars; globally rounded boundaries
     elif engine == 'ace-step':
         chunk_size = sample_rate * model.settings.get('chunk_seconds', 30)
     else:
@@ -717,19 +786,19 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 if engine == 'procedural':
                     _render_procedural_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, total_frames=frames, sample_rate=sample_rate, tempo=tempo,
-                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled)
+                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled, **direction_options)
                 elif engine == 'fluidsynth':
                     _render_fluidsynth_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, sample_rate=sample_rate, tempo=tempo, mood=mood, seed=seed,
-                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled)
+                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)
                 elif engine == 'ace-step':
                     _render_acestep_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         tempo=tempo, mood=mood, seed=(seed + number) % (2**63), gain=gain,
-                        ffmpeg=binary, manifest=model, cancelled=cancelled)
+                        ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)
                 else:
                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
-                        manifest=model, previous=previous, cancelled=cancelled)
+                        manifest=model, previous=previous, cancelled=cancelled, **direction_options)
                 info = _wave_frames(partial)
                 if info['frames'] != count or info['sample_rate'] != sample_rate:
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
@@ -758,6 +827,28 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         info = _wave_frames(assembled)
         if info['frames'] != frames or info['sample_rate'] != sample_rate:
             raise ValueError('Final music duration does not match the requested sample count.')
+        if fades:
+            faded = work / 'faded.partial.wav'
+            local_path(faded, must_exist=False)
+            faded.unlink(missing_ok=True)
+            filters = []
+            if direction.fade_in:
+                filters.append(f'afade=t=in:ss=0:ns={fade_in_frames}')
+            if direction.fade_out:
+                count = fade_out_frames
+                filters.append(f'afade=t=out:ss={frames - count}:ns={count}')
+            try:
+                _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+                      '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
+                      '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
+                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+                if _wave_frames(faded) != info:
+                    raise ValueError('Music transition processing changed the measured PCM geometry.')
+                if cancelled():
+                    raise InterruptedError('Music transition processing cancelled.')
+                os.replace(faded, assembled)
+            finally:
+                faded.unlink(missing_ok=True)
         midi = None
         reuse_midi = False
         if engine in ('procedural', 'fluidsynth'):
@@ -766,7 +857,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             local_path(midi_tmp, must_exist=False)
             midi_tmp.unlink(missing_ok=True)
             _write_midi(midi_tmp, frames=frames, sample_rate=sample_rate, mood=mood, tempo=tempo,
-                        seed=seed, cancelled=cancelled)
+                        seed=seed, cancelled=cancelled, **direction_options)
             if midi.exists():
                 if not midi.is_file() or digest_file(midi) != digest_file(midi_tmp):
                     raise FileExistsError(midi)
@@ -785,6 +876,11 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                       'kind': kinds[engine], 'assembly': assemblies[engine],
                       'model': model.cache_identity() if model else None,
                       'listening_acceptance': 'NOT_RUN', 'rights': model.license if model else 'Original procedural score; no sampled recording or bundled SoundFont'}
+        if direction is not None:
+            provenance.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION,
+                instrument_scope=('General MIDI assignment; procedural waveform is a tone preview'
+                                  if engine == 'procedural' else 'selected MIDI program or explicit model prompt'),
+                fade_frames={'in': fade_in_frames, 'out': fade_out_frames})
         if engine in ('fluidsynth', 'ace-step'):
             provenance['output_rights_notice'] = model.settings['output_rights_notice']
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
@@ -825,7 +921,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
 
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
     from filelock import FileLock, Timeout
     target = _output(output)
@@ -839,7 +935,7 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
-                             max_output_bytes=max_output_bytes)
+                             max_output_bytes=max_output_bytes, **_direction_options(direction))
     finally:
         lock.release()
 

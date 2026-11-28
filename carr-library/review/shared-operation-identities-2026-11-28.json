@@ -1,0 +1,203 @@
+{
+  "schema": "carr-reviewed-source-component/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "component": "Shared recorded operation identities and the existing desktop worker lifetime",
+  "base_head": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "base_tree": "3a68b27eb4c288251eee39a176c3f90f55dd4a02",
+  "owners": [
+    "assistant",
+    "asr",
+    "document",
+    "import",
+    "studio",
+    "translation",
+    "recording",
+    "media",
+    "provider"
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/operations/records.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "sha256": "29b8a2a0d48381e501c458b29c141bb81710117d5cca5f133d2781033a372153",
+      "bytes": 17567,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/facade.py",
+      "before_blob": "e8ba79d2b93340823d2b4687a2060efd0fc6e33f",
+      "before_sha256": "89fab9a236a39e2ccd196f6778a775e2bc5ee69fc3a7aa070a5455d146ca67d1",
+      "sha256": "8d85b894c94dc590ad9f4d6dd97e6940fb6598974d1a7ff07460487ba06cd615",
+      "bytes": 26837,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/__init__.py",
+      "before_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "before_sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+      "sha256": "173e8ee6abe77f974510d08696fe8ae45d941e7b4c764ef1eccbdd15e47b488e",
+      "bytes": 800,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations_cli.py",
+      "before_blob": "0ff177983859a801cf100a9fd8548a7586004f97",
+      "before_sha256": "296f4355c33a4a87db316e1c5390df8a25f347cc0bc513f7ad4eade4ad23385a",
+      "sha256": "a9555af57c04f56974413a5d9e54fc9900169238f4c4e8eb7875a43e14b6c9b0",
+      "bytes": 2886,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/operations_dialog.py",
+      "before_blob": "826b5198147993e68df8f0f4dc255625085a02d9",
+      "before_sha256": "fa5e800bca8d86cd123832a3cce4a1ca7a302cb4fff8080e1a60fd4132bcb3c0",
+      "sha256": "1440e51d3f864fa2f351200f0780879cb52834653b2754988598fb7952646d2d",
+      "bytes": 25328,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before_blob": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "before_sha256": "ed29b04a0c3dd6b21c89426bf8c3bd7bb733f0460c4d0ccc74072fedf7ad3742",
+      "sha256": "c7cd963c1668baebeca1c2c710225a69ccdfc81ce3432c54fbfeada8fafe50aa",
+      "bytes": 52307,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/provider_records.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "sha256": "3a7c9237eb81301a975d4dd338caec767890d22f3e96a1dc709ffefd7ae12528",
+      "bytes": 7791,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/operations/test_records.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "sha256": "6ca487d798334e794f5ed1fb4dc489e0c46a9b1be1575bd9162e11822ea0b551",
+      "bytes": 23485,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/operations/test_provider_records.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "sha256": "5409ee37ebfd869144c92f4e94379c799253addd71337ebe64f52c3c1a59bb4c",
+      "bytes": 9467,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_operations_dialog.py",
+      "before_blob": "6baacc36e7d4b2aa823eb3e3163ed7b1943210a4",
+      "before_sha256": "839c801ce0b8c88e94091eeb291905f96e2d45b38eb65127b0eed7da7d1db87a",
+      "sha256": "113f755ec70c10770c9baaf269c2a1f2c5731c0d44473a7264379524f2aee3cc",
+      "bytes": 18617,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_operations_cli.py",
+      "before_blob": "37376fa60a18324ab7419d9ddb106adfdbf81a2d",
+      "before_sha256": "de32a9edcc02091b06dd442df05625be50262d21b6415a7d7ffa5c3316348d8a",
+      "sha256": "94fec4c0ec5cf5bb2d88383f7394affa893446d3749031f4546a25cab7b1dc0f",
+      "bytes": 4475,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/native_operations_smoke.py",
+      "before_blob": "f58e0de9df4b348a976ee2fa8f8fd75168e305a9",
+      "before_sha256": "48b5d1ba55015091ba5c826cdec5d2311862705734139c5b402f1083a6b90256",
+      "sha256": "264e802aba157354c247820c15143f8373a74002d482d0180bbf85b10da039b5",
+      "bytes": 12883,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/docs/TASKS_AND_RESOURCES.md",
+      "before_blob": "37665f494a4795cbde458ac77b54460c0ec41a54",
+      "before_sha256": "ac95017ddbbdc8974a9c1fe5e15baf77729c3c9fb94d1ba3787f96eb3ed9072e",
+      "sha256": "e93cfd12185c660edfbeec4a44bf0d9ef81a2ba54273f5041faa1a78bce3ae20",
+      "bytes": 11891,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before_blob": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+      "before_sha256": "6574056df07111f18fb9b41799607fc5cd19c6f5176d21e71f81747903e38014",
+      "sha256": "7ae81ee5842df412d84abe29da588b3b5ba82108ae5b4a9c4894fff5a43d91e8",
+      "bytes": 77071,
+      "inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before_blob": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "before_sha256": "a258c32a51cbfb584269845ff73dd0701df1ecb4eb6ea884c7d3d1bf9d023736",
+      "sha256": "c1d639f1345dc849d716b1ae24b51fd5b27afb1bd1b8d21214f78f45f90455cd",
+      "bytes": 59785,
+      "inverse_verified": true
+    }
+  ],
+  "behavior": [
+    "Existing owner metadata only; no second job store or engine launch.",
+    "Exact JSON bytes and all captured supporting metadata are reread before returning; changing execution sidecars refuse mixed observations.",
+    "Provider ledger uses a readonly transaction, query-only and authorizer policy, finite cell/row/byte/time limits, and an explicitly labeled canonical six-column row digest.",
+    "No historical model, source, time, approval or output verification is invented; absent metadata is explicit.",
+    "Native named Inspect identities action and CLI reuse the same facade; inspection does not grant approval or resume work.",
+    "All existing document request versions and structured translation receipt denominators reuse their current validators.",
+    "Existing desktop executor owns per-job tokens and same-live-host cleanup; stale root/older job outcomes cannot reach newer UI, controls or progress.",
+    "Optional settled(delivered) observer runs once on a live UI owner after ordinary delivery or safe stale settlement; no native callbacks after forced close/deletion.",
+    "Provider ledger UUID and current STT broker reservation share provider:<same-id>; the existing resource view accepts that exact bounded owner identity."
+  ],
+  "compatibility": {
+    "existing_operation_view_fields_unchanged": true,
+    "old_document_load_validation_extracted_without_semantic_change": true,
+    "ordinary_jobs_retain_existing_done_and_failed_order": true,
+    "existing_provider_database_schema_unchanged": true,
+    "only_existing_test_edits": [
+      "UI selection fixture gains the actual Inspect button; old assertions remain.",
+      "Old no-touch-new-window fixture now explicitly models a newer active host owner; old no-touch assertions remain."
+    ],
+    "deadlines_and_resource_limits_not_expanded": true
+  },
+  "planned_tests": {
+    "records": 31,
+    "provider_records": 27,
+    "existing_operations_ui_added": 6,
+    "existing_operations_cli_added": 2,
+    "existing_desktop_handlers_added": 11,
+    "total_added": 77,
+    "execution": "NOT_RUN",
+    "native": "Existing Windows task probe adds actual readonly identity action, digest display, unchanged checkpoint, source-not-opened and detail-focus checks; old 30-second watchdogs remain."
+  },
+  "peer_review": [
+    {
+      "agent": "/root/locate_project",
+      "scope": "Eight current owner mappings, pure validation extraction, display and ASR completion settings",
+      "findings_addressed": [
+        "Structured translation job_parts denominator",
+        "All captured identity hashes in UI details",
+        "Nonempty ASR outputs and exact effective/output settings"
+      ]
+    },
+    {
+      "agent": "/root/voice_reading",
+      "scope": "Current provider ledger schema/IDs/states and readonly mapping",
+      "result": "CLEAR_SOURCE_API"
+    },
+    {
+      "agent": "/root/voice_reading",
+      "scope": "Desktop host ordering and stale-owner boundaries",
+      "findings_addressed": [
+        "Older test explicitly models newer host job",
+        "Submission-error stale-library presentation suppressed"
+      ],
+      "result": "CLEAR_FINAL_SOURCE_AND_TEST_API_e5a07847_7207eaaa"
+    }
+  ],
+  "nonclaims": [
+    "No fresh source/output verification from an inspection record.",
+    "No live provider request or billing reconciliation.",
+    "No local host execution was available.",
+    "No manual NVDA, physical listening or owner model qualification."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "reviewer": "audio_render",
+  "source_tree": "7d7869727eeb644a404e74612eab7fe100457529",
+  "reviewed_successor_tree": "edab2459d5a5b4b3857c22ffd30ccfe25d3d71ff",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+      "sha": "8dc18d2bc72ba9b14449825f8db9947acbb97329"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_speech.py",
+      "sha": "fde2598d0ea264c1961ed21efbf9583384e93102"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha": "5637fe13134f7e1b0da66be00f4e62412b1dc270"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_speech.py",
+      "sha": "bcf14b7f92b7d194d5533f19150ca49984a7a062"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "sha": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "sha": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9"
+    }
+  ],
+  "scope": [
+    "Current same-library controller/profile-store and broker/policy ownership; no ledger or capture on foreign owner.",
+    "One actual reservation UUID forwarded to the existing reserved/completed ledger operation and derivative result.",
+    "Real PCM source, strict immutable parser, approved profile/hash/language/estimate and create-only derivative source binding.",
+    "Native source/installed CLI, exact current forms and host worker, controlled consent/file-picker/transport, resource cancellation and direct-Destroy cleanup."
+  ],
+  "findings": [],
+  "verdict": "CLEAR",
+  "native_planned": {
+    "checks": 29,
+    "unique_checks": true,
+    "origins": 9,
+    "watchdog_seconds": 180
+  },
+  "qualifications": {
+    "actual_windows_execution": "NOT_RUN",
+    "paid_remote_api": "NOT_RUN",
+    "os_credential_vault": "NOT_RUN",
+    "native_picker_response": "CONTROLLED",
+    "human_consent_response": "CONTROLLED",
+    "speech_accuracy": "NOT_CLAIMED",
+    "physical_capture": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "notes": [
+    "The native probe joins the existing worker before temporary directory cleanup; no new owner or runtime.",
+    "Root independently reviews gateway/ledger and broad UI/service scope; this review does not transfer earlier CI results."
+  ]
+}

@@ -138,6 +138,57 @@ def main():
                     window.playback_volume.ChangeValue('0.6')
                     window.playback_pan.ChangeValue('-0.25')
                     window.mode.SetSelection(window.modes.index('selection'))
+                    state['selected_voice'] = index
+                    press(window.controls['favorite'])
+                    state['phase'] = 'favorite'
+                elif phase == 'favorite':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    voice = window.voice_rows[state['selected_voice']]
+                    check('native favorite button persists the exact selected local voice',
+                          voice.id in SpeechPositionStore(app.root).preferences().favorites
+                          and window.voice.GetString(state['selected_voice']).startswith('Favorite: '))
+                    check('saving a voice preference neither synthesizes nor plays',
+                          window.session is None and window.player.path is None and not window.playing)
+                    press(window.controls['voice_default'])
+                    state['phase'] = 'voice-default'
+                elif phase == 'voice-default':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    voice = window.voice_rows[state['selected_voice']]
+                    check('native language default binds the current selected voice identity',
+                          SpeechPositionStore(app.root).preferences().selected(
+                              window.language.GetValue(), window.voice_rows) == voice)
+                    window.voice.SetSelection(wx.NOT_FOUND)
+                    press(window.controls['use_voice_default'])
+                    check('using the saved language default selects only that exact voice',
+                          window.voice.GetSelection() == state['selected_voice']
+                          and window.session is None and not window.playing)
+                    press(window.controls['clear_voice_default'])
+                    state['phase'] = 'clear-voice-default'
+                elif phase == 'clear-voice-default':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    window.voice.SetSelection(wx.NOT_FOUND)
+                    press(window.controls['use_voice_default'])
+                    check('clearing the saved language default leaves no implicit fallback',
+                          window.voice.GetSelection() == wx.NOT_FOUND
+                          and SpeechPositionStore(app.root).preferences().selected(
+                              window.language.GetValue(), window.voice_rows) is None)
+                    window.voice.SetSelection(state['selected_voice'])
+                    press(window.controls['favorite'])
+                    state['phase'] = 'remove-favorite'
+                elif phase == 'remove-favorite':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    check('native favorite removal is persisted without starting playback',
+                          window.voice_rows[state['selected_voice']].id not in
+                          SpeechPositionStore(app.root).preferences().favorites
+                          and window.session is None and not window.playing)
                     window.voice.SetFocus()
                     state['phase'] = 'focus'
                 elif phase == 'focus':

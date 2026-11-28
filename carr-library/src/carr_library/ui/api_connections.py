@@ -12,7 +12,7 @@ import tempfile
 import uuid
 
 from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGateway,
-                         ProviderProfile, ProviderRequest, ProviderError,
+                         ProviderProfile, ProviderRequest, AudioTranscriptionRequest, ProviderError,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS,
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
                          google_v3_parent)
@@ -36,7 +36,13 @@ class ConnectionsController:
         self.transport = transport
 
     def run(self, profile, request, output, *, approved=False, estimate_micros=None,
-            cancelled=lambda: False):
+            cancelled=lambda: False, source_guard=None, operation_id=None):
+        if source_guard is not None and (type(request) is not AudioTranscriptionRequest or not callable(source_guard)):
+            raise ProviderError('A source guard applies only to the typed transcription request.')
+        if operation_id is not None and (type(request) is not AudioTranscriptionRequest
+                or type(operation_id) is not str or len(operation_id) != 32
+                or any(character not in '0123456789abcdef' for character in operation_id)):
+            raise ProviderError('A shared operation identity requires one typed transcription request.')
         if approved is not True:
             raise ProviderError('Review and approve the exact task before running it.')
         requested = Path(output).absolute()
@@ -49,21 +55,30 @@ class ConnectionsController:
             mode='LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE', allow_loopback=profile.local)
         ledger = BudgetLedger(self.root / 'api-operations.sqlite')
         gateway = ProviderGateway(ledger, vault=self.store.vault, transport=self.transport)
-        operation = uuid.uuid4().hex
+        operation = uuid.uuid4().hex if operation_id is None else operation_id
         # Prove basic output access before incurring a provider request.
         fd, temporary = tempfile.mkstemp(prefix='.provider-result-', dir=output.parent)
         completed, durable = False, False
         try:
             with os.fdopen(fd, 'wb') as stream:
+                if source_guard is not None:
+                    source_guard()
                 result = gateway.perform(profile, request, approval=approval, operation_id=operation,
                                          estimated_micros=estimate_micros, cancelled=cancelled)
                 completed = True
                 if request.capability == 'llm':
                     result = json.loads(result)['choices'][0]['message']['content'].encode('utf-8')
+                elif type(request) is AudioTranscriptionRequest:
+                    from ..provider_speech import transcription_result
+                    result = transcription_result(profile, request, result)
                 stream.write(result)
                 stream.flush()
                 os.fsync(stream.fileno())
                 durable = True
+            # A verified paid result is durable before a stale source/cancellation
+            # can refuse publication; recovery never requires another paid call.
+            if source_guard is not None:
+                source_guard()
             checked, parent_now, current = _destination(requested, self.root)
             if checked != output or parent_now != parent_identity or current is not None:
                 raise ValueError('The selected output destination changed while the request was running.')
@@ -153,7 +168,7 @@ def show_api_connections(frame):
         def configure(self, previous=None):
             provider_index = self.choose('Provider adapter', [
                 'Local or remote OpenAI-compatible text model',
-                'ElevenLabs speech, music and sound effects',
+                'ElevenLabs speech, transcription, music and sound effects',
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)'])
@@ -203,10 +218,10 @@ def show_api_connections(frame):
             elif provider in TRANSLATION_PROVIDERS:
                 local, capabilities = provider == LOCAL_TRANSLATION_PROVIDER, ('translation',)
             else:
-                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])
+                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects', 'Speech transcription (explicit PCM-WAV file)'])
                 if cap is None:
                     return
-                local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
+                local, capabilities = False, (('tts', 'music', 'sound_effects', 'stt')[cap],)
             advanced = provider == 'google-translation-v3'
             key = '' if provider == LOCAL_TRANSLATION_PROVIDER else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
@@ -292,6 +307,11 @@ def show_api_connections(frame):
                     from .translation_dialog import show_translation
                     self.EndModal(wx.ID_OK)
                     wx.CallAfter(show_translation, frame)
+                    return
+                if profile.capabilities == ('stt',):
+                    from .provider_speech import show_remote_transcription
+                    self.EndModal(wx.ID_OK)
+                    wx.CallAfter(show_remote_transcription, frame, controller, profile)
                     return
                 index = self.choose('Task', list(profile.capabilities))
                 if index is None:

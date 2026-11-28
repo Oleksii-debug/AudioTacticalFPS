@@ -14,15 +14,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Resonance tasks and resource allowances')
     parser.add_argument('--data-dir', type=Path, required=True,
                         help='Explicit local library directory')
-    parser.add_argument('--workspace', help='An existing workspace identity for the list command')
+    parser.add_argument('--workspace', help='An existing workspace identity for list or inspect')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('list')
     commands.add_parser('resources')
+    inspect = commands.add_parser('inspect', help='Read bounded saved operation identities; no engine or source media is opened')
+    inspect.add_argument('kind', choices=('assistant', 'asr', 'document', 'import', 'studio', 'translation', 'recording', 'media', 'provider'))
+    inspect.add_argument('identity', help='The existing operation identity shown by list')
+    inspect.add_argument('--maximum-identities', type=int, default=256)
     configure = commands.add_parser('configure-resources')
     configure.add_argument('policy', type=Path, help='JSON object with the exact ResourceLimits fields')
     args = parser.parse_args(argv)
-    if args.workspace is not None and args.command != 'list':
-        parser.error('--workspace is only used with list.')
+    if args.workspace is not None and args.command not in ('list', 'inspect'):
+        parser.error('--workspace is only used with list or inspect.')
     try:
         from .application import LibraryApp
         from .audio.jobs import read_json
@@ -31,6 +35,9 @@ def main(argv=None):
         # Read-only job listing does not create a broker or rewrite job stores.
         if args.command == 'list':
             result = [asdict(row) for row in OperationFacade(app).list(workspace=args.workspace)]
+        elif args.command == 'inspect':
+            result = OperationFacade(app).record(args.kind, args.identity, workspace=args.workspace,
+                maximum_identities=args.maximum_identities).to_dict()
         else:
             broker = ResourceBroker.for_app(app.root)
             if args.command == 'configure-resources':

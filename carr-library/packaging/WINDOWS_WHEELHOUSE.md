@@ -28,3 +28,18 @@ The updated wrapper retains the real uv 0.10.0 resolver and reuses packaging 25.
 `python -m unittest discover -s tests/packaging -p test_windows_wheelhouse.py -v` on Linux CPython 3.13.5: **12 passed, 0 failed, 0 skipped, exit 0, 11.989 s**. Seven existing target cases retained; five added regression methods cover changed valid wheel, added/missing wheel, invalid/duplicate/case-colliding approval JSON and mutation after a genuine uv dry run (injected via test hook). Actual local distro pip wheel verified against the prior known SHA256 and resolved with actual uv. Synthetic test wheels are not Windows execution. Tested blobs: implementation `7688d1ac85239bfd3c72dd4b965649793cf5ab39`; tests `47d5f306cbd8c837353290491258da757e7c37c5`. Exact GitHub readback matches both.
 
 Trust boundary: approval must be independently reviewed and protected from modification; this code does not authenticate the approver, assess licensing or malware, protect against concurrent privileged writers/TOCTOU, or replace OS-level network isolation. Use a quiescent, access-controlled wheelhouse. Generated lock is still a candidate, not the release lock. No actual Windows installation, unified runtime wheelhouse, model inference, CI or release result established.
+
+## Optional active Word binding
+
+Both Windows profiles additionally admit the exact `comtypes==1.5.0`
+wheel recorded in `word-com-binding.json`. The desktop inventory has 19
+dependencies and the semantic inventory has 55. All earlier pins, including
+each profile's NumPy version, are retained. The addition has no upstream
+runtime dependencies; it is a manually reviewed SBOM addition, not a new uv
+resolution. `pip --require-hashes` verifies the published wheel identity.
+The upstream MIT notice is copied by the existing bundle notice inventory.
+
+The Python `word` extra applies only to Windows. Microsoft Word is not
+distributed or launched by installing this binding. Binding import and API
+shape checks do not establish that a real Office session, document mutation,
+or NVDA interaction was exercised.

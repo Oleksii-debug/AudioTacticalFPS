@@ -10,3 +10,13 @@ The current application pins pypdf 7.1.1 (publisher wheel SHA256 `04c5680d4b4cfa
 - PR #17 also vendors MIT cairnsearch at eb5bf13605343e75e3aaf6ce0d8d2ecef8748d93 and has additional dependencies; this preflight does not package them. Its actual vendored paths are `bootstrap/vendor/cairn_extractors/`. Preserve its LICENSE and UPSTREAM.json when adopted; full runtime SBOM remains open.
 
 No third-party source bytes or executable binaries are redistributed by this change.
+
+## Active Word binding addition
+
+`comtypes 1.5.0` is admitted under MIT for the optional active Word bridge.
+The complete upstream notice is retained in
+`wheel-notices/comtypes-LICENSE.txt`; `word-com-binding.json` records its
+exact source commit, byte count and SHA-256, plus the official PyPI wheel
+SHA-256. Both Windows SBOMs contain the component and its empty runtime
+dependency graph. This Python binding does not include Microsoft Word or
+grant rights to Office. Earlier release evidence above remains historical.

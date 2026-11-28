@@ -114,3 +114,50 @@ def test_malformed_pause_settings_are_rejected_before_backup_publication(tmp_pat
         create_backup(app, archive)
     assert store.path.read_bytes() == malformed and not (archive / 'manifest.json').exists()
     assert ReadingDesk(app, workspace, book['edition']).page(1) == page
+
+
+def test_explicit_voice_preferences_restore_passively_with_the_original_cursor(tmp_path, monkeypatch):
+    from carr_library.audio.engines import Voice
+    from carr_library.reader.live_speech import VoicePreferences
+    import carr_library.runtime_settings as runtime_settings
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Saved local voice preferences')
+    book = app.add_text(workspace, 'Original', 'Exact source 😀.')
+    page = ReadingDesk(app, workspace, book['edition']).page(1)
+    store = SpeechPositionStore(app.root)
+    store.remember(page.raw_text, 5, SpeechSettings('fixture:voice', 'en'), page.location)
+    voice = Voice('fixture:voice', 'Reviewed local voice', ('en',), 'fixture', revision='one')
+    preferences = VoicePreferences().favorite(voice.id).for_language('en', voice)
+    store.save_preferences(preferences)
+    before = store.path.read_bytes()
+    monkeypatch.setattr(runtime_settings, 'configured_voice_registry',
+                        lambda *a, **k: pytest.fail('Backup or recovery activated a local voice.'))
+    digest = create_backup(app, tmp_path / 'snapshot')
+    verify_backup(tmp_path / 'snapshot', digest)
+    restored = LibraryApp(restore_backup(tmp_path / 'snapshot', tmp_path / 'restored', digest))
+    recovered = SpeechPositionStore(restored.root)
+    assert recovered.path.read_bytes() == before
+    assert recovered.preferences() == preferences
+    assert recovered.preferences().selected('en', []) is None
+    assert recovered.load(page.raw_text, page.location)['cursor'] == 5
+    assert ReadingDesk(restored, workspace, book['edition']).validate(page.location) == page
+    assert store.path.read_bytes() == before
+
+
+def test_backup_refuses_malformed_voice_defaults_before_publication(tmp_path):
+    import json
+    from carr_library.audio.jobs import atomic_json
+    from carr_library.audio.engines import Voice
+    from carr_library.reader.live_speech import VoicePreferences
+    app = LibraryApp(tmp_path / 'library')
+    voice = Voice('fixture:voice', 'Reviewed local voice', ('en',), 'fixture', revision='one')
+    store = SpeechPositionStore(app.root)
+    store.save_preferences(VoicePreferences().for_language('en', voice))
+    value = json.loads(store.path.read_bytes())
+    value['voice_preferences']['defaults'][0]['signature'] = 'not-a-reviewed-identity'
+    atomic_json(store.path, value)
+    before = store.path.read_bytes()
+    with pytest.raises(ValueError):
+        create_backup(app, tmp_path / 'refused')
+    assert store.path.read_bytes() == before
+    assert not (tmp_path / 'refused' / 'manifest.json').exists()

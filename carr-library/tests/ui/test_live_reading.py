@@ -385,3 +385,94 @@ def test_actual_resume_worker_restores_only_passive_pause_values(window, saved):
     assert value.session is None and value.future is None and not value.playing
     assert broker.snapshot()['leases'] == []
     assert 'does not start speech' in messages[-1]
+
+
+class PreferenceChoice:
+    def __init__(self, value='', items=()):
+        self.value, self.items, self.index = value, list(items), -1
+    def GetValue(self):
+        return self.value
+    def SetItems(self, items):
+        self.items = list(items)
+    def GetSelection(self):
+        return self.index
+    def SetSelection(self, index):
+        self.index = index
+
+
+@pytest.fixture
+def preference_window(window):
+    from carr_library.reader.live_speech import VoicePreferences
+    value, old_registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    value.session = None
+    voice = Voice('fixture:saved', 'Saved local voice', ('en-US',), 'fixture', revision='one')
+    class Registry:
+        current = voice
+        hook = lambda self: None
+        def voices(self, *, refresh=False, cancelled):
+            assert refresh is True
+            cancelled()
+            self.hook()
+            cancelled()
+            return (self.current,)
+        def synthesize(self, *args, **kwargs):
+            pytest.fail('A preference action synthesized or played audio.')
+    value.registry = Registry()
+    value.voice_rows = [voice]
+    value.voice_preferences = VoicePreferences()
+    value.voice, value.language = PreferenceChoice(), PreferenceChoice('en-US')
+    value.voice.SetSelection(0)
+    value.wx.NOT_FOUND = -1
+    value._voice_controls = lambda event=None: None
+    errors = []
+    value._error = errors.append
+    return value, queue, errors, voice
+
+
+def test_explicit_favorite_default_use_and_clear_use_actual_worker_without_playback(preference_window):
+    value, queue, errors, voice = preference_window
+    value.save_voice_preference('favorite')
+    drain(value, queue)
+    assert errors == []
+    assert SpeechPositionStore(value.root).preferences().favorites == (voice.id,)
+    assert value.voice.items[0].startswith('Favorite: ')
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert errors == []
+    assert SpeechPositionStore(value.root).preferences().selected('en-US', [voice]) == voice
+    value.voice.SetSelection(-1)
+    value.use_voice_default()
+    assert value.voice.GetSelection() == 0
+    assert value.player.calls == [] and value.session is None
+    value.save_voice_preference('clear')
+    drain(value, queue)
+    value.voice.SetSelection(-1)
+    value.use_voice_default()
+    assert value.voice.GetSelection() == -1
+    assert SpeechPositionStore(value.root).preferences().favorites == (voice.id,)
+    assert value.player.calls == [] and value.session is None
+
+
+def test_changed_selected_voice_is_refused_before_preference_publication(preference_window):
+    from dataclasses import replace
+    value, queue, errors, voice = preference_window
+    value.registry.current = replace(voice, revision='replaced')
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert len(errors) == 1 and 'changed' in str(errors[0])
+    assert not SpeechPositionStore(value.root).path.exists()
+    assert value.player.calls == [] and value.session is None
+
+
+def test_cancel_during_fresh_preference_review_preserves_existing_record(preference_window):
+    value, queue, errors, voice = preference_window
+    value.save_voice_preference('favorite')
+    drain(value, queue)
+    before = SpeechPositionStore(value.root).path.read_bytes()
+    value.registry.hook = value.cancelled.set
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert len(errors) == 1 and isinstance(errors[0], InterruptedError)
+    assert SpeechPositionStore(value.root).path.read_bytes() == before
+    assert value.player.calls == [] and value.session is None
