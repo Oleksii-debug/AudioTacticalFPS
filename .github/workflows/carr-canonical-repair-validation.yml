@@ -1,0 +1,367 @@
+name: CARR canonical repaired source validation
+
+on:
+  push:
+    branches: ['carr/canonical-repair-validation-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-repair-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  repair-validation:
+    name: Windows x64 / exact repaired collection and source regressions
+    runs-on: windows-2022
+    # Keep the original native/offline gates plus the explicit standard
+    # installer lane and the added Word/trust/lease/component source suites.
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Enable complete reviewed Git history on the Windows runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the reviewed maintenance generation A
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 3cefda9cc3be02a96d4e40b291645f1bfc1fcc6f
+          path: carr-standard-source-a
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the unchanged original generation O
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 91332206578b4d8dc779fec08c8d51a67962b0ff
+          path: carr-standard-source-original
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the exact source and regression entrypoints
+        run: |
+          python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/source_syntax_acceptance.py --source-commit $env:CARR_EXPECTED_SOURCE_COMMIT --output ci-results/source-syntax-preflight.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($path in @('scripts/ci_standard_installer.ps1', 'scripts/ci_standard_update.ps1', 'scripts/qualify_standard_library.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $path).Path, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          }
+
+      - name: Install the actual desktop package in a fresh environment
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'ci-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse 'HEAD^{tree}' | Set-Content 'ci-results/tested-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the separate exact code-only spelling component
+        timeout-minutes: 3
+        run: |
+          $spellingRoot = Join-Path $env:RUNNER_TEMP 'carr-reviewed-spelling'
+          $spellingInputs = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object 'ci-results/spelling-component-repack.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SPELLCHECK_WHEEL=$spellingWheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_PYTHON -I -B -c "import json; from carr_library.reader.spellcheck import _backend; b=_backend(lambda:False); print(json.dumps(dict(component=b['version'],verified_source_files=len(b['files']))))" | Tee-Object 'ci-results/installed-spelling-component.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Bind the complete selected source and installed desktop payload
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py before source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the installed application through its self-test entrypoint
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -m carr_library --self-test | Tee-Object 'ci-results/installed-self-test.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the installed offline OCR catalogue and console entrypoint
+        timeout-minutes: 2
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/ocr_catalog_smoke.py | Tee-Object 'ci-results/installed-ocr-catalogue.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocrModels = Join-Path (Split-Path $env:CARR_PYTHON) 'research-library-ocr-models.exe'
+          & $ocrModels list --profile best --query ukr | Tee-Object 'ci-results/installed-ocr-catalogue-console.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise native academic references and reading controls
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_academic_smoke.py 2>&1 | Tee-Object 'ci-results/native-academic-library.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise native advanced query builder and source search
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B tests/ui/probe_advanced_search_native.py 2>&1 | Tee-Object 'ci-results/native-advanced-search.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain explicit core-only fallback and offline startup coverage
+        timeout-minutes: 5
+        run: |
+          & $env:CARR_PYTHON -I -B -c "import importlib.util; assert importlib.util.find_spec('fastembed') is None; assert importlib.util.find_spec('onnxruntime') is None"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON scripts/ci_check.py tests/e2e/test_semantic_fallback_status.py tests/e2e/test_offline_startup.py 2>&1 | Tee-Object 'ci-results/core-fallback.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Match production dependencies before required source suites
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/windows-integrated-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-integrated-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==56 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json,pathlib,sys,pythoncom,pywintypes,win32com.client; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()) for m in (pythoncom,pywintypes,win32com.client)); pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED); pythoncom.CoUninitialize(); print(json.dumps({'status':'PASS','pinned_pywin32_native_abi':'PASS','actual_office':'NOT_RUN'}))" | Tee-Object 'ci-results/word-runtime-abi.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect the exact repaired source test identities
+        timeout-minutes: 15
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/integration_collection.py --plan scripts/integration_collection_plan.json --output ci-results/integration-collection-repair.jsonl --jobs 3 2>&1 | Tee-Object 'ci-results/integration-collection-repair.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prove fixed PowerShell native classification before bundle work
+        timeout-minutes: 4
+        run: |
+          $sourceCommit = (& git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:CARR_EXPECTED_SOURCE_COMMIT) { throw 'The shell classification probe requires the exact event source.' }
+          $sourceTree = (& git rev-parse 'HEAD^{tree}').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -X utf8 scripts/standard_qualification_shell_acceptance.py --source-commit $sourceCommit --source-tree $sourceTree --output ci-results/standard-qualification-shell.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the verified OCR engine before its required source regression
+        timeout-minutes: 10
+        run: |
+          $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
+          New-Item -ItemType Directory -Force $bundleWork | Out-Null
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $bundleWork 'ocr'
+          $ocrSource = Join-Path $bundleWork 'ocr-corresponding-source.tar'
+          & $env:CARR_PYTHON packaging/prepare_windows_ocr.py --cache (Join-Path $bundleWork 'ocr-cache') --output $ocr --source-archive $ocrSource --download | Tee-Object 'ci-results/ocr-preparation.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Exercise actual managed OCR with Unicode Windows paths
+        timeout-minutes: 5
+        run: |
+          $previousPath = $env:PATH
+          $previousOcr = $env:CARR_OCR_DIR
+          try {
+            $env:PATH = "$env:CARR_CI_OCR_DIR;$previousPath"
+            $env:CARR_OCR_DIR = $env:CARR_CI_OCR_DIR
+            & $env:CARR_PYTHON scripts/ci_check.py tests/extract/test_managed_ocr.py tests/e2e/test_managed_ocr_import.py tests/ui/test_ocr_selection.py 2>&1 | Tee-Object 'ci-results/managed-ocr-unicode.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:PATH = $previousPath
+            $env:CARR_OCR_DIR = $previousOcr
+          }
+
+      - name: Require Windows OCR script models and reviewed publication boundaries early
+        timeout-minutes: 4
+        run: |
+          $previousPath = $env:PATH
+          $previousOcr = $env:CARR_OCR_DIR
+          $previousTessdata = $env:TESSDATA_PREFIX
+          try {
+            $env:PATH = "$env:CARR_CI_OCR_DIR;$previousPath"
+            $env:CARR_OCR_DIR = $env:CARR_CI_OCR_DIR
+            $env:TESSDATA_PREFIX = Join-Path $env:CARR_CI_OCR_DIR 'tessdata'
+            & $env:CARR_PYTHON scripts/ci_check.py tests/extract/test_ocr_languages.py tests/extract/test_ocr_runtime.py tests/e2e/test_pdf_review_cancellation.py tests/packaging/test_delivery_archive.py 2>&1 | Tee-Object 'ci-results/windows-regression-boundaries.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:PATH = $previousPath
+            $env:CARR_OCR_DIR = $previousOcr
+            $env:TESSDATA_PREFIX = $previousTessdata
+          }
+
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        timeout-minutes: 15
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $audioWork = Join-Path $audioRoot 'explicit-local-audio'
+          $audioBin = Join-Path $audioWork 'runtime'
+          & $env:CARR_PYTHON packaging/setup_local_audio.py --download --destination $audioWork | Tee-Object 'ci-results/local-audio-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json,sys; from carr_library.audio.runtime import verify_runtime; value=verify_runtime(sys.argv[1]); assert value['native_validation']['status']=='PASS'; print(json.dumps(value,sort_keys=True))" $audioBin | Tee-Object 'ci-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Exercise only the explicit synthetic local-planning HTTP fixture
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import pathlib,re; text=pathlib.Path('ci-results/local-planning-loopback-source.txt').read_text(encoding='utf-8-sig'); assert re.search(r'^PASS: tests/loopback/test_local_planning.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0$',text,re.M); assert 'Required suites complete: 1; passed=1; failed=0' in text; print('PASS: exact fourteen source local-planning HTTP cases; synthetic model only')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Execute every case in the exact repaired source modules
+        timeout-minutes: 90
+        run: |
+          # These real-engine source tests must discover the exact prepared
+          # runtime. Restrict the override to this source-test process.
+          $env:PATH = $env:CARR_CI_OCR_DIR + [IO.Path]::PathSeparator + $env:PATH
+          $env:CARR_OCR_DIR = $env:CARR_CI_OCR_DIR
+          $env:TESSDATA_PREFIX = Join-Path $env:CARR_CI_OCR_DIR 'tessdata'
+          & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suites = @(
+            'tests/assistant/test_topic_tools.py',
+            'tests/assistant/test_translation_structure.py',
+            'tests/assistant/test_typed_local_tools.py',
+            'tests/assistant/test_workflow_templates.py',
+            'tests/audio/test_audio_signal_measurements.py',
+            'tests/audio/test_managed_playback_queue.py',
+            'tests/audio/test_media_conversion.py',
+            'tests/audio/test_native_sapi.py',
+            'tests/audio/test_owned_audio_processes.py',
+            'tests/audio/test_playback.py',
+            'tests/audio/test_recording.py',
+            'tests/audio/test_recording_controls.py',
+            'tests/audio/test_windows_process.py',
+            'tests/e2e/test_search_pages_cli.py',
+            'tests/e2e/test_source_file.py',
+            'tests/e2e/test_streamed_source_import.py',
+            'tests/ingest/test_scan_pagination.py',
+            'tests/operations/test_resources.py',
+            'tests/packaging/test_native_launcher.py',
+            'tests/search/test_source_pagination.py',
+            'tests/spelling/test_component.py',
+            'tests/storage/test_canonical_common_backup.py',
+            'tests/storage/test_recording_backup.py',
+            'tests/test_transcription_job_binding.py',
+            'tests/ui/test_media_conversion.py'
+          )
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/repair-source-tests.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require the exact collected qualified runtime population
+        run: |
+          @'
+          import json, os, pathlib, re
+          from collections import Counter
+          root=pathlib.Path('ci-results')
+          plan=json.loads(pathlib.Path('scripts/integration_collection_plan.json').read_text(encoding='utf-8'))
+          entries=[json.loads(line) for line in (root/'integration-collection-repair.jsonl').read_text(encoding='utf-8-sig').splitlines()]
+          rows=entries[:-1]; summary=entries[-1]
+          selectors=[entry['selector'] for entry in plan['selectors']]
+          assert len(selectors)==25 and len(set(selectors))==25
+          assert len(rows)==25 and [row['selector'] for row in rows]==selectors
+          assert summary['schema']=='carr.integration-collection-summary/1' and summary['status']=='COLLECTED_NOT_EXECUTED'
+          assert summary['source_commit']==os.environ['CARR_EXPECTED_SOURCE_COMMIT'] and summary['run_id']==int(os.environ['GITHUB_RUN_ID']) and summary['run_attempt']==int(os.environ['GITHUB_RUN_ATTEMPT'])
+          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==25 and summary['test_files']==662
+          expected_suites=Counter(); expected_starts=Counter()
+          for row in rows:
+              assert row['schema']=='carr.integration-collection/1' and row['status']=='COLLECTED_NOT_EXECUTED' and row['required'] is True
+              assert row['process_exit']==row['collection_exit']==0 and row['collection_failures']==[] and row['test_bodies_executed'] is False
+              expected_suites[(row['selector'],row['case_count'])]+=1
+              for owner,functions in row['qualified_functions'].items():
+                  for function,count in functions.items(): expected_starts[(owner,function)]+=count
+          assert sum(expected_starts.values())==summary['required_collected_cases']==733
+          text=(root/'repair-source-tests.txt').read_text(encoding='utf-8-sig')
+          receipts=re.findall(r'^(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
+          assert all(row[0]=='PASS' and int(row[2])>0 and all(int(value)==0 for value in row[3:]) for row in receipts)
+          assert Counter((row[1],int(row[2])) for row in receipts)==expected_suites
+          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('25','25','0')]
+          markers=list(re.finditer(r'CASE_START ([A-Za-z0-9_./\\-]+\.py(?:::[A-Za-z_][A-Za-z0-9_]*)+)',text))
+          assert text.count('CASE_START ')==len(markers)
+          starts=Counter()
+          for match in markers:
+              label=match.group(1).replace('\\','/')
+              assert len(label)<240
+              path,*nodes=label.split('::')
+              assert path in selectors
+              owner='.'.join([path[:-3].replace('/','.'),*nodes[:-1]])
+              starts[(owner,nodes[-1])]+=1
+          assert starts==expected_starts and sum(starts.values())==733
+          report={'schema':'carr.repaired-source-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':25,'required_cases':733,'qualified_owners':len({owner for owner,function in starts}),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED'}
+          (root/'repair-source-proof.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
+          print(json.dumps(report,sort_keys=True))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require unchanged complete source and installed package after repaired source execution
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/current_source_binding.py after source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve exact repaired source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-canonical-repair-validation-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/ci-results/
+          if-no-files-found: warn
+          retention-days: 7
