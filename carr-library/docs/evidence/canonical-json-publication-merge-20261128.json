@@ -1,0 +1,78 @@
+{
+  "schema": "carr-canonical-json-publication-merge/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "738bd7df0a060974fe8806160cfe488f6cdb72d9",
+      "sha256": "9182d66144cd477f1795c37ccc9676ddd531f2bbfabfec04052801ea3665a73c",
+      "resolution": {
+        "strategy": "add bounded read_json_bytes and one pinned native JSON publisher; preserve immutable reader, expected_sha256 publication, ChunkCache digest, committed-close semantics and legacy private API",
+        "base": "f903172a16ac537f6f29adf213a1174ac737a69a",
+        "incoming": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+      }
+    },
+    {
+      "path": "carr-library/tests/storage/test_state_json_reader.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d9a6b78e1bd936c1874addc8d88e6403540c990",
+      "sha256": "66265febd515b91938b75e8669d5fa331d915b8405db12fef0d6cce4e112cb22",
+      "resolution": {
+        "strategy": "all existing reader/publication/CAS/child tests retained; close assertions now require both native pins; incoming20publisher cases plus3raw-decoder cases",
+        "base": "f49f65182a99037232c49b85a30c34512d28b8c7",
+        "incoming": "7318914bdc261c9fa23fdf46178bd686942375e1",
+        "added_cases": 23
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_job_integrity.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae8e18d94dcf59aeb874da27f96975f81dcae2ed",
+      "sha256": "dc5dfe5dd90a4d4fc2b680ce8eb407f53f85e00322cb97091d78e899f753db3f",
+      "resolution": {
+        "strategy": "current integrity/digest/deferred-write cases retained; add incoming concurrent immutable readers test",
+        "base": "015d4c13a10c9babce315e2bdd4be8e31e05d74e",
+        "incoming": "e2e6d1d5494bc70ec8f6d16b152b3a2511ee054b",
+        "added_cases": 1
+      }
+    }
+  ],
+  "preserved": [
+    "Current immutable _open_verified_input/verified_reader and no-write/no-delete-share lifetime.",
+    "Current publish_new(expected_sha256), publish_noreplace, ChunkCache.seal digest and atomic_json body byte-for-byte.",
+    "Existing mutable JSON reader metadata, eight bounded opening retries, byte limit and strict decoder.",
+    "Existing private _replace_state_file callers remain on the same public checked publisher.",
+    "Original primary publication error and committed successful outcome survive native descriptor close errors.",
+    "Every current test identity/assertion remains; the two close-error tests now require exactly two distinct native descriptor closes, for the stage and the newly pinned parent."
+  ],
+  "added": [
+    "Public read_json_bytes separates exact bounded snapshot bytes from each caller's strict decoder.",
+    "Public replace_json_file requires a same-directory independent regular stage, exact parent/source/target identity, pinned native stage and directory, and verified publication.",
+    "Native fallback only for unsupported information class errors1/50/87/120 and only after exact unchanged checks; no unlink/attribute/PID fallback.",
+    "Existing audit rename event remains before native publication.",
+    "Both raw source spellings pass checked directory admission before canonical local alias normalization."
+  ],
+  "added_case_counter": {
+    "tests.storage.test_state_json_reader.test_json_publication_rejects_unsafe_paths_without_changing_any_bytes": 6,
+    "tests.storage.test_state_json_reader.test_native_json_request_pins_directory_and_uses_utf16_posix_rename": 1,
+    "tests.storage.test_state_json_reader.test_native_json_failure_never_unlinks_or_falls_back": 4,
+    "tests.storage.test_state_json_reader.test_unsupported_native_json_uses_only_unchanged_atomic_fallback": 4,
+    "tests.storage.test_state_json_reader.test_unsupported_native_json_does_not_overwrite_changed_paths": 2,
+    "tests.storage.test_state_json_reader.test_native_json_refuses_replaced_open_identity_before_rename": 2,
+    "tests.storage.test_state_json_reader.test_atomic_json_failed_publication_preserves_previous_and_removes_only_own_stage": 1,
+    "tests.storage.test_state_json_reader.test_raw_json_snapshot_preserves_exact_bytes_for_the_callers_decoder": 3,
+    "tests.audio.test_job_integrity.test_audio_payload_reader_keeps_content_available_to_other_readers": 1
+  },
+  "added_case_total": 24,
+  "limits": [
+    "No Python or native execution claimed.",
+    "Native request-layout/error fixtures use real descriptors and a clearly synthetic syscall; actual shared-reader child controls remain retained.",
+    "Foreign/path mutation and close-error outcomes require the forthcoming composed source/installed/native gates."
+  ]
+}

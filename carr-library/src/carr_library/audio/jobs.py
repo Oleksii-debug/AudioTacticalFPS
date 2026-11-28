@@ -138,6 +138,36 @@ def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
     return result.hexdigest()
 
 
+def _windows_descriptor(path, access, *, directory=False, share=0x7):
+    """Own one noninheritable native descriptor without following a reparse point."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    flags = 0x00200000 | (0x02000000 if directory else 0)
+    handle = create(str(path), access, share, None, 3, flags, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        close(handle)
+        raise
+    try:
+        os.set_inheritable(descriptor, False)
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
 def _open_json_file(path):
     """Read one snapshot without blocking another process's atomic replacement."""
     if os.name != 'nt':
@@ -171,8 +201,12 @@ def _open_json_file(path):
         raise
 
 
-def read_json(path, *, limit=65536):
-    """Read at most the declared budget, rejecting ambiguous JSON objects."""
+def read_json_bytes(path, *, limit=65536):
+    """Retain one bounded mutable JSON snapshot while atomic writers may publish.
+
+    Callers choose their own strict decoder. Immutable payloads and exact-path
+    approvals must keep verified_reader or their current identity checks.
+    """
     if type(limit) is not int or limit < 1:
         raise ValueError('Invalid checkpoint size limit.')
     path = Path(path)
@@ -214,6 +248,13 @@ def read_json(path, *, limit=65536):
     else:
         raise ValueError('JSON state changed repeatedly while opening; retry the operation.')
 
+    return data
+
+
+def read_json(path, *, limit=65536):
+    """Read at most the declared budget, rejecting ambiguous JSON objects."""
+    data = read_json_bytes(path, limit=limit)
+
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -244,118 +285,148 @@ def _json_bytes(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode('utf-8')
 
 
-def _replace_state_file(source, destination):
-    """Publish a flushed sibling file while delete-sharing readers retain it.
+def _replacement_identity(info):
+    return (*file_identity(info), info.st_mode, info.st_nlink)
 
-    Preserve ordinary os.replace and use the reviewed PR163 fallback only
-    for Windows sharing/access errors. Legacy MoveFileExW cannot replace
-    an open destination. FileRenameInfoEx
-    flags 1|2 keep old handles valid and direct new opens to the new file.
-    See Microsoft's FILE_RENAME_INFORMATION and FILE_RENAME_INFO contracts.
-    """
+
+def _close_json_descriptor(descriptor, *, committed):
+    """Never mask a primary error or reclassify a committed publication."""
+    failing = sys.exc_info()[0] is not None
     try:
-        os.replace(source, destination)
-        return
-    except OSError as error:
-        if os.name != 'nt' or getattr(error, 'winerror', None) not in (5, 32, 33):
+        os.close(descriptor)
+    except OSError:
+        if not committed and not failing:
             raise
-    # Preserve any installed audit policy before the native sharing fallback.
-    sys.audit('os.rename', os.fspath(source), os.fspath(destination), -1, -1)
-    import ctypes
-    from ctypes import wintypes
+
+
+def _replace_json_windows(source, destination, source_identity, directory_identity, unchanged):
+    """Use one native rename, retaining the source and destination-directory handles."""
     import msvcrt
+    from ctypes import wintypes
 
-    def checked_state(value, *, exists=False):
-        value = Path(value)
-        parent = checked_directory(value.parent)
-        filename_component(value.name)
-        value = parent / value.name
-        if exists or os.path.lexists(value):
-            if regular_file(value).st_nlink != 1:
-                raise ValueError('State must not have hard-link aliases.')
-        return value
-
-    source = checked_state(source, exists=True)
-    destination = checked_state(destination)
-    if source.parent != destination.parent:
-        raise ValueError('State replacement must use a sibling staging file.')
-    before = regular_file(source)
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-    create = kernel.CreateFileW
-    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
-                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
-    create.restype = wintypes.HANDLE
-    close = kernel.CloseHandle
-    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
     rename = kernel.SetFileInformationByHandle
     rename.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
     rename.restype = wintypes.BOOL
-
-    class RenameInfo(ctypes.Structure):
-        _fields_ = [('flags', wintypes.DWORD), ('root', wintypes.HANDLE),
-                    ('length', wintypes.DWORD), ('name', wintypes.WCHAR * 1)]
-
-    # GENERIC_READ | DELETE; shared read/write/delete; OPEN_EXISTING;
-    # OPEN_REPARSE_POINT. The native operation is bound to our staged file.
-    handle = create(str(source), 0x80010000, 7, None, 3, 0x00200000, None)
-    if handle == ctypes.c_void_p(-1).value:
-        raise ctypes.WinError(ctypes.get_last_error())
-    try:
-        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
-    except BaseException:
-        close(handle)
-        raise
-    unsupported = False
+    # Traverse/read attributes; do not share directory deletion. Keep this pin
+    # and its identity checks even though the Win32 request uses an absolute path.
+    directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
     published = False
     try:
-        os.set_inheritable(descriptor, False)
-        opened = os.fstat(descriptor)
-        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
-                or getattr(opened, 'st_file_attributes', 0) & 0x400
-                or (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino)):
-            raise ValueError('State staging identity changed before publication.')
-        # Revalidate the owned namespace without following substituted links.
-        checked_state(source, exists=True)
-        observed = regular_file(source)
-        if (observed.st_dev, observed.st_ino) != (opened.st_dev, opened.st_ino):
-            raise ValueError('State staging identity changed before publication.')
-        checked_state(destination)
+        directory_info = os.fstat(directory_fd)
+        if (not stat.S_ISDIR(directory_info.st_mode)
+                or getattr(directory_info, 'st_file_attributes', 0) & 0x400
+                or (directory_info.st_dev, directory_info.st_ino) != directory_identity):
+            raise ValueError('JSON publication directory changed while opening.')
+        # GENERIC_READ | DELETE; rename needs DELETE on the owned staging file.
+        source_fd = _windows_descriptor(source, 0x80010000)
+        try:
+            info = os.fstat(source_fd)
+            if (not stat.S_ISREG(info.st_mode)
+                    or getattr(info, 'st_file_attributes', 0) & 0x400
+                    or _replacement_identity(info) != source_identity):
+                raise ValueError('JSON staging file changed while opening.')
+            unchanged()
+            encoded = str(destination).encode('utf-16-le')
 
-        encoded = str(destination).encode('utf-16-le')
-        buffer = ctypes.create_string_buffer(ctypes.sizeof(RenameInfo) + len(encoded))
-        info = RenameInfo.from_buffer(buffer)
-        # REPLACE_IF_EXISTS | POSIX_SEMANTICS; do not override read-only flags.
-        info.flags, info.root, info.length = 3, None, len(encoded)
-        ctypes.memmove(ctypes.addressof(buffer) + RenameInfo.name.offset,
-                       encoded, len(encoded))
-        if not rename(handle, 22, buffer, len(buffer)):  # FileRenameInfoEx
-            error = ctypes.get_last_error()  # capture before closing the handle
-            if error not in (1, 50, 87):  # unsupported OS/filesystem/class only
-                raise ctypes.WinError(error)
-            unsupported = True
-        else:
+            class RenameInfo(ctypes.Structure):
+                _fields_ = [('Flags', ctypes.c_uint32), ('RootDirectory', ctypes.c_void_p),
+                            ('FileNameLength', ctypes.c_uint32),
+                            ('FileName', ctypes.c_uint16 * (len(encoded) // 2 + 1))]
+
+            request = RenameInfo()
+            request.Flags = 0x3  # REPLACE_IF_EXISTS | POSIX_SEMANTICS
+            # SetFileInformationByHandle's Win32 wrapper needs the absolute-name
+            # form. A non-null relative RootDirectory is accepted by the native
+            # NT API, but can be rejected here with ERROR_INVALID_PARAMETER.
+            request.RootDirectory = None
+            request.FileNameLength = len(encoded)
+            ctypes.memmove(ctypes.addressof(request) + RenameInfo.FileName.offset,
+                           encoded, len(encoded))
+            # FileRenameInfoEx=22 is required: MoveFileExW (os.replace) rejects
+            # open destinations even when their readers share deletion.
+            # Microsoft contract: https://learn.microsoft.com/windows-hardware/
+            # drivers/ddi/ntifs/ns-ntifs-_file_rename_information
+            sys.audit('os.rename', os.fspath(source), os.fspath(destination), -1, -1)
+            if not rename(msvcrt.get_osfhandle(source_fd), 22,
+                          ctypes.byref(request), ctypes.sizeof(request)):
+                error = ctypes.get_last_error()
+                if error not in (1, 50, 87, 120):
+                    raise ctypes.WinError(error)
+                # Older filesystems may not support this information class.
+                # Retry only the ordinary atomic primitive after proving that
+                # neither file nor its directory changed; never unlink first.
+                unchanged()
+                try:
+                    os.replace(source, destination)
+                except OSError as exc:
+                    exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
+                                 'the unchanged atomic fallback also failed.')
+                    raise
             published = True
-    except BaseException:
-        # Preserve the publication error if descriptor cleanup also fails.
-        # Never retry a descriptor: close may have released it before raising.
+        finally:
+            _close_json_descriptor(source_fd, committed=published)
+    finally:
+        _close_json_descriptor(directory_fd, committed=published)
+
+
+def replace_json_file(source, destination):
+    """Atomically publish a flushed JSON staging file in the same local directory.
+
+    Callers retain their existing state writer lock and fsync the staged bytes.
+    This function does not grant overwrite authority or remove a destination
+    before publication. Read-only, linked and replaced inputs remain errors.
+    """
+    source, destination = Path(source), Path(destination)
+    source_parent = checked_directory(source.parent)
+    parent = checked_directory(destination.parent)
+    filename_component(source.name)
+    filename_component(destination.name)
+    source, destination = source_parent / source.name, parent / destination.name
+    if source == destination or source_parent != parent:
+        raise ValueError('JSON staging and destination must share one local directory.')
+    source_info = regular_file(source)
+    if source_info.st_nlink != 1:
+        raise ValueError('JSON staging file cannot have hard-link aliases.')
+    source_identity = _replacement_identity(source_info)
+    parent_info = parent.lstat()
+    directory_identity = (parent_info.st_dev, parent_info.st_ino)
+
+    def target_identity():
         try:
-            os.close(descriptor)
-        except OSError:
-            pass
-        raise
+            info = regular_file(destination)
+        except FileNotFoundError:
+            return None
+        if info.st_nlink != 1:
+            raise ValueError('JSON destination cannot have hard-link aliases.')
+        return _replacement_identity(info)
+
+    before_target = target_identity()
+
+    def unchanged():
+        checked_directory(parent)
+        info = parent.lstat()
+        if ((info.st_dev, info.st_ino) != directory_identity
+                or _replacement_identity(regular_file(source)) != source_identity
+                or target_identity() != before_target):
+            raise ValueError('JSON publication paths changed before replacement.')
+
+    unchanged()
+    if os.name == 'nt':
+        _replace_json_windows(source, destination, source_identity, directory_identity, unchanged)
     else:
-        try:
-            # open_osfhandle transferred ownership; do not close the raw handle.
-            os.close(descriptor)
-        except OSError:
-            if not published:
-                raise
-            # Native success already committed the new file. A close error
-            # cannot turn that durable outcome into a failed/retryable save.
-    if unsupported:
-        # Preserve the prior failure behavior on unsupported filesystems. This
-        # has no copy/delete fallback, target unlink, attribute change or retry.
         os.replace(source, destination)
+    published = regular_file(destination)
+    # Rename may update ctime; content size/mtime and the retained inode cannot
+    # change. An unconfirmed publication is never returned as a successful save.
+    if ((published.st_dev, published.st_ino, published.st_size, published.st_mtime_ns)
+            != source_identity[:4] or published.st_nlink != 1):
+        raise ValueError('JSON publication identity changed during replacement.')
+
+
+def _replace_state_file(source, destination):
+    """Compatibility entrypoint for the same checked JSON publisher."""
+    return replace_json_file(source, destination)
 
 
 def atomic_json(path, value):

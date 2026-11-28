@@ -322,3 +322,14 @@ def test_ambiguous_json_is_rejected(tmp_path, content):
     path.write_text(content, encoding='utf-8')
     with pytest.raises(ValueError):
         jobs.read_json(path)
+
+
+def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
+    source = tmp_path / 'input'
+    source.write_bytes(b'complete immutable input')
+    with jobs.verified_reader(source) as first:
+        with jobs.verified_reader(source) as second:
+            assert first.read() == second.read() == b'complete immutable input'
+        assert source.read_bytes() == b'complete immutable input'
+    source.write_bytes(b'after the read interval')
+    assert source.read_bytes() == b'after the read interval'
