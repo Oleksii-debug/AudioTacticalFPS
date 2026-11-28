@@ -1,0 +1,52 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "run_id": 46162504632,
+  "job_id": 141032739787,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T17:21:26Z",
+  "completed_at": "2026-11-28T17:43:25Z",
+  "raw": {
+    "sha256": "8cce9e0a01f59407dae8ae241d6aed235bc12ad336e9efc62ec6256cfd05a5d7",
+    "bytes": 1057304
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 154,
+    "passed_cases": 3702,
+    "failed_cases": 1,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [
+    "Required suites complete: 8; passed=8; failed=0",
+    "Required suites complete: 113; passed=113; failed=0",
+    "Required suites complete: 3; passed=3; failed=0",
+    "Required suites complete: 2; passed=2; failed=0",
+    "Required suites complete: 4; passed=4; failed=0",
+    "Required suites complete: 24; passed=23; failed=1"
+  ],
+  "actual_failure_lines": [
+    "E       AssertionError: assert ('Narrator', 'Master', None, ('scene', 'scene-000001')) == ('Narrator', 'Master', None)",
+    "FAILED tests/audio/test_master_effects.py::test_combined_role_master_edit_retains_exact_non_effect_source_and_reversible_draft - AssertionError: assert ('Narrator', 'Master', None, ('scene', 'scene-000001')) == ('Narrator', 'Master', None)",
+    "FAIL: tests/audio/test_master_effects.py: junit_passed=42, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=20.19",
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

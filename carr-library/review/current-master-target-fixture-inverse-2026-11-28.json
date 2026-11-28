@@ -1,0 +1,26 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "path": "carr-library/tests/audio/test_master_effects.py",
+  "preimage": {
+    "git_blob": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+    "bytes": 19489,
+    "sha256": "934ddd4981fca923900b64341c925d132617e7761c4b25195ecb8bff5cf4b8b2"
+  },
+  "successor": {
+    "git_blob": "fcc931334d66f1f0b4520956fb5f6a438145bb07",
+    "bytes": 19516,
+    "sha256": "cebcc4b3e4b378314d2ce1bab6f79ecd8e3e628f5cb545b65f7e9db11d7f8489"
+  },
+  "hunks": [
+    {
+      "oldLine": 135,
+      "newLine": 135,
+      "old": "    assert editor.targets == ('Narrator', 'Master', None)",
+      "new": "    assert editor.targets == ('Narrator', 'Master', None, ('scene', 'scene-000001'))",
+      "oldCount": 1,
+      "newCount": 1
+    }
+  ],
+  "apply_reverse": "Apply hunks in reverse order to successor.split('\\n'), replacing newCount lines at newLine-1 with old split lines. Joining by '\\n' exactly recovers all preimage bytes.",
+  "inverse_full_text_equal": true
+}

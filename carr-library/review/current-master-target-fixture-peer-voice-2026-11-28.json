@@ -1,0 +1,75 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "reviewer": "voice_reading",
+  "recorded_at_utc": "2026-11-28 17:48:21 UTC",
+  "scope": "One actual stale expected target tuple in the current master-effect fixture",
+  "candidate": {
+    "tree": "f90a4cca5e38d3ee552de8c021fb10c3897e0623",
+    "path": "carr-library/tests/audio/test_master_effects.py",
+    "preimage": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+    "postimage": "fcc931334d66f1f0b4520956fb5f6a438145bb07",
+    "before": {
+      "sha256": "934ddd4981fca923900b64341c925d132617e7761c4b25195ecb8bff5cf4b8b2",
+      "bytes": 19489
+    },
+    "after": {
+      "sha256": "cebcc4b3e4b378314d2ce1bab6f79ecd8e3e628f5cb545b65f7e9db11d7f8489",
+      "bytes": 19516
+    }
+  },
+  "source_bindings": {
+    "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "editor": {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "git_blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71"
+    },
+    "parser": {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "4d42be4a842e9249c4acf121d734ad20cd793eec"
+    }
+  },
+  "checks": {
+    "inverse_exact": true,
+    "other_assert_raises_lines": 73,
+    "test_functions": 18,
+    "functions_preserved": true,
+    "complete_other_bytes_unchanged": true,
+    "expected_target": "('Narrator', 'Master', None, ('scene', 'scene-000001'))",
+    "reason": "The editor retains both role targets and the non-colliding None master, then appends a typed target for each parsed scene. This fixture contains one heading and actual events; parser finish emits exactly the first scene with ID scene-000001.",
+    "retained_assertions": [
+      "Original non-effect source suffix and CRLF/text bytes",
+      "Before/after scene equality",
+      "Master mix and schema3 behavior",
+      "Original role pan and bypassed role effect",
+      "One NarrationDraft edit, immutable source text and exact undo"
+    ],
+    "production_changes": 0,
+    "timeout_changes": 0,
+    "test_functions_added_or_removed": 0,
+    "planned_case_count": 43,
+    "case_count_basis": "Parameterizations and all other test bytes are unchanged; this is not an execution count."
+  },
+  "inverse": {
+    "from": "    assert editor.targets == ('Narrator', 'Master', None, ('scene', 'scene-000001'))",
+    "to": "    assert editor.targets == ('Narrator', 'Master', None)",
+    "occurrences": 1,
+    "restores_complete_preimage": true
+  },
+  "failure_basis": {
+    "root_receiving_tree": "729902ec681fc95439a1ed92f02b775bc10ad3eb",
+    "reported_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+    "reported_suite": {
+      "passed": 42,
+      "failed": 1,
+      "skipped": 0
+    },
+    "qualification": "Root/Audio received the original terminal trace; this distinct peer independently verifies the proposed source change and current target API, not a new execution."
+  },
+  "limits": [
+    "No product behavior, prior assertion, source-selection rule, runtime owner or test deadline is weakened.",
+    "Source and installed execution of this fixture successor remains pending.",
+    "Earlier failure and all current1cb5 diagnostic results keep their own source identity."
+  ]
+}
