@@ -382,13 +382,26 @@ def test_completed_real_publication_wins_over_late_cancellation(factory, tmp_pat
 
 def test_actual_owned_import_receipt_is_preserved_without_request_replay(factory, tmp_path):
     left, right = factory('Left', history=False), factory('Right', history=False)
+    sources = {}
+    # Inline add_text has no supervising attempt receipt. Seed both sides
+    # through the real owned importer before checking the nonempty union.
+    for label, item in (('left', left), ('right', right)):
+        previous = tmp_path / (label + '-owned-before.txt')
+        raw = (label + ' prior owned receipt.').encode('utf-8')
+        previous.write_bytes(raw)
+        sources[previous] = raw
+        result = item.app.import_file(item.workspace, previous, title=label + ' prior import',
+            source_profile=OriginalTextProfile(len(raw), len(raw), 1))
+        assert result['state'] == 'complete' and result['isolated'] and result['verified']
     source = tmp_path / 'owned-source.txt'
-    source.write_text('Genuine child receipt source.', encoding='utf-8')
+    raw = b'Genuine child receipt source.'
+    source.write_bytes(raw)
+    sources[source] = raw
     with left.app.read() as db:
         earlier_receipts = {tuple(row) for row in db.execute('SELECT * FROM import_publication')}
     imported = left.app.import_file(left.workspace, source, title='Owned import',
-                                    source_profile=OriginalTextProfile())
-    assert imported['state'] == 'complete'
+                                    source_profile=OriginalTextProfile(len(raw), len(raw), 1))
+    assert imported['state'] == 'complete' and imported['isolated'] and imported['verified']
     with left.app.read() as db:
         left_receipts = {tuple(row) for row in db.execute('SELECT * FROM import_publication')}
     receipt, = left_receipts - earlier_receipts
@@ -396,7 +409,12 @@ def test_actual_owned_import_receipt_is_preserved_without_request_replay(factory
     with right.app.read() as db:
         right_receipts = {tuple(row) for row in db.execute('SELECT * FROM import_publication')}
     assert right_receipts and receipt not in right_receipts
-    action, _, _ = merge_pair(tmp_path, left, right)
+    a, b = tmp_path / 'left-backup', tmp_path / 'right-backup'
+    ah = create_backup(left.app, a, capacity_profile=LARGE_SOURCE_PROFILE)
+    bh = create_backup(right.app, b, capacity_profile=LARGE_SOURCE_PROFILE)
+    before = inventory(a), inventory(b)
+    action = merging.ResearchContentMerge(a, ah, b, bh, tmp_path / 'merged',
+                                         app=left.app, capacity_profile=LARGE_SOURCE_PROFILE)
     preview = action.prepare()
     assert any('import' in value for value in json.loads(preview.payload)['omitted']['left'])
     result = action.merge(preview, {left.workspace: 'left', right.workspace: 'right'},
@@ -412,6 +430,8 @@ def test_actual_owned_import_receipt_is_preserved_without_request_replay(factory
         assert app.copy(left.workspace, hit.ref, hit.revision, 'quote') == 'Genuine child receipt source.'
     finally:
         assert app.close_search()
+    assert (inventory(a), inventory(b)) == before
+    assert all(path.read_bytes() == value for path, value in sources.items())
 
 
 def test_genuine_cancellation_callback_cannot_reenter_or_replace_active_preview(factory, tmp_path):

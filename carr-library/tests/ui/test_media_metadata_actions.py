@@ -340,3 +340,25 @@ def test_ambiguous_menu_refuses_before_any_installer_mutation(monkeypatch, label
     append.assert_not_called()
     frame.Bind.assert_not_called()
     assert not hasattr(frame, 'media_metadata_actions')
+
+
+@pytest.mark.parametrize('name', ['Reviewed audio', 'reviewed-from-ui', 'Український альбом'])
+def test_choices_keep_the_validated_exact_export_folder_name(viewer, name):
+    view, frame, actual, source = viewer
+    view.fields['folder'].SetValue(name)
+    selected_source, target, changes, budget = ui.choices(view.fields, view.selected)
+    assert selected_source == str(source)
+    assert target == actual.exports / name
+    assert changes.tags == (('title', 'Reviewed current UI title'),)
+    assert changes.cover_mode == 'replace' and changes.cover_path == str(actual.cover)
+    assert budget.timeout == 120 and budget.max_output_bytes == 32 * 1024**2
+    assert frame.future is None and not target.exists()
+
+
+@pytest.mark.parametrize('name', ['', '../escape', 'CON', 'trailing.'])
+def test_choices_refuse_invalid_export_folder_before_any_worker(viewer, name):
+    view, frame, actual, source = viewer
+    view.fields['folder'].SetValue(name)
+    with pytest.raises(ValueError, match='export filename'):
+        ui.choices(view.fields, view.selected)
+    assert frame.future is None and not frame.calls
