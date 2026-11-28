@@ -1,0 +1,94 @@
+{
+  "schema": "carr-bounded-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current local/remote transcription native action mnemonics and empty remote presentation probe",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "before": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "after": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_remote.py",
+      "before": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "after": "d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "before": "bd60d200bd38dfd80d5c5ea7d232f47ebdac6b9b",
+      "after": "461bcdf06012abcd878fc1845de5dcf4dea65612"
+    }
+  ],
+  "proofs": {
+    "local": {
+      "hunks": 1,
+      "full_inverse": true,
+      "all_ampersand_tuples": {
+        "count": 19,
+        "keys": [
+          "f",
+          "d",
+          "r",
+          "m",
+          "k",
+          "g",
+          "n",
+          "j",
+          "v",
+          "h",
+          "a",
+          "p",
+          "s",
+          "u",
+          "e",
+          "t",
+          "o",
+          "c",
+          "l"
+        ],
+        "unique": 19,
+        "visible_labels_unchanged": true
+      }
+    },
+    "remote": {
+      "hunks": 2,
+      "full_inverse": true,
+      "all_ampersand_tuples": {
+        "count": 12,
+        "keys": [
+          "n",
+          "r",
+          "j",
+          "d",
+          "p",
+          "e",
+          "s",
+          "o",
+          "v",
+          "c",
+          "t",
+          "l"
+        ],
+        "unique": 12,
+        "visible_labels_unchanged": true
+      }
+    },
+    "native": {
+      "hunks": 8,
+      "full_inverse": true
+    }
+  },
+  "findings": [
+    "Both product sources change only three ampersand positions. All 19 local and 12 remote action identifiers, visible labels, SetName-derived accessible strings and handler mappings remain identical; each set now has unique mnemonic letters.",
+    "The original 17 literal native checks are retained and 11 literal checks are added. Dynamic enabled/dispatch labels still operate on the actual wx.Button objects, rather than authorizing an upload or inferring a keyboard/NVDA result.",
+    "Driver errors are checked before the prior final local-close assertion, preserving the original diagnostic trace instead of masking it with the later assertion.",
+    "The same single ThreadPoolExecutor receives a barrier work item after local modal return. Since its prior worker invokes the original Future callbacks before taking the next task, barrier completion precedes ProcessPendingEvents draining their already-enqueued wx callbacks. The live frame working flag and actual old session.closed are then required before opening the second modal.",
+    "Remote show/refresh invokes only the two explicitly added inert inventory methods through the existing TranscriptionSession. No profile, audio, key or provider is supplied. The actual initial controls must show empty selection/budget, false disabled consent and disabled Send.",
+    "The new remote close calls the actual button handler/session.request_close/EndModal path. Existing finally retains executor.shutdown(wait=True), timer cancellation, frame destruction and pending-event drain before watchdog settlement.",
+    "The original 20-second flow deadline and 45-second watchdog are unchanged. No parser, native, actual mnemonic activation, acoustic or manual NVDA execution was performed by this review."
+  ],
+  "execution": "NOT_RUN",
+  "actual_evidence_scope": "The author-reported O failure remains failed historical evidence. Static comparison proves the duplicate action mnemonics in the old sources; actual corrected native outcome remains required.",
+  "refs_mutated": false
+}

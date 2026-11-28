@@ -314,7 +314,7 @@ class TranscriptionService:
             check_cancelled(cancelled)
             return remote.RemoteReview(identity, uuid4().hex, remote.fingerprint(definition),
                 profile.fingerprint, request.fingerprint(profile), estimated_micros,
-                time.time() + remote.MAX_REVIEW_SECONDS,
+                int(time.time()) + remote.MAX_REVIEW_SECONDS,
                 remote.directory_identity(self.library_root), remote.directory_identity(self.root),
                 remote.directory_identity(job))
 

@@ -256,13 +256,15 @@ def _check_odf_visibility(root, budget):
     blocked = {TEXT + name for name in ('tracked-changes', 'change', 'change-start',
         'change-end', 'hidden-text', 'hidden-paragraph', 'conditional-text',
         'script', 'execute-macro')}
-    # ODF 1.3 §§16.11, 16.13-16.15 and 19.475 permit disabled page
-    # variants. LibreOffice may emit empty variants for otherwise plain XLS cells.
-    # Admit only exact empty variant containers in their declared style ancestry;
-    # populated, foreign, body-level or otherwise hidden content stays refused.
-    empty_variants = set()
-    variants = {STYLE + name for name in
-                ('header-left', 'header-first', 'footer-left', 'footer-first')}
+    # ODF 1.3 §§16.10-16.15 and 19.475 permit disabled page headers,
+    # footers and variants. LibreOffice emits empty regular header/footer
+    # containers as well as empty variants for an explicitly plain XLS page.
+    # Admit only exact empty containers in their declared style ancestry;
+    # populated, structural, foreign or body-level hidden content stays refused.
+    empty_page_parts = set()
+    page_parts = {STYLE + name for name in
+                  ('header', 'header-left', 'header-first',
+                   'footer', 'footer-left', 'footer-first')}
     if root.tag == OFFICE + 'document-styles':
         for styles in root:
             budget.check()
@@ -274,18 +276,18 @@ def _check_odf_visibility(root, budget):
                     continue
                 for variant in page:
                     budget.check()
-                    if (variant.tag in variants
+                    if (variant.tag in page_parts
                             and variant.attrib == {STYLE + 'display': 'false'}
                             and not len(variant) and not (variant.text or '').strip()
                             and not (variant.tail or '').strip()):
-                        empty_variants.add(variant)
+                        empty_page_parts.add(variant)
     for element in root.iter():
         budget.check()
         if element.tag in blocked or element.tag == OFFICE + 'scripts' and len(element):
             raise ValueError('Conditional, changed or active document text requires review.')
         if (element.get(TEXT + 'display') in ('none', 'false')
                 or element.get(FO + 'visibility') in ('hidden', 'collapse')
-                or element.get(STYLE + 'display') == 'false' and element not in empty_variants):
+                or element.get(STYLE + 'display') == 'false' and element not in empty_page_parts):
             raise ValueError('Hidden document text requires review.')
 
 

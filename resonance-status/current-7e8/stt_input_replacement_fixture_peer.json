@@ -1,0 +1,32 @@
+{
+  "schema": "carr.bounded-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "date": "2026-11-28",
+  "files": [
+    {
+      "path": "carr-library/tests/test_remote_transcription_service.py",
+      "before": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "after": "f0fd8343d4dd38b176648c19225f5543249dfc5f"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "before": "1fde6331e885c225c422fc7a1036da31d86a080c",
+      "after": "131a2a22381c987c0bd45c81c10c04096abd40ef"
+    }
+  ],
+  "bindings": {
+    "audio_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "service": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac"
+  },
+  "checks": [
+    "Fetched both candidate complete files, prior workflow and actual current audio.jobs; prior full52-case service test was retained from the accepted storage/UI peer.",
+    "Read the actual prepare_remote→publish_new(expected_identity)→verified_reader guard. The retained same-byte rename/recreate causes exactly built-in RuntimeError at audio.jobs line78 with the asserted full message.",
+    "Only the source-replaced parameter receives that precise type/message. The cancellation parameter retains its original InterruptedError/ValueError tuple.",
+    "All original no-job, no-attempt, no-staging, source-bytes and no-vault-read assertions remain and are reached after the precise exception.",
+    "Both complete inverse reconstructions are exact. The workflow has only one test hash replacement; all13 suites/281 cases/162 functions and whole52/18 service metadata stay unchanged."
+  ],
+  "observed_failure": "Author reports O Linux280PASS/1FAIL per mode with this exact existing reader exception. No runtime PASS is claimed or transferred by this static peer.",
+  "execution": "NOT_RUN",
+  "refs_mutated": false
+}

@@ -234,18 +234,18 @@ def test_unique_scene_text_edits_and_marker_only_duplicate_changes_remain_explic
     preserve_marker_bindings(repeated, repeated)
 
 
-@pytest.mark.parametrize('request', [
+@pytest.mark.parametrize('edit_request', [
     {'action': 'execute'}, {'action': 'remove', 'marker_id': 'foreign'},
     {'action': 'add', 'scene_id': 'scene-000099', 'position': 0, 'label': 'Foreign'},
     {'action': 'add', 'scene_id': 'scene-000001', 'position': True, 'label': 'Boolean'},
     {'action': 'add', 'scene_id': 'scene-000001', 'position': 0, 'label': 'New', 'file': 'foreign'},
     {'action': 'edit', 'marker_id': 'm', 'scene_id': 'scene-000002', 'position': 0, 'label': 'Moved'},
 ])
-def test_editor_request_cannot_change_an_unselected_scene_or_add_authority(request):
+def test_editor_request_cannot_change_an_unselected_scene_or_add_authority(edit_request):
     editor = MarkerEditor(marked().original_script)
     before = canonical(editor.plan.to_dict())
     with pytest.raises(ValueError):
-        editor.apply(request)
+        editor.apply(edit_request)
     assert canonical(editor.plan.to_dict()) == before
 
 

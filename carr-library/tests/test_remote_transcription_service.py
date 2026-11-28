@@ -103,9 +103,13 @@ def test_preparation_cancellation_and_real_source_replacement_publish_no_job(tmp
             source.write_bytes(AUDIO)
             return original(source, target, **options)
         monkeypatch.setattr(service_module, 'publish_new', publish)
-    with pytest.raises((InterruptedError, ValueError)):
+    expected = RuntimeError if change == 'source-replaced' else (InterruptedError, ValueError)
+    with pytest.raises(expected) as stopped:
         prepared.service.prepare_remote(prepared.source, prepared.profile,
             cancelled=lambda: change == 'cancelled')
+    if change == 'source-replaced':
+        assert type(stopped.value) is RuntimeError
+        assert str(stopped.value) == 'An audio input changed after it was validated. Restart the production.'
     assert prepared.service.jobs(remote=True) == ()
     assert not list(prepared.root.rglob('remote-attempt.json'))
     assert not list(prepared.root.rglob('.prepare-*'))
@@ -527,3 +531,48 @@ def test_private_recovery_retains_real_committed_call_on_sync_error_and_finishes
     result = prepared.service.recover_remote(identity)
     assert result['output_count'] == 4 and not work.exists()
     assert len(transport.calls) == 1 and not list(job.rglob('request.json'))
+
+
+@pytest.mark.parametrize('microseconds, residual_ticks', ((0, 0), (123456, 7), (999999, 7)))
+def test_real_review_retains_strict_approval_interval_on_one_fractional_system_clock_tick(
+        tmp_path, monkeypatch, microseconds, residual_ticks):
+    from dataclasses import asdict
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    prepared = environment(tmp_path)
+    identity = prepared.prepare()
+    definition = prepared.service.definition(identity)
+    job = prepared.service._job(identity)
+    before = capture(job)
+    # Windows FILETIME has 100ns ticks, while datetime stores whole microseconds.
+    epoch = 1_800_000_000
+    approved = datetime.fromtimestamp(epoch, timezone.utc).replace(microsecond=microseconds)
+    tick = epoch + microseconds / 1_000_000 + residual_ticks / 10_000_000
+    if residual_ticks:
+        assert tick > approved.timestamp()
+        assert tick + 300 > approved.timestamp() + 300
+    monkeypatch.setattr(service_module, 'time', SimpleNamespace(time=lambda: tick))
+    monkeypatch.setattr(remote, 'time', lambda: tick)
+    launch = Mock(side_effect=AssertionError('Review and retained validation never launch a provider.'))
+    monkeypatch.setattr(subprocess.Popen, '__init__', launch)
+    review = prepared.service.review_remote(identity, estimated_micros=12500)
+    assert 0 < review.expires_at - approved.timestamp() <= 300
+    assert 0 <= tick + 300 - review.expires_at < 1
+    remote.review_current(review.expires_at)
+    attempt = dict(schema=remote.ATTEMPT_SCHEMA, job_id=identity,
+        operation_id=review.operation_id, definition_sha256=review.definition_sha256,
+        profile_fingerprint=review.profile_fingerprint, request_sha256=review.request_sha256,
+        estimate_micros=review.estimate_micros, currency='USD',
+        approval_sha256=remote.fingerprint(asdict(review.approval())),
+        approved_utc=approved.isoformat(), review_expires_at=review.expires_at)
+    assert remote.validate_attempt(attempt, definition) is attempt
+    for invalid_expiry in (approved.timestamp(), approved.timestamp() + 301):
+        with pytest.raises(ValueError, match='finite approval interval'):
+            remote.validate_attempt(dict(attempt, review_expires_at=invalid_expiry), definition)
+    monkeypatch.setattr(remote, 'time', lambda: review.expires_at)
+    with pytest.raises(ValueError, match='review expired'):
+        remote.review_current(review.expires_at)
+    assert capture(job) == before and not launch.called
+    assert prepared.vault.reads == []
+    assert not (prepared.root / 'api-operations.sqlite').exists()

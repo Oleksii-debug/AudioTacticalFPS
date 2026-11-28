@@ -1,0 +1,2535 @@
+{
+  "schema": "carr-current-remote-stt-actual/1",
+  "verdict": "FAIL",
+  "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+  "checkout": {
+    "kind": "EXACT_COMMIT",
+    "lines": [
+      {
+        "line": 37,
+        "text": "  ref: 02492a699acde18be60b6b23f9b21ff175a2c966"
+      },
+      {
+        "line": 102,
+        "text": "02492a699acde18be60b6b23f9b21ff175a2c966"
+      },
+      {
+        "line": 109,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" checkout --progress --force 02492a699acde18be60b6b23f9b21ff175a2c966"
+      },
+      {
+        "line": 130,
+        "text": "02492a699acde18be60b6b23f9b21ff175a2c966"
+      }
+    ]
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-remote-stt.yml",
+    "blob": "1fde6331e885c225c422fc7a1036da31d86a080c",
+    "run_id": 46148877261
+  },
+  "job": {
+    "id": 140990825287,
+    "name": "windows-2022 remote transcription source 281 and installed 281",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T13:17:56Z",
+    "completed_at": "2026-11-28T13:23:02Z"
+  },
+  "log": {
+    "kind": "GitHub connector decoded closed job log",
+    "utf8_sha256": "46b268ab29390744534ba190a23a60ae61339a836c4d0f1c08f36882e18f1bf4",
+    "utf8_bytes": 332714,
+    "lines": 2181
+  },
+  "artifact": {
+    "id": 15264554532,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI2NDU1NDUzMg==",
+    "name": "carr-canonical-remote-stt-windows-2022-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+    "size_in_bytes": 47741,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15264554532",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15264554532/zip",
+    "expired": false,
+    "digest": "sha256:baa82ce43b4f0095ba160efb7ea2476109fa41eda0eb1e92d434630b7d8a07c1",
+    "created_at": "2026-11-28T13:22:59Z",
+    "updated_at": "2026-11-28T13:22:59Z",
+    "expires_at": "2026-12-05T13:22:58Z",
+    "workflow_run": {
+      "id": 46148877261,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-remote-stt-20261128-5a9e",
+      "head_sha": "02492a699acde18be60b6b23f9b21ff175a2c966"
+    }
+  },
+  "source_admission": {
+    "declared_python_count": 388,
+    "pins": {
+      "docs/REMOTE_TRANSCRIPTION.md": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/ingest/worker.py": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/providers.py": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/transcription_backup.py": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "src/carr_library/transcription_exports.py": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "src/carr_library/transcription_receipt.py": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+      "src/carr_library/transcription_remote.py": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "src/carr_library/transcription_remote_worker.py": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "src/carr_library/transcription_service.py": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "src/carr_library/transcription_state.py": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "src/carr_library/ui/api_connections.py": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ui/transcription_dialog.py": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "src/carr_library/ui/transcription_remote.py": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "tests/remote_transcription_fixture.py": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "tests/storage/test_transcription_backup.py": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "tests/test_remote_transcription_provider.py": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "tests/test_remote_transcription_service.py": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "tests/test_remote_transcription_worker.py": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+      "tests/test_transcription_service.py": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+      "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "tests/ui/test_remote_transcription.py": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f"
+    },
+    "status": "PASS",
+    "packaged_hashes_sha256": "e5703e8a99512b2737db9a1c38bf22939fdcadd7a04d97e90bbd4d4bcf63c592"
+  },
+  "source": {
+    "wholes": 13,
+    "passed_wholes": 12,
+    "failed_wholes": 1,
+    "cases_passed": 278,
+    "cases_failed": 3,
+    "cases_skipped": 0,
+    "rows": [
+      {
+        "line": 520,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_provider.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.8
+      },
+      {
+        "line": 764,
+        "status": "FAIL",
+        "path": "tests/test_remote_transcription_service.py",
+        "passed": 49,
+        "failed": 3,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 53.66
+      },
+      {
+        "line": 798,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_worker.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 18.09
+      },
+      {
+        "line": 838,
+        "status": "PASS",
+        "path": "tests/ui/test_remote_transcription.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 11.61
+      },
+      {
+        "line": 875,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.83
+      },
+      {
+        "line": 895,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.31
+      },
+      {
+        "line": 924,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.06
+      },
+      {
+        "line": 944,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.39
+      },
+      {
+        "line": 1011,
+        "status": "PASS",
+        "path": "tests/test_transcription_service.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 14.41
+      },
+      {
+        "line": 1056,
+        "status": "PASS",
+        "path": "tests/storage/test_transcription_backup.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 15.25
+      },
+      {
+        "line": 1086,
+        "status": "PASS",
+        "path": "tests/test_transcription_exports.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 11.06
+      },
+      {
+        "line": 1132,
+        "status": "PASS",
+        "path": "tests/ui/test_transcription_dialog.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.5
+      },
+      {
+        "line": 1157,
+        "status": "PASS",
+        "path": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.66
+      }
+    ]
+  },
+  "installed": {
+    "wholes": 13,
+    "passed_wholes": 12,
+    "failed_wholes": 1,
+    "cases_passed": 276,
+    "cases_failed": 5,
+    "cases_skipped": 0,
+    "rows": [
+      {
+        "line": 1233,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_provider.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.48
+      },
+      {
+        "line": 1646,
+        "status": "FAIL",
+        "path": "tests/test_remote_transcription_service.py",
+        "passed": 47,
+        "failed": 5,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 50.02
+      },
+      {
+        "line": 1681,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_worker.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 18.64
+      },
+      {
+        "line": 1722,
+        "status": "PASS",
+        "path": "tests/ui/test_remote_transcription.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.34
+      },
+      {
+        "line": 1760,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.84
+      },
+      {
+        "line": 1781,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.34
+      },
+      {
+        "line": 1811,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.14
+      },
+      {
+        "line": 1832,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "line": 1900,
+        "status": "PASS",
+        "path": "tests/test_transcription_service.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 14.33
+      },
+      {
+        "line": 1946,
+        "status": "PASS",
+        "path": "tests/storage/test_transcription_backup.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 15.25
+      },
+      {
+        "line": 1977,
+        "status": "PASS",
+        "path": "tests/test_transcription_exports.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.59
+      },
+      {
+        "line": 2024,
+        "status": "PASS",
+        "path": "tests/ui/test_transcription_dialog.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.45
+      },
+      {
+        "line": 2050,
+        "status": "PASS",
+        "path": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.62
+      }
+    ]
+  },
+  "failure": {
+    "test_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+    "service_blob": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+    "shared_file_owner_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "protocol_blob": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+    "fixture_blob": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+    "cause_groups": [
+      {
+        "kind": "EXACT_EXCEPTION_CONTRACT",
+        "cases": 2,
+        "description": "The source-replaced parameter in each mode receives the current verified_reader built-in RuntimeError, outside the fixture's InterruptedError/ValueError tuple. Existing file-owner refusal is correct."
+      },
+      {
+        "kind": "HISTORICAL_APPROVAL_INTERVAL",
+        "cases": 6,
+        "description": "Two source and four installed failures reach actual validate_attempt's strict approved.timestamp() < expiry <= approved.timestamp()+300 condition through passive_completed/recovery. The log omits full approved/expiry numbers, so no exact observed fractional tick is claimed. Source review uses time.time()+300 while retained approved_utc uses datetime.now().isoformat(); CPython rounds those clocks differently. A separately proved same-tick construction risk justifies conservative source correction, not a validator tolerance."
+      }
+    ],
+    "source_summary": [
+      {
+        "line": 760,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] - RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 761,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority - ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 762,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[input] - ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 763,
+        "text": "======================== 3 failed, 49 passed in 53.24s ========================"
+      },
+      {
+        "line": 764,
+        "text": "FAIL: tests/test_remote_transcription_service.py: junit_passed=49, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=53.66"
+      }
+    ],
+    "installed_summary": [
+      {
+        "line": 1638,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] - RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 1639,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[output] - ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1640,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[definition] - ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1641,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_partial_remote_call_never_counts_as_completion_or_backup[usage.json] - AssertionError: Regex pattern did not match."
+      },
+      {
+        "line": 1642,
+        "text": "  Expected regex: 'incomplete'"
+      },
+      {
+        "line": 1643,
+        "text": "  Actual message: 'Invalid historical review timestamp or finite approval interval.'"
+      },
+      {
+        "line": 1644,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_interrupted_local_publication_recovers_exact_response_without_another_upload[completion-before-write] - ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1645,
+        "text": "======================== 5 failed, 47 passed in 49.15s ========================"
+      },
+      {
+        "line": 1646,
+        "text": "FAIL: tests/test_remote_transcription_service.py: junit_passed=47, failed=5, skipped=0, pytest_exit=1, elapsed_seconds=50.02"
+      }
+    ],
+    "source_exception_trace": [
+      {
+        "line": 540,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity[definition] PASSED [ 23%]"
+      },
+      {
+        "line": 541,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity[input] PASSED [ 25%]"
+      },
+      {
+        "line": 542,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity[job-directory] PASSED [ 26%]"
+      },
+      {
+        "line": 543,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity[library-directory] PASSED [ 28%]"
+      },
+      {
+        "line": 544,
+        "text": "tests/test_remote_transcription_service.py::test_remote_job_cannot_use_local_runtime_or_pause_resume_authority[pause] PASSED [ 30%]"
+      },
+      {
+        "line": 545,
+        "text": "tests/test_remote_transcription_service.py::test_remote_job_cannot_use_local_runtime_or_pause_resume_authority[resume] PASSED [ 32%]"
+      },
+      {
+        "line": 546,
+        "text": "tests/test_remote_transcription_service.py::test_remote_job_cannot_use_local_runtime_or_pause_resume_authority[local-run] PASSED [ 34%]"
+      },
+      {
+        "line": 547,
+        "text": "tests/test_remote_transcription_service.py::test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority FAILED [ 36%]"
+      },
+      {
+        "line": 548,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[input] FAILED [ 38%]"
+      },
+      {
+        "line": 549,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[response] PASSED [ 40%]"
+      },
+      {
+        "line": 550,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[usage] PASSED [ 42%]"
+      },
+      {
+        "line": 551,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[completion] PASSED [ 44%]"
+      },
+      {
+        "line": 552,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[output] PASSED [ 46%]"
+      },
+      {
+        "line": 553,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[definition] PASSED [ 48%]"
+      },
+      {
+        "line": 554,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[unknown-file] PASSED [ 50%]"
+      },
+      {
+        "line": 555,
+        "text": "tests/test_remote_transcription_service.py::test_retained_completion_refuses_every_changed_binding_before_export[hardlink] PASSED [ 51%]"
+      },
+      {
+        "line": 556,
+        "text": "tests/test_remote_transcription_service.py::test_partial_remote_call_never_counts_as_completion_or_backup[response.json] PASSED [ 53%]"
+      },
+      {
+        "line": 557,
+        "text": "tests/test_remote_transcription_service.py::test_partial_remote_call_never_counts_as_completion_or_backup[usage.json] PASSED [ 55%]"
+      },
+      {
+        "line": 558,
+        "text": "tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[prepared-only] PASSED [ 57%]"
+      },
+      {
+        "line": 559,
+        "text": "tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[complete-data] PASSED [ 59%]"
+      },
+      {
+        "line": 560,
+        "text": "tests/test_remote_transcription_service.py::test_interrupted_local_publication_recovers_exact_response_without_another_upload[output-published] PASSED [ 61%]"
+      },
+      {
+        "line": 561,
+        "text": "tests/test_remote_transcription_service.py::test_interrupted_local_publication_recovers_exact_response_without_another_upload[completion-before-write] PASSED [ 63%]"
+      },
+      {
+        "line": 562,
+        "text": "tests/test_remote_transcription_service.py::test_new_only_text_publication_never_overwrites_an_independent_competitor PASSED [ 65%]"
+      },
+      {
+        "line": 563,
+        "text": "tests/test_remote_transcription_service.py::test_actual_existing_namespace_and_worker_locks_prevent_remote_recovery[namespace] PASSED [ 67%]"
+      },
+      {
+        "line": 564,
+        "text": "tests/test_remote_transcription_service.py::test_actual_existing_namespace_and_worker_locks_prevent_remote_recovery[worker] PASSED [ 69%]"
+      },
+      {
+        "line": 565,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[False] PASSED [ 71%]"
+      },
+      {
+        "line": 566,
+        "text": "tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[True] PASSED [ 73%]"
+      },
+      {
+        "line": 567,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[extra-work] PASSED [ 75%]"
+      },
+      {
+        "line": 568,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[request] PASSED [ 76%]"
+      },
+      {
+        "line": 569,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[extra-stage] PASSED [ 78%]"
+      },
+      {
+        "line": 570,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[duplicate-stage] PASSED [ 80%]"
+      },
+      {
+        "line": 571,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[usage] PASSED [ 82%]"
+      },
+      {
+        "line": 572,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[ledger-state] PASSED [ 84%]"
+      },
+      {
+        "line": 573,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[ledger-hash] PASSED [ 86%]"
+      },
+      {
+        "line": 574,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[missing-ledger] PASSED [ 88%]"
+      },
+      {
+        "line": 575,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[response-alias] PASSED [ 90%]"
+      },
+      {
+        "line": 576,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch[ledger-alias] PASSED [ 92%]"
+      },
+      {
+        "line": 577,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_rechecks_actual_payload_and_original_stop_at_publication_boundary[original-cancellation] PASSED [ 94%]"
+      },
+      {
+        "line": 578,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_rechecks_actual_payload_and_original_stop_at_publication_boundary[same-byte-response-replacement] PASSED [ 96%]"
+      },
+      {
+        "line": 579,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_never_replaces_an_actual_competing_published_call PASSED [ 98%]"
+      },
+      {
+        "line": 580,
+        "text": "tests/test_remote_transcription_service.py::test_private_recovery_retains_real_committed_call_on_sync_error_and_finishes_locally_on_next_review PASSED [100%]"
+      },
+      {
+        "line": 581,
+        "text": ""
+      },
+      {
+        "line": 582,
+        "text": "================================== FAILURES ==================================="
+      },
+      {
+        "line": 583,
+        "text": "_ test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] _"
+      },
+      {
+        "line": 584,
+        "text": ""
+      },
+      {
+        "line": 585,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-uss_zqtp/pytest/test_preparation_cancellation_1')"
+      },
+      {
+        "line": 586,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002876381C510>"
+      },
+      {
+        "line": 587,
+        "text": "change = 'source-replaced'"
+      },
+      {
+        "line": 588,
+        "text": ""
+      },
+      {
+        "line": 589,
+        "text": "    @pytest.mark.parametrize('change', ('cancelled', 'source-replaced'))"
+      },
+      {
+        "line": 590,
+        "text": "    def test_preparation_cancellation_and_real_source_replacement_publish_no_job(tmp_path, monkeypatch, change):"
+      },
+      {
+        "line": 591,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 592,
+        "text": "        original = service_module.publish_new"
+      },
+      {
+        "line": 593,
+        "text": "        if change == 'source-replaced':"
+      },
+      {
+        "line": 594,
+        "text": "            def publish(source, target, **options):"
+      },
+      {
+        "line": 595,
+        "text": "                retained = source.with_name('separate-old.wav')"
+      },
+      {
+        "line": 596,
+        "text": "                source.rename(retained)"
+      },
+      {
+        "line": 597,
+        "text": "                source.write_bytes(AUDIO)"
+      },
+      {
+        "line": 598,
+        "text": "                return original(source, target, **options)"
+      },
+      {
+        "line": 599,
+        "text": "            monkeypatch.setattr(service_module, 'publish_new', publish)"
+      },
+      {
+        "line": 600,
+        "text": "        with pytest.raises((InterruptedError, ValueError)):"
+      },
+      {
+        "line": 601,
+        "text": ">           prepared.service.prepare_remote(prepared.source, prepared.profile,"
+      },
+      {
+        "line": 602,
+        "text": "                cancelled=lambda: change == 'cancelled')"
+      },
+      {
+        "line": 603,
+        "text": ""
+      },
+      {
+        "line": 604,
+        "text": "tests\\test_remote_transcription_service.py:107:"
+      },
+      {
+        "line": 605,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 606,
+        "text": "src\\carr_library\\transcription_service.py:280: in prepare_remote"
+      },
+      {
+        "line": 607,
+        "text": "    publish_new(path, target, cancelled=current_scope, expected_identity=snapshot)"
+      },
+      {
+        "line": 608,
+        "text": "tests\\test_remote_transcription_service.py:104: in publish"
+      },
+      {
+        "line": 609,
+        "text": "    return original(source, target, **options)"
+      },
+      {
+        "line": 610,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 611,
+        "text": "src\\carr_library\\audio\\jobs.py:450: in publish_new"
+      },
+      {
+        "line": 612,
+        "text": "    with verified_reader(source, expected_identity=expected_identity) as stream:"
+      },
+      {
+        "line": 613,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:137: in __enter__"
+      },
+      {
+        "line": 614,
+        "text": "    return next(self.gen)"
+      },
+      {
+        "line": 615,
+        "text": "           ^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 616,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 617,
+        "text": ""
+      },
+      {
+        "line": 618,
+        "text": "path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-uss_zqtp/pytest/test_preparation_cancellation_1/Приватне джерело ü.wav')"
+      },
+      {
+        "line": 619,
+        "text": ""
+      },
+      {
+        "line": 620,
+        "text": "    @contextmanager"
+      },
+      {
+        "line": 621,
+        "text": "    def verified_reader(path, *, expected_identity=None):"
+      },
+      {
+        "line": 622,
+        "text": "        from ..native_file_metadata import stream_change_time"
+      },
+      {
+        "line": 623,
+        "text": "        before = file_identity(regular_file(path))"
+      },
+      {
+        "line": 624,
+        "text": "        if expected_identity is not None and before != expected_identity:"
+      },
+      {
+        "line": 625,
+        "text": ">           raise RuntimeError('An audio input changed after it was validated. Restart the production.')"
+      },
+      {
+        "line": 626,
+        "text": "E           RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 627,
+        "text": ""
+      },
+      {
+        "line": 628,
+        "text": "src\\carr_library\\audio\\jobs.py:78: RuntimeError"
+      }
+    ],
+    "source_timestamp_traces": [
+      {
+        "line": 629,
+        "text": "_ test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority _"
+      },
+      {
+        "line": 630,
+        "text": ""
+      },
+      {
+        "line": 631,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-uss_zqtp/pytest/test_complete_retained_text_ex0')"
+      },
+      {
+        "line": 632,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000287627A7110>"
+      },
+      {
+        "line": 633,
+        "text": ""
+      },
+      {
+        "line": 634,
+        "text": "    def test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority(tmp_path, monkeypatch):"
+      },
+      {
+        "line": 635,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 636,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 637,
+        "text": ">       summary, transport, review = passive_completed(prepared, identity)"
+      },
+      {
+        "line": 638,
+        "text": "                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 639,
+        "text": ""
+      },
+      {
+        "line": 640,
+        "text": "tests\\test_remote_transcription_service.py:179:"
+      },
+      {
+        "line": 641,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 642,
+        "text": "tests\\remote_transcription_fixture.py:111: in passive_completed"
+      },
+      {
+        "line": 643,
+        "text": "    summary = prepared.service.recover_remote(identity) if complete else None"
+      },
+      {
+        "line": 644,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 645,
+        "text": "src\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 646,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 647,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 648,
+        "text": "src\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 649,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 650,
+        "text": "src\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 651,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 652,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 653,
+        "text": "src\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 654,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 655,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 656,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 657,
+        "text": ""
+      },
+      {
+        "line": 658,
+        "text": "value = {'approval_sha256': 'cebe138490c03b1cce96887451ed4ca456734ce761a62b745c12b901af6c1289', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': 'bf3e0f14ae0398339c6cb42dcfd5ef30e3f60fde6aa28985a68e2d3a79536bae', ...}"
+      },
+      {
+        "line": 659,
+        "text": "definition = {'created': '2026-11-28T13:18:46.218905+00:00', 'id': '608929dcb84743e088a56df4aeec194f', 'inputs': [{'bytes': 69, 'pa... 'url-api-1997d48f114e4fa79426918380d5eaf0', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 660,
+        "text": ""
+      },
+      {
+        "line": 661,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 662,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 663,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 664,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 665,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 666,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 667,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 668,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 669,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 670,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 671,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 672,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 673,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 674,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 675,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 676,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 677,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 678,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 679,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 680,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 681,
+        "text": "        try:"
+      },
+      {
+        "line": 682,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 683,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 684,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 685,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 686,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 687,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 688,
+        "text": ""
+      },
+      {
+        "line": 689,
+        "text": "src\\carr_library\\transcription_remote.py:369: ValueError"
+      },
+      {
+        "line": 690,
+        "text": "_ test_retained_completion_refuses_every_changed_binding_before_export[input] _"
+      },
+      {
+        "line": 691,
+        "text": ""
+      },
+      {
+        "line": 692,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-uss_zqtp/pytest/test_retained_completion_refus0')"
+      },
+      {
+        "line": 693,
+        "text": "change = 'input'"
+      },
+      {
+        "line": 694,
+        "text": ""
+      },
+      {
+        "line": 695,
+        "text": "    @pytest.mark.parametrize('change', ('input', 'response', 'usage', 'completion', 'output',"
+      },
+      {
+        "line": 696,
+        "text": "                                        'definition', 'unknown-file', 'hardlink'))"
+      },
+      {
+        "line": 697,
+        "text": "    def test_retained_completion_refuses_every_changed_binding_before_export(tmp_path, change):"
+      },
+      {
+        "line": 698,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 699,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 700,
+        "text": ">       passive_completed(prepared, identity)"
+      },
+      {
+        "line": 701,
+        "text": ""
+      },
+      {
+        "line": 702,
+        "text": "tests\\test_remote_transcription_service.py:215:"
+      },
+      {
+        "line": 703,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 704,
+        "text": "tests\\remote_transcription_fixture.py:111: in passive_completed"
+      },
+      {
+        "line": 705,
+        "text": "    summary = prepared.service.recover_remote(identity) if complete else None"
+      },
+      {
+        "line": 706,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 707,
+        "text": "src\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 708,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 709,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 710,
+        "text": "src\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 711,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 712,
+        "text": "src\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 713,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 714,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 715,
+        "text": "src\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 716,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 717,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 718,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 719,
+        "text": ""
+      },
+      {
+        "line": 720,
+        "text": "value = {'approval_sha256': 'edda022a82082054284ba5e2048a8c77ed65184dead995a63b268d62893916b7', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': 'b09285679f3eb84da74833957364c4bf80aa4d7899961dc3d2da632b717b2a2b', ...}"
+      },
+      {
+        "line": 721,
+        "text": "definition = {'created': '2026-11-28T13:18:46.876308+00:00', 'id': '9f4be723ca3346418c0ed7fd4eac852f', 'inputs': [{'bytes': 69, 'pa... 'url-api-1b6eb5b641824b0ea695ea3622e50907', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 722,
+        "text": ""
+      },
+      {
+        "line": 723,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 724,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 725,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 726,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 727,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 728,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 729,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 730,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 731,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 732,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 733,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 734,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 735,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 736,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 737,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 738,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 739,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 740,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 741,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 742,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 743,
+        "text": "        try:"
+      },
+      {
+        "line": 744,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 745,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 746,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 747,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 748,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 749,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 750,
+        "text": ""
+      },
+      {
+        "line": 751,
+        "text": "src\\carr_library\\transcription_remote.py:369: ValueError"
+      }
+    ],
+    "installed_timestamp_traces": [
+      {
+        "line": 1341,
+        "text": ""
+      },
+      {
+        "line": 1342,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py:78: RuntimeError"
+      },
+      {
+        "line": 1343,
+        "text": "_ test_retained_completion_refuses_every_changed_binding_before_export[output] _"
+      },
+      {
+        "line": 1344,
+        "text": ""
+      },
+      {
+        "line": 1345,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-8dbvvong/pytest/test_retained_completion_refus4')"
+      },
+      {
+        "line": 1346,
+        "text": "change = 'output'"
+      },
+      {
+        "line": 1347,
+        "text": ""
+      },
+      {
+        "line": 1348,
+        "text": "    @pytest.mark.parametrize('change', ('input', 'response', 'usage', 'completion', 'output',"
+      },
+      {
+        "line": 1349,
+        "text": "                                        'definition', 'unknown-file', 'hardlink'))"
+      },
+      {
+        "line": 1350,
+        "text": "    def test_retained_completion_refuses_every_changed_binding_before_export(tmp_path, change):"
+      },
+      {
+        "line": 1351,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1352,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 1353,
+        "text": ">       passive_completed(prepared, identity)"
+      },
+      {
+        "line": 1354,
+        "text": ""
+      },
+      {
+        "line": 1355,
+        "text": "tests\\test_remote_transcription_service.py:215:"
+      },
+      {
+        "line": 1356,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1357,
+        "text": "tests\\remote_transcription_fixture.py:111: in passive_completed"
+      },
+      {
+        "line": 1358,
+        "text": "    summary = prepared.service.recover_remote(identity) if complete else None"
+      },
+      {
+        "line": 1359,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1360,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 1361,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 1362,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1363,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 1364,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 1365,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 1366,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 1367,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1368,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 1369,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 1370,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1371,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1372,
+        "text": ""
+      },
+      {
+        "line": 1373,
+        "text": "value = {'approval_sha256': '494dcf8fe899ddede0e2f7c94830eab7fd6aa647c95343dc5d5e9d13fd50a255', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': 'fce397264b64e4de5c012427ee9e22510b7d690d2672e06b80b3a040ed98491b', ...}"
+      },
+      {
+        "line": 1374,
+        "text": "definition = {'created': '2026-11-28T13:21:04.987583+00:00', 'id': '93956c0ffe354b659334f896512a0c26', 'inputs': [{'bytes': 69, 'pa... 'url-api-ea6c47d238ae4e3e8eda767791c501ee', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 1375,
+        "text": ""
+      },
+      {
+        "line": 1376,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 1377,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 1378,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 1379,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 1380,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 1381,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 1382,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 1383,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 1384,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 1385,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 1386,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 1387,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 1388,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 1389,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 1390,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 1391,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 1392,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 1393,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 1394,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 1395,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 1396,
+        "text": "        try:"
+      },
+      {
+        "line": 1397,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 1398,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 1399,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 1400,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 1401,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 1402,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1403,
+        "text": ""
+      },
+      {
+        "line": 1404,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:369: ValueError"
+      },
+      {
+        "line": 1405,
+        "text": "_ test_retained_completion_refuses_every_changed_binding_before_export[definition] _"
+      },
+      {
+        "line": 1406,
+        "text": ""
+      },
+      {
+        "line": 1407,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-8dbvvong/pytest/test_retained_completion_refus5')"
+      },
+      {
+        "line": 1408,
+        "text": "change = 'definition'"
+      },
+      {
+        "line": 1409,
+        "text": ""
+      },
+      {
+        "line": 1410,
+        "text": "    @pytest.mark.parametrize('change', ('input', 'response', 'usage', 'completion', 'output',"
+      },
+      {
+        "line": 1411,
+        "text": "                                        'definition', 'unknown-file', 'hardlink'))"
+      },
+      {
+        "line": 1412,
+        "text": "    def test_retained_completion_refuses_every_changed_binding_before_export(tmp_path, change):"
+      },
+      {
+        "line": 1413,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1414,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 1415,
+        "text": ">       passive_completed(prepared, identity)"
+      },
+      {
+        "line": 1416,
+        "text": ""
+      },
+      {
+        "line": 1417,
+        "text": "tests\\test_remote_transcription_service.py:215:"
+      },
+      {
+        "line": 1418,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1419,
+        "text": "tests\\remote_transcription_fixture.py:111: in passive_completed"
+      },
+      {
+        "line": 1420,
+        "text": "    summary = prepared.service.recover_remote(identity) if complete else None"
+      },
+      {
+        "line": 1421,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1422,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 1423,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 1424,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1425,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 1426,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 1427,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 1428,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 1429,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1430,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 1431,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 1432,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1433,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1434,
+        "text": ""
+      },
+      {
+        "line": 1435,
+        "text": "value = {'approval_sha256': 'fcc61dcd2143285e54926d649138412e8337563b16c0f7ddeb6368527732a9b0', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': '1ad9dbe54d196d8dbfe81bebc10a774ac660a71867cec911db24e390bf60a371', ...}"
+      },
+      {
+        "line": 1436,
+        "text": "definition = {'created': '2026-11-28T13:21:05.629052+00:00', 'id': '422bca30cf10493f89d7c3b96e8f5fda', 'inputs': [{'bytes': 69, 'pa... 'url-api-e5cc724d204a43638a9fe44b83fc3958', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 1437,
+        "text": ""
+      },
+      {
+        "line": 1438,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 1439,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 1440,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 1441,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 1442,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 1443,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 1444,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 1445,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 1446,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 1447,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 1448,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 1449,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 1450,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 1451,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 1452,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 1453,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 1454,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 1455,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 1456,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 1457,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 1458,
+        "text": "        try:"
+      },
+      {
+        "line": 1459,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 1460,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 1461,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 1462,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 1463,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 1464,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1465,
+        "text": ""
+      },
+      {
+        "line": 1466,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:369: ValueError"
+      },
+      {
+        "line": 1467,
+        "text": "__ test_partial_remote_call_never_counts_as_completion_or_backup[usage.json] __"
+      },
+      {
+        "line": 1468,
+        "text": ""
+      },
+      {
+        "line": 1469,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-8dbvvong/pytest/test_partial_remote_call_never1')"
+      },
+      {
+        "line": 1470,
+        "text": "missing = 'usage.json'"
+      },
+      {
+        "line": 1471,
+        "text": ""
+      },
+      {
+        "line": 1472,
+        "text": "    @pytest.mark.parametrize('missing', ('response.json', 'usage.json'))"
+      },
+      {
+        "line": 1473,
+        "text": "    def test_partial_remote_call_never_counts_as_completion_or_backup(tmp_path, missing):"
+      },
+      {
+        "line": 1474,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1475,
+        "text": "        app = LibraryApp(prepared.root)"
+      },
+      {
+        "line": 1476,
+        "text": "        app.create_workspace('Remote backup boundary')"
+      },
+      {
+        "line": 1477,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 1478,
+        "text": "        _, transport, _ = passive_completed(prepared, identity, complete=False)"
+      },
+      {
+        "line": 1479,
+        "text": "        job = prepared.service._job(identity)"
+      },
+      {
+        "line": 1480,
+        "text": "        (job / 'remote-call' / missing).unlink()"
+      },
+      {
+        "line": 1481,
+        "text": "        with pytest.raises(ValueError, match='incomplete'):"
+      },
+      {
+        "line": 1482,
+        "text": ">           prepared.service.recover_remote(identity)"
+      },
+      {
+        "line": 1483,
+        "text": ""
+      },
+      {
+        "line": 1484,
+        "text": "tests\\test_remote_transcription_service.py:251:"
+      },
+      {
+        "line": 1485,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1486,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 1487,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 1488,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1489,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 1490,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 1491,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 1492,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 1493,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1494,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 1495,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 1496,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1497,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1498,
+        "text": ""
+      },
+      {
+        "line": 1499,
+        "text": "value = {'approval_sha256': 'c287ca125d263e47d936489e9fc5e3f4ee3f55b922a9dcd39215c61e5e5a6478', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': 'b14a1089f7e1e6cbe3f3a26b38c2701a18327efbec427a66df038be8de13ba0c', ...}"
+      },
+      {
+        "line": 1500,
+        "text": "definition = {'created': '2026-11-28T13:21:09.961566+00:00', 'id': '80172f93fc6b481abf5adc8754bd7bd3', 'inputs': [{'bytes': 69, 'pa... 'url-api-21423fa39da24c438956366e2e83086e', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 1501,
+        "text": ""
+      },
+      {
+        "line": 1502,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 1503,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 1504,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 1505,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 1506,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 1507,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 1508,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 1509,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 1510,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 1511,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 1512,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 1513,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 1514,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 1515,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 1516,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 1517,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 1518,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 1519,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 1520,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 1521,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 1522,
+        "text": "        try:"
+      },
+      {
+        "line": 1523,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 1524,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 1525,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 1526,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 1527,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 1528,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1529,
+        "text": ""
+      },
+      {
+        "line": 1530,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:369: ValueError"
+      },
+      {
+        "line": 1531,
+        "text": ""
+      },
+      {
+        "line": 1532,
+        "text": "During handling of the above exception, another exception occurred:"
+      },
+      {
+        "line": 1533,
+        "text": ""
+      },
+      {
+        "line": 1534,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-8dbvvong/pytest/test_partial_remote_call_never1')"
+      },
+      {
+        "line": 1535,
+        "text": "missing = 'usage.json'"
+      },
+      {
+        "line": 1536,
+        "text": ""
+      },
+      {
+        "line": 1537,
+        "text": "    @pytest.mark.parametrize('missing', ('response.json', 'usage.json'))"
+      },
+      {
+        "line": 1538,
+        "text": "    def test_partial_remote_call_never_counts_as_completion_or_backup(tmp_path, missing):"
+      },
+      {
+        "line": 1539,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1540,
+        "text": "        app = LibraryApp(prepared.root)"
+      },
+      {
+        "line": 1541,
+        "text": "        app.create_workspace('Remote backup boundary')"
+      },
+      {
+        "line": 1542,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 1543,
+        "text": "        _, transport, _ = passive_completed(prepared, identity, complete=False)"
+      },
+      {
+        "line": 1544,
+        "text": "        job = prepared.service._job(identity)"
+      },
+      {
+        "line": 1545,
+        "text": "        (job / 'remote-call' / missing).unlink()"
+      },
+      {
+        "line": 1546,
+        "text": ">       with pytest.raises(ValueError, match='incomplete'):"
+      },
+      {
+        "line": 1547,
+        "text": "E       AssertionError: Regex pattern did not match."
+      },
+      {
+        "line": 1548,
+        "text": "E         Expected regex: 'incomplete'"
+      },
+      {
+        "line": 1549,
+        "text": "E         Actual message: 'Invalid historical review timestamp or finite approval interval.'"
+      },
+      {
+        "line": 1550,
+        "text": ""
+      },
+      {
+        "line": 1551,
+        "text": "tests\\test_remote_transcription_service.py:250: AssertionError"
+      },
+      {
+        "line": 1552,
+        "text": "_ test_interrupted_local_publication_recovers_exact_response_without_another_upload[completion-before-write] _"
+      },
+      {
+        "line": 1553,
+        "text": ""
+      },
+      {
+        "line": 1554,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-8dbvvong/pytest/test_interrupted_local_publica1')"
+      },
+      {
+        "line": 1555,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025E8948D650>"
+      },
+      {
+        "line": 1556,
+        "text": "phase = 'completion-before-write'"
+      },
+      {
+        "line": 1557,
+        "text": ""
+      },
+      {
+        "line": 1558,
+        "text": "    @pytest.mark.parametrize('phase', ('output-published', 'completion-before-write'))"
+      },
+      {
+        "line": 1559,
+        "text": "    def test_interrupted_local_publication_recovers_exact_response_without_another_upload(tmp_path, monkeypatch, phase):"
+      },
+      {
+        "line": 1560,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1561,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "line": 1562,
+        "text": "        _, transport, _ = passive_completed(prepared, identity, complete=False)"
+      },
+      {
+        "line": 1563,
+        "text": "        job = prepared.service._job(identity)"
+      },
+      {
+        "line": 1564,
+        "text": "        response = (job / 'remote-call/response.json').read_bytes()"
+      },
+      {
+        "line": 1565,
+        "text": "        failure = OSError('Observed local publication acknowledgment failure')"
+      },
+      {
+        "line": 1566,
+        "text": "        original_publish, original_write = service_module.publish_noreplace, remote.write_new"
+      },
+      {
+        "line": 1567,
+        "text": "        if phase == 'output-published':"
+      },
+      {
+        "line": 1568,
+        "text": "            def publish(source, target, **options):"
+      },
+      {
+        "line": 1569,
+        "text": "                result = original_publish(source, target, **options)"
+      },
+      {
+        "line": 1570,
+        "text": "                if target == job / 'results/remote-v1':"
+      },
+      {
+        "line": 1571,
+        "text": "                    raise failure"
+      },
+      {
+        "line": 1572,
+        "text": "                return result"
+      },
+      {
+        "line": 1573,
+        "text": "            monkeypatch.setattr(service_module, 'publish_noreplace', publish)"
+      },
+      {
+        "line": 1574,
+        "text": "        else:"
+      },
+      {
+        "line": 1575,
+        "text": "            def write(path, raw, **options):"
+      },
+      {
+        "line": 1576,
+        "text": "                if path == job / 'remote-completion.json':"
+      },
+      {
+        "line": 1577,
+        "text": "                    raise failure"
+      },
+      {
+        "line": 1578,
+        "text": "                return original_write(path, raw, **options)"
+      },
+      {
+        "line": 1579,
+        "text": "            monkeypatch.setattr(remote, 'write_new', write)"
+      },
+      {
+        "line": 1580,
+        "text": "        with pytest.raises(OSError) as caught:"
+      },
+      {
+        "line": 1581,
+        "text": ">           prepared.service.recover_remote(identity)"
+      },
+      {
+        "line": 1582,
+        "text": ""
+      },
+      {
+        "line": 1583,
+        "text": "tests\\test_remote_transcription_service.py:324:"
+      },
+      {
+        "line": 1584,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1585,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:590: in recover_remote"
+      },
+      {
+        "line": 1586,
+        "text": "    return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+      },
+      {
+        "line": 1587,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1588,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_service.py:423: in _publish_remote"
+      },
+      {
+        "line": 1589,
+        "text": "    _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),"
+      },
+      {
+        "line": 1590,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:523: in validate_retained"
+      },
+      {
+        "line": 1591,
+        "text": "    result = _validate_retained(job, definition, files, cancelled=cancelled, require_complete=require_complete)"
+      },
+      {
+        "line": 1592,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1593,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:473: in _validate_retained"
+      },
+      {
+        "line": 1594,
+        "text": "    attempt = validate_attempt(read_record(job / 'remote-attempt.json', maximum=65536), definition)"
+      },
+      {
+        "line": 1595,
+        "text": "              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1596,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "line": 1597,
+        "text": ""
+      },
+      {
+        "line": 1598,
+        "text": "value = {'approval_sha256': 'f6470a4d3ed234f0def59f603c6cc4bc962e9d75c355e5f5927b22b60b150137', 'approved_utc': '2026-11-28T13...0:00', 'currency': 'USD', 'definition_sha256': '42c72decbcf13215009374e921c2866cf927d56aa5a7a28faf2cb2c16621bb8b', ...}"
+      },
+      {
+        "line": 1599,
+        "text": "definition = {'created': '2026-11-28T13:21:22.103390+00:00', 'id': '77d2130d7b804d47be57acb257909f19', 'inputs': [{'bytes': 69, 'pa... 'url-api-e146d3671ddd4e77a9b336261b63f753', 'endpoint': 'https://api.elevenlabs.io/v1', 'id': 'remote-stt', ...}, ...}"
+      },
+      {
+        "line": 1600,
+        "text": ""
+      },
+      {
+        "line": 1601,
+        "text": "    def validate_attempt(value, definition):"
+      },
+      {
+        "line": 1602,
+        "text": "        from datetime import datetime"
+      },
+      {
+        "line": 1603,
+        "text": "        from .providers import JobApproval"
+      },
+      {
+        "line": 1604,
+        "text": "        _fields(value, ('schema', 'job_id', 'operation_id', 'definition_sha256',"
+      },
+      {
+        "line": 1605,
+        "text": "            'profile_fingerprint', 'request_sha256', 'estimate_micros', 'currency',"
+      },
+      {
+        "line": 1606,
+        "text": "            'approval_sha256', 'approved_utc', 'review_expires_at'), 'remote attempt')"
+      },
+      {
+        "line": 1607,
+        "text": "        profile, request = definition_binding(definition)"
+      },
+      {
+        "line": 1608,
+        "text": "        if (value['schema'] != ATTEMPT_SCHEMA or value['job_id'] != definition['id']"
+      },
+      {
+        "line": 1609,
+        "text": "                or value['definition_sha256'] != fingerprint(definition)"
+      },
+      {
+        "line": 1610,
+        "text": "                or value['profile_fingerprint'] != profile.fingerprint"
+      },
+      {
+        "line": 1611,
+        "text": "                or value['request_sha256'] != request.fingerprint(profile)"
+      },
+      {
+        "line": 1612,
+        "text": "                or value['currency'] != 'USD'):"
+      },
+      {
+        "line": 1613,
+        "text": "            raise ValueError('The retained attempt is not bound to this exact job and provider.')"
+      },
+      {
+        "line": 1614,
+        "text": "        _id(value['operation_id'])"
+      },
+      {
+        "line": 1615,
+        "text": "        estimate, expires = value['estimate_micros'], value['review_expires_at']"
+      },
+      {
+        "line": 1616,
+        "text": "        if (type(estimate) is not int or not 0 <= estimate <= 10000 * 1000000"
+      },
+      {
+        "line": 1617,
+        "text": "                or type(expires) not in (int, float) or not math.isfinite(expires) or expires <= 0):"
+      },
+      {
+        "line": 1618,
+        "text": "            raise ValueError('Invalid historical estimate or review time.')"
+      },
+      {
+        "line": 1619,
+        "text": "        if type(value['approved_utc']) is not str or len(value['approved_utc']) > 64:"
+      },
+      {
+        "line": 1620,
+        "text": "            raise ValueError('Invalid historical review timestamp.')"
+      },
+      {
+        "line": 1621,
+        "text": "        try:"
+      },
+      {
+        "line": 1622,
+        "text": "            approved = datetime.fromisoformat(value['approved_utc'])"
+      },
+      {
+        "line": 1623,
+        "text": "            if approved.utcoffset() is None or not approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS:"
+      },
+      {
+        "line": 1624,
+        "text": "                raise ValueError"
+      },
+      {
+        "line": 1625,
+        "text": "        except (ValueError, OverflowError, OSError):"
+      },
+      {
+        "line": 1626,
+        "text": ">           raise ValueError('Invalid historical review timestamp or finite approval interval.') from None"
+      },
+      {
+        "line": 1627,
+        "text": "E           ValueError: Invalid historical review timestamp or finite approval interval."
+      },
+      {
+        "line": 1628,
+        "text": ""
+      },
+      {
+        "line": 1629,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\transcription_remote.py:369: ValueError"
+      },
+      {
+        "line": 1630,
+        "text": "- generated xml file: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-ci-8dbvvong\\junit.xml -"
+      },
+      {
+        "line": 1631,
+        "text": "============================= slowest 5 durations ============================="
+      },
+      {
+        "line": 1632,
+        "text": "6.96s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[complete-data]"
+      },
+      {
+        "line": 1633,
+        "text": "2.77s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[False]"
+      },
+      {
+        "line": 1634,
+        "text": "2.65s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[True]"
+      },
+      {
+        "line": 1635,
+        "text": "2.63s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[prepared-only]"
+      },
+      {
+        "line": 1636,
+        "text": "2.32s call     tests/test_remote_transcription_service.py::test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority"
+      },
+      {
+        "line": 1637,
+        "text": "=========================== short test summary info ==========================="
+      }
+    ],
+    "postconditions": "Failure cases did not reach their remaining completion/export/recovery assertions. Other twelve whole suites passed in both modes; no full gate PASS."
+  },
+  "qualification": {
+    "overall": "FAIL retained",
+    "full_final_source_package_verifier": "NOT_COMPLETED: strict source result assertion fails before final acceptance",
+    "other_platform": "Linux actual separately retained in e1e6054c15022f544b392f3d248b2e9c2147fa4d; also FAIL",
+    "native_ui": "NOT_RUN",
+    "paid_provider": "NOT_RUN",
+    "production_tls": "NOT_RUN",
+    "model_quality": "NOT_RUN"
+  },
+  "refs_changed": false
+}

@@ -1,4 +1,4 @@
-"""Real ODF containers distinguish empty disabled page variants from hidden text."""
+"""Real ODF containers distinguish empty disabled page parts from hidden text."""
 from hashlib import sha256
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
@@ -125,9 +125,10 @@ def test_empty_style_variants_never_admit_actual_hidden_or_active_body_content(b
 
 
 @pytest.mark.parametrize('name', ['header', 'footer'])
-def test_unreviewed_regular_header_or_footer_exception_is_not_added(name):
+def test_populated_regular_header_or_footer_is_never_an_empty_exception(name):
     with pytest.raises(ValueError, match='Hidden document text requires review'):
-        module.extract_xml_document(document('.ods', styles(variant(name))), '.ods')
+        module.extract_xml_document(document('.ods',
+            styles(variant(name, '<text:p>Hidden original text</text:p>'))), '.ods')
 
 
 @pytest.mark.parametrize('stop_at', [1, 2, 3])
@@ -168,3 +169,31 @@ def test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant(
     else:
         result = module.extract_xml_document(raw, '.ods')
         assert [row['raw_text'] for row in result['records']] == [READING]
+
+
+@pytest.mark.parametrize('suffix', ['.odt', '.ods', '.odp'])
+@pytest.mark.parametrize('name', ['header', 'footer'])
+def test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning(suffix, name):
+    markup = f'<style:{name} style:display="false"/>'
+    raw = document(suffix, styles(markup))
+    result = module.extract_xml_document(raw, suffix)
+    assert result['status'] == 'review_required'
+    assert [row['raw_text'] for row in result['records']] == [READING]
+    assert result['records'][0]['text_sha256'] == sha256(READING.encode()).hexdigest()
+    assert result['provenance']['asset_sha256'] == sha256(raw).hexdigest()
+    assert 'headers_footers_styles_not_rendered' in result['warnings']
+    assert all(row['physical_index'] is None and not row['printed_label_verified']
+               for row in result['records'])
+
+
+@pytest.mark.parametrize('name', ['header', 'footer'])
+@pytest.mark.parametrize('hazard', ['empty-child', 'extra-attribute', 'wrong-ancestry', 'nonwhitespace-tail'])
+def test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals(name, hazard):
+    payload = '<text:p/>' if hazard == 'empty-child' else ' \n\t'
+    attributes = ' style:name="unreviewed"' if hazard == 'extra-attribute' else ''
+    tail = 'Unreviewed direct style text' if hazard == 'nonwhitespace-tail' else ' \n'
+    context = 'wrong-root' if hazard == 'wrong-ancestry' else 'normal'
+    raw = document('.ods', styles(variant(name, payload, attributes=attributes, tail=tail),
+                                  context=context))
+    with pytest.raises(ValueError, match='Hidden document text requires review'):
+        module.extract_xml_document(raw, '.ods')

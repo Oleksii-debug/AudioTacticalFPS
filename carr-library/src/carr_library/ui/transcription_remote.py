@@ -76,9 +76,9 @@ class RemoteTranscriptionDialog:
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         for name, label in (
                 ('new', '&New job'), ('source', 'Choose &recording...'), ('refresh', 'Refresh saved &jobs'),
-                ('load', '&Load selected job'), ('prepare', '&Prepare retained recording'),
+                ('load', 'Loa&d selected job'), ('prepare', '&Prepare retained recording'),
                 ('review', 'Review &exact upload'), ('send', '&Send reviewed recording...'),
-                ('recover', 'Recover retained res&ponse'), ('verify', '&Verify saved outputs'),
+                ('recover', 'Recover retained resp&onse'), ('verify', '&Verify saved outputs'),
                 ('reading', 'Edit reading &copy'), ('stop', 'S&top'), ('close', 'C&lose')):
             button = wx.Button(dialog, id=wx.ID_CLOSE if name == 'close' else wx.ID_ANY, label=label)
             button.SetName(label.replace('&', '').replace('...', ''))

@@ -81,19 +81,23 @@ def request_for(source, *, language='uk'):
 
 def passive_completed(prepared, identity, *, complete=True):
     """Build retained data through real Gateway/ledger and local publication APIs."""
-    from dataclasses import asdict
+    from dataclasses import asdict, replace
     from datetime import datetime, timezone
     from carr_library.audio.jobs import checked_directory
     from carr_library.providers import BudgetLedger, ProviderGateway
     review = prepared.service.review_remote(identity, estimated_micros=12500)
     definition = prepared.service.definition(identity)
     profile, request = remote.definition_binding(definition)
+    approved = datetime.now(timezone.utc)
+    # One historical anchor; cap the existing review without extending it.
+    review = replace(review, expires_at=min(review.expires_at,
+        approved.timestamp() + remote.MAX_REVIEW_SECONDS))
     attempt = dict(schema=remote.ATTEMPT_SCHEMA, job_id=identity,
         operation_id=review.operation_id, definition_sha256=review.definition_sha256,
         profile_fingerprint=review.profile_fingerprint, request_sha256=review.request_sha256,
         estimate_micros=review.estimate_micros, currency='USD',
         approval_sha256=remote.fingerprint(asdict(review.approval())),
-        approved_utc=datetime.now(timezone.utc).isoformat(), review_expires_at=review.expires_at)
+        approved_utc=approved.isoformat(), review_expires_at=review.expires_at)
     job = prepared.service._job(identity)
     remote.write_new(job / 'remote-attempt.json', remote.canonical(attempt) + b'\n')
     ledger = BudgetLedger(prepared.root / 'api-operations.sqlite')

@@ -1,0 +1,100 @@
+{
+  "schema": "carr-current-native-apply-build-root-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "component": "0ae2145b8723d17876894d4fc4bb93c86c61bbd1",
+  "workflow": "d31aa86a0a0c53bcf066bbb1ebdb9487cdaac025",
+  "probe": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+  "baseline_a": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+  "reviewed_current_b_base": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+    "parent": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1470,
+    "live_changes": 43,
+    "records": 28,
+    "changed_paths": 71,
+    "manifest": "ca4194aa6c216e086d7a1f567794e8422546a8d3",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "proof": [
+    {
+      "path": "carr-library/scripts/windows_current_apply_smoke.py",
+      "sha": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+      "seed": "247f3cb36da4d9cec36f383ce40ad51a78ce8e91",
+      "hunks": 49,
+      "utf8": {
+        "bytes": 67147,
+        "sha256": "ecd4e2d9f8578f5f7c85310a45138465ff42943ff44f25e9ebc0fdbfd5981840"
+      },
+      "forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "sha": "d31aa86a0a0c53bcf066bbb1ebdb9487cdaac025",
+      "seed": "181d615a32619af3fbd10322a2cb04e52be48aa9",
+      "hunks": 20,
+      "utf8": {
+        "bytes": 61658,
+        "sha256": "61a3825835d02bab2d6d35884da27c91a5938a893aa4b84eb53de55fcb8bd716"
+      },
+      "forward_inverse": true
+    }
+  ],
+  "dependency_inputs": {
+    "core": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "trusted": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+    "trusted_review": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+    "core_sbom": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+    "current_builder": "2c25df88854cc0645906349650976fab1304f0b8",
+    "core_count": 17,
+    "trusted_count": 6,
+    "union_count": 20,
+    "overlaps": [
+      {
+        "name": "cffi",
+        "version": "2.1.1",
+        "admitted_hashes": 1
+      },
+      {
+        "name": "cryptography",
+        "version": "50.0.2",
+        "admitted_hashes": 1
+      },
+      {
+        "name": "pycparser",
+        "version": "3.12",
+        "admitted_hashes": 1
+      }
+    ]
+  },
+  "source_pins": {
+    "count": 58,
+    "all_match_O_plus_new_probe": true
+  },
+  "findings": [
+    "The 49 supplied native and20 workflow adaptation hunks reconstruct both exact successors and their entire reviewed seed files. They are provenance recipes, not donor runtime acceptance.",
+    "The exact current generic builder exposes the selected --lock/--sbom/--source-commit/--launcher-dir API and verifies exact wheel set, hashes, dependency graph and source wheel. No absent donor trusted-client flag or semantic payload is introduced.",
+    "The private lock is the current17/6 union. All three overlaps keep the same version and intersect existing hashes; the six separately reviewed Windows wheel filenames, hashes and license-member digests remain required.",
+    "The private CycloneDX inventory preserves17 current components and adds exactly the three reviewed new dependencies. Its graph is built from the exact downloaded wheel METADATA under the fixed Windows CPython3.11 environment; actual selection, dependency compatibility and build remain required runtime checks.",
+    "Immutable A is current N. Event B must be exact and distinct. Both full carr-library Git trees are byte-checked before and after work; each application wheel, launcher, bundle/setup identity and full installed B payload is bound to its actual source.",
+    "The current native probe's API/lifetime and parent/Job/transaction/provenance peers are accepted separately. The workflow firewall/CLI/closed-report seam is covered by Progress's independent6a0e peer.",
+    "Declared262 minutes fit270; native step150 retains the reviewed5400 owned-family and3030/2700/300 UI/cleanup bounds. The fixed40 bounded public outputs and original failure exits remain authoritative."
+  ],
+  "other_peers": {
+    "native_ui": "1e9b0bb4ab424db3c9a483c279b3fbab77f51b91",
+    "native_parent": "45b27e2810bcdc16dc811bd8df7d7ecfb3ca30ab",
+    "workflow_firewall_cli": "6a0e104d180abe5ffc92b2ed38ab2c59d7126cb7"
+  },
+  "qualification": {
+    "execution": "NOT_RUN",
+    "native_A_to_B": "REQUIRED",
+    "private_models_audio_node": "NOT_ACQUIRED",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "nvda": "NOT_RUN",
+    "refs_changed": false
+  }
+}

@@ -1,0 +1,877 @@
+{
+  "schema": "carr-current-remote-stt-actual/1",
+  "verdict": "FAIL",
+  "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+  "checkout": {
+    "kind": "EXACT_COMMIT",
+    "lines": [
+      {
+        "line": 37,
+        "text": "  ref: 02492a699acde18be60b6b23f9b21ff175a2c966"
+      },
+      {
+        "line": 122,
+        "text": "[command]/usr/bin/git checkout --progress --force 02492a699acde18be60b6b23f9b21ff175a2c966"
+      },
+      {
+        "line": 143,
+        "text": "02492a699acde18be60b6b23f9b21ff175a2c966"
+      }
+    ]
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-remote-stt.yml",
+    "blob": "1fde6331e885c225c422fc7a1036da31d86a080c",
+    "run_id": 46148877261
+  },
+  "job": {
+    "id": 140990825472,
+    "name": "ubuntu-24.04 remote transcription source 281 and installed 281",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T13:18:24Z",
+    "completed_at": "2026-11-28T13:19:35Z"
+  },
+  "log": {
+    "kind": "GitHub connector decoded closed job log",
+    "utf8_sha256": "9ce28fbde8eba55be42346126d264cba564a1d412d070cce179a6b5944409643",
+    "utf8_bytes": 289553,
+    "lines": 1783
+  },
+  "artifact": {
+    "id": 15263989601,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI2Mzk4OTYwMQ==",
+    "name": "carr-canonical-remote-stt-ubuntu-24.04-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+    "size_in_bytes": 42941,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15263989601",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15263989601/zip",
+    "expired": false,
+    "digest": "sha256:b971a330cd2280f74c1fe530be285efe57ed8ab2c8871700a30fb6ba40d1d34d",
+    "created_at": "2026-11-28T13:19:34Z",
+    "updated_at": "2026-11-28T13:19:34Z",
+    "expires_at": "2026-12-05T13:19:33Z",
+    "workflow_run": {
+      "id": 46148877261,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-remote-stt-20261128-5a9e",
+      "head_sha": "02492a699acde18be60b6b23f9b21ff175a2c966"
+    }
+  },
+  "source_admission": {
+    "declared_python_count": 388,
+    "pins": {
+      "docs/REMOTE_TRANSCRIPTION.md": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/ingest/worker.py": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/providers.py": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/transcription_backup.py": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "src/carr_library/transcription_exports.py": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "src/carr_library/transcription_receipt.py": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+      "src/carr_library/transcription_remote.py": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "src/carr_library/transcription_remote_worker.py": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "src/carr_library/transcription_service.py": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "src/carr_library/transcription_state.py": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "src/carr_library/ui/api_connections.py": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ui/transcription_dialog.py": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "src/carr_library/ui/transcription_remote.py": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "tests/remote_transcription_fixture.py": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "tests/storage/test_transcription_backup.py": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "tests/test_remote_transcription_provider.py": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "tests/test_remote_transcription_service.py": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "tests/test_remote_transcription_worker.py": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+      "tests/test_transcription_service.py": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+      "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "tests/ui/test_remote_transcription.py": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f"
+    },
+    "status": "PASS",
+    "packaged_hashes_sha256": "e5703e8a99512b2737db9a1c38bf22939fdcadd7a04d97e90bbd4d4bcf63c592"
+  },
+  "source": {
+    "wholes": 13,
+    "passed_wholes": 12,
+    "failed_wholes": 1,
+    "cases_passed": 280,
+    "cases_failed": 1,
+    "cases_skipped": 0,
+    "rows": [
+      {
+        "line": 537,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_provider.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.87
+      },
+      {
+        "line": 656,
+        "status": "FAIL",
+        "path": "tests/test_remote_transcription_service.py",
+        "passed": 51,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 6.74
+      },
+      {
+        "line": 690,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_worker.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.32
+      },
+      {
+        "line": 730,
+        "status": "PASS",
+        "path": "tests/ui/test_remote_transcription.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.18
+      },
+      {
+        "line": 767,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "line": 787,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.25
+      },
+      {
+        "line": 816,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.35
+      },
+      {
+        "line": 836,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.28
+      },
+      {
+        "line": 903,
+        "status": "PASS",
+        "path": "tests/test_transcription_service.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.42
+      },
+      {
+        "line": 948,
+        "status": "PASS",
+        "path": "tests/storage/test_transcription_backup.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.57
+      },
+      {
+        "line": 978,
+        "status": "PASS",
+        "path": "tests/test_transcription_exports.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.91
+      },
+      {
+        "line": 1024,
+        "status": "PASS",
+        "path": "tests/ui/test_transcription_dialog.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.4
+      },
+      {
+        "line": 1049,
+        "status": "PASS",
+        "path": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.32
+      }
+    ]
+  },
+  "installed": {
+    "wholes": 13,
+    "passed_wholes": 12,
+    "failed_wholes": 1,
+    "cases_passed": 280,
+    "cases_failed": 1,
+    "cases_skipped": 0,
+    "rows": [
+      {
+        "line": 1126,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_provider.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.52
+      },
+      {
+        "line": 1246,
+        "status": "FAIL",
+        "path": "tests/test_remote_transcription_service.py",
+        "passed": 51,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 6.42
+      },
+      {
+        "line": 1281,
+        "status": "PASS",
+        "path": "tests/test_remote_transcription_worker.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.08
+      },
+      {
+        "line": 1322,
+        "status": "PASS",
+        "path": "tests/ui/test_remote_transcription.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.04
+      },
+      {
+        "line": 1360,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "line": 1381,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.26
+      },
+      {
+        "line": 1411,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.35
+      },
+      {
+        "line": 1432,
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.3
+      },
+      {
+        "line": 1500,
+        "status": "PASS",
+        "path": "tests/test_transcription_service.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.36
+      },
+      {
+        "line": 1546,
+        "status": "PASS",
+        "path": "tests/storage/test_transcription_backup.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.37
+      },
+      {
+        "line": 1577,
+        "status": "PASS",
+        "path": "tests/test_transcription_exports.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.86
+      },
+      {
+        "line": 1624,
+        "status": "PASS",
+        "path": "tests/ui/test_transcription_dialog.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "line": 1650,
+        "status": "PASS",
+        "path": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.31
+      }
+    ]
+  },
+  "failure": {
+    "case": "tests/test_remote_transcription_service.py::test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced]",
+    "test_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+    "service_blob": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+    "shared_file_owner_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "cause": "The fixture expects InterruptedError/ValueError for both branches. The real shared verified_reader correctly refuses the actual same-path source replacement with its existing RuntimeError and exact unchanged-input message. The cancellation branch and all remaining51 service cases pass.",
+    "source_trace": [
+      {
+        "line": 600,
+        "text": "_ test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] _"
+      },
+      {
+        "line": 601,
+        "text": ""
+      },
+      {
+        "line": 602,
+        "text": "tmp_path = PosixPath('/tmp/carr-ci-xzjtujng/pytest/test_preparation_cancellation_1')"
+      },
+      {
+        "line": 603,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f778fddee10>"
+      },
+      {
+        "line": 604,
+        "text": "change = 'source-replaced'"
+      },
+      {
+        "line": 605,
+        "text": ""
+      },
+      {
+        "line": 606,
+        "text": "    @pytest.mark.parametrize('change', ('cancelled', 'source-replaced'))"
+      },
+      {
+        "line": 607,
+        "text": "    def test_preparation_cancellation_and_real_source_replacement_publish_no_job(tmp_path, monkeypatch, change):"
+      },
+      {
+        "line": 608,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 609,
+        "text": "        original = service_module.publish_new"
+      },
+      {
+        "line": 610,
+        "text": "        if change == 'source-replaced':"
+      },
+      {
+        "line": 611,
+        "text": "            def publish(source, target, **options):"
+      },
+      {
+        "line": 612,
+        "text": "                retained = source.with_name('separate-old.wav')"
+      },
+      {
+        "line": 613,
+        "text": "                source.rename(retained)"
+      },
+      {
+        "line": 614,
+        "text": "                source.write_bytes(AUDIO)"
+      },
+      {
+        "line": 615,
+        "text": "                return original(source, target, **options)"
+      },
+      {
+        "line": 616,
+        "text": "            monkeypatch.setattr(service_module, 'publish_new', publish)"
+      },
+      {
+        "line": 617,
+        "text": "        with pytest.raises((InterruptedError, ValueError)):"
+      },
+      {
+        "line": 618,
+        "text": ">           prepared.service.prepare_remote(prepared.source, prepared.profile,"
+      },
+      {
+        "line": 619,
+        "text": "                cancelled=lambda: change == 'cancelled')"
+      },
+      {
+        "line": 620,
+        "text": ""
+      },
+      {
+        "line": 621,
+        "text": "tests/test_remote_transcription_service.py:107: "
+      },
+      {
+        "line": 622,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ "
+      },
+      {
+        "line": 623,
+        "text": "src/carr_library/transcription_service.py:280: in prepare_remote"
+      },
+      {
+        "line": 624,
+        "text": "    publish_new(path, target, cancelled=current_scope, expected_identity=snapshot)"
+      },
+      {
+        "line": 625,
+        "text": "tests/test_remote_transcription_service.py:104: in publish"
+      },
+      {
+        "line": 626,
+        "text": "    return original(source, target, **options)"
+      },
+      {
+        "line": 627,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 628,
+        "text": "src/carr_library/audio/jobs.py:450: in publish_new"
+      },
+      {
+        "line": 629,
+        "text": "    with verified_reader(source, expected_identity=expected_identity) as stream:"
+      },
+      {
+        "line": 630,
+        "text": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:137: in __enter__"
+      },
+      {
+        "line": 631,
+        "text": "    return next(self.gen)"
+      },
+      {
+        "line": 632,
+        "text": "           ^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 633,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ "
+      },
+      {
+        "line": 634,
+        "text": ""
+      },
+      {
+        "line": 635,
+        "text": "path = PosixPath('/tmp/carr-ci-xzjtujng/pytest/test_preparation_cancellation_1/Приватне джерело ü.wav')"
+      },
+      {
+        "line": 636,
+        "text": ""
+      },
+      {
+        "line": 637,
+        "text": "    @contextmanager"
+      },
+      {
+        "line": 638,
+        "text": "    def verified_reader(path, *, expected_identity=None):"
+      },
+      {
+        "line": 639,
+        "text": "        from ..native_file_metadata import stream_change_time"
+      },
+      {
+        "line": 640,
+        "text": "        before = file_identity(regular_file(path))"
+      },
+      {
+        "line": 641,
+        "text": "        if expected_identity is not None and before != expected_identity:"
+      },
+      {
+        "line": 642,
+        "text": ">           raise RuntimeError('An audio input changed after it was validated. Restart the production.')"
+      },
+      {
+        "line": 643,
+        "text": "E           RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 644,
+        "text": ""
+      },
+      {
+        "line": 645,
+        "text": "src/carr_library/audio/jobs.py:78: RuntimeError"
+      },
+      {
+        "line": 646,
+        "text": "------------- generated xml file: /tmp/carr-ci-xzjtujng/junit.xml --------------"
+      },
+      {
+        "line": 647,
+        "text": "============================= slowest 5 durations =============================="
+      },
+      {
+        "line": 648,
+        "text": "0.92s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[complete-data]"
+      },
+      {
+        "line": 649,
+        "text": "0.35s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[prepared-only]"
+      },
+      {
+        "line": 650,
+        "text": "0.31s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[False]"
+      },
+      {
+        "line": 651,
+        "text": "0.31s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[True]"
+      },
+      {
+        "line": 652,
+        "text": "0.28s call     tests/test_remote_transcription_service.py::test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority"
+      },
+      {
+        "line": 653,
+        "text": "=========================== short test summary info ============================"
+      },
+      {
+        "line": 654,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] - RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 655,
+        "text": "========================= 1 failed, 51 passed in 6.50s ========================="
+      },
+      {
+        "line": 656,
+        "text": "FAIL: tests/test_remote_transcription_service.py: junit_passed=51, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=6.74"
+      }
+    ],
+    "installed_trace": [
+      {
+        "line": 1190,
+        "text": "_ test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] _"
+      },
+      {
+        "line": 1191,
+        "text": ""
+      },
+      {
+        "line": 1192,
+        "text": "tmp_path = PosixPath('/tmp/carr-ci-f0_shmmq/pytest/test_preparation_cancellation_1')"
+      },
+      {
+        "line": 1193,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2baa74b090>"
+      },
+      {
+        "line": 1194,
+        "text": "change = 'source-replaced'"
+      },
+      {
+        "line": 1195,
+        "text": ""
+      },
+      {
+        "line": 1196,
+        "text": "    @pytest.mark.parametrize('change', ('cancelled', 'source-replaced'))"
+      },
+      {
+        "line": 1197,
+        "text": "    def test_preparation_cancellation_and_real_source_replacement_publish_no_job(tmp_path, monkeypatch, change):"
+      },
+      {
+        "line": 1198,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "line": 1199,
+        "text": "        original = service_module.publish_new"
+      },
+      {
+        "line": 1200,
+        "text": "        if change == 'source-replaced':"
+      },
+      {
+        "line": 1201,
+        "text": "            def publish(source, target, **options):"
+      },
+      {
+        "line": 1202,
+        "text": "                retained = source.with_name('separate-old.wav')"
+      },
+      {
+        "line": 1203,
+        "text": "                source.rename(retained)"
+      },
+      {
+        "line": 1204,
+        "text": "                source.write_bytes(AUDIO)"
+      },
+      {
+        "line": 1205,
+        "text": "                return original(source, target, **options)"
+      },
+      {
+        "line": 1206,
+        "text": "            monkeypatch.setattr(service_module, 'publish_new', publish)"
+      },
+      {
+        "line": 1207,
+        "text": "        with pytest.raises((InterruptedError, ValueError)):"
+      },
+      {
+        "line": 1208,
+        "text": ">           prepared.service.prepare_remote(prepared.source, prepared.profile,"
+      },
+      {
+        "line": 1209,
+        "text": "                cancelled=lambda: change == 'cancelled')"
+      },
+      {
+        "line": 1210,
+        "text": ""
+      },
+      {
+        "line": 1211,
+        "text": "tests/test_remote_transcription_service.py:107: "
+      },
+      {
+        "line": 1212,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ "
+      },
+      {
+        "line": 1213,
+        "text": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/transcription_service.py:280: in prepare_remote"
+      },
+      {
+        "line": 1214,
+        "text": "    publish_new(path, target, cancelled=current_scope, expected_identity=snapshot)"
+      },
+      {
+        "line": 1215,
+        "text": "tests/test_remote_transcription_service.py:104: in publish"
+      },
+      {
+        "line": 1216,
+        "text": "    return original(source, target, **options)"
+      },
+      {
+        "line": 1217,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1218,
+        "text": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/audio/jobs.py:450: in publish_new"
+      },
+      {
+        "line": 1219,
+        "text": "    with verified_reader(source, expected_identity=expected_identity) as stream:"
+      },
+      {
+        "line": 1220,
+        "text": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:137: in __enter__"
+      },
+      {
+        "line": 1221,
+        "text": "    return next(self.gen)"
+      },
+      {
+        "line": 1222,
+        "text": "           ^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1223,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ "
+      },
+      {
+        "line": 1224,
+        "text": ""
+      },
+      {
+        "line": 1225,
+        "text": "path = PosixPath('/tmp/carr-ci-f0_shmmq/pytest/test_preparation_cancellation_1/Приватне джерело ü.wav')"
+      },
+      {
+        "line": 1226,
+        "text": ""
+      },
+      {
+        "line": 1227,
+        "text": "    @contextmanager"
+      },
+      {
+        "line": 1228,
+        "text": "    def verified_reader(path, *, expected_identity=None):"
+      },
+      {
+        "line": 1229,
+        "text": "        from ..native_file_metadata import stream_change_time"
+      },
+      {
+        "line": 1230,
+        "text": "        before = file_identity(regular_file(path))"
+      },
+      {
+        "line": 1231,
+        "text": "        if expected_identity is not None and before != expected_identity:"
+      },
+      {
+        "line": 1232,
+        "text": ">           raise RuntimeError('An audio input changed after it was validated. Restart the production.')"
+      },
+      {
+        "line": 1233,
+        "text": "E           RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 1234,
+        "text": ""
+      },
+      {
+        "line": 1235,
+        "text": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/audio/jobs.py:78: RuntimeError"
+      },
+      {
+        "line": 1236,
+        "text": "------------- generated xml file: /tmp/carr-ci-f0_shmmq/junit.xml --------------"
+      },
+      {
+        "line": 1237,
+        "text": "============================= slowest 5 durations =============================="
+      },
+      {
+        "line": 1238,
+        "text": "0.91s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[complete-data]"
+      },
+      {
+        "line": 1239,
+        "text": "0.34s call     tests/test_remote_transcription_service.py::test_actual_complete_library_backup_relocates_passive_remote_data_without_approval[prepared-only]"
+      },
+      {
+        "line": 1240,
+        "text": "0.31s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[False]"
+      },
+      {
+        "line": 1241,
+        "text": "0.30s call     tests/test_remote_transcription_service.py::test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child[True]"
+      },
+      {
+        "line": 1242,
+        "text": "0.26s call     tests/test_remote_transcription_service.py::test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority"
+      },
+      {
+        "line": 1243,
+        "text": "=========================== short test summary info ============================"
+      },
+      {
+        "line": 1244,
+        "text": "FAILED tests/test_remote_transcription_service.py::test_preparation_cancellation_and_real_source_replacement_publish_no_job[source-replaced] - RuntimeError: An audio input changed after it was validated. Restart the production."
+      },
+      {
+        "line": 1245,
+        "text": "========================= 1 failed, 51 passed in 6.14s ========================="
+      },
+      {
+        "line": 1246,
+        "text": "FAIL: tests/test_remote_transcription_service.py: junit_passed=51, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=6.42"
+      }
+    ],
+    "postconditions": "The no-job/no-attempt/no-preparation/source-bytes/no-vault assertions following pytest.raises were not reached in the failed replacement branch."
+  },
+  "qualification": {
+    "overall": "FAIL retained",
+    "full_final_source_package_verifier": "NOT_COMPLETED: strict source result assertion fails before final acceptance",
+    "other_platform": "PENDING at collection time",
+    "native_ui": "NOT_RUN",
+    "paid_provider": "NOT_RUN",
+    "production_tls": "NOT_RUN",
+    "model_quality": "NOT_RUN"
+  },
+  "refs_changed": false
+}

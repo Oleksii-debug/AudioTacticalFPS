@@ -91,7 +91,7 @@ MODULE_PINS = {
     },
     "carr_library.extract.document_formats_xml": {
         "relative": "carr_library/extract/document_formats_xml.py",
-        "git_blob": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5"
+        "git_blob": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab"
     },
     "carr_library.extract.document_formats_text": {
         "relative": "carr_library/extract/document_formats_text.py",
@@ -574,7 +574,7 @@ def diagnose_xls_intermediate(root, source, original, before, office, broker, ob
         native_export_seconds=40, fixed_input_filter='MS Excel 97', fixed_output_filter='calc8',
         private_profile_sha256=sha256(raw_profile).hexdigest(), archive=archive,
         zip_members=len(entries), xml=members,
-        visibility_attribute_reference_git_blob='50dbde1921f67077751bcc5c2d8e9133d8b6c6a5',
+        visibility_attribute_reference_git_blob='c7325055e72a2eee4961fb4644eb9d0ec1ed77ab',
         qualification='No conversion success or document-visibility approval is inferred.')
 
 

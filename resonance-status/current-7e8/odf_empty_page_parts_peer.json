@@ -1,0 +1,64 @@
+{
+  "schema": "carr.current-odf-empty-page-parts.peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "date": "2026-11-28",
+  "current_base": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "before": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+      "after": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "inverse_hunks": 4
+    },
+    {
+      "path": "carr-library/tests/extract/test_odf_empty_page_variants.py",
+      "before": "5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51",
+      "after": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c",
+      "inverse_hunks": 4
+    }
+  ],
+  "review": [
+    "Fetched complete exact before/after source and test blobs. Confirmed both predecessor paths and hashes in the published O recursive tree; no truncated inventory.",
+    "The sole semantic extension is the two regular STYLE header/footer tags in the same exact six-member page-part set. Approval still requires document-styles→direct master-styles→direct master-page→direct part, exactly the single style:display=false attribute, zero children, whitespace-only text and tail.",
+    "All other hidden TEXT display/FO visibility/STYLE display guards, active/tracked content guards, resource and cancellation checks remain unchanged. An empty paragraph child still fails len(part)==0.",
+    "Every traversal node is the same actual parsed Element object used by the later visibility pass; set membership does not trust a matching tag elsewhere.",
+    "Read the real ODT/ODS/ODP ZIP fixture and extraction APIs. The six new positive cases assert the exact original whitespace/Unicode text, text SHA256, complete source SHA256, review_required and unverified physical/printed labels with the existing warning.",
+    "The previous two unconditional regular-part refusal cases now cover populated regular parts. Eight added regular-part cases independently retain empty-child, extra-attribute, wrong-ancestry and nonwhitespace-tail refusal. All preceding variant/body/cancellation controls remain.",
+    "Independently enumerated10 actual test functions and69 parameter-expanded cases (old55 plus14); required function map retained below. Full four-hunk source and four-hunk test inverses reconstruct exact complete predecessors.",
+    "No parser/pytest/LibreOffice rerun was performed by this peer. Actual O failure is the author's separately retained input; next exact native DOC/PPT/XLS/WPD/PDB cycle remains mandatory."
+  ],
+  "required_functions": {
+    "test_real_empty_disabled_variants_preserve_visible_source_and_review_status": 12,
+    "test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused": 12,
+    "test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception": 12,
+    "test_same_empty_tag_cannot_bypass_the_declared_style_ancestry": 6,
+    "test_empty_style_variants_never_admit_actual_hidden_or_active_body_content": 6,
+    "test_populated_regular_header_or_footer_is_never_an_empty_exception": 2,
+    "test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry": 3,
+    "test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant": 2,
+    "test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning": 6,
+    "test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals": 8
+  },
+  "primary_standard": {
+    "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html",
+    "sections": [
+      "16.10",
+      "16.12",
+      "16.11–16.15",
+      "19.475"
+    ],
+    "retrieval": "Independently opened the official OASIS primary document and inspected the cited element/display sections.",
+    "finding": "Regular header/footer are master-page children and support style:display; false suppresses their display. The code's zero-content ancestry exception is narrower than the schema's general allowed content."
+  },
+  "scope_exclusions": [
+    "No hidden-content waiver",
+    "No empty-paragraph allowance",
+    "No changed child/process/resource deadline",
+    "No native rendering or visual-layout qualification"
+  ],
+  "refs_mutated": false
+}

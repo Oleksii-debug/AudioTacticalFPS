@@ -293,7 +293,7 @@ class TranscriptionDialog:
         for name, label in (
                 ('new', '&New job'), ('refresh', 'Refresh saved &jobs'), ('load', 'Re&view selected job'),
                 ('historical', 'Earlier transcription &history...'),
-                ('remote', 'Reviewed remote &transcription...'),
+                ('remote', 'Reviewed remote tr&anscription...'),
                 ('prepare', '&Prepare retained inputs'), ('start', '&Start prepared job'),
                 ('pause', 'Pa&use'), ('resume', 'R&esume'), ('stop', 'S&top'),
                 ('verify', 'Verify &outputs'), ('reading', 'Edit reading &copy'), ('close', 'C&lose')):

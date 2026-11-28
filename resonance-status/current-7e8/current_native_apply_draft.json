@@ -1,0 +1,1364 @@
+{
+  "schema": "carr.current-apply-native-component/1",
+  "status": "SOURCE_PEERS_ACCEPTED_STATIC_NOT_RUN_WORKFLOW_PEERS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "authored_at": "2026-11-28",
+  "current_baseline": {
+    "commit": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "tree": "880f518e35bb6ba2634bd95c2cf8e65e08d16abf",
+    "anchor": "carr/current-apply-baseline-20261128-5a9e"
+  },
+  "target_commit": "Exact future current-owner event B, distinct from fixed A; root publishes refs",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_current_apply_smoke.py",
+      "preimage": null,
+      "git_blob": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+      "bytes": 67147,
+      "sha256": "ecd4e2d9f8578f5f7c85310a45138465ff42943ff44f25e9ebc0fdbfd5981840",
+      "adaptation_reference": {
+        "path": "carr-library/scripts/windows_configured_update_smoke.py",
+        "git_blob": "247f3cb36da4d9cec36f383ce40ad51a78ce8e91",
+        "purpose": "Reviewed behavioral recipe only; no donor product or execution qualification transferred"
+      },
+      "complete_inverse_hunks": [
+        {
+          "old_line": 1,
+          "new_line": 1,
+          "removed": [
+            "\"\"\"Real configured updater A-to-B acceptance in an isolated Windows account."
+          ],
+          "added": [
+            "\"\"\"Real current-owner configured Apply A-to-B acceptance in an isolated Windows account."
+          ]
+        },
+        {
+          "old_line": 44,
+          "new_line": 44,
+          "removed": [
+            "    'carr_library.ui.worker_lifetime',"
+          ],
+          "added": [
+            "    'carr_library.audio.capture_process', 'carr_library.audio.capture_types',",
+            "    'carr_library.audio.windows_job', 'carr_library.audio.cleanup',",
+            "    'carr_library.security.credentials', 'carr_library.library_backup',"
+          ]
+        },
+        {
+          "old_line": 231,
+          "new_line": 233,
+          "removed": [],
+          "added": [
+            "    def named_button(self, parent, pid, caption):",
+            "        found = []",
+            "        for handle in self.windows(parent):",
+            "            kind = ctypes.create_unicode_buffer(128)",
+            "            self.user.GetClassNameW(handle, kind, len(kind))",
+            "            if (self.pid(handle) == pid and kind.value.casefold() == 'button'",
+            "                    and self.user.IsWindowVisible(handle) and self.user.IsWindowEnabled(handle)",
+            "                    and self.text(handle).replace('&', '').strip() == caption):",
+            "                found.append(handle)",
+            "        if len(found) > 1:",
+            "            raise RuntimeError('The actual restarted native button is ambiguous: ' + caption)",
+            "        return found[0] if found else None",
+            ""
+          ]
+        },
+        {
+          "old_line": 244,
+          "new_line": 259,
+          "removed": [
+            "                if text.value.replace('&', '').split('\\t', 1)[0] == 'Check for updates / Update':"
+          ],
+          "added": [
+            "                if text.value.replace('&', '').split('\\t', 1)[0] == 'License and signed updates':"
+          ]
+        },
+        {
+          "old_line": 302,
+          "new_line": 317,
+          "removed": [
+            "    operation_errors, operations = [], []"
+          ],
+          "added": [
+            "    operation_errors, operations, futures = [], [], []",
+            "    host_destroyed, filter_added = [False], [False]"
+          ]
+        },
+        {
+          "old_line": 354,
+          "new_line": 370,
+          "removed": [
+            "                frames[0].cancel_event.set()"
+          ],
+          "added": [
+            "                cancelled = getattr(frames[0], 'cancel_event', None)",
+            "                if cancelled is not None:",
+            "                    cancelled.set()"
+          ]
+        },
+        {
+          "old_line": 360,
+          "new_line": 378,
+          "removed": [
+            "        known = {row[1] for row in owned_modals} | {captured['handle']}"
+          ],
+          "added": [
+            "        known = {row[1] for row in owned_modals} | {captured.get('handle')}"
+          ]
+        },
+        {
+          "old_line": 407,
+          "new_line": 425,
+          "removed": [
+            "            if api.user.IsWindow(captured['handle']):",
+            "                if frame.working:",
+            "                    frame.cancel_event.set()"
+          ],
+          "added": [
+            "            if captured.get('handle') and api.user.IsWindow(captured['handle']):",
+            "                if getattr(frame, 'working', False):",
+            "                    cancelled = getattr(frame, 'cancel_event', None)",
+            "                    if cancelled is not None:",
+            "                        cancelled.set()"
+          ]
+        },
+        {
+          "old_line": 544,
+          "new_line": 564,
+          "removed": [
+            "              controller.update_endpoint is None and not controller.background_update_checks)"
+          ],
+          "added": [
+            "              type(controller.updates) is update_handoff.LocalRepositoryClient",
+            "              and controller.provisioning.value['repository']['endpoint'] is None",
+            "              and controller.provisioning.value['repository']['tls_ca_pem'] is None",
+            "              and controller.refresh is None and not controller.automatic_refresh)"
+          ]
+        },
+        {
+          "old_line": 566,
+          "new_line": 589,
+          "removed": [
+            "              and 'Apply is available after package verification' in controller.status_text()"
+          ],
+          "added": [
+            "              and 'Signed offline update checks are available.' in controller.status_text()",
+            "              and type(controller.handoff) is update_handoff.ManagedUpdateHandoffService"
+          ]
+        },
+        {
+          "old_line": 580,
+          "new_line": 604,
+          "removed": [
+            "            yield from key(control(review, 'Download or resume verified package'))"
+          ],
+          "added": [
+            "            yield from key(control(review, 'Download verified package'))"
+          ]
+        },
+        {
+          "old_line": 636,
+          "new_line": 660,
+          "removed": [
+            "                          if item.GetItemLabel().replace('&', '') == 'Check for updates / Update')"
+          ],
+          "added": [
+            "                          if item.GetItemLabel().replace('&', '') == 'License and signed updates')"
+          ]
+        },
+        {
+          "old_line": 641,
+          "new_line": 665,
+          "removed": [
+            "        original_init(frame, *args, **kwargs)"
+          ],
+          "added": []
+        },
+        {
+          "old_line": 645,
+          "new_line": 668,
+          "removed": [
+            "        captured.update(handle=frame.GetHandle(), executor=frame.executor)"
+          ],
+          "added": [
+            "        # The real App already exists here. Retain the observer before any",
+            "        # constructor/native Show failure can require exceptional settlement.",
+            "        wx.EvtHandler.AddFilter(destroy_observer)",
+            "        filter_added[0] = True",
+            "        try:",
+            "            original_init(frame, *args, **kwargs)",
+            "        finally:",
+            "            captured['executor'] = getattr(frame, 'executor', None)",
+            "            try:",
+            "                captured.update(handle=frame.GetHandle(), window_id=frame.GetId())",
+            "            except (RuntimeError, ReferenceError):",
+            "                captured['handle'] = None"
+          ]
+        },
+        {
+          "old_line": 657,
+          "new_line": 691,
+          "removed": [
+            "            return original_run_job(title, work, *job_args, **job_options)"
+          ],
+          "added": [
+            "            future = original_run_job(title, work, *job_args, **job_options)",
+            "            if future is not None:",
+            "                from concurrent.futures import Future",
+            "                if not isinstance(future, Future):",
+            "                    raise AssertionError('The current host did not return its actual Future.')",
+            "                futures.append(future)",
+            "            return future"
+          ]
+        },
+        {
+          "old_line": 675,
+          "new_line": 715,
+          "removed": [],
+          "added": [
+            "    class HostDestroyObserver(wx.EventFilter):",
+            "        def FilterEvent(self, event):",
+            "            try:",
+            "                if (event.GetEventType() == wx.EVT_WINDOW_DESTROY.typeId",
+            "                        and captured.get('window_id') is not None",
+            "                        and event.GetId() == captured['window_id']):",
+            "                    host_destroyed[0] = True",
+            "            except BaseException as error:",
+            "                errors.append('Destroy observation: ' + type(error).__name__ + ': ' + str(error)[:512])",
+            "            return self.Event_Skip",
+            "",
+            "    destroy_observer = HostDestroyObserver()",
+            ""
+          ]
+        },
+        {
+          "old_line": 676,
+          "new_line": 729,
+          "removed": [
+            "        # Retain the actual application lease, observers and DLL owner through",
+            "        # this settlement, including an exceptional return from entry.main."
+          ],
+          "added": [
+            "        # The current installed application lease and all observers remain held",
+            "        # through normal Close, actual Future completion and owner settlement."
+          ]
+        },
+        {
+          "old_line": 679,
+          "new_line": 732,
+          "removed": [
+            "        if not captured:"
+          ],
+          "added": [
+            "        if not frames:"
+          ]
+        },
+        {
+          "old_line": 681,
+          "new_line": 734,
+          "removed": [],
+          "added": [
+            "        frame, handle = frames[0], captured.get('handle')",
+            "        if not handle:",
+            "            errors.append('Actual partially constructed host ownership remains unconfirmed.')",
+            "            return False"
+          ]
+        },
+        {
+          "old_line": 682,
+          "new_line": 739,
+          "removed": [
+            "            frames[0].cancel_event.set()"
+          ],
+          "added": [
+            "            cancelled = getattr(frame, 'cancel_event', None)",
+            "            if cancelled is not None:",
+            "                cancelled.set()"
+          ]
+        },
+        {
+          "old_line": 685,
+          "new_line": 744,
+          "removed": [
+            "            if api.user.IsWindow(captured['handle']):"
+          ],
+          "added": [
+            "            if api.user.IsWindow(handle):"
+          ]
+        },
+        {
+          "old_line": 687,
+          "new_line": 746,
+          "removed": [
+            "                desktop = wx.GetApp()",
+            "                while (api.user.IsWindow(captured['handle'])",
+            "                       and time.monotonic() < cleanup_deadline):",
+            "                    if desktop is not None:",
+            "                        desktop.Yield(True)",
+            "                    time.sleep(.01)"
+          ],
+          "added": [
+            "            desktop = wx.GetApp()",
+            "            while ((api.user.IsWindow(handle) or not host_destroyed[0])",
+            "                   and time.monotonic() < cleanup_deadline):",
+            "                if desktop is not None:",
+            "                    desktop.Yield(True)",
+            "                time.sleep(.01)"
+          ]
+        },
+        {
+          "old_line": 694,
+          "new_line": 753,
+          "removed": [
+            "            # Original owner finalizers execute on the existing worker even if",
+            "            # a GUI observation failed; no alternate cleanup thread is added.",
+            "            captured['executor'].shutdown(wait=True, cancel_futures=True)",
+            "        failures = captured['executor'].cleanup_failures",
+            "        if failures:",
+            "            errors.append('Actual shared-worker owner settlement failed: ' +",
+            "                          '; '.join(type(error).__name__ + ': ' + str(error)[:512]",
+            "                                    for _callback, error in failures[:4]))",
+            "        closed = not api.user.IsWindow(captured['handle'])"
+          ],
+          "added": [
+            "            # Use the exact current finalizer bridge and original executor.",
+            "            # Transferred owners remain with the external host; no new worker.",
+            "            owners = getattr(frame, '_update_owners', None)",
+            "            executor = captured.get('executor')",
+            "            if owners is not None:",
+            "                if owners.executor is not executor:",
+            "                    raise AssertionError('The current update finalizer changed its desktop executor.')",
+            "                owners.close()",
+            "            elif executor is not None:",
+            "                executor.shutdown(wait=True, cancel_futures=True)",
+            "        settled = all(future.done() for future in futures)",
+            "        closed = not api.user.IsWindow(handle) and host_destroyed[0]",
+            "        if not settled:",
+            "            errors.append('Actual desktop Futures remain unsettled.')"
+          ]
+        },
+        {
+          "old_line": 704,
+          "new_line": 768,
+          "removed": [
+            "            errors.append('Actual native host closure remains unconfirmed.')",
+            "        return closed and not failures"
+          ],
+          "added": [
+            "            errors.append('Actual host Destroy and HWND closure remain unconfirmed.')",
+            "        return closed and settled"
+          ]
+        },
+        {
+          "old_line": 731,
+          "new_line": 795,
+          "removed": [
+            "        if captured:"
+          ],
+          "added": [
+            "        if captured.get('executor') is not None:"
+          ]
+        },
+        {
+          "old_line": 737,
+          "new_line": 801,
+          "removed": [
+            "                  and not captured['executor'].cleanup_failures"
+          ],
+          "added": [
+            "                  and host_destroyed[0] and all(future.done() for future in futures)",
+            "                  and getattr(frames[0], '_update_owners', None) is not None",
+            "                  and frames[0]._update_owners.closed and not frames[0]._update_owners.owners"
+          ]
+        },
+        {
+          "old_line": 767,
+          "new_line": 833,
+          "removed": [],
+          "added": [
+            "                if filter_added[0]:",
+            "                    wx.EvtHandler.RemoveFilter(destroy_observer)",
+            "                    filter_added[0] = False"
+          ]
+        },
+        {
+          "old_line": 768,
+          "new_line": 837,
+          "removed": [
+            "                native_runtime.close()"
+          ],
+          "added": [
+            "                if native_runtime is not None:",
+            "                    native_runtime.close()"
+          ]
+        },
+        {
+          "old_line": 775,
+          "new_line": 845,
+          "removed": [
+            "            _RETAINED_NATIVE_FAILURES.append((patches, native_runtime, captured, tuple(frames)))"
+          ],
+          "added": [
+            "            _RETAINED_NATIVE_FAILURES.append((patches, native_runtime, captured,",
+            "                tuple(frames), destroy_observer, tuple(futures)))"
+          ]
+        },
+        {
+          "old_line": 782,
+          "new_line": 853,
+          "removed": [],
+          "added": [
+            "            future_count=len(futures), futures_settled=all(future.done() for future in futures),",
+            "            host_destroy_observed=host_destroyed[0],"
+          ]
+        },
+        {
+          "old_line": 837,
+          "new_line": 910,
+          "removed": [
+            "    \"\"\"Retain the existing Windows Job through detached host and checked restart.\"\"\"",
+            "    from carr_library.audio.models import AudioCleanupPending",
+            "    environment = standard._environment()",
+            "    environment['CARR_PROGRAM_DIR'] = str(root / 'app')",
+            "    api = Windows()",
+            "    child, threads, reader_errors = None, [], []",
+            "    lock, used = threading.Lock(), [0]"
+          ],
+          "added": [
+            "    \"\"\"Retain the current file-backed Windows Job through host and restart.\"\"\"",
+            "    from carr_library.audio.capture_types import AudioCleanupPending",
+            "    environment = {key: value for key, value in os.environ.items()",
+            "                   if not key.upper().startswith(('PYTHON', 'PIP_'))",
+            "                   and key.upper() not in ('VIRTUAL_ENV', '__PYVENV_LAUNCHER__')}",
+            "    environment.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',",
+            "                       PIP_NO_INDEX='1', DO_NOT_TRACK='1',",
+            "                       CARR_PROGRAM_DIR=str(root / 'app'))",
+            "    api, child = Windows(), None"
+          ]
+        },
+        {
+          "old_line": 845,
+          "new_line": 920,
+          "removed": [],
+          "added": [
+            "    # The current Job owner receives real files, as its ordinary installer",
+            "    # acceptance does. Keep this file open until every descendant is settled."
+          ]
+        },
+        {
+          "old_line": 846,
+          "new_line": 923,
+          "removed": [
+            "        def drain(pipe):",
+            "            try:",
+            "                while True:",
+            "                    data = pipe.read(65536)",
+            "                    if not data:",
+            "                        return",
+            "                    with lock:",
+            "                        remaining = max(0, 4 * 1024**2 - used[0])",
+            "                        if len(data) > remaining and not reader_errors:",
+            "                            reader_errors.append('Actual updater diagnostics exceeded four MiB.')",
+            "                        if remaining:",
+            "                            stream.write(data[:remaining])",
+            "                            used[0] += min(len(data), remaining)",
+            "            except Exception as error:",
+            "                reader_errors.append('Native diagnostic reader: ' + type(error).__name__)",
+            "            finally:",
+            "                pipe.close()"
+          ],
+          "added": [
+            "        def observe(predicate):",
+            "            stream.flush()",
+            "            if os.fstat(stream.fileno()).st_size > 4 * 1024**2:",
+            "                raise RuntimeError('Actual updater diagnostics exceeded four MiB.')",
+            "            return predicate()",
+            "",
+            "        def until(predicate, message, seconds):",
+            "            return wait(lambda: observe(predicate), message,",
+            "                        min(seconds, max(0, deadline - time.monotonic())))"
+          ]
+        },
+        {
+          "old_line": 867,
+          "new_line": 936,
+          "removed": [
+            "                    env=environment, stdin_pipe=False)"
+          ],
+          "added": [
+            "                    env=environment, stdin_pipe=False, stdout=stream, stderr=stream)"
+          ]
+        },
+        {
+          "old_line": 871,
+          "new_line": 940,
+          "removed": [
+            "            for pipe in (child.stdout, child.stderr):",
+            "                thread = threading.Thread(target=drain, args=(pipe,), daemon=True)",
+            "                threads.append(thread)",
+            "                thread.start()"
+          ],
+          "added": []
+        },
+        {
+          "old_line": 876,
+          "new_line": 941,
+          "removed": [
+            "            if child.wait(timeout=3060) != 0:"
+          ],
+          "added": [
+            "            until(lambda: child.poll() is not None,",
+            "                  'The actual configured A desktop did not finish.', 3060)",
+            "            if child.poll() != 0:"
+          ]
+        },
+        {
+          "old_line": 883,
+          "new_line": 950,
+          "removed": [
+            "                    or ui.get('origin_count') != len(ORIGINS)):"
+          ],
+          "added": [
+            "                    or ui.get('origin_count') != len(ORIGINS)",
+            "                    or ui.get('host_settled') is not True",
+            "                    or ui.get('host_destroy_observed') is not True",
+            "                    or ui.get('futures_settled') is not True",
+            "                    or type(ui.get('future_count')) is not int or ui['future_count'] < 1):"
+          ]
+        },
+        {
+          "old_line": 893,
+          "new_line": 964,
+          "removed": [
+            "            wait(lambda: result_path.is_file(), 'Actual external host did not publish its bounded result.',",
+            "                 min(2160, max(1, deadline - time.monotonic())))"
+          ],
+          "added": [
+            "            until(lambda: result_path.is_file(),",
+            "                  'Actual external host did not publish its bounded result.', 2160)"
+          ]
+        },
+        {
+          "old_line": 909,
+          "new_line": 980,
+          "removed": [
+            "            shown = wait(lambda: restarted_window(api, child, root, restart['pid']),",
+            "                         'The checked installed restart did not open its actual owned desktop.', 90)"
+          ],
+          "added": [
+            "            shown = until(lambda: restarted_window(api, child, root, restart['pid']),",
+            "                          'The checked installed restart did not open its actual owned desktop.', 90)"
+          ]
+        },
+        {
+          "old_line": 921,
+          "new_line": 992,
+          "removed": [
+            "            dialog = wait(lambda: restarted_status(api, handle, pid),",
+            "                          'The restarted real entrypoint has no configured update status.', 45)"
+          ],
+          "added": [
+            "            dialog = until(lambda: restarted_status(api, handle, pid),",
+            "                           'The restarted real entrypoint has no configured update status.', 45)"
+          ]
+        },
+        {
+          "old_line": 926,
+          "new_line": 997,
+          "removed": [
+            "                      and 'Apply is available after package verification' in text",
+            "                      and 'Apply is unavailable' not in text)"
+          ],
+          "added": [
+            "                      and api.named_button(dialog, pid, 'Check offline update repository') is not None",
+            "                      and api.named_button(dialog, pid, 'Prepare update host') is None)"
+          ]
+        },
+        {
+          "old_line": 929,
+          "new_line": 1000,
+          "removed": [
+            "            wait(lambda: not api.user.IsWindow(dialog), 'Restarted status Close did not settle.', 10)"
+          ],
+          "added": [
+            "            until(lambda: not api.user.IsWindow(dialog), 'Restarted status Close did not settle.', 10)"
+          ]
+        },
+        {
+          "old_line": 931,
+          "new_line": 1002,
+          "removed": [
+            "            wait(lambda: not api.user.IsWindow(handle), 'Normal restarted application Close did not settle.', 90)",
+            "            standard.wait_owned_tree(child, deadline=min(deadline, time.monotonic() + 90))"
+          ],
+          "added": [
+            "            until(lambda: not api.user.IsWindow(handle),",
+            "                  'Normal restarted application Close did not settle.', 90)",
+            "            until(lambda: standard.active_job_processes(child) == 0,",
+            "                  'Normal restarted process family did not settle.', 90)"
+          ]
+        },
+        {
+          "old_line": 939,
+          "new_line": 1012,
+          "removed": [
+            "            if reader_errors:",
+            "                raise RuntimeError(reader_errors[0])"
+          ],
+          "added": [
+            "            observe(lambda: True)"
+          ]
+        },
+        {
+          "old_line": 944,
+          "new_line": 1016,
+          "removed": [
+            "                try:",
+            "                    standard.stop_owned_process(child)",
+            "                finally:",
+            "                    for thread in threads:",
+            "                        if thread.ident is not None:",
+            "                            thread.join(10)",
+            "                    for index, pipe in enumerate((child.stdout, child.stderr)):",
+            "                        if index >= len(threads) or threads[index].ident is None:",
+            "                            pipe.close()",
+            "                    if any(thread.is_alive() for thread in threads):",
+            "                        raise RuntimeError('Owned updater diagnostic pipes did not settle.')",
+            "                    output(work / 'native-family-settlement.json', {",
+            "                        'schema': 1, 'direct_returncode': child.poll(),",
+            "                        'normal_family_quiescence': 'PASS' if family_settled else 'NOT_PROVEN',",
+            "                        'owned_cleanup_handles_closed': bool(child._job is None",
+            "                            and not child._process.hProcess and not child._process.hThread),",
+            "                        'restart_observation': restart_observation,",
+            "                        'forced_failure_cleanup_possible': not family_settled})"
+          ],
+          "added": [
+            "                standard.stop_owned_process(child)",
+            "                closed = bool(child._job is None and not child._process.hProcess",
+            "                              and not child._process.hThread)",
+            "                output(work / 'native-family-settlement.json', {",
+            "                    'schema': 1, 'direct_returncode': child.poll(),",
+            "                    'normal_family_quiescence': 'PASS' if family_settled else 'NOT_PROVEN',",
+            "                    'owned_cleanup_handles_closed': closed,",
+            "                    'diagnostic_stream': 'owned regular file held through complete Job settlement',",
+            "                    'diagnostic_bytes': os.fstat(stream.fileno()).st_size,",
+            "                    'restart_observation': restart_observation,",
+            "                    'forced_failure_cleanup_possible': not family_settled})",
+            "                if not closed:",
+            "                    raise RuntimeError('Current updater Job/process/thread handles did not close.')"
+          ]
+        },
+        {
+          "old_line": 973,
+          "new_line": 1040,
+          "removed": [
+            "    from carr_library.progress_preferences import ProgressPreferences, ProgressPreferenceStore"
+          ],
+          "added": [
+            "    from carr_library.progress import ProgressPreferences, save_preferences"
+          ]
+        },
+        {
+          "old_line": 1045,
+          "new_line": 1112,
+          "removed": [
+            "        ProgressPreferenceStore(app.root / 'progress-preferences.json').save(ProgressPreferences(muted=True))"
+          ],
+          "added": [
+            "        save_preferences(app.root, ProgressPreferences(mode='off', muted=True), require_absent=True)"
+          ]
+        },
+        {
+          "old_line": 1055,
+          "new_line": 1122,
+          "removed": [
+            "        anchor.vault.put(anchor.profile_id, anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))),",
+            "                         reference=anchor.reference)"
+          ],
+          "added": [
+            "        anchor.vault.put(anchor.vault_reference, anchor.vault_binding,",
+            "            anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))))"
+          ]
+        },
+        {
+          "old_line": 1143,
+          "new_line": 1210,
+          "removed": [
+            "            anchor.vault.delete(anchor.profile_id, anchor.reference)"
+          ],
+          "added": [
+            "            anchor.vault.delete(anchor.vault_reference, anchor.vault_binding)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "preimage": null,
+      "git_blob": "d31aa86a0a0c53bcf066bbb1ebdb9487cdaac025",
+      "bytes": 61658,
+      "sha256": "61a3825835d02bab2d6d35884da27c91a5938a893aa4b84eb53de55fcb8bd716",
+      "adaptation_reference": {
+        "path": ".github/workflows/carr-configured-update-native.yml",
+        "git_blob": "181d615a32619af3fbd10322a2cb04e52be48aa9",
+        "purpose": "Reviewed setup/firewall/bounded retention template; all current owner/build bindings explicit"
+      },
+      "complete_inverse_hunks": [
+        {
+          "old_line": 1,
+          "new_line": 1,
+          "removed": [
+            "name: CARR configured updater native A-to-B and checked restart"
+          ],
+          "added": [
+            "name: CARR current configured Apply native A-to-B and checked restart"
+          ]
+        },
+        {
+          "old_line": 5,
+          "new_line": 5,
+          "removed": [
+            "    branches: ['carr/ci-configured-update-native-*']",
+            "    paths: ['carr-library/**', '.github/workflows/carr-configured-update-native.yml']"
+          ],
+          "added": [
+            "    branches: ['carr/ci-canonical-apply-native-*']"
+          ]
+        },
+        {
+          "old_line": 13,
+          "new_line": 12,
+          "removed": [
+            "# Required by the integrated workflow; all acceptance binds the exact event head."
+          ],
+          "added": [
+            "# Current-owner native acceptance binds distinct immutable A and exact event B.",
+            "# Other required source/installed and qualification lanes remain separate.",
+            "concurrency:",
+            "  group: carr-current-apply-native-${{ github.run_id }}",
+            "  cancel-in-progress: false"
+          ]
+        },
+        {
+          "old_line": 26,
+          "new_line": 29,
+          "removed": [
+            "      # Corrected immutable A2 contains the actual configured host preparation",
+            "      # and owned installed Python restart. B is the exact event source head."
+          ],
+          "added": [
+            "      # Immutable N contains the current configured host preparation, real",
+            "      # desktop finalizer and owned installed Python restart. B is the event head."
+          ]
+        },
+        {
+          "old_line": 30,
+          "new_line": 33,
+          "removed": [
+            "      CARR_CONFIGURED_SOURCE_A: '8f24cae6dbb657854a07dcb801f77296f3b7e4e3'"
+          ],
+          "added": [
+            "      CARR_CONFIGURED_SOURCE_A: '3fa73c2260de8278ab7bc42e3dea2446adc096d2'"
+          ]
+        },
+        {
+          "old_line": 73,
+          "new_line": 76,
+          "removed": [
+            "          @{ source_a=$sourceA; source_b=$sourceB; baseline_policy='immutable corrected configured updater A2; current native proof required'; version_policy='Exact committed wheels; synthetic build1 to2'; runtime_profile='Exact56 pinned full trusted-client wheels, original Python and native DLLs; no model/audio/Node payload' } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')"
+          ],
+          "added": [
+            "          @{ source_a=$sourceA; source_b=$sourceB; baseline_policy='immutable current-owner N; new actual native proof required'; version_policy='Exact committed wheels; synthetic build1 to2'; runtime_profile='Exact current core17 + trusted6 with3 equal overlaps =20 wheels, original Python and native DLLs; no model/audio/Node payload' } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')"
+          ]
+        },
+        {
+          "old_line": 79,
+          "new_line": 82,
+          "removed": [
+            "          expected_pins = {",
+            "              'scripts/windows_configured_update_smoke.py': '247f3cb36da4d9cec36f383ce40ad51a78ce8e91',",
+            "              'scripts/windows_standard_installer_smoke.py': '8704c0b91a3ed518d1454cf814667f9ef0a149da',",
+            "              'scripts/windows_managed_update_smoke.py': 'ff6520d87d3fae899282433aacaae1ab9cff04f6',",
+            "              'packaging/windows-semantic-trusted-cp311.lock': 'db90fc87ce5ae0abcd9afb3c769bf6cdff1a88bb',",
+            "              'packaging/windows-semantic-trusted-sbom.cdx.json': 'f38132206accbaa9c05db9e59697207afa2e9167',",
+            "              'packaging/windows-managed-build-cp311.lock': '3ca3f7782fa6367331723031971d0bef8be03564',",
+            "          }"
+          ],
+          "added": [
+            "          expected_pins = json.loads(r'''{\"scripts/windows_standard_installer_smoke.py\":\"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\"scripts/windows_managed_update_smoke.py\":\"76f89c293248411365cfa468011db10d9822502f\",\"packaging/source_wheel.py\":\"478de248451d59a44b35784eb808fb2974f0af67\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"packaging/add_native_runtime.py\":\"f294be258b79774ab7ebcc1dc8fdad3c39194cea\",\"packaging/prepare_native_runtime.py\":\"ecb65fdbadf8ef8528df4532a01afc3c9e970047\",\"packaging/windows-python.json\":\"3945fc762a831fcf59c66a5f8afe88f7fef6c97a\",\"packaging/native-runtime/source-lock.json\":\"f6452ed7bd1c13da81b04835edf546038e4ee1b6\",\"packaging/native-launcher/toolchain.lock.json\":\"75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91\",\"packaging/native-launcher/build_launcher.py\":\"beb1c95f9ec999be261bda1c38593a4f849525d0\",\"packaging/native-launcher/probe_pe.py\":\"6dc2708791108b9ebf4656e3f8480945e337d10b\",\"packaging/native-launcher/probe_windows.py\":\"8c27c4d79a411a5c550e114d8978e0d08746ee76\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/prepare_inno.ps1\":\"8222437089386c87599299d45bf4ea2ce84f2db9\",\"packaging/windows_installer/toolchain.lock.json\":\"5092ad9c032b5b497f00b841295263a997534f9c\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/windows-sbom.cdx.json\":\"7a918a3f36db9ba2fcdf72aaff20206c4bee2592\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\",\"scripts/windows_current_apply_smoke.py\":\"8b71074df8237828cdf8b7ae0660b304c84bf689\",\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/native_runtime.py\":\"50ca93914325753f7d9cb91f1bc4f48fc9ae230f\"}''')"
+          ]
+        },
+        {
+          "old_line": 95,
+          "new_line": 91,
+          "removed": [
+            "          compile((root/'scripts/windows_configured_update_smoke.py').read_bytes(),",
+            "                  'scripts/windows_configured_update_smoke.py', 'exec')",
+            "          names = list(expected_pins) + [",
+            "              'packaging/build_windows_bundle.py','packaging/install_windows.py',",
+            "              'packaging/add_native_runtime.py','packaging/prepare_native_runtime.py',",
+            "              'packaging/windows-python.json','packaging/native-runtime/source-lock.json',",
+            "              'packaging/native-launcher/toolchain.lock.json',",
+            "              'packaging/native-launcher/build_launcher.py','packaging/native-launcher/probe_pe.py',",
+            "              'packaging/native-launcher/probe_windows.py',",
+            "              'packaging/windows_installer/build_setup.py','packaging/windows_installer/create_update_target.py',",
+            "              'packaging/windows_installer/maintenance.py','packaging/windows_installer/prepare_inno.ps1',",
+            "              'packaging/windows_installer/toolchain.lock.json',",
+            "              'packaging/windows-cp311.lock','packaging/trusted-client.lock','packaging/windows-sync-test-cp311.lock',",
+            "          ]"
+          ],
+          "added": [
+            "          compile((root/'scripts/windows_current_apply_smoke.py').read_bytes(),",
+            "                  'scripts/windows_current_apply_smoke.py', 'exec')",
+            "          names = list(expected_pins)"
+          ]
+        },
+        {
+          "old_line": 161,
+          "new_line": 146,
+          "removed": [
+            "          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/trusted-client.lock -r packaging/windows-sync-test-cp311.lock -r packaging/windows-managed-build-cp311.lock"
+          ],
+          "added": [
+            "          # Same reviewed zstandard 0.25.0 Windows wheel as immutable build lock",
+            "          # 3ca3f7782fa6367331723031971d0bef8be03564; build host only.",
+            "          $buildLock = Join-Path $private 'host-build.lock'",
+            "          [System.IO.File]::WriteAllText($buildLock, \"zstandard==0.25.0 --hash=sha256:daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2`n\", [System.Text.UTF8Encoding]::new($false))",
+            "          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/trusted-client.lock -r packaging/windows-sync-test-cp311.lock -r $buildLock"
+          ]
+        },
+        {
+          "old_line": 243,
+          "new_line": 232,
+          "removed": [
+            "              & $python -I -B -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-trusted-cp311.lock --dest $wheelhouse"
+          ],
+          "added": [
+            "              $profile = @'",
+            "          from hashlib import sha256",
+            "          import json, pathlib, runpy, subprocess, sys",
+            "          expected, build = sys.argv[1], pathlib.Path(sys.argv[2])",
+            "          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected",
+            "          current = runpy.run_path('packaging/build_windows_bundle.py')",
+            "          read_lock = current['read_lock']",
+            "          core = read_lock(pathlib.Path('packaging/windows-cp311.lock'))",
+            "          trust = read_lock(pathlib.Path('packaging/trusted-client.lock'))",
+            "          assert len(core) == 17 and len(trust) == 6",
+            "          assert set(core) & set(trust) == {'cffi','cryptography','pycparser'}",
+            "          merged = dict(core)",
+            "          for name, (version, hashes) in trust.items():",
+            "              if name in merged:",
+            "                  old_version, old_hashes = merged[name]",
+            "                  assert old_version == version and old_hashes & hashes, name",
+            "                  merged[name] = version, old_hashes & hashes",
+            "              else:",
+            "                  merged[name] = version, hashes",
+            "          assert len(merged) == 20",
+            "          raw = ''.join(name+'=='+version+' '+ ' '.join('--hash=sha256:'+item for item in sorted(hashes))+'\\n'",
+            "                        for name,(version,hashes) in sorted(merged.items())).encode('utf-8')",
+            "          (build/'current-trusted.lock').write_bytes(raw)",
+            "          assert read_lock(build/'current-trusted.lock') == merged",
+            "          print('PASS: exact current core17 + trusted6 yields20 locked wheels; shared hashes are intersected.')",
+            "          '@",
+            "              $profile | & $python -I -B - $expected $build",
+            "              if ($LASTEXITCODE -ne 0) { throw 'Current signed-client dependency union refused.' }",
+            "              & $python -I -B -m pip download --only-binary=:all: --no-deps --require-hashes -r (Join-Path $build 'current-trusted.lock') --dest $wheelhouse"
+          ]
+        },
+        {
+          "old_line": 247,
+          "new_line": 264,
+          "removed": [
+            "          import json, pathlib, re, subprocess, sys",
+            "          from packaging.utils import canonicalize_name, parse_wheel_filename",
+            "          wheelhouse, expected, output = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])",
+            "          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == expected"
+          ],
+          "added": [
+            "          import json, pathlib, runpy, subprocess, sys",
+            "          from zipfile import ZipFile",
+            "          from packaging.markers import default_environment",
+            "          from packaging.requirements import Requirement",
+            "          from packaging.utils import canonicalize_name",
+            "          wheelhouse, expected, output, build = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])",
+            "          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected",
+            "          current = runpy.run_path('packaging/build_windows_bundle.py')",
+            "          read_lock = current['read_lock']",
+            "          pins = read_lock(build/'current-trusted.lock')",
+            "          core = read_lock(pathlib.Path('packaging/windows-cp311.lock'))",
+            "          trust = read_lock(pathlib.Path('packaging/trusted-client.lock'))",
+            "          assert len(core) == 17 and len(trust) == 6 and len(pins) == 20",
+            "          wanted = dict(core)",
+            "          for name,(version,hashes) in trust.items():",
+            "              if name in wanted:",
+            "                  assert wanted[name][0] == version",
+            "                  hashes &= wanted[name][1]",
+            "                  assert hashes",
+            "              wanted[name] = version, hashes",
+            "          assert pins == wanted",
+            "          review_path = pathlib.Path('packaging/trusted-client-dependencies.json')",
+            "          review = json.loads(review_path.read_text(encoding='utf-8'))",
+            "          reviewed = {canonicalize_name(row['name']):row for row in review['dependencies']}",
+            "          assert len(reviewed) == len(review['dependencies']) == 6 and set(reviewed) == set(trust)",
+            "          wheels, actual, metadata = [], {}, {}",
+            "          for path in sorted(wheelhouse.iterdir()):",
+            "              current['regular'](path)",
+            "              assert path.suffix == '.whl'",
+            "              name,version,info = current['wheel_metadata'](path)",
+            "              checksum = current['sha256'](path)",
+            "              assert name in pins and name not in actual",
+            "              assert str(version) == pins[name][0] and checksum in pins[name][1]",
+            "              actual[name] = str(version)",
+            "              metadata[name] = info",
+            "              if name in reviewed:",
+            "                  row = reviewed[name]",
+            "                  assert row['version'] == str(version) and row['filename'] == path.name and row['sha256'] == checksum",
+            "                  with ZipFile(path) as archive:",
+            "                      for member, digest, size in row['license_files']:",
+            "                          assert archive.getinfo(member).file_size == size <= 65536",
+            "                          assert sha256(archive.read(member)).hexdigest() == digest",
+            "              wheels.append(dict(name=path.name,distribution=name,version=str(version),sha256=checksum,",
+            "                                 requires_dist=list(info.get_all('Requires-Dist',[]))))",
+            "          assert actual == {name:version for name,(version,_) in pins.items()}",
+            "          base_path = pathlib.Path('packaging/windows-sbom.cdx.json')",
+            "          bom = json.loads(base_path.read_text(encoding='utf-8'))",
+            "          assert bom['bomFormat'] == 'CycloneDX' and bom['specVersion'] == '1.5'",
+            "          assert len(bom['components']) == 17",
+            "          components = {canonicalize_name(row['name']):dict(row) for row in bom['components']}",
+            "          assert {name:row['version'] for name,row in components.items()} == {name:value[0] for name,value in core.items()}",
+            "          for name in sorted(set(trust)-set(core)):",
+            "              row = reviewed[name]",
+            "              components[name] = {'type':'library','bom-ref':'carr-trusted-'+name+'@'+row['version'],",
+            "                  'name':name,'version':row['version'],'purl':'pkg:pypi/'+name+'@'+row['version'],",
+            "                  'hashes':[{'alg':'SHA-256','content':row['sha256']}],",
+            "                  'licenses':[{'expression':row['license_expression']}],",
+            "                  'externalReferences':[{'type':'distribution','url':row['source']}]}",
+            "          refs = {name:row['bom-ref'] for name,row in components.items()}",
+            "          assert len(refs) == len(set(refs.values())) == 20",
+            "          # Describe only this already selected fixed wheel graph. No version is",
+            "          # resolved or installed here; the current builder and pip validate it.",
+            "          environment = default_environment()",
+            "          environment.update(os_name='nt',sys_platform='win32',platform_system='Windows',",
+            "              platform_machine='AMD64',python_version='3.11',python_full_version='3.11.0',",
+            "              implementation_name='cpython',platform_python_implementation='CPython')",
+            "          extras = {name:{''} for name in metadata}",
+            "          graph = {name:set() for name in metadata}",
+            "          for iteration in range(21):",
+            "              changed = False",
+            "              for name,info in metadata.items():",
+            "                  for raw in info.get_all('Requires-Dist',[]):",
+            "                      requirement = Requirement(raw)",
+            "                      if requirement.marker and not any(requirement.marker.evaluate(dict(environment,extra=extra)) for extra in tuple(extras[name])):",
+            "                          continue",
+            "                      dependency = canonicalize_name(requirement.name)",
+            "                      assert not requirement.url and dependency in actual",
+            "                      assert actual[dependency] in requirement.specifier",
+            "                      graph[name].add(dependency)",
+            "                      new = set(requirement.extras)-extras[dependency]",
+            "                      if new:",
+            "                          assert len(extras[dependency] | new) <= 32",
+            "                          extras[dependency].update(new)",
+            "                          changed = True",
+            "              if not changed:",
+            "                  break",
+            "          else:",
+            "              raise AssertionError('The fixed dependency graph did not stabilize.')",
+            "          bom['components'] = [components[name] for name in sorted(components)]",
+            "          root_ref = bom['metadata']['component']['bom-ref']",
+            "          assert root_ref not in refs.values()",
+            "          bom['dependencies'] = [{'ref':refs[name],'dependsOn':sorted(refs[item] for item in graph[name])}",
+            "                                 for name in sorted(graph)]",
+            "          bom['dependencies'].append({'ref':root_ref,'dependsOn':sorted(refs.values())})",
+            "          bom['metadata'].setdefault('properties',[]).append({'name':'carr:current-apply-profile',",
+            "              'value':'Current core17 plus reviewed signed-client dependencies; fixed20 wheel METADATA graph, no model or audio payload.'})",
+            "          sbom_raw = (json.dumps(bom,sort_keys=True,indent=2)+'\\n').encode('utf-8')",
+            "          (build/'current-trusted-sbom.cdx.json').write_bytes(sbom_raw)"
+          ]
+        },
+        {
+          "old_line": 252,
+          "new_line": 363,
+          "removed": [
+            "          for filename in ('windows-semantic-trusted-cp311.lock',):",
+            "              path = pathlib.Path('packaging') / filename",
+            "              raw = path.read_bytes()",
+            "              pairs = re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)', raw.decode('utf-8'), re.M)",
+            "              pins = {canonicalize_name(name): version for name, version in pairs}",
+            "              assert pins and len(pins) == len(pairs), filename",
+            "              locks[filename] = dict(sha256=sha256(raw).hexdigest(), count=len(pins), pins=pins)",
+            "          wheels = []",
+            "          actual = {}",
+            "          for path in sorted(wheelhouse.glob('*.whl')):",
+            "              name, version, _, _ = parse_wheel_filename(path.name)",
+            "              name = canonicalize_name(name)",
+            "              assert name not in actual",
+            "              actual[name] = str(version)",
+            "              wheels.append(dict(name=path.name, distribution=name, version=str(version), sha256=sha256(path.read_bytes()).hexdigest()))",
+            "          assert len(actual) == 56 and actual == locks['windows-semantic-trusted-cp311.lock']['pins'], (actual, locks)",
+            "          result = dict(status='PASS', source_commit=expected,",
+            "              source_tree=subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),",
+            "              locks=locks, downloaded_trusted_client_wheels=wheels, model_audio_payloads='NOT_ACQUIRED', trusted_profile='Exact56 mandatory signed-client distribution wheels')",
+            "          output.write_text(json.dumps(result, indent=2), encoding='utf-8')",
+            "          print(json.dumps(result), flush=True)"
+          ],
+          "added": [
+            "          for name in ('windows-cp311.lock','trusted-client.lock','windows-sbom.cdx.json','trusted-client-dependencies.json'):",
+            "              raw = (pathlib.Path('packaging')/name).read_bytes()",
+            "              locks[name] = {'sha256':sha256(raw).hexdigest(),'bytes':len(raw)}",
+            "          result = dict(status='PASS',source_commit=expected,",
+            "              source_tree=subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),",
+            "              locks=locks,downloaded_trusted_client_wheels=wheels,",
+            "              derived_lock_sha256=sha256((build/'current-trusted.lock').read_bytes()).hexdigest(),",
+            "              derived_sbom_sha256=sha256(sbom_raw).hexdigest(),dependency_count=20,",
+            "              model_audio_payloads='NOT_ACQUIRED',trusted_profile='Exact current core17 plus trusted6 with3 shared Windows identities')",
+            "          output.write_text(json.dumps(result,sort_keys=True,indent=2)+'\\n',encoding='utf-8')",
+            "          print(json.dumps({'status':'PASS','source_commit':expected,'dependency_count':20},sort_keys=True),flush=True)"
+          ]
+        },
+        {
+          "old_line": 274,
+          "new_line": 375,
+          "removed": [
+            "              $inventory | & $python -I -B - $wheelhouse $expected (Join-Path $report ('dependency-lock-' + $label + '.json'))",
+            "              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+          ],
+          "added": [
+            "              $inventory | & $python -I -B - $wheelhouse $expected (Join-Path $report ('dependency-lock-' + $label + '.json')) $build",
+            "              if ($LASTEXITCODE -ne 0) { throw 'Current signed-client wheel inventory refused.' }"
+          ]
+        },
+        {
+          "old_line": 287,
+          "new_line": 388,
+          "removed": [
+            "              # The unchanged builder requires the complete trusted-client56",
+            "              # lock and matching SBOM. No engine/model, OCR, audio or Node",
+            "              # payload is acquired or added by this configured update lane.",
+            "              & $python -I -B packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-semantic-trusted-cp311.lock --sbom packaging/windows-semantic-trusted-sbom.cdx.json --trusted-client --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('trusted-build-' + $label + '.json'))"
+          ],
+          "added": [
+            "              # Current generic builder validates the exact private20 lock and",
+            "              # matching current SBOM against these already verified wheels.",
+            "              # No engine/model, OCR, audio or Node payload is acquired or added.",
+            "              & $python -I -B packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock (Join-Path $build 'current-trusted.lock') --sbom (Join-Path $build 'current-trusted-sbom.cdx.json') --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('trusted-build-' + $label + '.json'))"
+          ]
+        },
+        {
+          "old_line": 425,
+          "new_line": 526,
+          "removed": [
+            "            & $python -I -B -X utf8 scripts/windows_configured_update_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --source-a $env:CARR_CONFIGURED_SOURCE_A --source-b $env:CARR_CONFIGURED_SOURCE_B --work (Join-Path $private 'actual-native-work') --report $report 2>&1 | Tee-Object 'configured-update-results/native-configured-update.txt'",
+            "            if ($LASTEXITCODE -ne 0) { throw ('Actual configured native updater failed with exit ' + $LASTEXITCODE) }"
+          ],
+          "added": [
+            "            & $python -I -B -X utf8 scripts/windows_current_apply_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --source-a $env:CARR_CONFIGURED_SOURCE_A --source-b $env:CARR_CONFIGURED_SOURCE_B --work (Join-Path $private 'actual-native-work') --report $report 2>&1 | Tee-Object 'configured-update-results/native-configured-update.txt'",
+            "            $nativeExit = $LASTEXITCODE",
+            "            if ($nativeExit -ne 0) {",
+            "              # Fixed public report paths only. Preserve the original child exit",
+            "              # even if bounded failure diagnostics are absent or malformed.",
+            "              $diagnose = @'",
+            "          from hashlib import sha256",
+            "          import json, pathlib, stat",
+            "          def read(path, maximum):",
+            "              info = path.lstat()",
+            "              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not path.is_symlink()",
+            "              assert not getattr(info,'st_file_attributes',0)&1024 and info.st_size <= maximum",
+            "              raw = path.read_bytes()",
+            "              after = path.lstat()",
+            "              assert len(raw) == info.st_size",
+            "              assert (info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns) == (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)",
+            "              return raw",
+            "          root = pathlib.Path('configured-update-results/native')",
+            "          report = root/'configured-update.json'",
+            "          if report.exists():",
+            "              raw = read(report,65536)",
+            "              value = json.loads(raw.decode('utf-8-sig'))",
+            "              assert type(value) is dict",
+            "              fields = ('status','error_type','error','actual_native_restart','actual_host_preparation','actual_update')",
+            "              summary = {key:value[key] for key in fields if key in value}",
+            "              summary['checks_observed'] = len(value.get('checks',[]))",
+            "              summary['ui_checks_observed'] = len(value.get('ui_checks',[]))",
+            "              summary['report_sha256'] = sha256(raw).hexdigest()",
+            "              print(json.dumps(summary,ensure_ascii=True,sort_keys=True)[:12000],flush=True)",
+            "          child = root/'configured-native-child.txt'",
+            "          if child.exists():",
+            "              raw = read(child,8*1024**2)",
+            "              text = raw.decode('utf-8-sig',errors='strict')",
+            "              print(json.dumps({'child_log_sha256':sha256(raw).hexdigest(),",
+            "                  'last_lines':'\\n'.join(text.splitlines()[-40:])[-12000:]},",
+            "                  ensure_ascii=True,sort_keys=True),flush=True)",
+            "          '@",
+            "              $diagnose | & $python -I -B -X utf8 -",
+            "              if ($LASTEXITCODE -ne 0) { Write-Output 'The bounded failure diagnostic was unavailable; the original native exit remains authoritative.' }",
+            "              throw ('Actual configured native updater failed with exit ' + $nativeExit)",
+            "            }"
+          ]
+        },
+        {
+          "old_line": 432,
+          "new_line": 572,
+          "removed": [
+            "          script = pathlib.Path('scripts/windows_configured_update_smoke.py')"
+          ],
+          "added": [
+            "          script = pathlib.Path('scripts/windows_current_apply_smoke.py')"
+          ]
+        },
+        {
+          "old_line": 434,
+          "new_line": 574,
+          "removed": [
+            "          assert sha1(b'blob '+str(len(raw)).encode()+b'\\0'+raw).hexdigest() == '247f3cb36da4d9cec36f383ce40ad51a78ce8e91'"
+          ],
+          "added": [
+            "          assert sha1(b'blob '+str(len(raw)).encode()+b'\\0'+raw).hexdigest() == '8b71074df8237828cdf8b7ae0660b304c84bf689'"
+          ]
+        },
+        {
+          "old_line": 443,
+          "new_line": 583,
+          "removed": [
+            "          assert len(constants['UI_CHECKS']) == 15 and len(constants['PARENT_CHECKS']) == 10 and len(constants['ORIGINS']) == 15"
+          ],
+          "added": [
+            "          assert len(constants['UI_CHECKS']) == 15 and len(constants['PARENT_CHECKS']) == 10 and len(constants['ORIGINS']) == 20"
+          ]
+        },
+        {
+          "old_line": 453,
+          "new_line": 593,
+          "removed": [
+            "          assert type(value.get('ui_origin_count')) is int and value['ui_origin_count'] == 15"
+          ],
+          "added": [
+            "          assert type(value.get('ui_origin_count')) is int and value['ui_origin_count'] == 20"
+          ]
+        },
+        {
+          "old_line": 465,
+          "new_line": 605,
+          "removed": [
+            "          print('PASS: exact native UI15 + parent10, installed origins15, checked restart and original qualifiers.')"
+          ],
+          "added": [
+            "          print('PASS: exact native UI15 + parent10, installed origins20, checked restart and original qualifiers.')"
+          ]
+        }
+      ]
+    }
+  ],
+  "contract": {
+    "ORIGINS": [
+      "carr_library.__main__",
+      "carr_library.application",
+      "carr_library.installation_lease",
+      "carr_library.native_runtime",
+      "carr_library.security.controller",
+      "carr_library.security.update_runtime",
+      "carr_library.security.update_handoff",
+      "carr_library.security.update_host",
+      "carr_library.security.updates",
+      "carr_library.security.managed_installation",
+      "carr_library.security.installation",
+      "carr_library.security.anchors",
+      "carr_library.ui.desktop_app",
+      "carr_library.ui.trust_status",
+      "carr_library.audio.capture_process",
+      "carr_library.audio.capture_types",
+      "carr_library.audio.windows_job",
+      "carr_library.audio.cleanup",
+      "carr_library.security.credentials",
+      "carr_library.library_backup"
+    ],
+    "UI_CHECKS": [
+      "actual installed A entrypoint owns the selected library and explicit recipe",
+      "actual native updater command is registered exactly once",
+      "offline configuration grants no idle network permission",
+      "preparation question defaults to the actual owned No button",
+      "observed No creates no host or configuration",
+      "explicit native Yes prepares the separate exact A runtime",
+      "prepared controller retains original library and requires explicit review",
+      "native signed release review has exact product build source and target",
+      "downloaded target is verified before the native Apply review",
+      "Apply opens with restart unchecked and Cancel as default",
+      "native Cancel leaves A open and creates no handoff",
+      "explicit native Space selects the optional checked restart",
+      "actual Close precedes the exact durable COMMIT",
+      "source identity remains exact through the real application lease",
+      "actual entrypoint returns after normal Close and shared worker settlement"
+    ],
+    "PARENT_CHECKS": [
+      "both compiled source receipts and full owned A payload are exact",
+      "temporary actual Windows vault anchor begins at A",
+      "real separate host records completed B and protected build two",
+      "complete prior A wrapper and exact original research are retained",
+      "actual backup restores the original synthetic research",
+      "restarted process and window belong to the retained Windows Job",
+      "restarted actual installed entrypoint retains the configured Apply route",
+      "restarted actual application holds the installation lease",
+      "normal restarted Close settles the complete native process family",
+      "actual standard uninstaller leaves research and prior recovery intact"
+    ],
+    "NOT_RUN": {
+      "production_publisher": "NOT_CONFIGURED",
+      "production_rollout": "NOT_RUN",
+      "real_user_installation": "NOT_RUN",
+      "authenticode": "NOT_CLAIMED",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN"
+    }
+  },
+  "inventory": {
+    "ordinary_whole_changes": 0,
+    "new_native_checks": 25,
+    "ui_checks": 15,
+    "parent_checks": 10,
+    "installed_A_module_origins": 20,
+    "fixed_public_outputs": 40,
+    "retention_index": 1
+  },
+  "fixed_current_source_pins": {
+    "scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+    "scripts/windows_managed_update_smoke.py": "76f89c293248411365cfa468011db10d9822502f",
+    "packaging/source_wheel.py": "478de248451d59a44b35784eb808fb2974f0af67",
+    "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+    "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+    "packaging/add_native_runtime.py": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+    "packaging/prepare_native_runtime.py": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+    "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "packaging/native-runtime/source-lock.json": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+    "packaging/native-launcher/toolchain.lock.json": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+    "packaging/native-launcher/build_launcher.py": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+    "packaging/native-launcher/probe_pe.py": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+    "packaging/native-launcher/probe_windows.py": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+    "packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+    "packaging/windows_installer/create_update_target.py": "347846c571030fb30ee809562985ab643c644b6b",
+    "packaging/windows_installer/maintenance.py": "61ce446587afc47802c7a375f5623aad69def497",
+    "packaging/windows_installer/prepare_inno.ps1": "8222437089386c87599299d45bf4ea2ce84f2db9",
+    "packaging/windows_installer/toolchain.lock.json": "5092ad9c032b5b497f00b841295263a997534f9c",
+    "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "packaging/windows-sbom.cdx.json": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+    "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+    "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+    "packaging/windows-sync-test-cp311.lock": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+    "scripts/windows_current_apply_smoke.py": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+    "src/carr_library/security/update_handoff.py": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+    "src/carr_library/security/update_host.py": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+    "src/carr_library/security/update_runtime.py": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+    "src/carr_library/security/controller.py": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+    "src/carr_library/ui/trust_status.py": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+    "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+    "src/carr_library/__main__.py": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+    "src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+    "src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+    "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+    "src/carr_library/security/anchors.py": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+    "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+    "src/carr_library/security/boundary.py": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+    "src/carr_library/security/installation.py": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+    "src/carr_library/security/managed_installation.py": "65131da37888860f9027c48dac752da32c8c21e4",
+    "src/carr_library/security/updates.py": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+    "src/carr_library/security/windows_registration.py": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+    "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+    "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+    "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+    "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+    "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+    "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+    "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "src/carr_library/native_runtime.py": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f"
+  },
+  "source_pin_verification": {
+    "basis": "Exact immutable N tree read recursively; all57 existing paths match, plus new script8b710. Root must reconcile current B changes before publication.",
+    "existing": 57,
+    "new": 1,
+    "bad": 0,
+    "tree_truncated": false
+  },
+  "current_components": {
+    "apply_source12": "19133737e867c23df24df2f26fac5b271b8ca65e",
+    "portable_fixture4": "133bf0eeebfff5faaa535ad20ffc94aac4dfa878"
+  },
+  "peer_reviews": {
+    "native_current_UI_lifetime": {
+      "record": "1e9b0bb4ab424db3c9a483c279b3fbab77f51b91",
+      "verdict": "ACCEPTED_STATIC_NOT_RUN",
+      "reviewer": "progress_completion"
+    },
+    "native_parent_Job_transaction_provenance": {
+      "record": "45b27e2810bcdc16dc811bd8df7d7ecfb3ca30ab",
+      "verdict": "ACCEPTED_STATIC_NOT_RUN",
+      "reviewer": "canonical_regression"
+    },
+    "workflow_build_SBOM_provenance": {
+      "verdict": "PENDING",
+      "reviewer": "root"
+    },
+    "workflow_CLI_firewall_retention": {
+      "verdict": "PENDING",
+      "reviewer": "progress_completion"
+    }
+  },
+  "design": {
+    "current_owners": "Current compiled native installer/build-target, real WindowsVaultAnchor, existing DesktopFrame executor/Future bridge, DesktopUpdateOwners, actual installation lease, offline client and existing managed transaction; no old product stack or additional executor.",
+    "explicit_UI": "Actual current delivery.trust_status menu; owned preparation default-No, real Yes prepare, signed review/download, Apply Cancel, unchecked optional restart then native Space, normal Close, durable COMMIT after close.",
+    "lifecycle": "Same current executor and finalizer drain under installation lease; actual Destroy IDs/HWND disappearance; unresolved owners retain patches/DLL/lease/Futures until original bounded watchdog/parent Job.",
+    "parent": "Fixed N A installed from real standard setup; exact current B target from separately compiled source; retained file-backed Windows Job, actual family/PID/window restart ownership and lease, original A recovery and real backup restore, normal restarted Close, actual uninstall.",
+    "dependencies": "Use current generic builder, exact core17+trusted6 with3 identical-version overlaps and hash intersections; all20 real wheel digests checked, reviewed6 filenames/license bytes verified, matching private current CycloneDX1.5 SBOM. No old absent semantic/trusted builder flag. Fixed wheel metadata graph describes already selected versions only.",
+    "source_and_installed_proof": "All committed files for exact A and B bound before/after; current B application wheel matches committed payload, isolated installed package+bootstrap actual inventory matches the entire exact wheel before/after. Current A UI20 origins match its actual owned payload.",
+    "egress": "Original fixed Python/base/pythonw/compiled A-B/external host/installer/PowerShell program rules, active readback and original profile/rule restoration retained; no arbitrary-descendant or whole-machine traffic claim.",
+    "failure_visibility": "After nonzero native exit, bounded fixed public parent report and last40 child-log lines print without replacing original exit; all native/firewall/source guards remain strict.",
+    "retention": "Only closed40 UTF8/UTF16 text/JSON output paths and retention index;8MiB each/64MiB total, ordinary single-link no-reparse files; setups/runtimes/private recipes/publisher keys remain private RUNNER_TEMP.",
+    "history": "Current exact A and B must execute. Donor H actual native evidence, N portable failures, and future corrected portable receipts do not qualify this new compiled cycle."
+  },
+  "bounds": {
+    "job_minutes": 270,
+    "checkout_each_minutes": 3,
+    "python_setup_minutes": 3,
+    "host_minutes": 20,
+    "tools_minutes": 20,
+    "build_minutes": 50,
+    "native_step_minutes": 150,
+    "final_identity_minutes": 5,
+    "retention_minutes": 5,
+    "upload_minutes": 3,
+    "declared_step_sum_minutes": 262,
+    "native_family_seconds": 5400,
+    "native_UI_seconds": 2700,
+    "native_cleanup_seconds": 300,
+    "native_watchdog_seconds": 3030,
+    "install_seconds": 1800,
+    "check_installation_seconds": 300,
+    "uninstall_seconds": 900,
+    "update_close_seconds": 120,
+    "update_operation_seconds": 2400
+  },
+  "inverse_proof": "Independently replayed all49 native and20 workflow line hunks backwards to exact complete donor inputs;20 ordered workflow literal operations replay forward to exact d31. All blob readbacks exact.",
+  "execution_status": {
+    "local_parser": "NOT_RUN",
+    "portable_native_regressions": "Separate existing124/124 gate; this component adds no ordinary whole",
+    "compiled_native_cycle": "NOT_RUN",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "physical_audio": "NOT_RUN",
+    "NVDA": "NOT_RUN"
+  },
+  "actual_validation_plan": [
+    "Compile the exact Git-bound native Python in workflow preflight.",
+    "Construct exact current core+trusted locked host; download original pinned Python/native DLL/compiler tools.",
+    "Build source A and B wheels, native launchers, full bundles and actual standard installers using each committed source.",
+    "Verify source-bound whole installed B payload before native work, then hold exact fixed-program firewall throughout actual current A UI/COMMIT/B restart and family cleanup.",
+    "Require exact25 native labels,20 origins, all SHA256/receipt fields and original six qualifiers.",
+    "Repeat whole source/installed proofs and complete closed public retention without accepting an earlier failed step."
+  ]
+}

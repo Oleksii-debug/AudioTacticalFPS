@@ -1,0 +1,78 @@
+{
+  "schema": "carr.component/1",
+  "component": "current marker pytest reserved parameter correction",
+  "base": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_markers.py",
+      "preimage": "41a64967f03193f272879398ff91ba43d90acb5a",
+      "git_blob": "79af814f76b2806369176dafb1a16213b826a03a",
+      "literal_operations": [
+        {
+          "before": "@pytest.mark.parametrize('request', [",
+          "after": "@pytest.mark.parametrize('edit_request', ["
+        },
+        {
+          "before": "def test_editor_request_cannot_change_an_unselected_scene_or_add_authority(request):",
+          "after": "def test_editor_request_cannot_change_an_unselected_scene_or_add_authority(edit_request):"
+        },
+        {
+          "before": "        editor.apply(request)\n",
+          "after": "        editor.apply(edit_request)\n"
+        }
+      ],
+      "complete_inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-markers.yml",
+      "preimage": "2c81c9acc5a7e0da75e812673ca449f8fd846278",
+      "git_blob": "7dba25df6f58ee42eee84bbc2fa079049f813ca7",
+      "literal_operations": [
+        {
+          "before": "41a64967f03193f272879398ff91ba43d90acb5a",
+          "after": "79af814f76b2806369176dafb1a16213b826a03a",
+          "occurrences": 2
+        }
+      ],
+      "complete_inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "reason": "Both current O portable jobs fail in source and isolated installed collection because pytest reserves the parameter name request. Rename only that six-case parameter to edit_request, keeping every case/value/assertion and all11 test functions.",
+  "ordinary_inventory": {
+    "domain": {
+      "cases": 60,
+      "functions": 11
+    },
+    "ui": {
+      "cases": 38,
+      "functions": 12
+    },
+    "portable_total": 98,
+    "consumer": {
+      "cases": 31,
+      "functions": 8
+    },
+    "native": {
+      "checks": 40,
+      "forms": 7
+    }
+  },
+  "unchanged_current_contracts": {
+    "clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+    "test_marker_consumers.py": "cf641d5009e3d59319875d996eb062007bb89a66",
+    "windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062"
+  },
+  "actual_O_evidence": "8ce906869bbaae110907011b62caa9009a833abb",
+  "independent_peer": "76a501e48b6bd9defc08a56e7347a49bb3edc134",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "validation": "Rerun current98 source and98 isolated installed on both OS and preserve existing Windows31+31/native40 obligation. O's existing native success remains attributed only to O.",
+  "no_product_changes": true,
+  "no_timeout_changes": true,
+  "no_selector_changes": true,
+  "no_ref_mutations": true
+}
