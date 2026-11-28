@@ -1,0 +1,79 @@
+{
+  "schema": "carr-focused-five-suite-admission-peer/1",
+  "recorded_at": "2026-11-28 20:21:54 UTC",
+  "reviewer": "locate_project",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "candidate_tree": "46eb5437d0873ec34d9c6c524c217115192b9a5f",
+  "source_tree": "ed62996f5ac934db290cf546f7984a579b3f1a26",
+  "base": {
+    "commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "workflow_preimage": "b4dd1f80c24be55e8c5d2184c6890f55c252c816",
+    "workflow_preimage_component": "951afde61a371bbe77b30e1823f9b0a189928acb",
+    "selector_preimage": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before": "b4dd1f80c24be55e8c5d2184c6890f55c252c816",
+      "after": "ea8006b8e14230091379f42a9bacd32bc170788d",
+      "line_hunks": 4,
+      "full_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4",
+      "after": "b1b32db60a359cca946e29d535bf0b1c398ca912",
+      "line_hunks": 1,
+      "full_inverse": "EXACT"
+    }
+  ],
+  "selection": {
+    "old_ordered_prefix": 69,
+    "old_prefix_exact": true,
+    "new_total": 74,
+    "unique_selectors": 74,
+    "unique_files": 68,
+    "serial_catalogue_blob": "647613e18507551221fee979869ca9ce57b10ef8",
+    "same_serial_intersection": 8,
+    "parallel": 66,
+    "appended": [
+      {
+        "path": "tests/ingest/test_worker_publication_boundary.py",
+        "final_test_blob": "04ebf188f6b1f3908a2cd610c3dbb26289d16771"
+      },
+      {
+        "path": "tests/conversion/test_calibre_selection.py",
+        "final_test_blob": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93"
+      },
+      {
+        "path": "tests/conversion/test_calibre_process_ownership.py",
+        "final_test_blob": "76c0364e1746edce551ae307276ee8cc5a33e403"
+      },
+      {
+        "path": "tests/conversion/test_office_selection.py",
+        "final_test_blob": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4"
+      },
+      {
+        "path": "tests/e2e/test_source_file.py",
+        "final_test_blob": "e91a31401010249ca699a30edea3168486cf9709"
+      }
+    ]
+  },
+  "findings": [
+    "Only the five named files are appended; no old selector is moved or removed. All five are outside the unchanged eight-file serial OCR catalogue.",
+    "The workflow inverse changes exactly four count/uniqueness statements, eight integer changes from 69 to 74. All commands, exit/status retention, strict no-skip verdicts, source/installed identity guards, native checks and setup remain exact to the trusted-client preimage.",
+    "The current job limit of 70 minutes, source/installed stage limits of 20 minutes, 3 parallel / 1 serial workers and ci_check's 600-second per-suite default remain unchanged. This is additional exact regression admission, not an asserted runtime completion.",
+    "The five final test files use current stdlib/pytest and package APIs. DOCX and painted-PDF fixtures use python-docx 1.2.0 / reportlab 4.4.9 already provided by current package/test setup. Actual Python child/metadata tests do not require selected Calibre or LibreOffice engines.",
+    "No pytest skip/skipif/xfail/importorskip calls or decorators occur in the five final files. The current tree has no ancestor conftest applying to these five paths.",
+    "Optional tests/spelling/test_component.py is correctly kept in full MAIN rather than silently admitted without its required derived spylls backend and CARR_SPELLCHECK_WHEEL. That fixture explicitly fails when the exact wheel is absent; current focus does not prepare it. Full MAIN's existing spelling preparation and required JUnit nodes remain independently required."
+  ],
+  "prerequisite_bindings": {
+    "pyproject": "e53caac6ab9f0e505894b1184c961f6683d8477f",
+    "spelling_fixture": "83fb2728e40bf4a0cdf544b3603de0c01f8f4e79",
+    "current_full_main_after_trusted_client": "595523289eed0bb3a0d16a01224da4428921c87c"
+  },
+  "limits": [
+    "No new case or native pass is inferred from this source review.",
+    "No workflow, job, product ref or runtime was modified or executed by this peer."
+  ]
+}

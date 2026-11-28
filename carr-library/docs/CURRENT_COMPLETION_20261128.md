@@ -75,9 +75,11 @@ documented in [automatic OCR](AUTOMATIC_OCR.md),
 the sealed offline package under `docs/`.
 
 Both Windows runtime profiles include the reviewed classifier model/license
-and the optional Windows COM binding/license. The desktop profile has 19
-runtime dependencies and retains NumPy 2.4.6; the semantic profile has 55 and
-retains NumPy 2.3.5. The optional spelling component is added separately.
+and the optional Windows COM binding/license. The desktop profile has 22
+runtime dependencies and retains NumPy 2.4.6; the semantic profile has 57 and
+retains NumPy 2.3.5. The optional spelling component is added separately. Both profiles also carry
+the existing reviewed trusted-client dependencies and their license inventory;
+trusted-root admission and managed activation keep their current explicit gates.
 The existing pins, hashes and dependency/SBOM checks remain required.
 Adding an inventory entry is not a claim that a fresh resolver was executed.
 
@@ -109,7 +111,7 @@ bundle, protected DLL origins, actual installer/launcher lifecycle and offline
 firewall checks. Independent audio, bibliography, encrypted snapshot, trust,
 publication, contracts, managed A-to-B, large-source and retained-corpus gates
 remain required. The managed update compares the historical 17-dependency A
-with the current 19-dependency B. Large-source gates use actual retained files;
+with the current 22-dependency B. Large-source gates use actual retained files;
 the 1,000/10,000/50,000-book matrix retains both operating systems and the
 existing resource/time bounds.
 

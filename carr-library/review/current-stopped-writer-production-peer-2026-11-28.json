@@ -1,0 +1,34 @@
+{
+  "schema": "carr.independent-source-peer.v1",
+  "source_head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "component_tree": "04b6d0c879f796c5fd1182d624cbc37d0df17194",
+  "reviewer": "root",
+  "verdict": "CLEAR",
+  "runtime_status": "NOT_RUN",
+  "scope": [
+    "LibraryApp explicit typed require_current_schema admission",
+    "Storage same guarded mode=rw connection and strict requested-version check",
+    "Stopped-child recovery validates request identity, attempt and candidate before writer admission"
+  ],
+  "source_blobs": {
+    "application": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+    "worker": "27525fee97bb575ed4c32ce35b137cc5abdb657e",
+    "storage": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd"
+  },
+  "verified": [
+    "Current RetainedAssets constructor only lstat/resolve: no implicit originals directory creation.",
+    "Missing root, originals directory and database are refused by existing checks and mode=rw.",
+    "Existing-schema check uses the same connection, before version0 initialization and migration branches.",
+    "Current V1–V6 schema strings, fingerprint checks and migration bodies are unchanged.",
+    "All ordinary LibraryApp and Storage defaults remain unchanged.",
+    "Candidate-absent recovery now admits the existing exclusive writer after the supervisor's existing whole-family quiescence boundary.",
+    "Malformed attempts and candidates are refused before database admission.",
+    "No data replay, new publication receipt or downgrade is introduced."
+  ],
+  "independent_fixture_peer": "01d5ae4aab441992341785b3a3cb7af529cf8d16",
+  "limits": [
+    "Source inspection and exact-diff review are not executed Python or Windows evidence.",
+    "The fourteen added regression cases must run on the composed source."
+  ]
+}

@@ -248,14 +248,14 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
 
 
 def _reconcile_publication(root, request_id, attempt, *, initial=None):
-    """Recover only a fresh publication from this stopped child, without replay."""
+    """Recover stopped writes; report only this child's fresh publication."""
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
-    if candidate is None:
-        return None
-    if (record.get('attempt') != attempt or not isinstance(candidate, dict)
+    if record.get('attempt') != attempt:
+        raise ValueError('Import publication attempt changed.')
+    if candidate is not None and (not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}
             or candidate.get('attempt') != attempt
             or not isinstance(candidate.get('revision'), str)
@@ -268,7 +268,12 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
+    # The supervisor reaches this point only after its native family is quiet.
+    # A transaction may have spilled before any publication candidate existed.
+    # Recover through the same exclusive writer, refusing creation or migration.
+    app = LibraryApp(root, require_current_schema=True)
+    if candidate is None:
+        return None
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()

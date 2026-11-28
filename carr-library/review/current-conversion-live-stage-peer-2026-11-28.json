@@ -1,0 +1,48 @@
+{
+  "schema": "carr-conversion-live-stage-independent-peer/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "candidate_tree": "153a1fbfd92de0cbe0a9b7622d843d43b22adb7d",
+  "inputs": {
+    "office_before": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+    "office_after": "789b362329970564229bc9dc669c57059953c28a",
+    "office_test_before": "9ce6ac8f01821fe315f39c4a99d3cc80f89e1812",
+    "office_test_after": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+    "calibre_after": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+    "calibre_test_before": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+    "calibre_test_after": "76c0364e1746edce551ae307276ee8cc5a33e403",
+    "unchanged_metadata_owner": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+  },
+  "scope": "Office live-stage absence/metadata/default strict traversal and all46 appended controls; Calibre live forwarding, strict post-leader audit, and four appended actual-child live-stage cases. CHM/private_input/service ownership remains a distinct review.",
+  "findings": [
+    "CLEAR: absence normalization only handles the exact missing-directory ValueError, then requires fresh non-following missing metadata below a newly checked safe ancestor. Reappeared names, ancestor replacement, permissions, subclasses and unrelated errors remain refusals.",
+    "CLEAR: Windows live-file inspection uses the existing zero-access, noninheritable OPEN_REPARSE_POINT descriptor and closes it in finally. Actual metadata size is reread; aliases, type/reparse and parent identity remain checked.",
+    "CLEAR: default strict preflight/final stage audits remain strict. Live output disappearance can be transient; final leader wait is followed by a fresh strict inventory. Parent-owned descendant lifetime is not replaced by leader success.",
+    "CLEAR: size, entry, depth and existing absolute-deadline checks are retained. Test fixtures use real files/native children, distinguish actual Windows refusal from actual mutation, and preserve their original child cleanup/deadlines.",
+    "Both complete prior test files are exact prefixes; no existing assertion or test budget is changed."
+  ],
+  "source_proof": {
+    "office": {
+      "old_prefix_exact": true,
+      "old_chars": 9082,
+      "old_assertions": 20,
+      "appended_functions": 16
+    },
+    "calibre": {
+      "old_prefix_exact": true,
+      "old_chars": 8096,
+      "old_assertions": 16,
+      "appended_functions": 6
+    }
+  },
+  "planned_test_scope": {
+    "office_old": 22,
+    "office_added": 46,
+    "office_total": 68,
+    "calibre_old": 11,
+    "calibre_added_total": 15,
+    "calibre_added_stage_cases_reviewed": 4,
+    "calibre_other_new_cases": "Distinct CHM/service peer; no blanket approval from this stage-only review."
+  },
+  "execution": "NOT_RUN. No donor PASS or physical-device/document-fidelity claim."
+}

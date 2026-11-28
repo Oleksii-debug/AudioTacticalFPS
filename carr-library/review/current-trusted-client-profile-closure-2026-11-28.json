@@ -1,0 +1,65 @@
+{
+  "schema": "carr.reviewed-source-component.v1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "source_component_tree": "115948a1f7a444de459b90faddd2e3f7cb72ed61",
+  "issue": "The current Windows profiles omit dependencies already declared in the trusted-client extra, so installed signed-update client support depends on separate package installation.",
+  "change": "Close both profiles using the current reviewed wheel pins, dependency edges and license records. Preserve all earlier pin/hash sets and component fields.",
+  "source_evidence": {
+    "pyproject": "e53caac6ab9f0e505894b1184c961f6683d8477f",
+    "trusted_client_dependencies": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+    "trusted_client_lock": "6c4b48ac09572dc259d62d0d801057ab47c04583"
+  },
+  "profiles": [
+    {
+      "prefix": "windows",
+      "old_pins": 19,
+      "new_pins": 22,
+      "added": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0",
+        "urllib3==2.8.0"
+      ],
+      "old_lock_and_root_prefixes_preserved": true,
+      "all_old_pin_versions_and_hashes_exact": true,
+      "all_old_component_objects_exact_except": [],
+      "all_old_dependency_edges_preserved": true
+    },
+    {
+      "prefix": "windows-semantic",
+      "old_pins": 55,
+      "new_pins": 57,
+      "added": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0"
+      ],
+      "old_lock_and_root_prefixes_preserved": true,
+      "all_old_pin_versions_and_hashes_exact": true,
+      "all_old_component_objects_exact_except": [
+        "urllib3: append reviewed hash/license metadata; existing fields/ref/marker exact"
+      ],
+      "all_old_dependency_edges_preserved": true
+    }
+  ],
+  "readback": {
+    "exact_blobs": 9,
+    "expected": 9
+  },
+  "inverse": {
+    "exact_files": 9
+  },
+  "tests": {
+    "file": "carr-library/tests/packaging/test_windows_bundle.py",
+    "old_assertion_lines_preserved": 73,
+    "added_assertion_lines": 9,
+    "additional_methods": 1,
+    "runtime": "NOT_RUN"
+  },
+  "companion_required": "Updated exact-count workflow and optional spelling/OCR/Word inventory assertions, owned by Voice; compose together before running CI.",
+  "scope_limits": [
+    "No new dependency version, resolver execution, private provider or production issuer is introduced.",
+    "Installed-module imports and actual offline package verification must execute on the composed candidate.",
+    "Existing trusted-root, account, signature, managed activation and schema-transition boundaries remain unchanged.",
+    "This source-only proof does not qualify a V5-created database A-to-B upgrade/downgrade or human NVDA."
+  ]
+}

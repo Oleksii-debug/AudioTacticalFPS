@@ -5,7 +5,7 @@ create-only derivative writer execute. No remote API, account, OS vault,
 recognition quality, physical capture or manual NVDA qualification is claimed.
 """
 from argparse import ArgumentParser
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import faulthandler
 from hashlib import sha256
 import importlib
@@ -143,7 +143,7 @@ def main():
             assert len(active) == 1
             reservation = active[0]['operation_id']
             assert reservation.startswith('provider:')
-            with sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True) as db:
+            with closing(sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
                 saved = db.execute('SELECT id,state FROM operation').fetchall()
             assert saved == [(reservation.split(':', 1)[1], 'reserved')]
             requests.append({'route': route, 'model': profile.model,
@@ -302,7 +302,7 @@ def main():
               saved['transcript']['text'] == 'Synthetic verified derivative.'
               and saved['transcript']['words'][0]['start'] == 0
               and saved['transcript']['words'][-1]['end'] == .9)
-        with sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True) as db:
+        with closing(sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
             rows = db.execute('SELECT id,state,output_sha256 FROM operation').fetchall()
         check('live reservation and completed existing ledger use the same operation identity',
               len(rows) == 1 and rows[0][0] == requests[0]['operation_id'] and rows[0][1] == 'complete'

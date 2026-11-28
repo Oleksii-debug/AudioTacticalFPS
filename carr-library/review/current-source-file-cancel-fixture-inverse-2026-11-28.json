@@ -1,0 +1,13 @@
+{
+  "schema": "carr-exact-literal-inverse/1",
+  "path": "carr-library/tests/e2e/test_source_file.py",
+  "before_git_blob": "102fabc29155d05800f95d305570dcb766aed601",
+  "after_git_blob": "e91a31401010249ca699a30edea3168486cf9709",
+  "hunks": [
+    {
+      "find": "    def cancel_after_check(*args, **kwargs):\n        assert set(kwargs) == {'cancelled'}\n        assert kwargs['cancelled'] == cancelled.is_set\n        result = check(*args, **kwargs)\n        assert result is True\n",
+      "replace": "    def cancel_after_check(*args):\n        result = check(*args)\n"
+    }
+  ],
+  "verification": "Applying this single inverse reconstructs every original byte."
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "carr-exact-component-inverse/1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "after": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "before_utf8_bytes": 17133,
+      "after_utf8_bytes": 17264,
+      "before_sha256": "0d5229a9b5ac2fb4ada279fb42a313f5c680b29bfd6a1714b2c798781f4e3219",
+      "after_sha256": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703",
+      "inverse_hunks": [
+        {
+          "before_line": 306,
+          "after_line": 306,
+          "removed": [
+            "    if not re.fullmatch(r'ebook-convert(?:\\.exe)? \\(calibre [0-9]{1,3}\\.[0-9]{1,3}(?:\\.[0-9]{1,3})?\\)', version):"
+          ],
+          "added": [
+            "    match = re.fullmatch(",
+            "        r'(ebook-convert(?:\\.exe)? \\(calibre [0-9]{1,3}\\.[0-9]{1,3}(?:\\.[0-9]{1,3})?\\))'",
+            "        r'(?:\\r?\\nCreated by: Kovid Goyal <kovid@kovidgoyal\\.net>)?', version)",
+            "    if match is None:"
+          ]
+        },
+        {
+          "before_line": 308,
+          "after_line": 311,
+          "removed": [],
+          "added": [
+            "    version = match.group(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "after": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "before_utf8_bytes": 18079,
+      "after_utf8_bytes": 21422,
+      "before_sha256": "24a10f66435e849341e095ce9d8c45b51feb65eb46715e7663f6339291312d61",
+      "after_sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995",
+      "inverse_remove_exact_suffix": "\n\n@pytest.mark.parametrize('entrypoint,newline', [\n    ('ebook-convert', '\\n'), ('ebook-convert.exe', '\\n'),\n    ('ebook-convert', '\\r\\n'), ('ebook-convert.exe', '\\r\\n'),\n])\ndef test_exact_upstream_version_attribution_preserves_single_line_provenance(\n        tmp_path, monkeypatch, entrypoint, newline):\n    path = installed(tmp_path)\n    selection = calibre.CalibreSelection.capture(path).snapshot()\n    source = tmp_path / 'source.tcr'\n    original = header('.tcr')\n    source.write_bytes(original)\n    first = entrypoint + ' (calibre 9.19.0)'\n    version = (first + newline + 'Created by: Kovid Goyal <kovid@kovidgoyal.net>' +\n               newline).encode('ascii')\n    calls = []\n    def run(args, stage, deadline, **options):\n        calls.append(tuple(map(str, args)))\n        if args[1] == '--version':\n            return version, False\n        Path(args[2]).write_text('Selected public reading fixture.', encoding='utf-8')\n        return b'', False\n    monkeypatch.setattr(calibre, '_run', run)\n    result = calibre.calibre_records(source, original, '.tcr', ConversionBudget(),\n                                    time.monotonic() + 10, selection)\n    assert len(calls) == 2 and calls[0] == (str(path), '--version')\n    assert calls[1][1] == str(source)\n    assert result[2][0]['logical_locator']['converter'] == first\n    assert result[2][0]['raw_text'] == 'Selected public reading fixture.'\n    assert source.read_bytes() == original\n    assert calibre.CalibreSelection.capture(path).snapshot() == selection\n\n\n@pytest.mark.parametrize('version', [\n    b'ebook-convert (calibre 9.19.0)\\nCreated by: Unverified publisher\\n',\n    b'ebook-convert (calibre 9.19.0)\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\nextra\\n',\n    b'extra\\nebook-convert (calibre 9.19.0)\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\n',\n    b'ebook-convert.exeX (calibre 9.19.0)\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\n',\n    b'ebook-convert (calibre 9.19.0000)\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\n',\n    b'ebook-convert (calibre 9.19.0)\\n\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\n',\n    b'ebook-convert (calibre 9.19.0)\\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\\0\\n',\n    b'Created by: Kovid Goyal <kovid@kovidgoyal.net>\\nebook-convert (calibre 9.19.0)\\n',\n])\ndef test_unrecognized_version_output_is_refused_before_actual_conversion(\n        tmp_path, monkeypatch, version):\n    path = installed(tmp_path)\n    selection = calibre.CalibreSelection.capture(path).snapshot()\n    source = tmp_path / 'source.tcr'\n    original = header('.tcr')\n    source.write_bytes(original)\n    calls = []\n    def run(args, stage, deadline, **options):\n        calls.append(tuple(map(str, args)))\n        assert args[1:] == ['--version']\n        return version, False\n    monkeypatch.setattr(calibre, '_run', run)\n    with pytest.raises(ConversionUnavailable,\n                       match='selected executable did not identify a compatible bounded Calibre CLI'):\n        calibre.calibre_records(source, original, '.tcr', ConversionBudget(),\n                                time.monotonic() + 10, selection)\n    assert calls == [(str(path), '--version')]\n    assert not (source.parent / 'calibre-reading.txt').exists()\n    assert source.read_bytes() == original\n    assert calibre.CalibreSelection.capture(path).snapshot() == selection\n"
+    }
+  ],
+  "verification": "Full line-based source inverse and exact test suffix removal independently recover all preimage text; parser/pytest/native execution NOT_RUN."
+}

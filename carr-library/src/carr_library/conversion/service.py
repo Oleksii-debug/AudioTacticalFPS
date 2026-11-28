@@ -214,10 +214,14 @@ class ConversionService:
                 message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))
             with ExitStack() as readers:
                 if suffix in CALIBRE_SUFFIXES:
+                    from .calibre import private_input_lease
                     # The current outer process owner settles the entire family
                     # before these immutable source/core leases can be released.
                     readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))
-                    readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))
+                    readers.enter_context(private_input_lease(snapshot,
+                        expected_identity=file_identity(regular_file(snapshot)),
+                        expected_sha256=source_hash, maximum_bytes=self.budget.max_source_bytes,
+                        cancelled=cancelled))
                 result = _invoke(message, timeout=self.budget.timeout, cancelled=cancelled)
             _check(cancelled)
             if not isinstance(result, dict) or result.get('state') != 'complete':

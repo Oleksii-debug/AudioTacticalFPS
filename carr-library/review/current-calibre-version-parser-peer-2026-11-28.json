@@ -1,0 +1,62 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "reviewed_at_utc": "2026-11-28 20:06:38 UTC",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "candidate_sparse_tree": "26cb49fc32b50f1327d53133392bf8551af69bf0",
+  "bindings": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before_git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "after_git_blob": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "before": {
+        "sha256": "0d5229a9b5ac2fb4ada279fb42a313f5c680b29bfd6a1714b2c798781f4e3219",
+        "bytes": 17133
+      },
+      "after": {
+        "sha256": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703",
+        "bytes": 17264
+      },
+      "exact_hunk_count": 2
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before_git_blob": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "after_git_blob": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "before": {
+        "sha256": "24a10f66435e849341e095ce9d8c45b51feb65eb46715e7663f6339291312d61",
+        "bytes": 18079
+      },
+      "after": {
+        "sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995",
+        "bytes": 21422
+      },
+      "exact_hunk_count": 1
+    }
+  ],
+  "mechanical_verification": {
+    "full_decoded_blob_readbacks": "EXACT",
+    "inverse_recovery": "EXACT for every reviewed file",
+    "old_test_prefix": "EXACT"
+  },
+  "planned_cases": {
+    "old": 59,
+    "added": 12,
+    "total": 71,
+    "execution": "NOT_RUN"
+  },
+  "findings": [
+    "Independent review of both production parser hunks and both appended test functions (12 parameter-expanded cases).",
+    "The existing full first-line ebook-convert or ebook-convert.exe version grammar remains exact; only the literal optional upstream author line separated by LF or CRLF is newly admitted.",
+    "Selecting regex capture group one retains the prior single-line converter provenance; existing decoding, strip, bounded output, selected core revalidation, source and output guards are unchanged.",
+    "Four positives cover both entrypoint spellings and both newline forms with the current CalibreSelection/_run/calibre_records APIs, original source bytes and unchanged selected-core snapshot.",
+    "Eight refusals cover an unrecognized author, leading/trailing extra lines, incorrect entrypoint/version, blank separation, NUL and inverted order; each requires refusal before the actual conversion call."
+  ],
+  "limits": [
+    "The complete prior 18,079 UTF-8-byte fixture and all 54 assert/raises lines remain an exact prefix.",
+    "The test core files and controlled _run replies are explicitly synthetic admission fixtures, not qualified Calibre binaries.",
+    "No execution was performed; the 12 added cases are NOT_RUN and no donor PASS is transferred."
+  ],
+  "refs_changed": false
+}

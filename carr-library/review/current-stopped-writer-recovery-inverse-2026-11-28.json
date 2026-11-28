@@ -1,0 +1,120 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "method": "For each path, replace successor hunks at newLine in descending order with their exact old text; zero-count hunks contain no lines. Every complete inverse was evaluated against the full preimage string.",
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "preimage": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "successor": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "hunks": [
+        {
+          "oldLine": 157,
+          "newLine": 157,
+          "old": "    def __init__(self, data_dir, *, semantic_ranker=None):",
+          "new": "    def __init__(self, data_dir, *, semantic_ranker=None, require_current_schema=False):\n        \"\"\"Open a library; stopped-worker recovery may forbid creation/migration.\"\"\"\n        if type(require_current_schema) is not bool:\n            raise ValueError('Existing-schema admission must be an explicit boolean.')",
+          "oldCount": 1,
+          "newCount": 4
+        },
+        {
+          "oldLine": 161,
+          "newLine": 164,
+          "old": "        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)",
+          "new": "        if require_current_schema:\n            if not self.root.is_dir():\n                raise ValueError('Stopped-worker recovery requires an existing library directory.')\n        else:\n            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)",
+          "oldCount": 1,
+          "newCount": 5
+        },
+        {
+          "oldLine": 167,
+          "newLine": 174,
+          "old": "        self.assets_dir.mkdir(mode=0o700, exist_ok=True)",
+          "new": "        if not require_current_schema:\n            self.assets_dir.mkdir(mode=0o700, exist_ok=True)",
+          "oldCount": 1,
+          "newCount": 2
+        },
+        {
+          "oldLine": 172,
+          "newLine": 180,
+          "old": "        with exclusive_writer(self.root):\n            self._check_database_paths()\n            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:",
+          "new": "        storage_options = {'require_existing_schema': True} if require_current_schema else {}\n        with exclusive_writer(self.root):\n            self._check_database_paths()\n            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION,\n                                 **storage_options)) as storage:",
+          "oldCount": 3,
+          "newCount": 5
+        }
+      ],
+      "full_inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "preimage": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "successor": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd",
+      "hunks": [
+        {
+          "oldLine": 175,
+          "newLine": 175,
+          "old": "    def __init__(self, path, *, schema_version=None):\n        if schema_version is not None and (type(schema_version) is not int or schema_version not in SCHEMAS):\n            raise ValueError('unsupported schema version')\n        self.db = sqlite3.connect(path, isolation_level=None, timeout=5)",
+          "new": "    def __init__(self, path, *, schema_version=None, require_existing_schema=False):\n        if schema_version is not None and (type(schema_version) is not int or schema_version not in SCHEMAS):\n            raise ValueError('unsupported schema version')\n        if type(require_existing_schema) is not bool or (require_existing_schema and schema_version is None):\n            raise ValueError('Existing-schema admission requires an explicit schema version and boolean.')\n        if require_existing_schema:\n            # Check the version on this same guarded connection. SQLite refuses\n            # a missing file; this path cannot initialize or migrate a catalog.\n            self.db = sqlite3.connect(Path(path).absolute().as_uri() + '?mode=rw',\n                                      uri=True, isolation_level=None, timeout=5)\n        else:\n            self.db = sqlite3.connect(path, isolation_level=None, timeout=5)",
+          "oldCount": 4,
+          "newCount": 12
+        },
+        {
+          "oldLine": 186,
+          "newLine": 194,
+          "old": "",
+          "new": "                if require_existing_schema and version != schema_version:\n                    raise ValueError('Existing database must already use the required schema; migration is disabled.')",
+          "oldCount": 0,
+          "newCount": 2
+        }
+      ],
+      "full_inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "preimage": "2652eedbba305e66b046647051a5274f3eca682f",
+      "successor": "27525fee97bb575ed4c32ce35b137cc5abdb657e",
+      "hunks": [
+        {
+          "oldLine": 251,
+          "newLine": 251,
+          "old": "    \"\"\"Recover only a fresh publication from this stopped child, without replay.\"\"\"",
+          "new": "    \"\"\"Recover stopped writes; report only this child's fresh publication.\"\"\"",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 256,
+          "newLine": 256,
+          "old": "    if candidate is None:\n        return None\n    if (record.get('attempt') != attempt or not isinstance(candidate, dict)",
+          "new": "    if record.get('attempt') != attempt:\n        raise ValueError('Import publication attempt changed.')\n    if candidate is not None and (not isinstance(candidate, dict)",
+          "oldCount": 3,
+          "newCount": 3
+        },
+        {
+          "oldLine": 271,
+          "newLine": 271,
+          "old": "    app = LibraryApp(root)",
+          "new": "    # The supervisor reaches this point only after its native family is quiet.\n    # A transaction may have spilled before any publication candidate existed.\n    # Recover through the same exclusive writer, refusing creation or migration.\n    app = LibraryApp(root, require_current_schema=True)\n    if candidate is None:\n        return None",
+          "oldCount": 1,
+          "newCount": 6
+        }
+      ],
+      "full_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_publication_boundary.py",
+      "preimage": "d25115fc38941535341d2c255e1729b671408d52",
+      "successor": "04ebf188f6b1f3908a2cd610c3dbb26289d16771",
+      "hunks": [
+        {
+          "oldLine": 367,
+          "newLine": 367,
+          "old": "",
+          "new": "def _hot_publication_barrier(monkeypatch, marker, database, *, crash):\n    \"\"\"Pause a real publisher after SQLite has spilled its uncommitted pages.\"\"\"\n    launch = capture_process.start_owned_process\n    processes = []\n\n    def start(command, *args, **kwargs):\n        if isinstance(command, list) and '-c' in command:\n            index = command.index('-c') + 1\n            anchor = \"runpy.run_module('carr_library.ingest.worker',run_name='__main__')\"\n            if anchor in command[index]:\n                body = [\n                    \"def stop_after_stage(self, *args, **kwargs):\",\n                    \"    self.db.execute('PRAGMA cache_size=1')\",\n                    \"    self.db.execute('PRAGMA cache_spill=ON')\",\n                    \"    result = original_stage(self, *args, **kwargs)\",\n                    \"    journal = Path(\" + repr(str(database) + '-journal') + \")\",\n                    \"    assert journal.stat().st_size > 512\",\n                    \"    with journal.open('rb') as incoming:\",\n                    \"        assert incoming.read(8) != bytes(8)\",\n                    \"    ready = Path(\" + repr(str(marker)) + \")\",\n                    \"    pending = ready.with_name(ready.name + '.pending')\",\n                    \"    pending.write_text('uncommitted SQLite publication', encoding='utf-8')\",\n                    \"    pending.replace(ready)\",\n                    \"    os._exit(17)\" if crash else \"    time.sleep(60)\",\n                    \"    return result\",\n                ]\n                hook = (\"import os,time; from pathlib import Path; \"\n                        \"from carr_library import application as product; \"\n                        \"original_stage=product.Storage.stage_revision; exec(\"\n                        + repr(\"\\n\".join(body))\n                        + \"); product.Storage.stage_revision=stop_after_stage; \")\n                command = list(command)\n                command[index] = command[index].replace(anchor, hook + anchor)\n                process = launch(command, *args, **kwargs)\n                processes.append(process)\n                return process\n        return launch(command, *args, **kwargs)\n\n    monkeypatch.setattr(capture_process, 'start_owned_process', start)\n    return processes\n\n\n@pytest.mark.parametrize('stop', ('cancel', 'timeout', 'crash'))\ndef test_stopped_publication_rolls_back_hot_journal_before_readonly_browse_and_resume(\n        tmp_path, monkeypatch, stop):\n    import sqlite3\n    from carr_library.ingest.streamed_text import TextProfile\n\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Interrupted SQLite writer')\n    source = tmp_path / 'original.txt'\n    original = '\\f'.join('retained railway segment %d ' % number + 'x' * 8192\n                         for number in range(32)).encode('utf-8')\n    source.write_bytes(original)\n    before = app.database.read_bytes()\n    marker = tmp_path / 'staged-before-publication-receipt'\n    observed = []\n    reconcile = worker._reconcile_publication\n    with monkeypatch.context() as scoped:\n        processes = _hot_publication_barrier(scoped, marker, app.database, crash=stop == 'crash')\n\n        def inspect_stopped(root, request_id, attempt, **options):\n            assert marker.is_file()\n            assert len(processes) == 1 and processes[0].poll() is not None\n            record = worker.load_request(root, request_id)\n            assert record['attempt'] == attempt and record.get('publication_candidate') is None\n            journal = Path(str(app.database) + '-journal')\n            database_bytes, journal_bytes = app.database.read_bytes(), journal.read_bytes()\n            assert len(journal_bytes) > 512 and journal_bytes[:8] != bytes(8)\n            # This counterfactual uses the unchanged real read-only application\n            # path. A synthetic result or a merely existing journal cannot pass.\n            with pytest.raises(sqlite3.OperationalError) as failure:\n                with app.read(workspace):\n                    pass\n            assert failure.value.sqlite_errorcode == sqlite3.SQLITE_READONLY_ROLLBACK\n            assert app.database.read_bytes() == database_bytes\n            assert journal.read_bytes() == journal_bytes\n            observed.append((request_id, attempt))\n            return reconcile(root, request_id, attempt, **options)\n\n        scoped.setattr(worker, '_reconcile_publication', inspect_stopped)\n        if stop == 'timeout':\n            monotonic = time.monotonic\n            scoped.setattr(worker, 'time', SimpleNamespace(\n                monotonic=lambda: monotonic() + (100 if marker.exists() else 0),\n                sleep=time.sleep))\n        result = app.import_file(workspace, source, source_profile=TextProfile(),\n            cancelled=lambda: stop == 'cancel' and marker.exists(), timeout=30)\n\n    assert result['state'] == {'cancel': 'cancelled', 'timeout': 'timed_out', 'crash': 'failed'}[stop]\n    assert len(observed) == 1 and observed[0][0] == result['request_id']\n    assert 'recovered_publication' not in result\n    assert app.browse(workspace) == ()\n    assert app.database.read_bytes() == before\n    with app.read(workspace) as db:\n        assert db.execute('PRAGMA query_only').fetchone()[0] == 1\n        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0\n        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0\n    record = worker.load_request(app.root, result['request_id'])\n    assert record['job'] and record['asset_sha256'] == sha256(original).hexdigest()\n    retained = app.assets.resolve(record['asset_sha256'])\n    assert retained.read_bytes() == original and source.read_bytes() == original\n    source.unlink()\n    resumed = app.resume_import(workspace, result['request_id'])\n    assert resumed['state'] == 'complete' and resumed['id'] == record['job']\n    assert resumed['completed'] == resumed['total'] == 32\n    assert retained.read_bytes() == original\n    with app.read(workspace) as db:\n        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1\n        receipt = db.execute('SELECT request_id FROM import_publication WHERE revision=?',\n                             (resumed['id'],)).fetchone()\n        assert tuple(receipt) == (result['request_id'],)\n\n\ndef _request_without_publication(tmp_path):\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Stopped request admission')\n    record = worker.prepare_request(app.root, workspace, source_file(tmp_path, 'txt'),\n        dict(title=None, authors=(), language=None, edition=None, volume=None,\n             collections=(), work_id=None, edition_id=None), Config())\n    attempt = uuid4().hex\n    worker.record_progress(app.root, record['request_id'], attempt=attempt,\n                           publication_candidate=None)\n    record = worker.load_request(app.root, record['request_id'])\n    return app, record, attempt\n\n\n@pytest.mark.parametrize('replacement', ('missing', 'legacy4', 'legacy5'))\ndef test_stopped_recovery_cannot_create_or_migrate_at_actual_writer_boundary(\n        tmp_path, monkeypatch, replacement):\n    from contextlib import closing, contextmanager\n    import os\n    import sqlite3\n    from carr_library import application\n    from carr_library.storage.revisions import Storage\n\n    app, record, attempt = _request_without_publication(tmp_path)\n    previous_version = 5 if replacement == 'legacy5' else 4\n    previous = tmp_path / ('actual-schema-' + str(previous_version) + '.sqlite')\n    with closing(Storage(previous, schema_version=previous_version)) as storage:\n        storage.check()\n    previous_bytes = previous.read_bytes()\n    writer = application.exclusive_writer\n    entered = []\n\n    @contextmanager\n    def change_under_writer(*args, **kwargs):\n        with writer(*args, **kwargs) as owner:\n            entered.append(True)\n            app.database.unlink()\n            if replacement != 'missing':\n                os.replace(previous, app.database)\n            yield owner\n\n    monkeypatch.setattr(application, 'exclusive_writer', change_under_writer)\n    expected = sqlite3.OperationalError if replacement == 'missing' else ValueError\n    with pytest.raises(expected):\n        worker._reconcile_publication(app.root, record['request_id'], attempt, initial=record)\n    assert entered == [True]\n    assert worker.load_request(app.root, record['request_id']) == record\n    assert not Path(str(app.database) + '-journal').exists()\n    if replacement == 'missing':\n        assert not app.database.exists()\n    else:\n        assert app.database.read_bytes() == previous_bytes\n        with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True)) as db:\n            assert db.execute('PRAGMA user_version').fetchone()[0] == previous_version\n\n\ndef test_stopped_recovery_obeys_existing_live_writer_ownership(tmp_path):\n    from carr_library.ingest.writer_guard import WriterBusy, exclusive_writer\n\n    app, record, attempt = _request_without_publication(tmp_path)\n    before = app.database.read_bytes()\n    with exclusive_writer(app.root):\n        with pytest.raises(WriterBusy):\n            worker._reconcile_publication(app.root, record['request_id'], attempt, initial=record)\n        assert app.database.read_bytes() == before\n    assert worker._reconcile_publication(\n        app.root, record['request_id'], attempt, initial=record) is None\n    assert app.database.read_bytes() == before\n    assert worker.load_request(app.root, record['request_id']) == record\n\n\n@pytest.mark.parametrize('kind', ('directory', 'hardlink'))\ndef test_stopped_recovery_preserves_foreign_journal_objects(tmp_path, kind):\n    import os\n    from carr_library.ingest.writer_guard import WriterGuardError\n\n    app, record, attempt = _request_without_publication(tmp_path)\n    before = app.database.read_bytes()\n    journal = Path(str(app.database) + '-journal')\n    foreign = tmp_path / 'foreign-journal-bytes'\n    foreign.write_bytes(b'not a SQLite recovery journal')\n    if kind == 'directory':\n        journal.mkdir()\n    else:\n        os.link(foreign, journal)\n    with pytest.raises(WriterGuardError):\n        worker._reconcile_publication(app.root, record['request_id'], attempt, initial=record)\n    assert app.database.read_bytes() == before\n    assert foreign.read_bytes() == b'not a SQLite recovery journal'\n    assert journal.is_dir() if kind == 'directory' else journal.stat().st_nlink == 2\n    assert worker.load_request(app.root, record['request_id']) == record\n\n\n@pytest.mark.parametrize('change', ('attempt', 'candidate'))\ndef test_stopped_recovery_validates_attempt_and_candidate_before_writer_admission(\n        tmp_path, monkeypatch, change):\n    from carr_library import application\n\n    app, record, attempt = _request_without_publication(tmp_path)\n    database_before = app.database.read_bytes()\n    original = Path(record['source']).read_bytes()\n    if change == 'attempt':\n        attempt = uuid4().hex\n    else:\n        record['publication_candidate'] = {'attempt': attempt}\n        worker._store(app.root, record['request_id'], record)\n    saved_request = worker.load_request(app.root, record['request_id'])\n    admitted = []\n\n    def forbidden(*args, **kwargs):\n        admitted.append(True)\n        raise AssertionError('An invalid stopped request reached writer admission.')\n\n    monkeypatch.setattr(application, 'LibraryApp', forbidden)\n    with pytest.raises(ValueError, match='publication'):\n        worker._reconcile_publication(\n            app.root, record['request_id'], attempt, initial=saved_request)\n    assert admitted == []\n    assert app.database.read_bytes() == database_before\n    assert Path(record['source']).read_bytes() == original\n    assert worker.load_request(app.root, record['request_id']) == saved_request\n\n\n@pytest.mark.parametrize('scope', ('application', 'storage'))\ndef test_stopped_recovery_admission_requires_explicit_boolean_before_creating_paths(\n        tmp_path, scope):\n    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Storage\n\n    target = tmp_path / ('not-created-' + scope)\n    with pytest.raises(ValueError, match='explicit.*boolean'):\n        if scope == 'application':\n            LibraryApp(target, require_current_schema=1)\n        else:\n            Storage(target, schema_version=CURRENT_SCHEMA_VERSION,\n                    require_existing_schema=1)\n    assert not target.exists()\n\n\ndef test_stopped_recovery_keeps_current_v6_schema_fingerprint_strict(tmp_path):\n    from contextlib import closing\n    import sqlite3\n    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION\n\n    app, record, attempt = _request_without_publication(tmp_path)\n    with closing(sqlite3.connect(app.database)) as db:\n        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION\n        assert db.execute(\"SELECT 1 FROM sqlite_master WHERE type='index' \"\n                          \"AND name='page_descriptor_inventory'\").fetchone() == (1,)\n        db.execute('DROP INDEX page_descriptor_inventory')\n        db.commit()\n    changed = app.database.read_bytes()\n    original = Path(record['source']).read_bytes()\n    with pytest.raises(ValueError, match='schema'):\n        worker._reconcile_publication(\n            app.root, record['request_id'], attempt, initial=record)\n    assert app.database.read_bytes() == changed\n    assert Path(record['source']).read_bytes() == original\n    assert worker.load_request(app.root, record['request_id']) == record\n    assert not Path(str(app.database) + '-journal').exists()\n",
+          "oldCount": 0,
+          "newCount": 273
+        }
+      ],
+      "full_inverse_exact": true
+    }
+  ]
+}

@@ -115,7 +115,7 @@ def request_identity(record):
                  workspace=record['workspace'], metadata=record['metadata'],
                  config=record['config'], expected_manifest=record.get('expected_manifest'),
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
-    if record['version'] >= 2:
+    if record['version'] >= 2 or 'source_profile' in record:
         value['source_profile'] = record.get('source_profile')
     result = _canonical(_request(value))
     if len(result.encode('utf-8')) > MAX_IDENTITY:

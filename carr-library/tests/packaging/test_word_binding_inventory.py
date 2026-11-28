@@ -26,7 +26,7 @@ def bundle_builder():
     return module
 
 
-@pytest.mark.parametrize("prefix,count", [("windows", 19), ("windows-semantic", 55)])
+@pytest.mark.parametrize("prefix,count", [("windows", 22), ("windows-semantic", 57)])
 def test_exact_optional_binding_lock_graph_and_profiles(prefix, count):
     manifest = declaration()
     pins = bundle_builder().read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))

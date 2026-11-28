@@ -1,0 +1,57 @@
+2026-11-28T20:19:53.9232861Z PASS: opening the native host creates no provider operation or credential read
+2026-11-28T20:19:53.9361084Z PASS: cancel-review: actual native controls expose distinct spoken names
+2026-11-28T20:19:53.9494287Z PASS: native input Cancel starts no worker, provider request or ledger
+2026-11-28T20:19:53.9598295Z PASS: existing Settings selector exposes only the explicit STT profile
+2026-11-28T20:19:53.9737894Z PASS: approved-review: actual native controls expose distinct spoken names
+2026-11-28T20:19:53.9744622Z PASS: approved-review: actual native fields retain the explicitly selected task
+2026-11-28T20:19:54.8164130Z PASS: review and paid phases use the existing host worker off the GUI thread
+2026-11-28T20:19:54.8164895Z PASS: one explicit hash and cost confirmation authorizes one synthetic request
+2026-11-28T20:19:54.8165710Z PASS: the actual create-only result binds source, model and requested language
+2026-11-28T20:19:54.8166431Z PASS: bounded provider text and estimated word times remain review data
+2026-11-28T20:19:54.8167226Z PASS: live reservation and completed existing ledger use the same operation identity
+2026-11-28T20:19:54.8391632Z PASS: native completion restores host controls and releases admission
+2026-11-28T20:19:54.8394102Z PASS: successful export leaves no intermediate provider result
+2026-11-28T20:19:54.8514423Z PASS: changed-source: actual native controls expose distinct spoken names
+2026-11-28T20:19:54.8519596Z PASS: changed-source: actual native fields retain the explicitly selected task
+2026-11-28T20:19:55.3777810Z PASS: post-review source change is refused before any additional charge
+2026-11-28T20:19:55.4528344Z PASS: resource-cancel: actual native controls expose distinct spoken names
+2026-11-28T20:19:55.4532559Z PASS: resource-cancel: actual native fields retain the explicitly selected task
+2026-11-28T20:19:55.5730538Z PASS: native host Cancel revokes queued review without approval or credential access
+2026-11-28T20:19:55.6204056Z PASS: cancelled review retains the unrelated live reservation
+2026-11-28T20:19:55.6673190Z PASS: cancelled review leaves no resource lease after the unrelated owner exits
+2026-11-28T20:19:55.6793339Z PASS: destroy-form: actual native controls expose distinct spoken names
+2026-11-28T20:19:55.6848683Z PASS: direct native form Destroy cannot revive approval or start a worker
+2026-11-28T20:19:55.9905879Z PASS: destroy-waiting-host: actual native controls expose distinct spoken names
+2026-11-28T20:19:55.9909879Z PASS: destroy-waiting-host: actual native fields retain the explicitly selected task
+2026-11-28T20:19:56.1525315Z PASS: direct native host Destroy cancels and joins its same queued worker
+2026-11-28T20:19:56.1986986Z PASS: destroyed owner leaves no admitted transcription reservation
+2026-11-28T20:19:56.1987572Z PASS: the only successful source and derivative remain exact
+2026-11-28T20:19:56.1987989Z PASS: all native check identities are distinct
+2026-11-28T20:19:56.3015607Z [31;1mTraceback (most recent call last):[0m
+2026-11-28T20:19:56.3056789Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 632, in _rmtree_unsafe[0m
+2026-11-28T20:19:56.3077189Z [31;1m    os.unlink(fullname)[0m
+2026-11-28T20:19:56.3087455Z [31;1mPermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-native-provider-stt-xt2n30lq\\library\\api-operations.sqlite'[0m
+2026-11-28T20:19:56.3099030Z [31;1m[0m
+2026-11-28T20:19:56.3105581Z [31;1mDuring handling of the above exception, another exception occurred:[0m
+2026-11-28T20:19:56.3113782Z [31;1m[0m
+2026-11-28T20:19:56.3122992Z [31;1mTraceback (most recent call last):[0m
+2026-11-28T20:19:56.3130109Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_provider_transcription_smoke.py", line 415, in <module>[0m
+2026-11-28T20:19:56.3133120Z [31;1m    raise SystemExit(main())[0m
+2026-11-28T20:19:56.3140704Z [31;1m                     ^^^^^^[0m
+2026-11-28T20:19:56.3144943Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_provider_transcription_smoke.py", line 398, in main[0m
+2026-11-28T20:19:56.3148298Z [31;1m    temporary.cleanup()[0m
+2026-11-28T20:19:56.3152139Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 947, in cleanup[0m
+2026-11-28T20:19:56.3155773Z [31;1m    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)[0m
+2026-11-28T20:19:56.3170767Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 929, in _rmtree[0m
+2026-11-28T20:19:56.3172246Z [31;1m    _shutil.rmtree(name, onerror=onerror)[0m
+2026-11-28T20:19:56.3176755Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 787, in rmtree[0m
+2026-11-28T20:19:56.3180169Z [31;1m    return _rmtree_unsafe(path, onerror)[0m
+2026-11-28T20:19:56.3183620Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-11-28T20:19:56.3187523Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 629, in _rmtree_unsafe[0m
+2026-11-28T20:19:56.3190886Z [31;1m    _rmtree_unsafe(fullname, onerror)[0m
+2026-11-28T20:19:56.3194532Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 634, in _rmtree_unsafe[0m
+2026-11-28T20:19:56.3198543Z [31;1m    onerror(os.unlink, fullname, sys.exc_info())[0m
+2026-11-28T20:19:56.3202155Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 893, in onerror[0m
+2026-11-28T20:19:56.3205569Z [31;1m    _os.unlink(path)[0m
+2026-11-28T20:19:56.3210271Z [31;1mPermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-native-provider-stt-xt2n30lq\\library\\api-operations.sqlite'[0m
+2026-11-28T20:19:56.3511076Z ##[error]Process completed with exit code 1.

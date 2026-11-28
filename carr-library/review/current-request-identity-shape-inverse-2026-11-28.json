@@ -1,0 +1,28 @@
+{
+  "schema": "carr-exact-component-inverse/1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "before_git_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+      "after_git_blob": "4eabec87869d531e42ab99d839f84b0421f19174",
+      "inverse": {
+        "find": "    if record['version'] >= 2 or 'source_profile' in record:\n        value['source_profile'] = record.get('source_profile')\n",
+        "replace": "    if record['version'] >= 2:\n        value['source_profile'] = record.get('source_profile')\n"
+      },
+      "before_sha256": "1e7048955118ae66f689a90f71f879992d276ee7c84a3978808b84375ed003c8",
+      "after_sha256": "60cd3f578628b057f5649f936f49b97cb624bddf2161aefdb2fac04d3de0bbae"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "before_git_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "after_git_blob": "6b4a6c1d613ab8d8e05e6759f10a6f24a7f723ac",
+      "inverse": {
+        "remove_suffix": "\n\n\ndef _publication_identity_record(tmp_path, profile=None):\n    from carr_library.ingest.worker import _request_record\n    source = tmp_path / ('source.pdf' if profile is None else 'source' + profile.suffix)\n    metadata = dict(title='Exact profile identity', authors=[], language=None,\n                    edition=None, volume=None, collections=[], work_id='work', edition_id='edition')\n    return _request_record(tmp_path / 'library', 'workspace', source, metadata,\n                           Config(), 'a' * 32, source_profile=profile)\n\n\n@pytest.mark.parametrize('profile,version', [\n    (None, 1), (TextProfile(1024), 2), (LargeTextProfile(1024), 3), (PdfProfile(1024), 3)],\n    ids=['legacy-pdf', 'streamed-text', 'large-text', 'file-pdf'])\ndef test_publication_identity_preserves_legitimate_request_bytes(tmp_path, profile, version):\n    from carr_library.ingest.publication_identity import PublicationAttempt, request_identity\n    record = _publication_identity_record(tmp_path, profile)\n    original = json.dumps(record, ensure_ascii=False, sort_keys=True)\n    expected = dict(version=version, request_id='a' * 32,\n        data_dir=str((tmp_path / 'library').resolve()), workspace='workspace',\n        source=str((tmp_path / ('source.pdf' if profile is None else 'source' + profile.suffix)).absolute()),\n        metadata=dict(title='Exact profile identity', authors=[], language=None,\n                      edition=None, volume=None, collections=[], work_id='work', edition_id='edition'),\n        config=json.loads(json.dumps(config_dict(Config()))), expected_manifest=None,\n        pinned_asset=None, resume_job=None)\n    if profile is not None:\n        expected['source_profile'] = profile.to_dict()\n    identity = request_identity(record)\n    assert identity == json.dumps(expected, ensure_ascii=False, sort_keys=True,\n                                  separators=(',', ':'), allow_nan=False)\n    assert PublicationAttempt('b' * 32, identity).request() == expected\n    assert json.dumps(record, ensure_ascii=False, sort_keys=True) == original\n    assert not (tmp_path / 'library').exists()\n\n\n@pytest.mark.parametrize('profile', [TextProfile(1024), LargeTextProfile(1024), PdfProfile(1024)],\n                         ids=['streamed-text', 'large-text', 'file-pdf'])\ndef test_publication_identity_direct_helper_refuses_profile_downgrade(tmp_path, profile):\n    from carr_library.ingest.publication_identity import request_identity\n    record = _publication_identity_record(tmp_path, profile)\n    original_identity = request_identity(record)\n    forged = dict(record, version=1)\n    original_forged = json.dumps(forged, ensure_ascii=False, sort_keys=True)\n    with pytest.raises(ValueError, match='schema'):\n        request_identity(forged)\n    assert json.dumps(forged, ensure_ascii=False, sort_keys=True) == original_forged\n    assert request_identity(record) == original_identity\n    assert not (tmp_path / 'library').exists()\n\n\n@pytest.mark.parametrize('profile_value', [None, False, {}], ids=['null', 'false', 'empty-mapping'])\ndef test_publication_identity_refuses_explicit_profile_presence_on_legacy_request(tmp_path, profile_value):\n    from carr_library.ingest.publication_identity import request_identity\n    legacy = _publication_identity_record(tmp_path)\n    original_identity = request_identity(legacy)\n    forged = dict(legacy, source_profile=profile_value)\n    original_forged = json.dumps(forged, ensure_ascii=False, sort_keys=True)\n    with pytest.raises(ValueError, match='schema'):\n        request_identity(forged)\n    assert json.dumps(forged, ensure_ascii=False, sort_keys=True) == original_forged\n    assert request_identity(legacy) == original_identity\n    assert not (tmp_path / 'library').exists()\n"
+      },
+      "before_sha256": "ab1d712e68cb22765b227a7ead66c0e36883db26a2d3a2b2530ac3df47b600d0",
+      "after_sha256": "f06517f6d8949324e1aad9eef9ea4c5710278c3427f1f4fa6b1fd452a4db3e8e"
+    }
+  ],
+  "verification": "All source bytes reconstruct exactly; removing only the appended test suffix recovers the complete old test file."
+}

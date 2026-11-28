@@ -1,0 +1,216 @@
+{
+  "schema": "carr-current-calibre-private-input-live-stage-review/1",
+  "recorded_at": "2026-11-28 20:05:54 UTC",
+  "qualification": "HOLD_SOURCE_REVIEWED_NOT_RUN",
+  "base": {
+    "commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38"
+  },
+  "source_tree": "153a1fbfd92de0cbe0a9b7622d843d43b22adb7d",
+  "prerequisite": {
+    "tree": "f2a89c3969ac48213fc84e4edcc63693ca65f8e9",
+    "scope": "Apply the separate exact optional-author-line version parser first. This component's calibre.py preimage is 7c3d56910b1b192a84841fbad9f62e59868df73d; its other four preimages are exact frozen-base blobs.",
+    "version_parser_tests_planned": 71,
+    "version_parser_execution": "NOT_RUN"
+  },
+  "reuse": {
+    "pull_request": 211,
+    "head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "tree": "358d58b287602f8f646770d43ede1c22c47b7ecf",
+    "method": "The three final source and two appended test blobs are exact selected donor blobs, read against current owners and exact current preimages. No donor Reader, storage/schema, corpus profile, workflow or resource-limit changes are included.",
+    "bounded_comparison": {
+      "tree": "68f7412ad6a0be0d72ae9733c456af07b5e6e8ef",
+      "review_blob": "ca495e8937c343c49ff0a6d34c20bf6655781bad"
+    }
+  },
+  "actual_prior_evidence": [
+    {
+      "kind": "separately retained donor receipt, not execution of this component",
+      "blob": "6fad5e5ec445d82d8eadff63e018b2ed66fbe2e8",
+      "head": "9d9fa718dbc595e044064cd146029de6ead70714",
+      "run": 46161094496,
+      "scope": "The observed 84-byte version response and CHM open failure motivated the separate parser and private-input investigation. The response and failure do not prove this component's execution or every causal detail."
+    },
+    {
+      "kind": "separately retained donor receipt, not execution of this component",
+      "blob": "4b9d47e98f57a0fa958ba1a2a9001efc028f244e",
+      "head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "run": 46163139557,
+      "scope": "Selected Calibre worker reported the missing-project-directory refusal. The retained receipt does not expose the inner line; live-directory race handling is supported by the source/test boundary, not an invented historical stack."
+    }
+  ],
+  "files": [
+    {
+      "kind": "calibre",
+      "before": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "after": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+      "before_utf8_bytes": 17264,
+      "after_utf8_bytes": 21138,
+      "before_sha256": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703",
+      "after_sha256": "9881692251b8f3b393b0d0745b622073f5ed2476af79da3b9c64698a9e4c4ea1",
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "baseline_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "line_hunk_count": 6,
+      "readback": "EXACT",
+      "inverse_verified": "Full after-to-before text reconstruction exact"
+    },
+    {
+      "kind": "office",
+      "before": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+      "after": "789b362329970564229bc9dc669c57059953c28a",
+      "before_utf8_bytes": 18797,
+      "after_utf8_bytes": 22617,
+      "before_sha256": "3bff5d3d69f02f61f94bdbb724188868dff431cf53c56026167128d26aff7deb",
+      "after_sha256": "cfd82350b39671738663f528c445ff22054edbda9a09b968d242e093c9c8a873",
+      "path": "carr-library/src/carr_library/conversion/office.py",
+      "baseline_blob": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+      "line_hunk_count": 5,
+      "readback": "EXACT",
+      "inverse_verified": "Full after-to-before text reconstruction exact"
+    },
+    {
+      "kind": "service",
+      "before": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "after": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "before_utf8_bytes": 19638,
+      "after_utf8_bytes": 19869,
+      "before_sha256": "c894deecbba7d6985025a603b3e7caa559de2231703d8b3713d20d82550d656f",
+      "after_sha256": "4b8c4672e4abfef4810541492c76aa4d07fb788afb42daebcd5475fd7c03e801",
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "baseline_blob": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "line_hunk_count": 2,
+      "readback": "EXACT",
+      "inverse_verified": "Full after-to-before text reconstruction exact"
+    },
+    {
+      "kind": "owner_tests",
+      "before": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+      "after": "76c0364e1746edce551ae307276ee8cc5a33e403",
+      "before_utf8_bytes": 8096,
+      "after_utf8_bytes": 26624,
+      "before_sha256": "92c7dd9e886868e96237888779f3d1336aa7feea72147c22c2beda45e10743f4",
+      "after_sha256": "c451d872d46fbc3dc8f900737045b9eb2af95c806b61ad60ae39ebd4b225f614",
+      "old_prefix_exact": true,
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "baseline_blob": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+      "line_hunk_count": 1,
+      "readback": "EXACT",
+      "inverse_verified": "Full after-to-before text reconstruction exact"
+    },
+    {
+      "kind": "office_tests",
+      "before": "9ce6ac8f01821fe315f39c4a99d3cc80f89e1812",
+      "after": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "before_utf8_bytes": 9082,
+      "after_utf8_bytes": 42720,
+      "before_sha256": "87c9afc3355526eb515a4363a491b1b4f2614ec95d1fe22ffad97a80f98d3091",
+      "after_sha256": "8798ae560f74838b8f665872a7751ba52b9fa630e3e211847ed05203023cf504",
+      "old_prefix_exact": true,
+      "path": "carr-library/tests/conversion/test_office_selection.py",
+      "baseline_blob": "9ce6ac8f01821fe315f39c4a99d3cc80f89e1812",
+      "line_hunk_count": 1,
+      "readback": "EXACT",
+      "inverse_verified": "Full after-to-before text reconstruction exact"
+    }
+  ],
+  "source_contract": [
+    "The existing ConversionService still validates and copies the original through verified_reader bound to its identity; that original reader closes after copying. Its unchanged final original identity/hash check occurs before either derivative is published. No new claim is made that an original data handle remains open throughout native conversion.",
+    "Only the fixed private absolute source.<enabled suffix> gains private_input_lease. Strict hash, byte cap, single-link regular-file and expected identity admission remains before yielding.",
+    "On Windows the private lease retains the existing noninheritable OPEN_REPARSE_POINT descriptor with FILE_READ_ATTRIBUTES. This metadata-only handle permits the selected CHM exclusive data reader. It does not exclude other writers or deletion.",
+    "The retained private descriptor and current named path must retain exact stat identity; native FileBasicInfo ChangeTime is checked through the existing helper. Fresh bounded full payload hashes and cancellation checks run before and after normal native completion. A body failure cannot publish.",
+    "The selected Calibre executable/core retain their existing verified data readers. The parent service's unchanged _invoke waits the complete owned native family via _stop/stop_owned_process before private/core leases and staging can be released. No new process owner, worker, thread or cleanup route is introduced.",
+    "Live Office/Calibre stage observations use fresh metadata instead of opening an active Windows writer for payload reads. Noninheritable descriptor ownership, close-on-error, regular-file/single-link/reparse and exact parent/root identity checks remain.",
+    "Only the exact built-in missing-directory ValueError in live mode is considered for normalization, and only after fresh non-following absence and safe-ancestor checks. Reappearance, other types, aliases, permissions, unrelated errors and strict mode retain refusals.",
+    "Entry, depth, byte, log and absolute native deadlines remain unchanged. Prelaunch and post-leader staging checks remain strict; final output/provenance checks and nonoverwriting publication remain unchanged."
+  ],
+  "unchanged_owner_bindings": [
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "blob": "2652eedbba305e66b046647051a5274f3eca682f",
+      "seam": "_invoke and _stop: complete owner settled before returned result and ExitStack release"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "seam": "stop_owned_process retains existing causal cleanup and synchronously waits it before caller resources unwind"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "seam": "regular_file, verified_reader, file_identity, _windows_descriptor"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "seam": "stream_change_time observes FileBasicInfo on the retained native handle"
+    }
+  ],
+  "planned_tests": [
+    {
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "old_cases": 11,
+      "added_cases": 15,
+      "total_cases": 26,
+      "old_prefix_preserved": true,
+      "scope": "Real exclusive-reader child; unchanged-byte/hash/identity/native ChangeTime checks; same-byte write/replacement controls; malformed binding/alias/type controls; final cancellation; controlled actual-service publication refusal; actual live/strict stage child cases. Synthetic file bytes do not qualify CHM fidelity."
+    },
+    {
+      "selector": "tests/conversion/test_office_selection.py",
+      "old_cases": 22,
+      "added_cases": 46,
+      "total_cases": 68,
+      "old_prefix_preserved": true,
+      "scope": "Actual exclusive/delete-on-close writers; changed fresh sizes; metadata owner/error closure; native alias/type/parent refusals; root replacement; unchanged finite budgets; actual child exit and strict audit; exact disappearance/reappearance/ancestor boundaries. These are ownership controls, not LibreOffice format or fidelity qualification."
+    }
+  ],
+  "planned_added_cases": 61,
+  "tests_status": "NOT_RUN. Counts and assertions are source inventory only. Windows sharing and ChangeTime outcomes require actual Windows execution; donor receipts are not transferred.",
+  "namespace": {
+    "source_package_blobs": 445,
+    "application_python_blobs": 376,
+    "declared_runtime_python_modules": 391,
+    "application_files_modified": 3,
+    "application_files_added": 0,
+    "application_files_deleted": 0,
+    "scope": "Only the three listed conversion modules change; all other source-package blobs remain exact frozen base."
+  },
+  "peers": [
+    {
+      "reviewer": "locate_project",
+      "scope": "Current CHM/private lease and service/worker lifetime; exact donor reuse, preimages, whole-file inverse and old-prefix preservation",
+      "verdict": "CLEAR_SOURCE_ONLY"
+    },
+    {
+      "reviewer": "audio_render",
+      "scope": "Office live metadata/absence/final audit plus all 46 appended Office cases; Calibre live forwarding and four real-child stage cases",
+      "verdict": "CLEAR_SOURCE_ONLY",
+      "durable_receipt": {
+        "tree": "95b2b8986f6bb64dc2e033b1f088b398d13f96e8",
+        "path": "carr-library/review/current-conversion-live-stage-peer-2026-11-28.json",
+        "blob": "58458e07ae21e6e335c6caf9705689c78a4a4d47"
+      }
+    }
+  ],
+  "official_references": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "retrieved_at": "2026-11-28 20:05:54 UTC",
+      "note": "Zero desired access can query metadata; attribute access is outside ordinary read/write/delete sharing checks. This supports metadata observation, not write exclusion."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex",
+      "retrieved_at": "2026-11-28 20:05:54 UTC",
+      "note": "The existing native helper queries FileBasicInfo on an already-open handle."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/file-access-rights-constants",
+      "retrieved_at": "2026-11-28 20:05:54 UTC",
+      "note": "FILE_READ_ATTRIBUTES provides attribute access. No new binding API was added."
+    }
+  ],
+  "limits": [
+    "No current 666 or historical donor PASS is rewritten.",
+    "No real Calibre/LibreOffice format completion, fidelity, accessibility or installed/native result is claimed by source review.",
+    "No source, workflow or product ref was advanced by this component."
+  ]
+}

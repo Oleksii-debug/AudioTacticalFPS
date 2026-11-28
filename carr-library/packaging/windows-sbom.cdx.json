@@ -40,6 +40,10 @@
       {
         "name": "carr:active-word-binding-addition",
         "value": "Manually reviewed additive inventory: comtypes 1.5.0, MIT; exact official PyPI wheel SHA256 and upstream tag source; no declared runtime dependencies. Existing uv inventory retained; this addition is not a new uv resolution. Microsoft Word is not included."
+      },
+      {
+        "name": "carr:trusted-client-profile-closure",
+        "value": "Manually reviewed additive inventory from trusted-client-dependencies.json (Windows CPython 3.11); existing pyproject trusted-client versions and admitted hashes retained. No new uv resolution. Root and enabled TUF/crypto dependency edges included."
       }
     ]
   },
@@ -425,6 +429,114 @@
           "value": "win32"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-client-tuf@7.0.1",
+      "name": "tuf",
+      "version": "7.0.1",
+      "purl": "pkg:pypi/tuf@7.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/tuf/7.0.1/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "tuf-7.0.1-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"tuf-7.0.1.dist-info/licenses/LICENSE\",\"d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9\",9694],[\"tuf-7.0.1.dist-info/licenses/LICENSE-MIT\",\"ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27\",1086]]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-client-securesystemslib@1.6.0",
+      "name": "securesystemslib",
+      "version": "1.6.0",
+      "purl": "pkg:pypi/securesystemslib@1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND CC0-1.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/securesystemslib/1.6.0/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "securesystemslib-1.6.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"securesystemslib/_vendor/ed25519/LICENSE\",\"a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499\",7048],[\"securesystemslib-1.6.0.dist-info/licenses/LICENSE\",\"6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3\",1082]]"
+        },
+        {
+          "name": "carr:enabled-crypto-backend",
+          "value": "cryptography==50.0.2; reviewed trusted-client runtime"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-client-urllib3@2.8.0",
+      "name": "urllib3",
+      "version": "2.8.0",
+      "purl": "pkg:pypi/urllib3@2.8.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/urllib3/2.8.0/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "urllib3-2.8.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"urllib3-2.8.0.dist-info/licenses/LICENSE.txt\",\"130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686\",1093]]"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -481,7 +593,12 @@
         "carr-academic-quickjs-ng@0.18.0.2",
         "cryptography-3@50.0.2",
         "py3langid@0.4.0",
-        "carr-word-comtypes@1.5.0"
+        "carr-word-comtypes@1.5.0",
+        "cffi-2@2.1.1",
+        "carr-trusted-client-tuf@7.0.1",
+        "carr-trusted-client-securesystemslib@1.6.0",
+        "carr-trusted-client-urllib3@2.8.0",
+        "pycparser-4@3.12"
       ]
     },
     {
@@ -526,6 +643,22 @@
     {
       "ref": "carr-word-comtypes@1.5.0",
       "dependsOn": []
+    },
+    {
+      "ref": "carr-trusted-client-tuf@7.0.1",
+      "dependsOn": [
+        "carr-trusted-client-securesystemslib@1.6.0",
+        "carr-trusted-client-urllib3@2.8.0"
+      ]
+    },
+    {
+      "ref": "carr-trusted-client-securesystemslib@1.6.0",
+      "dependsOn": [
+        "cryptography-3@50.0.2"
+      ]
+    },
+    {
+      "ref": "carr-trusted-client-urllib3@2.8.0"
     }
   ]
 }

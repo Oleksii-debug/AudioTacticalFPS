@@ -34,7 +34,8 @@ package metadata and the local version.
 | Runtime dependencies | Existing CPython standard library only |
 | Dictionary payload | None: all six upstream example .aff/.dic files are removed |
 
-The 17-package base lock and 53-package full lock remain unchanged. Spelling is
+The current 22-package base lock and 57-package full lock remain unchanged by
+an optional spelling build. Spelling is
 an explicit separate component, recorded in packaging/spellcheck.lock and
 packaging/spellcheck-sbom.json. A complete build that selects spelling must add
 this exact wheel before sealing its outer inventory and SBOM. It must not add
@@ -163,7 +164,7 @@ wheel kept **outside** the unchanged base wheelhouse:
 
 The builder validates the entire 224,323-byte component before reading its ZIP.
 It verifies source inventory, provenance, license and the separate lock/SBOM,
-then extends the captured base SBOM from 53 to 54 components (or core17 to18)
+then extends the captured base SBOM from 57 to 58 components (or core 22 to 23)
 without changing the original lock, SBOM or wheelhouse. The generated ordinary
 install.lock includes the exact additional pin. The full source declaration
 and MPL notice are sealed in the existing outer files inventory; no new outer

@@ -32,8 +32,8 @@ Trust boundary: approval must be independently reviewed and protected from modif
 ## Optional active Word binding
 
 Both Windows profiles additionally admit the exact `comtypes==1.5.0`
-wheel recorded in `word-com-binding.json`. The desktop inventory has 19
-dependencies and the semantic inventory has 55. All earlier pins, including
+wheel recorded in `word-com-binding.json`. The desktop inventory has 22
+dependencies and the semantic inventory has 57. All earlier pins, including
 each profile's NumPy version, are retained. The addition has no upstream
 runtime dependencies; it is a manually reviewed SBOM addition, not a new uv
 resolution. `pip --require-hashes` verifies the published wheel identity.
@@ -43,3 +43,23 @@ The Python `word` extra applies only to Windows. Microsoft Word is not
 distributed or launched by installing this binding. Binding import and API
 shape checks do not establish that a real Office session, document mutation,
 or NVDA interaction was exercised.
+
+## Installed signed-update client
+
+Both Windows profiles include the six existing `trusted-client` requirements:
+`cryptography==50.0.2`, `cffi==2.1.1`, `tuf==7.0.1`,
+`securesystemslib==1.6.0`, `urllib3==2.8.0` and `pycparser==3.12`.
+The Windows wheel identities and license members are retained in
+`trusted-client-dependencies.json`. The desktop profile adds three missing
+packages for 22 pins; the semantic profile adds two for 57. Its existing
+urllib3 pin and both admitted hashes remain unchanged.
+
+All earlier lock pins, root requirements and dependency edges remain present.
+The semantic urllib3 SBOM entry retains its original reference and marker and
+gains the reviewed hash/license metadata. Other existing component objects
+remain unchanged. This additive closure reuses the current reviewed wheels;
+it is not represented as a newly executed resolver run.
+
+The installed client has its verification dependencies available without a
+separate manual package installation. Trusted-root approval, signed release
+metadata, account policy and managed activation retain their existing gates.

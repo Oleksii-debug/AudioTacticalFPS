@@ -1,0 +1,95 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "date": "2026-11-28",
+  "scope": "Close the two read-only SQLite connections owned by the existing native provider transcription probe.",
+  "source_head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "change": {
+    "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+    "before_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+    "after_blob": "eb23fba1af5319b44508905f778912c9c32adc62",
+    "before": {
+      "sha256": "df495a1e819900846453e428d2f1965b3c3a3fbac4b9cb037f38151723a96e56",
+      "bytes": 21968
+    },
+    "after": {
+      "sha256": "b37a89567641f78be6ac3bc349b70e543298a8c57b43d35f635454e7f0079849",
+      "bytes": 21995
+    },
+    "hunks": 3,
+    "changed_lines": 3,
+    "implementation": "Import contextlib.closing and wrap exactly the two existing sqlite3.connect(...mode=ro...) query contexts. Both queries fully materialize their rows inside the context; closing releases each connection on success and exception exit."
+  },
+  "actual_failure": {
+    "run_id": 46173400713,
+    "job_id": 141066666152,
+    "head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "full_evidence_tree": "2944e42a51d030d68473fbf0beb0a69fb86b69fe",
+    "raw_path": "carr-library/review/receiving-6663-root-2026-11-28/job-141066666152/raw.log",
+    "raw_blob": "72e45a28ef4f8a26e2211e218a0369a8f9046625",
+    "raw": {
+      "sha256": "6e9ec4915d5621dbbead01c52677a4b6186bb11b1a5d4a7177bbb0849509ee95",
+      "bytes": 1087673
+    },
+    "trace_path": "carr-library/review/current-provider-transcription-probe-cleanup-trace-2026-11-28.txt",
+    "trace_blob": "dd5c6b531b3b2d4c07844bd1b30f094d1810ffff",
+    "trace": {
+      "sha256": "4b2682c9e8b30a232e028153c0b7b5168aefc14c0507f77f5a9e88a2e5ceb950",
+      "bytes": 6101
+    },
+    "trace_selection": "Contiguous original timestamped bytes from first native provider-transcription PASS line through the following process exit-code-1 line.",
+    "observed": "29 native assertion labels printed PASS, then strict TemporaryDirectory.cleanup raised WinError 32 for library/api-operations.sqlite. Final probe JSON and post-cleanup origins were not emitted; the native step failed.",
+    "scope_limit": "The printed assertions do not qualify successful cleanup or the complete native gate. This repair has not executed."
+  },
+  "cause": {
+    "probe_lines_before": [
+      146,
+      305
+    ],
+    "cleanup_line_before": 398,
+    "explanation": "sqlite3.Connection context management commits or rolls back transactions and does not close the connection. The probe's second db local remains live in main at strict cleanup. Both probe-owned read connections lacked deterministic close.",
+    "production_owner": {
+      "path": "carr-library/src/carr_library/providers.py",
+      "blob": "e85b80cdf4f50c96bb9e1245762f433419f93e0b",
+      "finding": "BudgetLedger._db already closes its actual connection in finally. No production ledger, schema, broker or ownership change is made."
+    },
+    "primary_sources": [
+      "https://docs.python.org/3.11/library/sqlite3.html#how-to-use-the-connection-context-manager",
+      "https://docs.python.org/3.11/library/contextlib.html#contextlib.closing"
+    ]
+  },
+  "preserved": {
+    "whole_file_inverse": "EXACT",
+    "lines": 416,
+    "original_queries": "EXACT",
+    "native_predicates": "EXACT",
+    "expected_unique_checks": 29,
+    "loaded_origin_count": 9,
+    "absolute_seconds": 180,
+    "watchdog_seconds": 180,
+    "strict_cleanup": "temporary.cleanup() remains unchanged and exceptions remain fatal.",
+    "native_worker_shutdown": "EXACT",
+    "no_new_cases": true,
+    "validation_basis": "The existing real native probe and its strict Windows cleanup are the regression gate; no mirror test or weakened cleanup was added.",
+    "excluded": [
+      "No sleep or garbage-collection workaround",
+      "No ignored cleanup errors or deletion retries",
+      "No provider credential or paid request",
+      "No product or runtime dependency change"
+    ]
+  },
+  "independent_peer": {
+    "reviewer": "/root/audio_render",
+    "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+    "reviewed_tree": "90b2fb9fa027bfcbd32cfc7a0ab6c48083672bbe",
+    "reviewed_blob": "eb23fba1af5319b44508905f778912c9c32adc62",
+    "scope": "Exact three-line inverse; both materialized read-only queries; unchanged native predicates, owner shutdown and 180-second bound; production ledger finally-close; Python 3.11 API semantics."
+  },
+  "validation": {
+    "full_source_blob_readback": "EXACT",
+    "full_source_tree_readback": "EXACT",
+    "literal_inverse": "EXACT",
+    "runtime": "NOT_RUN"
+  }
+}

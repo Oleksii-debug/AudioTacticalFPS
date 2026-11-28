@@ -104,7 +104,7 @@ jobs:
           & $python -m pip list --format=json | Set-Content current-completion-results/installed-packages.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($IsWindows) {
-            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(19,'2.4.6'),'windows-semantic':(55,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0' and actual['comtypes']=='1.5.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
+            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; import tuf.ngclient,securesystemslib.signer,urllib3,cryptography,cffi,pycparser; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(22,'2.4.6'),'windows-semantic':(57,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0' and actual['comtypes']=='1.5.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           "CARR_CURRENT_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
@@ -154,12 +154,12 @@ jobs:
         timeout-minutes: 20
         run: |
           $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
-          if ($suites.Count -ne 69 -or @($suites | Select-Object -Unique).Count -ne 69) { throw 'Required suite inventory differs.' }
+          if ($suites.Count -ne 74 -or @($suites | Select-Object -Unique).Count -ne 74) { throw 'Required suite inventory differs.' }
           $serialInventory = @(Get-Content scripts/ocr_acceptance_serial_suites.json -Raw | ConvertFrom-Json)
           if ($serialInventory.Count -ne 8 -or @($serialInventory | Select-Object -Unique).Count -ne 8) { throw 'OCR scheduling inventory differs.' }
           $serialSuites = @($suites | Where-Object { $_ -in $serialInventory })
           $parallelSuites = @($suites | Where-Object { $_ -notin $serialInventory })
-          if ($suites.Count -ne 69 -or @($suites | Select-Object -Unique).Count -ne 69 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
+          if ($suites.Count -ne 74 -or @($suites | Select-Object -Unique).Count -ne 74 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
           & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 3 @parallelSuites 2>&1 | Tee-Object 'current-completion-results/source-suites.txt'
           $parallelStatus = $LASTEXITCODE
           & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 1 @serialSuites 2>&1 | Tee-Object -Append 'current-completion-results/source-suites.txt'
@@ -170,12 +170,12 @@ jobs:
         timeout-minutes: 20
         run: |
           $suites = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
-          if ($suites.Count -ne 69 -or @($suites | Select-Object -Unique).Count -ne 69) { throw 'Required suite inventory differs.' }
+          if ($suites.Count -ne 74 -or @($suites | Select-Object -Unique).Count -ne 74) { throw 'Required suite inventory differs.' }
           $serialInventory = @(Get-Content scripts/ocr_acceptance_serial_suites.json -Raw | ConvertFrom-Json)
           if ($serialInventory.Count -ne 8 -or @($serialInventory | Select-Object -Unique).Count -ne 8) { throw 'OCR scheduling inventory differs.' }
           $serialSuites = @($suites | Where-Object { $_ -in $serialInventory })
           $parallelSuites = @($suites | Where-Object { $_ -notin $serialInventory })
-          if ($suites.Count -ne 69 -or @($suites | Select-Object -Unique).Count -ne 69 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
+          if ($suites.Count -ne 74 -or @($suites | Select-Object -Unique).Count -ne 74 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }
           & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 3 @parallelSuites 2>&1 | Tee-Object 'current-completion-results/installed-suites.txt'
           $parallelStatus = $LASTEXITCODE
           & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 @serialSuites 2>&1 | Tee-Object -Append 'current-completion-results/installed-suites.txt'

@@ -1,0 +1,31 @@
+{
+  "schema": "carr-literal-inverse/1",
+  "status": "MECHANICALLY_VERIFIED",
+  "date": "2026-11-28",
+  "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+  "before_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+  "after_blob": "eb23fba1af5319b44508905f778912c9c32adc62",
+  "before": {
+    "sha256": "df495a1e819900846453e428d2f1965b3c3a3fbac4b9cb037f38151723a96e56",
+    "bytes": 21968
+  },
+  "after": {
+    "sha256": "b37a89567641f78be6ac3bc349b70e543298a8c57b43d35f635454e7f0079849",
+    "bytes": 21995
+  },
+  "instructions": "Apply the following exact replacements to the successor. Assert each replacement's expected occurrence count before applying; the complete result equals the preimage byte-for-byte.",
+  "replacements": [
+    {
+      "find": "from contextlib import closing, contextmanager\n",
+      "replace": "from contextlib import contextmanager\n",
+      "expected_occurrences": 1
+    },
+    {
+      "find": "with closing(sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True)) as db:",
+      "replace": "with sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True) as db:",
+      "expected_occurrences": 2
+    }
+  ],
+  "full_preimage_recovered": true,
+  "unchanged_lines_outside_three_hunks": true
+}
