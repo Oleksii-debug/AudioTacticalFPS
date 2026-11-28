@@ -495,6 +495,7 @@ def test_helper_private_directory_cleanup_waits_for_owned_process_and_reader_set
     engine, voice = selected(pack, mode='hang-render')
     engine.timeout = 2 if cause == 'deadline' else 15
     real_start, real_temporary = engines._start_process, engines.tempfile.TemporaryFile
+    real_directory = engines.tempfile.TemporaryDirectory
     real_reader, real_rmtree = helper.verified_reader, shutil.rmtree
     processes, streams, launch_readers, attempts, locks, threads, cleanup_errors = [], [], [], [], [], [], []
     started, first_refusal, released = Event(), Event(), Event()
@@ -556,7 +557,8 @@ def test_helper_private_directory_cleanup_waits_for_owned_process_and_reader_set
             raise
 
     monkeypatch.setattr(engines, '_start_process', start)
-    monkeypatch.setattr(engines, 'tempfile', SimpleNamespace(TemporaryFile=temporary))
+    monkeypatch.setattr(engines, 'tempfile', SimpleNamespace(
+        TemporaryFile=temporary, TemporaryDirectory=real_directory))
     monkeypatch.setattr(helper, 'verified_reader', reader)
     monkeypatch.setattr(helper, 'shutil', SimpleNamespace(rmtree=remove))
     if not actual_windows:
