@@ -92,9 +92,11 @@ def installed_capture(value):
             story=binding['story'], start=offset, end=offset + len(operation['text']),
             anchor=offset, text=operation['text'], locked=False, note_index=operation['note_index']))
         offset += len(operation['text'])
-    current['document']['text'] = ''.join(row['text'] for row in value['operations']) + '\r'
-    current['document']['outside_main_sha256'] = sha256(b'\r').hexdigest()
-    current['selection'] = {'start': offset, 'end': offset, 'story': 1}
+    # Positive regeneration may create a bibliography. Put its explicit insertion
+    # point in a separate unmanaged paragraph, outside the last managed boundary.
+    current['document']['text'] = ''.join(row['text'] for row in value['operations']) + '\r\r'
+    current['document']['outside_main_sha256'] = sha256(b'\r\r').hexdigest()
+    current['selection'] = {'start': offset + 1, 'end': offset + 1, 'story': 1}
     current['metadata'] = {'schema': 'resonance-word-citations/1', 'document_id': value['document_id'],
         'revision': value['revision'], 'interchange': deepcopy(data),
         'bindings': [by_tag['resonance:cite:' + row['id']] for row in data['clusters']],

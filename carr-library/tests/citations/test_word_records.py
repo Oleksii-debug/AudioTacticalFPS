@@ -397,3 +397,30 @@ def test_unaffected_current_citations_do_not_require_an_unrelated_batch_review(t
     assert result['interchange']['references'] == records
     assert result['revision'] == current['metadata']['revision'] + 1
     model.validate_proposal(result, current)
+
+
+@pytest.mark.parametrize('position', ['start', 'inside', 'end'])
+def test_fresh_pinpoint_review_does_not_authorize_insertion_at_managed_boundaries(
+        tmp_path, monkeypatch, position):
+    from carr_library.citations import word_bridge as bridge
+    current = retained_pinpoint_pair()
+    last = current['controls'][-1]
+    point = {'start': last['start'], 'inside': last['start'] + 1,
+             'end': last['end']}[position]
+    current['selection'] = dict(start=point, end=point, story=1)
+    model.validate_capture(current)
+    records = [fixture.reference()]
+    records[0]['title'] = 'Reviewed revised edition'
+    scope = deepcopy(current['metadata']['source_scope'])
+    intent = retained_regeneration()
+    review = bridge.locator_review(current, intent, records=records, source_scope=scope)
+    assert review is not None and len(review.labels) == 2
+    assert current['metadata']['bibliography'] is None
+    before = deepcopy(current)
+    monkeypatch.setattr(bridge, 'render_interchange',
+        lambda *a, **k: pytest.fail('An unsafe bibliography insertion reached the formatting child.'))
+    with pytest.raises(ValueError, match='outside existing content controls and fields'):
+        build_proposal(current, intent, records=records,
+            preview=N(style='apa', locale='en-US'), directory=tmp_path,
+            source_scope=scope, cancelled=lambda: False, reviewed_locators=review.token)
+    assert current == before
