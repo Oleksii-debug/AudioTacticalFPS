@@ -331,7 +331,7 @@ jobs:
                   for function,count in functions.items(): expected_starts[(owner,function)]+=count
           assert sum(expected_starts.values())==summary['required_collected_cases']==733
           text=(root/'repair-source-tests.txt').read_text(encoding='utf-8-sig')
-          receipts=re.findall(r'^(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
+          receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
           assert all(row[0]=='PASS' and int(row[2])>0 and all(int(value)==0 for value in row[3:]) for row in receipts)
           assert Counter((row[1],int(row[2])) for row in receipts)==expected_suites
           assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('25','25','0')]

@@ -177,5 +177,13 @@
   "main_and_v3_function_populations_unchanged": true,
   "full_runtime_acceptance": "NOT_RUN",
   "full_platform": "NOT_QUALIFIED",
-  "refs_changed_by_source_component": false
+  "refs_changed_by_source_component": false,
+  "prelaunch_review_correction": {
+    "unlaunched_predecessor": "d4aa2f6208df9bbe0ce97d7b94ead60f4135fdbb",
+    "source_finding": "The unchanged parallel ci_check relay may append a suite verdict immediately after another suite's pytest dot. Reuse the existing main2122 boundary-aware verdict expression exactly, preserving all complete Counter and zero-failure/zero-skip predicates.",
+    "original_pattern": "receipts=re.findall(r'^(PASS|FAIL): ([^\\r\\n]+): junit_passed=(\\d+), failed=(\\d+), skipped=(\\d+), pytest_exit=(-?\\d+)$',text,re.M)",
+    "current_pattern": "receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\\r\\n]+): junit_passed=(\\d+), failed=(\\d+), skipped=(\\d+), pytest_exit=(-?\\d+)$',text,re.M)",
+    "application_or_oracle_change": false,
+    "runtime": "NOT_RUN"
+  }
 }
