@@ -6,11 +6,13 @@ on:
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
+      - .github/scripts/carr_full_bundle.ps1
   push:
     branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
+      - .github/scripts/carr_full_bundle.ps1
   workflow_dispatch:
 
 permissions:
@@ -1340,6 +1342,10 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+      - name: Require actual signed HTTPS transport within numeric loopback
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 1 tests/loopback/test_update_repository_https.py 2>&1 | tee portable-shared-results/signed-https-loopback.txt
       - name: Preserve portable source evidence
         if: always()
