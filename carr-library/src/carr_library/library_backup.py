@@ -37,7 +37,7 @@ from .ingest.restore import RestoreError
 from .ingest.writer_guard import exclusive_writer, _regular_if_present
 from .data_paths import guard_data_directory
 from .backup_files import local_path, publish_tree, optional_present
-from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE
+from .backup_capacity import capacity, manifest_capacity, MAX_MANIFEST_BYTES
 from .audio.jobs import sha256_file, file_identity, verified_reader
 from .backup_historical import (
     DIRECTORY as HISTORICAL_DIRECTORY, is_state_path as _historical_path,
@@ -1102,10 +1102,10 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             r'[0-9a-f]{64}', expected_manifest_sha256):
         raise RestoreError('independently saved manifest SHA256 required')
     size = _plain(directory / MANIFEST).st_size
-    if not 0 < size <= capacity(LARGE_SOURCE_PROFILE)['manifest']:
+    if not 0 < size <= MAX_MANIFEST_BYTES:
         raise RestoreError('manifest size limit')
     with (directory / MANIFEST).open('rb') as stream:
-        raw = stream.read(capacity(LARGE_SOURCE_PROFILE)['manifest'] + 1)
+        raw = stream.read(MAX_MANIFEST_BYTES + 1)
     if len(raw) != size or sha256(raw).hexdigest() != expected_manifest_sha256:
         raise RestoreError('manifest digest mismatch')
     try:

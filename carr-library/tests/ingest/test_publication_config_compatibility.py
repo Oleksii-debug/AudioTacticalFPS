@@ -39,7 +39,7 @@ def test_config_reader_preserves_exact_released_fields(fields):
     effective = validate_configuration(value)
     assert value == before and len(value) == fields
     assert effective.model_pack_path is None and effective.model_pack_sha256 is None
-    assert asdict(effective) == asdict(Config())
+    assert asdict(effective) == before
 
 
 @pytest.mark.parametrize('change', ['missing', 'unknown', 'half-pack', 'boolean-budget'],

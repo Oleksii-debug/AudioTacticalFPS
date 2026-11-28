@@ -1,0 +1,1137 @@
+name: Actual current-owner library corpus scale
+on:
+  push:
+    branches: [carr/canonical-library-corpus-review-20261128]
+  pull_request:
+    branches: [carr-library]
+    paths: ['carr-library/**', '.github/workflows/carr-library-scale.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: actual-library-corpus-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARR_COMPONENT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  contracts:
+    name: ${{ matrix.os }} source and isolated installed corpus-contracts
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the actual current portable package
+        id: install
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync,trusted-client]'
+          python -m pip check
+      - name: Prepare the bounded current-owner identity and report helper
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-corpus-contracts-components
+          cat > ci-corpus-contracts-components/check.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-corpus-contracts-components"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          SELECTED = (
+              "application.py",
+              "audio/capture_process.py",
+              "audio/capture_types.py",
+              "audio/cleanup.py",
+              "audio/jobs.py",
+              "backup_capacity.py",
+              "backup_files.py",
+              "backup_historical.py",
+              "backup_legacy_state.py",
+              "catalog/intake.py",
+              "citations/streamed_text_attestation.py",
+              "ingest/batch_scan.py",
+              "ingest/batches.py",
+              "ingest/catalog_asset_copy.py",
+              "ingest/pipeline.py",
+              "ingest/publication_identity.py",
+              "ingest/restore.py",
+              "ingest/retained_assets.py",
+              "ingest/scan_pages.py",
+              "ingest/snapshot_guard.py",
+              "ingest/source_profiles.py",
+              "ingest/streamed_ingest.py",
+              "ingest/streamed_text.py",
+              "ingest/worker.py",
+              "ingest/writer_guard.py",
+              "library_backup.py",
+              "operations/_state.py",
+              "operations/admission.py",
+              "operations/broker.py",
+              "operations/models.py",
+              "pending_backup.py",
+              "search/federated.py",
+              "search/federated_pages.py",
+              "search/literal.py",
+              "search/originals.py",
+              "search/pagination.py",
+              "search/ranked_scope.py",
+              "search/ranking.py",
+              "search/thematic.py",
+              "storage/revisions.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_COMPONENT_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative.startswith("packaging/") and relative.endswith((".lock", ".json", ".txt"))
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              return dict(schema="carr-canonical-corpus-contracts-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          
+          if __name__ == "__main__":
+              if sys.argv[1] != "identity" or len(sys.argv) != 5:
+                  raise AssertionError("Choose the exact bounded identity operation.")
+              identity(*sys.argv[2:])
+          PY
+          python -I -B -m py_compile ci-corpus-contracts-components/check.py scripts/ci_check.py scripts/benchmark_library_scale.py scripts/benchmark_library_catalog.py scripts/benchmark_library_backup.py tests/scale/test_library_scale_contract.py tests/scale/test_library_catalog_benchmark.py tests/scale/test_library_backup_benchmark.py tests/ingest/test_original_text_profile.py tests/ingest/test_profiled_batch_pages.py tests/storage/test_research_backup_capacity.py tests/storage/test_canonical_index_streaming.py
+      - name: Require all current source corpus-contracts contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci-corpus-contracts-components/check.py identity source before source
+          result=0
+          extra=()
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            extra=(tests/scale/test_library_scale_posix.py tests/storage/test_research_backup_capacity_posix.py)
+          fi
+          python scripts/ci_check.py --jobs 2 tests/scale/test_library_scale_contract.py tests/scale/test_library_catalog_benchmark.py tests/scale/test_library_backup_benchmark.py tests/ingest/test_original_text_profile.py tests/ingest/test_profiled_batch_pages.py tests/storage/test_research_backup_capacity.py tests/storage/test_canonical_index_streaming.py "${extra[@]}" 2>&1 | tee ci-corpus-contracts-components/source-tests.txt || result=$?
+          python ci-corpus-contracts-components/check.py identity source after source
+          exit "$result"
+      - name: Require all current installed corpus-contracts contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B ci-corpus-contracts-components/check.py identity installed before installed
+          result=0
+          extra=()
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            extra=(tests/scale/test_library_scale_posix.py tests/storage/test_research_backup_capacity_posix.py)
+          fi
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/scale/test_library_scale_contract.py tests/scale/test_library_catalog_benchmark.py tests/scale/test_library_backup_benchmark.py tests/ingest/test_original_text_profile.py tests/ingest/test_profiled_batch_pages.py tests/storage/test_research_backup_capacity.py tests/storage/test_canonical_index_streaming.py "${extra[@]}" 2>&1 | tee ci-corpus-contracts-components/installed-tests.txt || result=$?
+          python -I -B ci-corpus-contracts-components/check.py identity installed after installed
+          exit "$result"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-corpus-contracts-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-corpus-contracts-components/
+          if-no-files-found: error
+          retention-days: 14
+
+  corpus:
+    needs: contracts
+    name: ${{ matrix.tier.name }} / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        tier:
+          - {name: books-1000, books: 1000, bytes: 0, segments: 40, spool_mib: 4096}
+          - {name: books-10000, books: 10000, bytes: 0, segments: 40, spool_mib: 4096}
+          - {name: books-50000, books: 50000, bytes: 0, segments: 40, spool_mib: 8192}
+          - {name: text-65m, books: 0, bytes: 68157613, segments: 17, spool_mib: 4096}
+          - {name: text-129m, books: 0, bytes: 135266477, segments: 33, spool_mib: 4096}
+          - {name: text-2g, books: 0, bytes: 2147483648, segments: 1000, spool_mib: 16384}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_SCALE_TIER: ${{ matrix.tier.name }}
+      CARR_SCALE_BOOKS: ${{ matrix.tier.books }}
+      CARR_SCALE_BYTES: ${{ matrix.tier.bytes }}
+      CARR_SCALE_SEGMENTS: ${{ matrix.tier.segments }}
+      CARR_SCALE_SPOOL_MIB: ${{ matrix.tier.spool_mib }}
+      CARR_SCALE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      CARR_SCALE_RUN: ${{ github.run_id }}
+      CARR_SCALE_BACKUP_MEMORY_MIB: ${{ matrix.tier.name == 'books-50000' && 4096 || 2048 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Select this runner's fresh measured profile path
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import stat
+          import tempfile
+
+          def directory(path):
+              info = path.lstat()
+              assert stat.S_ISDIR(info.st_mode) and not stat.S_ISLNK(info.st_mode), path
+              assert not int(getattr(info, "st_file_attributes", 0)) & 0x400, path
+              return [info.st_dev, info.st_ino, info.st_mode, int(getattr(info, "st_file_attributes", 0))]
+
+          observations = []
+          for label, raw in (("RUNNER_TEMP", os.environ["RUNNER_TEMP"]),
+                             ("python_tempfile", tempfile.gettempdir())):
+              spelling = Path(raw).absolute()
+              for parent in reversed(spelling.parents):
+                  directory(parent)
+              before = directory(spelling)
+              selected = spelling.resolve(strict=True)
+              assert directory(selected) == before
+              usage = shutil.disk_usage(selected)
+              assert directory(spelling) == directory(selected) == before
+              observations.append({"name": label, "supplied_path": str(spelling),
+                  "canonical_path": str(selected), "identity": before,
+                  "free_bytes": usage.free, "total_bytes": usage.total})
+          chosen = max(observations, key=lambda item: item["free_bytes"])
+          selected = Path(chosen["canonical_path"])
+          assert directory(selected) == chosen["identity"]
+          tier = os.environ["CARR_SCALE_TIER"]
+          assert tier in {"books-1000", "books-10000", "books-50000",
+                          "text-65m", "text-129m", "text-2g"}
+          # Exclusive new parent; the generator still creates a nonexisting child.
+          private = Path(tempfile.mkdtemp(prefix="carr-scale-" + tier + "-", dir=selected))
+          private_identity = directory(private)
+          assert directory(selected) == chosen["identity"]
+          path = private / "fixture"
+          assert not os.path.lexists(path) and "\n" not in str(path) and "\r" not in str(path)
+          report = {"observed_roots": observations, "selected_root": chosen,
+              "private_parent": str(private), "private_parent_identity": private_identity,
+              "fixture": str(path),
+              "selection": "larger measured free space among two known runner temporary roots",
+              "resource_admission": "NOT_YET_RUN; generator, import and backup keep their own preflight"}
+          out = Path("ci-library-corpus")
+          out.mkdir(exist_ok=True)
+          with (out / "runner-capacity.json").open("x", encoding="utf-8", newline="\n") as stream:
+              json.dump(report, stream, ensure_ascii=False, sort_keys=True)
+              stream.write("\n")
+          print("CARR_RUNNER_TEMP_CAPACITY " + json.dumps(report, ensure_ascii=False, sort_keys=True), flush=True)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8", newline="\n") as stream:
+              stream.write("CARR_SCALE_DIR=" + str(path) + "\n")
+          PY
+      - name: Install the exact composed application
+        run: python -m pip install ".[test,sync,trusted-client]"
+      - name: Bind all installed package bytes and the actual measurement scripts
+        run: |
+          mkdir -p ci-library-corpus
+          cat > ci-library-corpus/implementation.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-library-corpus"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          SELECTED = (
+              "application.py",
+              "audio/capture_process.py",
+              "audio/capture_types.py",
+              "audio/cleanup.py",
+              "audio/jobs.py",
+              "backup_capacity.py",
+              "backup_files.py",
+              "backup_historical.py",
+              "backup_legacy_state.py",
+              "catalog/intake.py",
+              "citations/streamed_text_attestation.py",
+              "ingest/batch_scan.py",
+              "ingest/batches.py",
+              "ingest/catalog_asset_copy.py",
+              "ingest/pipeline.py",
+              "ingest/publication_identity.py",
+              "ingest/restore.py",
+              "ingest/retained_assets.py",
+              "ingest/scan_pages.py",
+              "ingest/snapshot_guard.py",
+              "ingest/source_profiles.py",
+              "ingest/streamed_ingest.py",
+              "ingest/streamed_text.py",
+              "ingest/worker.py",
+              "ingest/writer_guard.py",
+              "library_backup.py",
+              "operations/_state.py",
+              "operations/admission.py",
+              "operations/broker.py",
+              "operations/models.py",
+              "pending_backup.py",
+              "search/federated.py",
+              "search/federated_pages.py",
+              "search/literal.py",
+              "search/originals.py",
+              "search/pagination.py",
+              "search/ranked_scope.py",
+              "search/ranking.py",
+              "search/thematic.py",
+              "storage/revisions.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_SCALE_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative.startswith("packaging/") and relative.endswith((".lock", ".json", ".txt"))
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              return dict(schema="carr-canonical-corpus-contracts-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          PY
+          cat > ci-library-corpus/check.py <<'PY'
+          """Exact installed-byte binding and collection for real synthetic corpus tiers."""
+          from hashlib import sha256
+          import importlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          
+          assert sys.flags.isolated and not os.environ.get("PYTHONPATH")
+          ROOT = Path.cwd().resolve()
+          OUT = ROOT / "ci-library-corpus"
+          FIXTURE = Path(os.environ["CARR_SCALE_DIR"]).resolve()
+          EXPECTED_BOOKS = int(os.environ["CARR_SCALE_BOOKS"]) or 1
+          EXPECTED_SEGMENTS = EXPECTED_BOOKS * int(os.environ["CARR_SCALE_SEGMENTS"])
+          MODULES = ["carr_library.application","carr_library.audio.capture_process","carr_library.audio.capture_types","carr_library.audio.cleanup","carr_library.audio.jobs","carr_library.backup_capacity","carr_library.backup_files","carr_library.backup_historical","carr_library.backup_legacy_state","carr_library.catalog.intake","carr_library.citations.streamed_text_attestation","carr_library.ingest.batch_scan","carr_library.ingest.batches","carr_library.ingest.catalog_asset_copy","carr_library.ingest.pipeline","carr_library.ingest.publication_identity","carr_library.ingest.restore","carr_library.ingest.retained_assets","carr_library.ingest.scan_pages","carr_library.ingest.snapshot_guard","carr_library.ingest.source_profiles","carr_library.ingest.streamed_ingest","carr_library.ingest.streamed_text","carr_library.ingest.worker","carr_library.ingest.writer_guard","carr_library.library_backup","carr_library.operations._state","carr_library.operations.admission","carr_library.operations.broker","carr_library.operations.models","carr_library.pending_backup","carr_library.search.federated","carr_library.search.federated_pages","carr_library.search.literal","carr_library.search.originals","carr_library.search.pagination","carr_library.search.ranked_scope","carr_library.search.ranking","carr_library.search.thematic","carr_library.storage.revisions"]
+          SCRIPTS = ("benchmark_library_scale.py", "benchmark_library_catalog.py",
+                     "benchmark_library_backup.py")
+          BACKUP_REQUIRED = os.environ["CARR_SCALE_TIER"] in {"books-50000", "text-2g"}
+          BACKUP_MEMORY_BYTES = int(os.environ["CARR_SCALE_BACKUP_MEMORY_MIB"]) * 1024**2
+          
+          
+          def inventory(root):
+              rows = []
+              for path in sorted(root.rglob("*.py")):
+                  observed = path.lstat()
+                  assert stat.S_ISREG(observed.st_mode) and observed.st_nlink == 1 and not path.is_symlink(), path
+                  assert path.resolve().is_relative_to(root), path
+                  assert not int(getattr(observed, "st_file_attributes", 0)) & 0x400, path
+                  assert observed.st_size <= 32 * 1024**2, path
+                  rows.append([path.relative_to(root).as_posix(), sha256(path.read_bytes()).hexdigest()])
+              assert len(rows) >= 380 and len(rows) == len({row[0] for row in rows}), len(rows)
+              return rows
+          
+          
+          def identity():
+              observed_head = subprocess.run(
+                  ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                  capture_output=True, text=True, timeout=10).stdout.strip()
+              assert (len(observed_head) == 40
+                      and all(character in "0123456789abcdef" for character in observed_head)
+                      and observed_head == os.environ["CARR_SCALE_HEAD"]), (
+                          "Checkout differs from the selected exact candidate.", observed_head)
+              proof_path = OUT / "implementation.py"
+              proof_spec = importlib.util.spec_from_file_location("_carr_actual_corpus_identity", proof_path)
+              assert proof_spec is not None and proof_spec.loader is not None
+              proof = importlib.util.module_from_spec(proof_spec)
+              sys.modules[proof_spec.name] = proof
+              proof_spec.loader.exec_module(proof)
+              exact = proof.capture("installed")
+              assert exact["head"] == observed_head
+              source = (ROOT / "src" / "carr_library").resolve()
+              installed = (Path(sysconfig.get_path("purelib")) / "carr_library").resolve()
+              assert source != installed and not installed.is_relative_to(ROOT / "src")
+              first, second = inventory(source), inventory(installed)
+              assert first == second, "Installed package differs from the exact selected source."
+              origins = {}
+              for name in MODULES:
+                  module = importlib.import_module(name)
+                  path = Path(module.__file__).resolve()
+                  assert path.is_relative_to(installed) and not path.is_relative_to(ROOT / "src"), (name, path)
+                  relative = path.relative_to(installed)
+                  digest = sha256(path.read_bytes()).hexdigest()
+                  assert digest == sha256((source / relative).read_bytes()).hexdigest()
+                  origins[name] = {"path": str(path), "sha256": digest}
+              scripts = {}
+              for name in SCRIPTS:
+                  path = ROOT / "scripts" / name
+                  raw = path.read_bytes()
+                  compile(raw, str(path), "exec")
+                  scripts[name] = sha256(raw).hexdigest()
+              return {"package_files": len(first), "inventory": first,
+                      "package_sha256": sha256(json.dumps(first, separators=(",", ":")).encode()).hexdigest(),
+                      "complete_implementation": exact,
+                      "origins": origins, "scripts": scripts,
+                      "python": sys.version, "executable": str(Path(sys.executable).resolve()),
+                      "sqlite": __import__("sqlite3").sqlite_version,
+                      "platform": __import__("platform").platform(),
+                      "commit": observed_head, "run": os.environ["CARR_SCALE_RUN"],
+                      "tier": os.environ["CARR_SCALE_TIER"]}
+          
+          
+          _foundation = None
+          
+          
+          def foundation():
+              global _foundation
+              if _foundation is None:
+                  path = ROOT / "scripts" / "benchmark_library_scale.py"
+                  spec = importlib.util.spec_from_file_location("_carr_actual_scale_evidence", path)
+                  module = importlib.util.module_from_spec(spec)
+                  sys.modules[spec.name] = module
+                  spec.loader.exec_module(module)
+                  _foundation = module
+              return _foundation
+          
+          
+          def read(path):
+              chunks, size = [], 0
+              with foundation()._opened(path) as (stream, before):
+                  assert before.st_size <= 64 * 1024**2, path
+                  while chunk := stream.read(min(64 * 1024, 64 * 1024**2 + 1 - size)):
+                      size += len(chunk)
+                      assert size <= 64 * 1024**2, path
+                      chunks.append(chunk)
+              return json.loads(b"".join(chunks))
+          
+          
+          def read_phase(path):
+              """Validate every bounded JSON-lines record before accepting its final value."""
+              last, size = None, 0
+              maximum, line_maximum = 128 * 1024**2, 1024**2
+              with foundation()._opened(path) as (stream, before):
+                  assert before.st_size <= maximum, path
+                  while raw := stream.readline(line_maximum + 1):
+                      size += len(raw)
+                      assert len(raw) <= line_maximum and size <= maximum, path
+                      if not raw.strip():
+                          continue
+                      last = json.loads(raw)
+                      assert type(last) is dict, path
+              assert last is not None, ("The actual phase produced no JSON result.", path)
+              return last
+          
+          
+          def write(name, value):
+              path = OUT / name
+              with path.open("x", encoding="utf-8", newline="\n") as stream:
+                  json.dump(value, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+                  stream.write("\n")
+          
+          
+          def backup_capacity_before_import():
+              """Conservative authored-input admission before the expensive largest tiers."""
+              if not BACKUP_REQUIRED:
+                  write("backup-capacity-before-import.json", {
+                      "status": "NOT_REQUIRED", "reason": "Full roundtrip is required on the 50k and 2GiB tiers."})
+                  return
+              from dataclasses import asdict
+              from tempfile import gettempdir
+              from carr_library.backup_files import local_path, regular
+              module = foundation()
+              books = int(os.environ["CARR_SCALE_BOOKS"])
+              spec = (module.CorpusSpec(books=books, segments_per_book=int(os.environ["CARR_SCALE_SEGMENTS"]))
+                      if books else module.LargeTextSpec(int(os.environ["CARR_SCALE_BYTES"]),
+                                                        int(os.environ["CARR_SCALE_SEGMENTS"])))
+              spec.checked()
+              count = books or 1
+              plan = module.capacity_plan(spec.source_bytes, count, spec.segments,
+                  search_spool_budget_bytes=int(os.environ["CARR_SCALE_SPOOL_MIB"]) * 1024**2,
+                  free_reserve_bytes=1024**3, memory_headroom_bytes=BACKUP_MEMORY_BYTES + 64 * 1024**2)
+              # These are conservative projections from authored sizes, not
+              # measured use, policy authority, or a substitute for the later
+              # live-library research profile and current-volume preflight.
+              metadata = count * 16 * 1024 + spec.segments * 256 + 64 * 1024**2
+              pending = plan.journal_estimate_bytes + plan.retained_bytes + metadata
+              manifest, other = 256 * 1024**2, 64 * 1024**2
+              archive = plan.catalog_estimate_bytes + plan.retained_bytes + pending + manifest + other
+              staging = (plan.catalog_estimate_bytes + plan.retained_bytes + 2 * pending
+                         + 2 * manifest + other + 64 * 1024**2)
+              required = plan.required_disk_bytes + archive + staging + 64 * 1024**2
+              verify_staging = plan.catalog_estimate_bytes + plan.journal_estimate_bytes + 64 * 1024**2
+              temporary_required = verify_staging + 1024**3 + 64 * 1024**2
+
+              def observed(path):
+                  path = local_path(Path(path), exists=True)
+                  before = regular(path, directory=True)
+                  usage = shutil.disk_usage(path)
+                  after = regular(path, directory=True)
+                  identity = lambda value: [value.st_dev, value.st_ino, value.st_mode,
+                                            int(getattr(value, "st_file_attributes", 0))]
+                  assert identity(before) == identity(after), path
+                  return {"path": str(path), "identity": identity(before),
+                          "free_bytes": usage.free, "total_bytes": usage.total,
+                          "used_bytes": usage.used}
+
+              disk = observed(FIXTURE.parent)
+              temporary = observed(gettempdir())
+              same_volume = disk["identity"][0] == temporary["identity"][0]
+              memory = module.available_memory()
+              reasons = []
+              if disk["free_bytes"] < required:
+                  reasons.append("insufficient measured fixture-volume space for import, archive and fresh restore")
+              if not same_volume and temporary["free_bytes"] < temporary_required:
+                  reasons.append("insufficient measured separate verifier temporary-volume space")
+              if memory["available_bytes"] is None or memory["available_bytes"] < BACKUP_MEMORY_BYTES + 64 * 1024**2:
+                  reasons.append("insufficient measured available memory for the explicit largest-tier backup policy")
+              result = {"status": "NOT_RUN" if reasons else "READY_FOR_ACTUAL_LARGEST_TIER",
+                        "reasons": reasons, "tier": os.environ["CARR_SCALE_TIER"],
+                        "authored_source_bytes": spec.source_bytes, "authored_books": count,
+                        "authored_segments": spec.segments, "import_capacity_plan": asdict(plan),
+                        "archive_estimate_bytes": archive, "restore_staging_estimate_bytes": staging,
+                        "verifier_staging_estimate_bytes": verify_staging,
+                        "backup_capacity_profile": "research-library-v1",
+                        "required_initial_fixture_free_bytes": required,
+                        "required_separate_temporary_free_bytes": temporary_required,
+                        "fixture_volume": disk, "verifier_temporary_volume": temporary,
+                        "same_volume": same_volume, "memory": memory,
+                        "selected_backup_memory_bytes": BACKUP_MEMORY_BYTES,
+                        "note": "Conservative admission estimates only; the unchanged backup adapter measures live inputs again."}
+              write("backup-capacity-before-import.json", result)
+              print("CARR_LARGEST_TIER_CAPACITY " + json.dumps(result, sort_keys=True), flush=True)
+              if reasons:
+                  raise SystemExit(3)
+
+
+          def collect():
+              destination = OUT / "fixture-evidence"
+              destination.mkdir(exist_ok=True)
+              captured, total_bytes = [], 0
+              paths = [FIXTURE / name for name in ("owner.json", "preflight.json", "generation.json", "verified-generation.json", "sources.jsonl")]
+              benchmark = FIXTURE / "benchmark"
+              if benchmark.is_dir():
+                  paths += sorted(benchmark.glob("*.json"))
+                  for name in ("events", "worker-peaks"):
+                      folder = benchmark / name
+                      if folder.is_dir():
+                          paths += sorted(folder.glob("*.json"))
+              assert len(paths) <= 200_010, "The bounded benchmark evidence count was exceeded."
+              for path in paths:
+                  if not path.exists():
+                      continue
+                  observed = path.lstat()
+                  assert stat.S_ISREG(observed.st_mode) and observed.st_nlink == 1 and not path.is_symlink(), path
+                  assert not int(getattr(observed, "st_file_attributes", 0)) & 0x400, path
+                  relative = path.relative_to(FIXTURE)
+                  target = destination / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  checksum, size = sha256(), 0
+                  with foundation()._opened(path) as (source, captured_stat), target.open("xb") as output:
+                      assert foundation()._stamp(captured_stat) == foundation()._stamp(observed), path
+                      while chunk := source.read(64 * 1024):
+                          size += len(chunk)
+                          total_bytes += len(chunk)
+                          assert size <= 1024**3 and total_bytes <= 2 * 1024**3, path
+                          output.write(chunk)
+                          checksum.update(chunk)
+                  assert size == observed.st_size, path
+                  captured.append({"path": relative.as_posix(), "bytes": size, "sha256": checksum.hexdigest()})
+              write("collected-evidence.json", captured)
+          
+          
+          def finish():
+              before, after = read(OUT / "installed-before.json"), identity()
+              for key in ("inventory", "package_sha256", "origins", "scripts", "executable", "commit", "complete_implementation"):
+                  assert before[key] == after[key], ("Implementation changed during the actual tier.", key)
+              write("installed-after.json", after)
+              early = OUT / "backup-capacity-before-import.json"
+              if early.exists() and read(early).get("status") == "NOT_RUN":
+                  write("outcome.json", {"status": "NOT_RUN", "reason": "Largest-tier measured capacity refused before import.",
+                                        "capacity": read(early), "physical_or_human_quality": "NOT_ASSESSED"})
+                  raise SystemExit(2)
+              if not (FIXTURE / "generation.json").exists():
+                  write("outcome.json", {"status": "INCOMPLETE", "reason": "The actual source generator produced no final report.",
+                                        "physical_or_human_quality": "NOT_ASSESSED"})
+                  raise AssertionError("The source generator did not complete.")
+              generated = read(FIXTURE / "generation.json")
+              if generated.get("status") == "NOT_RUN":
+                  write("outcome.json", {"status": "NOT_RUN", "reason": "Measured source-generation capacity refused.",
+                                        "generation": generated, "physical_or_human_quality": "NOT_ASSESSED"})
+                  raise SystemExit(2)
+              initialization = OUT / "initialize.jsonl"
+              if initialization.exists():
+                  admitted = read_phase(initialization)
+                  if admitted.get("status") == "NOT_RUN":
+                      write("outcome.json", {"status": "NOT_RUN", "reason": "Measured application capacity refused.",
+                                            "application_admission": admitted,
+                                            "physical_or_human_quality": "NOT_ASSESSED"})
+                      raise SystemExit(2)
+              backup_phase = OUT / "backup.jsonl"
+              if BACKUP_REQUIRED and backup_phase.exists() and backup_phase.stat().st_size:
+                  backup_admission = read_phase(backup_phase)
+                  if backup_admission.get("status") == "NOT_RUN":
+                      write("outcome.json", {"status": "NOT_RUN", "reason": "Actual live-library backup capacity refused.",
+                                            "backup_admission": backup_admission,
+                                            "physical_or_human_quality": "NOT_ASSESSED"})
+                      raise SystemExit(2)
+              phases = json.loads(os.environ["CARR_SCALE_PHASE_OUTCOMES"])
+              assert set(phases) == {"backup_preflight", "generate", "initialize", "interruption", "resume",
+                                     "catalog", "search", "backup", "collect"}
+              incomplete = {name: value for name, value in phases.items()
+                            if value != ("skipped" if name == "backup" and not BACKUP_REQUIRED else "success")}
+              if incomplete:
+                  write("outcome.json", {"status": "FAILED" if "failure" in incomplete.values() else "INCOMPLETE",
+                                        "actual_phase_outcomes": phases,
+                                        "physical_or_human_quality": "NOT_ASSESSED"})
+                  raise AssertionError("An actual measured command did not finish successfully: " + str(incomplete))
+              required = {"resume": OUT / "resume.jsonl",
+                          "crash": FIXTURE / "benchmark" / "authored-crash.json",
+                          "catalog": FIXTURE / "benchmark" / "catalog-verification.json",
+                          "search": FIXTURE / "benchmark" / "search-measurements.json"}
+              missing = [name for name, path in required.items() if not path.exists()]
+              if missing:
+                  write("outcome.json", {"status": "INCOMPLETE", "missing_actual_phases": missing,
+                                        "physical_or_human_quality": "NOT_ASSESSED"})
+                  raise AssertionError("The actual product tier did not complete: " + ", ".join(missing))
+              result = {name: (read_phase(path) if name == "resume" else read(path))
+                        for name, path in required.items()}
+              assert result["resume"]["status"] == "IMPORT_COMPLETE"
+              assert result["crash"]["committed"] == 1
+              assert result["crash"]["boundary"] == "durable batch save after actual owned worker return"
+              assert result["catalog"]["status"] == "CATALOG_VERIFIED"
+              assert result["search"]["status"] == "MEASURED_SYNTHETIC_CORPUS"
+              for name in ("catalog", "search"):
+                  item = result[name]
+                  assert item["source_books"] == EXPECTED_BOOKS and item["source_segments"] == EXPECTED_SEGMENTS
+                  assert item["separate_process"] is True and item["implementation_unchanged"] is True
+                  assert item["worker_peaks"]["measured_worker_exits"] > 0
+              backup_result = None
+              if BACKUP_REQUIRED:
+                  backup_result = read(FIXTURE / "benchmark" / "backup-restore.json")
+                  assert backup_result == read_phase(OUT / "backup.jsonl")
+                  assert backup_result["status"] == "BACKUP_RESTORE_VERIFIED"
+                  assert (backup_result["source_books"] == EXPECTED_BOOKS
+                          and backup_result["source_segments"] == EXPECTED_SEGMENTS)
+                  for key in ("source_inventory_equal", "archive_inventory_equal", "catalog_equal",
+                              "raw_equal", "external_originals_equal", "implementation_unchanged", "pending_journal_equal"):
+                      assert backup_result[key] is True, key
+                  assert backup_result["source_oracle"] == backup_result["restored_oracle"]
+                  assert backup_result["passive_restore"]["completed_rows"] == EXPECTED_BOOKS
+                  assert backup_result["passive_restore"]["fresh_scan_review_required"] is True
+                  assert backup_result["passive_restore"]["old_attempts_removed"] is True
+                  assert backup_result["automatic_resume"] is False
+                  assert backup_result["last_verified_source_copy"]["actual_verified_copy"] is True
+                  assert backup_result["last_verified_source_copy"]["foreign_scope_refused"] is True
+                  assert backup_result["admission"]["status"] == "READY_FOR_BACKUP"
+                  assert backup_result["policy"]["memory_bytes"] == BACKUP_MEMORY_BYTES
+                  assert backup_result["policy"]["capacity_profile"] == "research-library-v1"
+                  assert backup_result["manifest_binding"]["version"] == 6
+                  assert backup_result["manifest_binding"]["pending_version"] == 4
+                  assert backup_result["manifest_binding"]["capacity_profile"] == "research-library-v1"
+                  assert backup_result["guard_preparation"]["after"] == backup_result["source_inventory"]
+                  assert backup_result["guard_preparation"]["ignored_paths"] == []
+                  assert set(backup_result["phase_admissions"]) == {"create", "verify", "restore"}
+                  assert all(item["status"] == "READY" for item in backup_result["phase_admissions"].values())
+              measured = result["search"]
+              admitted_profile = read_phase(OUT / "initialize.jsonl")
+              saved_profile = read(FIXTURE / "benchmark" / "state.json")
+              assert (measured["search_memory_allowance_bytes"]
+                      == admitted_profile["search_memory_bytes"]
+                      == saved_profile["search_memory_bytes"])
+              if int(os.environ["CARR_SCALE_BYTES"]) > 0:
+                  assert measured["search_memory_allowance_bytes"] == 1024 * 1024**2
+              assert measured["federated_cleanup_confirmed"] is True
+              assert measured["explicit_library_navigation"]["selected"] == 21
+              assert measured["bounded_title_anchor_latency"]["samples"] == 50
+              assert len(measured["complete_scope_ranking"]) == 2
+              assert measured["complete_scope_ranking"][1]["updated_index_rows"] == 0
+              for ranked in measured["complete_scope_ranking"]:
+                  assert ranked["traversed_results"] == ranked["total_results"] == EXPECTED_SEGMENTS
+                  assert ranked["traversed_result_pages"] == (EXPECTED_SEGMENTS + 99) // 100
+                  assert ranked["full_traversal_seconds"] >= ranked["first_page_seconds"] > 0
+                  assert ranked["navigation"] == "actual public opaque next_cursor only"
+              assert measured["source_page_budget"] == 100
+              assert measured["search_disk_allowance_bytes"] == int(os.environ["CARR_SCALE_SPOOL_MIB"]) * 1024**2
+              assert saved_profile["source_profile"] == admitted_profile["source_profile"]
+              assert saved_profile["worker_seconds"] == 600
+              assert saved_profile["resource_limits"]["memory_bytes"] == 3 * 1024**3
+              assert measured["semantic_model"] == "NOT_RUN"
+              assert measured["simultaneous_family_peak"] == "NOT_MEASURED"
+              write("outcome.json", {"status": "MEASURED_SYNTHETIC_CORPUS", "tier": os.environ["CARR_SCALE_TIER"],
+                    "actual_books": EXPECTED_BOOKS, "actual_original_segments": EXPECTED_SEGMENTS,
+                    "installed_package_sha256": after["package_sha256"], "commit": after["commit"],
+                    "run": after["run"], "manifest_sha256": generated["manifest_sha256"],
+                    "generation": generated, "catalog": result["catalog"], "search": measured,
+                    "backup_roundtrip": backup_result,
+                    "backup_roundtrip_scope": "REQUIRED_AND_VERIFIED" if BACKUP_REQUIRED else "NOT_REQUIRED_ON_THIS_TIER",
+                    "real_first_commit_process_exit": 73, "resume_same_saved_queue": True,
+                    "semantic_model": "NOT_RUN", "simultaneous_family_peak": "NOT_MEASURED",
+                    "physical_or_human_quality": "NOT_ASSESSED"})
+              print(json.dumps({"status": "MEASURED_SYNTHETIC_CORPUS", "tier": os.environ["CARR_SCALE_TIER"],
+                                "actual_books": EXPECTED_BOOKS, "actual_original_segments": EXPECTED_SEGMENTS,
+                                "manifest_sha256": generated["manifest_sha256"]}), flush=True)
+          
+          
+          mode = sys.argv[1]
+          if mode == "before":
+              write("installed-before.json", identity())
+          elif mode == "backup-preflight":
+              backup_capacity_before_import()
+          elif mode == "collect":
+              collect()
+          elif mode == "finish":
+              finish()
+          else:
+              raise ValueError(mode)
+          PY
+          unset PYTHONPATH PYTEST_ADDOPTS PYTEST_PLUGINS
+          python -I -B -X utf8 ci-library-corpus/check.py before
+      - name: Admit largest-tier import and full backup capacity before writing the corpus
+        id: backup_preflight
+        timeout-minutes: 5
+        run: python -I -B -X utf8 ci-library-corpus/check.py backup-preflight
+      - name: Generate and independently hash the actual original corpus
+        id: generate
+        timeout-minutes: 20
+        run: |
+          if [ "$CARR_SCALE_BOOKS" -gt 0 ]; then
+            python -I -B -X utf8 scripts/benchmark_library_scale.py --output-dir "$CARR_SCALE_DIR" --books "$CARR_SCALE_BOOKS" --segments "$CARR_SCALE_SEGMENTS" --search-spool-bytes "$((CARR_SCALE_SPOOL_MIB * 1024 * 1024))" --free-reserve-bytes 1073741824 --memory-headroom-bytes 3489660928 > ci-library-corpus/generate.json
+          else
+            python -I -B -X utf8 scripts/benchmark_library_scale.py --output-dir "$CARR_SCALE_DIR" --large-bytes "$CARR_SCALE_BYTES" --segments "$CARR_SCALE_SEGMENTS" --search-spool-bytes "$((CARR_SCALE_SPOOL_MIB * 1024 * 1024))" --free-reserve-bytes 1073741824 --memory-headroom-bytes 3489660928 > ci-library-corpus/generate.json
+          fi
+      - name: Admit the measured profile through the actual public queue
+        id: initialize
+        timeout-minutes: 15
+        run: |
+          scale_search_memory_args=()
+          if [ "$CARR_SCALE_BYTES" != "0" ]; then
+            scale_search_memory_args=(--search-memory-mib 1024)
+          fi
+          python -I -B -X utf8 scripts/benchmark_library_catalog.py init "$CARR_SCALE_DIR" --memory-mib 3072 --search-disk-mib "$CARR_SCALE_SPOOL_MIB" --reserve-mib 1024 --page-files 1000 --slice-items 1000 --slice-seconds 600 --foreign-libraries 21 "${scale_search_memory_args[@]}" > ci-library-corpus/initialize.jsonl
+      - name: Interrupt the actual coordinator after one committed and quiescent publication
+        id: interruption
+        timeout-minutes: 35
+        run: |
+          set +e
+          python -I -B -X utf8 scripts/benchmark_library_catalog.py import "$CARR_SCALE_DIR" --seconds 1800 --crash-after-first-commit > ci-library-corpus/authored-crash-output.log 2>&1
+          phase_status=$?
+          set -e
+          if [ "$phase_status" -ne 73 ]; then
+            cat ci-library-corpus/authored-crash-output.log
+            exit 1
+          fi
+      - name: Resume the same durable queue in a new actual process
+        id: resume
+        # Finite caller allowance; current-owner throughput is measured by this run.
+        timeout-minutes: ${{ matrix.tier.name == 'books-50000' && 245 || 95 }}
+        run: |
+          seconds=5400
+          if [ "$CARR_SCALE_TIER" = "books-50000" ]; then seconds=14400; fi
+          python -I -B -X utf8 scripts/benchmark_library_catalog.py import "$CARR_SCALE_DIR" --seconds "$seconds" > ci-library-corpus/resume.jsonl
+      - name: Reopen and verify every original catalog segment and retained source
+        id: catalog
+        timeout-minutes: 35
+        run: python -I -B -X utf8 scripts/benchmark_library_catalog.py verify "$CARR_SCALE_DIR" --seconds 1800 > ci-library-corpus/verify.jsonl
+      - name: Measure actual complete traversal, exact quotations and scoped ranking
+        id: search
+        # Full traversal, all copy samples and per-query bounds stay required.
+        # The job's overall 360-minute limit also applies to these phase caps.
+        timeout-minutes: ${{ matrix.tier.name == 'text-2g' && 245 || (matrix.tier.name == 'books-50000' && 95 || 65) }}
+        run: |
+          seconds=3600
+          if [ "$CARR_SCALE_TIER" = "books-50000" ]; then seconds=5400; fi
+          if [ "$CARR_SCALE_TIER" = "text-2g" ]; then seconds=14400; fi
+          python -I -B -X utf8 scripts/benchmark_library_catalog.py search "$CARR_SCALE_DIR" --seconds "$seconds" --query-seconds 1800 --query-samples 50 > ci-library-corpus/search.jsonl
+      - name: Require actual complete backup verification and fresh restore on the largest tiers
+        id: backup
+        if: ${{ success() && (matrix.tier.name == 'books-50000' || matrix.tier.name == 'text-2g') }}
+        timeout-minutes: 65
+        run: python -I -B -X utf8 scripts/benchmark_library_backup.py backup "$CARR_SCALE_DIR" --seconds 3600 --memory-mib "$CARR_SCALE_BACKUP_MEMORY_MIB" --reserve-mib 1024 > ci-library-corpus/backup.jsonl
+      - name: Preserve actual measured phase records and independent original manifest
+        id: collect
+        if: always()
+        run: python -I -B -X utf8 ci-library-corpus/check.py collect
+      - name: Require complete exact counts and unchanged installed bytes
+        if: always()
+        env:
+          CARR_SCALE_PHASE_OUTCOMES: '{"backup_preflight":"${{ steps.backup_preflight.outcome }}","generate":"${{ steps.generate.outcome }}","initialize":"${{ steps.initialize.outcome }}","interruption":"${{ steps.interruption.outcome }}","resume":"${{ steps.resume.outcome }}","catalog":"${{ steps.catalog.outcome }}","search":"${{ steps.search.outcome }}","backup":"${{ steps.backup.outcome }}","collect":"${{ steps.collect.outcome }}"}'
+        run: python -I -B -X utf8 ci-library-corpus/check.py finish
+      - name: Preserve selected dependency identity
+        if: always()
+        run: python -I -m pip freeze > ci-library-corpus/dependencies.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: actual-library-${{ matrix.os }}-${{ matrix.tier.name }}-${{ env.CARR_SCALE_HEAD }}
+          path: carr-library/ci-library-corpus/
+          if-no-files-found: error
+          retention-days: 14

@@ -6,7 +6,7 @@ as with retained originals, the private directory must not be replaced by an
 untrusted process while an operation is running.
 """
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
@@ -88,7 +88,7 @@ class ImportBatchStore:
         return self._directory() / (batch_id + '.json')
 
     @contextmanager
-    def _lock(self, batch_id):
+    def _file_lock(self, batch_id):
         path = self._path(batch_id).with_suffix('.lock')
         _regular(path, missing=True)
         try:
@@ -96,6 +96,14 @@ class ImportBatchStore:
                 yield
         except Timeout as exc:
             raise ValueError('This import batch is already running.') from exc
+
+    @contextmanager
+    def _lock(self, batch_id):
+        from .snapshot_guard import import_admission
+        with ExitStack() as owned:
+            with import_admission(self.root):
+                owned.enter_context(self._file_lock(batch_id))
+            yield
 
     def _authorize(self, workspace, collections=()):
         with self.app.read(workspace) as db:
