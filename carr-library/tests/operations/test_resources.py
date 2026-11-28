@@ -575,7 +575,8 @@ def test_unheld_lock_inspection_errors_never_become_absence(tmp_path, monkeypatc
     from carr_library.operations import _locks
     path = tmp_path / 'checked.lock'
     lock = _locks.NativeLock(path) if phase == 'acquisition' else None
-    original = _locks.regular
+    seam = 'regular' if boundary == 'parent' else '_leaf_present'
+    original = getattr(_locks, seam)
     denied = path.parent if boundary == 'parent' else path
     def unreadable(candidate, *args, **kwargs):
         if Path(candidate) == denied:
@@ -583,7 +584,7 @@ def test_unheld_lock_inspection_errors_never_become_absence(tmp_path, monkeypatc
         return original(candidate, *args, **kwargs)
     try:
         with monkeypatch.context() as scoped:
-            scoped.setattr(_locks, 'regular', unreadable)
+            scoped.setattr(_locks, seam, unreadable)
             with pytest.raises(PermissionError, match='inspection denial'):
                 if lock is None:
                     _locks.NativeLock(path)

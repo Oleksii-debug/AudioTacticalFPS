@@ -234,7 +234,7 @@ def measure_search(app, workspace, collection, books, *, page_size, deadline, pr
         deadline.check()
         started = perf_counter()
         page = app.search_page(workspace, TOKEN, collection=collection, cursor=cursor,
-            limit=page_size, page_budget=1000, timeout=deadline.remaining(600),
+            limit=page_size, page_budget=1000, timeout=deadline.remaining(60),
             cancelled=deadline.stopped)
         times.append(perf_counter() - started)
         if page.scope_editions != books or page.scanned_segments > 1000:

@@ -1,0 +1,192 @@
+{
+  "schema": "carr-efca-owned-boundary-fixture-and-probe-repair/1",
+  "status": "SOURCE_REPAIRED_NOT_EXECUTED",
+  "date": "2026-11-28",
+  "source_parent": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "source_parent_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+  "observations": [
+    {
+      "lane": "portable_shared",
+      "run_id": 46156904624,
+      "job_id": 141015453515,
+      "attempt": 1,
+      "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T14:57:38Z",
+      "completed_at": "2026-11-28T15:01:13Z",
+      "raw_log": {
+        "decoded_characters": 2851096,
+        "utf8_bytes": 2852404,
+        "sha256": "91f0904c75a053424e67b8d2e0a6094cb88b26a9e9e3f26dd143d0f8d7a0343c",
+        "interpretation": "Raw bytes used for digest; timestamps/newlines stripped only for traceback interpretation."
+      }
+    },
+    {
+      "lane": "v3_contracts",
+      "run_id": 46156904570,
+      "job_id": 141015453450,
+      "attempt": 1,
+      "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T14:58:37Z",
+      "completed_at": "2026-11-28T15:00:50Z",
+      "raw_log": {
+        "decoded_characters": 915951,
+        "utf8_bytes": 917167,
+        "sha256": "b8b6d3c43605716b26c8a0ac0ad9c10fbaa773a01de18249b66d5e2e574bca67",
+        "interpretation": "Raw bytes used for digest; timestamps/newlines stripped only for traceback interpretation."
+      }
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "actual_failure": "measure_search passes 119.99999212 seconds to application._SearchBudget, which requires 0 < timeout <= 60. The isolated installed harness reports the same ValueError.",
+      "correction": "Cap each search page at deadline.remaining(60); keep the independently bounded total corpus deadline and cancellation predicate.",
+      "preserved": "Exact paging, source-order, verified Copy, reopen, tail, cancellation, source-view, worker and backup assertions remain unchanged. No application budget is raised.",
+      "affected_actual_cases": [
+        "test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views",
+        "test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits"
+      ]
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "actual_failure": "The absent leaf is inspected through _leaf_present, whereas the fixture injects only regular(leaf). Construction therefore sees no injected denial; acquisition creates the native lock before the later held-reader regular denial is wrapped as ResourceStateError.",
+      "correction": "Select regular for the parent boundary and _leaf_present for the unheld leaf boundary. Inject the same PermissionError before native acquisition.",
+      "preserved": "Both construction/acquisition and parent/leaf variants remain. Exact PermissionError text, absent leaf, unheld state and finally release assertions are retained.",
+      "case_identity": "test_unheld_lock_inspection_errors_never_become_absence",
+      "multiplicity": 4
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "actual_failure": "The canonical progress decoder preserves muted=False from the source preferences. Two speech-mode fixture variants instead expect mode to imply mute.",
+      "correction": "Within each of the four existing mode cases, exercise both explicit mute choices and require exact boolean preservation.",
+      "preserved": "Mode, full volume, seven-second interval, background, media suppression and all three empty voice identity fields remain asserted. progress_audio.speak rejects an empty voice selection before registry/runtime admission.",
+      "case_identity": "test_canonical_progress_mapping_preserves_choices_without_admitting_voice",
+      "multiplicity": 4
+    },
+    {
+      "path": "carr-library/tests/audio/test_managed_playback_queue.py",
+      "actual_failure": "project_playlist.inspect_queue uses the shared optional_present guard, which raises RestoreError from the synthetic PermissionError instead of returning absence.",
+      "correction": "Require the exact current RestoreError boundary, the precise PermissionError cause type, and its original denial text.",
+      "preserved": "The denied metadata lookup must still raise. No empty queue, namespace migration, automatic repair, permission suppression or publisher change is introduced.",
+      "case_identity": "test_optional_queue_lookup_permission_is_not_an_empty_queue",
+      "multiplicity": 1
+    }
+  ],
+  "unchanged_source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "950f5a9ed9082eee456d539ea4f5904ca4d3ff54",
+      "sha256": "0287e9a0c5b3ef572e2d332960dfe1377bf8d746a04b5d6ad4ccc0fb11942e06"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "git_blob": "a150ecfc017bee750934ad3003e7c8732f1709fd",
+      "sha256": "3ba15b1da795b6958419b0025e3f4f0fbb7b93625dc15fda2eda2dfb77b9f18d"
+    },
+    {
+      "path": "carr-library/src/carr_library/progress.py",
+      "git_blob": "06f12017a7f7c75f5e85483e3d2bb39c2b3868f5",
+      "sha256": "d450ccb715ef271b47cfd9eed8f18848691bb6bf52a1c85e0151eb4d1cfe7314"
+    },
+    {
+      "path": "carr-library/src/carr_library/progress_audio.py",
+      "git_blob": "9bcc281238e9bd2fa820753e4bef5822e0b60916",
+      "sha256": "9312dfefff465ef72c527d3c7ba7aa7b0bcc75302d71e7b74e1f3027da8b8ead"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "git_blob": "64ff4a8d576383359832a4066151e66d40778429",
+      "sha256": "bd234637ea06b71136e24c70881edfb2e5eff982aa8502cedd297e69db1665cf"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/project_playlist.py",
+      "git_blob": "10d8d8851323f5f795215e41a2498b2b8f4f2d85",
+      "sha256": "befd053603c36a7d215f15076c00fd9b25468f5e3c682b0e31a95bfbf6ee1fc5"
+    }
+  ],
+  "replacements": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "before": "limit=page_size, page_budget=1000, timeout=deadline.remaining(600),",
+      "after": "limit=page_size, page_budget=1000, timeout=deadline.remaining(60),"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "before": "    original = _locks.regular\n    denied = path.parent if boundary == 'parent' else path\n",
+      "after": "    seam = 'regular' if boundary == 'parent' else '_leaf_present'\n    original = getattr(_locks, seam)\n    denied = path.parent if boundary == 'parent' else path\n"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "before": "            scoped.setattr(_locks, 'regular', unreadable)\n",
+      "after": "            scoped.setattr(_locks, seam, unreadable)\n"
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "before": "    selected = decode_preferences(canonical_preferences(mode=mode, volume=100))\n    assert selected.mode == mode and selected.volume == 1 and selected.interval_seconds == 7\n    assert selected.background and selected.suppress_during_media\n    assert selected.muted == (mode in ('speech', 'beep_speech'))\n    assert selected.voice_id == selected.voice_language == selected.voice_fingerprint == ''\n",
+      "after": "    for muted in (False, True):\n        selected = decode_preferences(canonical_preferences(mode=mode, volume=100, muted=muted))\n        assert selected.mode == mode and selected.volume == 1 and selected.interval_seconds == 7\n        assert selected.background and selected.suppress_during_media\n        assert selected.muted is muted\n        assert selected.voice_id == selected.voice_language == selected.voice_fingerprint == ''\n"
+    },
+    {
+      "path": "carr-library/tests/audio/test_managed_playback_queue.py",
+      "before": "def test_optional_queue_lookup_permission_is_not_an_empty_queue(project, monkeypatch):\n    _, _, store, paths = project\n",
+      "after": "def test_optional_queue_lookup_permission_is_not_an_empty_queue(project, monkeypatch):\n    from carr_library.ingest.restore import RestoreError\n    _, _, store, paths = project\n"
+    },
+    {
+      "path": "carr-library/tests/audio/test_managed_playback_queue.py",
+      "before": "    with pytest.raises(PermissionError, match='denied'):\n        module.inspect_queue(store.audio, store.project_id)\n",
+      "after": "    with pytest.raises(RestoreError, match='could not be inspected') as refused:\n        module.inspect_queue(store.audio, store.project_id)\n    assert type(refused.value.__cause__) is PermissionError\n    assert str(refused.value.__cause__) == 'Synthetic denied queue lookup'\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "before_git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "before_sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+      "after_sha256": "f09106c4444f7ec1f868a145cacad77c471c646b8ed99d327aa87e3052aaf092"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "before_git_blob": "1a3727191a87c623ab45ead7710ebd315636f20f",
+      "before_sha256": "a1c0b498c4cd5c0a2567c7a02f800e5189acf3be374b709e23114d2fa257cc60",
+      "after_sha256": "f963becd883a8503f19e8b71fbf25daba9ec598d1376997697dfb5dd708d8359"
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "before_git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "before_sha256": "817cb63f9ff845d2f3d1d1b6ed7fc08063e77c4f91dd9f6aefb8f840fcfff161",
+      "after_sha256": "19cb5c3de1be3d9a0b75d35a43f2e9d630605836fa5fd1ca57be100f81ca16e0"
+    },
+    {
+      "path": "carr-library/tests/audio/test_managed_playback_queue.py",
+      "before_git_blob": "69f4d395a8b741ff0f7a1c1d247a2cbd71bf1dbb",
+      "before_sha256": "215a2c1a6eccf8b9182ddf4c0d70d18949f83a87d82916e5d11e50cfedb6b661",
+      "after_sha256": "151ecc1efa40670209b671613278992273e13d9daf278ee285bab54f0442f408"
+    }
+  ],
+  "verification": {
+    "exact_inverse_reconstruction": true,
+    "application_source_changes": 0,
+    "workflow_or_oracle_changes": 0,
+    "test_functions_or_parameter_populations_changed": false,
+    "existing_module_populations": {
+      "tests/operations/test_resources.py": 68,
+      "tests/storage/test_canonical_common_backup.py": 37,
+      "tests/audio/test_managed_playback_queue.py": 60,
+      "tests/packaging/test_library_corpus_benchmark.py": 5
+    },
+    "runtime": "NOT_RUN",
+    "syntax_execution": "NOT_RUN",
+    "artifact_zip_decoding": "NOT_RUN",
+    "ref_mutation": false,
+    "ci_launch": false
+  },
+  "limits": [
+    "Both observed jobs remain FAILURE; no successor test or application PASS is transferred.",
+    "The separate pending_backup import-shadowing repair ff79e4af52967163b9e36d343539fbf3c164b0ed addresses the prior backup cascade; this component does not rewrite it.",
+    "The sync post-release injected OSError was preceded by pending_backup UnboundLocalError before commit and does not establish an additional sync defect.",
+    "Other actual failures are retained for their assigned owners."
+  ]
+}
