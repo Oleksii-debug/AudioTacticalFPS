@@ -1,0 +1,711 @@
+{
+  "schema": "carr.current-focused-actual.v1",
+  "status": "PASS_EXACT_SOURCE_LINUX_ONLY",
+  "reviewer": "/root/canonical_regression",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "head": "2856de32a2e463dd3a78864191512787af6242b9",
+    "tree": "347ee4e363d4e9438b73869072129e0f8c21f0da",
+    "workflow": {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "blob": "70cb77a256931dddd276f4f5e0fd132bed477213"
+    },
+    "ci_check": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+    "diagnostic_worker_test": "f6c7568f05e91db218dd355a3bcec96b1d0533b6",
+    "head_log_lines": [
+      37,
+      115,
+      122,
+      143
+    ]
+  },
+  "job": {
+    "run_id": 46187285607,
+    "job_id": 141109910993,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46187285607/job/141109910993",
+    "name": "ubuntu-24.04 remote transcription source 284 and installed 284",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:59:31Z",
+    "completed_at": "2026-11-28T22:00:48Z",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T21:59:32Z",
+        "completed_at": "2026-11-28T21:59:34Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T21:59:34Z",
+        "completed_at": "2026-11-28T21:59:38Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T21:59:38Z",
+        "completed_at": "2026-11-28T21:59:39Z"
+      },
+      {
+        "name": "Require exact reviewed source and all thirteen case inventories",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T21:59:39Z",
+        "completed_at": "2026-11-28T21:59:40Z"
+      },
+      {
+        "name": "Install this exact application with its test dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T21:59:40Z",
+        "completed_at": "2026-11-28T21:59:55Z"
+      },
+      {
+        "name": "Require all thirteen complete source suites and 284 cases",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T21:59:55Z",
+        "completed_at": "2026-11-28T22:00:20Z"
+      },
+      {
+        "name": "Require all thirteen isolated installed suites and 284 cases",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T22:00:20Z",
+        "completed_at": "2026-11-28T22:00:43Z"
+      },
+      {
+        "name": "Require 284 cases per mode and unchanged reviewed source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-11-28T22:00:43Z",
+        "completed_at": "2026-11-28T22:00:43Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-11-28T22:00:43Z",
+        "completed_at": "2026-11-28T22:00:45Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-11-28T22:00:45Z",
+        "completed_at": "2026-11-28T22:00:45Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-11-28T22:00:45Z",
+        "completed_at": "2026-11-28T22:00:45Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-11-28T22:00:45Z",
+        "completed_at": "2026-11-28T22:00:45Z"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "548389f3a22a7141d339db92874ad5187f819c84",
+    "bytes": 285879,
+    "sha256": "18dcef7cd1da64f2494553a30b5c5b35972f48795ccd2989b298a7cacd6f5111",
+    "lines": 1687,
+    "exact_readback": true,
+    "normalization": "Receipt line numbers remove only the timestamp prefix; raw blob retains the exact fetched log."
+  },
+  "runtime": {
+    "python": "3.11.18",
+    "runner_image": "ubuntu-24.04/20261122.23",
+    "installation": "Exact X source, .[test], pip check; actual dependency versions retained in the raw log and uploaded installed-packages.json.",
+    "installed_distribution": "universal-research-library-0.2.0.dev3",
+    "native_ui": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "paid_provider_call": "NOT_RUN",
+    "production_tls": "NOT_RUN",
+    "speech_recognition_quality": "NOT_RUN"
+  },
+  "source_admission": {
+    "preflight_line": 255,
+    "pin_count": 50,
+    "all_pins_equal_exact_X_git_blobs": true,
+    "pins": {
+      "src/carr_library/transcription_remote.py": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "src/carr_library/providers.py": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0",
+      "src/carr_library/transcription_state.py": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "src/carr_library/transcription_backup.py": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "src/carr_library/transcription_service.py": "989b42f080729b91590891dde3506dc61ffd709c",
+      "src/carr_library/transcription_remote_worker.py": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "src/carr_library/ui/transcription_remote.py": "d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7",
+      "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+      "src/carr_library/ui/api_connections.py": "a481257e1799e3af43c1a6fbfc3933f2144eb683",
+      "src/carr_library/transcription_exports.py": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "tests/test_remote_transcription_provider.py": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "tests/test_remote_transcription_service.py": "3ea40d96375b3422971fb1191b537ceb851fd5e9",
+      "tests/test_remote_transcription_worker.py": "f6c7568f05e91db218dd355a3bcec96b1d0533b6",
+      "tests/ui/test_remote_transcription.py": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "tests/remote_transcription_fixture.py": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "docs/REMOTE_TRANSCRIPTION.md": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "tests/test_transcription_service.py": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+      "tests/storage/test_transcription_backup.py": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+      "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "src/carr_library/transcription_receipt.py": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ingest/worker.py": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785"
+    },
+    "whole_modules": 13,
+    "required_function_count": 163,
+    "all_declared_names_equal_workflow_and_actual_preflight": true,
+    "declared_python_count": 409,
+    "all_409_actual_preflight_digests_equal_expected_X_source_map": true,
+    "canonical_packaged_map": {
+      "serialization": "UTF-8 JSON with lexically sorted keys and compact separators, followed by LF",
+      "bytes": 44686,
+      "sha256": "27669d3c40a5324d31d765e272233a9dfa48be54d856125b60f2e119dc2dfdeb"
+    }
+  },
+  "modes": {
+    "source": {
+      "children": 13,
+      "passed": 284,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 537,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.18
+        },
+        {
+          "line": 610,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_service.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.89
+        },
+        {
+          "line": 644,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.3
+        },
+        {
+          "line": 684,
+          "status": "PASS",
+          "suite": "tests/ui/test_remote_transcription.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.16
+        },
+        {
+          "line": 721,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.37
+        },
+        {
+          "line": 741,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.25
+        },
+        {
+          "line": 770,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.35
+        },
+        {
+          "line": 790,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.28
+        },
+        {
+          "line": 857,
+          "status": "PASS",
+          "suite": "tests/test_transcription_service.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.42
+        },
+        {
+          "line": 902,
+          "status": "PASS",
+          "suite": "tests/storage/test_transcription_backup.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.79
+        },
+        {
+          "line": 932,
+          "status": "PASS",
+          "suite": "tests/test_transcription_exports.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.91
+        },
+        {
+          "line": 978,
+          "status": "PASS",
+          "suite": "tests/ui/test_transcription_dialog.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.43
+        },
+        {
+          "line": 1003,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.33
+        }
+      ],
+      "command": "python -B scripts/ci_check.py --jobs 1 [all thirteen exact whole selectors]"
+    },
+    "installed": {
+      "children": 13,
+      "passed": 284,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 1079,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.52
+        },
+        {
+          "line": 1153,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_service.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.64
+        },
+        {
+          "line": 1188,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.1
+        },
+        {
+          "line": 1229,
+          "status": "PASS",
+          "suite": "tests/ui/test_remote_transcription.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.06
+        },
+        {
+          "line": 1267,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.38
+        },
+        {
+          "line": 1288,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.26
+        },
+        {
+          "line": 1318,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.36
+        },
+        {
+          "line": 1339,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.3
+        },
+        {
+          "line": 1407,
+          "status": "PASS",
+          "suite": "tests/test_transcription_service.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.33
+        },
+        {
+          "line": 1453,
+          "status": "PASS",
+          "suite": "tests/storage/test_transcription_backup.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.57
+        },
+        {
+          "line": 1484,
+          "status": "PASS",
+          "suite": "tests/test_transcription_exports.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.88
+        },
+        {
+          "line": 1531,
+          "status": "PASS",
+          "suite": "tests/ui/test_transcription_dialog.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.38
+        },
+        {
+          "line": 1557,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.32
+        }
+      ],
+      "command": "python -I -B scripts/ci_check.py --installed --jobs 1 [same thirteen whole selectors]",
+      "whole_package_identity_proofs": 13,
+      "identity_lines": [
+        1025,
+        1081,
+        1155,
+        1190,
+        1231,
+        1269,
+        1290,
+        1320,
+        1341,
+        1409,
+        1455,
+        1486,
+        1533
+      ],
+      "declared_files_each": 409
+    }
+  },
+  "final": {
+    "children": 26,
+    "passed": 568,
+    "failed": 0,
+    "skipped": 0,
+    "aggregates": [
+      {
+        "number": 1004,
+        "text": "Required suites complete: 13; passed=13; failed=0"
+      },
+      {
+        "number": 1558,
+        "text": "Required suites complete: 13; passed=13; failed=0"
+      }
+    ],
+    "verdict_line": 1623,
+    "verdict": {
+      "declared_python_count": 409,
+      "native_ui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "paid_provider_call": "NOT_RUN",
+      "production_tls": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.52,
+            "passed": 37,
+            "suite": "tests/test_remote_transcription_provider.py"
+          },
+          {
+            "elapsed_seconds": 6.64,
+            "passed": 55,
+            "suite": "tests/test_remote_transcription_service.py"
+          },
+          {
+            "elapsed_seconds": 4.1,
+            "passed": 16,
+            "suite": "tests/test_remote_transcription_worker.py"
+          },
+          {
+            "elapsed_seconds": 2.06,
+            "passed": 22,
+            "suite": "tests/ui/test_remote_transcription.py"
+          },
+          {
+            "elapsed_seconds": 0.38,
+            "passed": 18,
+            "suite": "tests/e2e/test_provider_gateway.py"
+          },
+          {
+            "elapsed_seconds": 0.26,
+            "passed": 2,
+            "suite": "tests/e2e/test_provider_ledger_lifetime.py"
+          },
+          {
+            "elapsed_seconds": 0.36,
+            "passed": 11,
+            "suite": "tests/e2e/test_provider_transport_boundaries.py"
+          },
+          {
+            "elapsed_seconds": 0.3,
+            "passed": 2,
+            "suite": "tests/e2e/test_provider_transport_contract.py"
+          },
+          {
+            "elapsed_seconds": 3.33,
+            "passed": 49,
+            "suite": "tests/test_transcription_service.py"
+          },
+          {
+            "elapsed_seconds": 2.57,
+            "passed": 27,
+            "suite": "tests/storage/test_transcription_backup.py"
+          },
+          {
+            "elapsed_seconds": 1.88,
+            "passed": 12,
+            "suite": "tests/test_transcription_exports.py"
+          },
+          {
+            "elapsed_seconds": 0.38,
+            "passed": 28,
+            "suite": "tests/ui/test_transcription_dialog.py"
+          },
+          {
+            "elapsed_seconds": 0.32,
+            "passed": 5,
+            "suite": "tests/ui/test_api_connections.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 1.18,
+            "passed": 37,
+            "suite": "tests/test_remote_transcription_provider.py"
+          },
+          {
+            "elapsed_seconds": 6.89,
+            "passed": 55,
+            "suite": "tests/test_remote_transcription_service.py"
+          },
+          {
+            "elapsed_seconds": 4.3,
+            "passed": 16,
+            "suite": "tests/test_remote_transcription_worker.py"
+          },
+          {
+            "elapsed_seconds": 2.16,
+            "passed": 22,
+            "suite": "tests/ui/test_remote_transcription.py"
+          },
+          {
+            "elapsed_seconds": 0.37,
+            "passed": 18,
+            "suite": "tests/e2e/test_provider_gateway.py"
+          },
+          {
+            "elapsed_seconds": 0.25,
+            "passed": 2,
+            "suite": "tests/e2e/test_provider_ledger_lifetime.py"
+          },
+          {
+            "elapsed_seconds": 0.35,
+            "passed": 11,
+            "suite": "tests/e2e/test_provider_transport_boundaries.py"
+          },
+          {
+            "elapsed_seconds": 0.28,
+            "passed": 2,
+            "suite": "tests/e2e/test_provider_transport_contract.py"
+          },
+          {
+            "elapsed_seconds": 3.42,
+            "passed": 49,
+            "suite": "tests/test_transcription_service.py"
+          },
+          {
+            "elapsed_seconds": 2.79,
+            "passed": 27,
+            "suite": "tests/storage/test_transcription_backup.py"
+          },
+          {
+            "elapsed_seconds": 1.91,
+            "passed": 12,
+            "suite": "tests/test_transcription_exports.py"
+          },
+          {
+            "elapsed_seconds": 0.43,
+            "passed": 28,
+            "suite": "tests/ui/test_transcription_dialog.py"
+          },
+          {
+            "elapsed_seconds": 0.33,
+            "passed": 5,
+            "suite": "tests/ui/test_api_connections.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "speech_recognition_quality": "NOT_RUN",
+      "status": "PASS"
+    },
+    "all_mode_rows_exactly_match_final_report": true,
+    "source_unchanged": true,
+    "whole_timeout_seconds": 600
+  },
+  "artifact": {
+    "id": 15282589743,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI4MjU4OTc0Mw==",
+    "name": "carr-canonical-remote-stt-ubuntu-24.04-2856de32a2e463dd3a78864191512787af6242b9-1",
+    "size_in_bytes": 42815,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15282589743",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15282589743/zip",
+    "expired": false,
+    "digest": "sha256:1c38a42ff933474ee581dccb436d99adcf7a58473c9962bfcdf510bb8380f8d1",
+    "created_at": "2026-11-28T22:00:45Z",
+    "updated_at": "2026-11-28T22:00:45Z",
+    "expires_at": "2026-12-05T22:00:43Z",
+    "workflow_run": {
+      "id": 46187285607,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-remote-stt-20261128-5a9e",
+      "head_sha": "2856de32a2e463dd3a78864191512787af6242b9"
+    },
+    "archive_retrieved": false,
+    "claim": "API metadata and exact log upload ID/name/size/digest agree; archive members were not independently downloaded.",
+    "reported_member_count": 7
+  },
+  "limits": [
+    "This receipt closes only the Linux job at exact X; Windows job141109911245 was queued at the last direct metadata read.",
+    "The controlled transport and actual owned-child fixtures do not establish a real provider account, paid call, production TLS service or acoustic/language quality.",
+    "Earlier T OAuth source failure and T dedicated STT results retain their own source identity; this result does not erase or relabel them.",
+    "No refs, workflows, product sources or budgets were changed while recording this actual result."
+  ]
+}
