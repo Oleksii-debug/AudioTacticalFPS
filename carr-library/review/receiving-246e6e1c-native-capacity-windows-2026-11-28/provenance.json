@@ -1,0 +1,87 @@
+{
+  "schema": "carr-terminal-receipt/1",
+  "status": "FAIL",
+  "head": "246e6e1cc16c649d2204740cc5ee2d01c2d08646",
+  "source_namespace_equivalent_to": "69214167a42e69855cce08cf414c186115b62cca",
+  "run_id": 46136761335,
+  "job_id": 140953678778,
+  "completed_at": "2026-11-28T10:54:42Z",
+  "log": {
+    "chars": 128371,
+    "bytes": 128373,
+    "sha256": "45accd2dffd36f4ee00b813f08f0deb1335e76c4136040a86aaacb1c7212059d"
+  },
+  "log_read": "Fetched only after terminal job completion.",
+  "worker": {
+    "cases": 12,
+    "commit": "246e6e1cc16c649d2204740cc5ee2d01c2d08646",
+    "exit_code": 0,
+    "expected_cases": 12,
+    "failed": 0,
+    "identity_after": "PASS",
+    "junit_sha256": "9b5388088b4b95838ddf6772a3efab2254a13f1311242a668a85dbac58e7d393",
+    "package_python_files": 398,
+    "scope": "isolated installed Windows real owned reply-boundary cases",
+    "skipped": 0,
+    "status": "PASS",
+    "tracked_sha256": {
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\review\\capacity-python-reference-2026-11-28.json": "08c2ba771ca6acb576baf42c3b8d6b6e5a97fefaebe7275aef013b8333df68a9",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_check.py": "d170f25b4e03e80a88893df0619a9c31cde7d535c66d1ba57ccacfcb1709cf55",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_backup_import_access_smoke.py": "64476485147127a4f78961192538131953fa6b4251b762edd8a57574e2c64245",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ingest\\test_import_budget_worker.py": "377f942b1903d7f78f191c995f3088fecf3d5a554cbfb612ecdb6895db7cb7f5"
+    }
+  },
+  "native": {
+    "status": "FAIL",
+    "observed_pass_check_lines": 222,
+    "checks_scope": "Partial actual native check emissions only; no final PASS receipt was produced.",
+    "confirmed_boundaries": [
+      "Actual Library menu and Import Center controls",
+      "Only first two actual sources imported",
+      "Saved scan continuation",
+      "Actual current-source snapshot cancellation with unchanged saved pages/cursor",
+      "No new request/catalog edit on cancellation",
+      "Resumed page contains skipped source exactly once",
+      "Exact native Back up all libraries command highlight"
+    ],
+    "first_observed_error": {
+      "type": "ImportError",
+      "message": "cannot import name 'backup' from 'carr_library.ui.backup_actions'",
+      "caller": "carr_library/ui/desktop_app.py:1403",
+      "actual_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\backup_actions.py"
+    },
+    "subsequent_error": "TimeoutError: The actual command did not open Backup options",
+    "not_reached": [
+      "Completed full/incremental backup workflow",
+      "Independent backup checksum and required base folders",
+      "Native restore completion",
+      "Final native source/probe receipt"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 15260650231,
+      "name": "native-capacity-windows-2022-246e6e1cc16c649d2204740cc5ee2d01c2d08646-1",
+      "size_in_bytes": 7013,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15260650231",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15260650231/zip",
+      "expired": false,
+      "created_at": "2026-11-28T10:54:39Z",
+      "expires_at": "2027-02-26T10:46:38Z",
+      "updated_at": "2026-11-28T10:54:39Z",
+      "digest": "sha256:8f8f87f927f80c47cd9b88a37aec0e22dae92f8d66f1d30b76cd546cc0fea015",
+      "workflow_run": {
+        "id": 46136761335,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/native-capacity-evaluation-20261128",
+        "head_sha": "246e6e1cc16c649d2204740cc5ee2d01c2d08646"
+      }
+    }
+  ],
+  "limits": [
+    "No failure is waived or assigned to the previous menu fixture.",
+    "Installed12-case boundary PASS does not qualify the failed native backup workflow.",
+    "No claim of physical audio, NVDA, large-original capacity or a native folder picker."
+  ]
+}

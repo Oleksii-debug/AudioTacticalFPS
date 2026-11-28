@@ -1,0 +1,89 @@
+PASS: actual nested-modal failure returns child before parent
+
+PASS: actual failed modal owners receive one native destruction each
+
+PASS: actual native Windows controls
+
+PASS: actual Desktop exists before its main event loop
+
+PASS: menu operation starts with the same idle Desktop owner
+
+FAIL: native backup and import access
+
+Traceback (most recent call last):
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 952, in drive
+
+    state.waiting = next(sequence)
+
+                    ^^^^^^^^^^^^^^
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 667, in scenario
+
+    yield from command('Import Center: files, folders and queues', 'Import Center')
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 564, in command
+
+    check('one actual Library menu command: ' + label, len(matches) == 1)
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 282, in check
+
+    raise AssertionError(name)
+
+AssertionError: one actual Library menu command: Import Center: files, folders and queues
+
+
+
+Waiting: 
+
+Desktop status: Research library opened.
+
+RETAINED_FAILED_NATIVE_FIXTURE C:\Users\runneradmin\AppData\Local\Temp\carr-native-backup-import-90re_ys8
+
+Traceback (most recent call last):
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 1026, in <module>
+
+    raise SystemExit(main())
+
+                     ^^^^^^
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 243, in main
+
+    return _run_native()
+
+           ^^^^^^^^^^^^^
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 975, in _run_native
+
+    raise RuntimeError('\n'.join(errors) or 'Native access workflow did not complete.')
+
+RuntimeError: Traceback (most recent call last):
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 952, in drive
+
+    state.waiting = next(sequence)
+
+                    ^^^^^^^^^^^^^^
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 667, in scenario
+
+    yield from command('Import Center: files, folders and queues', 'Import Center')
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 564, in command
+
+    check('one actual Library menu command: ' + label, len(matches) == 1)
+
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_backup_import_access_smoke.py", line 282, in check
+
+    raise AssertionError(name)
+
+AssertionError: one actual Library menu command: Import Center: files, folders and queues
+
+
+
+Waiting: 
+
+Desktop status: Research library opened.
+
+##[error]Process completed with exit code 1

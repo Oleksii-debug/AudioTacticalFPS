@@ -1,0 +1,136 @@
+{
+  "schema": "carr-capacity-terminal-receiving/1",
+  "status": "FAIL_OBSERVED_TERMINAL_LINUX_SOURCE_AND_INSTALLED",
+  "head": "69214167a42e69855cce08cf414c186115b62cca",
+  "source_tree": "b0fe751efc94408636f67a301db6421b762d0be2",
+  "run_id": 46135180182,
+  "run_attempt": 1,
+  "job_id": 140948757337,
+  "branch": "carr/capacity-evaluation-20261128",
+  "event": "push",
+  "job_terminal": {
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "aggregate_run_at_metadata_snapshot": "in_progress; Windows sibling not part of this receipt",
+  "observed": [
+    {
+      "mode": "source",
+      "modules": 39,
+      "collected": 979,
+      "passed": 978,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "seconds": 234.16
+    },
+    {
+      "mode": "installed-isolated",
+      "modules": 39,
+      "collected": 979,
+      "passed": 978,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "seconds": 215.98
+    }
+  ],
+  "failure": {
+    "node": "tests/ingest/test_import_scan_pages.py::test_repeated_cancel_cannot_append_unadvanced_durable_pages",
+    "kind": "InterruptedError",
+    "message": "Import scan cancelled before source admission.",
+    "observed_boundary": "first app.plan_import_page(..., cancelled=lambda: True), journal inventory in ingest/batch_pages.py251",
+    "implementation": "1dfa39b1277a929ecf75d42f50f0f1af9d6281c4",
+    "unchanged_test": "8df874c7c58d8c3e9f184e923a26df89768db78d",
+    "repair": "NOT_PART_OF_THIS_RECEIPT; root owns the bounded inventory cancellation latch"
+  },
+  "evidence_scope": {
+    "raw_log": "RECEIVED_EXACT_UTF8_REENCODING",
+    "module_and_case_totals": "LOG_DERIVED; all979 explicit outcomes reconcile with each pytest summary",
+    "runtime_package_inventory_json": "NOT_RECEIVED",
+    "junit_xml_bytes": "NOT_RECEIVED",
+    "source_expected_inventory": 398,
+    "after_test_identity_gate": "NOT_REACHED_AFTER_TEST_FAILURE",
+    "success_qualification": "NOT_GRANTED",
+    "native_windows": "NOT_APPLICABLE_TO_THIS_LINUX_JOB",
+    "large_scale_measurement": "NOT_RUN",
+    "private_models": "NOT_RUN",
+    "human_NVDA": "NOT_RUN",
+    "tests_rerun_by_this_receiver": false
+  },
+  "artifact": {
+    "id": 15259857012,
+    "bytes": 122228,
+    "sha256": "95f029543254dc83fcec30ca63cd47a0948d1e94fd3af85abeda4bd04d55a171",
+    "metadata_and_upload_log_match": true,
+    "zip_members_inspected": false,
+    "public_receipt_retrieval": "pending bounded existing artifact reader; no application rerun needed"
+  },
+  "files": [
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/job.log",
+      "sha": "5caab2897d3691c9aad0d73e95dae8bc4abcec10",
+      "sha256": "00c33e4d0247ca4c8864448c211f967817e6236d5a6b01b5905fee80f6c347d4",
+      "bytes": 634456
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/job-terminal-metadata.json",
+      "sha": "261a1e0c329a1274d46458e57021b61f7bcf543c",
+      "sha256": "c30c54fbf2e383759dd97b56e4e2c59ba98048cf887b8dcc9c83034d6cf52652",
+      "bytes": 2803
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/run-metadata.json",
+      "sha": "2a9af25a97a07cf0f344e6f92f65bc442f23ecc7",
+      "sha256": "e1fcf4818fb4863e228411e61bd70e8fe2b985e588e1720cd6740d9cf6f87230",
+      "bytes": 13994
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/artifact-metadata.json",
+      "sha": "819d0d7d1b757d531de8fb222e4a249d05ab1393",
+      "sha256": "9da345d30f0915244a927c84e7ae54536e663b4b72d6aa79d7e45f074f5c3b76",
+      "bytes": 815
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/source-provenance.json",
+      "sha": "111e2d98689a6b7c6016569c6a9b6ac15ba850d5",
+      "sha256": "949168a91ee0120a25946b9a539be9eaa6a9394c13450d80e4ebb71757d24610",
+      "bytes": 7540
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/source-failure.txt",
+      "sha": "e52f6b9a27d2b655a96a7a6f7ded9a0db7287c15",
+      "sha256": "c1da4d292462d6e7033d69a698914f4f7f0f89ca572c9ca2dc883498174c3671",
+      "bytes": 4730
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/source-outcomes-log-derived.json",
+      "sha": "966456480cba14f3270e960f1301c102ba67ec25",
+      "sha256": "e0d95268463fa2ed0b4ac3b7fe2e5e79dfffc5482f44ca929c9286ba7ff1bd68",
+      "bytes": 126798
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/installed-failure.txt",
+      "sha": "9ff31f65af6c83ac5612a6ef0c584acd01d0388a",
+      "sha256": "3de4ee127463fbdb5c47a7ba172e5c795e67515a992d491e943f1d4d11b68d36",
+      "bytes": 4993
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/installed-outcomes-log-derived.json",
+      "sha": "05f59047811c9b24095f40defe47a88aa6840aa5",
+      "sha256": "1a373b4ef1d3df6084d0339ea7ffe20d44f9db1d65eb514fd2e62194d1e74915",
+      "bytes": 126807
+    },
+    {
+      "path": "carr-library/review/receiving-capacity-69214167-linux-2026-11-28/artifact-receipt-access.json",
+      "sha": "320d075285a7f25fec80cdbd170dc28e236bcd3e",
+      "sha256": "f8ce689625c7b63979af281f1aa21ba25df712ff9bc989e9d6fab9cf99853a6c",
+      "bytes": 1079
+    }
+  ],
+  "refs_changed": false
+}

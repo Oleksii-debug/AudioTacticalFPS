@@ -1,0 +1,127 @@
+{
+  "schema": "carr-terminal-capacity-receipt/1",
+  "head": "936dc6cd65b15fa0a89ae9d01f66709437b1783b",
+  "run_id": 46132576738,
+  "job_id": 140940769513,
+  "attempt": 1,
+  "runner": "windows-2022",
+  "result": "FAIL",
+  "completed_at": "2026-11-28T10:32:24Z",
+  "raw_log": {
+    "bytes": 1630819,
+    "sha256": "27c6c1ee42e1907bb089748e3d6f66570d705481d7154eecd7630cf87105ff29"
+  },
+  "workflow_blob": "75986c355938b419378142e376dd9c99dd8c9e47",
+  "source": {
+    "passed": 949,
+    "failed": 25,
+    "errors": 2,
+    "skipped": 0,
+    "seconds": 729.08,
+    "collected": 975
+  },
+  "installed": {
+    "passed": 949,
+    "failed": 25,
+    "errors": 2,
+    "skipped": 0,
+    "seconds": 718.95,
+    "collected": 975
+  },
+  "existing_failures": {
+    "count": 25,
+    "classification": "The same missing config_from_dict callers, missing declared console entrypoint and two validation-progress fixture failures observed in the separately retained936 Linux run.",
+    "nodeids": [
+      "tests/e2e/test_import_batch_cli.py::test_actual_cli_plan_continue_list_show_and_row_choices_do_not_import",
+      "tests/e2e/test_import_batch_cli.py::test_actual_cli_partial_slice_reopens_same_frozen_request_after_source_removal",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments0]",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments1]",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments2]",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments3]",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments4]",
+      "tests/e2e/test_import_batch_cli.py::test_invalid_explicit_cli_policy_has_no_source_or_library_side_effect[arguments5]",
+      "tests/e2e/test_import_batch_cli.py::test_continuation_cannot_accept_a_new_resource_policy_from_cli",
+      "tests/e2e/test_streaming_import_pages.py::test_each_existing_owned_request_resumes_partial_batch_rows_without_new_book_identity",
+      "tests/e2e/test_streaming_import_pages.py::test_actual_5001_sources_continue_in_bounded_inert_pages",
+      "tests/ingest/test_import_scan_pages.py::test_persisted_page_duplicate_is_bound_to_prior_exact_source_and_profile",
+      "tests/ingest/test_import_scan_pages.py::test_restore_marker_keeps_saved_rows_but_never_reopens_historical_scan_roots",
+      "tests/ingest/test_import_scan_pages.py::test_repeated_cancel_cannot_append_unadvanced_durable_pages",
+      "tests/storage/test_import_capacity_backup.py::test_partial_profile2_and_scoped_pages_restore_retained_bytes_without_external_scan",
+      "tests/storage/test_import_capacity_backup.py::test_unprofiled_pages_keep_component2_and_passive_restored_roots",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[scan-pin]",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[missing-parent]",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[changed-policy]",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[changed-duplicate]",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[profile-inventory]",
+      "tests/storage/test_import_capacity_backup.py::test_rehashed_page_profile_tampering_is_refused_before_restore_publication[request-profile]",
+      "tests/e2e/test_backup_resource_cli.py::test_primary_incremental_command_and_declared_console_entrypoint_use_same_receipt",
+      "tests/storage/test_backup_capacity.py::test_actual_copied_database_validation_progress_preserves_stop_reason[cancel]",
+      "tests/storage/test_backup_capacity.py::test_actual_copied_database_validation_progress_preserves_stop_reason[deadline]"
+    ]
+  },
+  "new_error": {
+    "case_function": "tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output",
+    "phases": [
+      "setup",
+      "teardown"
+    ],
+    "message": "ValueError: the environment variable is longer than 32767 characters",
+    "key": "PYTEST_CURRENT_TEST",
+    "before_test_body": true,
+    "oversized_node_receipts": [
+      {
+        "node_prefix": "tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{\"",
+        "node_characters": 64138,
+        "node_sha256": "019f5f30c8efc0bae8c8778099128820651b62f0ff8cde539f9615ab914b70f4"
+      },
+      {
+        "node_prefix": "tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{\"",
+        "node_characters": 64138,
+        "node_sha256": "019f5f30c8efc0bae8c8778099128820651b62f0ff8cde539f9615ab914b70f4"
+      },
+      {
+        "node_prefix": "tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{\"",
+        "node_characters": 64138,
+        "node_sha256": "019f5f30c8efc0bae8c8778099128820651b62f0ff8cde539f9615ab914b70f4"
+      },
+      {
+        "node_prefix": "tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{\"",
+        "node_characters": 64138,
+        "node_sha256": "019f5f30c8efc0bae8c8778099128820651b62f0ff8cde539f9615ab914b70f4"
+      }
+    ]
+  },
+  "native": {
+    "result": "FAIL",
+    "initial_pass_checks": 5,
+    "failed_assertion": "one actual Library menu command: Import Center: files, folders and queues",
+    "source_location": "scripts/windows_backup_import_access_smoke.py scenario line667 -> command line564 -> check line282",
+    "actual_import_or_backup_reached": false,
+    "no_product_menu_cause_inferred": true
+  },
+  "artifact": {
+    "id": 15259616710,
+    "name": "capacity-windows-2022-936dc6cd65b15fa0a89ae9d01f66709437b1783b-1",
+    "size_in_bytes": 169321,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15259616710",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15259616710/zip",
+    "expired": false,
+    "created_at": "2026-11-28T10:32:20Z",
+    "expires_at": "2027-02-26T09:53:33Z",
+    "updated_at": "2026-11-28T10:32:20Z",
+    "digest": "sha256:b0160755a1dff6f961ff55ed6d6e8a6cd4c2617be51a074c0e1fdba6e1252156",
+    "workflow_run": {
+      "id": 46132576738,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/capacity-evaluation-20261128",
+      "head_sha": "936dc6cd65b15fa0a89ae9d01f66709437b1783b"
+    }
+  },
+  "limits": [
+    "No overall capacity or native qualification.",
+    "No test payload, assertion, timeout or production policy is changed by this receipt.",
+    "The separate692 corrections are not qualified by this historical936 failure.",
+    "The oversized parameter is retained in the full raw log; bounded excerpts preserve the exact pytest environment failure without reprinting that large name."
+  ]
+}

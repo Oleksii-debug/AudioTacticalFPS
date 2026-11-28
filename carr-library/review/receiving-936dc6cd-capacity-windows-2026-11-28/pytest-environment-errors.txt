@@ -1,0 +1,107 @@
+Exact terminal excerpt 1 (source setup):
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\logging.py:843: in pytest_runtest_setup
+    yield
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\capture.py:895: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:164: in pytest_runtest_setup
+    _update_current_test_var(item, "setup")
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:210: in _update_current_test_var
+    os.environ[var_name] = value
+    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = environ({'ACTIONS_ORCHESTRATION_ID': 'd8478155-5954-8e21-8f87-8e4aad27711c.review.windows-2022', 'ACTIONS_RUNNER_ACTIO...ndows\\Python\\3.11.9\\x64', 'PYTEST_VERSION': '9.0.2', 'ORT_DISABLE_TELEMETRY': '1', 'HF_HUB_DISABLE_TELEMETRY': '1'})
+key = 'PYTEST_CURRENT_TEST'
+value = 'tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{"result":{...                                                                                                             ] (setup)'
+
+>   ???
+E   ValueError: the environment variable is longer than 32767 characters
+
+<frozen os>:685: ValueError
+
+Exact terminal excerpt 2 (source teardown):
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\logging.py:858: in pytest_runtest_teardown
+    yield
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\capture.py:905: in pytest_runtest_teardown
+    return (yield)
+            ^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:193: in pytest_runtest_teardown
+    _update_current_test_var(item, "teardown")
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:210: in _update_current_test_var
+    os.environ[var_name] = value
+    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = environ({'ACTIONS_ORCHESTRATION_ID': 'd8478155-5954-8e21-8f87-8e4aad27711c.review.windows-2022', 'ACTIONS_RUNNER_ACTIO...ndows\\Python\\3.11.9\\x64', 'PYTEST_VERSION': '9.0.2', 'ORT_DISABLE_TELEMETRY': '1', 'HF_HUB_DISABLE_TELEMETRY': '1'})
+key = 'PYTEST_CURRENT_TEST'
+value = 'tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{"result":{...                                                                                                          ] (teardown)'
+
+>   ???
+E   ValueError: the environment variable is longer than 32767 characters
+
+<frozen os>:685: ValueError
+
+Exact terminal excerpt 3 (installed setup):
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\logging.py:843: in pytest_runtest_setup
+    yield
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\capture.py:895: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:164: in pytest_runtest_setup
+    _update_current_test_var(item, "setup")
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:210: in _update_current_test_var
+    os.environ[var_name] = value
+    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = environ({'ACTIONS_ORCHESTRATION_ID': 'd8478155-5954-8e21-8f87-8e4aad27711c.review.windows-2022', 'ACTIONS_RUNNER_ACTIO...ndows\\Python\\3.11.9\\x64', 'PYTEST_VERSION': '9.0.2', 'ORT_DISABLE_TELEMETRY': '1', 'HF_HUB_DISABLE_TELEMETRY': '1'})
+key = 'PYTEST_CURRENT_TEST'
+value = 'tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{"result":{...                                                                                                             ] (setup)'
+
+>   ???
+E   ValueError: the environment variable is longer than 32767 characters
+
+<frozen os>:685: ValueError
+
+Exact terminal excerpt 4 (installed teardown):
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\logging.py:858: in pytest_runtest_teardown
+    yield
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\capture.py:905: in pytest_runtest_teardown
+    return (yield)
+            ^^^^^
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:193: in pytest_runtest_teardown
+    _update_current_test_var(item, "teardown")
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py:210: in _update_current_test_var
+    os.environ[var_name] = value
+    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = environ({'ACTIONS_ORCHESTRATION_ID': 'd8478155-5954-8e21-8f87-8e4aad27711c.review.windows-2022', 'ACTIONS_RUNNER_ACTIO...ndows\\Python\\3.11.9\\x64', 'PYTEST_VERSION': '9.0.2', 'ORT_DISABLE_TELEMETRY': '1', 'HF_HUB_DISABLE_TELEMETRY': '1'})
+key = 'PYTEST_CURRENT_TEST'
+value = 'tests/ingest/test_import_budget_worker.py::test_owned_reply_byte_and_utf8_limits_refuse_real_child_output[{"result":{...                                                                                                          ] (teardown)'
+
+>   ???
+E   ValueError: the environment variable is longer than 32767 characters
+
+<frozen os>:685: ValueError

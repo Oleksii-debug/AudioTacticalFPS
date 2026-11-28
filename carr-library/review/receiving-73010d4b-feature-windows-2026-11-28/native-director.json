@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "checks": [
+    "native Director role/scene/master scope picker",
+    "typed EQ room and dynamics controls persist without changing source",
+    "actual Director effect render retains exact master chapter samples",
+    "processed manifest binds typed chains and immutable script",
+    "named native studio controls",
+    "unsaved draft recovery",
+    "Ctrl+S handler saves a revision",
+    "three native voice assignments",
+    "background speech and music production",
+    "actual chapter/subtitle/stem files",
+    "original script unchanged",
+    "native source reading copy preserves exact CRLF and treats directives as text",
+    "reviewed assistant plan executes actual selected-library search",
+    "literal quotation and retained source remain unchanged"
+  ],
+  "director_effects": {
+    "project_fingerprint": "07cb86eb94123f0648f6d8457ef18ca21a3bdf58e781eaa1d6dbe4a5d4c25c61",
+    "original_script_sha256": "38c53eef21cf2de276b703ea638d0a5daacb8be8ac46827ee49efe3d608ec00b",
+    "master_sha256": "5a0427e08f94e7418f363f0e76ac0042e7f0371adb63c1427ab49dadf5d248e3",
+    "frames": 152935,
+    "sample_rate": 24000,
+    "effects": {
+      "master": [
+        {
+          "enabled": true,
+          "kind": "compressor",
+          "parameters": {
+            "attack_ms": 10,
+            "knee": 2.8,
+            "makeup_db": 0,
+            "mix": 1,
+            "ratio": 2,
+            "release_ms": 150,
+            "threshold_db": -20
+          }
+        }
+      ],
+      "roles": {
+        "role-2bd806c97f0e00af": [],
+        "role-663ee49c71db7d16": [
+          {
+            "enabled": true,
+            "kind": "equalizer",
+            "parameters": {
+              "frequency": 800,
+              "gain_db": -6,
+              "q": 1
+            }
+          }
+        ],
+        "role-81b637d8fcd2c6da": []
+      },
+      "scenes": {
+        "scene-1": [
+          {
+            "enabled": true,
+            "kind": "reverb",
+            "parameters": {
+              "decay": 0.4,
+              "mix": 0.2,
+              "room_ms": 30
+            }
+          }
+        ],
+        "scene-2": []
+      }
+    },
+    "chapters": [
+      {
+        "frames": 99395,
+        "id": "scene-1",
+        "music_continuity": "independent generated chunks with short fades; listening review required",
+        "music_engine": "procedural",
+        "sha256": "92583a751daac7d6353f672896d79ad675d3e8fc7d5a78ff7fcecf82e368861a",
+        "start_frame": 0,
+        "title": "First"
+      },
+      {
+        "frames": 53540,
+        "id": "scene-2",
+        "music_continuity": null,
+        "music_engine": null,
+        "sha256": "fc36af12f4cb9c424899a1a47bc68ac4fd51301fb1729e67c432118472bf76e6",
+        "start_frame": 99395,
+        "title": "Second"
+      }
+    ],
+    "source_unchanged": true,
+    "master_chapters_exact_pcm": true,
+    "acoustic_quality": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "nvda": "NOT_RUN",
+  "audible_playback": "NOT_CLAIMED",
+  "external_services": "NOT_USED"
+}

@@ -1,0 +1,55 @@
+2026-11-28T10:37:37.7929334Z =================================== FAILURES ===================================
+2026-11-28T10:37:37.7929770Z _________ test_repeated_cancel_cannot_append_unadvanced_durable_pages __________
+2026-11-28T10:37:37.7930041Z 
+2026-11-28T10:37:37.7930349Z tmp_path = PosixPath('/tmp/carr-capacity-prf2f3h5/pytest/test_repeated_cancel_cannot_ap0')
+2026-11-28T10:37:37.7930690Z 
+2026-11-28T10:37:37.7930889Z     def test_repeated_cancel_cannot_append_unadvanced_durable_pages(tmp_path):
+2026-11-28T10:37:37.7931255Z         app = LibraryApp(tmp_path / 'library')
+2026-11-28T10:37:37.7931511Z         workspace = app.create_workspace('No automatic work')
+2026-11-28T10:37:37.7931751Z         root = sources(tmp_path)
+2026-11-28T10:37:37.7932012Z >       first = app.plan_import_page(workspace, [root], cancelled=lambda: True)
+2026-11-28T10:37:37.7932303Z                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T10:37:37.7932453Z 
+2026-11-28T10:37:37.7932541Z tests/ingest/test_import_scan_pages.py:190: 
+2026-11-28T10:37:37.7932786Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T10:37:37.7933057Z src/carr_library/application.py:613: in plan_import_page
+2026-11-28T10:37:37.7933391Z     return ImportBatchStore(self).plan_page(workspace, paths, collections=collections,
+2026-11-28T10:37:37.7933974Z src/carr_library/ingest/batches.py:255: in plan_page
+2026-11-28T10:37:37.7934231Z     return plan_page(self, workspace, paths, **options)
+2026-11-28T10:37:37.7934463Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T10:37:37.7934693Z src/carr_library/ingest/batch_pages.py:330: in plan_page
+2026-11-28T10:37:37.7935024Z     return _make(store, workspace, cursor, session_id=uuid4().hex, index=0, previous=None,
+2026-11-28T10:37:37.7935362Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T10:37:37.7935524Z 
+2026-11-28T10:37:37.7935696Z store = <carr_library.ingest.batches.ImportBatchStore object at 0x7f2dd74984d0>
+2026-11-28T10:37:37.7936058Z workspace = '42c7db067d9940e784f09addd331ccf0'
+2026-11-28T10:37:37.7936353Z cursor = {'complete': False, 'planned': 0, 'recursive': True, 'root_index': 0, ...}
+2026-11-28T10:37:37.7936567Z 
+2026-11-28T10:37:37.7936696Z     def _make(store, workspace, cursor, *, session_id, index, previous,
+2026-11-28T10:37:37.7937016Z               collections, config, limits, cancelled, source_profile=None):
+2026-11-28T10:37:37.7937280Z         from uuid import uuid4
+2026-11-28T10:37:37.7937478Z         from .batches import MAX_BATCHES, _now
+2026-11-28T10:37:37.7937821Z         from ..operations import ResourceBroker, ResourceRequest, ResourceCancelled, ResourceTimeout
+2026-11-28T10:37:37.7938165Z         identity = page_id(session_id, index)
+2026-11-28T10:37:37.7938550Z         if index >= MAX_BATCHES:
+2026-11-28T10:37:37.7938926Z             raise ValueError('This scan reached the saved-journal allowance. Retain/export reviewed pages before a new scan.')
+2026-11-28T10:37:37.7939328Z         store._authorize(workspace, collections)
+2026-11-28T10:37:37.7939552Z         started = time.monotonic()
+2026-11-28T10:37:37.7939751Z         with store._lock(identity):
+2026-11-28T10:37:37.7939954Z             path = store._path(identity)
+2026-11-28T10:37:37.7940170Z             if os.path.lexists(path):
+2026-11-28T10:37:37.7940488Z                 existing = store._load(identity)
+2026-11-28T10:37:37.7940697Z                 if previous is None:
+2026-11-28T10:37:37.7940950Z                     raise ValueError('This import scan identity already exists.')
+2026-11-28T10:37:37.7941237Z                 validate_scan_link(previous, existing)
+2026-11-28T10:37:37.7941464Z                 return store._reconcile(existing)
+2026-11-28T10:37:37.7941736Z             # This is the same existing journal budget, not a file-count ceiling.
+2026-11-28T10:37:37.7942013Z             journals, discovered = 0, 0
+2026-11-28T10:37:37.7942239Z             with os.scandir(store._directory()) as entries:
+2026-11-28T10:37:37.7942470Z                 for entry in entries:
+2026-11-28T10:37:37.7942660Z                     if cancelled():
+2026-11-28T10:37:37.7942942Z >                       raise InterruptedError('Import scan cancelled before source admission.')
+2026-11-28T10:37:37.7943314Z E                       InterruptedError: Import scan cancelled before source admission.
+2026-11-28T10:37:37.7943520Z 
+2026-11-28T10:37:37.7943644Z src/carr_library/ingest/batch_pages.py:251: InterruptedError
+2026-11-28T10:37:37.7944052Z - generated xml file: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/ci-capacity/source.xml -
