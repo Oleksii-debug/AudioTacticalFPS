@@ -172,7 +172,52 @@ else:
     module = engines if kind in ('speech', 'stream') else ffmpeg
     launch_name = '_start_process' if module is engines else 'start_owned_process'
     actual = getattr(module, launch_name)
-    children = []
+    children, observed = [], []
+
+    class FileTime(ctypes.Structure):
+        _fields_ = [('low', ctypes.c_uint32), ('high', ctypes.c_uint32)]
+
+    def creation_time(kernel, handle):
+        created, exited, system, user = (FileTime() for _ in range(4))
+        assert kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                      ctypes.byref(system), ctypes.byref(user)), \
+            f'Owned child identity is not verifiable: {ctypes.get_last_error()}.'
+        value = (created.high << 32) | created.low
+        assert value > 0, 'The owned child has no verifiable creation identity.'
+        return value
+
+    def observe_descendant():
+        assert len(children) == 1, 'The fixture must observe exactly one owned launch.'
+        job = children[0]._carr_job
+        assert job.handle is not None, 'Observe the descendant before its owned Job is closed.'
+        pid = json.loads(record.read_text())['pid']
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        kernel.GetProcessId.argtypes = [ctypes.c_void_p]
+        kernel.GetProcessId.restype = ctypes.c_uint32
+        kernel.GetProcessTimes.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(FileTime)] * 4
+        kernel.GetProcessTimes.restype = ctypes.c_int
+        kernel.IsProcessInJob.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+        kernel.IsProcessInJob.restype = ctypes.c_int
+        kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.WaitForSingleObject.restype = ctypes.c_uint32
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        kernel.CloseHandle.restype = ctypes.c_int
+        # Keep the original object pinned: reopening a PID after cleanup does
+        # not establish that it still denotes this same descendant.
+        handle = kernel.OpenProcess(0x00100000 | 0x1000, False, pid)
+        assert handle, f'Cannot retain the owned descendant: {ctypes.get_last_error()}.'
+        owner = {'kernel': kernel, 'handle': handle, 'pid': pid, 'job_handle': job.handle}
+        observed.append(owner)  # The finalizer owns every successfully opened handle.
+        assert kernel.GetProcessId(handle) == pid, 'The retained descendant identity changed.'
+        owner['created'] = creation_time(kernel, handle)
+        member = ctypes.c_int()
+        assert kernel.IsProcessInJob(handle, job.handle, ctypes.byref(member)), \
+            f'Owned Job membership is not verifiable: {ctypes.get_last_error()}.'
+        assert member.value, 'The original descendant is outside the retained owned Job.'
+        assert kernel.WaitForSingleObject(handle, 0) == 0x102, \
+            'The original descendant must still be alive before cleanup.'
 
     def launch(command, **options):
         child = actual([PYTHON, '-I', str(helper), str(record), str(ready), kind], **options)
@@ -185,20 +230,48 @@ else:
         return child
 
     monkeypatch.setattr(module, launch_name, launch)
-    callback = (lambda: record.exists()) if cancel else (lambda: False)
+
+    def callback():
+        present = record.exists()
+        if os.name == 'nt' and present and not observed:
+            observe_descendant()
+        return present if cancel else False
+
     try:
         if cancel:
             expected = RenderCancelled if kind in ('ffmpeg', 'identity') else InterruptedError
             with pytest.raises(expected):
                 _subject(kind, tmp_path, callback)
         else:
-            _subject(kind, tmp_path)
+            _subject(kind, tmp_path, callback)
+        if os.name == 'nt':
+            assert len(observed) == 1, 'The original descendant was never retained before cleanup.'
+            owner = observed[0]
+            # This is the first post-operation native observation. There is no
+            # cleanup grace period, retry, PID relookup or substituted process.
+            outcome = owner['kernel'].WaitForSingleObject(owner['handle'], 0)
+            assert outcome in (0, 0x102), \
+                f'Owned descendant exit is not verifiable: {ctypes.get_last_error()}.'
+            assert creation_time(owner['kernel'], owner['handle']) == owner['created']
+            assert outcome == 0, (
+                'A returned operation still owned the original live descendant: '
+                f'pid={owner["pid"]}, created={owner["created"]}, '
+                f'owned_job={owner["job_handle"]}, wait_result={outcome}.')
+            assert len(children) == 1 and children[0]._carr_job.handle is None
         assert record.exists()
         pid = json.loads(record.read_text())['pid']
-        assert not _running(pid), 'A returned operation still owned a live descendant.'
+        if os.name == 'nt':
+            assert pid == observed[0]['pid']
+        else:
+            assert not _running(pid), 'A returned operation still owned a live descendant.'
         assert children and all(child.poll() is not None for child in children)
     finally:
-        _last_cleanup(children)
+        try:
+            _last_cleanup(children)
+        finally:
+            for owner in observed:
+                assert owner['kernel'].CloseHandle(owner['handle']), \
+                    f'Could not close the retained descendant handle: {ctypes.get_last_error()}.'
 
 
 def test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible(tmp_path, monkeypatch):

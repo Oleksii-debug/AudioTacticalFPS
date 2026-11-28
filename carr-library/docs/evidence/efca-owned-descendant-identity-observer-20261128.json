@@ -1,0 +1,195 @@
+{
+  "schema": "carr-efca-owned-descendant-identity-observer/1",
+  "status": "TEST_OBSERVER_SOURCE_NOT_RUN",
+  "source_parent": {
+    "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048"
+  },
+  "observed": {
+    "run_id": 46156904693,
+    "job_id": 141015453954,
+    "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T15:07:30Z",
+    "completed_at": "2026-11-28T15:46:31Z",
+    "raw_log_utf8_bytes": 1904454,
+    "raw_log_sha256": "fdc628c8e12aba7030f85df3c7a6a33262a01049ed9586e9578facd4c50cb57b",
+    "selected_cases": [
+      {
+        "variant": "normal-exit-ffmpeg",
+        "conclusion": "FAIL",
+        "reopened_pid": 3080
+      },
+      {
+        "variant": "normal-exit-identity",
+        "conclusion": "PASS"
+      },
+      {
+        "variant": "normal-exit-speech",
+        "conclusion": "FAIL",
+        "reopened_pid": 3100
+      },
+      {
+        "variant": "normal-exit-stream",
+        "conclusion": "PASS"
+      },
+      {
+        "variant": "cancel-ffmpeg",
+        "conclusion": "FAIL",
+        "reopened_pid": 2504
+      },
+      {
+        "variant": "cancel-identity",
+        "conclusion": "FAIL",
+        "reopened_pid": 5728
+      },
+      {
+        "variant": "cancel-speech",
+        "conclusion": "FAIL",
+        "reopened_pid": 6388
+      },
+      {
+        "variant": "cancel-stream",
+        "conclusion": "PASS"
+      }
+    ],
+    "failing_location": "tests/audio/test_owned_audio_processes.py:198",
+    "assertion": "assert not _running(pid), 'A returned operation still owned a live descendant.'",
+    "actual_failed_observation": "_running(pid) returned True after reopening the recorded numeric PID; the trace contains no original descendant creation identity, retained process handle, job-membership result or job-accounting values.",
+    "cause_of_five_failures": "UNRESOLVED",
+    "artifact_zip_read": false
+  },
+  "source_findings": [
+    "The old Windows _running helper opens a process by numeric PID for each observation and closes that handle immediately; it does not retain the same original process object through the operation.",
+    "The current FFmpeg and speech adapters reach the same existing retained Windows Job owner. The source requires exact-job termination, leader settlement, active-process accounting of zero and Job-handle release. The selected failure traces do not independently expose those native accounting values, so no product-correctness conclusion is substituted for the failed liveness observation.",
+    "The current separate test_windows_cancellation_stops_descendant_after_its_helper_exits retains an original descendant handle and both variants passed in this same efca run, but its post-operation wait permits 2000 milliseconds. That result is not equivalent to this test's immediate exit requirement and is not transferred.",
+    "Microsoft documents process handles as valid until closed and numeric identifiers as reusable after the original object is freed. This establishes a possible ambiguity in PID-only observation, not evidence that PID reuse caused any of the five failures."
+  ],
+  "observer_change": {
+    "before_cleanup": "Use the already invoked cancellation callback to open one original descendant handle with SYNCHRONIZE and PROCESS_QUERY_LIMITED_INFORMATION. Verify its PID, positive creation FILETIME, exact membership in the non-null retained owned Job, and live zero-time wait state. Keep that same handle until the existing cleanup and final assertion complete.",
+    "callback_contract": "For cancellation variants return the same record.exists() decision. For normal variants return False. Every existing adapter invokes the callback before settlement; the streaming path checks after an admitted response, whose synthetic producer writes the child record first. No new poll, sleep, startup barrier, subprocess or request is added.",
+    "after_return": "The first post-operation native observation is WaitForSingleObject on the same retained handle with timeout zero. Require a signaled original process, identical creation identity, exactly one original launch and a closed Job handle. Unknown or inaccessible identity, membership or wait state fails explicitly.",
+    "failure_diagnostics": "A live original child reports its recorded PID, creation FILETIME, original Job-handle value and zero-time wait result. The result is checked before final fixture cleanup; there is no cleanup grace period or retry.",
+    "cleanup": "Preserve the original _last_cleanup(children) call and close every successfully opened observation handle in an enclosing finally even if identity validation or existing cleanup fails.",
+    "preserved": "All eight parameter variants, the synthetic child program and thirty-second child lifetime, the five-second helper readiness bound, the eight-second already-exited-leader wait, the real stream request, normal/cancel exception expectations, POSIX immediate liveness assertion, leader-exit assertion and existing process owners remain."
+  },
+  "change": {
+    "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+    "old_git_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+    "old_sha256": "3fe60a3c230d33e1e99836fcaa9cb6ae6ad946b7f7f3eeb9014d88ed58fa5fcb",
+    "new_sha256": "d4ab4c728f96648475e125d4abf30810c122264e05c34996ed1ece18f4a2e86c",
+    "inverse_hunks": [
+      [
+        "    children = []\n\n    def launch(command, **options):\n        child = actual([PYTHON, '-I', str(helper), str(record), str(ready), kind], **options)\n",
+        "    children, observed = [], []\n\n    class FileTime(ctypes.Structure):\n        _fields_ = [('low', ctypes.c_uint32), ('high', ctypes.c_uint32)]\n\n    def creation_time(kernel, handle):\n        created, exited, system, user = (FileTime() for _ in range(4))\n        assert kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),\n                                      ctypes.byref(system), ctypes.byref(user)), \\\n            f'Owned child identity is not verifiable: {ctypes.get_last_error()}.'\n        value = (created.high << 32) | created.low\n        assert value > 0, 'The owned child has no verifiable creation identity.'\n        return value\n\n    def observe_descendant():\n        assert len(children) == 1, 'The fixture must observe exactly one owned launch.'\n        job = children[0]._carr_job\n        assert job.handle is not None, 'Observe the descendant before its owned Job is closed.'\n        pid = json.loads(record.read_text())['pid']\n        kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n        kernel.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]\n        kernel.OpenProcess.restype = ctypes.c_void_p\n        kernel.GetProcessId.argtypes = [ctypes.c_void_p]\n        kernel.GetProcessId.restype = ctypes.c_uint32\n        kernel.GetProcessTimes.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(FileTime)] * 4\n        kernel.GetProcessTimes.restype = ctypes.c_int\n        kernel.IsProcessInJob.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]\n        kernel.IsProcessInJob.restype = ctypes.c_int\n        kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]\n        kernel.WaitForSingleObject.restype = ctypes.c_uint32\n        kernel.CloseHandle.argtypes = [ctypes.c_void_p]\n        kernel.CloseHandle.restype = ctypes.c_int\n        # Keep the original object pinned: reopening a PID after cleanup does\n        # not establish that it still denotes this same descendant.\n        handle = kernel.OpenProcess(0x00100000 | 0x1000, False, pid)\n        assert handle, f'Cannot retain the owned descendant: {ctypes.get_last_error()}.'\n        owner = {'kernel': kernel, 'handle': handle, 'pid': pid, 'job_handle': job.handle}\n        observed.append(owner)  # The finalizer owns every successfully opened handle.\n        assert kernel.GetProcessId(handle) == pid, 'The retained descendant identity changed.'\n        owner['created'] = creation_time(kernel, handle)\n        member = ctypes.c_int()\n        assert kernel.IsProcessInJob(handle, job.handle, ctypes.byref(member)), \\\n            f'Owned Job membership is not verifiable: {ctypes.get_last_error()}.'\n        assert member.value, 'The original descendant is outside the retained owned Job.'\n        assert kernel.WaitForSingleObject(handle, 0) == 0x102, \\\n            'The original descendant must still be alive before cleanup.'\n\n    def launch(command, **options):\n        child = actual([PYTHON, '-I', str(helper), str(record), str(ready), kind], **options)\n"
+      ],
+      [
+        "    monkeypatch.setattr(module, launch_name, launch)\n    callback = (lambda: record.exists()) if cancel else (lambda: False)\n    try:\n",
+        "    monkeypatch.setattr(module, launch_name, launch)\n\n    def callback():\n        present = record.exists()\n        if os.name == 'nt' and present and not observed:\n            observe_descendant()\n        return present if cancel else False\n\n    try:\n"
+      ],
+      [
+        "        else:\n            _subject(kind, tmp_path)\n        assert record.exists()\n        pid = json.loads(record.read_text())['pid']\n        assert not _running(pid), 'A returned operation still owned a live descendant.'\n        assert children and all(child.poll() is not None for child in children)\n    finally:\n        _last_cleanup(children)\n\n\ndef test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible",
+        "        else:\n            _subject(kind, tmp_path, callback)\n        if os.name == 'nt':\n            assert len(observed) == 1, 'The original descendant was never retained before cleanup.'\n            owner = observed[0]\n            # This is the first post-operation native observation. There is no\n            # cleanup grace period, retry, PID relookup or substituted process.\n            outcome = owner['kernel'].WaitForSingleObject(owner['handle'], 0)\n            assert outcome in (0, 0x102), \\\n                f'Owned descendant exit is not verifiable: {ctypes.get_last_error()}.'\n            assert creation_time(owner['kernel'], owner['handle']) == owner['created']\n            assert outcome == 0, (\n                'A returned operation still owned the original live descendant: '\n                f'pid={owner[\"pid\"]}, created={owner[\"created\"]}, '\n                f'owned_job={owner[\"job_handle\"]}, wait_result={outcome}.')\n            assert len(children) == 1 and children[0]._carr_job.handle is None\n        assert record.exists()\n        pid = json.loads(record.read_text())['pid']\n        if os.name == 'nt':\n            assert pid == observed[0]['pid']\n        else:\n            assert not _running(pid), 'A returned operation still owned a live descendant.'\n        assert children and all(child.poll() is not None for child in children)\n    finally:\n        try:\n            _last_cleanup(children)\n        finally:\n            for owner in observed:\n                assert owner['kernel'].CloseHandle(owner['handle']), \\\n                    f'Could not close the retained descendant handle: {ctypes.get_last_error()}.'\n\n\ndef test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible"
+      ]
+    ],
+    "inverse_reconstructs_full_original": true
+  },
+  "unchanged_source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "57beac582bc87e9a81595dc4c3fe9dc5b207016c",
+      "sha256": "4b9fe0da4972083f3cd04250aea06d8df375ede4e34b78e4a3588ed597a29f3d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "git_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+      "sha256": "1def34c0500448b59538f130455333b31636bf79233b3615461f6c670a0f12d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+      "sha256": "65b5cdded46b315f9ddea401713b6eab2e24e6293734f6724aee6dfa85ba9242"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_process.py",
+      "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9",
+      "sha256": "00662b35ac627ee0e8c782341087935225bf4858f6b5d8eedca27c15c9ea1732"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_process.py",
+      "git_blob": "487d73bed9e2c691dc7cc6980a2fb9ef2b6a4959",
+      "sha256": "bdc3a9cf81890f8c1173cf658147d7a545b9985e6739b03c0dc0e6cff8733e58"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "git_blob": "50d5ac4c5d98ab4f7b17aaa0f91492c9122e6283",
+      "sha256": "e334e2b8fc28507dd77b132a6f2a2c79ea4e120061ba15fc56b7718f044fb997"
+    },
+    {
+      "path": "carr-library/tests/audio/test_windows_process.py",
+      "git_blob": "1feefefff2168cd59d0bad1581b82c218c875601",
+      "sha256": "479446c9665b1f4c35b0d75298da98c8aa0ec18fe0af2f49ce50923acd3ebd19"
+    }
+  ],
+  "population": {
+    "module": "tests.audio.test_owned_audio_processes",
+    "functions": 16,
+    "cases": 33,
+    "function_counter": {
+      "test_process_liveness_probe_does_not_resurrect_a_reaped_child": 2,
+      "test_adapter_reaps_actual_descendant_after_its_leader_exits": 8,
+      "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible": 1,
+      "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock": 1,
+      "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent": 2,
+      "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources": 2,
+      "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early": 1,
+      "test_stream_thread_admission_failure_reaps_actual_owned_child": 2,
+      "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit": 2,
+      "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics": 1,
+      "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted": 1,
+      "test_ffmpeg_duration_remains_owned_by_caller_cancellation": 1,
+      "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner": 2,
+      "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid": 1,
+      "test_codec_final_log_limit_is_checked_after_family_settlement": 2,
+      "test_stream_final_reply_rechecks_cancellation_and_deadline": 4
+    },
+    "changed_test_cases": 8,
+    "new_test_cases": 0,
+    "source_and_installed_oracle_entries_unchanged": true,
+    "actual_efca_CASE_START_counter_matches": true,
+    "successor_collection": "NOT_RUN",
+    "successor_execution": "NOT_RUN"
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes",
+      "use": "Creation FILETIME and PROCESS_QUERY_LIMITED_INFORMATION access."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocessid",
+      "use": "Identify the process represented by the retained query-capable handle."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob",
+      "use": "Verify membership in this specific retained Job; do not pass a null Job to ask only about any Job."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject",
+      "use": "SYNCHRONIZE access and timeout-zero observation without waiting."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/process-handles-and-identifiers",
+      "use": "A retained handle remains valid after process termination until it is closed."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-process_information",
+      "use": "A numeric process identifier can be reused after all handles close and the original object is freed; historical reuse is not observed here."
+    }
+  ],
+  "limits": [
+    "This is a stricter identity-specific test observer, not a product process-cleanup repair.",
+    "All five historical failure causes remain unresolved. Actual successor Windows execution of all eight variants is required before any qualification claim.",
+    "No application, process owner, selector, test population, oracle, workflow, cancellation policy or product deadline is changed.",
+    "No historical PASS, optional audio skip, device availability, physical playback, model/language quality or manual NVDA result is transferred."
+  ]
+}
