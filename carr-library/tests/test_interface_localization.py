@@ -334,7 +334,7 @@ def test_actual_complete_backup_and_restore_preserve_passive_request_and_origina
     digest = create_backup(app, destination, **(
         {'capacity_profile': route} if route != 'standard' else {}))
     manifest = verify_backup(destination, digest)
-    assert manifest['version'] == (3 if route == 'standard' else 6)
+    assert manifest['version'] == (5 if route == 'standard' else 6)
     path, _ = backup_path(destination, manifest)
     assert path.read_bytes() == raw
     backup_before = (destination / 'manifest.json').read_bytes()

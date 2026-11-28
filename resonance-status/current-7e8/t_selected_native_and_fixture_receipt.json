@@ -1,0 +1,772 @@
+{
+  "schema": "carr-current-selected-conversion-actual/1",
+  "status": "ACTUAL_FAIL_WITH_NATIVE_PHASES_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "branch": "carr/ci-canonical-selected-conversion-20261128-5a9e",
+    "workflow": ".github/workflows/carr-canonical-selected-conversion.yml",
+    "workflow_git_blob": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+    "manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "declared_python_files": 409,
+    "source_pin_count": 39,
+    "source_pins": {
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/calibre_conversion_acceptance.py": "497549f2aead724fc42231594578a6476e69a180",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/current_calibre_acceptance.py": "29929f2ce3176355318455bd015d540f823287c1",
+      "scripts/prepare_current_selected_runtime.py": "60a8559e7ce34f568d05806947fe64e01cc9ce76",
+      "src/carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/catalog/intake.py": "6e363c7501a9803551046a01cee0024bf117cdc1",
+      "src/carr_library/conversion/__init__.py": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+      "src/carr_library/conversion/adapters.py": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+      "src/carr_library/conversion/calibre.py": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "src/carr_library/conversion/capabilities.py": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+      "src/carr_library/conversion/models.py": "eedd0780c167f101b7493f0186fc406739c95f0e",
+      "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+      "src/carr_library/conversion/service.py": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "src/carr_library/conversion/worker.py": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "src/carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "src/carr_library/extract/document_formats.py": "3e788c31efd61c2a1fae06a0f2b6a8849649e346",
+      "src/carr_library/extract/document_formats_text.py": "4ced9b1b5813b27d6b74db90a3ec3be6e89dece2",
+      "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "src/carr_library/extract/page_ocr.py": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+      "src/carr_library/ingest/pipeline.py": "8b9d03992dfc66fee010723ae1a55eab012d40c3",
+      "src/carr_library/ingest/worker.py": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "src/carr_library/operations/_locks.py": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/operations/models.py": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+      "tests/conversion/test_calibre_process_ownership.py": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "tests/conversion/test_calibre_selection.py": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "tests/conversion/test_selected_adapters.py": "82f5102e58283ce70729a60086cbb6125c67fac6",
+      "tests/conversion/test_selected_adapters_native.py": "7a36325add9bcf8c5bd29258846b83f33037ce4b"
+    },
+    "preflight_line": 241,
+    "verification": "All 39 printed source pins match the exact T tree. Direct checkout, job head and immutable commit tree agree. The 409-file preflight is preserved in the raw log; installed ordinary children and native phase verifiers independently check the same package."
+  },
+  "execution": {
+    "run_id": 46177317463,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141078841001,
+    "job_name": "Windows selected Calibre eight formats and Pandoc three native controls",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T19:58:53Z",
+    "completed_at": "2026-11-28T20:01:35Z",
+    "os": "windows-2022",
+    "python": "3.11.9",
+    "log_access": "Only after completed/failure metadata."
+  },
+  "ordinary": {
+    "source": [
+      {
+        "line": 627,
+        "status": "FAIL",
+        "suite": "tests/conversion/test_calibre_selection.py",
+        "passed": 70,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 15.84
+      },
+      {
+        "line": 846,
+        "status": "FAIL",
+        "suite": "tests/conversion/test_calibre_process_ownership.py",
+        "passed": 23,
+        "failed": 3,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 2.7
+      },
+      {
+        "line": 886,
+        "status": "PASS",
+        "suite": "tests/conversion/test_selected_adapters.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.14
+      }
+    ],
+    "installed": [
+      {
+        "line": 1068,
+        "status": "FAIL",
+        "suite": "tests/conversion/test_calibre_selection.py",
+        "passed": 70,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 14.97
+      },
+      {
+        "line": 1288,
+        "status": "FAIL",
+        "suite": "tests/conversion/test_calibre_process_ownership.py",
+        "passed": 23,
+        "failed": 3,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 2.39
+      },
+      {
+        "line": 1329,
+        "status": "PASS",
+        "suite": "tests/conversion/test_selected_adapters.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.73
+      }
+    ],
+    "per_mode": {
+      "expected_cases": 119,
+      "passed": 115,
+      "failed": 4,
+      "skipped": 0,
+      "completed_wholes": 3,
+      "passing_wholes": 1,
+      "failing_wholes": 2
+    },
+    "total_passed": 230,
+    "total_failed": 8,
+    "strict_aggregates": [
+      {
+        "number": 887,
+        "text": "Required suites complete: 3; passed=1; failed=2"
+      },
+      {
+        "number": 1330,
+        "text": "Required suites complete: 3; passed=1; failed=2"
+      }
+    ],
+    "installed_409_file_proof_lines": [
+      909,
+      1070,
+      1290,
+      1744
+    ],
+    "failure_rows": [
+      {
+        "number": 625,
+        "text": "FAILED tests/conversion/test_calibre_selection.py::test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot] - carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion."
+      },
+      {
+        "number": 842,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete - Failed: The private native input admitted write/delete access."
+      },
+      {
+        "number": 843,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held[write-and-restore] - carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion."
+      },
+      {
+        "number": 844,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_actual_service_holds_private_native_guard_until_existing_owner_returns - Failed: The private native input admitted write/delete access."
+      },
+      {
+        "number": 1066,
+        "text": "FAILED tests/conversion/test_calibre_selection.py::test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot] - carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion."
+      },
+      {
+        "number": 1284,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete - Failed: The private native input admitted write/delete access."
+      },
+      {
+        "number": 1285,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held[write-and-restore] - carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion."
+      },
+      {
+        "number": 1286,
+        "text": "FAILED tests/conversion/test_calibre_process_ownership.py::test_actual_service_holds_private_native_guard_until_existing_owner_returns - Failed: The private native input admitted write/delete access."
+      }
+    ],
+    "first_trace": [
+      {
+        "number": 549,
+        "text": "_ test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot] _"
+      },
+      {
+        "number": 550,
+        "text": ""
+      },
+      {
+        "number": 551,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-19lkqj0c/pytest/test_actual_parent_readers_rem0')"
+      },
+      {
+        "number": 552,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A641791F10>"
+      },
+      {
+        "number": 553,
+        "text": "kind = 'source-snapshot'"
+      },
+      {
+        "number": 554,
+        "text": ""
+      },
+      {
+        "number": 555,
+        "text": "    @pytest.mark.parametrize('kind', ['source-snapshot', 'selected-core'])"
+      },
+      {
+        "number": 556,
+        "text": "    def test_actual_parent_readers_remain_held_through_the_outer_worker(tmp_path, monkeypatch, kind):"
+      },
+      {
+        "number": 557,
+        "text": "        path = installed(tmp_path)"
+      },
+      {
+        "number": 558,
+        "text": "        source, output = tmp_path / 'original.mobi', tmp_path / 'reading'"
+      },
+      {
+        "number": 559,
+        "text": "        source.write_bytes(header('.mobi'))"
+      },
+      {
+        "number": 560,
+        "text": "        output.mkdir()"
+      },
+      {
+        "number": 561,
+        "text": "        from carr_library.conversion import service, worker"
+      },
+      {
+        "number": 562,
+        "text": "        simulated_output(monkeypatch)"
+      },
+      {
+        "number": 563,
+        "text": "        attempts = []"
+      },
+      {
+        "number": 564,
+        "text": "        def invoke(message, **options):"
+      },
+      {
+        "number": 565,
+        "text": "            selected = Path(message['source']) if kind == 'source-snapshot' else path"
+      },
+      {
+        "number": 566,
+        "text": "            old = selected.read_bytes()"
+      },
+      {
+        "number": 567,
+        "text": "            try:"
+      },
+      {
+        "number": 568,
+        "text": "                with selected.open('r+b') as stream:"
+      },
+      {
+        "number": 569,
+        "text": "                    stream.write(b'X' * len(old))"
+      },
+      {
+        "number": 570,
+        "text": "                    stream.flush()"
+      },
+      {
+        "number": 571,
+        "text": "                    os.fsync(stream.fileno())"
+      },
+      {
+        "number": 572,
+        "text": "                    stream.seek(0)"
+      },
+      {
+        "number": 573,
+        "text": "                    stream.write(old)"
+      },
+      {
+        "number": 574,
+        "text": "                    stream.flush()"
+      },
+      {
+        "number": 575,
+        "text": "                    os.fsync(stream.fileno())"
+      },
+      {
+        "number": 576,
+        "text": "            except PermissionError:"
+      },
+      {
+        "number": 577,
+        "text": "                attempts.append('denied')"
+      },
+      {
+        "number": 578,
+        "text": "            else:"
+      },
+      {
+        "number": 579,
+        "text": "                attempts.append('changed')"
+      },
+      {
+        "number": 580,
+        "text": "            return worker.convert_request(message)"
+      },
+      {
+        "number": 581,
+        "text": "        monkeypatch.setattr(service, '_invoke', invoke)"
+      },
+      {
+        "number": 582,
+        "text": "        converter = ConversionService(output, input_roots=(source,), calibre=path)"
+      },
+      {
+        "number": 583,
+        "text": "        if os.name == 'nt':"
+      },
+      {
+        "number": 584,
+        "text": ">           result = converter.extract(source, 'copy.txt')"
+      },
+      {
+        "number": 585,
+        "text": "                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "number": 586,
+        "text": ""
+      },
+      {
+        "number": 587,
+        "text": "tests\\conversion\\test_calibre_selection.py:267: "
+      },
+      {
+        "number": 588,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "number": 589,
+        "text": "src\\carr_library\\conversion\\service.py:131: in extract"
+      },
+      {
+        "number": 590,
+        "text": "    return self._extract(source, output, cancelled=cancelled)"
+      },
+      {
+        "number": 591,
+        "text": "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "number": 592,
+        "text": "src\\carr_library\\conversion\\service.py:215: in _extract"
+      },
+      {
+        "number": 593,
+        "text": "    with ExitStack() as readers:"
+      },
+      {
+        "number": 594,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:601: in __exit__"
+      },
+      {
+        "number": 595,
+        "text": "    raise exc_details[1]"
+      },
+      {
+        "number": 596,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:586: in __exit__"
+      },
+      {
+        "number": 597,
+        "text": "    if cb(*exc_details):"
+      },
+      {
+        "number": 598,
+        "text": "       ^^^^^^^^^^^^^^^^"
+      },
+      {
+        "number": 599,
+        "text": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:144: in __exit__"
+      },
+      {
+        "number": 600,
+        "text": "    next(self.gen)"
+      },
+      {
+        "number": 601,
+        "text": "src\\carr_library\\conversion\\calibre.py:108: in private_input_lease"
+      },
+      {
+        "number": 602,
+        "text": "    verify()"
+      },
+      {
+        "number": 603,
+        "text": "src\\carr_library\\conversion\\calibre.py:89: in verify"
+      },
+      {
+        "number": 604,
+        "text": "    current()"
+      },
+      {
+        "number": 605,
+        "text": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _"
+      },
+      {
+        "number": 606,
+        "text": ""
+      },
+      {
+        "number": 607,
+        "text": "    def current():"
+      },
+      {
+        "number": 608,
+        "text": "        actual, named = os.fstat(held.fileno()), regular_file(path)"
+      },
+      {
+        "number": 609,
+        "text": "        if (actual.st_nlink != 1 or named.st_nlink != 1"
+      },
+      {
+        "number": 610,
+        "text": "                or file_identity(actual) != expected_identity"
+      },
+      {
+        "number": 611,
+        "text": "                or file_identity(named) != expected_identity"
+      },
+      {
+        "number": 612,
+        "text": "                or stream_change_time(held) != native_time):"
+      },
+      {
+        "number": 613,
+        "text": ">           raise ConversionError('The private Calibre input changed during native conversion.')"
+      },
+      {
+        "number": 614,
+        "text": "E           carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion."
+      },
+      {
+        "number": 615,
+        "text": ""
+      },
+      {
+        "number": 616,
+        "text": "src\\carr_library\\conversion\\calibre.py:85: ConversionError"
+      }
+    ]
+  },
+  "native": {
+    "selected_runtime_acquisition": {
+      "line": 1363,
+      "value": {
+        "schema": "carr-current-selected-runtime/1",
+        "status": "PASS",
+        "scope": "Pinned public CI acquisition only; conversion acceptance remains NOT_RUN.",
+        "runtimes": [
+          {
+            "name": "calibre",
+            "version": "9.19.0",
+            "upstream_commit": "d69ad111794cf2032264d2b02b3f9b9adfb139a2",
+            "filename": "calibre-64bit-9.19.0.msi",
+            "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.19.0/calibre-64bit-9.19.0.msi",
+            "bytes": 291713024,
+            "maximum_bytes": 314572800,
+            "sha256": "241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480",
+            "hash_authority": "official GitHub release asset digest",
+            "source": {
+              "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.19.0/calibre-9.19.0.tar.xz",
+              "bytes": 50527240,
+              "sha256": "15e4e4e30e16fed0c2aae8a59dd536cb90648b37789f50011bab1d1897796fff"
+            },
+            "license": "GPL-3.0; separate bundled component notices remain authoritative"
+          },
+          {
+            "name": "pandoc",
+            "version": "3.14",
+            "upstream_commit": "3dde36a9ddd68b8677397d9c59c891d9b8763b89",
+            "filename": "pandoc-3.14-windows-x86_64.zip",
+            "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+            "bytes": 43614099,
+            "maximum_bytes": 50331648,
+            "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+            "hash_authority": "official GitHub release asset digest",
+            "source": {
+              "git": "https://github.com/jgm/pandoc",
+              "commit": "3dde36a9ddd68b8677397d9c59c891d9b8763b89",
+              "tag": "3.14"
+            },
+            "license": "GPL-2.0-or-later; complete package notices remain authoritative"
+          }
+        ],
+        "fixtures": [
+          {
+            "name": "putty.chm",
+            "url": "https://raw.githubusercontent.com/mlocati/chm-lib/9c338155440c40e5830f9ed0d4892d041f22827c/test/samples/putty.chm",
+            "bytes": 271652,
+            "git_blob_sha1": "50f61159d1be597ce07bd4243aaa72210d605677",
+            "contains": [
+              "PuTTY",
+              "SSH"
+            ],
+            "classification": "public upstream compiled-help fixture; not synthetic",
+            "license_file": "putty.chm.LICENCE",
+            "license": "MIT permission for PuTTY software and associated documentation"
+          },
+          {
+            "name": "putty.chm.LICENCE",
+            "url": "https://raw.githubusercontent.com/mlocati/chm-lib/9c338155440c40e5830f9ed0d4892d041f22827c/test/samples/putty.chm.LICENCE",
+            "bytes": 1338,
+            "git_blob_sha1": "4beb2a98bb1c9811dc9383a504a267c4b917bb72"
+          },
+          {
+            "name": "djvulibre-book-en.djvu",
+            "url": "https://raw.githubusercontent.com/DjVuLibre/djvulibre/5fb9bfc934cb153ff9babe34073d0683dcab5d9a/doc/djvulibre-book-en.djvu",
+            "bytes": 428566,
+            "git_blob_sha1": "f54b9b01d4fd6ff9c85b96ded091c9dfd238772c",
+            "contains": [
+              "DjVu"
+            ],
+            "classification": "public upstream real DjVu document with an existing text layer; not OCR/synthetic/quality evidence",
+            "license_file": "djvulibre-COPYING",
+            "license": "Upstream GPL-2.0-or-later distribution; CI input only, no application or report-artifact redistribution"
+          },
+          {
+            "name": "djvulibre-COPYING",
+            "url": "https://raw.githubusercontent.com/DjVuLibre/djvulibre/5fb9bfc934cb153ff9babe34073d0683dcab5d9a/COPYING",
+            "bytes": 18092,
+            "git_blob_sha1": "d159169d1050894d3ea3b98e1c965c4058208fe1"
+          }
+        ],
+        "donor_lock_git_blob": "c5822c7ff56d5139da911ea153a8fdcd626d70dd",
+        "cleanup_helper_git_blob": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+        "root": "D:\\a\\_temp\\carr-current-selected-46177317463-1",
+        "root_identity": [
+          4102608455,
+          562949953424178
+        ],
+        "downloads": "D:\\a\\_temp\\carr-current-selected-46177317463-1\\downloads",
+        "selected": {
+          "calibre": "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-convert.exe",
+          "pandoc": "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\pandoc\\pandoc-3.14\\pandoc.exe"
+        },
+        "inputs": {
+          "calibre-64bit-9.19.0.msi": {
+            "bytes": 291713024,
+            "sha256": "241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480"
+          },
+          "pandoc-3.14-windows-x86_64.zip": {
+            "bytes": 43614099,
+            "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b"
+          },
+          "putty.chm": {
+            "bytes": 271652,
+            "sha256": "317147468e9876d0465b3f1457b948e43911f3e713011d574fd325fab304ef34"
+          },
+          "putty.chm.LICENCE": {
+            "bytes": 1338,
+            "sha256": "5d44b6a254a82b188d16ac3000d3d4600bd48fe52cd4f1e3365bdfde7a0537cf"
+          },
+          "djvulibre-book-en.djvu": {
+            "bytes": 428566,
+            "sha256": "64dfdc4e7dc75f0b1be50e25b21a1c725136fc144a5beb9003ea74b8c1495933"
+          },
+          "djvulibre-COPYING": {
+            "bytes": 18092,
+            "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+          }
+        },
+        "executable_inventory": [
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\calibre-eject.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\calibre-file-dialog.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\cjpeg-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\cwebp-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\jpegtran-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\JXRDecApp-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\optipng-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdfinfo.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftohtml.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftoppm.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftotext.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\QtWebEngineProcess.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-complete.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-customize.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-debug.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-parallel.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-server.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-smtp.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibredb.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-convert.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-device.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-edit.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-meta.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-polish.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-viewer.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\fetch-ebook-metadata.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrf2lrs.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrfviewer.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrs2lrf.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\markdown-calibre.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\calibre\\PFiles64\\Calibre2\\web2disk.exe",
+          "D:\\a\\_temp\\carr-current-selected-46177317463-1\\expanded\\pandoc\\pandoc-3.14\\pandoc.exe"
+        ],
+        "expanded_entries": 2322,
+        "expanded_bytes": 1210060081
+      }
+    },
+    "pandoc": [
+      {
+        "line": 1587,
+        "value": {
+          "cases": 3,
+          "declared_python_count": 409,
+          "exact_nodes": [
+            "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+            "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+            "test_real_pandoc_output_limit_publishes_no_partial_copy"
+          ],
+          "installed_package_unchanged": true,
+          "junit_sha256": "e6591754560adfe418b9094579df4c86ddf0e7f054121435adae92406075d825",
+          "mode": "source",
+          "ocr": "SEPARATE_REQUIRED_MAIN_GATE",
+          "origins_sha256": "d8bfaae902165fcf0a5ee852491108be5b71e1954c3225f21b341aba0ef473aa",
+          "passed": 3,
+          "pytest_exit": 0,
+          "qualification": "Exact selected Pandoc RTF controls only; no layout, language-quality or quotation authority.",
+          "schema": "carr-current-pandoc-native/1",
+          "source_unchanged": true,
+          "status": "PASS",
+          "whole_module_claim": false
+        }
+      },
+      {
+        "line": 1764,
+        "value": {
+          "cases": 3,
+          "declared_python_count": 409,
+          "exact_nodes": [
+            "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+            "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+            "test_real_pandoc_output_limit_publishes_no_partial_copy"
+          ],
+          "installed_package_unchanged": true,
+          "junit_sha256": "2d7c90141203e5511a054d68ef2c57e36e384ef604a7a95da9d4d19aa48a6783",
+          "mode": "installed",
+          "ocr": "SEPARATE_REQUIRED_MAIN_GATE",
+          "origins_sha256": "ec80649dcd3e151199deece33fe54892a5a38a97e79297bc54d9a38c0d7230d6",
+          "passed": 3,
+          "pytest_exit": 0,
+          "qualification": "Exact selected Pandoc RTF controls only; no layout, language-quality or quotation authority.",
+          "schema": "carr-current-pandoc-native/1",
+          "source_unchanged": true,
+          "status": "PASS",
+          "whole_module_claim": false
+        }
+      }
+    ],
+    "calibre": {
+      "line": 1881,
+      "value": {
+        "actual_formats": 8,
+        "checks": 24,
+        "installed_package_unchanged": true,
+        "native_owners": 14,
+        "origins": 30,
+        "released_leases": 14,
+        "report_sha256": "35d672533b11eba14318f3855077b370702a634c6883f5d16fd420bdf251802b",
+        "status": "PASS"
+      },
+      "mode": "installed",
+      "format_order": [
+        ".azw",
+        ".azw3",
+        ".chm",
+        ".djvu",
+        ".lit",
+        ".mobi",
+        ".prc",
+        ".tcr"
+      ],
+      "report_schema": "carr-current-calibre-acceptance/1",
+      "report_sha256": "35d672533b11eba14318f3855077b370702a634c6883f5d16fd420bdf251802b",
+      "observed_summary_line": 1880,
+      "validation": "The exact pinned workflow native verifier returned PASS after checking all eight format rows, all24 distinct required checks,30 before/after source+loaded origins,14 constructed native owners with exit0 and closed handles/streams,14 unique released leases with quiet families and no pending cleanup, unchanged runtime/core/installed package and removed temporary files. The full report is in the artifact; its bodies were validated by that actual verifier, not separately downloaded for this receipt.",
+      "qualification": {
+        "gui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "arbitrary_document_fidelity": "NOT_QUALIFIED",
+        "scanned_djvu_ocr": "NOT_RUN",
+        "quotation": "NOT_QUALIFIED",
+        "decryption_or_drm_removal": "NOT_SUPPORTED",
+        "operating_system_sandbox": "NOT_CLAIMED"
+      }
+    }
+  },
+  "diagnosis": {
+    "selection": {
+      "test": "tests/conversion/test_calibre_selection.py::test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot]",
+      "fixture_blob": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "observed": "Real private source-snapshot write/fsync/restore succeeds. On actual normal worker return, private_input_lease refuses the changed file with the precise ConversionError at calibre.py:85 before service result publication.",
+      "incorrect_expectation": "The fixture's Windows branch expects any held private snapshot write to be denied and conversion to complete. The metadata-only guard deliberately observes and refuses mutation; selected runtime-core GENERIC_READ remains a distinct denial branch.",
+      "scope": "This is a test expectation error demonstrated by the exact trace; it does not indicate a missing product mutation guard."
+    },
+    "ownership": {
+      "tests": [
+        "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete",
+        "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held[write-and-restore]",
+        "test_actual_service_holds_private_native_guard_until_existing_owner_returns"
+      ],
+      "observed": "Two fixtures incorrectly reject admitted private write/delete rights; the write/restore fixture receives the guard's correct ConversionError instead of its old Windows expected-denial outcome.",
+      "reviewed_successor_scope": "U four-path semantics correction 055eed913e26e5ba46cd41493ec67b28b285b2d6 is separate source history. No U runtime result is inferred from this T receipt."
+    },
+    "aggregate": "The final strict aggregate correctly fails on the ordinary suite summaries. Native Calibre/Pandoc PASS remains exact-T phase evidence and does not change the overall failed conclusion."
+  },
+  "artifact": {
+    "id": 15278349126,
+    "name": "carr-current-selected-conversion-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 61298,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278349126",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278349126/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:01:32Z",
+    "expires_at": "2026-12-05T20:01:31Z",
+    "updated_at": "2026-11-28T20:01:32Z",
+    "digest": "sha256:2f229e6aad45a2645fe513fffaa8a23040adeaf2d0ccdc725066beac3a0a7b3a",
+    "workflow_run": {
+      "id": 46177317463,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-selected-conversion-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "Artifact API binding only; archive not downloaded. Native report digest and accepted phase contracts come from the closed pinned verifier."
+  },
+  "log": {
+    "git_blob": "e83fd7db86680ade42796c5e375c97af44b8e8a3",
+    "bytes": 288494,
+    "sha256": "0e1ab0e1d39c3f1bc5cabd707450aa807fb72b2e97de7fa1df5e1175904a5b5a",
+    "lines": 2122
+  },
+  "limits": [
+    "All source/installed whole600 and existing native/parent bounds remain unchanged.",
+    "No predecessor or successor PASS is transferred. T is overall FAIL despite completed actual native phases.",
+    "The ordinary failures do not establish a Calibre conversion defect; this receipt preserves the precise private mutation refusal trace.",
+    "No physical UI/NVDA, arbitrary document fidelity, language quality, OCR or quotation authority is claimed."
+  ]
+}

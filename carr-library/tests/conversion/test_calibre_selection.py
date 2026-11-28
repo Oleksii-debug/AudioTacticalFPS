@@ -263,7 +263,12 @@ def test_actual_parent_readers_remain_held_through_the_outer_worker(tmp_path, mo
         return worker.convert_request(message)
     monkeypatch.setattr(service, '_invoke', invoke)
     converter = ConversionService(output, input_roots=(source,), calibre=path)
-    if os.name == 'nt':
+    if kind == 'source-snapshot':
+        with pytest.raises(ConversionError,
+                           match=r'^The private Calibre input changed during native conversion\.$'):
+            converter.extract(source, 'copy.txt')
+        assert attempts == ['changed'] and list(output.iterdir()) == []
+    elif os.name == 'nt':
         result = converter.extract(source, 'copy.txt')
         assert result.path.is_file() and attempts == ['denied']
     else:

@@ -1,0 +1,247 @@
+{
+  "schema": "carr-canonical-office-linux-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "branch": "carr/ci-canonical-fixes-20261128-5a9e",
+    "workflow": ".github/workflows/carr-canonical-regressions.yml",
+    "workflow_git_blob": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+    "source_manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "root_proof": "10b3344aa1bb8118b45d40329ecc66e0dd4852d9",
+    "declared_python_files": 409,
+    "source_pin_count": 13,
+    "source_pins": {
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/current_office_acceptance.py": "49b391b9c045a6dc95a808b05dd736b785c06086",
+      "scripts/prepare_current_office_runtime.py": "c8d14e0086509728f65e4ee64cda414cc7a3a62e",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+      "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "tests/audio/test_capture_ownership.py": "da772baa8345117b1db94c14b83a2ef8d8385974",
+      "tests/conversion/test_office_selection.py": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "tests/extract/test_odf_empty_page_variants.py": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c",
+      "tests/search/test_literal_unicode_memory.py": "d14ad96454e8131437e17e42d20108394546c0bb"
+    },
+    "preflight_line": 251,
+    "packaged_source_map": {
+      "entries": 409,
+      "serialization": "UTF-8 JSON.stringify of the exact ordered packaged_source object printed in the closed preflight log, no final newline",
+      "bytes": 44685,
+      "sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba"
+    },
+    "verification": "Run/job head, direct checkout, immutable Git commit tree, all actual preflight pins and declared paths agree with T. The final closed verifier confirms the complete source map is unchanged; each installed child independently matches all 409 declared Python files."
+  },
+  "execution": {
+    "run_id": 46177365238,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141078990866,
+    "job_name": "ubuntu-24.04 current Office, XML and capture source 221 and installed 221",
+    "started_at": "2026-11-28T19:50:40Z",
+    "completed_at": "2026-11-28T19:51:18Z",
+    "status": "completed",
+    "conclusion": "success",
+    "os": "ubuntu-24.04",
+    "python": "3.11.18",
+    "pytest": "9.0.2",
+    "log_access": "Fetched only after the job completed."
+  },
+  "tests": {
+    "source": [
+      {
+        "line": 564,
+        "suite": "tests/conversion/test_office_selection.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.16
+      },
+      {
+        "line": 612,
+        "suite": "tests/search/test_literal_unicode_memory.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.17
+      },
+      {
+        "line": 699,
+        "suite": "tests/extract/test_odf_empty_page_variants.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.33
+      },
+      {
+        "line": 771,
+        "suite": "tests/audio/test_capture_ownership.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.16
+      }
+    ],
+    "installed": [
+      {
+        "line": 878,
+        "suite": "tests/conversion/test_office_selection.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.91
+      },
+      {
+        "line": 927,
+        "suite": "tests/search/test_literal_unicode_memory.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.07
+      },
+      {
+        "line": 1015,
+        "suite": "tests/extract/test_odf_empty_page_variants.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.35
+      },
+      {
+        "line": 1088,
+        "suite": "tests/audio/test_capture_ownership.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.12
+      }
+    ],
+    "per_mode": {
+      "whole_suites": 4,
+      "passed": 221,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total_passed": 442,
+    "declared_python_files": 409,
+    "installed_identity_lines": [
+      793,
+      880,
+      929,
+      1017
+    ],
+    "strict_aggregate_lines": [
+      {
+        "number": 772,
+        "text": "Required suites complete: 4; passed=4; failed=0"
+      },
+      {
+        "number": 1089,
+        "text": "Required suites complete: 4; passed=4; failed=0"
+      }
+    ]
+  },
+  "final_verdict": {
+    "line": 1153,
+    "value": {
+      "declared_python_count": 409,
+      "native_converters": "SEPARATE_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.91,
+            "passed": 68,
+            "suite": "tests/conversion/test_office_selection.py"
+          },
+          {
+            "elapsed_seconds": 4.07,
+            "passed": 30,
+            "suite": "tests/search/test_literal_unicode_memory.py"
+          },
+          {
+            "elapsed_seconds": 0.35,
+            "passed": 69,
+            "suite": "tests/extract/test_odf_empty_page_variants.py"
+          },
+          {
+            "elapsed_seconds": 1.12,
+            "passed": 54,
+            "suite": "tests/audio/test_capture_ownership.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 1.16,
+            "passed": 68,
+            "suite": "tests/conversion/test_office_selection.py"
+          },
+          {
+            "elapsed_seconds": 4.17,
+            "passed": 30,
+            "suite": "tests/search/test_literal_unicode_memory.py"
+          },
+          {
+            "elapsed_seconds": 0.33,
+            "passed": 69,
+            "suite": "tests/extract/test_odf_empty_page_variants.py"
+          },
+          {
+            "elapsed_seconds": 1.16,
+            "passed": 54,
+            "suite": "tests/audio/test_capture_ownership.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "artifact": {
+    "id": 15277594807,
+    "name": "carr-canonical-regressions-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 32726,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15277594807",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15277594807/zip",
+    "expired": false,
+    "created_at": "2026-11-28T19:51:16Z",
+    "expires_at": "2026-12-05T19:51:15Z",
+    "updated_at": "2026-11-28T19:51:16Z",
+    "digest": "sha256:8c1977db436aaa7e4a412e8d8791e9688d6200ccc4877c4cdb5d500b0b3b002f",
+    "workflow_run": {
+      "id": 46177365238,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-fixes-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "GitHub artifact API metadata only; archive not downloaded or inspected in this receipt. Exact numeric report data, when present, is retained from the closed job log."
+  },
+  "log": {
+    "git_blob": "fa9c870edc242047a5cd2a1587a91640776ad2a7",
+    "bytes": 218704,
+    "sha256": "d7bfdfc73b729bc1e6b7fc5944f4c200275ca2b0e1ea295ed820e8cef7d6eed0",
+    "lines": 1217,
+    "source": "GitHub closed job log API",
+    "parsing": "Line references count the unmodified retrieved text; timestamp prefixes and optional trailing CR are removed only for strict row/JSON parsing."
+  },
+  "limits": [
+    "All original whole-suite and process deadlines remain unchanged.",
+    "This is exact-T Linux source and isolated-installed evidence. Native LibreOffice and Windows portable jobs are separate.",
+    "No native converter, physical audio, NVDA or Windows behavior qualification is transferred from these Linux tests."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "carr-current-interface-actual-repair-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "author": "/root/locate_project",
+  "base": {
+    "head": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+    "tree": "1ae25506de4b62e5a18aa8529d01dae7dd4a52de",
+    "relation": "V successor of U; all1756 existing U blobs independently match V. Exact component preimages also match T."
+  },
+  "actual_evidence": {
+    "receipt": "b54d12f8c5c5547b1f042429c6264fbedc21c601",
+    "T_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177329898,
+    "windows_job": 141078879007,
+    "linux_job": 141078879181,
+    "decoded_logs": {
+      "windows": "12d598a958485e1dd581f21d7130aa225aec4c8b",
+      "linux": "40d2a83a6f3aa07cb7bccac2134b3643cfd5ac0c"
+    },
+    "outcome": "Each of four full187-case modes:184pass/3fail/0skip. Windows probe59/43/6 emitsPASS; final native identity-output assertion fails. OverallrunFAIL."
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/test_interface_localization.py",
+      "before": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+      "after": "dc548f4ddfcb80abfcb978a6bcd4ff0439a82798",
+      "operations": [
+        {
+          "before": "    assert manifest['version'] == (3 if route == 'standard' else 6)\n",
+          "after": "    assert manifest['version'] == (5 if route == 'standard' else 6)\n"
+        }
+      ],
+      "contract": {
+        "cases": 57,
+        "functions": 16
+      },
+      "cause": "Exact current standard fixture manifest is version5; large-source-v1 stays6."
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "before": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+      "after": "769c77c72eb383286d183667d484647ac0c13919",
+      "operations": [
+        {
+          "before": "    dialog.draft['library.import'] = 'Ctrl+K'\n    manager.change_root(tmp_path / 'new-library')\n",
+          "after": "    dialog.draft['library.import'] = 'Ctrl+K'\n    (tmp_path / 'new-library').mkdir()\n    manager.change_root(tmp_path / 'new-library')\n"
+        }
+      ],
+      "contract": {
+        "cases": 44,
+        "functions": 31
+      },
+      "cause": "Use an actual existing selected library directory before testing stale dialog refusal; no wx/product reporting changes."
+    },
+    {
+      "path": ".github/workflows/carr-canonical-interface.yml",
+      "before": "542b853e75226f6068011858c661b2615e45a887",
+      "after": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+      "operations": [
+        {
+          "before": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+          "after": "dc548f4ddfcb80abfcb978a6bcd4ff0439a82798"
+        },
+        {
+          "before": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+          "after": "769c77c72eb383286d183667d484647ac0c13919"
+        },
+        {
+          "before": "          verify_packaged_python(root, selected)\n          failure = None",
+          "after": "          checked = verify_packaged_python(root, selected)\n          print('PASS: isolated installed package bytes match this exact source checkout; '\n                + str(checked) + ' declared Python files', flush=True)\n          failure = None"
+        },
+        {
+          "before": "              verify_packaged_python(root, selected)\n          except BaseException as proof_error:",
+          "after": "              checked = verify_packaged_python(root, selected)\n              print('PASS: isolated installed package bytes match this exact source checkout; '\n                    + str(checked) + ' declared Python files', flush=True)\n          except BaseException as proof_error:"
+        }
+      ],
+      "cause": "Two test pins and two actual returned package-count prints. Original strict verifier and failure preservation unchanged."
+    }
+  ],
+  "exact_static_validation": {
+    "path_count": 3,
+    "product_source_changes": 0,
+    "complete_forward_and_inverse_operations": 6,
+    "readback_exact": true,
+    "testcase_names_and_parametrization_bytes_unchanged": true,
+    "all_unrelated_bytes_unchanged": true,
+    "pins": {
+      "pins": 36,
+      "bad": [],
+      "base_tree": "1ae25506de4b62e5a18aa8529d01dae7dd4a52de",
+      "base_blob_count": 1768
+    },
+    "dependency_scan": "Progress independently scanned109 cached U workflow/script texts: each old fixture digest occurs only once in this interface workflow. V changes none of those existing texts.",
+    "current_api_reads": [
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "blob": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+        "contract": "create_backup version6 for capacity,5 for actual pending/import snapshot; source create/verify/restore remain unchanged."
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+        "blob": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+        "contract": "change_root reloads current locale and keymap; nonexistent root creates notice. Real directory preserves target stale-dialog contract."
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+        "contract": "verify_packaged_python returns actual complete declared count without printing; PYTEST_CHILD already prints the same format."
+      }
+    ],
+    "ordinary_contract": {
+      "wholes": 5,
+      "cases_per_mode": 187,
+      "functions": 90,
+      "source_and_isolated_installed_on": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ],
+      "whole_seconds": 600,
+      "source_step_minutes": 55,
+      "installed_step_minutes": 55,
+      "job_minutes": 160
+    },
+    "native_contract": {
+      "unique_labels": 43,
+      "occurrences": 59,
+      "origins": 6,
+      "flow_seconds": 120,
+      "parent_seconds": 180,
+      "step_minutes": 4,
+      "exact_two_identity_rows_still_required": true,
+      "probe_blob": "fa7d49083832645a46465c2df0e4bc0475eb1c5f",
+      "initial_english_scope_unchanged": true
+    },
+    "semantics": "No count reduction, new case, skip, fallback, product hook, original exception suppression, timeout increase, execution owner change or native-control substitution.",
+    "syntax_or_test_execution": "NOT_RUN_BY_THIS_AUTHOR",
+    "successor_actual_required": true
+  },
+  "unchanged_scope": {
+    "source_grounded_locale_foundation": "English-only; global message migration incomplete",
+    "native_file_picker": "NOT_RUN",
+    "linguistic_quality": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "review": {
+    "reviewer": "/root/progress_completion",
+    "status": "ACCEPTED_STATIC_NOT_RUN",
+    "git_blob": "f8e2338d8c117a26e623cb1f7add7ae00ada8f7a",
+    "scope": "Both closed logs, current backup/keyboard/ci identity APIs, all6 exact inverses,36pins,109 consumer scan; no runtime transfer."
+  },
+  "ref_changes": false,
+  "supersedes_metadata": "050427f07ef43d41a9a3dcfc0b84e7a0fd06b4dc"
+}

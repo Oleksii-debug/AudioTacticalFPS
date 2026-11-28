@@ -1,0 +1,336 @@
+{
+  "schema": "carr-w-current-fixture-root-proof/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "parent": {
+    "head": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+    "tree": "1ae25506de4b62e5a18aa8529d01dae7dd4a52de",
+    "manifest": "cfed4e1ef0dbc729f1cd353e947a601ef72bcf7d",
+    "root_proof": "f78ec481315bd8ba0277eef39f36e577262569a5"
+  },
+  "components": {
+    "interface": "7b1d5decebcbf0a910adbef2954b04b059b13173",
+    "interface_reviewed_predecessor": "050427f07ef43d41a9a3dcfc0b84e7a0fd06b4dc",
+    "interface_peer": "f8e2338d8c117a26e623cb1f7add7ae00ada8f7a",
+    "selection": "eba28e042e1314c6b171cfc6bdd667dcc17972f7",
+    "selection_peer": "66f6a4446f86f231afcb28ac6779ace137e6b516"
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/test_interface_localization.py",
+      "before": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+      "after": "dc548f4ddfcb80abfcb978a6bcd4ff0439a82798",
+      "before_digest": {
+        "bytes": 20733,
+        "sha256": "25ba62315146e35dca7de83ba43139a30e70e0ed8da1098cce99f31aa87ca39a"
+      },
+      "after_digest": {
+        "bytes": 20733,
+        "sha256": "b5b0352b69d45e7ceb288dbafff97add40095c49c03acab9507f16d5d71a0849"
+      },
+      "operations": [
+        {
+          "before": "    assert manifest['version'] == (3 if route == 'standard' else 6)\n",
+          "after": "    assert manifest['version'] == (5 if route == 'standard' else 6)\n",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "before": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+      "after": "769c77c72eb383286d183667d484647ac0c13919",
+      "before_digest": {
+        "bytes": 27504,
+        "sha256": "ee479a5c2ca4d36ccd0350d8d028d806039f0a0eb3832acfcba17da0420f9b3b"
+      },
+      "after_digest": {
+        "bytes": 27543,
+        "sha256": "61b1713d3abed4b9901546e898593a7448ad9024408b862b18e047c934153800"
+      },
+      "operations": [
+        {
+          "before": "    dialog.draft['library.import'] = 'Ctrl+K'\n    manager.change_root(tmp_path / 'new-library')\n",
+          "after": "    dialog.draft['library.import'] = 'Ctrl+K'\n    (tmp_path / 'new-library').mkdir()\n    manager.change_root(tmp_path / 'new-library')\n",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-interface.yml",
+      "before": "542b853e75226f6068011858c661b2615e45a887",
+      "after": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+      "before_digest": {
+        "bytes": 31209,
+        "sha256": "c266833cd056cbed4a88e9f0956c1955c6882cf41fbd3e1bd962c1f79f000610"
+      },
+      "after_digest": {
+        "bytes": 31563,
+        "sha256": "93fe6ce360e2e8837bf84fb204141ed41c6dbece7a02ad0799c799fbf2d1875a"
+      },
+      "operations": [
+        {
+          "before": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+          "after": "dc548f4ddfcb80abfcb978a6bcd4ff0439a82798",
+          "occurrences": 1
+        },
+        {
+          "before": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+          "after": "769c77c72eb383286d183667d484647ac0c13919",
+          "occurrences": 1
+        },
+        {
+          "before": "          verify_packaged_python(root, selected)\n          failure = None",
+          "after": "          checked = verify_packaged_python(root, selected)\n          print('PASS: isolated installed package bytes match this exact source checkout; '\n                + str(checked) + ' declared Python files', flush=True)\n          failure = None",
+          "occurrences": 1
+        },
+        {
+          "before": "              verify_packaged_python(root, selected)\n          except BaseException as proof_error:",
+          "after": "              checked = verify_packaged_python(root, selected)\n              print('PASS: isolated installed package bytes match this exact source checkout; '\n                    + str(checked) + ' declared Python files', flush=True)\n          except BaseException as proof_error:",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "after": "fec1f734eacc004805af3b5f251d7424e39fadd8",
+      "before_digest": {
+        "bytes": 21422,
+        "sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995"
+      },
+      "after_digest": {
+        "bytes": 21725,
+        "sha256": "77e751fef8ed626e2b72c348ee99b8dded8a09785cff6e1184cbfacadc5a4134"
+      },
+      "operations": [
+        {
+          "before": "    converter = ConversionService(output, input_roots=(source,), calibre=path)\n    if os.name == 'nt':\n",
+          "after": "    converter = ConversionService(output, input_roots=(source,), calibre=path)\n    if kind == 'source-snapshot':\n        with pytest.raises(ConversionError,\n                           match=r'^The private Calibre input changed during native conversion\\.$'):\n            converter.extract(source, 'copy.txt')\n        assert attempts == ['changed'] and list(output.iterdir()) == []\n    elif os.name == 'nt':\n",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "7448ebac590af9f642df07cb3cf19ee159763020",
+      "after": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+      "before_digest": {
+        "bytes": 54269,
+        "sha256": "288e0d05ecfb3163e9de5bb0d8603ea6fb75162066d82a8dd94fbc08dce438b7"
+      },
+      "after_digest": {
+        "bytes": 54269,
+        "sha256": "c430fe3d990ca578c96b7608732856e53748eaa12fe60afb66e6ebe6d8bca67e"
+      },
+      "operations": [
+        {
+          "before": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+          "after": "fec1f734eacc004805af3b5f251d7424e39fadd8",
+          "occurrences": 1
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "findings": [
+    "The complete V preimage and all eight forward/inverse operations are exact; all other pre-existing V entries remain unchanged.",
+    "Actual T interface collected all187 cases in all four OS/mode combinations. Each had184 passes and three failures. Two standard-backup fixtures expected historical schema3 instead of actual current schema5; the large-source route still requires6.",
+    "The keyboard test now creates the actual selected destination directory before the intended root switch. It preserves every stale-dialog refusal and state assertion and introduces no wx stub or production error suppression.",
+    "The existing native before/after full-package checks are unchanged and now print their actual returned counts. The verifier still requires exactly two409-file identity rows. The actual T59-occurrence/43-label/6-origin native probe passed, but its receipt verifier and overall run failed.",
+    "The closed T selected gate passed actual Calibre8 formats/24 checks/30 origins/14 settled owners and leases plus both Pandoc3 phases; its ordinary source and installed batches each had115 passes and four failures. The extra selection fixture now requires the precise observed private-input mutation refusal on both OS while preserving runtime-core exclusion.",
+    "U already corrects the other three ownership assertions. The current selection whole remains71/21 and selected ordinary119/40; interface remains187/90. No guard, failure, skip policy, timeout, native owner, origin proof or native-format requirement is weakened.",
+    "All409 declared packaged Python members are byte-identical to U/V. Every other pre-existing V entry outside the five listed paths is unchanged. This successor changes only three test files and two focused workflow files, including the native wrapper's two actual-count prints.",
+    "Closed evidence remains bound to its actual T/S source. No T package proof is relabelled as a successor execution."
+  ],
+  "closure": {
+    "paths": 5,
+    "operations": 8,
+    "scanned": 105,
+    "pins": 824,
+    "origins": 58,
+    "ordered_maps": 115,
+    "ordered_functions": 1469,
+    "errors": [],
+    "missing": []
+  },
+  "product_equivalence": {
+    "reference_head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "python_files": 409,
+    "package_count": 27,
+    "all_packaged_git_blobs_equal": true,
+    "product_changes": false
+  },
+  "affected_workflows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "sha": "bec478a3ea75693280f957012275ba92d16da9ae",
+      "tests": [
+        "carr-library/tests/conversion/test_calibre_selection.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "sha": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+      "tests": [
+        "carr-library/tests/conversion/test_calibre_selection.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "d3e20de41bdf8d155cb16c447a6298270426e512",
+      "tests": [
+        "carr-library/tests/ui/test_keyboard_manager.py",
+        "carr-library/tests/conversion/test_calibre_selection.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-interface.yml",
+      "sha": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+      "tests": [
+        "carr-library/tests/test_interface_localization.py",
+        "carr-library/tests/ui/test_keyboard_manager.py"
+      ]
+    }
+  ],
+  "evidence_records": [
+    {
+      "path": "resonance-status/current-7e8/w_interface_component_initial.json",
+      "sha": "050427f07ef43d41a9a3dcfc0b84e7a0fd06b4dc",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/w_interface_component.json",
+      "sha": "7b1d5decebcbf0a910adbef2954b04b059b13173",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/w_interface_peer.json",
+      "sha": "f8e2338d8c117a26e623cb1f7add7ae00ada8f7a",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/w_selection_component.json",
+      "sha": "eba28e042e1314c6b171cfc6bdd667dcc17972f7",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/w_selection_peer.json",
+      "sha": "66f6a4446f86f231afcb28ac6779ace137e6b516",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_interface_complete_failure.json",
+      "sha": "b54d12f8c5c5547b1f042429c6264fbedc21c601",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_interface_windows_closed.log",
+      "sha": "12d598a958485e1dd581f21d7130aa225aec4c8b",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_interface_linux_closed.log",
+      "sha": "40d2a83a6f3aa07cb7bccac2134b3643cfd5ac0c",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_selected_native_and_fixture_receipt.json",
+      "sha": "c8d8f176fc97c8c50c9bb97b043f1a42a430a242",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_selected_closed.log",
+      "sha": "e83fd7db86680ade42796c5e375c97af44b8e8a3",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_language_complete_actual.json",
+      "sha": "f5dcdb7338c907ddfde778eb29682990c5f92567",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_search_linux_actual.json",
+      "sha": "938e8af21924ba209dd6401afe1c206473cd581a",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_search_windows_actual.json",
+      "sha": "906b69719a5ea1baab3932a4060b7a1f8bc5863e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_search_linux_closed.log",
+      "sha": "2a360b479ea0511c641768d62d80855281aa673e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_search_windows_closed.log",
+      "sha": "5489762d49e67ac0189c434ac8069667b9d5fed6",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_office_linux_actual.json",
+      "sha": "909fce1eccc4c54ff77066ce821c4956444a9e12",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_office_linux_closed.log",
+      "sha": "fa9c870edc242047a5cd2a1587a91640776ad2a7",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "execution_plan": {
+    "advance_refs": [
+      {
+        "branch": "carr/canonical-fixes-20261128-5a9e",
+        "expected": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+        "reason": "Integrate reviewed OCR checkout and current fixture repairs into the active draft PR; existing main/audio PR checks consume corrected tests."
+      },
+      {
+        "branch": "carr/ci-canonical-selected-conversion-20261128-5a9e",
+        "expected": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+        "reason": "Current strict119 source/installed and all actual converter obligations."
+      },
+      {
+        "branch": "carr/ci-canonical-interface-20261128-5a9e",
+        "expected": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "reason": "Current187 source/installed on both OS and strict native receipt."
+      }
+    ],
+    "retain_ocr": {
+      "head": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+      "run": 46183760541,
+      "reason": "No OCR workflow/helper/source/test changes from V; required existing four jobs continue."
+    },
+    "retain_other_T": "All other already scheduled T workflow sources and relevant executable behavior remain unchanged. Their own receipts retain exact T attribution.",
+    "automatic_PR": "The existing seven PR workflows trigger under unchanged settings. No unrelated focused reruns, cancellations, merge or release.",
+    "actual_required": "All affected whole/native gates must execute. Existing T failures and source-reviewed successors are not a current PASS."
+  },
+  "validation": {
+    "parser": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN",
+    "actual_diagnostics_read_only_after_closed": true
+  }
+}
