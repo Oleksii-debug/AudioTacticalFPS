@@ -1,0 +1,68 @@
+{
+  "schema": "carr-independent-fixture-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "base_head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "candidate_tree": "5c32d0dc5bccb11588d2b936bbcf99d8777e3ae0",
+  "final_component_tree": "c26397820ed51aca053053a53fcd636fd1913568",
+  "source_path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+  "preimage": {
+    "blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+    "sha256": "45d02764412367262486c4c6381c1f632a2bfe29673aa33b2116f027fb80558f"
+  },
+  "successor": {
+    "blob": "00c8431240bb8fc67084f7ec94e126410cdfe1ff",
+    "sha256": "e8cc9bd43157e363f5356dbdb0e4c3448790e77051879e0f56cbe61ca3a06f48"
+  },
+  "evidence_basis": {
+    "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "failure_receipt_tree": "22896b3ef7c1b8234c7c02ef23adbd551d6b3b21",
+    "scope": "The parent reported the actual current-library backup assertion mismatch. This peer independently verifies source and fixture semantics; it does not reproduce the test execution."
+  },
+  "reviewed_inputs": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "fact": "LibraryApp initialization explicitly constructs Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION); create_workspace uses the same current writer."
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "fact": "CURRENT_SCHEMA_VERSION is explicitly6."
+    }
+  ],
+  "scope": "Only the current-app schema expectation and preservation of the existing configuration, source, receipt and restore authority assertions.",
+  "exact_checks": {
+    "hunks": [
+      {
+        "oldLine": 15,
+        "newLine": 15,
+        "old": "",
+        "new": "from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 83,
+        "newLine": 84,
+        "old": "    assert verify_backup(folder, digest)['schema_version'] == 5",
+        "new": "    assert verify_backup(folder, digest)['schema_version'] == CURRENT_SCHEMA_VERSION",
+        "oldCount": 1,
+        "newCount": 1
+      }
+    ],
+    "inverse_exact": true,
+    "assertion_and_raises_lines": 17,
+    "unchanged_other_lines": 16,
+    "test_functions": 4,
+    "planned_cases": 8
+  },
+  "findings": [
+    "prepared() creates a real fresh current LibraryApp and workspace. Its legacy condition is the seven-field source configuration, formed only by removing model_pack_path and model_pack_sha256.",
+    "The old literal5 therefore described an obsolete current catalog target. The imported current constant expresses the fixture's actual owner contract; it does not broaden accepted historical archive schemas.",
+    "Only the constant import and that one expected catalog version change. Original config preservation, request identity, source bytes, published receipt fields, restore rebinding, old-attempt revocation and final search assertions remain byte-identical.",
+    "Both full test files were read. Reversing the two exact hunks restores the whole preimage. All16 other assertion/raises lines, four test functions and their eight cases are preserved.",
+    "No production code, historical V5 fixture, envelope version, budget, deadline, skip or selector is modified."
+  ],
+  "execution": "NOT_RUN. The candidate still requires actual receiving.",
+  "verdict": "No concrete source/API/fixture blocker in this assigned peer scope."
+}

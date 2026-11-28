@@ -1,0 +1,100 @@
+{
+  "schema": "carr-master-effects-focused-admission-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "recorded_at_utc": "2026-11-28 17:48:00 UTC",
+  "parent_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "parent_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "reviewed_tree": "798c8ec8ab53a85631db2507c3402405f7e5d993",
+  "reviewed_paths": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "git_blob": "c078b10b07f2027c008c9efdab281a26f14daffd"
+    },
+    {
+      "path": "carr-library/review/current-master-effect-focused-admission-2026-11-28-r88.json",
+      "git_blob": "ffa47da9ff5b9d7cdc3886bf3f452cfba6775307"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "git_blob": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4"
+    }
+  ],
+  "before": {
+    "workflow": "f08963b8b3a987a3e88499b1bab4e2fa9c965031",
+    "selectors": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad"
+  },
+  "verified": {
+    "old_list_count": 68,
+    "new_list_count": 69,
+    "new_unique": 69,
+    "old_sequence_exact": true,
+    "only_addition": [
+      "tests/audio/test_master_effects.py"
+    ],
+    "new_json_inverse_exact": true,
+    "workflow_before_count": 8,
+    "workflow_after_count": 8,
+    "workflow_inverse_exact": true,
+    "guard_statements": 4,
+    "serial_blob": "647613e18507551221fee979869ca9ce57b10ef8",
+    "serial_rows": [
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_ocr_runtime.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/extract/test_page_ocr.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/storage/test_pending_backup_ocr.py",
+      "tests/extract/test_ocr_profile_union.py"
+    ],
+    "serial_before": [
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/extract/test_ocr_runtime.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/extract/test_page_ocr.py",
+      "tests/extract/test_ocr_profile_union.py",
+      "tests/storage/test_pending_backup_ocr.py"
+    ],
+    "serial_after": [
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/extract/test_ocr_runtime.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/extract/test_page_ocr.py",
+      "tests/extract/test_ocr_profile_union.py",
+      "tests/storage/test_pending_backup_ocr.py"
+    ],
+    "parallel_before": 60,
+    "parallel_after": 61
+  },
+  "inverse_proof": {
+    "selector": "Remove the one final tests/audio/test_master_effects.py item and restore the existing two-space JSON/newline serialization; this recovers every baseline byte.",
+    "workflow": "Replace only the eight new literal -ne 69 operands with -ne 68; this recovers every baseline workflow byte."
+  },
+  "scope": {
+    "new_selector": "tests/audio/test_master_effects.py",
+    "source_and_installed": true,
+    "profiles": [
+      "portable Linux",
+      "desktop Windows",
+      "semantic Windows"
+    ],
+    "prior_selectors_removed": 0,
+    "serial_ocr_members_changed": 0,
+    "parallel_workers": 3,
+    "serial_workers": 1,
+    "existing_suite_timeout_seconds": 600,
+    "source_step_minutes": 20,
+    "installed_step_minutes": 20,
+    "job_minutes": 70,
+    "other_workflow_bytes": "EXACT_BASELINE"
+  },
+  "limits": [
+    "This reviews only additive focused admission. The observed fixture correction is a separately reviewed component.",
+    "No pytest, native probe, full workflow or product execution is claimed here.",
+    "The full byte inverse preserves all prior failure handling, native predicates, source/wheel/installed checks, permissions, triggers, artifact collection and deadlines."
+  ]
+}
