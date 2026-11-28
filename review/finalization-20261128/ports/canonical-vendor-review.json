@@ -1,0 +1,51 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "subject": "canonical Slovak vendor packaging",
+  "manifest": "6730dfccb050e16124861e7dce8b2e24b77af0d3",
+  "files": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "base": "2c25df88854cc0645906349650976fab1304f0b8",
+      "sha": "0b9bdfda1a2c245cb7fdf9f1db8211711880fad7"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "base": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "sha": "42378f9a72676cf5958f6ba5178db33bc1244e78"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "base": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "sha": "b22c3755e9238fcdec7389702b8ae5d7f80d3321"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "base": "d28e52824345bc950a9d20de0071a721946c3169",
+      "sha": "c9c43a40a02521d706c7434383282a8fb9f115ea"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "base": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+      "sha": "234d89ad89bf8d610f912defcc71cdec51cf85c0"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base": "6462a531cc3cb2163f5a2900dc6bed8aa08c3541",
+      "sha": "7b266e86652b55f7804101ff0c97b1106efa7bbf"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "base": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "sha": "73c363c4c4c922d740865d2bdbfb60e01dbfc61d"
+    }
+  ],
+  "findings": [
+    "All existing17/53 pip component objects preserved; exact one vendor component and dependency edges added.",
+    "Eight raw source identities are verified, with bounded reads, complete inventory, precise wheel hash and copy-bound binding.",
+    "Current main recovery guard retained; optional code-only spelling applied after actual wheel-bound base SBOM verification.",
+    "Current bundle tests retained; six actual vendor boundary/tamper cases and combined vendor/spelling seal reviewed; no runtime claim."
+  ]
+}

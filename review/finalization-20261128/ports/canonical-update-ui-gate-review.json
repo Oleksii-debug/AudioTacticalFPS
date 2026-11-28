@@ -1,0 +1,34 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "subject": "current canonical signed update UI actual component gate",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "workflow": "3447d5cedbbcc6ec75501901b87ffde73703e818",
+  "source_handoff": "fe731a175ee0b3f68289665d6bb4d9329c4b09c9",
+  "source_review": "a32858b563e8e8e1fbe579b97150587a906ef728",
+  "dependencies": [
+    "0d1c7d03e40c29a07d01c612777a7ef8a5df30d0",
+    "e5b03c3591431d8478c308ff8e78c8016ea9d753"
+  ],
+  "suites": [
+    "tests/security/test_updates.py",
+    "tests/security/test_https_source_policy.py",
+    "tests/security/test_update_resume.py",
+    "tests/audio/test_cleanup_callback_completion.py",
+    "tests/audio/test_capture_ownership.py",
+    "tests/audio/test_owned_audio_processes.py",
+    "tests/security/test_controller.py",
+    "tests/security/test_independent_review_boundaries.py",
+    "tests/security/test_update_download_view.py",
+    "tests/security/test_https_updates.py",
+    "tests/security/test_update_resume_https.py"
+  ],
+  "findings": [
+    "Both helper copies byte identical; full declared payload/Git/source/metadata before-after equality retained.",
+    "Nine actual offline suites plus two explicitly permitted TLS suites, independent source/installed attempts on both OS.",
+    "Independent actual Windows native fixed330s process owner inside450s required parent; exactsixPASS/fourNOT_RUN/activationnot-tested report fields required.",
+    "Parent-held helper and before-receipt digests plus finally after-proof retain probe integrity even on failure.",
+    "Exact7e8+HTTPS10+ci_check+UI7+one temporary workflow publication approved; current PR/final refs unchanged."
+  ]
+}

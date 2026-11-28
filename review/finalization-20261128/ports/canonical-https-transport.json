@@ -1,0 +1,107 @@
+{
+  "schema": "carr-canonical-port-review/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Optional reviewed HTTPS and signed target pause/resume using current canonical TUF and process owners",
+  "status": "PREPARED_PEER_REVIEW_RUNTIME_PENDING",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "sha": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+      "base_sha": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "historical_source_sha": "a2391c99bed143bf6b442370afb90fa7f12da73e",
+      "status": "canonical_owner_forward_port"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/download_state.py",
+      "sha": "e9e00f81f62ccfbeaa76c88b80a7d035d58657a3",
+      "base_sha": null,
+      "historical_source_sha": "c6b25bbd21da11bf54fdab6e1d7dc63994243e8c",
+      "status": "canonical_owner_forward_port"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/https.py",
+      "sha": "e157c1cdc3435bd7728cfcfe7f50dda2feb9c13f",
+      "base_sha": null,
+      "historical_source_sha": "46983330baaf470cae327eafc15f6c7e5975c713",
+      "status": "canonical_owner_forward_port"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_https_worker.py",
+      "sha": "91027611ffe4955cd422add786e75baa428f89d5",
+      "base_sha": null,
+      "historical_source_sha": "91027611ffe4955cd422add786e75baa428f89d5",
+      "status": "canonical_owner_forward_port"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "sha": "6af885d2af55a6dd6771bdd0d58b4a107502fd60",
+      "base_sha": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "historical_source_sha": "a193ad58cc13fdf0dd6e807f4bc1f089da52aece",
+      "status": "current_owner_callback_drain_and_retained_stage"
+    },
+    {
+      "path": "carr-library/tests/security/test_https_source_policy.py",
+      "sha": "e43f985dca57f8233a0f1c60f7d3e7d815a8ff1a",
+      "base_sha": null,
+      "historical_source_sha": "e43f985dca57f8233a0f1c60f7d3e7d815a8ff1a",
+      "status": "unchanged_actual_security_cases"
+    },
+    {
+      "path": "carr-library/tests/security/test_https_updates.py",
+      "sha": "6b943aa7079e56ebfa0bdae899b63c5ba2c9533b",
+      "base_sha": null,
+      "historical_source_sha": "6b943aa7079e56ebfa0bdae899b63c5ba2c9533b",
+      "status": "unchanged_actual_security_cases"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_resume.py",
+      "sha": "e59ca868a1acd7779a69109fdbc76b1b78aee1d6",
+      "base_sha": null,
+      "historical_source_sha": "258674171f382158467838519d0bd4c6c51ba086",
+      "status": "current_file_and_process_owner_seams_only"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_resume_https.py",
+      "sha": "bf01620b35a5fdf3d8f82f2af49ce75a815d133e",
+      "base_sha": null,
+      "historical_source_sha": "1caf9ee1a84b571f4397b540e8a5ff9fd4737c87",
+      "status": "current_file_and_process_owner_seams_only"
+    },
+    {
+      "path": "carr-library/tests/audio/test_cleanup_callback_completion.py",
+      "sha": "78dc78468829d19b2fdfc3fa31234c84864b6d9d",
+      "base_sha": null,
+      "historical_source_sha": "147b6ce9b3326518fa1f15c5736cc2ff6941be27",
+      "status": "five_retained_callback_mutex_stage_cases_on_current_owner"
+    }
+  ],
+  "preserved": [
+    "Existing current LocalRepositoryClient default download/Release/UpdatePolicy/VerifiedPackage and current test_updates bytes",
+    "Current managed installation/registration/repair/rollback untouched",
+    "Exact origin/role/TLS/CA pin/time/byte bounds and all TUF hashes from previous qualified transport",
+    "Actual worker from installed security package, bounded current capture_process owned tree and capture_types",
+    "Explicit pause/resume/cancel only; no ambient/background network activation",
+    "Current audio.jobs JSON snapshot reader; exact inode/content guards retained",
+    "Current cleanup imports retained; completion deferred until retained callback drain finishes"
+  ],
+  "test_suites": [
+    "tests/security/test_updates.py",
+    "tests/security/test_https_source_policy.py",
+    "tests/security/test_update_resume.py",
+    "tests/security/test_https_updates.py",
+    "tests/security/test_update_resume_https.py",
+    "tests/audio/test_cleanup_callback_completion.py"
+  ],
+  "loopback_only_suites": [
+    "tests/security/test_https_updates.py",
+    "tests/security/test_update_resume_https.py"
+  ],
+  "changes": [
+    "Old transport's process/file imports are adapted to current owners; no deleted process/model namespace restored.",
+    "Current cleanup close receives existing native-complete/serialized callback-drain hardening and retained temporary directory helper.",
+    "POSIX cleanup test withholds current _close_owned_family confirmation for one exact process PID; real child/TLS/lock/staging assertions remain.",
+    "Five focused cleanup cases use real retained file locks/staging, callback drain and cross-thread ownership; no alternate old renderer or Windows-kernel fixture copied."
+  ],
+  "ui_status": "Current trust dialog and maintenance integration still being adapted; this checkpoint does not claim full end-user flow.",
+  "runtime": "No new canonical execution yet"
+}

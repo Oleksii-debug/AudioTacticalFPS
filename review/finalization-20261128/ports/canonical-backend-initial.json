@@ -1,0 +1,71 @@
+{
+  "schema": "carr-canonical-backend-port-checkpoint/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "base_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha": "c59589a52c98a99d67c00c1ce7d5e58ff60c7948",
+      "preimage": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea"
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_index_streaming.py",
+      "sha": "4dc93ddc4518100e9137db0fa8310bcb2ebe7d5f",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "sha": "b52529e8706e362f66b29f6247758200f7023b97",
+      "preimage": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resource_cleanup.py",
+      "sha": "0607cf1679af7d3992f77ab10d30da4fd40ea553",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_record_bounds.py",
+      "sha": "ab9652fffb6b35889a248fda55541767fd988bfc",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "sha": "3228dc552fad0762dba5b326f1cf81adc479ec9e",
+      "preimage": "0b25cc8ca13f15753a87e13696412b06f27e312b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+      "sha": "05ee876565916b99ce10267c365504acd0d04038",
+      "preimage": "7431aa23cd64653ede7f73e37ad328a9025e6917"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "sha": "d56d538d21a63aee7efa5ff6235b11d30d95bd91",
+      "preimage": "07d1083c3399c4eaa0288e2f09e00985595e8ea7"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "sha": "4f2424c4e4a5eb4062a7bcafe885a6d20a57eb39",
+      "preimage": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_original_text_profile.py",
+      "sha": "b33439509588a13db254907bcdb560bdf67434a8",
+      "preimage": null
+    }
+  ],
+  "approval": {
+    "storage_index": "SOURCE_APPROVED by independent release_audit; 28 current-contract cases",
+    "resource_cleanup": "PENDING finite peer review",
+    "pending_records": "PENDING finite peer review; preserves current hot-journal recovery",
+    "original_text_profile": "PENDING finite source/API review; 19 current-contract cases"
+  },
+  "execution": "NOT_RUN",
+  "branch_mutations": false,
+  "notes": [
+    "Canonical owners and existing named TXT/PDF profiles retained.",
+    "OriginalTextProfile is explicit new schema, not silent reinterpretation of historical strict-v1 artifacts.",
+    "All ordinary current backup profile/manifest contracts remain; caller policy and historical large-source decoder follow separately.",
+    "No prior component or scale PASS transfers to this composition."
+  ]
+}

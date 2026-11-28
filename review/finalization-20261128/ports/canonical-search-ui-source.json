@@ -1,0 +1,65 @@
+{
+  "schema": "carr-canonical-search-ui-port/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "sha": "87b4145662ba6567167a9cc56dc414d0e5255d82",
+      "base": "2e7bffe7ee32df299198d0a37dddadd10a2124a8",
+      "bytes": 79461
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_paging.py",
+      "sha": "8756dbff1440249032cac6d048b59e2c2b43797c",
+      "base": "f680e9185683e2bde85d7b89168d9a1b8be82858",
+      "bytes": 1385
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_paging.py",
+      "sha": "4cb4dca23f9aaba63a0980d894c0ab122b5bb1cd",
+      "base": "283c892b7fadd1a3d34c5ef48b6c5a90c752c175",
+      "bytes": 11723
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_query_jobs.py",
+      "sha": "34c6065ecd7acf4cb772a4561f7dbe0b96f172f6",
+      "base": "4d6baa4271946b492739f55f47b16cbd11bdc804",
+      "bytes": 7868
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "sha": "35250cf53ecf253708fd40ead2a24376d862f9b3",
+      "base": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "bytes": 54665
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "sha": "abd8e24b1d2e5b52980c532d756caba96d54f1dd",
+      "base": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+      "bytes": 15561
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "sha": "d6a6ccafe7fd5ea5debb0f7f5a8beb67ebe43573",
+      "base": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "bytes": 8838
+    }
+  ],
+  "dependencies": [
+    "a6d9be8b9c7c4f13c4ae58297add6821709108d2",
+    "55eb38ffd0907a7f6677c5c65650c55916be2ac4"
+  ],
+  "application_successor": "961ca2184ede519f3e621ba663c2d1a52a2af933",
+  "contract": [
+    "Current DesktopSearchPanel and current worker retained; explicit SearchResources imported from current search.ranking.",
+    "Thematic/semantic use complete selected-scope ranking, current literal/string cursor mode preserved.",
+    "Opaque current_cursor is retained for first and previous pages; bounded128 history and exact whole-source authorization preserved.",
+    "Search work captures library/root/topic/epoch before the worker; native resource controls never accessed from worker.",
+    "Same current form is scrollable; real native copy/source-opening discovery follows that viewport.",
+    "New searches, folder switch and vetoable close wait for actual retained search owner cleanup; scope withdrawal still revokes native panels.",
+    "Actual source tests preserve prior assertions and use installed package origin for AST handler extraction.",
+    "Existing native literal205/copy/focus scenarios extended with fullrank205/back/resources; no manual NVDA claim."
+  ],
+  "runtime": "Source and native runtime execution pending on actual current composition."
+}

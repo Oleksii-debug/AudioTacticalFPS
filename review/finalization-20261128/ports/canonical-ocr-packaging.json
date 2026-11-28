@@ -1,0 +1,84 @@
+{
+  "schema": "carr-canonical-ocr-detector-packaging/1",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "applies_after_slovak_packaging": "6730dfccb050e16124861e7dce8b2e24b77af0d3",
+  "changes": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "sha": "6d868167cd95cebc8d4a57a5890ab8bcd2638324",
+      "base": "73c363c4c4c922d740865d2bdbfb60e01dbfc61d"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+      "sha": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "base": null
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "sha": "696b58fd2838926ca471e7ddca8b621ac86626b3",
+      "base": "5e906b9500636d4e580609b50af7c486de8058a0"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "sha": "760ca987b6a52ab8c1eae61b186ccf4e5b89d350",
+      "base": "3d2103dff105fd1acbfba5459aaa87225c2c53e1"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "sha": "4603dc187eef9077532d047d5e49a90be2c9edff",
+      "base": "42378f9a72676cf5958f6ba5178db33bc1244e78"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "sha": "6bc04dba2650d80ae5e26559e85ce928bb13653e",
+      "base": "b22c3755e9238fcdec7389702b8ae5d7f80d3321"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base": "7b266e86652b55f7804101ff0c97b1106efa7bbf",
+      "sha": "e5c05c3d0b15976d5111896db8d17c0190689514"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "base": "234d89ad89bf8d610f912defcc71cdec51cf85c0",
+      "sha": "e869741e013cf257564ecb49e3ec3a96b3d7c07c"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "base": "9b240321d167b2f39e4098dc19f3692db0fa1da0",
+      "sha": "fa9d3114450f79528ead71a964a7f9bf0355f933"
+    }
+  ],
+  "minimal_backend_variant": {
+    "path": "carr-library/pyproject.toml",
+    "base": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+    "sha": "92a8091c460e14fa99543bb35cc205a4128d392e",
+    "review": "import_recovery_review SOURCE_APPROVED",
+    "required_new_asset": "8b48a0322aa27d74433345317c417d8b679dfc89"
+  },
+  "added_pip": {
+    "name": "py3langid",
+    "version": "0.4.0",
+    "wheel_bytes": 4600605,
+    "wheel_sha256": "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+    "model_bytes": 4586720,
+    "model_sha256": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
+  },
+  "unchanged": [
+    "Every prior canonical pip name/version/hash, including core numpy2.4.6 and semantic numpy2.3.5.",
+    "All existing pip and reviewed SK BOM descriptors/edges; only exact prior-qualified py3langid descriptor+root/numpy edges added.",
+    "Current source/wheel/vendor/spelling/lease/native/compiler/audio guards and all test assertions.",
+    "Immutable managed-update A source and its17-pin closure."
+  ],
+  "counts": {
+    "core_pip": 18,
+    "core_vendored": 1,
+    "core_bom": 19,
+    "semantic_pip": 54,
+    "semantic_vendored": 1,
+    "semantic_bom": 55,
+    "semantic_plus_optional_spelling": 56
+  },
+  "scope": "Explicit detector dependency/package-data/lock/BOM/declared-count closure; not OCR accuracy, release or final-composition evidence."
+}

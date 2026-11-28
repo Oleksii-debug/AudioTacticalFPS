@@ -1,0 +1,22 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "sha": "e7d88b514efc66b54e9353112d88d414718acebf",
+      "reviewed_from": "d9a71bf8a38c15eaabca591efae5115275ef09c0"
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration_compound.py",
+      "sha": "42fbb2855d778d6b7d99164641d9ca89c549ef74"
+    }
+  ],
+  "findings": [
+    "One elapsed preview deadline covers parser and protection postprocessing; cancellation and deadline are rechecked after validation.",
+    "Ordered nonoverlapping protected spans have a validated aggregate bound; binary search avoids change-count times span-count traversal.",
+    "Tests exercise actual controller/store/history mapping, old exact wire roundtrip, malformed metadata rejection and source-bound passive full backup restore, including real parser post-return cancellation/deadline."
+  ]
+}

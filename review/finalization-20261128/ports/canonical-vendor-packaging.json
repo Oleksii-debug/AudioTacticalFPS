@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Canonical vendor source closure with retained 17/53 pip pins and existing optional code-only spelling",
+  "changes": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "base": "2c25df88854cc0645906349650976fab1304f0b8",
+      "sha": "0b9bdfda1a2c245cb7fdf9f1db8211711880fad7"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "base": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "sha": "42378f9a72676cf5958f6ba5178db33bc1244e78"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "base": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "sha": "b22c3755e9238fcdec7389702b8ae5d7f80d3321"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "base": "d28e52824345bc950a9d20de0071a721946c3169",
+      "sha": "c9c43a40a02521d706c7434383282a8fb9f115ea"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "base": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+      "sha": "234d89ad89bf8d610f912defcc71cdec51cf85c0"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base": "6462a531cc3cb2163f5a2900dc6bed8aa08c3541",
+      "sha": "7b266e86652b55f7804101ff0c97b1106efa7bbf"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "base": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "sha": "73c363c4c4c922d740865d2bdbfb60e01dbfc61d"
+    }
+  ],
+  "required_vendor_files": [
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/COPYING",
+      "sha": "a7b7406f02f769167539316e5093cd58f609dce5"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/UPSTREAM.json",
+      "sha": "579a9b92808377a671e88d1c1c2f467468283f03"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/__init__.py",
+      "sha": "4b98330587fd681df4bfa61767ba22e12816d2e2"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/base.py",
+      "sha": "243045ffc701ce2986f12f02101f2cbca92960a5"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/compat.py",
+      "sha": "321cd2e84e11335163afc5902b1b136196fee889"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/currency.py",
+      "sha": "4982251ec4f8a15c286dab82388154daf26b706d"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/lang_SK.py",
+      "sha": "35ece024f13cf90999d3ca4954229f1d4994a4ba"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/_vendor_num2words/utils.py",
+      "sha": "b5e4611be5fafe19324a00594b2648d75bd17bd8"
+    }
+  ],
+  "unchanged": [
+    "Current version 0.2.0.dev3",
+    "17 core and 53 semantic pinned distributions",
+    "Current FULL FFmpeg source/runtime selection",
+    "Current source-wheel/copy/launcher contracts",
+    "Optional code-only spylls preseal extension",
+    "All package lists except one added inert vendor package"
+  ],
+  "counts": {
+    "core_pip": 17,
+    "semantic_pip": 53,
+    "vendored_components": 1,
+    "core_sbom": 18,
+    "semantic_base_sbom": 54,
+    "semantic_with_optional_spelling": 55
+  },
+  "notes": [
+    "Main preimage6462 already contains separately source-approved exact owned-firewall recovery.",
+    "Minimum pyproject73c363 independently approved by reader.",
+    "Six vendor boundary tests reuse actual previously qualified cases; new combined spelling/vendor case is not yet executed."
+  ]
+}

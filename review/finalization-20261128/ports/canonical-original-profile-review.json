@@ -1,0 +1,31 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "subject": "explicit original-segment text producer",
+  "manifest": "350b5b48278cddf47b06c53b8e60c4210b829519",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "sha": "3228dc552fad0762dba5b326f1cf81adc479ec9e",
+      "preimage": "0b25cc8ca13f15753a87e13696412b06f27e312b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_text.py",
+      "sha": "05ee876565916b99ce10267c365504acd0d04038",
+      "preimage": "7431aa23cd64653ede7f73e37ad328a9025e6917"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "sha": "d56d538d21a63aee7efa5ff6235b11d30d95bd91",
+      "preimage": "07d1083c3399c4eaa0288e2f09e00985595e8ea7"
+    }
+  ],
+  "findings": [
+    "New versioned profile cannot reinterpret current stream/large/PDF profile identities.",
+    "Strict bounded original UTF8 decoder retains form-feed empty fields and exact ordinals, rejects over-limit segments/count and empty input before completed publication.",
+    "Checkpoint allowance expands only for this explicitly decoded profile; current hash/identity/ordinal verification and native attestation owners remain.",
+    "Independent auditor has reviewed19 actual current profile contract cases; runtime pending."
+  ]
+}

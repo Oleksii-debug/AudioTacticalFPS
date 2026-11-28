@@ -1,0 +1,27 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "runtime": "NOT_RUN",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "HTTPS and retained transfer actual component gate",
+  "workflow": "35f2e5a40139ba182780f1dcb855aab3c0fbdfe1",
+  "ci_check": "e5b03c3591431d8478c308ff8e78c8016ea9d753",
+  "production_handoff": "0d1c7d03e40c29a07d01c612777a7ef8a5df30d0",
+  "suites": [
+    "tests/security/test_updates.py",
+    "tests/security/test_https_source_policy.py",
+    "tests/security/test_update_resume.py",
+    "tests/audio/test_cleanup_callback_completion.py",
+    "tests/audio/test_capture_ownership.py",
+    "tests/audio/test_owned_audio_processes.py",
+    "tests/security/test_https_updates.py",
+    "tests/security/test_update_resume_https.py"
+  ],
+  "findings": [
+    "Actual-green canonical Help common identity protocol retained for both declared packages and source/Git/dist-info/helper before/after equality.",
+    "Eight existing/additive nonempty required suites; six offline and two named synthetic numeric-loopback TLS suites attempted separately in both source and isolated installed modes.",
+    "Native Help job removed only from this new HTTPS-specific gate; existing Help result retained separately.",
+    "ci_check numeric-loopback exception extended only by two exact synthetic HTTPS test paths; no arbitrary network or process policy relaxation.",
+    "Exact7e8 plus10sourceportpaths plus ci_check and one temporary workflow authorized for isolated component publication; no PR ref mutation."
+  ]
+}

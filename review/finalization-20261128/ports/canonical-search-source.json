@@ -1,0 +1,66 @@
+{
+  "schema": "canonical-full-scope-search-source/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/search/ranking.py",
+      "base": null,
+      "sha": "78def9406d227a6f94913265ea24c8906daca035",
+      "donor": "9ba9732ad5597bfed4b37bd98cb1aebeafe5dfc3"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/ranked_scope.py",
+      "base": null,
+      "sha": "b7c1e4abb77b2e4477a3bf2fd2a27a53de3fb2f6",
+      "donor": "d79b0f3c7ab68132629093d7fc0f01cab0475221"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "base": "7e582dbfbbdc1bd6e670503785fcc798989fb70f",
+      "sha": "1e6fb4d51bce2cc269d43cbecadc0a95c13f9d8a",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "base": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+      "sha": "aa8e74692a03b4f48f06150c8a14760eefe2b026",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/search/originals.py",
+      "base": null,
+      "sha": "6d53a41ff735c7ea6cd21c86e04d79faad0527ea",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "base": "810a814174d0daece99aef739911b078e6709710",
+      "sha": "18406d464e4bfd8867e8c961aa563e7545dfb29b",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "base": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "sha": "d1bf1f48e234894a9cf7ffce40399f83aade44a6",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "base": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+      "sha": "d1aaf5b5975a65700b1fd2c0c02f8310e5f9135c",
+      "donor": null
+    }
+  ],
+  "dependencies": [
+    "350b5b48278cddf47b06c53b8e60c4210b829519",
+    "6af885d2af55a6dd6771bdd0d58b4a107502fd60"
+  ],
+  "contract": {
+    "resources": "SearchResources(timeout=300.0,memory_bytes=64MiB,disk_bytes=2GiB)",
+    "search_page": "current signature plus ranking_scope='window'|'all', resources; timeout=None keeps default60s when no resources",
+    "search_page_fields": "existing five positional fields preserved; additive current_cursor,ranking_scope,total_results,index_bytes,updated_index_rows,source_characters",
+    "ownership": "window cursors stay strings/transient observer; all-mode opaque current and next cursors retain exact completed order; close_search confirms actual retained cleanup",
+    "source": "Existing current strict/streamed/PDF attestors; per-call immutable TXT reuse only and fresh original hashes+active revision+all-original stamp sweep+same-handle DB epoch before grant"
+  }
+}

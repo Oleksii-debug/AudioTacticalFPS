@@ -1,0 +1,61 @@
+{
+  "schema": "carr-canonical-ocr-packaging-review/1",
+  "manifest": "bf547794fba3f0db98109038e11eb4e18e095885",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "reviewer": "root",
+  "checks": [
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "previous_components": 18,
+      "components": 19,
+      "all_prior_fields_preserved": true,
+      "detector_dependency": {
+        "ref": "carr-ocr-py3langid@0.4.0",
+        "dependsOn": [
+          "numpy-4@2.4.6"
+        ]
+      }
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "previous_components": 54,
+      "components": 55,
+      "all_prior_fields_preserved": true,
+      "detector_dependency": {
+        "ref": "carr-ocr-py3langid@0.4.0",
+        "dependsOn": [
+          "numpy-23@2.3.5"
+        ]
+      }
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "finite_declared_counts_only": true,
+      "all_case_assertions_preserved": true
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "all_previous_pins_and_hashes_byte_exact": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "all_previous_pins_and_hashes_byte_exact": true
+    }
+  ],
+  "reviewed_scope": [
+    "Only exact py3langid0.4.0 reviewed source/model/wheel identity added to current profiles.",
+    "Current SK vendor closure preserved; managed A remains immutable17 pins and only current B expects18.",
+    "Main workflow finite count/name changes preserve all required assertions and current cleanup/firewall gates.",
+    "Pyproject package-data explicitly includes exact detector descriptor."
+  ],
+  "counts": {
+    "core_pip": 18,
+    "core_vendored": 1,
+    "core_bom": 19,
+    "semantic_pip": 54,
+    "semantic_vendored": 1,
+    "semantic_bom": 55,
+    "semantic_plus_optional_spelling": 56
+  },
+  "remaining": "Actual OCR/detection/native and final integrated acceptance remain separate required work."
+}
