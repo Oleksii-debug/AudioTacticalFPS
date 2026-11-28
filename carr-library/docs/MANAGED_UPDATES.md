@@ -169,12 +169,12 @@ prepared-owner cleanup finish. Only an accepted normal Close publishes the
 exact durable COMMIT. If publication becomes uncertain, the desktop retains
 the supervisor's report location and does not kill a possibly committed owner.
 
-After COMMIT, the supervisor waits for the actual exclusive installation lease
-and calls the same foreground CLI factory. That factory uses the fixed installed
-helper loader, both already provisioned protected stores, same-connection
-current-schema admission and the real resource broker's idle lease. The one
-captured native lease is borrowed only in that same process/thread by the exact
-returned transaction; it is never serialized as recovery authority or relabeled
+After COMMIT, the supervisor calls the same foreground CLI factory. That factory
+uses the fixed installed helper loader, both already provisioned protected
+stores, same-connection current-schema admission and the real resource broker's
+idle lease. The supervisor then waits for the actual exclusive installation lease
+from that exact returned adapter's helper module. The captured native lease is
+borrowed only in that same process/thread by the exact returned transaction; it is never serialized as recovery authority or relabeled
 for another installation. Backup, activation, complete health, protected commit
 and rollback remain the existing transaction's work. Deadline expiry preserves
 the existing native-family cleanup and protected recovery rather than abandoning

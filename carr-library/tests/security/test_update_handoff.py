@@ -316,7 +316,7 @@ def _synthetic_adapter(monkeypatch, managed):
 
 def test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction(managed, monkeypatch, tmp_path):
     _synthetic_adapter(monkeypatch, managed)
-    result, identity = supervisor._execute(_configuration_for(managed), maintenance,
+    result, identity = supervisor._execute(_configuration_for(managed),
         current=lambda: None, package=managed.package)
     assert result['status'] == 'complete' and identity['bundle_sha256'] == managed.hash_b
     assert managed.anchor.load().sequence == 2
@@ -336,7 +336,7 @@ def test_external_host_failure_retains_exact_existing_rollback_and_backup(manage
     else:
         managed.adapter.failure = fault
     with pytest.raises((TrustError, RuntimeError)):
-        supervisor._execute(_configuration_for(managed), maintenance,
+        supervisor._execute(_configuration_for(managed),
             current=lambda: None, package=managed.package)
     _assert_original(managed)
     assert supervisor._phase(managed.tx.work) == 'rolled-back'
@@ -349,7 +349,7 @@ def test_external_host_recovery_finishes_already_committed_b_without_rollback(ma
     monkeypatch.setattr(maintenance, 'finish_upgrade',
         lambda *a, **k: (_ for _ in ()).throw(OSError('Synthetic interrupted final marker')))
     with pytest.raises(OSError):
-        supervisor._execute(_configuration_for(managed), maintenance,
+        supervisor._execute(_configuration_for(managed),
             current=lambda: None, package=managed.package)
     assert managed.anchor.load().sequence == 2
     assert (managed.root / 'app/version.txt').read_bytes() == b'3.2.0'
@@ -357,7 +357,7 @@ def test_external_host_recovery_finishes_already_committed_b_without_rollback(ma
     # Reuse the actual fixture adapter, but restore its original maintenance
     # delegate before the next real host operation supplies the new held lease.
     managed.adapter.maintenance = maintenance
-    result, identity = supervisor._execute(_configuration_for(managed), maintenance,
+    result, identity = supervisor._execute(_configuration_for(managed),
         current=lambda: None, recover=True)
     assert result == 'complete' and identity['bundle_sha256'] == managed.hash_b
     assert maintenance.marker(managed.root)['state'] == 'complete'
@@ -868,6 +868,13 @@ def _real_factory_boundaries(monkeypatch, managed, host):
         assert set(module.HELPERS) == set(HELPERS)
         assert all(Path(module.HELPERS[name]).read_bytes() == (ROOT / relative).read_bytes()
                    for name, relative in HELPERS.items())
+        assert module is not maintenance and module.lease_module is not maintenance.lease_module
+        # Retain the actual freshly loaded module. The existing synthetic native
+        # adapter calls its real upgrade/finalize/restore functions, whose lease
+        # class and issued-owner set are specific to this module instance.
+        from . import test_managed_installation as fixture
+        monkeypatch.setattr(fixture, 'maintenance', module)
+        managed.adapter.maintenance = module
         observed.helper_calls.append(module)
         return managed.adapter
     def transaction(*args, **kwargs):
@@ -887,17 +894,16 @@ def test_configured_host_reuses_actual_cli_factory_current_schema_two_stores_and
     from carr_library.operations.models import ResourceUnavailable
     observed = _real_factory_boundaries(monkeypatch, managed, host)
     broker = ResourceBroker.for_app(managed.app.root)
-    original = managed.adapter.maintenance
     with broker.reserve(ResourceRequest(), operation_id='configured-host-live-work', timeout=0) as lease:
         with pytest.raises(ResourceUnavailable, match='Finish the active operations'):
-            supervisor._execute(_configuration_for(managed), maintenance,
+            supervisor._execute(_configuration_for(managed),
                 current=lambda: None, package=managed.package)
         lease.checkpoint()
         assert [row['id'] for row in broker.snapshot()['leases']] == [lease.id]
         assert managed.adapter.started == 0
-        assert managed.adapter.maintenance is original
+        assert managed.adapter.maintenance is observed.helper_calls[-1]
         _assert_original(managed)
-    result, identity = supervisor._execute(_configuration_for(managed), maintenance,
+    result, identity = supervisor._execute(_configuration_for(managed),
         current=lambda: None, package=managed.package)
     assert result['status'] == 'complete' and identity['bundle_sha256'] == managed.hash_b
     assert observed.anchors == ['active', 'pending', 'active', 'pending']
@@ -906,7 +912,9 @@ def test_configured_host_reuses_actual_cli_factory_current_schema_two_stores_and
                for tx in observed.transactions)
     assert all(tx.idle_lease.__self__.root == broker.root for tx in observed.transactions)
     assert host.selected == ['universal-research-library', 'universal-research-library']
-    assert managed.adapter.maintenance is original
+    assert managed.adapter.maintenance is observed.helper_calls[-1]
+    assert observed.helper_calls[0] is not observed.helper_calls[1]
+    assert observed.helper_calls[0].lease_module is not observed.helper_calls[1].lease_module
     assert managed.pending_anchor.load().sequence >= 4
     assert managed.app.search(managed.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
 
@@ -920,9 +928,31 @@ def test_missing_pending_credential_refuses_before_schema_open_or_program_change
         raise failure
     monkeypatch.setattr(managed.pending_anchor, 'load', unavailable)
     with pytest.raises(AnchorUnavailable) as caught:
-        supervisor._execute(_configuration_for(managed), maintenance,
+        supervisor._execute(_configuration_for(managed),
             current=lambda: None, package=managed.package)
     assert caught.value is failure and observed.anchors == ['active', 'pending']
     assert not observed.app_calls and not observed.transactions and not observed.helper_calls
     assert not managed.tx.journal.exists() and managed.adapter.started == 0
     _assert_original(managed)
+
+
+def test_actual_fresh_factory_helper_owns_native_rollback_and_releases_its_lease(
+        managed, host, monkeypatch):
+    observed = _real_factory_boundaries(monkeypatch, managed, host)
+    managed.adapter.failure = 'health'
+    with pytest.raises(TrustError, match='complete health check'):
+        supervisor._execute(_configuration_for(managed),
+            current=lambda: None, package=managed.package)
+    assert len(observed.helper_calls) == 1 and len(observed.transactions) == 1
+    module = observed.helper_calls[0]
+    assert module is managed.adapter.maintenance and module is not maintenance
+    assert module.lease_module is not maintenance.lease_module
+    assert supervisor._phase(managed.tx.work) == 'rolled-back'
+    assert managed.pending_anchor.load().sequence >= 3
+    _assert_original(managed)
+    with module.installation_lease(managed.root, exclusive=True) as owner:
+        owner.check(managed.root, True)
+        assert type(owner) is module.lease_module._HeldLease
+        assert type(owner) is not maintenance.lease_module._HeldLease
+    with pytest.raises(ValueError, match='no longer held'):
+        owner.check(managed.root, True)

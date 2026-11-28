@@ -152,7 +152,7 @@ def _phase(work):
         return 'UNREADABLE'
 
 
-def _execute(configuration, maintenance, *, current, package=None, recover=False):
+def _execute(configuration, *, current, package=None, recover=False):
     """Borrow one actual lease around the unchanged CLI transaction owner."""
     from .__main__ import _managed_host
     deadline = time.monotonic() + configuration.operation_timeout
@@ -169,17 +169,21 @@ def _execute(configuration, maintenance, *, current, package=None, recover=False
                 1, min(1800, int(remaining)))
         return remaining <= 0
 
-    with _wait_for_installation(maintenance, configuration.root, current=current,
+    current()
+    if cancelled():
+        raise TimeoutError('The explicit update operation deadline was reached.')
+    # This is the same production factory as the foreground CLI: fixed
+    # installed helpers, preprovisioned active + pending stores, current
+    # existing schema and the real ResourceBroker.idle admission. Its read-only
+    # schema admission does not migrate live data before the rollback backup.
+    transaction, _ = _managed_host(configuration.host_arguments(), configuration.policy)
+    adapter = transaction.adapter
+    original = adapter.maintenance
+    # Helper modules each own their native lease class/issued set. Acquire from
+    # this exact factory-returned module, never from the earlier READY verifier.
+    with _wait_for_installation(original, configuration.root, current=current,
                                deadline=min(deadline, time.monotonic() + configuration.close_timeout)) as owner:
         current()
-        if cancelled():
-            raise TimeoutError('The explicit update operation deadline was reached.')
-        # This is the same production factory as the foreground CLI: fixed
-        # installed helpers, preprovisioned active + pending stores, current
-        # existing schema and the real ResourceBroker.idle admission.
-        transaction, _ = _managed_host(configuration.host_arguments(), configuration.policy)
-        adapter = transaction.adapter
-        original = adapter.maintenance
         adapter.maintenance = _HeldMaintenance(original, configuration.root, owner, current)
         try:
             if cancelled():
@@ -266,7 +270,7 @@ def run_request(configuration, request_path, request_sha256):
             if asdict(package.release) != request['release']:
                 raise TrustError('The signed release changed before activation.')
             report['transaction'], report['installation_identity'] = _execute(
-                configuration, maintenance, current=current, package=package)
+                configuration, current=current, package=package)
             report['status'] = 'COMPLETE'
             report['transaction_phase'] = _phase(configuration.work)
             if request['restart']:
@@ -292,8 +296,8 @@ def run_request(configuration, request_path, request_sha256):
 
 def recover(configuration):
     configuration.verify_runtime()
-    maintenance = _load_maintenance(configuration)
-    result, identity = _execute(configuration, maintenance, current=configuration.check, recover=True)
+    _load_maintenance(configuration)
+    result, identity = _execute(configuration, current=configuration.check, recover=True)
     return {'schema': 1, 'status': result, 'transaction_phase': _phase(configuration.work),
             'installation_identity': identity,
             'data_retargeted': False, 'restart': 'NOT_REQUESTED'}
