@@ -4,7 +4,7 @@ No speech synthesis or automatic linguistic correction is implied. The testable
 controller owns pending text and confirmed saves; wx is imported only to open
 the dialog. Background autosave never steals keyboard or screen-reader focus.
 """
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import threading
 
@@ -69,6 +69,14 @@ class PronunciationPreviewTask:
         self.closed = True
         self.generation += 1
         self.cancel.set()
+
+
+@dataclass(frozen=True)
+class DictionaryReview:
+    captured: object
+    project: object
+    pending_text: str
+    root: object
 
 
 class NarrationController:
@@ -146,6 +154,31 @@ class NarrationController:
                     approval=approval)
         return 'UTF-8 reading text exported. The project remains separate from its original source.'
 
+    def review_dictionary(self, path, *, encoding='unicode', cancelled=lambda: False):
+        from ..reader.pronunciation_formats import read_dictionary
+        self.guard()
+        project, pending_text, root = self.project, self.pending_text, self.store.root
+        captured = read_dictionary(path, encoding=encoding, cancelled=cancelled)
+        self.guard()
+        if self.project != project or self.pending_text != pending_text or self.store.root != root:
+            raise ValueError('The reading project changed while reviewing the dictionary.')
+        return DictionaryReview(captured, project, pending_text, root)
+
+    def accept_dictionary(self, review, *, cancelled=lambda: False):
+        from ..reader.pronunciation_formats import verify_dictionary
+        self.guard()
+        if (type(review) is not DictionaryReview or self.project != review.project
+                or self.pending_text != review.pending_text or self.store.root != review.root):
+            raise ValueError('The reading project changed. Review the dictionary again.')
+        rules = verify_dictionary(review.captured, cancelled=cancelled)
+        self.guard()
+        if (self.project != review.project or self.pending_text != review.pending_text
+                or self.store.root != review.root):
+            raise ValueError('The reading project changed before dictionary import.')
+        self.set_rules(rules)
+        return ('Reviewed pronunciation rules imported. Original and reading text are unchanged. '
+                'Use Preview pronunciation before applying. Source SHA256: ' + review.captured.sha256)
+
     def import_dictionary(self, path):
         self.guard()
         rules = load_pronunciation_dictionary(path)
@@ -180,6 +213,54 @@ def _dictionary_text(rules):
 
 def _parse_rules(value):
     return decode_pronunciation_dictionary(value)
+
+
+def _modal_lifetime(window, wx):
+    """Cache the native identity before a modal call can destroy its peer."""
+    state = {'alive': True}
+    identity = window.GetId()
+    def destroyed(event):
+        if event.GetId() == identity:
+            state['alive'] = False
+        event.Skip()
+    window.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+    def alive():
+        return state['alive'] and bool(window)
+    def destroy():
+        if alive():
+            state['alive'] = False
+            window.Destroy()
+    return alive, destroy
+
+
+def review_dictionary_dialog(parent, captured):
+    """Show every converted rule read-only before the existing controller changes."""
+    import wx
+    dialog = wx.Dialog(parent, title='Review imported pronunciation dictionary',
+                       size=(800, 620), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    alive, destroy = _modal_lifetime(dialog, wx)
+    layout = wx.BoxSizer(wx.VERTICAL)
+    value = (captured.dictionary.notice + '\n\nSource SHA256: ' + captured.sha256
+             + '\nCaptured bytes: ' + str(captured.size) + '\n\n'
+             + _dictionary_text(captured.dictionary.rules))
+    text = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    text.SetName('Captured dictionary identity and converted pronunciation rules')
+    layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
+    layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+    dialog.FindWindow(wx.ID_OK).SetLabel('Import reviewed rules')
+    dialog.FindWindow(wx.ID_OK).SetName('Import reviewed pronunciation rules')
+    dialog.FindWindow(wx.ID_CANCEL).SetName('Cancel pronunciation dictionary import')
+    dialog.SetSizer(layout)
+    text.SetFocus()
+    try:
+        result = dialog.ShowModal()
+        return alive() and result == wx.ID_OK
+    except RuntimeError:
+        if alive():
+            raise
+        return False
+    finally:
+        destroy()
 
 
 def open_narration_editor(parent, store, project, *, expected_digest=None, draft_digest=None,
@@ -481,16 +562,47 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 or 'Pronunciation replacement added. Preview before applying.'))
 
     def import_dictionary(event=None):
-        if preview.busy:
+        if preview.busy or state['closed']:
             return
-        picker = wx.FileDialog(dialog, 'Import pronunciation dictionary',
-                               wildcard='JSON dictionaries (*.json)|*.json',
-                               style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
-            if picker.ShowModal() == wx.ID_OK:
-                run(lambda: controller.import_dictionary(picker.GetPath()))
-        finally:
-            picker.Destroy()
+            picker = wx.FileDialog(dialog, 'Import pronunciation dictionary',
+                wildcard='Pronunciation dictionaries (*.json;*.bxd;*.dic;*.rex)|*.json;*.bxd;*.dic;*.rex|All files (*.*)|*.*',
+                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            picker_alive, destroy_picker = _modal_lifetime(picker, wx)
+            try:
+                result = picker.ShowModal()
+                if not picker_alive() or state['closed'] or not dialog or result != wx.ID_OK:
+                    return
+                path = picker.GetPath()
+            finally:
+                destroy_picker()
+            if state['closed'] or not dialog:
+                return
+            controller.guard()
+            from pathlib import Path
+            encoding = 'unicode'
+            if Path(path).suffix.lower() in ('.bxd', '.dic', '.rex'):
+                selected = dialogs.choose(dialog, 'Pronunciation dictionary encoding',
+                    'Choose the actual encoding. No encoding or language is guessed.',
+                    ('Unicode: UTF-8 or BOM-marked UTF-16', 'Windows-1251', 'Windows-1252'))
+                if selected is None:
+                    return
+                if type(selected) is not int or not 0 <= selected < 3:
+                    raise ValueError('Choose a supported dictionary encoding.')
+                encoding = ('unicode', 'cp1251', 'cp1252')[selected]
+            capture()
+            review = controller.review_dictionary(path, encoding=encoding)
+            if not review_dictionary_dialog(dialog, review.captured):
+                if not state['closed'] and dialog:
+                    say('Dictionary import cancelled. The current rules and reading text are unchanged.')
+                return
+            if state['closed'] or not dialog:
+                return
+            controller.guard()
+            run(lambda: controller.accept_dictionary(review))
+        except Exception as exc:
+            if not state['closed'] and dialog:
+                say(str(exc))
 
     def export_dictionary(event=None):
         if preview.busy:
