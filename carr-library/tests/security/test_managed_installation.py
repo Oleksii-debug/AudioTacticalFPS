@@ -874,3 +874,153 @@ def test_pending_provider_does_not_require_reentrant_load_inside_its_cas_guard(m
     assert _fresh_managed_recovery(d, pending_anchor=pending).recover() == 'complete'
     assert _managed_live_state(d) == before
     assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def _managed_command_arguments(data, repository, tmp_path, command):
+    bootstrap = tmp_path / 'independent-command-root.json'
+    bootstrap.write_bytes(data.tx.policy.bootstrap)
+    arguments = [command, '--bootstrap', str(bootstrap),
+        '--bootstrap-sha256', data.tx.policy.bootstrap_sha256,
+        '--product', data.tx.policy.product, '--channel', data.tx.policy.channel,
+        '--current-build', str(data.tx.policy.current_build),
+        '--program-root', str(data.root), '--data-root', str(data.app.root),
+        '--work', str(data.tx.work),
+        '--active-reference', 'carr/provider/command-fixture/' + '1' * 32,
+        '--active-binding', '1' * 64, '--active-profile', 'command-fixture',
+        '--pending-reference', 'carr/provider/command-pending/' + '2' * 32,
+        '--pending-binding', '2' * 64, '--pending-profile', 'command-pending']
+    if command == 'apply-managed-update':
+        arguments += ['--repository', str(repository.root), '--target', repository.target_path,
+                      '--cache', str(data.package.path.parent.parent),
+                      '--reviewed-sha256', data.package.release.sha256]
+    return arguments
+
+
+def _command_fixture_host(monkeypatch, data, transaction=None):
+    from carr_library.security import __main__ as command
+    selected = transaction or data.tx
+    observed = []
+    def existing_fixture(args, policy):
+        assert Path(args.program_root) == data.root
+        assert Path(args.data_root) == data.app.root
+        assert Path(args.work) == data.tx.work
+        assert (policy.product, policy.channel, policy.bootstrap_sha256, policy.current_build) == (
+            data.tx.policy.product, data.tx.policy.channel,
+            data.tx.policy.bootstrap_sha256, data.tx.policy.current_build)
+        observed.append(args.command)
+        # Only the native host-construction boundary is a fixture here. TUF,
+        # parser, transaction, files, protected state and backups remain actual.
+        return selected, {'schema': 'carr-installed-maintenance-host/1',
+                          'fixture': 'Explicit synthetic setup and protected store; no native host qualification.'}
+    monkeypatch.setattr(command, '_managed_host', existing_fixture)
+    return command, observed
+
+
+def test_managed_apply_command_uses_fresh_tuf_and_emits_exact_unicode_paths_through_cp1252(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding='cp1252', errors='strict')
+    with monkeypatch.context() as capture:
+        capture.setattr(command.sys, 'stdout', stream)
+        assert command.main(arguments) == 0
+        stream.flush()
+    raw = buffer.getvalue()
+    assert raw.decode('ascii')
+    result = json.loads(raw)
+    assert observed == ['apply-managed-update']
+    assert result['status'] == 'complete' and result['layout'] == 'standard-setup'
+    assert result['source_commit'] == d.package.release.source_commit
+    assert d.anchor.load().sequence == d.package.release.build
+    assert Path(result['previous']).is_dir()
+    restored = LibraryApp(restore_backup(Path(result['backup']), tmp_path / 'command-restored',
+                                         result['backup_sha256']))
+    assert restored.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def test_managed_recover_command_uses_protected_state_without_repository_access(
+        managed, repository, tmp_path, monkeypatch, capsys):
+    d = managed
+    _interrupt_managed_recovery(d, monkeypatch)
+    fresh = _fresh_managed_recovery(d)
+    command, observed = _command_fixture_host(monkeypatch, d, fresh)
+    contacted = []
+    def unavailable_repository(*args, **kwargs):
+        contacted.append(True)
+        raise RuntimeError('Recovery must not require the target repository.')
+    monkeypatch.setattr(command, 'LocalRepositoryClient', unavailable_repository)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'recover-managed-update')
+    assert '--repository' not in arguments and '--target' not in arguments
+    assert command.main(arguments) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['status'] == 'rolled-back' and result['data_retargeted'] is False
+    assert not contacted and observed == ['recover-managed-update']
+    _assert_original(d)
+
+
+def test_managed_apply_command_refuses_changed_review_before_constructing_a_host(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    arguments[-1] = '0' * 64
+    assert command.main(arguments) == 2
+    assert not observed
+    assert d.pending_anchor.load() == Anchor()
+    _assert_original(d)
+
+
+def test_managed_apply_command_cannot_override_a_live_application_lease(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    with installation_lease(d.root):
+        assert command.main(arguments) == 2
+        _assert_original(d)
+        assert d.pending_anchor.load() == Anchor()
+    assert observed == ['apply-managed-update']
+
+
+def test_managed_command_real_idle_guard_refuses_live_work_then_permits_the_same_reviewed_apply(
+        managed, repository, tmp_path, monkeypatch):
+    from carr_library.operations import ResourceBroker, ResourceRequest
+    d = managed
+    broker = ResourceBroker.for_app(d.app.root)
+    transaction = ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor,
+        d.adapter, pending_anchor=d.pending_anchor, idle_lease=broker.idle, clock=d.tx.clock)
+    command, observed = _command_fixture_host(monkeypatch, d, transaction)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    with broker.reserve(ResourceRequest(), operation_id='actual-command-work', timeout=0) as lease:
+        assert command.main(arguments) == 2
+        lease.checkpoint()
+        assert [row['id'] for row in broker.snapshot()['leases']] == [lease.id]
+        assert d.pending_anchor.load() == Anchor()
+        _assert_original(d)
+    assert command.main(arguments) == 0
+    assert observed == ['apply-managed-update', 'apply-managed-update']
+    assert d.anchor.load().sequence == d.package.release.build
+    assert transaction.recover() == 'complete'
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def test_managed_command_interrupt_after_fixture_activation_finishes_existing_rollback(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    original = d.adapter.activate
+    reached = []
+    def interrupted(*args, **kwargs):
+        original(*args, **kwargs)
+        assert (d.root / 'app/version.txt').read_text() == '3.2.0'
+        reached.append(True)
+        raise KeyboardInterrupt()
+    monkeypatch.setattr(d.adapter, 'activate', interrupted)
+    command, observed = _command_fixture_host(monkeypatch, d)
+    assert command.main(_managed_command_arguments(d, repository, tmp_path,
+                                                   'apply-managed-update')) == 130
+    assert reached == [True] and observed == ['apply-managed-update']
+    _assert_original(d)
+    assert _fresh_managed_recovery(d).recover() == 'rolled-back'

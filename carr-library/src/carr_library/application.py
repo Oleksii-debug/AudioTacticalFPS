@@ -154,24 +154,38 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, require_current_schema=False):
+        """Open the library, optionally refusing creation or schema migration.
+
+        Managed maintenance uses ``require_current_schema=True`` before its
+        rollback backup exists. Admission occurs on Storage's actual connection
+        under the existing writer guard; ordinary application behavior is unchanged.
+        """
+        if type(require_current_schema) is not bool:
+            raise ValueError('Existing-schema admission must be an explicit boolean.')
         self.root = guard_data_directory(data_dir)
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if require_current_schema:
+            if not self.root.is_dir():
+                raise ValueError('Managed maintenance requires an existing library directory.')
+        else:
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise ValueError('Choose a local data directory, not a symbolic link.')
         self.root = self.root.resolve()
         self.database = self.root / 'library.sqlite'
         self.assets_dir = self.root / 'originals'
-        self.assets_dir.mkdir(mode=0o700, exist_ok=True)
+        if not require_current_schema:
+            self.assets_dir.mkdir(mode=0o700, exist_ok=True)
         self.assets = RetainedAssets(self.assets_dir)
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
         with exclusive_writer(self.root):
             self._check_database_paths()
-            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION,
+                                 require_existing_schema=require_current_schema)) as storage:
                 storage.check()
         if semantic_ranker is not None:
             from .semantic import OfflineSemanticRanker

@@ -134,7 +134,7 @@ jobs:
           $proof | & $env:CARR_PYTHON -I -B - 2>&1 | Tee-Object 'ci-managed-recovery/installed-source.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Execute strict recovery, resumed download, idle admission and host wheel controls
+      - name: Execute strict foreground maintenance, resumed download and data admission controls
         timeout-minutes: 12
         run: |
           $controls = @'
@@ -146,10 +146,12 @@ jobs:
           runner_sha = hashlib.sha256(runner_path.read_bytes()).hexdigest()
           assert runner_sha == 'd9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895'
           suites = {
-              'tests/security/test_managed_installation.py': ('managed-installation.xml', 50),
-              'tests/security/test_updates.py': ('resumable-updates.xml', 43),
+              'tests/security/test_managed_installation.py': ('managed-installation.xml', 56),
+              'tests/security/test_updates.py': ('resumable-updates.xml', 45),
               'tests/operations/test_resources.py': ('idle-resource-admission.xml', 57),
               'tests/packaging/test_source_wheel.py': ('trusted-host-wheel.xml', 58),
+              'tests/storage/test_publication_migration.py': ('existing-schema-admission.xml', 44),
+              'tests/security/test_managed_host.py': ('installed-host-admission.xml', 47),
           }
           spec = importlib.util.spec_from_file_location('_carr_managed_recovery_ci_check', runner_path)
           runner = importlib.util.module_from_spec(spec)
@@ -208,11 +210,11 @@ jobs:
                   errors.append(dict(receipt_error=type(exc).__name__))
               receipt = dict(schema='carr-managed-recovery-evidence/1',
                   tested_commit=os.environ['GITHUB_SHA'],
-                  source_component_commit='ef3d434920c9ad4f6a94a03f9b23bfbbc44c35d2',
+                  source_component_commit='2e33dc199e11e846698940710218a5bbb41a3f79',
                   ci_check_sha256=runner_sha, strict_runner_exit=exit_code,
                   suites=list(suites), expected_case_counts={key: value[1] for key, value in suites.items()},
                   junit_reports=captured, verdict=verdict, per_suite=per_suite, errors=errors,
-                  scope='Canonical delivery follow-through: current managed recovery, genuine local TUF resume, actual cross-process idle admission and exact single-source helper wheel installation. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.')
+                  scope='Canonical delivery follow-through: foreground managed command controls, protected recovery, genuine local TUF resume, actual cross-process idle admission, current-schema-only pre-backup opening and exact single-source installed host admission. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.')
               with (output / 'source-control-evidence.json').open('x', encoding='utf-8') as stream:
                   json.dump(receipt, stream, ensure_ascii=True, sort_keys=True, allow_nan=False)
                   stream.write('\n')

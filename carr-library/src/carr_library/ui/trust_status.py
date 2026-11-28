@@ -5,6 +5,7 @@ import wx
 
 from ..security.controller import TrustController, release_text
 from ..security.refresh import IdleRenewalHost
+from ..security.updates import UpdateCancelled
 from .command_registry import CommandSpec
 from .keyboard_settings import register_menu_command
 
@@ -132,7 +133,11 @@ def show_update_review(frame, controller, repository, release):
     frame.run_job('Prepare signed update package',
         lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),
         done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)
-            + '\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))
+            + '\nFinish work and close Resonance before using apply-managed-update in the configured trusted external maintenance environment. Use recover-managed-update there for an interrupted activation.'),
+        failed=lambda error: frame.report(
+            'Download stopped. Review the same release and choose Download again to resume and verify the retained local copy.'
+            if isinstance(error, UpdateCancelled) else
+            'The update could not be verified. Review the selected signed source and download cache; retained partial files are inactive.'))
 
 
 def _display_status(frame, controller, value=None):

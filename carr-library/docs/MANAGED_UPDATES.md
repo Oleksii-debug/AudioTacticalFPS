@@ -8,10 +8,96 @@ Replacing only `app` cannot update or recover that complete installation.
 `security.managed_installation.ManagedUpdateTransaction` uses the existing
 offline TUF client, complete-library backup, protected Windows vault anchor and
 shared owned-process runner. It does not configure a publisher, trust root,
-endpoint, renewal policy or signing key. The normal client review dialog still
-prepares a verified package; applying it requires an external idle maintenance
-host outside the program directory. That host must be supplied by the explicit
-installation integration and must not stop an unrelated application or job.
+endpoint, renewal policy or signing key. The normal client review dialog prepares or resumes a verified package.
+The existing trust CLI now provides foreground `apply-managed-update` and
+`recover-managed-update` commands in an independently trusted installed host
+outside the program directory. They reuse this same transaction and native
+setup owner. No command detaches a child from the desktop or stops unrelated
+work; actual application and resource leases refuse busy admission.
+
+
+## Foreground installed maintenance host
+
+Provision the external Python environment and its exact application wheel through
+the installation's reviewed owner process. Install that wheel with
+`pip install --no-index --no-deps --no-compile <reviewed-wheel>`, alongside the
+independently reviewed pinned trusted-client dependencies. This command is a
+preparation example, not permission to obtain or trust an arbitrary wheel.
+
+The application wheel carries exactly seven existing maintenance source files
+under `share/resonance-maintenance`, in their original relative layout. The
+source-wheel verifier checks this fixed map against committed source bytes and
+the complete wheel RECORD. The foreground command checks the fixed installed
+inventory, every helper hash and its own command-module hash in the selected
+wheel's RECORD. RECORD is provenance inside the already trusted host, not a new
+publisher trust anchor. An extra file, helper bytecode, changed helper, missing
+entry or alternate module path is refused. The host runs with `-I -B -X utf8`;
+`-B` does not make previously compiled helper bytecode acceptable. An explicit
+external Python bytecode-cache prefix is refused as well.
+
+Keep the external environment separate from the program being replaced, research
+data and recovery work. Supply the existing independently pinned TUF bootstrap,
+product/channel/build policy and two separately provisioned Windows vault
+identities. The commands never create, reset or infer missing protected
+credentials. A current existing research schema is required. Host construction
+refuses older or missing schemas through the existing SQLite owner before any
+migration or update backup; ordinary application schema migration behavior is
+unchanged. A future unsupported data migration still requires separate review.
+
+A normal external PowerShell invocation has this shape; replace the placeholders
+only with the installation's independently reviewed configuration:
+
+```powershell
+$trustedHost = 'C:\TrustedResonanceHost\Scripts\python.exe'
+$maintenanceInputs = @(
+  '--bootstrap', 'C:\ReviewedPublisher\root.json',
+  '--bootstrap-sha256', '<independently-pinned-root-sha256>',
+  '--product', '<configured-product>', '--channel', '<configured-channel>',
+  '--current-build', '<installed-build-number>',
+  '--program-root', 'C:\Program\Resonance',
+  '--data-root', 'C:\Research\Library',
+  '--work', 'C:\Maintenance\Recovery',
+  '--active-reference', '<provisioned-active-reference>',
+  '--active-binding', '<provisioned-active-binding>',
+  '--active-profile', '<provisioned-active-profile>',
+  '--pending-reference', '<separate-provisioned-pending-reference>',
+  '--pending-binding', '<separate-provisioned-pending-binding>',
+  '--pending-profile', '<separate-provisioned-pending-profile>'
+)
+& $trustedHost -I -B -X utf8 -m carr_library.security apply-managed-update @maintenanceInputs `
+  --repository 'C:\ReviewedPublisher\OfflineRepository' `
+  --cache 'C:\Maintenance\DownloadCache' --target '<reviewed-signed-target>' `
+  --reviewed-sha256 '<reviewed-target-sha256>'
+```
+
+Finish current work and close the installed application first. The command
+revalidates the signed release and package; a bare pathname or hash cannot
+authorize execution. The existing resource broker holds its real maintenance
+admission lock, refuses any live reservation and prevents new reservations or
+policy changes until the transaction ends. Its separate short snapshot gate
+still permits the real complete-library backup. The standard installation's
+exclusive native lease then excludes all ordinary installed entrypoints.
+Nothing is killed or forcibly detached to obtain either lease.
+
+Recover an interrupted activation from the same trusted environment and the
+same protected owner configuration:
+
+```powershell
+& $trustedHost -I -B -X utf8 -m carr_library.security recover-managed-update @maintenanceInputs
+```
+
+Recovery needs neither the repository nor a new download. It uses the immutable
+record selected by the protected pending anchor, restores A before commitment
+or finishes committed B, and never automatically downgrades a protected build.
+The command returns ASCII-safe JSON containing the exact original Unicode paths
+and a separate installed-helper receipt. Keep the program, retained versions and
+recovery directory if it reports failure; do not reset credentials or remove a
+pending record to force another attempt.
+
+These commands provide the local production entrypoint. Actual publisher service
+configuration, external host provisioning, signing and distribution clearance
+remain independent owner inputs. The running desktop does not silently spawn
+or authorize an update when the user only chooses Download.
 
 ## Captured transaction
 
@@ -134,14 +220,17 @@ setups in an otherwise clean isolated Windows account, the exact prepared B
 directory, a source-bound installed host wheel and the optional hash-locked
 trusted-client dependencies. It installs A, creates an original synthetic
 library, verifies actual app-lease exclusion, applies real B with one explicit
-post-health refusal to prove full A wrapper recovery, applies B successfully,
+post-health refusal to prove full A wrapper recovery. It also interrupts a second
+real B activation before rollback and uses the actual external production
+recovery command to restore A. It then applies B through that same foreground
+production CLI, confirms committed B through recovery,
 verifies/restores its research backup, then uses B's actual Repair and Uninstall.
 The temporary Windows vault anchor is removed only after the successful native
 flow; an interrupted probe keeps its recovery identity and protected anchor for
 review. Synthetic publisher keys stay in memory and are not production keys.
 
 ```powershell
-python -I scripts/windows_managed_update_smoke.py `
+python -I -B -X utf8 scripts/windows_managed_update_smoke.py `
   --setup-a C:\Build\SetupA\compiled\ResonanceSetup.exe `
   --build-a C:\Build\SetupA\setup-build.json `
   --prepared-b C:\Build\ExactSetupB `

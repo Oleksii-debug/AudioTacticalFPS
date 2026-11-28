@@ -183,7 +183,7 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               Copy-Item (Join-Path $build 'setup/setup-build.json') (Join-Path $report ('setup-source-' + $label + '.json'))
               if ($label -eq 'b') {
-                & $python -m pip install --no-deps --force-reinstall $wheel[0].FullName
+                & $python -m pip install --no-deps --no-compile --force-reinstall $wheel[0].FullName
                 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               }
             } finally { Pop-Location }
