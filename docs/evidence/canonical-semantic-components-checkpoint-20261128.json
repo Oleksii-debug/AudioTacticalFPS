@@ -1,6 +1,6 @@
 {
   "schema": "carr.canonical-semantic-component-registry/2",
-  "status": "OBSERVED_FULL_COHORT_FAILURES_REPAIRED_SOURCE_PREFLIGHT_QUEUED",
+  "status": "ORIGINAL_FULL_COHORT_FAILED_ALL_OBSERVATIONS_SAVED_REPAIRED733_VALIDATION_QUEUED",
   "date": "2026-11-28 14:42:50 UTC",
   "canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
   "source_base": "87d1ec6a05963531c5c1907f74884faddac2093e",
@@ -512,9 +512,11 @@
     }
   ],
   "current_frozen_source": {
-    "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
-    "tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
-    "branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+    "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+    "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c",
+    "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
+    "run": 46164741779,
+    "job": 141039666924,
     "runtime_acceptance": "NOT_RUN"
   },
   "current_full_collection": {
@@ -550,23 +552,27 @@
     "malformed_function_identity_repair": "bfb6370be4ed922713c7ceef3d85c1e488d33c5c"
   },
   "current_finite_collection": {
-    "selectors": 19,
-    "whole_test_file_inventory": 662,
-    "previous_observed_cases": 531,
-    "current_observed_cases": null,
+    "test_blobs": 662,
+    "required_modules": 25,
+    "previous_observed_cases": 733,
+    "previous_qualified_owners": 26,
+    "previous_function_identities": 412,
+    "plan_sha256": "3bfc4b9882f47be803fe9c790e762158622117065bc42c6b8ca52038390898a9",
+    "current_actual_cases": null,
     "status": "NOT_RUN",
-    "run": 46160204571
+    "run": 46164741779,
+    "job": 141039666924
   },
   "main_draft": {
     "source": "cb3febddd155d8280baae37c04e4b8a7b4a49790",
     "blob": "2122f7a0d126e22bd420966968e01c3279476406",
     "status": "SOURCE_GO_NOT_EXECUTED"
   },
-  "runtime_acceptance": "EFCA_FAILED_SUCCESSOR_NOT_RUN",
+  "runtime_acceptance": "EFCA_FAILED_REPAIRED_SOURCE_QUEUED",
   "historical_pass_transfer": false,
   "full_platform_qualification": "NOT_QUALIFIED",
   "reader": {
-    "status": "CANONICAL_READER_SOURCE_PINNED_FOR_EFCA_REPAIRED_CENSUS_REBIND_PENDING",
+    "status": "REPAIRED25_TEST_CENSUS_AND_SOURCE_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
     "component": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a",
     "tree": "89934ab1538cc74b4bc63245142e779a3927fd87",
     "script_blob": "a80be7e29d2e86a6c54b41bafc73312dfeb4455e",
@@ -703,7 +709,15 @@
       "artifact_archive_read": "NOT_RUN"
     },
     "final_bound_reader_self_check": "REQUIRED_AFTER_FINAL_BINDING",
-    "actual_successful_main_artifact_read": "NOT_RUN"
+    "actual_successful_main_artifact_read": "NOT_RUN",
+    "required_new_bindings": {
+      "changed_test_blobs": 25,
+      "changed_existing32_source_pins": [
+        "carr-library/packaging/build_windows_bundle.py"
+      ],
+      "fresh_collection_receipt": "PENDING",
+      "final_main_artifact": "PENDING"
+    }
   },
   "current_complete_census": {
     "commit": "eedbe512b236edceeddaf7b7596490e935841d86",
@@ -718,7 +732,7 @@
     "scope": "Actualefca selection; the19 repaired test blobs require the queued fresh collection before successor provenance can be asserted."
   },
   "observed_full_cohort": {
-    "status": "FROZEN_ORIGINAL_FULL_COHORT_FAILED_WITH_UNFINISHED_LANES",
+    "status": "IMMUTABLE_FULL_COHORT_COMPLETED_FAILED",
     "source": "efcaeaa77535c9227f04185cf15d175661598fca",
     "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
     "runtime_acceptance": "FAILED",
@@ -799,11 +813,11 @@
     ],
     "source_execution_case_total": 14082,
     "pending": [
-      "Finish and retain the original frozen cohort outcomes",
-      "Read fresh19-module collection and execute complete repaired source gates",
-      "Run complete final source/installed/native/maintenance/capacity/portable/trusted cohort on the final source",
-      "Read exact successful main artifact with final bound reader",
-      "Fresh expected-head nonforce canonical integration"
+      "All original cohort outcomes are complete and preserved as failures or scoped subjob passes.",
+      "Complete current repaired source validation and reconcile actual changed-test census.",
+      "Run full final source/installed/native/maintenance/large-source/capacity/portable/trusted cohort.",
+      "Require target-bound exact main artifact read and fresh reader self-check.",
+      "Fresh expected-head nonforce canonical integration and accurate delivery report."
     ],
     "source_review": "SOURCE_GO",
     "v3_oracle_git_blob": "5e310a4a3ce5636762dc163b58447f22e7214576",
@@ -821,137 +835,125 @@
       {
         "id": 46156904591,
         "name": "CARR signed client and maintenance boundaries",
+        "path": ".github/workflows/carr-trusted-client.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:25:19Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904591"
+        "updated_at": "2026-11-28T15:25:19Z"
       },
       {
         "id": 46156904649,
         "name": "CARR portable encrypted snapshots",
+        "path": ".github/workflows/carr-sync.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:26:07Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904649"
+        "updated_at": "2026-11-28T15:27:50Z"
       },
       {
         "id": 46156904677,
         "name": "CARR Windows integrated desktop",
+        "path": ".github/workflows/carr-windows.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:13:09Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904677"
+        "updated_at": "2026-11-28T15:13:09Z"
       },
       {
         "id": 46156904582,
         "name": "CARR actual managed A-to-B update",
+        "path": ".github/workflows/carr-managed-update.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:08:31Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904582"
+        "updated_at": "2026-11-28T15:08:31Z"
       },
       {
         "id": 46156904562,
         "name": "CARR bibliography and import acceptance",
+        "path": ".github/workflows/carr-bibliography.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:23:02Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904562"
+        "updated_at": "2026-11-28T15:23:02Z"
       },
       {
         "id": 46156904706,
         "name": "CARR retained corpus and installed catalogue capacity",
+        "path": ".github/workflows/carr-capacity.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
-        "status": "queued",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T14:52:40Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904706"
+        "updated_at": "2026-11-28T16:21:32Z"
       },
       {
         "id": 46156904664,
         "name": "CARR native Windows launch entry",
+        "path": ".github/workflows/carr-native-launcher.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:17:37Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904664"
+        "updated_at": "2026-11-28T15:17:37Z"
       },
       {
         "id": 46156904653,
         "name": "CARR actual large retained sources",
+        "path": ".github/workflows/carr-large-sources.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:26:29Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904653"
+        "updated_at": "2026-11-28T15:26:29Z"
       },
       {
         "id": 46156904691,
         "name": "CARR canonical native feature integration",
+        "path": ".github/workflows/carr-canonical-native.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:23:38Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691"
+        "updated_at": "2026-11-28T15:23:38Z"
       },
       {
         "id": 46156904570,
         "name": "CARR V3 completion contracts",
-        "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
-        "status": "in_progress",
-        "conclusion": null,
-        "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:22:57Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904570"
-      },
-      {
-        "id": 46156904624,
-        "name": "CARR portable shared contracts",
+        "path": ".github/workflows/carr-v3-contracts.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
         "status": "completed",
         "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:01:13Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904624"
+        "updated_at": "2026-11-28T15:32:32Z"
+      },
+      {
+        "id": 46156904624,
+        "name": "CARR portable shared contracts",
+        "path": ".github/workflows/carr-portable-shared.yml",
+        "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_attempt": 1,
+        "updated_at": "2026-11-28T15:01:13Z"
       },
       {
         "id": 46156904693,
         "name": "CARR local audio studio",
+        "path": ".github/workflows/carr-audio.yml",
         "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "failure",
         "run_attempt": 1,
-        "created_at": "2026-11-28T14:52:40Z",
-        "updated_at": "2026-11-28T15:07:30Z",
-        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904693"
+        "updated_at": "2026-11-28T15:46:32Z"
       }
     ],
-    "cohort_status_observed_utc": "2026-11-28 15:27:48 UTC",
+    "cohort_status_observed_utc": "2026-11-28 16:32:47 UTC",
     "observed_main_failure": {
       "run_id": 46156904677,
       "job_id": 141015454431,
@@ -996,15 +998,92 @@
       ],
       "root_exact_counter_review": true,
       "artifact_zip_independently_read": false
+    },
+    "observed_evidence": {
+      "keyboard": "cdfe367436e9fb06f863c1253fc3b44ac8ff0334",
+      "canonical_native": "35ec35547029d093dd4a9a42dc261be37a364c97",
+      "capacity_cohort": "54a20d1b626734ae5c2ae31dbd3aaa41d6e8c59d",
+      "capacity_completion": "1f9e89c07e232023a9287e09eafd508820e04c14",
+      "audio_snapshots_bibliography_launcher": "0fd38b0d411c6f57a364f3ed3ce81c7616663e03"
+    },
+    "installed_capacity": {
+      "run": 46156904706,
+      "job": 141015454254,
+      "job_status": "success",
+      "workflow_status": "failure",
+      "synthetic_catalogues": [
+        {
+          "synthetic_editions": 1000,
+          "pages": 10,
+          "elapsed_seconds": 55.99118999999996,
+          "search_page_p50_seconds": 1.281378000000018,
+          "search_page_p95_seconds": 1.3321476999999504,
+          "process_peak_rss_bytes": 118415360,
+          "fixture_sampled_peak_bytes": 3158282
+        },
+        {
+          "synthetic_editions": 10000,
+          "pages": 100,
+          "elapsed_seconds": 220.46014760000003,
+          "search_page_p50_seconds": 1.547574999999938,
+          "search_page_p95_seconds": 1.6054732000000058,
+          "process_peak_rss_bytes": 119345152,
+          "fixture_sampled_peak_bytes": 28348646
+        },
+        {
+          "synthetic_editions": 50000,
+          "pages": 500,
+          "elapsed_seconds": 1927.2587885999997,
+          "search_page_p50_seconds": 2.9484255999998368,
+          "search_page_p95_seconds": 3.049208500000077,
+          "process_peak_rss_bytes": 117387264,
+          "fixture_sampled_peak_bytes": 137372894
+        }
+      ],
+      "exact_complete_pages": [
+        10,
+        100,
+        500
+      ],
+      "before_after_tracked_files": 2176,
+      "before_after_installed_files": 498,
+      "raw_archive_read": "NOT_RUN",
+      "proof": "1f9e89c07e232023a9287e09eafd508820e04c14"
+    },
+    "audio": {
+      "run": 46156904693,
+      "job": 141015453954,
+      "status": "failure",
+      "passed": 2892,
+      "failed": 52,
+      "explicit_skips": 7,
+      "cases": 2951,
+      "qualified_owners": 133,
+      "function_identities": 1541,
+      "qualified_counter_sha256": "e8a26dbc5ce93dd8420a9eedf9830998ff17d6998d44d252d556c431b22ea367",
+      "elapsed_test_seconds": 2255.07,
+      "job_timeout": false,
+      "mandatory_windows_cases_passed": 4,
+      "mandatory_long_pcm_cases_passed": 3,
+      "native_effects_checks": 151,
+      "native_clips_checks": 26,
+      "native_publication_checks": 11,
+      "physical_playback": "UNAVAILABLE_NO_OUTPUT_DEVICE",
+      "full_main_skip_policy": "All four modules containing the seven explicit optional/platform skips are absent from both protected main selections; no skip gate change was made.",
+      "full_platform": "NOT_QUALIFIED"
     }
   },
   "observed_repair_components": {
     "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
-    "capacity": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
-    "native": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
-    "payload": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
-    "translation": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
-    "native_launcher": "41a4cfac622478d66500505a9e620d05de9fb215"
+    "capacity_fixtures_and_budget": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+    "native_adjacent_fixtures": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+    "payload_fixtures": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+    "translation_and_scope": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+    "launcher": "41a4cfac622478d66500505a9e620d05de9fb215",
+    "trusted_linux_selection": "4d0f060be6d8b376972bd0882e0e62bc5d1d5272",
+    "topic_tool_inventory": "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
+    "native_observation_fixtures": "d076cace0ed999b9b615929a7610302b3b233396",
+    "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451"
   },
-  "updated_utc": "2026-11-28 15:31:39 UTC"
+  "updated_utc": "2026-11-28 16:35:38 UTC"
 }
