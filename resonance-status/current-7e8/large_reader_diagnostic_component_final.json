@@ -1,0 +1,218 @@
+{
+  "schema": "carr-large-reader-post-attempt-diagnostic-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-11-28",
+  "author": "locate_project",
+  "base": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "description": "Y; both path preimages are unchanged from actual S/T and current X/Y."
+  },
+  "actual_failures": [
+    {
+      "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "run": 46177382181,
+      "job": 141079045420,
+      "receipt": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+      "raw_log": "e1466e813bc167b6d83230713a949a7214ba69b2"
+    },
+    {
+      "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "receipt": "e2b959c45b4f7d8eab9c22bba0bb38ea74ef3d78"
+    }
+  ],
+  "cause": "NOT_ESTABLISHED. Both observed failures interrupt the unchanged final restored ReadingDesk metadata fetch under its original fresh 60-second budget.",
+  "prior_source_assessments": [
+    "c9cdeb539fd8f885191d5d4588e9f05437ead940",
+    "c891315e3166b6ad851510b4e4b315e19fd8d7f2"
+  ],
+  "files": [
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "preimage": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "successor": "00faf9922221e609f283f571953c8b673d20cb88",
+      "bytes": 33943,
+      "operations": [
+        {
+          "before": "from contextlib import closing\n",
+          "after": "from contextlib import closing, contextmanager\n"
+        },
+        {
+          "before": "def text_case(root, mebibytes, timeout):\n",
+          "after": "# This is an acceptance-only observer. It never replaces the product query,\n# its progress handler, its cancellation callback, or its 60-second allowance.\n_READER_DESCRIPTOR_SQL = (\n    'SELECT ordinal,physical,printed,verified,digest FROM page '\n    'WHERE revision=? ORDER BY ordinal LIMIT ?')\n_READER_DIAGNOSTIC_LIMIT = 16384\n\n\ndef _reader_error(error):\n    result = {'type': type(error).__name__[:128]}\n    for name in ('sqlite_errorcode', 'sqlite_errorname'):\n        value = getattr(error, name, None)\n        if type(value) is int or type(value) is str and len(value) <= 128:\n            result[name] = value\n    return result\n\n\ndef _reader_catalog_identity(library):\n    \"\"\"Metadata only: no database payload is read or held across the attempt.\"\"\"\n    from carr_library.audio.jobs import checked_directory, regular_file, _windows_descriptor\n    from carr_library.native_file_metadata import stream_change_time\n\n    root, path = Path(library.root), Path(library.database)\n    if checked_directory(root) != root or path.parent != root:\n        raise ValueError('The diagnostic requires the exact private library root.')\n    root_before = root.lstat()\n    before = regular_file(path)\n    def stamp(info):\n        return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,\n                info.st_size, info.st_mtime_ns, info.st_ctime_ns)\n    if before.st_nlink != 1:\n        raise ValueError('The diagnostic catalog has a file alias.')\n    descriptor = (_windows_descriptor(path, 0x80, share=0x7) if os.name == 'nt'\n                  else os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)\n                               | getattr(os, 'O_CLOEXEC', 0)))\n    try:\n        incoming = os.fdopen(descriptor, 'rb')\n    except BaseException:\n        os.close(descriptor)\n        raise\n    with incoming:\n        opened = os.fstat(incoming.fileno())\n        if stamp(opened) != stamp(before):\n            raise ValueError('The diagnostic catalog changed while opening metadata.')\n        changed = stream_change_time(incoming)\n        if (stamp(os.fstat(incoming.fileno())) != stamp(opened)\n                or stream_change_time(incoming) != changed\n                or stamp(regular_file(path)) != stamp(before)):\n            raise ValueError('The diagnostic catalog changed during metadata inspection.')\n    root_after = root.lstat()\n    if (checked_directory(root) != root\n            or (root_before.st_dev, root_before.st_ino, root_before.st_mode)\n            != (root_after.st_dev, root_after.st_ino, root_after.st_mode)):\n        raise ValueError('The diagnostic library root changed.')\n    return {'root': [root_after.st_dev, root_after.st_ino, root_after.st_mode],\n            'catalog': list(stamp(before)), 'native_change_time': changed}\n\n\ndef _reader_post_attempt(library, parameters):\n    \"\"\"Explain only after the original context finishes and DB-API is closed.\n\n    This logical connection check does not independently prove native handle\n    destruction; SQLite close_v2 may defer it for outstanding statements.\n\n    The five-second limit is cooperative SQLite progress/deadline admission,\n    not an independently interruptible bound on connect or filesystem calls.\n    No original page rows are selected, counted, scanned, warmed, or copied.\n    \"\"\"\n    started = monotonic()\n    deadline = started + 5.0\n    result = {'status': 'RUNNING', 'position': 'AFTER_CONFIRMED_DBAPI_CONNECTION_CLOSED',\n              'deadline_seconds': 5.0, 'deadline_kind': 'COOPERATIVE',\n              'plan_scope': 'POST_ATTEMPT_EQP_NOT_CAPTURED_EXECUTION_PLAN'}\n    def check():\n        if monotonic() >= deadline:\n            raise TimeoutError('The post-attempt metadata deadline expired.')\n    def rows(db, sql, arguments=(), *, maximum=8, text_limit=256):\n        check()\n        values = db.execute(sql, arguments).fetchmany(maximum + 1)\n        check()\n        if len(values) > maximum:\n            raise ValueError('The post-attempt metadata row bound was exceeded.')\n        for row in values:\n            if len(row) > 8 or any(not (value is None or type(value) is int\n                    or type(value) is str and len(value) <= text_limit) for value in row):\n                raise ValueError('The post-attempt metadata cell bound was exceeded.')\n        return [list(row) for row in values]\n    try:\n        with closing(sqlite3.connect(library.database.as_uri() + '?mode=ro', uri=True,\n                                    isolation_level=None, timeout=0)) as db:\n            db.set_progress_handler(lambda: int(monotonic() >= deadline), 1000)\n            try:\n                check()\n                db.execute('PRAGMA query_only=ON')\n                db.execute('PRAGMA foreign_keys=ON')\n                db.execute('PRAGMA recursive_triggers=ON')\n                db.execute('BEGIN')\n                result['sqlite'] = rows(db, 'SELECT sqlite_version(),sqlite_source_id()', maximum=1)\n                result['page_size'] = rows(db, 'PRAGMA page_size', maximum=1)\n                result['page_count'] = rows(db, 'PRAGMA page_count', maximum=1)\n                result['cache_size'] = rows(db, 'PRAGMA cache_size', maximum=1)\n                result['page_columns'] = rows(db, 'SELECT cid,name,type,\"notnull\",dflt_value,pk '\n                    'FROM pragma_table_info(?) ORDER BY cid LIMIT 17', ('page',), maximum=16)\n                indexes = rows(db, 'SELECT seq,name,\"unique\",origin,partial '\n                    'FROM pragma_index_list(?) ORDER BY seq LIMIT 9', ('page',))\n                result['page_indexes'] = indexes\n                result['index_columns'] = []\n                for index in indexes:\n                    if len(index) != 5 or type(index[1]) is not str:\n                        raise ValueError('The post-attempt index name is invalid.')\n                    result['index_columns'].append({'name': index[1], 'columns': rows(db,\n                        'SELECT seqno,cid,name,\"desc\",coll,\"key\" FROM pragma_index_xinfo(?) '\n                        'ORDER BY seqno LIMIT 17', (index[1],), maximum=16)})\n                result['eqp'] = rows(db, 'EXPLAIN QUERY PLAN ' + _READER_DESCRIPTOR_SQL,\n                                     parameters, text_limit=1024)\n                check()\n            finally:\n                db.set_progress_handler(None, 0)\n                db.rollback()\n        result['status'] = 'COMPLETE'\n    except Exception as error:\n        result.update(status='ERROR', error=_reader_error(error))\n    finally:\n        result['elapsed_seconds'] = monotonic() - started\n    if len(json.dumps(result, ensure_ascii=True, allow_nan=False).encode('ascii')) > 12288:\n        return {'status': 'ERROR', 'position': result['position'],\n                'deadline_seconds': 5.0, 'deadline_kind': 'COOPERATIVE',\n                'plan_scope': result['plan_scope'], 'error': {'type': 'DiagnosticSizeBound'},\n                'elapsed_seconds': result['elapsed_seconds']}\n    return result\n\n\ndef observed_final_reader(library, workspace, edition, diagnostic):\n    \"\"\"Forward the exact final ReadingDesk call and retain its original error.\"\"\"\n    from carr_library.reader.reading_desk import ReadingDesk\n\n    observer_errors = []\n    def observe(operation, *, active_error=None):\n        try:\n            return True, operation()\n        except BaseException as error:\n            # Ordinary diagnostic failures never change the real operation.\n            # While propagating a real failure, even a secondary interrupt must\n            # not replace that exact original exception.\n            if active_error is None and not isinstance(error, Exception):\n                raise\n            try:\n                if len(observer_errors) < 8:\n                    observer_errors.append({'type': type(error).__name__[:128]})\n                diagnostic['observer_errors'] = observer_errors\n            except BaseException as reporting_error:\n                if active_error is None and not isinstance(reporting_error, Exception):\n                    raise\n            return False, None\n    observe(lambda: diagnostic.update(\n        schema='carr-final-reader-observation/1',\n        query_sha256=sha256(_READER_DESCRIPTOR_SQL.encode('ascii')).hexdigest(),\n        observations=[], contexts=0, target_statements=0,\n        original_context_finished=False, original_connection_closed=None,\n        closure_check='NOT_OBSERVED', instance_method_restored=None,\n        closure_scope='DBAPI_LOGICAL_ONLY_NATIVE_DESTRUCTION_NOT_PROVEN',\n        qualifier='Passive timings; post-attempt plan is not an I/O or cold-cache diagnosis.'))\n    captured = {'parameters': None, 'connection_closed': False, 'restored': False}\n    missing = object()\n    namespace = library.__dict__\n    previous = namespace.get('_search_read', missing)\n    original = library._search_read\n    original_error = None\n    def identity(label):\n        try:\n            value = _reader_catalog_identity(library)\n            diagnostic[label] = value\n            return value\n        except Exception as error:\n            diagnostic[label] = {'error': _reader_error(error)}\n            return None\n    _, before = observe(lambda: identity('identity_before'))\n    def sample(stage, budget, *, error=None, row_count=None):\n        # Read fields only. remaining(), stopped() and check() would invoke the\n        # real cancellation callback and alter the operation being observed.\n        now = monotonic()\n        item = {'stage': stage, 'elapsed_seconds': now - (budget.deadline - budget.timeout),\n                'remaining_seconds': budget.deadline - now, 'latched': bool(budget.latched)}\n        if error is not None:\n            item['error'] = _reader_error(error)\n        if row_count is not None:\n            item['row_count'] = row_count\n        if len(diagnostic['observations']) < 16:\n            diagnostic['observations'].append(item)\n        else:\n            diagnostic['observation_bound_reached'] = True\n    class Cursor:\n        def __init__(self, cursor, budget):\n            self.cursor, self.budget = cursor, budget\n        def __getattr__(self, name):\n            return getattr(self.cursor, name)\n        def __iter__(self):\n            return iter(self.cursor)\n        def fetchall(self):\n            # The original query uses a one-shot temporary C cursor. Do not\n            # retain an extra statement through this Python traceback.\n            cursor = self.cursor\n            self.cursor = None\n            try:\n                observe(lambda: sample('target_fetch_before', self.budget))\n                try:\n                    values = cursor.fetchall()\n                except BaseException as error:\n                    observe(lambda: sample('target_fetch_error', self.budget, error=error),\n                            active_error=error)\n                    raise\n                observe(lambda: sample('target_fetch_return', self.budget, row_count=len(values)))\n                return values\n            finally:\n                cursor = None\n    class Connection:\n        def __init__(self, db, budget):\n            self.db, self.budget = db, budget\n        def __getattr__(self, name):\n            return getattr(self.db, name)\n        def execute(self, statement, *arguments, **keywords):\n            if statement != _READER_DESCRIPTOR_SQL:\n                return self.db.execute(statement, *arguments, **keywords)\n            def capture():\n                diagnostic['target_statements'] += 1\n                if (len(arguments) == 1 and not keywords and type(arguments[0]) is tuple\n                        and len(arguments[0]) == 2 and type(arguments[0][0]) is str\n                        and 0 < len(arguments[0][0]) <= 1024\n                        and type(arguments[0][1]) is int and 1 <= arguments[0][1] <= 65537):\n                    captured['parameters'] = arguments[0]\n                    diagnostic['revision_sha256'] = sha256(arguments[0][0].encode('utf-8')).hexdigest()\n                    diagnostic['selected_limit'] = arguments[0][1]\n            observe(capture)\n            observe(lambda: sample('target_execute_before', self.budget))\n            try:\n                cursor = self.db.execute(statement, *arguments, **keywords)\n            except BaseException as error:\n                observe(lambda: sample('target_execute_error', self.budget, error=error),\n                        active_error=error)\n                raise\n            try:\n                observe(lambda: sample('target_execute_return', self.budget))\n                wrapped, value = observe(lambda: Cursor(cursor, self.budget))\n                return value if wrapped else cursor\n            finally:\n                # A new observer interrupt before fetchall must not retain the\n                # successfully created temporary cursor in this frame either.\n                cursor = None\n    @contextmanager\n    def observed_read(*arguments, **keywords):\n        db = budget = None\n        context_error = None\n        observe(lambda: diagnostic.__setitem__('contexts', diagnostic.get('contexts', 0) + 1))\n        try:\n            with original(*arguments, **keywords) as (db, budget):\n                observe(lambda: diagnostic.__setitem__('timeout_seconds', budget.timeout))\n                observe(lambda: sample('read_ready', budget))\n                wrapped, value = observe(lambda: Connection(db, budget))\n                yield (value if wrapped else db), budget\n            observe(lambda: sample('context_return_after_exit', budget))\n        except BaseException as error:\n            context_error = error\n            if budget is not None:\n                observe(lambda: sample('context_error_after_exit', budget, error=error),\n                        active_error=error)\n            raise\n        finally:\n            def confirm_closed():\n                diagnostic['original_context_finished'] = True\n                if type(db) is not sqlite3.Connection:\n                    diagnostic['closure_check'] = 'NO_REAL_CONNECTION_OBSERVED'\n                    return\n                # This DB-API attribute issues no SQL and invokes no progress\n                # callback. A real closed connection rejects the access.\n                try:\n                    db.in_transaction\n                except sqlite3.ProgrammingError:\n                    captured['connection_closed'] = True\n                    diagnostic['original_connection_closed'] = True\n                    diagnostic['closure_check'] = 'CLOSED_DBAPI_ATTRIBUTE'\n                else:\n                    diagnostic['original_connection_closed'] = False\n                    diagnostic['closure_check'] = 'STILL_OPEN'\n            observe(confirm_closed, active_error=context_error)\n    try:\n        observe(lambda: namespace.__setitem__('_search_read', observed_read))\n        desk = ReadingDesk(library, workspace, edition, timeout=60)\n        observe(lambda: diagnostic.__setitem__('outcome', 'RETURNED'))\n        return desk\n    except BaseException as error:\n        original_error = error\n        def failure():\n            diagnostic['outcome'] = 'RAISED'\n            diagnostic['original_error'] = _reader_error(error)\n        observe(failure, active_error=error)\n        raise\n    finally:\n        # Restoration is attempted independently of report bookkeeping. Any\n        # failure is secondary to an already-active original operation error.\n        def restore():\n            if previous is missing:\n                namespace.pop('_search_read', None)\n            else:\n                namespace['_search_read'] = previous\n            captured['restored'] = namespace.get('_search_read', missing) is previous\n        observe(restore, active_error=original_error)\n        observe(lambda: diagnostic.__setitem__('instance_method_restored', captured['restored']),\n                active_error=original_error)\n        def finish():\n            after = identity('identity_after_original')\n            same = before is not None and before == after\n            diagnostic['identity_stable_during_original'] = same\n            if (same and captured['connection_closed'] and captured['restored']\n                    and diagnostic['contexts'] == diagnostic['target_statements'] == 1\n                    and captured['parameters'] is not None):\n                diagnostic['post_attempt'] = _reader_post_attempt(library, captured['parameters'])\n                last = identity('identity_after_diagnostic')\n                diagnostic['post_attempt']['catalog_identity_stable'] = last is not None and last == after\n                if last is None or last != after:\n                    diagnostic['post_attempt']['status'] = 'STALE'\n            else:\n                diagnostic['post_attempt'] = {'status': 'NOT_RUN',\n                    'reason': 'Requires one unchanged target, confirmed closed connection and restored instance.'}\n            if len(json.dumps(diagnostic, ensure_ascii=True, allow_nan=False).encode('ascii')) > _READER_DIAGNOSTIC_LIMIT:\n                diagnostic['post_attempt'] = {'status': 'ERROR', 'error': {'type': 'DiagnosticSizeBound'}}\n        finished, _ = observe(finish, active_error=original_error)\n        if not finished:\n            observe(lambda: diagnostic.__setitem__('post_attempt',\n                    {'status': 'ERROR', 'error': {'type': 'SecondaryObservationFailure'}}),\n                    active_error=original_error)\n\n\ndef text_case(root, mebibytes, timeout, *, reader_diagnostic=None):\n"
+        },
+        {
+          "before": "    final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)\n",
+          "after": "    final_desk = (ReadingDesk(final, workspace, completed['edition'], timeout=60)\n                  if reader_diagnostic is None else observed_final_reader(\n                      final, workspace, completed['edition'], reader_diagnostic))\n"
+        },
+        {
+          "before": "            report['txt'] = text_case(Path(temporary), args.txt_mib, args.timeout)\n",
+          "after": "            report['reader_diagnostic'] = {}\n            report['txt'] = text_case(Path(temporary), args.txt_mib, args.timeout,\n                                      reader_diagnostic=report['reader_diagnostic'])\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "preimage": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "successor": "5833fd393e20393de4a8a504a191e091735c520d",
+      "bytes": 16305,
+      "operations": [
+        {
+          "before": "          import json, os, stat\n",
+          "after": "          import json, math, os, stat\n"
+        },
+        {
+          "before": "              'resource_profile txt pdf error_type error_message').split())\n",
+          "after": "              'resource_profile txt pdf error_type error_message reader_diagnostic').split())\n"
+        },
+        {
+          "before": "          for name in ('txt', 'pdf'):\n",
+          "after": "          if 'reader_diagnostic' in report:\n              diagnostic = report['reader_diagnostic']\n              assert type(diagnostic) is dict\n              assert len(json.dumps(diagnostic, ensure_ascii=True, allow_nan=False).encode('ascii')) <= 16384\n              nodes = [0]\n              def bounded(value, depth=0):\n                  nodes[0] += 1\n                  assert nodes[0] <= 2048 and depth <= 8\n                  if value is None or type(value) is bool:\n                      return\n                  if type(value) is int:\n                      assert abs(value) < 2**128\n                  elif type(value) is float:\n                      assert math.isfinite(value)\n                  elif type(value) is str:\n                      assert len(value) <= 1024\n                  elif type(value) is list:\n                      assert len(value) <= 16\n                      for item in value:\n                          bounded(item, depth + 1)\n                  else:\n                      assert type(value) is dict and len(value) <= 24\n                      for key, item in value.items():\n                          assert type(key) is str and len(key) <= 64\n                          bounded(item, depth + 1)\n              bounded(diagnostic)\n              # An empty or incomplete sink is not a passing measurement. Keep\n              # bounded observer/closure failures visible without masking the\n              # separately recorded original operation outcome.\n              assert set(diagnostic) <= set(('schema query_sha256 observations contexts '\n                  'target_statements original_context_finished original_connection_closed '\n                  'closure_check closure_scope qualifier identity_before observer_errors '\n                  'revision_sha256 selected_limit timeout_seconds observation_bound_reached '\n                  'outcome original_error instance_method_restored identity_after_original '\n                  'identity_stable_during_original post_attempt identity_after_diagnostic').split())\n              if 'schema' in diagnostic:\n                  assert diagnostic['schema'] == 'carr-final-reader-observation/1'\n              if 'query_sha256' in diagnostic:\n                  assert type(diagnostic['query_sha256']) is str and len(diagnostic['query_sha256']) == 64\n                  assert all(c in '0123456789abcdef' for c in diagnostic['query_sha256'])\n              if 'outcome' in diagnostic:\n                  assert diagnostic['outcome'] in ('RETURNED', 'RAISED')\n              for key in ('instance_method_restored', 'original_connection_closed',\n                          'original_context_finished', 'identity_stable_during_original'):\n                  if key in diagnostic:\n                      assert diagnostic[key] is None or type(diagnostic[key]) is bool\n              if 'closure_check' in diagnostic:\n                  assert diagnostic['closure_check'] in ('NOT_OBSERVED',\n                      'NO_REAL_CONNECTION_OBSERVED', 'CLOSED_DBAPI_ATTRIBUTE', 'STILL_OPEN')\n              if 'closure_scope' in diagnostic:\n                  assert diagnostic['closure_scope'] == 'DBAPI_LOGICAL_ONLY_NATIVE_DESTRUCTION_NOT_PROVEN'\n              for key in ('contexts', 'target_statements'):\n                  if key in diagnostic:\n                      assert type(diagnostic[key]) is int and 0 <= diagnostic[key] <= 16\n              if 'timeout_seconds' in diagnostic:\n                  assert diagnostic['timeout_seconds'] == 60\n              if 'selected_limit' in diagnostic:\n                  assert type(diagnostic['selected_limit']) is int and 1 <= diagnostic['selected_limit'] <= 65537\n              observations = diagnostic.get('observations', [])\n              assert type(observations) is list and len(observations) <= 16\n              for observation in observations:\n                  assert type(observation) is dict\n                  assert set(observation) <= set(('stage elapsed_seconds remaining_seconds '\n                                                  'latched error row_count').split())\n                  assert observation['stage'] in ('read_ready', 'target_execute_before',\n                      'target_execute_error', 'target_execute_return', 'target_fetch_before',\n                      'target_fetch_error', 'target_fetch_return', 'context_error_after_exit',\n                      'context_return_after_exit')\n                  assert type(observation['latched']) is bool\n                  for key in ('elapsed_seconds', 'remaining_seconds'):\n                      assert type(observation[key]) in (int, float) and math.isfinite(observation[key])\n              if 'post_attempt' in diagnostic:\n                  post = diagnostic['post_attempt']\n                  assert type(post) is dict and post['status'] in ('NOT_RUN', 'RUNNING', 'COMPLETE', 'ERROR', 'STALE')\n                  if post['status'] in ('COMPLETE', 'STALE'):\n                      assert post['deadline_seconds'] == 5.0 and post['deadline_kind'] == 'COOPERATIVE'\n                      assert post['position'] == 'AFTER_CONFIRMED_DBAPI_CONNECTION_CLOSED'\n                      assert post['plan_scope'] == 'POST_ATTEMPT_EQP_NOT_CAPTURED_EXECUTION_PLAN'\n                      assert type(post['catalog_identity_stable']) is bool\n                      assert diagnostic.get('original_connection_closed') is True\n                      assert diagnostic.get('instance_method_restored') is True\n                      if post['status'] == 'COMPLETE':\n                          assert post['catalog_identity_stable'] is True\n          for name in ('txt', 'pdf'):\n"
+        }
+      ]
+    }
+  ],
+  "inverse_proof": {
+    "operations": 7,
+    "all_anchors_unique": true,
+    "all_complete_reverse_equal_preimage": true,
+    "all_git_create_fetch_readbacks_exact": true,
+    "executable_product_paths_changed": 0,
+    "test_paths_changed": 0
+  },
+  "observed_query": {
+    "sql": "SELECT ordinal,physical,printed,verified,digest FROM page WHERE revision=? ORDER BY ordinal LIMIT ?",
+    "calls": "Exactly one original execute and its original fetchall; all other execute calls forwarded unchanged.",
+    "parameters": "Original actual revision and limit, copied only from the exact bounded tuple for post-attempt EQP. The public report hashes the revision.",
+    "budget": "The original _SearchBudget and its existing progress handler/cancellation callback are unchanged; observations only read deadline/timeout/latched and monotonic().",
+    "original_exception": "Same real sqlite error is bare-reraised to current _search_read's existing error conversion; same resulting ReadingDesk error is bare-reraised to the original outer failure writer.",
+    "cleanup": "Original context owner is unchanged. After it returns or raises, access to the actual sqlite3.Connection.in_transaction attribute confirms logical DB-API closure via ProgrammingError without SQL or callbacks. This is not independent proof of native/OS handle destruction. Post-attempt EQP also requires precise instance state restoration.",
+    "temporary_cursor": "The one-shot cursor clears self.cursor before fetchall and clears its local raw-cursor reference in finally. The successful Connection.execute wrapper-return block separately clears its local cursor in finally, including a new observer interrupt before fetchall starts. The original cursor is never explicitly closed; the forwarding traceback does not retain an additional raw cursor."
+  },
+  "diagnostic": {
+    "sink": "A finite outer main report field survives failed text_case; no false TXT PASS or partial row count is manufactured.",
+    "timings": [
+      "read_ready",
+      "target_execute_before",
+      "target_execute_return/error",
+      "target_fetch_before",
+      "target_fetch_return/error",
+      "context_return/error_after_exit"
+    ],
+    "maximum_observations": 16,
+    "maximum_json_bytes": 16384,
+    "metadata_admission": "Existing current regular-file and path checks; no-follow Windows FILE_READ_ATTRIBUTES 0x80 descriptor with share7 and actual native ChangeTime, or POSIX no-follow read descriptor; no payload reads and no held lease during the measured attempt.",
+    "identity": "Root and catalog metadata before/after original and after diagnostic; changed or unavailable original identity prevents EQP; later change marks diagnostic STALE.",
+    "post_attempt": "Separate readonly connection; timeout0 for lock waits, query_only, readonly metadata PRAGMAs and table-valued metadata functions; EXPLAIN QUERY PLAN of original SQL with its original parameters. No original data SELECT, count scan, ANALYZE, warmup, VACUUM, schema/index change, or cache modification.",
+    "deadline_seconds": 5,
+    "deadline_kind": "COOPERATIVE SQLite progress checks. Connect and filesystem metadata calls do not have an independent hard cancellation guarantee.",
+    "plan_qualification": "POST_ATTEMPT_EQP_NOT_CAPTURED_EXECUTION_PLAN. This observes the later planner on the same unchanged catalog metadata; it does not prove the exact earlier VM plan, I/O cost, overflow traversal, or cold-cache cause.",
+    "row_bounds": {
+      "ordinary_metadata": 8,
+      "page_and_index_columns": 16,
+      "eqp": 8,
+      "metadata_string": 256,
+      "eqp_detail": 1024
+    },
+    "secondary_errors": "Every observation/capture/error projection/wrapper construction/restoration/report mutation is guarded. Ordinary observation failures are bounded secondary records and do not replace actual results; when an original failure is active, even a secondary interrupt cannot replace that exact error. A new control interrupt with no prior failure still stops. Projection retains failed/unknown closure states.",
+    "logical_closure": "Requires actual type sqlite3.Connection and its in_transaction attribute raising sqlite3.ProgrammingError. The context-finished flag alone never admits EQP. SQLite close_v2 can defer native destruction; this is explicitly recorded as DBAPI_LOGICAL_ONLY_NATIVE_DESTRUCTION_NOT_PROVEN."
+  },
+  "preserved": {
+    "full_workflow_jobs": [
+      "actual-size",
+      "legacy-queue"
+    ],
+    "actual_size_profiles": [
+      "ubuntu-24.04 257/129",
+      "windows-2022 257/129",
+      "ubuntu-24.04 2048/2048",
+      "windows-2022 2048/2048"
+    ],
+    "legacy_profiles": [
+      "ubuntu-24.04 513",
+      "windows-2022 513"
+    ],
+    "installed_contracts": 96,
+    "packaged_python_expected_current": 409,
+    "existing_real_fixture_whole": {
+      "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+      "git_blob": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+      "cases": 5,
+      "unchanged": true
+    },
+    "import_timeout": 7200,
+    "reader_timeout": 60,
+    "actual_size_job_minutes": 180,
+    "legacy_timeout": 3600,
+    "legacy_job_minutes": 90,
+    "source_and_runtime_qualification": "No actual execution claim; previous Q passes and S/T failures retain their actual checkouts."
+  },
+  "publication": {
+    "owner": "root",
+    "route": "Root will clone only the Windows 2048/2048 actual-size job into a NEW push-scoped isolated diagnostic workflow parentY; original six-profile matrix remains unchanged. No refs or reruns made here.",
+    "qualification": "The isolated diagnostic does not stand in for the required full six-profile acceptance.",
+    "root_isolated_workflow": "The root-owned new workflow is reviewed separately in peer f0d4; no ref action made by this agent."
+  },
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "2473a3be26faec5f85e307d5920d396d0953db16"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "git_blob": "7b4c490e28567cc15a135aafb434d655345f2292"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "git_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/membership.py",
+      "git_blob": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908"
+    }
+  ],
+  "peer": {
+    "progress_completion": {
+      "status": "ACCEPTED_STATIC_NOT_RUN",
+      "git_blob": "f0d4b28fe06d972a6f831b9e5eb5147f817f5bfd",
+      "scope": "Helper00faf, projection5833fd and root's separate isolated clone42b9; both cursor lifetimes, primary error precedence, logical closure/attribute access, bounded readonly post-attempt metadata and partial report projection."
+    }
+  },
+  "execution": {
+    "code_execution": "NOT_RUN",
+    "local_probe": "No local code or tests ran; a tool availability attempt returned no environment, and root's Actions-only boundary is now explicit.",
+    "github_actions": "PENDING root publication",
+    "refs": "UNCHANGED"
+  },
+  "supersedes": "6566bf1dbd4677fc866065ea002bcb1fee4f5a1a",
+  "peer_corrections": [
+    "Guarded observation/error/restoration precedence.",
+    "Do not overclaim context exit as proof of connection/OS cleanup.",
+    "Release both proxy and local one-shot cursor references even on failure/interrupt.",
+    "Use FILE_READ_ATTRIBUTES 0x80 for GetFileInformationByHandleEx(FileBasicInfo).",
+    "Keep bounded failure/unknown state visible in report projection.",
+    "The execute-return observer/wrapper-construction frame also clears its successful raw cursor in finally."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/e4930504-ec22-4f48-b7c2-167e0f55d2f9",
+      "scope": "FILE_READ_ATTRIBUTES required by FileBasicInformation. Independently read by Progress."
+    },
+    {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Modules/_sqlite/connection.c",
+      "git_blob": "e3650de7fb16022cefd0dab34be770de3c798d77",
+      "sha256": "cafbdbdac6b594661c8191e6848c7a021120bcc25dec2d32477736be348b0c75",
+      "scope": "Progress independently fetched: in_transaction checks logical connection closed before any SQLite call; close_v2 may defer native destruction."
+    }
+  ]
+}

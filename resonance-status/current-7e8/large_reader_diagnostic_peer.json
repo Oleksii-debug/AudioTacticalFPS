@@ -1,0 +1,449 @@
+{
+  "schema": "carr-large-reader-diagnostic-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "tree": "349dd469454cc579fc66490972b6c40c87c52b54"
+  },
+  "component": "6566bf1dbd4677fc866065ea002bcb1fee4f5a1a",
+  "files": [
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "before": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "after": "00faf9922221e609f283f571953c8b673d20cb88",
+      "operations": 4,
+      "unique": true,
+      "forward": true,
+      "inverse": true,
+      "before_digest": {
+        "sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978",
+        "bytes": 16257
+      },
+      "after_digest": {
+        "sha256": "70b2b3973aa5c56e9baf409f7c6a1089aeff2d945f6e4bf56ce308da0e778b7a",
+        "bytes": 33943
+      }
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "after": "5833fd393e20393de4a8a504a191e091735c520d",
+      "operations": 3,
+      "unique": true,
+      "forward": true,
+      "inverse": true,
+      "before_digest": {
+        "sha256": "fe1f6f5023d253eb1d66bc55e4f2d6c5ff1006d50bb8251e48078e5d6e44caeb",
+        "bytes": 10701
+      },
+      "after_digest": {
+        "sha256": "1b59a8a585019ee8281d8ab19a23f8c192b775b8aaa2e8bf9c4f1322abc5c9dc",
+        "bytes": 16305
+      }
+    }
+  ],
+  "new_workflow": {
+    "path": ".github/workflows/carr-reading-metadata-diagnostic.yml",
+    "git_blob": "42b9ebe4dc2bc4c99600adb8bceb54e87e5c0b5e",
+    "digest": {
+      "sha256": "2664446d6ed8b123ec4e0a78cef516a6a9df0ddde71f59e19f7fb6d4fcd8de1c",
+      "bytes": 12562
+    },
+    "seed": "5833fd393e20393de4a8a504a191e091735c520d",
+    "complete_seed_forward_inverse": true,
+    "finite_inverse_hunks": [
+      {
+        "before": "name: CARR actual large retained sources\n\non:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/pyproject.toml\n      - carr-library/src/carr_library/audio/capture_process.py\n      - carr-library/src/carr_library/ingest/**\n      - carr-library/src/carr_library/extract/page_ocr.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/scripts/large_source_acceptance.py\n      - carr-library/src/carr_library/audio/legacy_playlist.py\n      - carr-library/src/carr_library/audio/legacy_playlist_state.py\n      - carr-library/src/carr_library/audio/playlist.py\n      - carr-library/src/carr_library/audio/backup.py\n      - carr-library/src/carr_library/backup_historical.py\n      - carr-library/src/carr_library/backup_legacy_state.py\n      - carr-library/tests/storage/test_legacy_playlist*\n      - carr-library/tests/audio/test_legacy_playlist.py\n      - carr-library/scripts/legacy_playlist_acceptance.py\n      - .github/workflows/carr-large-sources.yml\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: carr-large-sources-${{ github.event.pull_request.head.sha || github.sha }}\n  cancel-in-progress: true\n\njobs:\n",
+        "after": "name: CARR Windows large-reader metadata diagnosis\n\non:\n  push:\n    branches: ['carr/ci-reading-metadata-diagnostic-20261128-5a9e']\n    paths:\n      - carr-library/scripts/large_source_acceptance.py\n      - .github/workflows/carr-reading-metadata-diagnostic.yml\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: carr-reading-metadata-diagnostic-${{ github.event.pull_request.head.sha || github.sha }}\n  cancel-in-progress: true\n\njobs:\n"
+      },
+      {
+        "before": "      fail-fast: false\n      matrix:\n        include:\n          - os: ubuntu-24.04\n            txt: 257\n            pdf: 129\n          - os: windows-2022\n            txt: 257\n            pdf: 129\n          - os: ubuntu-24.04\n            txt: 2048\n            pdf: 2048\n          - os: windows-2022\n            txt: 2048\n            pdf: 2048\n    defaults:\n      run:\n        working-directory: carr-library\n",
+        "after": "      fail-fast: false\n      matrix:\n        include:\n          - os: windows-2022\n            txt: 2048\n            pdf: 2048\n    defaults:\n      run:\n        working-directory: carr-library\n"
+      },
+      {
+        "before": "      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: carr-large-${{ matrix.os }}-${{ matrix.txt }}-${{ matrix.pdf }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}\n          path: carr-library/large-source-results/\n          if-no-files-found: error\n          retention-days: 7\n\n  legacy-queue:\n    name: ${{ matrix.os }} actual 513 MiB legacy playback queue\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 90\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [ubuntu-24.04, windows-2022]\n    defaults:\n      run:\n        working-directory: carr-library\n        shell: bash\n    env:\n      PYTHONUTF8: '1'\n      PYTHONUNBUFFERED: '1'\n      HF_HUB_OFFLINE: '1'\n      HF_HUB_DISABLE_TELEMETRY: '1'\n      TRANSFORMERS_OFFLINE: '1'\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ${{ github.event.pull_request.head.sha || github.sha }}\n          persist-credentials: false\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n        with:\n          python-version: '3.11'\n      - name: Install the current portable wheel and exact declared test dependencies\n        run: |\n          set -euo pipefail\n          mkdir -p legacy-queue-results\n          git rev-parse HEAD > legacy-queue-results/tested-commit.txt\n          python -m pip install '.[test,sync]'\n          python -m pip check\n          python -m pip list --format=json > legacy-queue-results/installed-packages.json\n      - name: Require installed historical archive, current migration and admission contracts\n        run: |\n          set -euo pipefail\n          python -I -B scripts/ci_check.py --installed --jobs 3 tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py 2>&1 | tee legacy-queue-results/contracts.txt\n      - name: Execute actual large PCM restore, explicit migration and complete rebackup\n        run: |\n          set -euo pipefail\n          fixture_work=\"$RUNNER_TEMP/carr-legacy-queue-513\"\n          expected_package=$(python -I -B -c \"import carr_library; print(carr_library.__file__)\")\n          python -I -B scripts/legacy_playlist_acceptance.py --workdir \"$fixture_work\" --expected-package \"$expected_package\" --output legacy-queue-results/actual-513-mib.json --mib 513 --seconds 3600 2>&1 | tee legacy-queue-results/actual-513-mib.txt\n      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: carr-legacy-queue-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}\n          path: carr-library/legacy-queue-results/\n          if-no-files-found: error\n          retention-days: 7\n",
+        "after": "      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: carr-reading-metadata-diagnostic-${{ matrix.os }}-${{ matrix.txt }}-${{ matrix.pdf }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}\n          path: carr-library/large-source-results/\n          if-no-files-found: error\n          retention-days: 7\n\n"
+      }
+    ],
+    "actual_size_steps_identical_except_artifact_prefix": true
+  },
+  "evidence": {
+    "repeated_T_failure": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+    "prior_S_failure": "e2b959c45b4f7d8eab9c22bba0bb38ea74ef3d78",
+    "source_assessments": [
+      "c9cdeb539fd8f885191d5d4588e9f05437ead940",
+      "c891315e3166b6ad851510b4e4b315e19fd8d7f2"
+    ],
+    "cause": "UNRESOLVED. Actual failure is the original descriptor fetchall interruption before retained-original hashing; no plan/I/O cause is inferred."
+  },
+  "reviewed_findings": [
+    "The exact descriptor SELECT, actual parameter tuple, single execute and single fetchall are forwarded. Other execute calls use the original connection unchanged. The original real context, progress handler, cancellation callback, query result and fresh60-second budget remain owned by existing application/reader code.",
+    "Sampling reads only monotonic(), deadline, timeout and latched fields. It does not call remaining(), stopped() or check(), split fetchall, count partial rows, emit synchronous logs inside the measured query or substitute a result.",
+    "All new capture/sample/error projection/wrapper-construction/report work is guarded. An ordinary observer failure cannot change the original result; while a primary failure is active, even a secondary control interrupt cannot replace it. A new control interrupt when no original failure is active still propagates.",
+    "The fetch proxy clears both self.cursor and its local raw cursor in finally. The successful-execute sampling/wrapper-return block separately clears its local cursor in finally, including an observer interrupt before fetchall. Return values survive normally; no extra explicit close of the original cursor/connection or extra data query is introduced.",
+    "The exact prior instance _search_read attribute state is restored in finally. Restoration is attempted separately from diagnostic reporting, with primary-error precedence and bounded false/unknown state retained for the report.",
+    "EQP admission requires unchanged before/after root+catalog metadata, one observed target/context, actual sqlite3.Connection logical closure and restored instance state. The in_transaction closure probe executes no SQL; context-exit alone is insufficient.",
+    "Windows metadata requests only FILE_READ_ATTRIBUTES0x80 with share7 through existing jobs._windows_descriptor, with existing type/link/reparse checks, fstat and native ChangeTime. POSIX uses the existing no-follow metadata descriptor pattern. No payload is read, and these snapshots retain no descriptor across the measured reader.",
+    "The separate post-attempt connection is readonly, uses lock timeout0, query_only, bounded metadata PRAGMAs/table-valued metadata functions and EXPLAIN QUERY PLAN with the original parameters. It performs no original data SELECT, count scan, ANALYZE, warmup, index/schema/cache modification or repair.",
+    "The five-second diagnostic deadline is explicitly cooperative; connect and filesystem calls are not claimed independently interruptible. The recorded plan is a later post-attempt plan, not a captured original execution plan or proof of cold I/O.",
+    "The outer main-owned sink survives text_case failure without manufacturing a TXT PASS. Its16KiB bound, finite scalar checks,16 observations, bounded metadata/8 EQP rows and optional partial/error states are consistent with the projection. Original error-message hashing, report identity checks, duplicate/nonfinite refusal and64KiB outer bounds remain exact.",
+    "The full large-source workflow preserves both jobs and all six profiles. The new clone has only one Windows2048/2048 job. All actual-size steps are byte-identical to the reviewed full workflow except artifact prefix; no product/test change or limit increase is present."
+  ],
+  "verified_clone": {
+    "job": "actual-size",
+    "profiles": [
+      {
+        "os": "windows-2022",
+        "txt_mib": 2048,
+        "pdf_mib": 2048
+      }
+    ],
+    "prerequisite_command": "python -I -B scripts/ci_check.py --installed --jobs 3 tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/storage/test_pending_backup.py tests/e2e/test_large_source_fixture.py",
+    "prerequisite_cases": {
+      "large_source_profiles": 29,
+      "large_source_backup": 17,
+      "pending_backup": 45,
+      "large_source_fixture": 5,
+      "total": 96
+    },
+    "prerequisite_source_identity": [
+      {
+        "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+        "T": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+        "Y": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+        "equal": true
+      },
+      {
+        "path": "carr-library/tests/storage/test_large_source_backup.py",
+        "T": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+        "Y": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+        "equal": true
+      },
+      {
+        "path": "carr-library/tests/storage/test_pending_backup.py",
+        "T": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+        "Y": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+        "equal": true
+      },
+      {
+        "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+        "T": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+        "Y": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+        "equal": true
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "T": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+        "Y": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+        "equal": true
+      }
+    ],
+    "installed_identity_owner": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+    "package_manifest": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+    "declared_packages": 27,
+    "declared_python": 409,
+    "whole_seconds": 600,
+    "import_seconds": 7200,
+    "reader_seconds": 60,
+    "aggregate_job_minutes": 180,
+    "aggregate_qualification": "The unchanged180-minute job remains an aggregate cap, not a guarantee that every independent operation maximum can be spent in full.",
+    "critical_pipeline_set_euo_pipefail": 3,
+    "permissions": {
+      "contents": "read",
+      "actions_grant": false
+    },
+    "persist_credentials": false,
+    "original_six_profiles_unchanged": true,
+    "retention_days": 7,
+    "branch": "carr/ci-reading-metadata-diagnostic-20261128-5a9e",
+    "existing_workflows_checked": 25,
+    "other_push_workflow_matches": [],
+    "branch_audit": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "bec478a3ea75693280f957012275ba92d16da9ae",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "patterns": [
+          "carr-library",
+          "carr/v3-academic-interchange-*",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply-native.yml",
+        "sha": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+        "patterns": [
+          "carr/ci-canonical-apply-native-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply.yml",
+        "sha": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "patterns": [
+          "carr/ci-canonical-apply-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "patterns": [
+          "carr/ci-canonical-automatic-ocr-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "sha": "1085fea1903d96d45f8d3f1c56c8babfa1951779",
+        "patterns": [
+          "carr/ci-canonical-google-oauth-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-interface.yml",
+        "sha": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+        "patterns": [
+          "carr/ci-canonical-interface-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-language.yml",
+        "sha": "c9ffc9da339c91c32de9b3f45a177dbe7788d300",
+        "patterns": [
+          "carr/ci-canonical-language-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-markers.yml",
+        "sha": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+        "patterns": [
+          "carr/ci-canonical-markers-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "sha": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+        "patterns": [
+          "carr/ci-canonical-fixes-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "sha": "70cb77a256931dddd276f4f5e0fd132bed477213",
+        "patterns": [
+          "carr/ci-canonical-remote-stt-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "sha": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+        "patterns": [
+          "carr/ci-canonical-search-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "sha": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+        "patterns": [
+          "carr/ci-canonical-selected-conversion-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-studio.yml",
+        "sha": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+        "patterns": [
+          "carr/ci-canonical-studio-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+        "patterns": [
+          "carr/ci-canonical-update-https-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+        "sha": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+        "patterns": [
+          "carr/ci-canonical-voice-profiles-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-word.yml",
+        "sha": "8872048f7ff085721521d3c144915a2934c5f2b5",
+        "patterns": [
+          "carr/ci-canonical-word-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "558c06dd145b6356e2035d29792291360e4d8561",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*",
+          "carr/ci-canonical-capacity-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "612f4c43a7db8f751a87084f7008cabdc216deee",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "176ff0a3d820bf2082bce26979c1e6b4c834ed16",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+        "patterns": [
+          "carr/finish-desktop-20261126",
+          "carr/academic-research-e021-20261126",
+          "carr/academic-workbench-20261126",
+          "carr-library",
+          "carr/academic-research-workbench",
+          "carr/academic-search-20261126",
+          "carr/notebook-release-ascii-e021-20261126",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matches": []
+      }
+    ]
+  },
+  "source_owners": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "2473a3be26faec5f85e307d5920d396d0953db16"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "blob": "7b4c490e28567cc15a135aafb434d655345f2292"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/e4930504-ec22-4f48-b7c2-167e0f55d2f9",
+      "finding": "FileBasicInformation requires FILE_READ_ATTRIBUTES; the final metadata descriptor now requests that right."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/_sqlite/connection.c",
+      "git_blob": "e3650de7fb16022cefd0dab34be770de3c798d77",
+      "digest": {
+        "sha256": "cafbdbdac6b594661c8191e6848c7a021120bcc25dec2d32477736be348b0c75",
+        "bytes": 70945
+      },
+      "finding": "Exact implementation independently fetched. in_transaction checks initialized/non-null connection before sqlite3_get_autocommit; the closed connection rejects the attribute without executing SQL. close sets its logical pointer null before sqlite3_close_v2."
+    },
+    {
+      "url": "https://sqlite.org/c3ref/close.html",
+      "finding": "close_v2 may defer final native destruction while statements remain. The candidate explicitly claims only DB-API logical closure."
+    },
+    {
+      "url": "https://sqlite.org/c3ref/progress_handler.html",
+      "finding": "Progress intervals are approximate VM instructions and only one handler exists per connection. The candidate retains the original handler and gives the new diagnostic connection its own cooperative deadline."
+    },
+    {
+      "url": "https://sqlite.org/eqp.html",
+      "finding": "EQP is diagnostic and its output format is version-sensitive. Candidate records bounded raw plan rows without treating them as a stable execution/performance verdict."
+    }
+  ],
+  "limits": [
+    "Static read/reconstruction only; no local executor, SQL query, test or diagnostic was run by this reviewer.",
+    "Prior S/T failures remain failures; the new diagnostic runtime is NOT_RUN.",
+    "No product/schema/index, operation deadline, test count, reference or PR change was made by this reviewer.",
+    "Root retains isolated commit/ref/run ownership. The isolated profile cannot stand in for the full six-profile acceptance."
+  ]
+}

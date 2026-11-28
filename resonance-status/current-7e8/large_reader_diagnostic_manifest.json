@@ -1,0 +1,101 @@
+{
+  "schema": "carr.isolated-diagnostic-composition.v1",
+  "status": "SOURCE_REVIEWED_ACTUAL_NOT_RUN",
+  "parent": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "parent_tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+  "branch": "carr/ci-reading-metadata-diagnostic-20261128-5a9e",
+  "source_changes": [
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "after": "5833fd393e20393de4a8a504a191e091735c520d"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "before": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "after": "00faf9922221e609f283f571953c8b673d20cb88"
+    },
+    {
+      "path": ".github/workflows/carr-reading-metadata-diagnostic.yml",
+      "before": null,
+      "after": "42b9ebe4dc2bc4c99600adb8bceb54e87e5c0b5e"
+    }
+  ],
+  "source_operations": 7,
+  "new_workflows": 1,
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/large_reader_diagnostic_component.json",
+      "sha": "6566bf1dbd4677fc866065ea002bcb1fee4f5a1a",
+      "kind": "source_component",
+      "bytes": 34767,
+      "sha256": "8d3b689cff8c59b5d99b2ecd06d153085581ca81c8793ece91942a81ef78ed20"
+    },
+    {
+      "path": "resonance-status/current-7e8/large_reader_diagnostic_peer.json",
+      "sha": "f0d4b28fe06d972a6f831b9e5eb5147f817f5bfd",
+      "kind": "independent_source_review",
+      "bytes": 24291,
+      "sha256": "6c83e2160641bad58fc51e48b9c12c83d62f4126f444df2876b27a11d68a749b"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-large-windows2048-failure.json",
+      "sha": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+      "kind": "closed_actual_failure_receipt",
+      "bytes": 15583,
+      "sha256": "ff86a0e31b07dc44ab12b2bad84dad42c27a6f5a54723986e7f47846aa60566f"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-large-windows2048-failure.txt",
+      "sha": "e1466e813bc167b6d83230713a949a7214ba69b2",
+      "kind": "closed_actual_failure_log",
+      "bytes": 79865,
+      "sha256": "4a604a9d1624d950337ac1e64401a819845bd839f10562beab8da0f32ebd4219"
+    },
+    {
+      "path": "resonance-status/current-7e8/large-budget-phase-review.json",
+      "sha": "c891315e3166b6ad851510b4e4b315e19fd8d7f2",
+      "kind": "read_only_phase_review",
+      "bytes": 9451,
+      "sha256": "e3c8d2520977c9f78d90411ab5bcbc8be40b13cc002ee99fdaed15a201268cdd"
+    },
+    {
+      "path": "resonance-status/current-7e8/large-schema-dependency-review.json",
+      "sha": "637c28570666c23a27e75f5bf5d2e68f17640121",
+      "kind": "read_only_dependency_review",
+      "bytes": 18144,
+      "sha256": "365ca7e6c1a351c410c151c41ab1c7a2c0a4e7fc252cf779bab9adea2e4074c7"
+    },
+    {
+      "path": "resonance-status/current-7e8/large_reader_diagnostic_component_final.json",
+      "sha": "5b0e67f217829cbd12904dba2304de345d7b8ba7",
+      "kind": "final_accepted_source_component",
+      "bytes": 35187,
+      "sha256": "d961db628f6bc1b5cd1b2ba75ff4a44b655091e1bfc10e8df3421a3b450f05e1"
+    },
+    {
+      "path": "resonance-status/current-7e8/large_reader_diagnostic_root_review.json",
+      "sha": "a8dcb92e9d74aefb260d7d696653c0eddd897516",
+      "kind": "root_source_review",
+      "bytes": 13198,
+      "sha256": "5e5ea3fa269a72e1c070be3666cc71a0bea33ae0ca1810fa74f0665adea9829a",
+      "schema": "carr.large-reader-isolated-diagnostic-root-review.v1",
+      "status": "REVIEWED_ISOLATED_DIAGNOSTIC_READY_ACTUAL_NOT_RUN",
+      "source_commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417"
+    }
+  ],
+  "root_review": "a8dcb92e9d74aefb260d7d696653c0eddd897516",
+  "peer_review": {
+    "sha": "f0d4b28fe06d972a6f831b9e5eb5147f817f5bfd",
+    "status": "ACCEPTED_STATIC_NOT_RUN"
+  },
+  "packaged_python_files": 409,
+  "packaged_python_changes": 0,
+  "original_required_gate": "All six profiles in .github/workflows/carr-large-sources.yml remain required.",
+  "isolated_execution": "One Windows2048/2048 diagnosis, not a replacement for acceptance.",
+  "pr_head_unchanged": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "local_execution": "NOT_RUN",
+  "merge": false,
+  "release": false,
+  "final_component": "5b0e67f217829cbd12904dba2304de345d7b8ba7"
+}

@@ -1,0 +1,386 @@
+{
+  "schema": "carr.large-reader-isolated-diagnostic-root-review.v1",
+  "status": "REVIEWED_ISOLATED_DIAGNOSTIC_READY_ACTUAL_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_parent": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "parent_tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+  "branch": "carr/ci-reading-metadata-diagnostic-20261128-5a9e",
+  "diagnostic_workflow": ".github/workflows/carr-reading-metadata-diagnostic.yml",
+  "component": "6566bf1dbd4677fc866065ea002bcb1fee4f5a1a",
+  "reviewed_existing_changes": [
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "before": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "after": "00faf9922221e609f283f571953c8b673d20cb88",
+      "operations": 4,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "after": "5833fd393e20393de4a8a504a191e091735c520d",
+      "operations": 3,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "live_delta": [
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "after": "5833fd393e20393de4a8a504a191e091735c520d"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "before": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "after": "00faf9922221e609f283f571953c8b673d20cb88"
+    },
+    {
+      "path": ".github/workflows/carr-reading-metadata-diagnostic.yml",
+      "before": null,
+      "after": "42b9ebe4dc2bc4c99600adb8bceb54e87e5c0b5e"
+    }
+  ],
+  "execution_equivalence": {
+    "original_full_six_profile_prefix_and_legacy_job_unchanged": true,
+    "existing_actual_size_steps_before_report_exact": true,
+    "isolated_windows_2048_2048_job_steps_exact_except_artifact_name": true,
+    "prerequisite_wholes": 4,
+    "prerequisite_cases": 96,
+    "installed_python_files": 409,
+    "reader_timeout_seconds": 60,
+    "import_timeout_seconds": 7200,
+    "job_timeout_minutes": 180,
+    "actions_permissions": "contents: read",
+    "shell": "bash -euo pipefail",
+    "source_sql_parameters_progress_cancel_callback_unchanged": true,
+    "no_product_or_test_changes": true,
+    "no_query_warmup_analyze_index_creation_or_second_data_select": true
+  },
+  "observation_review": {
+    "measured_scope": "Only the exact final restored library ReadingDesk instance",
+    "primary_error": "All bookkeeping is best effort; a real original failure remains the propagated exception.",
+    "cursor_lifetime": "Forwarding execute/fetchall release observer-only temporary cursor references on return, error and control interrupt.",
+    "cleanup": "Original read context remains owner. After it exits, a no-SQL DB-API attribute confirms logical connection closure; no independent OS-handle destruction claim.",
+    "native_metadata": "FILE_READ_ATTRIBUTES 0x80 with share7; no payload bytes read and no descriptor held across the measured attempt.",
+    "plan": "A new read-only connection explains exact SQL/parameters after the original attempt and cleanup. This is a later plan, not the captured original VM execution plan or a cold-I/O diagnosis.",
+    "post_attempt_seconds": 5,
+    "post_attempt_deadline_kind": "COOPERATIVE",
+    "report_diagnostic_maximum_bytes": 16384,
+    "report_maximum_bytes": 65536,
+    "identity": "Catalog/root metadata and native change time before original, after original and after diagnosis; any drift invalidates plan attribution."
+  },
+  "independent_static_scan": {
+    "texts": 106,
+    "pins": 824,
+    "origins": 58,
+    "ordered_test_maps": 115,
+    "errors": [],
+    "missing": []
+  },
+  "product_equivalence": {
+    "parent": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "packaged_members": 409,
+    "changed_members": 0
+  },
+  "trigger_review": {
+    "branch": "carr/ci-reading-metadata-diagnostic-20261128-5a9e",
+    "workflows": 25,
+    "matches": [],
+    "results": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "bec478a3ea75693280f957012275ba92d16da9ae",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "patterns": [
+          "carr-library",
+          "carr/v3-academic-interchange-*",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply-native.yml",
+        "sha": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+        "patterns": [
+          "carr/ci-canonical-apply-native-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply.yml",
+        "sha": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "patterns": [
+          "carr/ci-canonical-apply-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "sha": "1085fea1903d96d45f8d3f1c56c8babfa1951779",
+        "patterns": [
+          "carr/ci-canonical-google-oauth-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-language.yml",
+        "sha": "c9ffc9da339c91c32de9b3f45a177dbe7788d300",
+        "patterns": [
+          "carr/ci-canonical-language-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-markers.yml",
+        "sha": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+        "patterns": [
+          "carr/ci-canonical-markers-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "sha": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+        "patterns": [
+          "carr/ci-canonical-fixes-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "sha": "70cb77a256931dddd276f4f5e0fd132bed477213",
+        "patterns": [
+          "carr/ci-canonical-remote-stt-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "sha": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+        "patterns": [
+          "carr/ci-canonical-search-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "sha": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+        "patterns": [
+          "carr/ci-canonical-selected-conversion-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-studio.yml",
+        "sha": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+        "patterns": [
+          "carr/ci-canonical-studio-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-word.yml",
+        "sha": "8872048f7ff085721521d3c144915a2934c5f2b5",
+        "patterns": [
+          "carr/ci-canonical-word-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "558c06dd145b6356e2035d29792291360e4d8561",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*",
+          "carr/ci-canonical-capacity-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "612f4c43a7db8f751a87084f7008cabdc216deee",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "176ff0a3d820bf2082bce26979c1e6b4c834ed16",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+        "patterns": [
+          "carr/finish-desktop-20261126",
+          "carr/academic-research-e021-20261126",
+          "carr/academic-workbench-20261126",
+          "carr-library",
+          "carr/academic-research-workbench",
+          "carr/academic-search-20261126",
+          "carr/notebook-release-ascii-e021-20261126",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+        "patterns": [
+          "carr/ci-canonical-update-https-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-interface.yml",
+        "sha": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+        "patterns": [
+          "carr/ci-canonical-interface-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "patterns": [
+          "carr/ci-canonical-automatic-ocr-*"
+        ],
+        "matched": [],
+        "matches": false
+      },
+      {
+        "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+        "sha": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+        "patterns": [
+          "carr/ci-canonical-voice-profiles-*"
+        ],
+        "matched": [],
+        "matches": false
+      }
+    ]
+  },
+  "actual_failure": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177382181,
+    "job": 141079045420,
+    "receipt": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+    "raw": "e1466e813bc167b6d83230713a949a7214ba69b2"
+  },
+  "phase_review": "c891315e3166b6ad851510b4e4b315e19fd8d7f2",
+  "schema_dependency_review": "637c28570666c23a27e75f5bf5d2e68f17640121",
+  "boundaries": {
+    "original_full_six_profile_gate_still_required": true,
+    "not_a_replacement_gate": true,
+    "pr_head_changed": false,
+    "other_refs_changed": false,
+    "local_execution": "NOT_RUN",
+    "actual_diagnostic": "NOT_RUN",
+    "merge": false,
+    "release": false
+  },
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/e4930504-ec22-4f48-b7c2-167e0f55d2f9",
+      "scope": "FILE_READ_ATTRIBUTES required for FileBasicInformation; root opened and read."
+    },
+    {
+      "url": "https://www.sqlite.org/c3ref/progress_handler.html",
+      "scope": "One handler per connection; preserve original callback and approximate instruction cadence; root opened and read."
+    },
+    {
+      "url": "https://www.sqlite.org/eqp.html",
+      "scope": "Debugging plan reports strategy and index use; no assumption that later EQP captures the original measured execution; root opened and read."
+    }
+  ],
+  "peer": {
+    "sha": "f0d4b28fe06d972a6f831b9e5eb5147f817f5bfd",
+    "status": "ACCEPTED_STATIC_NOT_RUN"
+  },
+  "observed_at_utc": "2026-11-28 21:22:25 UTC",
+  "final_component": "5b0e67f217829cbd12904dba2304de345d7b8ba7"
+}

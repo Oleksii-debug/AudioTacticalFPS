@@ -1,0 +1,406 @@
+{
+  "schema": "carr-reading-desk-schema-dependency-assessment/1",
+  "status": "READ_ONLY_NO_FIX_PROPOSED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "canonical_regression",
+  "date": "2026-11-28",
+  "current_head": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "tree": "349dd469454cc579fc66490972b6c40c87c52b54"
+  },
+  "trigger": {
+    "actual_T_failure": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+    "actual_raw": "e1466e813bc167b6d83230713a949a7214ba69b2",
+    "prior_budget_assessment": "c891315e3166b6ad851510b4e4b315e19fd8d7f2",
+    "condition": "Dependency preparation only if later actual timing and query-plan evidence establishes a costly non-covering metadata access. That cause is not established by this assessment."
+  },
+  "inputs": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/schema_identity.py",
+      "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "git_blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "git_blob": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_capacity.py",
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/incremental_backup.py",
+      "git_blob": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/restore.py",
+      "git_blob": "7c752b0203eb3d85bf3dfdeb2dea9a8c76013f37",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_schema_boundary.py",
+      "git_blob": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+      "git_blob": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "git_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "git_blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_revisions.py",
+      "git_blob": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_research_schema.py",
+      "git_blob": "3d3896eaed6cc8ef84e8529754b50df415793efa",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup.py",
+      "git_blob": "c4e4f7e0d988c404330895c86f1718d382c35ae5",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-search.yml",
+      "git_blob": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "558c06dd145b6356e2035d29792291360e4d8561",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "520813fd93876684285345eb1d01f85f15a76d71",
+      "identical_to_observed_T": false
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "git_blob": "05a336c7eada7766b7aa500568818605b256d239",
+      "identical_to_observed_T": true
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "identical_to_observed_T": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "exact-layout",
+      "source": "carr-library/src/carr_library/storage/revisions.py",
+      "lines": [
+        15,
+        45,
+        111,
+        151,
+        242,
+        245
+      ],
+      "finding": "The canonical page table already has UNIQUE(revision,ordinal) and UNIQUE(revision,physical), stable INTEGER PRIMARY KEY ids, immutable page/revision triggers, and indexed/page_fts publication. All sqlite_master objects including indexes participate in the ordered exact (type,name,tbl_name,sql) signature. SCHEMA_V2 through SCHEMA_V5 derive from the original SCHEMA; editing that historical base changes every historical expected layout.",
+      "preserve": "Released V1-V5 DDL/signatures, stable source IDs/raw/digests/locator semantics, triggers, active membership and FTS publication. No unrecognized extra schema object is currently admissible. Existing indexes do not establish the observed access plan or its cost."
+    },
+    {
+      "id": "fingerprint",
+      "source": "carr-library/src/carr_library/storage/schema_identity.py",
+      "lines": [
+        1,
+        32
+      ],
+      "finding": "The schema fingerprint hashes canonical JSON containing numeric user_version and the exact ordered sqlite_master signature. Contents and rootpage numbers are excluded; this is not SQL normalization or permission to admit unknown layouts.",
+      "preserve": "Historical fingerprints remain separate exact identities. Re-signing a backup's outer checksum cannot legitimize a different database layout."
+    },
+    {
+      "id": "writer-migration",
+      "source": "carr-library/src/carr_library/storage/revisions.py",
+      "lines": [
+        168,
+        245,
+        526,
+        567
+      ],
+      "finding": "Storage creates only an empty version0 database; checked live upgrades currently cover V3→V4→V5, validate each exact prior layout/data, and commit the chain under BEGIN IMMEDIATE with rollback on failure. V2→V3 is a separate snapshot operation preserving the source; V1 has no guessed catalog migration.",
+      "preserve": "No ad hoc in-place CREATE INDEX outside the canonical layout/migration contract; no automatic relabeling of altered V5. Any later chosen schema change must account for fresh creation, exact old admission, full-chain rollback, process-exit recovery, and reopened idempotence. This record does not choose a new version or migration."
+    },
+    {
+      "id": "read-owner",
+      "source": "carr-library/src/carr_library/application.py",
+      "lines": [
+        155,
+        175,
+        194,
+        250,
+        1429,
+        1456
+      ],
+      "finding": "LibraryApp construction/writes use the actual exclusive writer and Storage at CURRENT_SCHEMA_VERSION. Every read transaction checks exact current version/signature; open_existing_library explicitly never creates/migrates. The same read budget includes schema admission and authorization, with the existing SQLite progress handler and final cleanup.",
+      "preserve": "Read-only schema checks, workspace authorization, current source/Copy authority and original deadlines/cancellation remain owned by current application. An older exact database is not implicitly migrated by the read-only opener."
+    },
+    {
+      "id": "snapshot",
+      "source": "carr-library/src/carr_library/storage/revisions.py",
+      "lines": [
+        470,
+        523
+      ],
+      "finding": "Storage.backup validates its source schema, uses sqlite3 backup in bounded page batches, converts only its private copy to DELETE journal mode, validates it through Storage, rejects sidecars, fsyncs and publishes with no-replace linking.",
+      "preserve": "A physical index/schema change affects copied database bytes and potentially selected byte/free-space budgets; existing limits, validation and no-clobber publication are not waived."
+    },
+    {
+      "id": "complete-backup",
+      "source": "carr-library/src/carr_library/library_backup.py",
+      "lines": [
+        915,
+        974,
+        1019,
+        1022,
+        1161,
+        1189,
+        1381,
+        1441,
+        1490,
+        1563
+      ],
+      "finding": "Creation snapshots the exact current schema under application/sidecar locks and records current version/fingerprint plus database size/hash. Manifest admission currently accepts exact database versions3/4/5. Restore hashes a private copy and compares its exact fingerprint before writable Storage. Old backups restore unchanged; subsequent ordinary writer opening performs the supported upgrade. verify_backup uses a private copy and creates no library.",
+      "preserve": "Old backup envelopes/fingerprints, original snapshot bytes, strict read-only preadmission, source assets/sidecars, incomplete marker and fresh destination contract. A new current schema would require explicit review of this accepted version set; no automatic broadening is proposed."
+    },
+    {
+      "id": "historical-and-incremental",
+      "sources": [
+        "carr-library/src/carr_library/backup_historical.py",
+        "carr-library/src/carr_library/incremental_backup.py",
+        "carr-library/src/carr_library/ingest/restore.py"
+      ],
+      "lines": [
+        [
+          80,
+          85
+        ],
+        [
+          64,
+          79,
+          273,
+          289
+        ],
+        [
+          31,
+          44,
+          86,
+          105
+        ]
+      ],
+      "finding": "Historical typed envelopes separately accept database versions3/4/5. Incremental materialization/restore delegates database authority to the same complete-backup verifier/restorer. The earlier revision-only snapshot restore remains an exact V1 contract with its own signature check.",
+      "preserve": "No second backup/migration owner and no retroactive change to V1 or historical layouts. Derived search indexes remain separate from canonical database authority."
+    },
+    {
+      "id": "updater-data-schema",
+      "source": "carr-library/src/carr_library/security/updates.py",
+      "lines": [
+        19,
+        48,
+        115,
+        122
+      ],
+      "finding": "UpdatePolicy defaults data_schema=max(SCHEMAS), and signed target admission requires exact equality to policy.data_schema. The current native managed-update helper76f89 also advertises max(SCHEMAS) at line90.",
+      "preserve": "A future numeric schema increment would affect A→B admission and requires a deliberate compatibility decision. Do not transfer old-A update proof or relax this authority check as an incidental performance change."
+    }
+  ],
+  "released_fingerprints": {
+    "1": "eceb346fe12f1a81c5312d5ed1e90c26c918cce3bc4847b467a94346c0e1a3d7",
+    "2": "fbcce1797998d80e338d585b40046df9adf822f803538c0f50359d2bb7265120",
+    "3": "dc848dde294833a50e4f71ec6ccd008a369b037f38714d92888e110f1aef9533",
+    "4": "cd1006b2764a3c494aaced5ed9a0515ab3884eda7bed4f5e081d190e4474c409",
+    "5": "c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220"
+  },
+  "existing_test_contracts": [
+    {
+      "path": "carr-library/tests/storage/test_schema_boundary.py",
+      "purpose": "Reopen/live-operation refusal for drift, missing/changed same-name triggers and unknown objects; clean snapshot preserves historical quotes."
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+      "purpose": "Layout identity independent of content; exact legacy restore; malformed/re-signed incompatible schema rejected before writable Storage; no destination or original changes."
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "purpose": "Literal accepted V5 DDL and V4/V5 fingerprints, incompatible draftV5 refusal, migration source-row preservation/no invented receipts, exact rollback and real process exit in DELETE/WAL before/after commit."
+    },
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "purpose": "Literal V1-V4 fingerprints, V3→V4 idempotence, invalid-data/schema refusal, whole migration rollback, older backup unchanged before ordinary migration, archived workspace evidence preservation."
+    },
+    {
+      "path": "carr-library/tests/storage/test_revisions.py",
+      "purpose": "Active/history, interrupted publication, FTS/index and backup integrity, real reader atomic visibility."
+    },
+    {
+      "path": "carr-library/tests/storage/test_research_schema.py",
+      "purpose": "Research source/evidence snapshot preservation and separately checked V2 snapshot migration."
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "purpose": "Explicit large-source backup envelope, actual restore/resume, selected byte/cancel boundary and source identity controls."
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup.py",
+      "purpose": "Canonical full schema/namespace authority retained after incremental reconstruction, real mutation/cancel/process-death checks."
+    }
+  ],
+  "direct_workflow_consumers": {
+    "basis": "Root's current105-text scan supplied hits; each listed source blob/hit was independently fetched/read here. This is a direct textual dependency map, not an exhaustive runtime consumer audit.",
+    "pin_maps": [
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "line": 63,
+        "pins": {
+          "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+          "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+          "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+          "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16"
+        }
+      },
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "line": 354,
+        "pins": {
+          "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+          "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+          "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+          "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16"
+        }
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "line": 56,
+        "pins": {
+          "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+          "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+          "src/carr_library/reader/reading_desk.py": "7b4c490e28567cc15a135aafb434d655345f2292",
+          "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+          "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+        }
+      }
+    ],
+    "triggers": [
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "line": 15,
+        "target": "carr-library/src/carr_library/storage/revisions.py"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "line": 15,
+        "target": "carr-library/src/carr_library/storage/revisions.py"
+      }
+    ],
+    "explicit_suites": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "lines": [
+          579,
+          583,
+          587,
+          588
+        ],
+        "targets": [
+          "tests/storage/test_library_backup.py",
+          "tests/storage/test_backup_boundary.py",
+          "tests/storage/test_backup_recovery_and_verify.py",
+          "tests/storage/test_crash_backup.py",
+          "tests/storage/test_backup_schema_identity.py",
+          "tests/storage/test_academic_migration.py"
+        ]
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "line": 86,
+        "targets": [
+          "tests/ingest/test_large_source_profiles.py",
+          "tests/storage/test_large_source_backup.py",
+          "tests/storage/test_pending_backup.py",
+          "tests/e2e/test_large_source_fixture.py"
+        ]
+      }
+    ],
+    "helpers": [
+      {
+        "path": "carr-library/scripts/benchmark_library_corpus.py",
+        "lines": [
+          149,
+          161,
+          452,
+          480
+        ],
+        "contract": "Actual current Storage seeding and complete backup/restore/current read opener."
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "lines": [
+          31,
+          87,
+          91
+        ],
+        "contract": "Synthetic native update target data_schema from current SCHEMAS."
+      }
+    ]
+  },
+  "execution": {
+    "runtime_tests": "NOT_RUN",
+    "sql_queries": "NOT_RUN",
+    "local_executor": "NOT_USED",
+    "product_schema_tests_workflows_edited": false,
+    "refs_mutated": false
+  },
+  "next_evidence": "Wait for the actual unchanged-query timing and plan diagnostic. This map establishes preservation constraints only; it does not approve an index, migration, timeout increase, or changed query."
+}

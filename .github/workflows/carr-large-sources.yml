@@ -95,7 +95,7 @@ jobs:
         if: always()
         run: |
           python -I -B - <<'PY'
-          import json, os, stat
+          import json, math, os, stat
           from hashlib import sha256
           from pathlib import Path
 
@@ -140,13 +140,96 @@ jobs:
           assert type(report) is dict and report.get('status') in ('RUNNING', 'PASS', 'FAIL')
           assert set(report) <= set(('status installed_package_verified peak_ram peak_vram physical_audio '
               'selected_txt_mib selected_pdf_mib required_free_bytes observed_initial_free_bytes '
-              'resource_profile txt pdf error_type error_message').split())
+              'resource_profile txt pdf error_type error_message reader_diagnostic').split())
           # The producer records synthetic measurements and fixed labels only.
           # Its free-text exception may contain paths: retain its digest, not the text.
           if 'error_message' in report:
               error = report.pop('error_message')
               assert type(error) is str and len(error) <= 1000
               report['error_message_sha256'] = sha256(error.encode('utf-8')).hexdigest()
+          if 'reader_diagnostic' in report:
+              diagnostic = report['reader_diagnostic']
+              assert type(diagnostic) is dict
+              assert len(json.dumps(diagnostic, ensure_ascii=True, allow_nan=False).encode('ascii')) <= 16384
+              nodes = [0]
+              def bounded(value, depth=0):
+                  nodes[0] += 1
+                  assert nodes[0] <= 2048 and depth <= 8
+                  if value is None or type(value) is bool:
+                      return
+                  if type(value) is int:
+                      assert abs(value) < 2**128
+                  elif type(value) is float:
+                      assert math.isfinite(value)
+                  elif type(value) is str:
+                      assert len(value) <= 1024
+                  elif type(value) is list:
+                      assert len(value) <= 16
+                      for item in value:
+                          bounded(item, depth + 1)
+                  else:
+                      assert type(value) is dict and len(value) <= 24
+                      for key, item in value.items():
+                          assert type(key) is str and len(key) <= 64
+                          bounded(item, depth + 1)
+              bounded(diagnostic)
+              # An empty or incomplete sink is not a passing measurement. Keep
+              # bounded observer/closure failures visible without masking the
+              # separately recorded original operation outcome.
+              assert set(diagnostic) <= set(('schema query_sha256 observations contexts '
+                  'target_statements original_context_finished original_connection_closed '
+                  'closure_check closure_scope qualifier identity_before observer_errors '
+                  'revision_sha256 selected_limit timeout_seconds observation_bound_reached '
+                  'outcome original_error instance_method_restored identity_after_original '
+                  'identity_stable_during_original post_attempt identity_after_diagnostic').split())
+              if 'schema' in diagnostic:
+                  assert diagnostic['schema'] == 'carr-final-reader-observation/1'
+              if 'query_sha256' in diagnostic:
+                  assert type(diagnostic['query_sha256']) is str and len(diagnostic['query_sha256']) == 64
+                  assert all(c in '0123456789abcdef' for c in diagnostic['query_sha256'])
+              if 'outcome' in diagnostic:
+                  assert diagnostic['outcome'] in ('RETURNED', 'RAISED')
+              for key in ('instance_method_restored', 'original_connection_closed',
+                          'original_context_finished', 'identity_stable_during_original'):
+                  if key in diagnostic:
+                      assert diagnostic[key] is None or type(diagnostic[key]) is bool
+              if 'closure_check' in diagnostic:
+                  assert diagnostic['closure_check'] in ('NOT_OBSERVED',
+                      'NO_REAL_CONNECTION_OBSERVED', 'CLOSED_DBAPI_ATTRIBUTE', 'STILL_OPEN')
+              if 'closure_scope' in diagnostic:
+                  assert diagnostic['closure_scope'] == 'DBAPI_LOGICAL_ONLY_NATIVE_DESTRUCTION_NOT_PROVEN'
+              for key in ('contexts', 'target_statements'):
+                  if key in diagnostic:
+                      assert type(diagnostic[key]) is int and 0 <= diagnostic[key] <= 16
+              if 'timeout_seconds' in diagnostic:
+                  assert diagnostic['timeout_seconds'] == 60
+              if 'selected_limit' in diagnostic:
+                  assert type(diagnostic['selected_limit']) is int and 1 <= diagnostic['selected_limit'] <= 65537
+              observations = diagnostic.get('observations', [])
+              assert type(observations) is list and len(observations) <= 16
+              for observation in observations:
+                  assert type(observation) is dict
+                  assert set(observation) <= set(('stage elapsed_seconds remaining_seconds '
+                                                  'latched error row_count').split())
+                  assert observation['stage'] in ('read_ready', 'target_execute_before',
+                      'target_execute_error', 'target_execute_return', 'target_fetch_before',
+                      'target_fetch_error', 'target_fetch_return', 'context_error_after_exit',
+                      'context_return_after_exit')
+                  assert type(observation['latched']) is bool
+                  for key in ('elapsed_seconds', 'remaining_seconds'):
+                      assert type(observation[key]) in (int, float) and math.isfinite(observation[key])
+              if 'post_attempt' in diagnostic:
+                  post = diagnostic['post_attempt']
+                  assert type(post) is dict and post['status'] in ('NOT_RUN', 'RUNNING', 'COMPLETE', 'ERROR', 'STALE')
+                  if post['status'] in ('COMPLETE', 'STALE'):
+                      assert post['deadline_seconds'] == 5.0 and post['deadline_kind'] == 'COOPERATIVE'
+                      assert post['position'] == 'AFTER_CONFIRMED_DBAPI_CONNECTION_CLOSED'
+                      assert post['plan_scope'] == 'POST_ATTEMPT_EQP_NOT_CAPTURED_EXECUTION_PLAN'
+                      assert type(post['catalog_identity_stable']) is bool
+                      assert diagnostic.get('original_connection_closed') is True
+                      assert diagnostic.get('instance_method_restored') is True
+                      if post['status'] == 'COMPLETE':
+                          assert post['catalog_identity_stable'] is True
           for name in ('txt', 'pdf'):
               if name in report:
                   case = report[name]

@@ -1,0 +1,161 @@
+{
+  "schema": "carr-reading-desk-budget-phase-assessment/1",
+  "status": "READ_ONLY_SOURCE_FINDING_NO_RUNTIME_PROBE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "canonical_regression",
+  "date": "2026-11-28",
+  "current_head": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "actual_failure": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run_id": 46177382181,
+    "job_id": 141079045420,
+    "receipt": "1c1f1f47882f9c793722559c19acce20ff7056b1",
+    "raw_log": "e1466e813bc167b6d83230713a949a7214ba69b2",
+    "raw_log_digest": {
+      "bytes": 79865,
+      "sha256": "4a604a9d1624d950337ac1e64401a819845bd839f10562beab8da0f32ebd4219"
+    },
+    "normalized_trace_lines": [
+      600,
+      626
+    ],
+    "observed": "The installed ReadingDesk constructor at reader131 fails in the metadata cursor fetchall with sqlite3.OperationalError interrupted; current _search_read250 converts that to TimeoutError. The helper call is the final restored-library desk at acceptance200.",
+    "not_observed": [
+      "Actual prequery elapsed/remaining time",
+      "Actual execute versus fetchall duration",
+      "The selected SQLite query plan or physical I/O/cache/overflow costs"
+    ]
+  },
+  "prior_independent_assessment": "c9cdeb539fd8f885191d5d4588e9f05437ead940",
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "git_blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/membership.py",
+      "git_blob": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/read_views.py",
+      "git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "identical_T_X_Y": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "git_blob": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7",
+      "identical_T_X_Y": true
+    }
+  ],
+  "phase_order": [
+    {
+      "phase": "Earlier restore and reopen",
+      "source": "acceptance193-199; application1429-1463",
+      "budget": "Outside the final ReadingDesk timer. Complete backup/verify/restore finish first; open_existing_library then owns and completes its own separate _SearchBudget."
+    },
+    {
+      "phase": "Final desk budget creation",
+      "source": "reader107-119; application233-239 and84-111",
+      "budget": "After local ID/callback validation, _search_read constructs a fresh _SearchBudget(timeout=60); its deadline is monotonic()+60. No previous phase's deadline is reused."
+    },
+    {
+      "phase": "Read context admission",
+      "source": "application195-215; revisions141-151",
+      "budget": "Within those same60 seconds: open readonly SQLite with lock timeout0, row factory, original progress callback every1000 approximate VM instructions, PRAGMAs/BEGIN, user_version/schema signature comparison, workspace authorization and original checks. Expected schema signature uses its existing lru_cache(maxsize5)."
+    },
+    {
+      "phase": "Header and profile",
+      "source": "reader120-127,164-184; membership27-33; read_views99-109,70-96; source_profiles85-94",
+      "budget": "Within the same timer: Catalog/snapshot checks, one-edition metadata view, active+sealed source identity and source_metadata lookup, revision config fetch and strict LargeTextProfile JSON parsing. No original-file hash or page raw-text scan is invoked here."
+    },
+    {
+      "phase": "Observed failing metadata statement",
+      "source": "reader128-131",
+      "budget": "Exact SELECT ordinal,physical,printed,verified,digest FROM page WHERE revision=? ORDER BY ordinal LIMIT ?, with limit maximum_pages+1. The actual LargeTextProfile maximum_records is65536, so this requests at most65537 rows. Execute and fetchall share the original connection/progress/deadline."
+    },
+    {
+      "phase": "After successful fetch only",
+      "source": "reader132-147",
+      "budget": "Page-count/sequence/digest checks and descriptor creation run only after fetchall returns. The full _retained_source authentication call is reader146, after that loop; it has not begun at the observed failure."
+    },
+    {
+      "phase": "Desk.page action",
+      "source": "reader186-223",
+      "budget": "The later final_desk.page call at acceptance201 would open another fresh _search_read. It is not reached in this failure."
+    }
+  ],
+  "instrumentation_recommendation": {
+    "owner": "Only the current acceptance helper; no product/schema/query changes.",
+    "entry": "Wrap only the final library instance's original _search_read context. Leave the original real connection, transaction, progress callback, cancellation callback, timeout value and cleanup owner untouched.",
+    "samples": [
+      {
+        "name": "read_ready",
+        "where": "Immediately after the original _search_read yields its actual db and budget.",
+        "values": "now=monotonic(); elapsed=now-(budget.deadline-budget.timeout); remaining=budget.deadline-now; latched=budget.latched. Do not invoke remaining(), check() or stopped() as observers."
+      },
+      {
+        "name": "target_execute_before",
+        "where": "A forwarding connection proxy sees the exact metadata SQL and actual parameters immediately before calling the original db.execute once.",
+        "values": "Raw monotonic elapsed/remaining, same deadline identity, bounded statement tag; header/config time is this elapsed minus read_ready elapsed."
+      },
+      {
+        "name": "target_execute_return_or_error",
+        "where": "Immediately when the real db.execute returns or raises.",
+        "values": "Timestamp and raw remaining; rethrow the original exception object unchanged on failure."
+      },
+      {
+        "name": "target_fetch_before_and_return_or_error",
+        "where": "A forwarding cursor proxy delegates the one original fetchall call without iteration/chunking or an extra fetch.",
+        "values": "Timestamp/remaining, successful len(rows) only, otherwise exception class/sqlite_errorcode/sqlite_errorname. No invented partial row count after failed fetchall."
+      },
+      {
+        "name": "context_exit",
+        "where": "After the original context has completed its own rollback/close/error conversion.",
+        "values": "Final original outcome and elapsed; preserve original exception and cause. Observer failure is secondary bounded diagnostic data."
+      }
+    ],
+    "constraints": [
+      "Store only a finite number of scalar records in memory, then publish them; no synchronous log output inside the measured SQL path.",
+      "Keep a bounded diagnostic sink owned by main: current report['txt']=text_case(...) at acceptance293 is assigned only on success, so text_case-local timing data would otherwise be lost on this same exception.",
+      "Do not record live db/cursor/budget/exception objects, source text, materialized rows or unbounded SQL/parameter payloads.",
+      "Do not replace the single SQLite progress handler, introduce observer cancellation calls, change the query or its parameters, split fetchall, increase the60-second timer or reset it.",
+      "Prefer EQP/index/runtime introspection only after the original measured attempt and its cleanup, using a separately bounded readonly diagnostic connection. That placement avoids spending the original budget or prewarming its statement/data path. Root/Locate own the exact finite implementation.",
+      "No second SELECT of source page data, warmup query, ANALYZE, VACUUM, index creation, cache flush or speculative product repair."
+    ],
+    "interpretation": "Small remaining time at target_execute_before indicates substantial prequery work; ample remaining there followed by interruption during execute/fetch isolates that observed part of the read. Neither outcome alone proves missing indexes, cold storage, overflow-page cost or a required timeout change."
+  },
+  "primary_sources": [
+    {
+      "url": "https://www.sqlite.org/c3ref/progress_handler.html",
+      "finding": "Progress intervals are approximate VM-instruction counts, not wall-clock samples. A nonzero callback interrupts work. Only one handler exists per connection, and the handler must not modify that connection. This supports preserving the original handler and measuring outside it."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#sqlite3.Connection.set_progress_handler",
+      "finding": "The Python DB-API separates statement execution from result fetching. Instrument both original boundaries; do not rerun the SELECT. sqlite3.connect timeout concerns lock waiting and is distinct from the application's monotonic deadline."
+    }
+  ],
+  "execution": {
+    "local_executor": "NOT_USED",
+    "runtime_queries": "NOT_RUN",
+    "source_or_workflow_edits": "NONE",
+    "ref_changes": "NONE",
+    "new_runs": "NONE"
+  }
+}

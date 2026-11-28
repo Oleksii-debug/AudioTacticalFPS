@@ -1,0 +1,225 @@
+name: CARR Windows large-reader metadata diagnosis
+
+on:
+  push:
+    branches: ['carr/ci-reading-metadata-diagnostic-20261128-5a9e']
+    paths:
+      - carr-library/scripts/large_source_acceptance.py
+      - .github/workflows/carr-reading-metadata-diagnostic.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-reading-metadata-diagnostic-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  actual-size:
+    name: ${{ matrix.os }} actual ${{ matrix.txt }} MiB TXT and ${{ matrix.pdf }} MiB PDF
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            txt: 2048
+            pdf: 2048
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install exact portable package without model payloads
+        run: |
+          set -euo pipefail
+          mkdir -p large-source-results
+          git rev-parse HEAD > large-source-results/tested-commit.txt
+          python -m pip install '.[test,sync]'
+          python -m pip check
+          python -m pip list --format=json > large-source-results/installed-packages.json
+      - name: Require profile, backup, parser and real fixture contracts
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 3 tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/storage/test_pending_backup.py tests/e2e/test_large_source_fixture.py 2>&1 | tee large-source-results/contracts.txt
+      - name: Execute actual retained bytes and current owned import recovery
+        run: |
+          set -euo pipefail
+          fixture_work="$RUNNER_TEMP/carr-large-${{ matrix.txt }}-${{ matrix.pdf }}"
+          mkdir -p "$fixture_work"
+          expected_package=$(python -I -B -c "import carr_library; print(carr_library.__file__)")
+          python -I -B scripts/large_source_acceptance.py --workdir "$fixture_work" --expected-package "$expected_package" --output large-source-results/actual-size.json --txt-mib ${{ matrix.txt }} --pdf-mib ${{ matrix.pdf }} --timeout 7200 2>&1 | tee large-source-results/actual-size.txt
+      - name: Print bounded actual-size report after success or failure
+        if: always()
+        run: |
+          python -I -B - <<'PY'
+          import json, math, os, stat
+          from hashlib import sha256
+          from pathlib import Path
+
+          path = Path('large-source-results/actual-size.json')
+          try:
+              before = path.lstat()
+          except FileNotFoundError:
+              print(json.dumps({'schema': 'carr-large-source-report-log/1',
+                                'report_status': 'ABSENT'}, sort_keys=True))
+              raise SystemExit(0)
+          def ordinary(info, directory=False):
+              return ((stat.S_ISDIR(info.st_mode) if directory else
+                       stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+                      and not stat.S_ISLNK(info.st_mode)
+                      and not getattr(info, 'st_file_attributes', 0) & 0x400)
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+                      info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          parent = path.parent.lstat()
+          assert ordinary(parent, True) and ordinary(before) and 0 < before.st_size <= 65536
+          with path.open('rb') as incoming:
+              opened = os.fstat(incoming.fileno())
+              assert ordinary(opened) and stamp(opened) == stamp(before)
+              raw = incoming.read(65537)
+              assert len(raw) == before.st_size and len(raw) <= 65536
+              assert stamp(os.fstat(incoming.fileno())) == stamp(opened)
+          assert stamp(path.lstat()) == stamp(before)
+          after_parent = path.parent.lstat()
+          assert ordinary(after_parent, True)
+          assert (parent.st_dev, parent.st_ino) == (after_parent.st_dev, after_parent.st_ino)
+          def unique(pairs):
+              value = {}
+              for key, item in pairs:
+                  if key in value:
+                      raise ValueError('Duplicate report field.')
+                  value[key] = item
+              return value
+          def invalid_number(value):
+              raise ValueError('Non-finite report number.')
+          report = json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
+                              parse_constant=invalid_number)
+          assert type(report) is dict and report.get('status') in ('RUNNING', 'PASS', 'FAIL')
+          assert set(report) <= set(('status installed_package_verified peak_ram peak_vram physical_audio '
+              'selected_txt_mib selected_pdf_mib required_free_bytes observed_initial_free_bytes '
+              'resource_profile txt pdf error_type error_message reader_diagnostic').split())
+          # The producer records synthetic measurements and fixed labels only.
+          # Its free-text exception may contain paths: retain its digest, not the text.
+          if 'error_message' in report:
+              error = report.pop('error_message')
+              assert type(error) is str and len(error) <= 1000
+              report['error_message_sha256'] = sha256(error.encode('utf-8')).hexdigest()
+          if 'reader_diagnostic' in report:
+              diagnostic = report['reader_diagnostic']
+              assert type(diagnostic) is dict
+              assert len(json.dumps(diagnostic, ensure_ascii=True, allow_nan=False).encode('ascii')) <= 16384
+              nodes = [0]
+              def bounded(value, depth=0):
+                  nodes[0] += 1
+                  assert nodes[0] <= 2048 and depth <= 8
+                  if value is None or type(value) is bool:
+                      return
+                  if type(value) is int:
+                      assert abs(value) < 2**128
+                  elif type(value) is float:
+                      assert math.isfinite(value)
+                  elif type(value) is str:
+                      assert len(value) <= 1024
+                  elif type(value) is list:
+                      assert len(value) <= 16
+                      for item in value:
+                          bounded(item, depth + 1)
+                  else:
+                      assert type(value) is dict and len(value) <= 24
+                      for key, item in value.items():
+                          assert type(key) is str and len(key) <= 64
+                          bounded(item, depth + 1)
+              bounded(diagnostic)
+              # An empty or incomplete sink is not a passing measurement. Keep
+              # bounded observer/closure failures visible without masking the
+              # separately recorded original operation outcome.
+              assert set(diagnostic) <= set(('schema query_sha256 observations contexts '
+                  'target_statements original_context_finished original_connection_closed '
+                  'closure_check closure_scope qualifier identity_before observer_errors '
+                  'revision_sha256 selected_limit timeout_seconds observation_bound_reached '
+                  'outcome original_error instance_method_restored identity_after_original '
+                  'identity_stable_during_original post_attempt identity_after_diagnostic').split())
+              if 'schema' in diagnostic:
+                  assert diagnostic['schema'] == 'carr-final-reader-observation/1'
+              if 'query_sha256' in diagnostic:
+                  assert type(diagnostic['query_sha256']) is str and len(diagnostic['query_sha256']) == 64
+                  assert all(c in '0123456789abcdef' for c in diagnostic['query_sha256'])
+              if 'outcome' in diagnostic:
+                  assert diagnostic['outcome'] in ('RETURNED', 'RAISED')
+              for key in ('instance_method_restored', 'original_connection_closed',
+                          'original_context_finished', 'identity_stable_during_original'):
+                  if key in diagnostic:
+                      assert diagnostic[key] is None or type(diagnostic[key]) is bool
+              if 'closure_check' in diagnostic:
+                  assert diagnostic['closure_check'] in ('NOT_OBSERVED',
+                      'NO_REAL_CONNECTION_OBSERVED', 'CLOSED_DBAPI_ATTRIBUTE', 'STILL_OPEN')
+              if 'closure_scope' in diagnostic:
+                  assert diagnostic['closure_scope'] == 'DBAPI_LOGICAL_ONLY_NATIVE_DESTRUCTION_NOT_PROVEN'
+              for key in ('contexts', 'target_statements'):
+                  if key in diagnostic:
+                      assert type(diagnostic[key]) is int and 0 <= diagnostic[key] <= 16
+              if 'timeout_seconds' in diagnostic:
+                  assert diagnostic['timeout_seconds'] == 60
+              if 'selected_limit' in diagnostic:
+                  assert type(diagnostic['selected_limit']) is int and 1 <= diagnostic['selected_limit'] <= 65537
+              observations = diagnostic.get('observations', [])
+              assert type(observations) is list and len(observations) <= 16
+              for observation in observations:
+                  assert type(observation) is dict
+                  assert set(observation) <= set(('stage elapsed_seconds remaining_seconds '
+                                                  'latched error row_count').split())
+                  assert observation['stage'] in ('read_ready', 'target_execute_before',
+                      'target_execute_error', 'target_execute_return', 'target_fetch_before',
+                      'target_fetch_error', 'target_fetch_return', 'context_error_after_exit',
+                      'context_return_after_exit')
+                  assert type(observation['latched']) is bool
+                  for key in ('elapsed_seconds', 'remaining_seconds'):
+                      assert type(observation[key]) in (int, float) and math.isfinite(observation[key])
+              if 'post_attempt' in diagnostic:
+                  post = diagnostic['post_attempt']
+                  assert type(post) is dict and post['status'] in ('NOT_RUN', 'RUNNING', 'COMPLETE', 'ERROR', 'STALE')
+                  if post['status'] in ('COMPLETE', 'STALE'):
+                      assert post['deadline_seconds'] == 5.0 and post['deadline_kind'] == 'COOPERATIVE'
+                      assert post['position'] == 'AFTER_CONFIRMED_DBAPI_CONNECTION_CLOSED'
+                      assert post['plan_scope'] == 'POST_ATTEMPT_EQP_NOT_CAPTURED_EXECUTION_PLAN'
+                      assert type(post['catalog_identity_stable']) is bool
+                      assert diagnostic.get('original_connection_closed') is True
+                      assert diagnostic.get('instance_method_restored') is True
+                      if post['status'] == 'COMPLETE':
+                          assert post['catalog_identity_stable'] is True
+          for name in ('txt', 'pdf'):
+              if name in report:
+                  case = report[name]
+                  assert type(case) is dict and case.get('status') == 'PASS'
+                  policy = case.get('resource_policy')
+                  assert type(policy) is dict and policy.get('gpu_devices') == []
+          payload = json.dumps({'schema': 'carr-large-source-report-log/1',
+                                'report_status': 'PRESENT', 'report_bytes': len(raw),
+                                'report_sha256': sha256(raw).hexdigest(), 'report': report},
+                               ensure_ascii=True, sort_keys=True, allow_nan=False)
+          assert len(payload.encode('ascii')) <= 65536
+          print(payload)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-reading-metadata-diagnostic-${{ matrix.os }}-${{ matrix.txt }}-${{ matrix.pdf }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/large-source-results/
+          if-no-files-found: error
+          retention-days: 7
+
