@@ -509,3 +509,49 @@ def test_cancellation_during_final_full_hash_verification_prevents_publication(r
     partial = client.downloads / ('.partial-' + review.sha256 + '.zip')
     assert partial.read_bytes() == raw
     assert list(client.downloads.iterdir()) == [partial]
+
+
+def test_late_partial_mutation_during_real_tuf_verification_preserves_foreign_bytes(
+        repository, tmp_path, monkeypatch):
+    from carr_library.security import updates
+    from tuf.api.exceptions import LengthOrHashMismatchError
+    from tuf.api.metadata import TargetFile
+    client, review, partial, raw, target = _interrupted_target(repository, tmp_path)
+    original_file_info, original_fstat = updates.file_info, updates.os.fstat
+    before = original_file_info(partial)
+    identity = before.st_dev, before.st_ino
+    class DelayedTimes:
+        def __init__(self, actual):
+            self.actual = actual
+        def __getattr__(self, name):
+            if name in ('st_mtime_ns', 'st_ctime_ns'):
+                return getattr(before, name)
+            return getattr(self.actual, name)
+    def delayed(actual):
+        return DelayedTimes(actual) if (actual.st_dev, actual.st_ino) == identity else actual
+    monkeypatch.setattr(updates, 'file_info', lambda path: delayed(original_file_info(path)))
+    monkeypatch.setattr(updates.os, 'fstat', lambda fd: delayed(original_fstat(fd)))
+    original_verify = TargetFile.verify_length_and_hashes
+    verified = []
+    foreign = bytearray(raw)
+    foreign[17:24] = b'foreign'
+    def verify(self, stream):
+        info = original_fstat(stream.fileno())
+        assert self.path == repository.target_path
+        assert (info.st_dev, info.st_ino) == identity
+        assert partial.read_bytes() == raw
+        assert not verified
+        with partial.open('r+b') as writer:
+            writer.seek(17)
+            writer.write(b'foreign')
+            writer.flush()
+            os.fsync(writer.fileno())
+        verified.append(self.path)
+        return original_verify(self, stream)
+    monkeypatch.setattr(TargetFile, 'verify_length_and_hashes', verify)
+    with pytest.raises(LengthOrHashMismatchError):
+        client.download(repository.root, repository.target_path, reviewed_sha256=review.sha256)
+    assert verified == [repository.target_path]
+    assert partial.read_bytes() == bytes(foreign)
+    assert not (client.downloads / (review.sha256 + '.zip')).exists()
+    assert list(client.downloads.iterdir()) == [partial]
