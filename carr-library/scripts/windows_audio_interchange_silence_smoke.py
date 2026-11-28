@@ -459,7 +459,7 @@ def _native():
         before_jobs = len(view._probe_futures)
         enter(view.silence_threshold, 'nan')
         press(inspect_button)
-        yield waiting(lambda: 'finite number' in view.status.GetValue(),
+        yield waiting(lambda: view.status.GetValue() == 'Silence threshold in dBFS is outside the inspection range.',
                       'The actual numeric refusal did not reach the read-only status.')
         criterion('invalid_criteria_before_admission', not view.busy
                   and len(view._probe_futures) == before_jobs and not inspected and unchanged())
