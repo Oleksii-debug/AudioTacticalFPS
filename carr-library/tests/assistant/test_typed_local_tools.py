@@ -174,9 +174,16 @@ def test_external_source_is_rejected_before_any_adapter(local, tool):
     outside = output / 'not-selected.wav'; outside.write_bytes(b'Unrelated')
     args = {'path': str(outside), **({'name': 'new.txt',
         'source_sha256': sha256(outside.read_bytes()).hexdigest()} if tool == 'document.convert' else {})}
-    with pytest.raises(PermissionError):
+    # Existing derivative checkpoints reject invalid saved scope as ValueError;
+    # the independent player inspection boundary uses PermissionError.
+    error = ValueError if tool == 'document.convert' else PermissionError
+    with pytest.raises(error) as refused:
         AssistantService(app).submit(Plan(Scope(input_roots=(inputs,), output_root=output),
                                          (Step(tool, args),)))
+    if tool == 'document.convert':
+        assert str(refused.value) == 'The derivative source is outside its approved input scope.'
+    assert outside.read_bytes() == b'Unrelated'
+    assert not (output / 'new.txt').exists()
 
 
 def test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render(local):
