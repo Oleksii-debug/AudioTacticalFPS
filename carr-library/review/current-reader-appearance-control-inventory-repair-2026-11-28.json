@@ -1,0 +1,72 @@
+{
+  "schema": "carr-source-reviewed-native-probe-fixture/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+  "before_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+  "after_blob": "5bcbb76a03c0ce700312592f300cce77d59b788c",
+  "before_sha256": "6652a0858171d44193d7c6ce2d3c590648ec5dbc270c44ad245c1a6b97b23bbe",
+  "after_sha256": "7a2951ff8b3ea287005f51a44e88163269c3180d825395c15b72a72b6c19471a",
+  "before_bytes": 15201,
+  "after_bytes": 15436,
+  "full_readback_exact": true,
+  "inverse_recovers_full_preimage": true,
+  "observed": {
+    "run_id": 46160084904,
+    "job_id": 141025262608,
+    "evidence_tree": "a4bd2cb8b40567cbf9ec38cae26f66b5743bd5fc",
+    "raw_blob": "f25b9c549b0a79ba13001200c7116b97862ef795",
+    "raw_sha256": "3e699c92ea3fcd2af16f14a7911987bcf02e6bd56448f498bb8995ef9f8059e7",
+    "failure_trace_blob": "85b51d914c60852e118ef7ca0280bb6284e6b8af",
+    "failed_label": "existing playback controls unchanged",
+    "old_expression": "len(live.controls) == 10",
+    "actual_preceding_live_reader_checks": 47,
+    "actual_preceding_live_reader_status": "PASS"
+  },
+  "change": "Replace only the stale count predicate with an explicit exact14-key set matching the unchanged current reader API. The original ten controls and all four voice preference actions are required; the observed dictionary is not used as its own expected value.",
+  "exact_required_keys": [
+    "voices",
+    "read",
+    "prepare",
+    "play",
+    "pause",
+    "stop",
+    "seek",
+    "resume",
+    "where",
+    "close",
+    "favorite",
+    "voice_default",
+    "use_voice_default",
+    "clear_voice_default"
+  ],
+  "current_ui_blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+  "already_reviewed_exact14_probe_blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+  "preserved": {
+    "native_check_call_labels": 28,
+    "all_labels_unchanged": true,
+    "all_other_source_bytes_unchanged": true,
+    "visit_deadline_seconds": 75,
+    "watchdog_seconds": 90,
+    "gui_controls_and_flow": true,
+    "existing_close_cleanup": true
+  },
+  "independent_review": {
+    "reviewer": "/root/voice_reading",
+    "verdict": "CLEAR",
+    "scope": "One-hunk exact inverse, independently matched14 keys, unchanged native labels/flow/deadlines",
+    "execution": "NOT_RUN"
+  },
+  "related_audit": {
+    "reviewer": "/root/locate_project",
+    "scope": "87 current native/probe Python source blobs",
+    "finding": "This is the only len(...controls)==10 assertion in that audited scope; no second source repair identified."
+  },
+  "limits": [
+    "This is a native acceptance-fixture correction; no product module, source text, settings or permission changes.",
+    "The failed707 workflow remains FAIL. The corrected appearance flow still requires actual successor execution.",
+    "Completed native200/reader47 results remain bound to707 and are not a blanket successor qualification."
+  ]
+}

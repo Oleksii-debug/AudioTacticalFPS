@@ -1,0 +1,18 @@
+{
+  "schema": "carr-literal-inverse/1",
+  "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+  "before_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+  "after_blob": "5bcbb76a03c0ce700312592f300cce77d59b788c",
+  "before_sha256": "6652a0858171d44193d7c6ce2d3c590648ec5dbc270c44ad245c1a6b97b23bbe",
+  "after_sha256": "7a2951ff8b3ea287005f51a44e88163269c3180d825395c15b72a72b6c19471a",
+  "hunks": [
+    {
+      "oldLine": 213,
+      "newLine": 213,
+      "old": "                check('existing playback controls unchanged', len(live.controls) == 10)",
+      "new": "                check('existing playback controls unchanged',\n                      set(live.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop',\n                          'seek', 'resume', 'where', 'close', 'favorite', 'voice_default',\n                          'use_voice_default', 'clear_voice_default'})",
+      "oldCount": 1,
+      "newCount": 4
+    }
+  ]
+}

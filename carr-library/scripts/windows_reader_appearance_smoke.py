@@ -210,7 +210,10 @@ def run_native():
                 return
             if phase == 'live':
                 live = state['live']
-                check('existing playback controls unchanged', len(live.controls) == 10)
+                check('existing playback controls unchanged',
+                      set(live.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop',
+                          'seek', 'resume', 'where', 'close', 'favorite', 'voice_default',
+                          'use_voice_default', 'clear_voice_default'})
                 check('saved appearance applies to the live source reader',
                       live.appearance.snapshot.preferences.zoom_percent == 175
                       and live.text.GetValue().replace('\r\n', '\n') == source.replace('\r\n', '\n'))
