@@ -15,8 +15,8 @@
     },
     {
       "path": "carr-library/src/carr_library/audio/voice_operation.py",
-      "bytes": 2526,
-      "sha256": "efc7f245a61e390a9887353e56d31daefd8f543a69b6ed4107bacce6c0547533"
+      "bytes": 2596,
+      "sha256": "79004ee39ce480f66df385e93c7a7b97e94c791a9385b4c2534ab52f99c8e342"
     },
     {
       "path": "carr-library/src/carr_library/__main__.py",
@@ -30,8 +30,8 @@
     },
     {
       "path": "carr-library/tests/ui/test_voice_profiles.py",
-      "bytes": 19695,
-      "sha256": "aeb83c701874343ddfa33e2567b4f59f7e19cc338deaba6009812916a2799a09"
+      "bytes": 20393,
+      "sha256": "d29db45d66d2d33762ad2362e7dec8f22fea238d44cec4cb0d2cd1ffbcdb31f7"
     },
     {
       "path": "carr-library/tests/e2e/test_voice_profiles_cli.py",
@@ -52,8 +52,8 @@
   "source_declared_tests": [
     {
       "module": "tests.ui.test_voice_profiles",
-      "functions": 23,
-      "cases": 28,
+      "functions": 24,
+      "cases": 30,
       "declared_function_counts": {
         "test_reference_change_clears_previous_consent_attestation_and_package_approvals": 1,
         "test_profile_change_drops_old_package_inventory_and_readmission_authority": 1,
@@ -77,7 +77,8 @@
         "test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms": 1,
         "test_committed_reference_result_updates_current_revision_with_review_warning": 2,
         "test_typed_committed_package_receipt_is_preserved_without_automatic_readmission": 1,
-        "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1
+        "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1,
+        "test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion": 2
       }
     },
     {
@@ -134,11 +135,12 @@
     "nvda": "NOT_RUN"
   },
   "no_branch_moved": true,
-  "prior_component": "5d9425ccdbb8ca7aa129749c85138dd95bd7ecd1",
+  "prior_component": "8491ba9f80a778ade599bb8e2162113dc9e02b42",
   "review_corrections": [
     "Actual clipped flag is shown as a threshold boolean, not an invented sample count.",
     "Reference authority starts unselected; changing protected-input choice clears old package review.",
     "Rights statement input matches the bounded single-line service contract.",
-    "Saved mutation receipts remain available if the enclosing native runtime close fails."
+    "Saved mutation receipts remain available if the enclosing native runtime close fails.",
+    "Immutable committed-warning outcome has explicit review_required status; the existing progress observer pauses, including after late cancellation, instead of announcing verified completion."
   ]
 }

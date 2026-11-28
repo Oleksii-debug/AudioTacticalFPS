@@ -9,6 +9,10 @@ class CommittedVoiceOutcome:
     result: dict
     cancelled: bool = False
 
+    @property
+    def status(self):
+        return 'review_required'
+
 
 def committed_voice_result(error):
     """Read a proved outcome without interpreting an unconfirmed error as success."""

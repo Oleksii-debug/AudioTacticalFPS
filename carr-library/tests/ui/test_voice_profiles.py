@@ -439,3 +439,16 @@ def test_factual_clipping_boolean_is_not_presented_as_a_sample_count():
     description = ui.reference_description(value)
     assert 'clipping threshold reached: yes' in description
     assert 'clipped samples' not in description
+
+
+@pytest.mark.parametrize('cancelled', [False, True])
+def test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion(cancelled):
+    from carr_library.audio.voice_operation import CommittedVoiceOutcome
+    from carr_library.progress import ProgressHub, finish_result
+    reporter = ProgressHub().start('Saved voice change requiring review', total=1)
+    reporter.update(completed=1)
+    outcome = CommittedVoiceOutcome({'status': 'WAITING_RUNTIME_REVIEW'}, cancelled=cancelled)
+    assert outcome.status == 'review_required'
+    finish_result(reporter, outcome, cancelled=cancelled)
+    assert reporter.event.state == 'paused'
+    assert reporter.event.percent != 100
