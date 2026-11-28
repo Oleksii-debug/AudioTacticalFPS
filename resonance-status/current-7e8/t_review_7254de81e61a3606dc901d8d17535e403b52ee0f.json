@@ -1,0 +1,73 @@
+{
+  "schema": "carr-current-interface-foundation-docs/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "paths": [
+    {
+      "path": "carr-library/docs/INTERFACE_LOCALIZATION_PLAN.md",
+      "before": null,
+      "seed": "edc85e0c76960155d6d3d770176a77582d281e52",
+      "after": "045f1e9e49b3b414eac51f30167fe7b765136660",
+      "sha256": "2adacb25dc28ad64dde6423b0cff7eac69862f955297c2cdf2982b9b298b0f82",
+      "bytes": 11511,
+      "operations": [
+        {
+          "before": "**Current status: implementation plan, based on source\n[5dd4e257](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/5dd4e257bb67639da6fc178e66db3745bd609f97/carr-library).\nThis document does not install a translated interface or qualify a language.**",
+          "after": "**Current status: English-first runtime foundation and remaining localization plan.\nThe original source audit below is bound to\n[5dd4e257](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/5dd4e257bb67639da6fc178e66db3745bd609f97/carr-library).\nThe reviewed foundation adds a bounded message resolver and passive preference;\nit does not activate a non-English interface or qualify a language.**"
+        },
+        {
+          "before": "remain separate: a plan satisfies the planning deliverable; it does not provide\nthe message resources, runtime routing or reviewed translations.",
+          "after": "remain separate. The English-first foundation implements the runtime boundary\nfor the complete keyboard settings, command launcher and interface-language\nforms. It contributes to the language-independent architecture requirement;\napplication-wide message migration, translated resources, installed help and\n135-language qualification remain open."
+        },
+        {
+          "before": "| `keyboard_preferences.py` | Preserve the version-1 bindings schema and current compare-and-save behavior; no translated command names in saved keymaps. |",
+          "after": "| `interface_localization.py` and `ui/interface_language.py` | Own the reviewed 82-message English inventory, local candidate admission, typed interface preference and explicit English save/reset form. |\n| `keyboard_preferences.py` | Preserve the version-1 bindings schema and current compare-and-save behavior; no translated command names in saved keymaps. |"
+        },
+        {
+          "before": "The current keyboard discovery code recognizes canonical English menu ancestry\nand captions. Replacing displayed strings before that discovery would lose\ncommand identity. The implementation must first give the existing manager\nexplicit identity-to-item bindings, or retain a separately captured canonical\nbinding before display translation. Never derive a persisted identity from\ntranslated text, a native numeric widget ID, or a localized shortcut label.",
+          "after": "The existing keyboard discovery code still recognizes canonical English menu\nancestry and captions. The new `options.interface_language` command is bound\nexplicitly before that discovery, and existing captured command IDs and keymap\nversion 1 remain unchanged. Construction-time text now routes through the\nmanager's resolver on the bounded keyboard and locale surfaces. Future menu\nmigration must retain explicit identity-to-item bindings before translating\ncaptions. Never derive a persisted identity from translated text, a native\nnumeric widget ID, or a localized shortcut label."
+        },
+        {
+          "before": "Introduce one small presentation-message resolver used by the existing\nconstructors. English remains the source/default pack. Each application-owned\nmessage has a stable key and a declared formatting contract.",
+          "after": "The implemented foundation uses the standard-library `gettext.NullTranslations`\nmessage interface and a source-owned inventory of 82 English messages. The\nkeyboard settings, command launcher and interface-language constructors select\nstable message keys and validate declared plain-value placeholders. English\nremains the source and only active pack. Remaining constructors must migrate\nthrough this same boundary before another application language can activate."
+        },
+        {
+          "before": "Use a small versioned preference owned by the selected library, through the\nexisting guarded state/write pattern. Its design should bind the canonical\nlanguage entry, reviewed interface tag and exact pack identity. Apply only\nafter the current library/root identity and old preference still match.\nCancellation, another library and competing edits must preserve the original\npreference. Reset is an explicit return to English.",
+          "after": "The implemented optional `interface-language.json` preference belongs to the\nselected library and is bounded to 4096 bytes. It binds a real canonical\nlanguage entry, interface tag, inventory digest and exact pack digest. Saving\nuses the existing library writer, fresh root/file identity, byte comparison\nand guarded publication. A returning cancellation observer is followed by a\nfresh root check and a held exact-byte stage check before publication.\nCancellation, another library, competing edits or a replaced stage preserve\nthe prior preference. Save and reset explicitly select the built-in English\npack; merely opening or closing the form writes nothing."
+        },
+        {
+          "before": "A new optional typed backup entry needs its own bounded validator before it\ncan join complete/incremental backup. Preserve the current keyboard bindings,\nprogress notice language and reader appearance unchanged. Restoring the\npreference remains passive: a missing pack is shown as unavailable; restore\ndoes not download it, execute anything, select a substitute language or claim\nthat earlier review qualifies the new machine/build.",
+          "after": "The current complete-library backup owner now validates this one optional\ntyped sidecar, including standard and capacity backup routes. Existing\nincremental composition continues through that same owner. Keyboard bindings,\nprogress notice language and reader appearance remain unchanged. Restore is\npassive: an unavailable pack remains recorded, while the interface resolves\nwholly to English with an explicit fallback notice. Restore does not download\nor execute resources or claim that prior review qualifies a new machine/build."
+        },
+        {
+          "before": "## Offline complete-pack activation\n\nEnglish, Ukrainian and Slovak",
+          "after": "## Offline complete-pack activation\n\nThe current form admits a local JSON candidate for review only. Admission is\nbounded to 512 KiB and 4096 bytes per message, rejects duplicate/non-finite JSON,\nrequires all 82 current keys and exact placeholders, checks mnemonic groups and\naccessible names, and binds the canonical language ID, inventory digest,\nprovenance and license. The source explicitly lists unconverted application\nsurfaces; any such surface blocks non-English activation. A complete candidate\nfor the bounded inventory is therefore still inactive. Only the exact built-in\nEnglish pack can currently be saved as active, and no candidate file is copied\ninto the installation.\n\nFor future application-wide activation, English, Ukrainian and Slovak"
+        },
+        {
+          "before": "1. **English architecture.** Add the resolver, immutable message inventory,\n   typed preference and explicit command binding. Route one complete,\n   bounded existing surface first, with an English byte/behavior parity\n   check. Identify every remaining unconverted surface instead of declaring\n   the whole application localized.",
+          "after": "1. **English architecture.** The resolver, immutable 82-message inventory,\n   typed preference, passive admission and explicit command binding are now\n   implemented for the bounded keyboard/locale surface. Source and isolated\n   installed tests, plus the actual Windows keyboard smoke, remain required\n   for each integrated build. Migrate every remaining declared surface before\n   enabling non-English activation; this foundation is not whole-application\n   localization."
+        },
+        {
+          "before": "| Initial English interface and current Ukrainian/Slovak reading workflows | Preserved current behavior; this document changes no runtime. |\n| Current-source Ukrainian/Slovak implementation plan | This document. |\n| Construction-time message resolver, typed interface preference and offline pack admission | Required software work; not implemented by this document. |",
+          "after": "| Initial English interface and current Ukrainian/Slovak reading workflows | Preserved; locale preferences do not change voices or user/source content. |\n| Current-source Ukrainian/Slovak implementation plan | This document, with the remaining resource and migration sequence. |\n| Construction-time resolver, typed preference and offline admission | Implemented for the 82-message keyboard/locale foundation; current-build source/installed/native acceptance is still required. |\n| Application-wide message migration and complete-pack activation | Open; the source-owned unconverted-surface guard blocks every non-English activation. |"
+        }
+      ],
+      "seed_inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/docs/KEYBOARD_SETTINGS.md",
+      "before": "4f0d61538194934e34ded9fb4d7429a3a59ca029",
+      "after": "d8a40004a02c5a4e3892d5020983c8734895cb0f",
+      "sha256": "eb2383cfd39d9900a34334f36f5416f445e2bcbf5cffef299d78ae57182544c0",
+      "bytes": 3001,
+      "original_prefix": true,
+      "readback_exact": true
+    }
+  ],
+  "source_component": "e575b53046066bc9578731bb1121ce4fa5151973",
+  "seed_peer": "5aea57eeb44127eb4170630c3e2b34dd7180adab",
+  "scope": "Only current implemented foundation/status and the remaining migration/resources/help/qualification plan. No runtime qualification is supplied by these documents.",
+  "status_update_peer": "Root read the exact 045f delta and accepted it in the source-peer coordination message; source peer 2c10c491e313bf1333cf3b017105cf6802f71414.",
+  "supersedes": "d72eb611c90a7926f041030d84c06d896fbcf83d"
+}

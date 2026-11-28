@@ -1,0 +1,208 @@
+{
+  "schema": "carr-current-sync-source-failure-actual/1",
+  "status": "ACTUAL_FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow_path": ".github/workflows/carr-sync.yml",
+    "workflow_git_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+    "checkout_head_lines": [
+      37,
+      100,
+      128
+    ]
+  },
+  "execution": {
+    "run_id": 46177382230,
+    "job_id": 141079047731,
+    "name": "Windows / encrypted snapshot and native transfer",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T20:09:11Z",
+    "completed_at": "2026-11-28T20:12:48Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Install pinned desktop, encryption and test dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Verify source crypto, history and native-controller boundaries",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "number": 6,
+        "name": "Require incremental and publication boundaries without skips",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 7,
+        "name": "Require exact isolated installed recovery and composed menus",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 8,
+        "name": "Verify installed snapshot transfer",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 9,
+        "name": "Exercise actual native encrypted publication and restoration",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 10,
+        "name": "Exercise installed native incremental backup and independent restoration",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 11,
+        "name": "Retain synthetic evidence only",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 21,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 22,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 23,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "log_access": "Closed job only."
+  },
+  "source_pytest": {
+    "command": "python -m pytest -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib",
+    "passed": 401,
+    "failed": 1,
+    "skipped": 0,
+    "cases": 402,
+    "elapsed_seconds": 173.95,
+    "summary_line": 432,
+    "classification": "Initial combined pytest source step; the later ci_check strict whole steps did not execute."
+  },
+  "failure": {
+    "case": "tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory",
+    "exception": "AttributeError",
+    "message": "'types.SimpleNamespace' object has no attribute 'Timer'",
+    "test_line": 298,
+    "product_stack": [
+      {
+        "path": "src/carr_library/ui/desktop_app.py",
+        "line": 866,
+        "operation": "install_trust_actions(self)"
+      },
+      {
+        "path": "src/carr_library/ui/trust_status.py",
+        "line": 274,
+        "operation": "install_update_check_timer(frame)"
+      },
+      {
+        "path": "src/carr_library/ui/trust_status.py",
+        "line": 532,
+        "operation": "timer = wx.Timer(frame)"
+      }
+    ],
+    "raw_trace_lines": [
+      410,
+      429
+    ],
+    "raw_trace": ">           value._menus()\r\n\r\ntests\\ui\\test_desktop_handlers.py:298: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\nsrc\\carr_library\\ui\\desktop_app.py:866: in _menus\r\n    install_trust_actions(self)\r\nsrc\\carr_library\\ui\\trust_status.py:274: in install_trust_actions\r\n    install_update_check_timer(frame)\r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nframe = <carr_library.ui._handler_probe.DesktopFrame object at 0x0000020FEAFC5C90>\r\n\r\n    def install_update_check_timer(frame):\r\n        \"\"\"Optional metadata checks on the one existing idle host worker.\"\"\"\r\n        if getattr(frame, '_update_check_timer_installed', False):\r\n            return\r\n        frame._update_check_timer_installed = True\r\n>       timer = wx.Timer(frame)\r\n                ^^^^^^^^\r\nE       AttributeError: 'types.SimpleNamespace' object has no attribute 'Timer'\r",
+    "attribution": "The headless composed-menu fixture lacks the actual timer protocol introduced by the current optional idle updater installer. The intended remaining keyboard/menu inventory assertions are not reached. This trace does not establish a sync/encryption or native wx product failure."
+  },
+  "current_Y_bindings": [
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "git_blob": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "identical_to_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "git_blob": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "identical_to_T": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "git_blob": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "identical_to_T": true
+    }
+  ],
+  "not_run": [
+    "Strict source incremental/publication whole child step",
+    "Strict isolated-installed recovery/composed menus",
+    "Installed snapshot transfer probe",
+    "Actual native encrypted publication/restoration",
+    "Installed native incremental backup/restoration"
+  ],
+  "raw_log": {
+    "git_blob": "3383c0d468b1065f8a2e14135584ee8d71e6bc07",
+    "bytes": 44170,
+    "sha256": "28614ed68497fc14767fff31844522f8b818a71de09d5a0e228d4493490dce26",
+    "lines": 484,
+    "readback_exact": true
+  },
+  "artifact": {
+    "id": 15278748061,
+    "name": "carr-sync-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 10383,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278748061",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278748061/zip",
+    "expired": false,
+    "created_at": "2026-11-28T20:12:45Z",
+    "expires_at": "2026-12-05T20:12:44Z",
+    "updated_at": "2026-11-28T20:12:45Z",
+    "digest": "sha256:ba83bc5cff7688a5f27a7a4573d79f52c9225e4e3bf1492a67830ac150b3d78b",
+    "workflow_run": {
+      "id": 46177382230,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "Artifact API metadata only; ZIP not separately downloaded."
+  },
+  "qualifiers": {
+    "installed_409_identity": "NOT_RUN in this job; installation alone is not the skipped isolated proof.",
+    "native_or_crypto_acceptance": "No overall acceptance transferred from the401 passing source cases.",
+    "current_Y_sync": "Separate required run46188714168 remains pending; this predecessor record does not replace it.",
+    "source_or_refs_edited_for_receipt": false
+  }
+}

@@ -242,11 +242,20 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
             return next((i for i, (label, _) in enumerate(self.menus)
                          if label.replace('&', '') == title), -1)
 
+    timers = []
+    def make_timer(owner):
+        timer = SimpleNamespace(owner=owner, starts=[], stopped=False)
+        timer.Start = timer.starts.append
+        timer.Stop = lambda: setattr(timer, 'stopped', True)
+        timers.append(timer)
+        return timer
+
     env, _ = classes
     wx = env['wx']
     wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())
     wx.ID_ANY, wx.ALL, wx.EVT_MENU, wx.EVT_BUTTON = -1, 1, 'menu', 'button'
     wx.NOT_FOUND = -1
+    wx.Timer, wx.EVT_TIMER, wx.EVT_WINDOW_DESTROY = make_timer, 'timer', 'destroy'
     monkeypatch.setitem(sys.modules, 'wx', wx)
     existing_modules = set(sys.modules)
     try:
@@ -295,6 +304,8 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         value.host, value.layout = Mock(), Mock()
         value.Bind, value.Unbind, value.SetMenuBar = Mock(), Mock(), Mock()
         value.GetMenuBar = lambda: value.menu_bar
+        value.GetId = lambda: 437
+        value.trust_controller = None
         value._menus()
         keyboard = install_productivity_actions(value)
         current = collect_commands(value.menu_bar)
@@ -340,6 +351,25 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         assert sum(value.menu_bar.GetMenuLabel(i) == '&Options'
                    for i in range(value.menu_bar.GetMenuCount())) == 1
         assert not hasattr(value, 'keyboard_actions')
+        # Exercise the real installer callbacks through the bounded headless
+        # timer protocol; no configured client means no automatic contact.
+        assert len(timers) == 1 and timers[0].owner is value
+        assert timers[0].starts == [60000] and not timers[0].stopped
+        tick, = [call.args[1] for call in value.Bind.call_args_list
+                 if call.args[0] == wx.EVT_TIMER and call.args[2] is timers[0]]
+        tick()
+        value.executor.submit.assert_not_called()
+        assert not hasattr(value, 'update_check_future')
+        closed, = [call.args[1] for call in value.Bind.call_args_list
+                   if call.args[0] == wx.EVT_WINDOW_DESTROY]
+        child = SimpleNamespace(GetId=lambda: 438, Skip=Mock())
+        closed(child)
+        assert not timers[0].stopped
+        child.Skip.assert_called_once_with()
+        owner = SimpleNamespace(GetId=value.GetId, Skip=Mock())
+        closed(owner)
+        assert timers[0].stopped
+        owner.Skip.assert_called_once_with()
     finally:
         # Native modules imported under this temporary headless wx adapter must
         # not remain cached for later genuine native probes or other tests.

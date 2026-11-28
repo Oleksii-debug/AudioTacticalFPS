@@ -1,0 +1,2567 @@
+{
+  "schema": "carr-current-o-closed-general-evidence/1",
+  "status": "PARTIAL_CLOSED_RESULTS_NOT_OVERALL_PASS",
+  "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+  "pr": 211,
+  "jobs": [
+    {
+      "key": "main-keyboard",
+      "job_id": 140991180979,
+      "log": {
+        "bytes": 162286,
+        "sha256": "ee6d9fb24b7819763bd4bb1c2f986208544aeda03398e985377a3ba4a54d4ff9"
+      },
+      "lines": [
+        "PASS: tests/ui/test_command_registry.py: junit_passed=110, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64\r",
+        "PASS: tests/storage/test_keyboard_preferences.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.83\r",
+        "tests/ui/test_keyboard_manager.py::test_failed_registration_cannot_partly_activate_a_pending_saved_map PASSED [ 65%]\r",
+        "PASS: tests/ui/test_keyboard_manager.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36\r",
+        "tests/ui/test_save_all.py::test_failed_save_cancels_pending_close_and_preserves_dirty_state PASSED [ 36%]\r",
+        "tests/ui/test_save_all.py::test_cancel_after_failed_save_not_misreported_as_complete PASSED [ 66%]\r",
+        "tests/ui/test_save_all.py::test_failed_old_save_does_not_hide_replacement_draft PASSED [ 69%]\r",
+        "tests/ui/test_save_all.py::test_failed_old_save_does_not_focus_clean_replacement PASSED [ 72%]\r",
+        "tests/ui/test_save_all.py::test_live_failed_registration_retains_its_own_focus PASSED [ 81%]\r",
+        "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[none-expected0] PASSED [ 84%]\r",
+        "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[raises-expected1] PASSED [ 87%]\r",
+        "tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[works-expected2] PASSED [ 90%]\r",
+        "tests/ui/test_save_all.py::test_completion_observer_registration_change_precedes_failed_focus PASSED [100%]\r",
+        "PASS: tests/ui/test_save_all.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47\r",
+        "PASS: tests/ui/test_save_all_current_drafts.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73\r",
+        "PASS: tests/ui/test_desktop_evidence_jobs.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.22\r",
+        "PASS: tests/ui/test_reader_command_dispatch.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.61\r",
+        "PASS: tests/ui/test_reader_keymap_context.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58\r",
+        "PASS: tests/storage/test_evidence_drafts.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.52\r",
+        "tests/ui/test_evidence_draft_recovery.py::test_failed_note_commit_preserves_exact_recovery_revision PASSED [ 69%]\r",
+        "tests/ui/test_evidence_draft_recovery.py::test_declined_or_failed_discard_keeps_scope_open PASSED [100%]\r",
+        "0.31s setup    tests/ui/test_evidence_draft_recovery.py::test_declined_or_failed_discard_keeps_scope_open\r",
+        "PASS: tests/ui/test_evidence_draft_recovery.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.89\r",
+        "Required suites complete: 10; passed=10; failed=0\r",
+        "PASS: failed native Save preserves the previous file, binding, source, and note\r",
+        "PASS: failed note commit cancels the pending close\r",
+        "PASS: failed note remains editable and baseline is preserved\r",
+        "PASS: no native callback failed\r",
+        "{\"status\": \"FAIL\", \"error\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_transcription_smoke.py\\\", line 235, in main\\n    result = run_native()\\n             ^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_transcription_smoke.py\\\", line 206, in run_native\\n    check('native close completed after the synthetic operation acknowledged cancellation',\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_transcription_smoke.py\\\", line 35, in check\\n    raise AssertionError(label)\\nAssertionError: native close completed after the synthetic operation acknowledged cancellation\\n\", \"inference\": \"NOT_RUN\", \"nvda\": \"NOT_RUN\"}\r"
+      ],
+      "observed_json": [
+        {
+          "keys": [
+            "status",
+            "native_controls",
+            "planned_import_search_reopen",
+            "native_tab_scroll_after_resize",
+            "saved_batch_focus_visible_on_reopen",
+            "fixed_status_cancel_close",
+            "geometry",
+            "nvda"
+          ],
+          "status": "PASS"
+        },
+        {
+          "keys": [
+            "status",
+            "checks",
+            "count",
+            "package_mode",
+            "origins",
+            "nvda"
+          ],
+          "status": "PASS",
+          "checks": 26
+        },
+        {
+          "keys": [
+            "checks",
+            "input_selection",
+            "native_file_picker_operation",
+            "nvda",
+            "origins",
+            "platform",
+            "source_override",
+            "status",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 27
+        },
+        {
+          "keys": [
+            "check_count",
+            "checks",
+            "errors",
+            "isolated_imports",
+            "module_sha256",
+            "nvda",
+            "os_file_picker",
+            "platform",
+            "python",
+            "status",
+            "user_corpus",
+            "windows_native",
+            "wx_version"
+          ],
+          "status": "PASS",
+          "checks": 63
+        },
+        {
+          "keys": [
+            "checks",
+            "native_key_backend",
+            "nvda",
+            "origins",
+            "platform",
+            "settings_controls",
+            "source_override",
+            "status",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 35
+        },
+        {
+          "keys": [
+            "checks",
+            "native_key_backend",
+            "nvda",
+            "origins",
+            "platform",
+            "source_override",
+            "status",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 23
+        },
+        {
+          "keys": [
+            "checks",
+            "nvda",
+            "origins",
+            "platform",
+            "source_override",
+            "status",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 14
+        },
+        {
+          "keys": [
+            "checks",
+            "deferred_close",
+            "durable_stores",
+            "native_events",
+            "nvda",
+            "status",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 27
+        },
+        {
+          "keys": [
+            "checks",
+            "historical_revision",
+            "native_controls",
+            "nvda",
+            "status",
+            "unicode"
+          ],
+          "status": "PASS",
+          "checks": 28
+        },
+        {
+          "keys": [
+            "status",
+            "host_executor_initialization",
+            "native_close_during_initialization",
+            "named_controls_and_policy_save",
+            "native_destruction",
+            "manual_nvda",
+            "measured_hardware_capacity"
+          ],
+          "status": "PASS"
+        },
+        {
+          "keys": [
+            "status",
+            "error",
+            "inference",
+            "nvda"
+          ],
+          "status": "FAIL"
+        }
+      ],
+      "whole_rows": [
+        {
+          "suite": "tests/ui/test_command_registry.py",
+          "passed": 110,
+          "elapsed_seconds": 0.64
+        },
+        {
+          "suite": "tests/storage/test_keyboard_preferences.py",
+          "passed": 32,
+          "elapsed_seconds": 0.83
+        },
+        {
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "passed": 44,
+          "elapsed_seconds": 1.36
+        },
+        {
+          "suite": "tests/ui/test_save_all.py",
+          "passed": 33,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3,
+          "elapsed_seconds": 0.73
+        },
+        {
+          "suite": "tests/ui/test_desktop_evidence_jobs.py",
+          "passed": 20,
+          "elapsed_seconds": 7.22
+        },
+        {
+          "suite": "tests/ui/test_reader_command_dispatch.py",
+          "passed": 15,
+          "elapsed_seconds": 4.61
+        },
+        {
+          "suite": "tests/ui/test_reader_keymap_context.py",
+          "passed": 11,
+          "elapsed_seconds": 0.58
+        },
+        {
+          "suite": "tests/storage/test_evidence_drafts.py",
+          "passed": 19,
+          "elapsed_seconds": 6.52
+        },
+        {
+          "suite": "tests/ui/test_evidence_draft_recovery.py",
+          "passed": 13,
+          "elapsed_seconds": 4.89
+        }
+      ],
+      "cases_across_observed_rows": 300,
+      "conclusion": "failure"
+    },
+    {
+      "key": "main-linux",
+      "job_id": 140991180695,
+      "log": {
+        "bytes": 1141393,
+        "sha256": "26e3ce9977c9e21ef0776c6fa66f9e7ad4b7dc2f5f744ec102e8e3f57ebdc371"
+      },
+      "lines": [
+        "tests/test_transcription_receipt.py::test_status_without_correlated_hardened_completion_is_not_success[state-failed] PASSED [  7%]",
+        "PASS: tests/test_transcription_receipt.py: junit_passed=112, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31",
+        "PASS: tests/test_transcription_cli.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.58",
+        "PASS: tests/test_transcription_exports.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.01",
+        "PASS: tests/test_transcription_service.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.04",
+        "PASS: tests/storage/test_transcription_backup.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.73",
+        "PASS: tests/ui/test_legacy_transcription_recovery.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "PASS: tests/operations/test_portable_policy_location.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44",
+        "PASS: tests/packaging/test_native_launcher_bundle.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35",
+        "tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 31%]",
+        "PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.02",
+        "tests/audio/test_capture_ownership.py::test_runner_retains_failed_cleanup_and_delivers_quiescence_callback PASSED [ 12%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[query] PASSED [ 19%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[terminate] PASSED [ 22%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[wait] PASSED [ 25%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[exit-code] PASSED [ 29%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-root] PASSED [ 32%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-job] PASSED [ 35%]",
+        "tests/audio/test_capture_ownership.py::test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-member] PASSED [ 38%]",
+        "tests/audio/test_capture_ownership.py::test_exit_racing_termination_still_requires_a_bounded_signaled_handle[failed] PASSED [ 54%]",
+        "0.27s call     tests/audio/test_capture_ownership.py::test_runner_retains_failed_cleanup_and_delivers_quiescence_callback",
+        "PASS: tests/audio/test_capture_ownership.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.74",
+        "tests/packaging/test_standard_installer.py::test_failed_repair_restores_previous_complete_application_and_receipts PASSED [  3%]",
+        "PASS: tests/packaging/test_standard_installer.py: junit_passed=98, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.12",
+        "PASS: tests/storage/test_legacy_transcription_recovery.py: junit_passed=156, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.80",
+        "PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.11",
+        "PASS: tests/storage/test_recording_backup.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09",
+        "PASS: tests/ingest/test_worker_process_ownership.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.01",
+        "tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[start] PASSED [ 34%]",
+        "tests/ui/test_recording_dialog.py::test_progress_observer_failure_cannot_turn_retained_recording_into_failed_work[succeed] PASSED [ 39%]",
+        "PASS: tests/ui/test_recording_dialog.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53",
+        "tests/ui/test_operation_progress.py::PresenterTests::test_failed_quiet_admission_does_not_leave_an_unreachable_recording_token PASSED [ 23%]",
+        "tests/ui/test_operation_progress.py::PresenterTests::test_failed_release_and_stale_library_never_start_content PASSED [ 26%]",
+        "PASS: tests/ui/test_operation_progress.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72",
+        "PASS: tests/ui/test_audio_publication.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/audio/test_clips.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44",
+        "PASS: tests/audio/test_effect_editing.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/audio/test_master_effects.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.44",
+        "PASS: tests/reader/test_media_overlay.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.56",
+        "PASS: tests/audio/test_playback_processing.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.79",
+        "PASS: tests/audio/test_publication.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.16",
+        "tests/audio/test_recording.py::test_failed_admission_release_is_retried_only_by_explicit_capture[False] PASSED [ 76%]",
+        "tests/audio/test_recording.py::test_failed_admission_release_is_retried_only_by_explicit_capture[True] PASSED [ 79%]",
+        "1.35s call     tests/audio/test_recording.py::test_failed_admission_release_is_retried_only_by_explicit_capture[False]",
+        "0.74s call     tests/audio/test_recording.py::test_failed_admission_release_is_retried_only_by_explicit_capture[True]",
+        "PASS: tests/audio/test_playback_configuration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/audio/test_recording.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.11",
+        "PASS: tests/ui/test_playback_controls.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97",
+        "PASS: tests/reader/test_live_playback_controls.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99",
+        "tests/reader/test_recorded_playback_controls.py::test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm PASSED [ 50%]",
+        "0.13s call     tests/reader/test_recorded_playback_controls.py::test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm",
+        "PASS: tests/reader/test_recorded_playback_controls.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01",
+        "tests/audio/test_playback_devices.py::test_failed_native_inventory_never_becomes_partial_success[caps] PASSED [  6%]",
+        "tests/audio/test_playback_devices.py::test_failed_native_inventory_never_becomes_partial_success[size] PASSED [  9%]",
+        "tests/audio/test_playback_devices.py::test_failed_native_inventory_never_becomes_partial_success[interface] PASSED [ 12%]",
+        "0.00s call     tests/audio/test_playback_devices.py::test_failed_native_inventory_never_becomes_partial_success[interface]",
+        "PASS: tests/audio/test_playback_devices.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.23",
+        "PASS: tests/audio/test_recording_monitor.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/ui/test_reader_playback_controls.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.80",
+        "PASS: tests/storage/test_media_conversion_backup.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.82",
+        "PASS: tests/ui/test_media_conversion.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.32",
+        "PASS: tests/audio/test_clip_input_ownership.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81",
+        "PASS: tests/audio/test_media_conversion.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.73",
+        "PASS: tests/ui/test_audio_effect_editing.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.43",
+        "PASS: tests/audio/test_recording_controls.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.88",
+        "PASS: tests/audio/test_clip_render.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.41",
+        "PASS: tests/ui/test_audio_clips.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55",
+        "PASS: tests/reader/test_live_speech.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61",
+        "tests/ui/test_live_reading.py::test_failed_pause_does_not_lose_active_playback_completion_observer PASSED [ 80%]",
+        "PASS: tests/ui/test_live_reading.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47",
+        "PASS: tests/ui/test_media_overlay.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40",
+        "PASS: tests/reader/test_publication_state.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+        "PASS: tests/ui/test_reader_appearance.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41",
+        "PASS: tests/reader/test_appearance.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71",
+        "PASS: tests/reader/test_pacing.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/reader/test_speech_normalization.py: junit_passed=67, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33",
+        "PASS: tests/reader/test_book_source.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.04",
+        "tests/ui/test_speech_preparation.py::test_failed_native_construction_disposes_partial_controls PASSED [ 90%]",
+        "PASS: tests/ui/test_speech_preparation.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+        "PASS: tests/ui/test_paced_reading.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/audio/test_clip_consolidation.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.04",
+        "PASS: tests/ui/test_speech_preparation_hooks.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48",
+        "tests/ui/test_paced_reader_hooks.py::test_narration_hook_preserves_exact_text_history_and_selection[failed-construction-crlf-native] PASSED [ 50%]",
+        "tests/ui/test_paced_reader_hooks.py::test_narration_hook_preserves_exact_text_history_and_selection[failed-construction-lf-native] PASSED [ 66%]",
+        "0.01s call     tests/ui/test_paced_reader_hooks.py::test_narration_hook_preserves_exact_text_history_and_selection[failed-construction-crlf-native]",
+        "0.01s call     tests/ui/test_paced_reader_hooks.py::test_narration_hook_preserves_exact_text_history_and_selection[failed-construction-lf-native]",
+        "PASS: tests/ui/test_paced_reader_hooks.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42",
+        "PASS: tests/ui/test_incremental_backup_dialog.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.37",
+        "PASS: tests/sync/test_vault.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.20",
+        "PASS: tests/sync/test_service_commit_boundaries.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.91",
+        "PASS: tests/storage/test_incremental_backup_cli.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.83",
+        "PASS: tests/spelling/test_component.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44",
+        "PASS: tests/spelling/test_session.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55",
+        "PASS: tests/spelling/test_handlers.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.62",
+        "PASS: tests/storage/test_incremental_backup.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.50",
+        "PASS: tests/spelling/test_reader_hook.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.27",
+        "PASS: tests/storage/test_live_reading_backup.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.84",
+        "PASS: tests/ui/test_audio_native_probe_policy.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/spelling/test_spellcheck.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.81",
+        "PASS: tests/audio/test_publication_fsync.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28",
+        "tests/storage/test_optional_backup_roots.py::test_failed_pending_publication_enumeration_never_marks_complete[False] PASSED [ 97%]",
+        "tests/storage/test_optional_backup_roots.py::test_failed_pending_publication_enumeration_never_marks_complete[True] PASSED [100%]",
+        "0.06s call     tests/storage/test_optional_backup_roots.py::test_failed_pending_publication_enumeration_never_marks_complete[True]",
+        "0.06s call     tests/storage/test_optional_backup_roots.py::test_failed_pending_publication_enumeration_never_marks_complete[False]",
+        "PASS: tests/storage/test_optional_backup_roots.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.28",
+        "PASS: tests/ui/test_legacy_studio_import.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46",
+        "tests/audio/test_canonical_project_import.py::test_failed_import_removes_only_its_own_new_project[cancel-after-copy] PASSED [ 60%]",
+        "tests/audio/test_canonical_project_import.py::test_failed_import_removes_only_its_own_new_project[publication] PASSED [ 63%]",
+        "tests/audio/test_canonical_project_import.py::test_failed_import_removes_only_its_own_new_project[after-publication] PASSED [ 65%]",
+        "PASS: tests/audio/test_canonical_project_import.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01",
+        "PASS: tests/conversion/test_selected_adapters.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94",
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.74",
+        "PASS: tests/audio/test_model_inventory.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/storage/test_legacy_ui_preferences.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66",
+        "PASS: tests/audio/test_model_snapshot.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.20",
+        "PASS: tests/storage/test_legacy_state_portability.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52",
+        "PASS: tests/operations/test_state.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/operations/test_transcription_admission.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/operations/test_heavy_admission.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64",
+        "PASS: tests/conversion/test_selected_adapters_native.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.20",
+        "PASS: tests/operations/test_facade.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70",
+        "PASS: tests/ui/test_operations_dialog.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47",
+        "PASS: tests/operations/test_policy.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71",
+        "PASS: tests/e2e/test_operations_cli.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "PASS: tests/storage/test_canonical_common_backup.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.53",
+        "tests/search/test_federated_pagination.py::test_failed_or_cancelled_next_page_preserves_current_authority PASSED [ 77%]",
+        "0.03s call     tests/search/test_federated_pagination.py::test_failed_or_cancelled_next_page_preserves_current_authority",
+        "PASS: tests/search/test_federated_pagination.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.04",
+        "PASS: tests/search/test_source_pagination.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.58",
+        "tests/ui/test_search_paging.py::test_failed_or_stale_completion_does_not_advance_navigation PASSED [ 33%]",
+        "tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original PASSED [ 66%]",
+        "0.43s setup    tests/ui/test_search_paging.py::test_failed_next_page_keeps_retry_cursor_and_cannot_display_tampered_original",
+        "PASS: tests/ui/test_search_paging.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.66",
+        "PASS: tests/e2e/test_search_pages_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.88",
+        "PASS: tests/ingest/test_scan_pagination.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.59",
+        "PASS: tests/storage/test_scan_pages_backup.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.09",
+        "PASS: tests/ui/test_import_scan_pages.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54",
+        "PASS: tests/ingest/test_streamed_ingest.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38",
+        "PASS: tests/ingest/test_streamed_text.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.83",
+        "PASS: tests/e2e/test_import_scan_pages.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.38",
+        "PASS: tests/citations/test_streamed_text_attestation.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.27",
+        "PASS: tests/ui/test_source_launch.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35",
+        "PASS: tests/reader/test_export_reconciliation.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "PASS: tests/ui/test_source_open_handler.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90",
+        "PASS: tests/reader/test_export_publication_boundary.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35",
+        "PASS: tests/ui/test_academic_actions.py: junit_passed=59, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47",
+        "PASS: tests/ui/test_catalog_tools_dialog.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "tests/ui/test_academic_library_dialog.py::test_import_dialog_selection_is_explicit_and_failed_batch_is_atomic PASSED [ 25%]",
+        "PASS: tests/ui/test_academic_library_dialog.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.46",
+        "PASS: tests/ui/test_import_center.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33",
+        "tests/ui/test_reading_desk_actions.py::test_failed_resume_save_keeps_reading_available_without_claiming_saved PASSED [ 36%]",
+        "PASS: tests/ui/test_reading_desk_actions.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.31",
+        "PASS: tests/ui/test_academic_export_handler.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.05",
+        "PASS: tests/ui/probe_catalog_insights_actions.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.26",
+        "PASS: tests/reader/test_streamed_source_view.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.01",
+        "PASS: tests/e2e/test_streamed_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.69",
+        "PASS: tests/ui/test_streamed_import.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86",
+        "PASS: tests/storage/test_publication_migration.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.62",
+        "PASS: tests/ingest/test_canonical_publication_binding.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.66",
+        "PASS: tests/ingest/test_publication_config_compatibility.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16",
+        "PASS: tests/e2e/test_streamed_source_import.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.01",
+        "PASS: tests/storage/test_streamed_source_backup.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=20.16",
+        "PASS: tests/audio/test_engine_profiles.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71",
+        "PASS: tests/audio/test_job_integrity.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "tests/storage/test_state_json_reader.py::test_atomic_json_failed_publication_preserves_previous_and_removes_only_own_stage PASSED [100%]",
+        "PASS: tests/storage/test_state_json_reader.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38",
+        "PASS: tests/ui/test_engine_settings.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.26",
+        "PASS: tests/reader/test_scoped_pronunciation.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.11",
+        "tests/ui/test_pronunciation_preview.py::test_failed_preview_settles_without_partial_result_or_false_success PASSED [ 22%]",
+        "0.04s call     tests/ui/test_pronunciation_preview.py::test_failed_preview_settles_without_partial_result_or_false_success",
+        "PASS: tests/ui/test_pronunciation_preview.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40",
+        "PASS: tests/reader/test_legacy_reading_import.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.36",
+        "PASS: tests/ingest/test_worker_publication_boundary.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.96",
+        "PASS: tests/ui/test_reading_import.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70",
+        "PASS: tests/storage/test_legacy_reading_backup.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.63",
+        "PASS: tests/e2e/test_google_translation_v3.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47",
+        "PASS: tests/assistant/test_translation_advanced.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.02",
+        "PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.32",
+        "PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.11",
+        "PASS: tests/test_translation_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.65",
+        "PASS: tests/test_open_existing_library.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28",
+        "PASS: tests/storage/test_translation_structure_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.84",
+        "PASS: tests/assistant/test_workflow_template_handlers.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71",
+        "PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.35",
+        "PASS: tests/audio/test_book_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.21",
+        "tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]",
+        "PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.97",
+        "PASS: tests/assistant/test_transcription_tool.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.39",
+        "tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]",
+        "tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]",
+        "tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]",
+        "0.07s setup    tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed]",
+        "PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.25",
+        "PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.82",
+        "PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.32",
+        "PASS: tests/e2e/test_import_worker_publication.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=28.20",
+        "PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39",
+        "PASS: tests/ui/test_measured_book_dialog.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+        "PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.17",
+        "PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.64",
+        "PASS: tests/e2e/test_large_source_fixture.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44",
+        "PASS: tests/storage/test_large_source_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.82",
+        "PASS: tests/ui/test_backup_capacity.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/e2e/test_large_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.64",
+        "PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.06",
+        "PASS: tests/audio/test_book_duration_cli.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.91",
+        "PASS: tests/audio/test_book_plans.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75",
+        "PASS: tests/storage/test_book_audio_backup.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.11",
+        "tests/ui/test_book_batch_dialog.py::test_failed_submission_resets_busy_and_complete_result_survives_stop PASSED [ 62%]",
+        "PASS: tests/ui/test_book_batch_dialog.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55",
+        "PASS: tests/conversion/test_calibre_selection.py: junit_passed=59, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.10",
+        "PASS: tests/conversion/test_calibre_process_ownership.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54",
+        "PASS: tests/assistant/test_typed_local_tools.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.61",
+        "tests/assistant/test_scheduling.py::test_failed_claim_publication_never_dispatches_or_implicitly_retries PASSED [ 41%]",
+        "PASS: tests/assistant/test_scheduling.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16",
+        "PASS: tests/audio/test_publication_cleanup.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.55",
+        "PASS: tests/assistant/test_scheduling_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50",
+        "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[schedule-save] PASSED [ 90%]",
+        "tests/assistant/test_scheduling_handlers.py::test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission[ordinary-run] PASSED [100%]",
+        "PASS: tests/assistant/test_scheduling_handlers.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55",
+        "PASS: tests/storage/test_scoped_locator_capacity.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69",
+        "PASS: tests/audio/test_measured_book_audio.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.65",
+        "PASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40",
+        "PASS: tests/assistant/test_local_llm.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46",
+        "PASS: tests/assistant/test_planning_handlers.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+        "PASS: tests/assistant/test_planning_runtime.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37",
+        "PASS: tests/assistant/test_canonical_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.13",
+        "PASS: tests/assistant/test_dialog_lifecycle.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/assistant/test_local_assistant.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.54",
+        "PASS: tests/assistant/test_execution_deadline.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47",
+        "PASS: tests/assistant/test_production_bridge.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.51",
+        "PASS: tests/packaging/test_library_corpus_benchmark.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.44",
+        "PASS: tests/e2e/test_provider_gateway.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33",
+        "PASS: tests/e2e/test_google_translation_gateway.py: junit_passed=45, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37",
+        "tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 87%]",
+        "0.00s call     tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls",
+        "PASS: tests/ui/test_translation_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.36",
+        "tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 50%]",
+        "PASS: tests/assistant/test_translation.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01",
+        "PASS: tests/packaging/test_local_audio_setup.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30",
+        "tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  9%]",
+        "tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 50%]",
+        "tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 53%]",
+        "tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 83%]",
+        "PASS: tests/ui/test_desktop_handlers.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.41",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 50%]",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 55%]",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 72%]",
+        "0.43s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed",
+        "PASS: tests/packaging/test_ci_check.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.87",
+        "PASS: tests/audio/test_book_batch.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=19.72",
+        "Required suites complete: 181; passed=181; failed=0",
+        "PASS: tests/loopback/test_local_planning.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.69",
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.26",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "observed_json": [],
+      "whole_rows": [
+        {
+          "suite": "tests/test_transcription_receipt.py",
+          "passed": 112,
+          "elapsed_seconds": 1.31
+        },
+        {
+          "suite": "tests/test_transcription_cli.py",
+          "passed": 18,
+          "elapsed_seconds": 1.58
+        },
+        {
+          "suite": "tests/test_transcription_exports.py",
+          "passed": 12,
+          "elapsed_seconds": 2.01
+        },
+        {
+          "suite": "tests/test_transcription_service.py",
+          "passed": 49,
+          "elapsed_seconds": 4.04
+        },
+        {
+          "suite": "tests/storage/test_transcription_backup.py",
+          "passed": 27,
+          "elapsed_seconds": 2.73
+        },
+        {
+          "suite": "tests/ui/test_legacy_transcription_recovery.py",
+          "passed": 8,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/operations/test_portable_policy_location.py",
+          "passed": 10,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "suite": "tests/packaging/test_native_launcher_bundle.py",
+          "passed": 18,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "suite": "tests/audio/test_capture_ownership.py",
+          "passed": 31,
+          "elapsed_seconds": 0.74
+        },
+        {
+          "suite": "tests/packaging/test_standard_installer.py",
+          "passed": 98,
+          "elapsed_seconds": 2.12
+        },
+        {
+          "suite": "tests/storage/test_legacy_transcription_recovery.py",
+          "passed": 156,
+          "elapsed_seconds": 4.8
+        },
+        {
+          "suite": "tests/audio/test_owned_audio_processes.py",
+          "passed": 27,
+          "elapsed_seconds": 2.11
+        },
+        {
+          "suite": "tests/storage/test_recording_backup.py",
+          "passed": 13,
+          "elapsed_seconds": 1.09
+        },
+        {
+          "suite": "tests/ingest/test_worker_process_ownership.py",
+          "passed": 2,
+          "elapsed_seconds": 3.01
+        },
+        {
+          "suite": "tests/ui/test_recording_dialog.py",
+          "passed": 23,
+          "elapsed_seconds": 0.53
+        },
+        {
+          "suite": "tests/ui/test_operation_progress.py",
+          "passed": 26,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "suite": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/audio/test_clips.py",
+          "passed": 43,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "suite": "tests/audio/test_effect_editing.py",
+          "passed": 34,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/audio/test_master_effects.py",
+          "passed": 43,
+          "elapsed_seconds": 3.44
+        },
+        {
+          "suite": "tests/reader/test_media_overlay.py",
+          "passed": 25,
+          "elapsed_seconds": 2.56
+        },
+        {
+          "suite": "tests/audio/test_playback_processing.py",
+          "passed": 29,
+          "elapsed_seconds": 2.79
+        },
+        {
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "elapsed_seconds": 10.16
+        },
+        {
+          "suite": "tests/audio/test_playback_configuration.py",
+          "passed": 7,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/audio/test_recording.py",
+          "passed": 39,
+          "elapsed_seconds": 13.11
+        },
+        {
+          "suite": "tests/ui/test_playback_controls.py",
+          "passed": 12,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "suite": "tests/reader/test_live_playback_controls.py",
+          "passed": 6,
+          "elapsed_seconds": 0.99
+        },
+        {
+          "suite": "tests/reader/test_recorded_playback_controls.py",
+          "passed": 6,
+          "elapsed_seconds": 1.01
+        },
+        {
+          "suite": "tests/audio/test_playback_devices.py",
+          "passed": 32,
+          "elapsed_seconds": 0.23
+        },
+        {
+          "suite": "tests/audio/test_recording_monitor.py",
+          "passed": 20,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/ui/test_reader_playback_controls.py",
+          "passed": 5,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "suite": "tests/storage/test_media_conversion_backup.py",
+          "passed": 20,
+          "elapsed_seconds": 5.82
+        },
+        {
+          "suite": "tests/ui/test_media_conversion.py",
+          "passed": 19,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "suite": "tests/audio/test_clip_input_ownership.py",
+          "passed": 8,
+          "elapsed_seconds": 0.81
+        },
+        {
+          "suite": "tests/audio/test_media_conversion.py",
+          "passed": 36,
+          "elapsed_seconds": 7.73
+        },
+        {
+          "suite": "tests/ui/test_audio_effect_editing.py",
+          "passed": 19,
+          "elapsed_seconds": 0.43
+        },
+        {
+          "suite": "tests/audio/test_recording_controls.py",
+          "passed": 35,
+          "elapsed_seconds": 10.88
+        },
+        {
+          "suite": "tests/audio/test_clip_render.py",
+          "passed": 5,
+          "elapsed_seconds": 2.41
+        },
+        {
+          "suite": "tests/ui/test_audio_clips.py",
+          "passed": 9,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/reader/test_live_speech.py",
+          "passed": 47,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "suite": "tests/ui/test_live_reading.py",
+          "passed": 26,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/ui/test_media_overlay.py",
+          "passed": 18,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "suite": "tests/reader/test_publication_state.py",
+          "passed": 19,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/ui/test_reader_appearance.py",
+          "passed": 27,
+          "elapsed_seconds": 0.41
+        },
+        {
+          "suite": "tests/reader/test_appearance.py",
+          "passed": 50,
+          "elapsed_seconds": 0.71
+        },
+        {
+          "suite": "tests/reader/test_pacing.py",
+          "passed": 31,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/reader/test_speech_normalization.py",
+          "passed": 67,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "suite": "tests/reader/test_book_source.py",
+          "passed": 21,
+          "elapsed_seconds": 1.04
+        },
+        {
+          "suite": "tests/ui/test_speech_preparation.py",
+          "passed": 22,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/ui/test_paced_reading.py",
+          "passed": 6,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/audio/test_clip_consolidation.py",
+          "passed": 23,
+          "elapsed_seconds": 6.04
+        },
+        {
+          "suite": "tests/ui/test_speech_preparation_hooks.py",
+          "passed": 13,
+          "elapsed_seconds": 0.48
+        },
+        {
+          "suite": "tests/ui/test_paced_reader_hooks.py",
+          "passed": 6,
+          "elapsed_seconds": 0.42
+        },
+        {
+          "suite": "tests/ui/test_incremental_backup_dialog.py",
+          "passed": 20,
+          "elapsed_seconds": 1.37
+        },
+        {
+          "suite": "tests/sync/test_vault.py",
+          "passed": 49,
+          "elapsed_seconds": 1.2
+        },
+        {
+          "suite": "tests/sync/test_service_commit_boundaries.py",
+          "passed": 15,
+          "elapsed_seconds": 1.91
+        },
+        {
+          "suite": "tests/storage/test_incremental_backup_cli.py",
+          "passed": 4,
+          "elapsed_seconds": 4.83
+        },
+        {
+          "suite": "tests/spelling/test_component.py",
+          "passed": 11,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "suite": "tests/spelling/test_session.py",
+          "passed": 1,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/spelling/test_handlers.py",
+          "passed": 17,
+          "elapsed_seconds": 2.62
+        },
+        {
+          "suite": "tests/storage/test_incremental_backup.py",
+          "passed": 39,
+          "elapsed_seconds": 9.5
+        },
+        {
+          "suite": "tests/spelling/test_reader_hook.py",
+          "passed": 9,
+          "elapsed_seconds": 1.27
+        },
+        {
+          "suite": "tests/storage/test_live_reading_backup.py",
+          "passed": 7,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "suite": "tests/ui/test_audio_native_probe_policy.py",
+          "passed": 13,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/spelling/test_spellcheck.py",
+          "passed": 38,
+          "elapsed_seconds": 5.81
+        },
+        {
+          "suite": "tests/audio/test_publication_fsync.py",
+          "passed": 11,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "suite": "tests/storage/test_optional_backup_roots.py",
+          "passed": 34,
+          "elapsed_seconds": 1.28
+        },
+        {
+          "suite": "tests/ui/test_legacy_studio_import.py",
+          "passed": 6,
+          "elapsed_seconds": 0.46
+        },
+        {
+          "suite": "tests/audio/test_canonical_project_import.py",
+          "passed": 38,
+          "elapsed_seconds": 1.01
+        },
+        {
+          "suite": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "suite": "tests/conversion/test_office_selection.py",
+          "passed": 56,
+          "elapsed_seconds": 0.74
+        },
+        {
+          "suite": "tests/audio/test_model_inventory.py",
+          "passed": 7,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/storage/test_legacy_ui_preferences.py",
+          "passed": 36,
+          "elapsed_seconds": 0.66
+        },
+        {
+          "suite": "tests/audio/test_model_snapshot.py",
+          "passed": 2,
+          "elapsed_seconds": 0.2
+        },
+        {
+          "suite": "tests/storage/test_legacy_state_portability.py",
+          "passed": 28,
+          "elapsed_seconds": 0.52
+        },
+        {
+          "suite": "tests/operations/test_state.py",
+          "passed": 6,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/operations/test_transcription_admission.py",
+          "passed": 12,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/operations/test_heavy_admission.py",
+          "passed": 15,
+          "elapsed_seconds": 0.64
+        },
+        {
+          "suite": "tests/conversion/test_selected_adapters_native.py",
+          "passed": 6,
+          "elapsed_seconds": 3.2
+        },
+        {
+          "suite": "tests/operations/test_facade.py",
+          "passed": 13,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "suite": "tests/ui/test_operations_dialog.py",
+          "passed": 20,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/operations/test_policy.py",
+          "passed": 19,
+          "elapsed_seconds": 0.71
+        },
+        {
+          "suite": "tests/e2e/test_operations_cli.py",
+          "passed": 3,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/storage/test_canonical_common_backup.py",
+          "passed": 37,
+          "elapsed_seconds": 3.53
+        },
+        {
+          "suite": "tests/search/test_federated_pagination.py",
+          "passed": 9,
+          "elapsed_seconds": 1.04
+        },
+        {
+          "suite": "tests/search/test_source_pagination.py",
+          "passed": 20,
+          "elapsed_seconds": 2.58
+        },
+        {
+          "suite": "tests/ui/test_search_paging.py",
+          "passed": 6,
+          "elapsed_seconds": 2.66
+        },
+        {
+          "suite": "tests/e2e/test_search_pages_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 3.88
+        },
+        {
+          "suite": "tests/ingest/test_scan_pagination.py",
+          "passed": 18,
+          "elapsed_seconds": 3.59
+        },
+        {
+          "suite": "tests/storage/test_scan_pages_backup.py",
+          "passed": 6,
+          "elapsed_seconds": 2.09
+        },
+        {
+          "suite": "tests/ui/test_import_scan_pages.py",
+          "passed": 8,
+          "elapsed_seconds": 0.54
+        },
+        {
+          "suite": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "suite": "tests/ingest/test_streamed_text.py",
+          "passed": 28,
+          "elapsed_seconds": 0.83
+        },
+        {
+          "suite": "tests/e2e/test_import_scan_pages.py",
+          "passed": 11,
+          "elapsed_seconds": 3.38
+        },
+        {
+          "suite": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "suite": "tests/ui/test_source_launch.py",
+          "passed": 18,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "suite": "tests/reader/test_export_reconciliation.py",
+          "passed": 20,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/ui/test_source_open_handler.py",
+          "passed": 39,
+          "elapsed_seconds": 0.9
+        },
+        {
+          "suite": "tests/reader/test_export_publication_boundary.py",
+          "passed": 6,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "suite": "tests/ui/test_academic_actions.py",
+          "passed": 59,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/ui/test_catalog_tools_dialog.py",
+          "passed": 43,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/ui/test_academic_library_dialog.py",
+          "passed": 48,
+          "elapsed_seconds": 1.46
+        },
+        {
+          "suite": "tests/ui/test_import_center.py",
+          "passed": 25,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "suite": "tests/ui/test_reading_desk_actions.py",
+          "passed": 33,
+          "elapsed_seconds": 1.31
+        },
+        {
+          "suite": "tests/ui/test_academic_export_handler.py",
+          "passed": 37,
+          "elapsed_seconds": 2.05
+        },
+        {
+          "suite": "tests/ui/probe_catalog_insights_actions.py",
+          "passed": 35,
+          "elapsed_seconds": 2.26
+        },
+        {
+          "suite": "tests/reader/test_streamed_source_view.py",
+          "passed": 8,
+          "elapsed_seconds": 9.01
+        },
+        {
+          "suite": "tests/e2e/test_streamed_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 1.69
+        },
+        {
+          "suite": "tests/ui/test_streamed_import.py",
+          "passed": 7,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "suite": "tests/storage/test_publication_migration.py",
+          "passed": 25,
+          "elapsed_seconds": 1.62
+        },
+        {
+          "suite": "tests/ingest/test_canonical_publication_binding.py",
+          "passed": 6,
+          "elapsed_seconds": 1.66
+        },
+        {
+          "suite": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 8,
+          "elapsed_seconds": 1.16
+        },
+        {
+          "suite": "tests/e2e/test_streamed_source_import.py",
+          "passed": 5,
+          "elapsed_seconds": 14.01
+        },
+        {
+          "suite": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "elapsed_seconds": 20.16
+        },
+        {
+          "suite": "tests/audio/test_engine_profiles.py",
+          "passed": 38,
+          "elapsed_seconds": 0.71
+        },
+        {
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/storage/test_state_json_reader.py",
+          "passed": 34,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "suite": "tests/ui/test_engine_settings.py",
+          "passed": 6,
+          "elapsed_seconds": 0.26
+        },
+        {
+          "suite": "tests/reader/test_scoped_pronunciation.py",
+          "passed": 32,
+          "elapsed_seconds": 1.11
+        },
+        {
+          "suite": "tests/ui/test_pronunciation_preview.py",
+          "passed": 18,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "suite": "tests/reader/test_legacy_reading_import.py",
+          "passed": 55,
+          "elapsed_seconds": 0.36
+        },
+        {
+          "suite": "tests/ingest/test_worker_publication_boundary.py",
+          "passed": 40,
+          "elapsed_seconds": 10.96
+        },
+        {
+          "suite": "tests/ui/test_reading_import.py",
+          "passed": 14,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "suite": "tests/storage/test_legacy_reading_backup.py",
+          "passed": 16,
+          "elapsed_seconds": 1.63
+        },
+        {
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 57,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "suite": "tests/assistant/test_translation_structure.py",
+          "passed": 17,
+          "elapsed_seconds": 1.32
+        },
+        {
+          "suite": "tests/ui/test_translation_structure.py",
+          "passed": 9,
+          "elapsed_seconds": 1.11
+        },
+        {
+          "suite": "tests/test_translation_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 0.65
+        },
+        {
+          "suite": "tests/test_open_existing_library.py",
+          "passed": 4,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "suite": "tests/storage/test_translation_structure_backup.py",
+          "passed": 3,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "elapsed_seconds": 0.71
+        },
+        {
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "elapsed_seconds": 2.35
+        },
+        {
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 1.21
+        },
+        {
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "elapsed_seconds": 3.97
+        },
+        {
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "elapsed_seconds": 7.39
+        },
+        {
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "elapsed_seconds": 2.25
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "elapsed_seconds": 1.82
+        },
+        {
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "elapsed_seconds": 0.32
+        },
+        {
+          "suite": "tests/e2e/test_import_worker_publication.py",
+          "passed": 34,
+          "elapsed_seconds": 28.2
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "elapsed_seconds": 0.39
+        },
+        {
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "elapsed_seconds": 3.17
+        },
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "elapsed_seconds": 2.64
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 2.82
+        },
+        {
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 1.64
+        },
+        {
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "elapsed_seconds": 1.06
+        },
+        {
+          "suite": "tests/audio/test_book_duration_cli.py",
+          "passed": 1,
+          "elapsed_seconds": 2.91
+        },
+        {
+          "suite": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "suite": "tests/storage/test_book_audio_backup.py",
+          "passed": 8,
+          "elapsed_seconds": 2.11
+        },
+        {
+          "suite": "tests/ui/test_book_batch_dialog.py",
+          "passed": 8,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/conversion/test_calibre_selection.py",
+          "passed": 59,
+          "elapsed_seconds": 1.1
+        },
+        {
+          "suite": "tests/conversion/test_calibre_process_ownership.py",
+          "passed": 11,
+          "elapsed_seconds": 0.54
+        },
+        {
+          "suite": "tests/assistant/test_typed_local_tools.py",
+          "passed": 26,
+          "elapsed_seconds": 1.61
+        },
+        {
+          "suite": "tests/assistant/test_scheduling.py",
+          "passed": 24,
+          "elapsed_seconds": 1.16
+        },
+        {
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "elapsed_seconds": 11.55
+        },
+        {
+          "suite": "tests/assistant/test_scheduling_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "suite": "tests/assistant/test_scheduling_handlers.py",
+          "passed": 10,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "suite": "tests/audio/test_measured_book_audio.py",
+          "passed": 15,
+          "elapsed_seconds": 12.65
+        },
+        {
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "suite": "tests/assistant/test_local_llm.py",
+          "passed": 16,
+          "elapsed_seconds": 0.46
+        },
+        {
+          "suite": "tests/assistant/test_planning_handlers.py",
+          "passed": 19,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/assistant/test_planning_runtime.py",
+          "passed": 8,
+          "elapsed_seconds": 0.37
+        },
+        {
+          "suite": "tests/assistant/test_canonical_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 2.13
+        },
+        {
+          "suite": "tests/assistant/test_dialog_lifecycle.py",
+          "passed": 1,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/assistant/test_local_assistant.py",
+          "passed": 26,
+          "elapsed_seconds": 1.54
+        },
+        {
+          "suite": "tests/assistant/test_execution_deadline.py",
+          "passed": 7,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/assistant/test_production_bridge.py",
+          "passed": 4,
+          "elapsed_seconds": 1.51
+        },
+        {
+          "suite": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 5,
+          "elapsed_seconds": 8.44
+        },
+        {
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "suite": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "elapsed_seconds": 0.37
+        },
+        {
+          "suite": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "elapsed_seconds": 0.36
+        },
+        {
+          "suite": "tests/assistant/test_translation.py",
+          "passed": 38,
+          "elapsed_seconds": 1.01
+        },
+        {
+          "suite": "tests/packaging/test_local_audio_setup.py",
+          "passed": 28,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "elapsed_seconds": 2.41
+        },
+        {
+          "suite": "tests/packaging/test_ci_check.py",
+          "passed": 40,
+          "elapsed_seconds": 6.87
+        },
+        {
+          "suite": "tests/audio/test_book_batch.py",
+          "passed": 11,
+          "elapsed_seconds": 19.72
+        },
+        {
+          "suite": "tests/loopback/test_local_planning.py",
+          "passed": 14,
+          "elapsed_seconds": 7.69
+        },
+        {
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 31,
+          "elapsed_seconds": 1.26
+        }
+      ],
+      "cases_across_observed_rows": 4087,
+      "conclusion": "success"
+    },
+    {
+      "key": "bibliography",
+      "job_id": 140991181394,
+      "log": {
+        "bytes": 410341,
+        "sha256": "1b97f40223f37d895d58ffcfadb59259d84e36b4b7365881890e955550f023b6"
+      },
+      "lines": [
+        "PASS: tests/research/test_bibtex_import.py: junit_passed=68, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.94\r",
+        "PASS: tests/research/test_csl_author_boundaries.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.62\r",
+        "PASS: tests/citations/test_custom_csl.py: junit_passed=132, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.55\r",
+        "PASS: tests/citations/test_csl.py: junit_passed=79, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=45.69\r",
+        "PASS: tests/citations/test_custom_workbench.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.73\r",
+        "PASS: tests/ui/test_citation_styles_jobs.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58\r",
+        "tests/ui/test_academic_library_dialog.py::test_import_dialog_selection_is_explicit_and_failed_batch_is_atomic PASSED [ 25%]\r",
+        "PASS: tests/ui/test_academic_library_dialog.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.89\r",
+        "PASS: tests/ui/test_academic_actions.py: junit_passed=59, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.05\r",
+        "PASS: tests/ui/test_academic_export_handler.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=31.38\r",
+        "PASS: tests/catalog/test_bibliography.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.05\r",
+        "PASS: tests/catalog/test_reference_exchange.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31\r",
+        "PASS: tests/ingest/test_import_replay_identity.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.34\r",
+        "PASS: tests/ingest/test_txt_replay_registration.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.58\r",
+        "PASS: tests/reader/test_export_no_clobber.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.12\r",
+        "tests/reader/test_file_export.py::test_failed_export_preserves_existing_file_and_cleans_temporary[fsync] PASSED [ 33%]\r",
+        "tests/reader/test_file_export.py::test_failed_export_preserves_existing_file_and_cleans_temporary[replace] PASSED [ 35%]\r",
+        "0.02s call     tests/reader/test_file_export.py::test_failed_export_preserves_existing_file_and_cleans_temporary[replace]\r",
+        "PASS: tests/reader/test_file_export.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.80\r",
+        "tests/reader/test_export_change_time.py::test_failed_native_open_does_not_query_or_close_an_invalid_handle PASSED [ 50%]\r",
+        "tests/reader/test_export_change_time.py::test_failed_native_query_closes_its_handle_without_falling_back PASSED [ 54%]\r",
+        "PASS: tests/reader/test_export_change_time.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56\r",
+        "tests/reader/test_binary_file_export.py::test_binary_failed_publication_preserves_previous_document[fsync] PASSED [  8%]\r",
+        "tests/reader/test_binary_file_export.py::test_binary_failed_publication_preserves_previous_document[replace] PASSED [ 11%]\r",
+        "0.02s call     tests/reader/test_binary_file_export.py::test_binary_failed_publication_preserves_previous_document[replace]\r",
+        "PASS: tests/reader/test_binary_file_export.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77\r",
+        "PASS: tests/reader/test_academic_documents.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.08\r",
+        "PASS: tests/reader/test_bibliographic_locators.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.27\r",
+        "PASS: tests/reader/test_evidence_export.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28\r",
+        "PASS: tests/storage/test_academic_migration.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.80\r",
+        "PASS: tests/e2e/test_academic_workflow.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.78\r",
+        "PASS: tests/e2e/test_academic_workflows.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.17\r",
+        "PASS: tests/e2e/test_academic_document_export.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.12\r",
+        "tests/e2e/test_export_destination.py::test_failed_export_preserves_existing_output_and_library PASSED [ 71%]\r",
+        "0.72s setup    tests/e2e/test_export_destination.py::test_failed_export_preserves_existing_output_and_library\r",
+        "PASS: tests/e2e/test_export_destination.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.97\r",
+        "tests/research/test_academic_library.py::test_failed_later_insert_rolls_back_whole_selected_batch PASSED [ 40%]\r",
+        "PASS: tests/research/test_academic_library.py: junit_passed=107, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=209.95\r",
+        "PASS: tests/citations/test_bibliography_workbench.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=261.14\r",
+        "Required suites complete: 27; passed=27; failed=0\r"
+      ],
+      "observed_json": [
+        {
+          "keys": [
+            "checks",
+            "custom_style_file_choice",
+            "export_file_choice",
+            "installed_modules",
+            "installer",
+            "manual_keyboard",
+            "native_clipboard",
+            "native_custom_style",
+            "native_export_format",
+            "native_file_pickers",
+            "native_keyboard",
+            "native_overwrite_accessible_focus",
+            "native_overwrite_confirmation",
+            "nvda",
+            "platform",
+            "python",
+            "result",
+            "service_exports",
+            "style",
+            "wx"
+          ],
+          "status": "PASS",
+          "checks": 108
+        }
+      ],
+      "whole_rows": [
+        {
+          "suite": "tests/research/test_bibtex_import.py",
+          "passed": 68,
+          "elapsed_seconds": 6.94
+        },
+        {
+          "suite": "tests/research/test_csl_author_boundaries.py",
+          "passed": 20,
+          "elapsed_seconds": 9.62
+        },
+        {
+          "suite": "tests/citations/test_custom_csl.py",
+          "passed": 132,
+          "elapsed_seconds": 1.55
+        },
+        {
+          "suite": "tests/citations/test_csl.py",
+          "passed": 79,
+          "elapsed_seconds": 45.69
+        },
+        {
+          "suite": "tests/citations/test_custom_workbench.py",
+          "passed": 20,
+          "elapsed_seconds": 2.73
+        },
+        {
+          "suite": "tests/ui/test_citation_styles_jobs.py",
+          "passed": 26,
+          "elapsed_seconds": 0.58
+        },
+        {
+          "suite": "tests/ui/test_academic_library_dialog.py",
+          "passed": 48,
+          "elapsed_seconds": 11.89
+        },
+        {
+          "suite": "tests/ui/test_academic_actions.py",
+          "passed": 59,
+          "elapsed_seconds": 1.05
+        },
+        {
+          "suite": "tests/ui/test_academic_export_handler.py",
+          "passed": 37,
+          "elapsed_seconds": 31.38
+        },
+        {
+          "suite": "tests/catalog/test_bibliography.py",
+          "passed": 39,
+          "elapsed_seconds": 8.05
+        },
+        {
+          "suite": "tests/catalog/test_reference_exchange.py",
+          "passed": 64,
+          "elapsed_seconds": 0.31
+        },
+        {
+          "suite": "tests/ingest/test_import_replay_identity.py",
+          "passed": 24,
+          "elapsed_seconds": 23.34
+        },
+        {
+          "suite": "tests/ingest/test_txt_replay_registration.py",
+          "passed": 5,
+          "elapsed_seconds": 5.58
+        },
+        {
+          "suite": "tests/reader/test_export_no_clobber.py",
+          "passed": 38,
+          "elapsed_seconds": 15.12
+        },
+        {
+          "suite": "tests/reader/test_file_export.py",
+          "passed": 54,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "suite": "tests/reader/test_export_change_time.py",
+          "passed": 24,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/reader/test_binary_file_export.py",
+          "passed": 35,
+          "elapsed_seconds": 0.77
+        },
+        {
+          "suite": "tests/reader/test_academic_documents.py",
+          "passed": 41,
+          "elapsed_seconds": 3.08
+        },
+        {
+          "suite": "tests/reader/test_bibliographic_locators.py",
+          "passed": 6,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "suite": "tests/reader/test_evidence_export.py",
+          "passed": 40,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "suite": "tests/storage/test_academic_migration.py",
+          "passed": 32,
+          "elapsed_seconds": 15.8
+        },
+        {
+          "suite": "tests/e2e/test_academic_workflow.py",
+          "passed": 6,
+          "elapsed_seconds": 3.78
+        },
+        {
+          "suite": "tests/e2e/test_academic_workflows.py",
+          "passed": 4,
+          "elapsed_seconds": 5.17
+        },
+        {
+          "suite": "tests/e2e/test_academic_document_export.py",
+          "passed": 10,
+          "elapsed_seconds": 12.12
+        },
+        {
+          "suite": "tests/e2e/test_export_destination.py",
+          "passed": 7,
+          "elapsed_seconds": 5.97
+        },
+        {
+          "suite": "tests/research/test_academic_library.py",
+          "passed": 107,
+          "elapsed_seconds": 209.95
+        },
+        {
+          "suite": "tests/citations/test_bibliography_workbench.py",
+          "passed": 37,
+          "elapsed_seconds": 261.14
+        }
+      ],
+      "cases_across_observed_rows": 1062,
+      "conclusion": "success"
+    },
+    {
+      "key": "trusted-linux",
+      "job_id": 140991181089,
+      "log": {
+        "bytes": 103789,
+        "sha256": "2aaf9f61b94beadd2d96ea0d9078d6b78d6fe94b39c3cd334e2b342f30dda82b"
+      },
+      "lines": [
+        "PASS: tests/security/test_anchor_locking.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61",
+        "PASS: tests/security/test_canonical_boundary.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79",
+        "PASS: tests/security/test_controller.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.96",
+        "PASS: tests/security/test_entitlements.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "PASS: tests/security/test_independent_review_boundaries.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38",
+        "PASS: tests/security/test_idle_renewal.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.65",
+        "PASS: tests/security/test_publication_integrity.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44",
+        "tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets PASSED [ 60%]",
+        "0.01s call     tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets",
+        "PASS: tests/security/test_refresh.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35",
+        "PASS: tests/security/test_updates.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52",
+        "tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup PASSED [  9%]",
+        "tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate PASSED [100%]",
+        "0.08s call     tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup",
+        "PASS: tests/security/test_installation.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.55",
+        "tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  9%]",
+        "tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 50%]",
+        "tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 53%]",
+        "tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 83%]",
+        "PASS: tests/ui/test_desktop_handlers.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.19",
+        "Required suites complete: 11; passed=11; failed=0"
+      ],
+      "observed_json": [],
+      "whole_rows": [
+        {
+          "suite": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "suite": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "elapsed_seconds": 0.79
+        },
+        {
+          "suite": "tests/security/test_controller.py",
+          "passed": 10,
+          "elapsed_seconds": 0.96
+        },
+        {
+          "suite": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "suite": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "elapsed_seconds": 0.65
+        },
+        {
+          "suite": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "suite": "tests/security/test_refresh.py",
+          "passed": 5,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "suite": "tests/security/test_updates.py",
+          "passed": 23,
+          "elapsed_seconds": 0.52
+        },
+        {
+          "suite": "tests/security/test_installation.py",
+          "passed": 21,
+          "elapsed_seconds": 1.55
+        },
+        {
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "elapsed_seconds": 2.19
+        }
+      ],
+      "cases_across_observed_rows": 217,
+      "conclusion": "success"
+    },
+    {
+      "key": "trusted-windows",
+      "job_id": 140991181384,
+      "log": {
+        "bytes": 114061,
+        "sha256": "00f5ff6488c38cf21253646eb6b1a036a933c0d3dee0c5c570c6f00f1c28fc8f"
+      },
+      "lines": [
+        "PASS: tests/security/test_anchor_locking.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.42\r",
+        "PASS: tests/security/test_controller.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.94\r",
+        "PASS: tests/security/test_canonical_boundary.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.06\r",
+        "PASS: tests/security/test_entitlements.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.80\r",
+        "PASS: tests/security/test_independent_review_boundaries.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.20\r",
+        "PASS: tests/security/test_idle_renewal.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.94\r",
+        "PASS: tests/security/test_publication_integrity.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.61\r",
+        "tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets PASSED [ 60%]\r",
+        "0.13s call     tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets\r",
+        "PASS: tests/security/test_refresh.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.28\r",
+        "PASS: tests/security/test_updates.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.64\r",
+        "tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  9%]\r",
+        "tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 50%]\r",
+        "tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 53%]\r",
+        "tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 83%]\r",
+        "PASS: tests/ui/test_desktop_handlers.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.97\r",
+        "tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup PASSED [  9%]\r",
+        "tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate PASSED [100%]\r",
+        "0.95s setup    tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate\r",
+        "0.89s call     tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup\r",
+        "PASS: tests/security/test_installation.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.72\r",
+        "Required suites complete: 11; passed=11; failed=0\r",
+        "PASS: tests/security/test_windows_vault.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50\r",
+        "Required suites complete: 1; passed=1; failed=0\r"
+      ],
+      "observed_json": [
+        {
+          "keys": [
+            "status",
+            "checks",
+            "nvda",
+            "production_authority",
+            "production_installer_upgrade",
+            "ui_module"
+          ],
+          "status": "PASS",
+          "checks": 10
+        }
+      ],
+      "whole_rows": [
+        {
+          "suite": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "elapsed_seconds": 1.42
+        },
+        {
+          "suite": "tests/security/test_controller.py",
+          "passed": 10,
+          "elapsed_seconds": 1.94
+        },
+        {
+          "suite": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "elapsed_seconds": 2.06
+        },
+        {
+          "suite": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "elapsed_seconds": 1.8
+        },
+        {
+          "suite": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "elapsed_seconds": 1.2
+        },
+        {
+          "suite": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "elapsed_seconds": 1.94
+        },
+        {
+          "suite": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "elapsed_seconds": 1.61
+        },
+        {
+          "suite": "tests/security/test_refresh.py",
+          "passed": 5,
+          "elapsed_seconds": 1.28
+        },
+        {
+          "suite": "tests/security/test_updates.py",
+          "passed": 23,
+          "elapsed_seconds": 2.64
+        },
+        {
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "elapsed_seconds": 5.97
+        },
+        {
+          "suite": "tests/security/test_installation.py",
+          "passed": 21,
+          "elapsed_seconds": 13.72
+        },
+        {
+          "suite": "tests/security/test_windows_vault.py",
+          "passed": 1,
+          "elapsed_seconds": 0.5
+        }
+      ],
+      "cases_across_observed_rows": 218,
+      "conclusion": "success"
+    },
+    {
+      "key": "publication",
+      "job_id": 140991180630,
+      "log": {
+        "bytes": 101351,
+        "sha256": "00617664331b8a5308009367bf65787f83393a9db198281aaadbd81b29bd446a"
+      },
+      "lines": [
+        "tests/audio/test_publication_acceptance.py::test_zero_or_forged_success_cannot_satisfy_checker_gate[failed-process] PASSED [ 53%]\r",
+        "PASS: tests/audio/test_publication_acceptance.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.27\r",
+        "Required suites complete: 1; passed=1; failed=0\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r"
+      ],
+      "observed_json": [],
+      "whole_rows": [
+        {
+          "suite": "tests/audio/test_publication_acceptance.py",
+          "passed": 13,
+          "elapsed_seconds": 1.27
+        }
+      ],
+      "cases_across_observed_rows": 13,
+      "conclusion": "success"
+    },
+    {
+      "key": "v3-linux",
+      "job_id": 140991167743,
+      "log": {
+        "bytes": 304124,
+        "sha256": "a331b67f5a85df6b0d437310f1e4238826f18251003f2c479bb763de34aece89"
+      },
+      "lines": [
+        "PASS: tests/packaging/test_offline_runtime_policy.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66",
+        "PASS: tests/assistant/test_backup_receipt.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.90",
+        "tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 31%]",
+        "PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.17",
+        "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.03",
+        "PASS: tests/e2e/test_source_file.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.36",
+        "PASS: tests/assistant/test_workflow_template_handlers.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.76",
+        "PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.59",
+        "PASS: tests/audio/test_book_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36",
+        "tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]",
+        "tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]",
+        "tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]",
+        "0.07s setup    tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission",
+        "0.07s setup    tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed]",
+        "PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.15",
+        "tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]",
+        "PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.89",
+        "PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.82",
+        "PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.27",
+        "PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38",
+        "PASS: tests/ui/test_measured_book_dialog.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61",
+        "PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.04",
+        "PASS: tests/assistant/test_transcription_tool.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.28",
+        "PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.54",
+        "PASS: tests/e2e/test_large_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.71",
+        "PASS: tests/e2e/test_large_source_fixture.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.49",
+        "PASS: tests/storage/test_large_source_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.70",
+        "PASS: tests/ui/test_backup_capacity.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25",
+        "PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 50%]",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 55%]",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 72%]",
+        "0.43s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed",
+        "PASS: tests/packaging/test_ci_check.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.27",
+        "Required suites complete: 23; passed=23; failed=0",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/packaging/test_offline_runtime_policy.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/assistant/test_backup_receipt.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 31%]",
+        "PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.02",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/e2e/test_source_file.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.76",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.25",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/assistant/test_workflow_template_handlers.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/audio/test_book_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.66",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]",
+        "tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]",
+        "tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]",
+        "PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]",
+        "0.09s call     tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success",
+        "PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.92",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.81",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/ui/test_measured_book_dialog.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/assistant/test_transcription_tool.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.12",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.07",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.51",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/e2e/test_large_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.66",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/e2e/test_large_source_fixture.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/ui/test_backup_capacity.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.26",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/storage/test_large_source_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.68",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.91",
+        "Required suites complete: 22; passed=22; failed=0",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/loopback/test_local_planning.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.68",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files",
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.29",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "observed_json": [],
+      "whole_rows": [
+        {
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "elapsed_seconds": 0.66
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "elapsed_seconds": 0.9
+        },
+        {
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "elapsed_seconds": 2.17
+        },
+        {
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "elapsed_seconds": 3.03
+        },
+        {
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "elapsed_seconds": 3.36
+        },
+        {
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "elapsed_seconds": 0.76
+        },
+        {
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "elapsed_seconds": 2.59
+        },
+        {
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 1.36
+        },
+        {
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "elapsed_seconds": 2.15
+        },
+        {
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "elapsed_seconds": 3.89
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "elapsed_seconds": 1.82
+        },
+        {
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "elapsed_seconds": 3.04
+        },
+        {
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "elapsed_seconds": 8.28
+        },
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "elapsed_seconds": 2.54
+        },
+        {
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 1.71
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "elapsed_seconds": 0.49
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 2.7
+        },
+        {
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "elapsed_seconds": 0.99
+        },
+        {
+          "suite": "tests/packaging/test_ci_check.py",
+          "passed": 40,
+          "elapsed_seconds": 6.27
+        },
+        {
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "elapsed_seconds": 0.58
+        },
+        {
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "elapsed_seconds": 1.76
+        },
+        {
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "elapsed_seconds": 2.25
+        },
+        {
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 1.36
+        },
+        {
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "elapsed_seconds": 2.66
+        },
+        {
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "elapsed_seconds": 2.23
+        },
+        {
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "elapsed_seconds": 3.92
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "elapsed_seconds": 1.81
+        },
+        {
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "elapsed_seconds": 0.48
+        },
+        {
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "elapsed_seconds": 8.12
+        },
+        {
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "elapsed_seconds": 3.07
+        },
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "elapsed_seconds": 2.51
+        },
+        {
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 1.66
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "elapsed_seconds": 0.26
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 2.68
+        },
+        {
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "elapsed_seconds": 0.91
+        },
+        {
+          "suite": "tests/loopback/test_local_planning.py",
+          "passed": 14,
+          "elapsed_seconds": 7.68
+        },
+        {
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 31,
+          "elapsed_seconds": 1.29
+        }
+      ],
+      "cases_across_observed_rows": 1017,
+      "conclusion": "success"
+    },
+    {
+      "key": "v3-windows",
+      "job_id": 140991167936,
+      "log": {
+        "bytes": 303457,
+        "sha256": "792efd687dbae7cb2f07e46a7026d6dc094ed5cba3903e1b4c9946ccfd43e7be"
+      },
+      "lines": [
+        "PASS: tests/packaging/test_offline_runtime_policy.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.28\r",
+        "PASS: tests/assistant/test_backup_receipt.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.80\r",
+        "tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 31%]\r",
+        "PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.06\r",
+        "PASS: tests/e2e/test_source_file.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.41\r",
+        "PASS: tests/assistant/test_workflow_template_handlers.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.22\r",
+        "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=29.33\r",
+        "PASS: tests/audio/test_book_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.66\r",
+        "PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=44.95\r",
+        "tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]\r",
+        "tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]\r",
+        "tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]\r",
+        "PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.14\r",
+        "tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]\r",
+        "PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=46.23\r",
+        "PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.47\r",
+        "PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58\r",
+        "PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75\r",
+        "PASS: tests/ui/test_measured_book_dialog.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.72\r",
+        "PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.80\r",
+        "PASS: tests/assistant/test_transcription_tool.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=87.47\r",
+        "PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=36.20\r",
+        "PASS: tests/e2e/test_large_source_fixture.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.41\r",
+        "PASS: tests/e2e/test_large_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.62\r",
+        "PASS: tests/ui/test_backup_capacity.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42\r",
+        "PASS: tests/storage/test_large_source_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.08\r",
+        "PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.50\r",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 50%]\r",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 55%]\r",
+        "tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 72%]\r",
+        "0.71s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed\r",
+        "0.47s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites\r",
+        "PASS: tests/packaging/test_ci_check.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.39\r",
+        "Required suites complete: 23; passed=23; failed=0\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/packaging/test_offline_runtime_policy.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.22\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/assistant/test_backup_receipt.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.81\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 31%]\r",
+        "PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.05\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/e2e/test_source_file.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.97\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=29.38\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/assistant/test_workflow_template_handlers.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.45\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/audio/test_book_cli.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.91\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=46.03\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]\r",
+        "tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]\r",
+        "tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]\r",
+        "PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.31\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "tests/audio/test_managed_playback_queue.py::test_failed_replacement_preserves_prior_state_and_never_reports_success PASSED [ 25%]\r",
+        "PASS: tests/audio/test_managed_playback_queue.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=46.38\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/storage/test_legacy_playlist_backup.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.56\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/ui/test_legacy_playlist_controls.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/storage/test_legacy_playlist_acceptance.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/ui/test_measured_book_dialog.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.80\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.89\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/assistant/test_transcription_tool.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=88.08\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/e2e/test_large_import_cli.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.14\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/audio/test_legacy_playlist.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=37.58\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/storage/test_large_source_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.78\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/e2e/test_large_source_fixture.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.70\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/ui/test_backup_capacity.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/ui/test_large_source_import.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.69\r",
+        "Required suites complete: 22; passed=22; failed=0\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/loopback/test_local_planning.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.56\r",
+        "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files\r",
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.50\r",
+        "Required suites complete: 2; passed=2; failed=0\r"
+      ],
+      "observed_json": [],
+      "whole_rows": [
+        {
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "elapsed_seconds": 1.28
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "elapsed_seconds": 2.8
+        },
+        {
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "elapsed_seconds": 11.06
+        },
+        {
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "elapsed_seconds": 25.41
+        },
+        {
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "elapsed_seconds": 5.22
+        },
+        {
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "elapsed_seconds": 29.33
+        },
+        {
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 7.66
+        },
+        {
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "elapsed_seconds": 44.95
+        },
+        {
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "elapsed_seconds": 23.14
+        },
+        {
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "elapsed_seconds": 46.23
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "elapsed_seconds": 15.47
+        },
+        {
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "elapsed_seconds": 0.58
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "elapsed_seconds": 3.72
+        },
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "elapsed_seconds": 6.8
+        },
+        {
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "elapsed_seconds": 87.47
+        },
+        {
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "elapsed_seconds": 36.2
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "elapsed_seconds": 1.41
+        },
+        {
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 4.62
+        },
+        {
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "elapsed_seconds": 0.42
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 18.08
+        },
+        {
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "elapsed_seconds": 3.5
+        },
+        {
+          "suite": "tests/packaging/test_ci_check.py",
+          "passed": 40,
+          "elapsed_seconds": 12.39
+        },
+        {
+          "suite": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 3,
+          "elapsed_seconds": 1.22
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt.py",
+          "passed": 30,
+          "elapsed_seconds": 1.81
+        },
+        {
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "elapsed_seconds": 10.05
+        },
+        {
+          "suite": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "elapsed_seconds": 25.97
+        },
+        {
+          "suite": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "elapsed_seconds": 29.38
+        },
+        {
+          "suite": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21,
+          "elapsed_seconds": 5.45
+        },
+        {
+          "suite": "tests/audio/test_book_cli.py",
+          "passed": 11,
+          "elapsed_seconds": 7.91
+        },
+        {
+          "suite": "tests/assistant/test_workflow_templates.py",
+          "passed": 43,
+          "elapsed_seconds": 46.03
+        },
+        {
+          "suite": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20,
+          "elapsed_seconds": 23.31
+        },
+        {
+          "suite": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56,
+          "elapsed_seconds": 46.38
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "elapsed_seconds": 15.56
+        },
+        {
+          "suite": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "elapsed_seconds": 0.73
+        },
+        {
+          "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "elapsed_seconds": 0.81
+        },
+        {
+          "suite": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7,
+          "elapsed_seconds": 3.8
+        },
+        {
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "elapsed_seconds": 6.89
+        },
+        {
+          "suite": "tests/assistant/test_transcription_tool.py",
+          "passed": 40,
+          "elapsed_seconds": 88.08
+        },
+        {
+          "suite": "tests/e2e/test_large_import_cli.py",
+          "passed": 8,
+          "elapsed_seconds": 5.14
+        },
+        {
+          "suite": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "elapsed_seconds": 37.58
+        },
+        {
+          "suite": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "elapsed_seconds": 18.78
+        },
+        {
+          "suite": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "elapsed_seconds": 1.7
+        },
+        {
+          "suite": "tests/ui/test_backup_capacity.py",
+          "passed": 6,
+          "elapsed_seconds": 0.47
+        },
+        {
+          "suite": "tests/ui/test_large_source_import.py",
+          "passed": 9,
+          "elapsed_seconds": 3.69
+        },
+        {
+          "suite": "tests/loopback/test_local_planning.py",
+          "passed": 14,
+          "elapsed_seconds": 10.56
+        },
+        {
+          "suite": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 31,
+          "elapsed_seconds": 10.5
+        }
+      ],
+      "cases_across_observed_rows": 1017,
+      "conclusion": "success"
+    }
+  ],
+  "notes": [
+    "Linux's181 main source wholes and two separate loopback wholes are all complete; total observed cases4087 includes45 loopback cases.",
+    "Both V3 jobs complete23 source,22 installed and two separate loopback suites, with388 exact installed package files.",
+    "The Windows command/draft job passes ten portable suites and its earlier native forms, then fails native transcription. Its status remains FAILED; later steps are not inferred.",
+    "Integrated full desktop, actual SAPI/audio, standard A-to-B and encrypted-transfer results are outside this partial closed-job snapshot."
+  ],
+  "qualification": "These are actual O results only. Neither successor acceptance nor physical audio/NVDA/private provider/model quality is inferred."
+}

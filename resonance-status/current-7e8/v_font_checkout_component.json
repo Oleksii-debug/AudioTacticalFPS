@@ -1,0 +1,510 @@
+{
+  "schema": "carr-font-prerequisite-checkout-candidate/1",
+  "status": "STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+  "base_tree": "358d58b287602f8f646770d43ede1c22c47b7ecf",
+  "actual_receipt": "2dd6efd88cb4c375a5d7bc3889025463c38f1be6",
+  "changes": [
+    {
+      "path": ".github/scripts/.gitattributes",
+      "before": null,
+      "after": "79ee9cbdca433dcd1209db0bbcf21e79757c8a70",
+      "content": "carr_prepare_test_font.py -text\n",
+      "sha256": "1607ac24baaa5b69b571b566d26d1056e4d94ac7d8bf09cec3998e7fafa846bf",
+      "bytes": 32,
+      "inverse": "Remove this newly added attribute file. The font and every workflow/product/test blob remain unchanged."
+    }
+  ],
+  "scope": "Only this already hash-pinned CI prerequisite's checkout line endings are disabled, using the same -text policy as carr-library/.gitattributes.",
+  "unchanged": {
+    "font": "a134a391fde47153d69dfed52da8df61965818de",
+    "workflow": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+    "case_count_per_mode_per_os": 489,
+    "whole_count": 20,
+    "functions": 241,
+    "packaged_python": 409,
+    "deadlines": true,
+    "all_hash_assertions": true
+  },
+  "causal_boundary": "The new .github/scripts font prerequisite is outside that -text scope, so checkout end-of-line conversion is a plausible concrete boundary. The failed guard did not print the actual working-file digest, line endings or Git core.autocrlf setting; no exact CRLF cause is claimed.",
+  "primary_reference": "https://git-scm.com/docs/gitattributes",
+  "ref_changes": false,
+  "supersedes": "2513a66584fb618e4920a71a804f2f35de25199a",
+  "observed_failure_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+  "base_proof": {
+    "tree_fetched": true,
+    "truncated": false,
+    "font_and_workflow_byte_identical_to_observed_T": true,
+    "new_attribute_path_absent": true,
+    "all_existing_script_bytes_unchanged": true
+  },
+  "consumer_scan": {
+    "scope": "Every .yml/.yaml/.py/.ps1/.sh/.toml blob under current U .github/, carr-library/scripts/ and carr-library/packaging/. No historical evidence records included.",
+    "files": 109,
+    "failed_reads": 0,
+    "needles": [
+      "carr_prepare_test_font",
+      "a134a391fde47153d69dfed52da8df61965818de"
+    ],
+    "index_sha256": "04e58058c4b5a882a67e84f4415e474d69804c1f01e19ec087684cecaa283ef1",
+    "entries": [
+      {
+        "path": ".github/scripts/carr_prepare_test_font.py",
+        "sha": "a134a391fde47153d69dfed52da8df61965818de"
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "bec478a3ea75693280f957012275ba92d16da9ae"
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply-native.yml",
+        "sha": "2652e00e4b8c887d5f1688dafe5ef07122e0790e"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply.yml",
+        "sha": "afc06daca7ca29b7c8d7f593692ef479ba537241"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "sha": "7e42a6188b2ea8efd60cd772102f6fb637800d3c"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-interface.yml",
+        "sha": "542b853e75226f6068011858c661b2615e45a887"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-language.yml",
+        "sha": "c9ffc9da339c91c32de9b3f45a177dbe7788d300"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-markers.yml",
+        "sha": "57cbbee991204ae19180fcc1f47c3169d8e83a59"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "sha": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "sha": "fcaabfe198c70743209dcf7b17fd488080715b92"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "sha": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "sha": "7448ebac590af9f642df07cb3cf19ee159763020"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-studio.yml",
+        "sha": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "2f7414639fc23a7023eca518f3e47ead6dc685da"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+        "sha": "6f8b7bea8056c8642ee3c219237dab6955629d61"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-word.yml",
+        "sha": "8872048f7ff085721521d3c144915a2934c5f2b5"
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "558c06dd145b6356e2035d29792291360e4d8561"
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "fb64c7dc21edaab63e600303ce764399bbf556b6"
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "612f4c43a7db8f751a87084f7008cabdc216deee"
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "176ff0a3d820bf2082bce26979c1e6b4c834ed16"
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462"
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07"
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb"
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "d3e20de41bdf8d155cb16c447a6298270426e512"
+      },
+      {
+        "path": "carr-library/packaging/add_native_runtime.py",
+        "sha": "f294be258b79774ab7ebcc1dc8fdad3c39194cea"
+      },
+      {
+        "path": "carr-library/packaging/add_trusted_client.py",
+        "sha": "151cf99ef7373f068c0eec12e53d9e5998382ef2"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "sha": "2c25df88854cc0645906349650976fab1304f0b8"
+      },
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "sha": "6b105aee0643d3afcac8342a067960d4f30d25ef"
+      },
+      {
+        "path": "carr-library/packaging/install_windows.py",
+        "sha": "e3e7dacdf7cabb8041813525d3749a7572c114ea"
+      },
+      {
+        "path": "carr-library/packaging/model_bundle.py",
+        "sha": "5533046bd42cd10af74cd3ea028553c59ead832d"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/build_launcher.py",
+        "sha": "beb1c95f9ec999be261bda1c38593a4f849525d0"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/build_msvc.ps1",
+        "sha": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+        "sha": "5f34976bad8376469decfc5cfc5a00c5f13eec9e"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_pe.py",
+        "sha": "6dc2708791108b9ebf4656e3f8480945e337d10b"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_windows.py",
+        "sha": "8c27c4d79a411a5c550e114d8978e0d08746ee76"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/windows_ci_steps.yml",
+        "sha": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a"
+      },
+      {
+        "path": "carr-library/packaging/offline_pdf_smoke.py",
+        "sha": "58d007760e9ae99deea02ddd59efcb11ac74e8e6"
+      },
+      {
+        "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+        "sha": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8"
+      },
+      {
+        "path": "carr-library/packaging/prepare_native_runtime.py",
+        "sha": "ecb65fdbadf8ef8528df4532a01afc3c9e970047"
+      },
+      {
+        "path": "carr-library/packaging/prepare_windows_ocr.py",
+        "sha": "f663d828e8c17fcfe622bef53d9b1c579b2541b3"
+      },
+      {
+        "path": "carr-library/packaging/runtime_layout.py",
+        "sha": "0310bfcdb5d0ff29daad750887d285962b9a3469"
+      },
+      {
+        "path": "carr-library/packaging/setup_local_audio.py",
+        "sha": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf"
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "sha": "478de248451d59a44b35784eb808fb2974f0af67"
+      },
+      {
+        "path": "carr-library/packaging/uv_sbom_smoke.py",
+        "sha": "8077ada90c40d9cc4246eb3a293990f983c95e88"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/build_setup.py",
+        "sha": "7546c3c8b2601a5099143ab1d2231a3c02fd704b"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/create_update_target.py",
+        "sha": "347846c571030fb30ee809562985ab643c644b6b"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "sha": "61ce446587afc47802c7a375f5623aad69def497"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+        "sha": "8222437089386c87599299d45bf4ea2ce84f2db9"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+        "sha": "8cea4156701529e227e8fb2d48189e4b3e648751"
+      },
+      {
+        "path": "carr-library/packaging/windows_wheelhouse.py",
+        "sha": "86a8ea2b4a4d533d6e454f4477b7c75665292985"
+      },
+      {
+        "path": "carr-library/scripts/benchmark_library_corpus.py",
+        "sha": "05a336c7eada7766b7aa500568818605b256d239"
+      },
+      {
+        "path": "carr-library/scripts/benchmark_search_scope_native.py",
+        "sha": "db5c94db95b4ed968035eb991b1741a026764ad0"
+      },
+      {
+        "path": "carr-library/scripts/benchmark_semantic_cache.py",
+        "sha": "898b05e37b5a50c018567e35c44ef71f1393535d"
+      },
+      {
+        "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+        "sha": "497549f2aead724fc42231594578a6476e69a180"
+      },
+      {
+        "path": "carr-library/scripts/ci_audio_check.py",
+        "sha": "3ef73f2932b3d4df0294117a09aae38e0584e04f"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "4d083f01560f9a90d409a8d1d78e00a664b08751"
+      },
+      {
+        "path": "carr-library/scripts/current_calibre_acceptance.py",
+        "sha": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f"
+      },
+      {
+        "path": "carr-library/scripts/current_office_acceptance.py",
+        "sha": "49b391b9c045a6dc95a808b05dd736b785c06086"
+      },
+      {
+        "path": "carr-library/scripts/daisy_schema_acceptance.py",
+        "sha": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e"
+      },
+      {
+        "path": "carr-library/scripts/epubcheck_acceptance.py",
+        "sha": "b80af61269d6c4ca6229ce9ea7a13a8973717db0"
+      },
+      {
+        "path": "carr-library/scripts/installed_sync_probe.py",
+        "sha": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987"
+      },
+      {
+        "path": "carr-library/scripts/large_source_acceptance.py",
+        "sha": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+      },
+      {
+        "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+        "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905"
+      },
+      {
+        "path": "carr-library/scripts/long_audio_benchmark.py",
+        "sha": "46db08e036f089cb3727999249ab5375b5b99c8f"
+      },
+      {
+        "path": "carr-library/scripts/ocr_catalog_smoke.py",
+        "sha": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2"
+      },
+      {
+        "path": "carr-library/scripts/prepare_current_office_runtime.py",
+        "sha": "c8d14e0086509728f65e4ee64cda414cc7a3a62e"
+      },
+      {
+        "path": "carr-library/scripts/prepare_current_selected_runtime.py",
+        "sha": "60a8559e7ce34f568d05806947fe64e01cc9ce76"
+      },
+      {
+        "path": "carr-library/scripts/prepare_supplied_asr.py",
+        "sha": "d22d172ee6904097b2ffc1cebeed03fc5bda580e"
+      },
+      {
+        "path": "carr-library/scripts/repack_spellcheck.py",
+        "sha": "bef41d77b934540e37ad64624f69279d15a3c802"
+      },
+      {
+        "path": "carr-library/scripts/verify_offline.py",
+        "sha": "d84f633f904f80edd63650c3b692280487732bf6"
+      },
+      {
+        "path": "carr-library/scripts/windows_academic_smoke.py",
+        "sha": "5c15a13059193578a785ab977918a90626d1b5e0"
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+        "sha": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e"
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+        "sha": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1"
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+        "sha": "0213eb6fd0828f0fe92900264fe80f1ffc62a71f"
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_smoke.py",
+        "sha": "8e8756758341c3e01a8542fcbdf5535606a9411a"
+      },
+      {
+        "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+        "sha": "ad3829008213f9dc11b26a24ca3f76c33a874b7f"
+      },
+      {
+        "path": "carr-library/scripts/windows_book_batch_smoke.py",
+        "sha": "9b65f142caf509675fa3c8e858fa6f9770ddc92f"
+      },
+      {
+        "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+        "sha": "68f5da607f059542ac020edc9cc6037491f10728"
+      },
+      {
+        "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+        "sha": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f"
+      },
+      {
+        "path": "carr-library/scripts/windows_current_apply_smoke.py",
+        "sha": "8b71074df8237828cdf8b7ae0660b304c84bf689"
+      },
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "sha": "608ee143c243eb3d129b3980678df1cead6ae041"
+      },
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "sha": "c0b4706a6ad788580aa8f05c7658afb760144188"
+      },
+      {
+        "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+        "sha": "77a34d7b94386f6c262a917a648442adaaf94e41"
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+        "sha": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8"
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+        "sha": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1"
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+        "sha": "9c31064dbb562c510a51977b950fe2b674ad36d7"
+      },
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "sha": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+        "sha": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "sha": "76f89c293248411365cfa468011db10d9822502f"
+      },
+      {
+        "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+        "sha": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062"
+      },
+      {
+        "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+        "sha": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335"
+      },
+      {
+        "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+        "sha": "3346863a11b1a2e0ebcef187021067892992fe44"
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+        "sha": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7"
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+        "sha": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921"
+      },
+      {
+        "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+        "sha": "e0939e2878aad22e30924020b37f610462f6db60"
+      },
+      {
+        "path": "carr-library/scripts/windows_progress_smoke.py",
+        "sha": "3c232864ecec69e6777b0e746527c7a410b1d672"
+      },
+      {
+        "path": "carr-library/scripts/windows_publication_smoke.py",
+        "sha": "d38cbe899a9556745d1c588999f699d65db7d2fd"
+      },
+      {
+        "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+        "sha": "b113d2948f99db4ff874643db1c6b8298a5b238d"
+      },
+      {
+        "path": "carr-library/scripts/windows_recording_smoke.py",
+        "sha": "f2e11d71e5b421711a96a53e4c21adcab5a36036"
+      },
+      {
+        "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "sha": "473d989a3af4a2c0fc81a44a49791355f05ebd11"
+      },
+      {
+        "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+        "sha": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/windows_transcription_smoke.py",
+        "sha": "461bcdf06012abcd878fc1845de5dcf4dea65612"
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_smoke.py",
+        "sha": "4be2d478226f892d78c4ea515867d85aa63f6dd6"
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+        "sha": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8"
+      },
+      {
+        "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+        "sha": "ae09d4b2c3d4c3480ee601d292c736c225fcc254"
+      },
+      {
+        "path": "carr-library/scripts/windows_voice_profiles_smoke.py",
+        "sha": "293285d0f4f02f051331b57f6458d74ef35515e9"
+      }
+    ],
+    "matching_consumers": [
+      {
+        "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "lines": [
+          75,
+          207
+        ],
+        "roles": [
+          "strict source pin",
+          "CI font preparation invocation"
+        ]
+      }
+    ],
+    "other_consumers_found": 0
+  },
+  "inverse_proof": {
+    "operation": "Add only .github/scripts/.gitattributes with exactly carr_prepare_test_font.py -text plus LF.",
+    "inverse": "Delete that newly added file; exact U tree is otherwise unchanged.",
+    "content": "carr_prepare_test_font.py -text\n"
+  }
+}

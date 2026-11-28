@@ -1,0 +1,536 @@
+{
+  "schema": "carr-canonical-search-linux-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "branch": "carr/ci-canonical-search-20261128-5a9e",
+    "workflow": ".github/workflows/carr-canonical-search.yml",
+    "workflow_git_blob": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+    "source_manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "root_proof": "10b3344aa1bb8118b45d40329ecc66e0dd4852d9",
+    "declared_python_files": 409,
+    "source_pin_count": 41,
+    "source_pins": {
+      "packaging/semantic-index-cp311.lock": "9bd8a081bc8066ed38327aa92366b7658f58fbb0",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/benchmark_search_scope_native.py": "db5c94db95b4ed968035eb991b1741a026764ad0",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/catalog/membership.py": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+      "src/carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "src/carr_library/catalog/registration.py": "337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9",
+      "src/carr_library/citations/anchors.py": "4f98faed9fab652b12d0c6f0d7085ed7433a3057",
+      "src/carr_library/citations/text_attestation.py": "bcd966d4fdb0fc1eca4935e00559620cd3538a09",
+      "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "src/carr_library/search/_vendor/rifflux/rrf.py": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+      "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "src/carr_library/search/pagination.py": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+      "src/carr_library/search/presentation.py": "215bec49315c8ef83254f3258f3deb8163bdbcda",
+      "src/carr_library/search/scope_index.py": "c9de330893e0d8b11034bfd271c230222df586c2",
+      "src/carr_library/search/semantic_windows.py": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+      "src/carr_library/search/thematic.py": "5a526259eb764b2f2a940d491802c4f903344487",
+      "src/carr_library/search/vector_index.py": "3cda63489ae899625f00995d2e3d442ce5f62686",
+      "src/carr_library/search_index_cli.py": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+      "src/carr_library/semantic.py": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+      "src/carr_library/semantic_cache.py": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+      "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "tests/e2e/test_search_scope_model.py": "452aac1d93a13b06c5c246e7767e314304602ecb",
+      "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
+      "tests/search/test_source_pagination.py": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+      "tests/test_search_index_cli.py": "d9e24aef65919d0696952ce5d5e13cee4402de47",
+      "tests/test_search_scope_index.py": "ff478475252bd144764fd7c95109952b94288740",
+      "tests/test_search_scope_native.py": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+      "tests/ui/test_indexed_search.py": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e"
+    },
+    "preflight_line": 251,
+    "packaged_source_map": {
+      "entries": 409,
+      "serialization": "UTF-8 JSON.stringify of the exact ordered packaged_source object printed in the closed preflight log, no final newline",
+      "bytes": 44685,
+      "sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba"
+    },
+    "verification": "Run/job head, direct checkout, immutable Git commit tree, all actual preflight pins and declared paths agree with T. The final closed verifier confirms the complete source map is unchanged; each installed child independently matches all 409 declared Python files."
+  },
+  "execution": {
+    "run_id": 46177359572,
+    "run_attempt": 1,
+    "event": "push",
+    "job_id": 141078972439,
+    "job_name": "ubuntu-24.04 selected-scope search source 187 and installed 187",
+    "started_at": "2026-11-28T19:52:06Z",
+    "completed_at": "2026-11-28T19:53:50Z",
+    "status": "completed",
+    "conclusion": "success",
+    "os": "ubuntu-24.04",
+    "python": "3.11.18",
+    "pytest": "9.0.2",
+    "log_access": "Fetched only after the job completed."
+  },
+  "tests": {
+    "source": [
+      {
+        "line": 575,
+        "suite": "tests/search/test_semantic_cache.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.23
+      },
+      {
+        "line": 613,
+        "suite": "tests/search/test_source_pagination.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.27
+      },
+      {
+        "line": 717,
+        "suite": "tests/test_search_scope_index.py",
+        "passed": 76,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 14.5
+      },
+      {
+        "line": 764,
+        "suite": "tests/test_search_scope_native.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.62
+      },
+      {
+        "line": 826,
+        "suite": "tests/ui/test_indexed_search.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.42
+      },
+      {
+        "line": 874,
+        "suite": "tests/test_search_index_cli.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 8.44
+      }
+    ],
+    "installed": [
+      {
+        "line": 931,
+        "suite": "tests/search/test_semantic_cache.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.52
+      },
+      {
+        "line": 970,
+        "suite": "tests/search/test_source_pagination.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.17
+      },
+      {
+        "line": 1065,
+        "suite": "tests/test_search_scope_index.py",
+        "passed": 76,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 14.25
+      },
+      {
+        "line": 1103,
+        "suite": "tests/test_search_scope_native.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.38
+      },
+      {
+        "line": 1156,
+        "suite": "tests/ui/test_indexed_search.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 4.27
+      },
+      {
+        "line": 1195,
+        "suite": "tests/test_search_index_cli.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 5.7
+      }
+    ],
+    "per_mode": {
+      "whole_suites": 6,
+      "passed": 187,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total_passed": 374,
+    "declared_python_files": 409,
+    "installed_identity_lines": [
+      896,
+      933,
+      972,
+      1067,
+      1105,
+      1158
+    ],
+    "strict_aggregate_lines": [
+      {
+        "number": 875,
+        "text": "Required suites complete: 6; passed=6; failed=0"
+      },
+      {
+        "number": 1196,
+        "text": "Required suites complete: 6; passed=6; failed=0"
+      }
+    ]
+  },
+  "final_verdict": {
+    "line": 1342,
+    "value": {
+      "declared_python_count": 409,
+      "language_quality": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "native_measurements": [
+        {
+          "build_seconds": 0.023232876999998098,
+          "case": "normal-1024",
+          "case_process_peak_rss_bytes": 31973376,
+          "count": 1024,
+          "cutoff_tie": false,
+          "database_bytes": 1642496,
+          "max_distance_error": 3.034342810348534e-8,
+          "native_scan_peak_rss_bytes": 31887360,
+          "native_scan_seconds": 0.008302064999980985,
+          "owner_query_seconds": 0.06205588599999601,
+          "pool_sha256": "f9a47c94c078024542f99dc65be02c3715ec8a92d531e6aff447772b7ec649ce",
+          "recall_at_k": 1,
+          "reference_seconds": 0.031519320000001017
+        },
+        {
+          "build_seconds": 0.13697258999999917,
+          "case": "normal-8192",
+          "case_process_peak_rss_bytes": 45039616,
+          "count": 8192,
+          "cutoff_tie": false,
+          "database_bytes": 13008896,
+          "max_distance_error": 2.712534252768961e-8,
+          "native_scan_peak_rss_bytes": 45039616,
+          "native_scan_seconds": 0.015226556999976992,
+          "owner_query_seconds": 0.08274402800000757,
+          "pool_sha256": "96e178c23c50927f65b31f66e64bf768dfad3f9810ef558cd430a354eb6d3f89",
+          "recall_at_k": 1,
+          "reference_seconds": 0.255630090000011
+        },
+        {
+          "build_seconds": 0.5385025869999822,
+          "case": "normal-32768",
+          "case_process_peak_rss_bytes": 85573632,
+          "count": 32768,
+          "cutoff_tie": false,
+          "database_bytes": 52068352,
+          "max_distance_error": 2.4948060950436002e-8,
+          "native_scan_peak_rss_bytes": 85442560,
+          "native_scan_seconds": 0.03729589999997529,
+          "owner_query_seconds": 0.10307034599998133,
+          "pool_sha256": "c93caecf7d301dc398149341c207e6d16cbf5edb236917fce7be161246fe61d7",
+          "recall_at_k": 1,
+          "reference_seconds": 1.0265314239999839
+        },
+        {
+          "build_seconds": 0.07261480500000062,
+          "case": "ties-4097",
+          "case_process_peak_rss_bytes": 39026688,
+          "count": 4097,
+          "cutoff_tie": true,
+          "database_bytes": 8097792,
+          "max_distance_error": 6.730586865622001e-9,
+          "native_scan_peak_rss_bytes": 39026688,
+          "native_scan_seconds": 0.037552891999979465,
+          "owner_query_seconds": 0.10258731499999385,
+          "pool_sha256": "15068bbb36590629043b627ad33ced13cffb35efac9839c44d884409f72aa6c1",
+          "recall_at_k": 1,
+          "reference_seconds": 0.1264649709999901
+        }
+      ],
+      "native_ui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.52,
+            "passed": 18,
+            "suite": "tests/search/test_semantic_cache.py"
+          },
+          {
+            "elapsed_seconds": 2.17,
+            "passed": 20,
+            "suite": "tests/search/test_source_pagination.py"
+          },
+          {
+            "elapsed_seconds": 14.25,
+            "passed": 76,
+            "suite": "tests/test_search_scope_index.py"
+          },
+          {
+            "elapsed_seconds": 4.38,
+            "passed": 19,
+            "suite": "tests/test_search_scope_native.py"
+          },
+          {
+            "elapsed_seconds": 4.27,
+            "passed": 34,
+            "suite": "tests/ui/test_indexed_search.py"
+          },
+          {
+            "elapsed_seconds": 5.7,
+            "passed": 20,
+            "suite": "tests/test_search_index_cli.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 1.23,
+            "passed": 18,
+            "suite": "tests/search/test_semantic_cache.py"
+          },
+          {
+            "elapsed_seconds": 2.27,
+            "passed": 20,
+            "suite": "tests/search/test_source_pagination.py"
+          },
+          {
+            "elapsed_seconds": 14.5,
+            "passed": 76,
+            "suite": "tests/test_search_scope_index.py"
+          },
+          {
+            "elapsed_seconds": 4.62,
+            "passed": 19,
+            "suite": "tests/test_search_scope_native.py"
+          },
+          {
+            "elapsed_seconds": 4.42,
+            "passed": 34,
+            "suite": "tests/ui/test_indexed_search.py"
+          },
+          {
+            "elapsed_seconds": 8.44,
+            "passed": 20,
+            "suite": "tests/test_search_index_cli.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS",
+      "vector_runtime": {
+        "installed_members": {
+          "sqlite_vec/__init__.py": "fe41981daa9515dd5d07a0376223da47bf758b6f2bb907cd3578c21ad4680a89",
+          "sqlite_vec/vec0.so": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8"
+        },
+        "schema": "carr-selected-vector-wheel-proof/1",
+        "status": "PASS",
+        "version": "0.1.9",
+        "wheel": "sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl",
+        "wheel_sha256": "1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786"
+      },
+      "whole_library_capacity": "NOT_ASSESSED"
+    }
+  },
+  "artifact": {
+    "id": 15278706823,
+    "name": "carr-canonical-search-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 44248,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278706823",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278706823/zip",
+    "expired": false,
+    "created_at": "2026-11-28T19:53:48Z",
+    "expires_at": "2026-12-05T19:53:48Z",
+    "updated_at": "2026-11-28T19:53:48Z",
+    "digest": "sha256:dea603fbe146cf253edbf4d0abe8c7913eacaef0888a6fae351691f1994860e2",
+    "workflow_run": {
+      "id": 46177359572,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-search-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "GitHub artifact API metadata only; archive not downloaded or inspected in this receipt. Exact numeric report data, when present, is retained from the closed job log."
+  },
+  "log": {
+    "git_blob": "2a360b479ea0511c641768d62d80855281aa673e",
+    "bytes": 233775,
+    "sha256": "efa47f706e3042e66e25eeed1080cebd2f3517deac1089d71c297f82ce4bcba5",
+    "lines": 1414,
+    "source": "GitHub closed job log API",
+    "parsing": "Line references count the unmodified retrieved text; timestamp prefixes and optional trailing CR are removed only for strict row/JSON parsing."
+  },
+  "limits": [
+    "All original 600-second whole limits and 60-second native operation limit remain unchanged.",
+    "This is exact-T Linux evidence. Windows portable and Windows actual approved-model jobs remain separately attributed and are not qualified by this receipt.",
+    "Numeric vectors are synthetic; no model inference, language/relevance quality, native UI, NVDA or whole-library capacity qualification is claimed.",
+    "Memory preserves separate native-child peak RSS and enclosing numeric-case process peak RSS; neither is whole-system memory."
+  ],
+  "vector_runtime": {
+    "installed_members": {
+      "sqlite_vec/__init__.py": "fe41981daa9515dd5d07a0376223da47bf758b6f2bb907cd3578c21ad4680a89",
+      "sqlite_vec/vec0.so": "5923730861b86c707cca5602b5f91092f9e52a46706dbc6e269fd4bb9c4498e8"
+    },
+    "schema": "carr-selected-vector-wheel-proof/1",
+    "status": "PASS",
+    "version": "0.1.9",
+    "wheel": "sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl",
+    "wheel_sha256": "1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786"
+  },
+  "numeric_measurement": {
+    "line": 1216,
+    "value": {
+      "case_files": {
+        "normal-1024.json": {
+          "bytes": 1805,
+          "sha256": "b46a8a6e20d5594c31edf336d6c12223b3224a8a998684aa985fc242298425d1"
+        },
+        "normal-32768.json": {
+          "bytes": 1804,
+          "sha256": "b064d248dd59cff64726196c2378412134734b0d72024219e531a40b17a4df13"
+        },
+        "normal-8192.json": {
+          "bytes": 1802,
+          "sha256": "d31d5607db0ca45504d3ae5e1e182802e1fb08ba7215050f1b790bc17aca39f3"
+        },
+        "ties-4097.json": {
+          "bytes": 1799,
+          "sha256": "4e3109e4b08e424a04a5ffd765c44b0ca577b3e9875dd6cd9cb143f5264f4c88"
+        }
+      },
+      "cases": [
+        {
+          "build_seconds": 0.023232876999998098,
+          "case": "normal-1024",
+          "case_process_peak_rss_bytes": 31973376,
+          "count": 1024,
+          "cutoff_tie": false,
+          "database_bytes": 1642496,
+          "max_distance_error": 3.034342810348534e-8,
+          "native_scan_peak_rss_bytes": 31887360,
+          "native_scan_seconds": 0.008302064999980985,
+          "owner_query_seconds": 0.06205588599999601,
+          "pool_sha256": "f9a47c94c078024542f99dc65be02c3715ec8a92d531e6aff447772b7ec649ce",
+          "recall_at_k": 1,
+          "reference_seconds": 0.031519320000001017
+        },
+        {
+          "build_seconds": 0.13697258999999917,
+          "case": "normal-8192",
+          "case_process_peak_rss_bytes": 45039616,
+          "count": 8192,
+          "cutoff_tie": false,
+          "database_bytes": 13008896,
+          "max_distance_error": 2.712534252768961e-8,
+          "native_scan_peak_rss_bytes": 45039616,
+          "native_scan_seconds": 0.015226556999976992,
+          "owner_query_seconds": 0.08274402800000757,
+          "pool_sha256": "96e178c23c50927f65b31f66e64bf768dfad3f9810ef558cd430a354eb6d3f89",
+          "recall_at_k": 1,
+          "reference_seconds": 0.255630090000011
+        },
+        {
+          "build_seconds": 0.5385025869999822,
+          "case": "normal-32768",
+          "case_process_peak_rss_bytes": 85573632,
+          "count": 32768,
+          "cutoff_tie": false,
+          "database_bytes": 52068352,
+          "max_distance_error": 2.4948060950436002e-8,
+          "native_scan_peak_rss_bytes": 85442560,
+          "native_scan_seconds": 0.03729589999997529,
+          "owner_query_seconds": 0.10307034599998133,
+          "pool_sha256": "c93caecf7d301dc398149341c207e6d16cbf5edb236917fce7be161246fe61d7",
+          "recall_at_k": 1,
+          "reference_seconds": 1.0265314239999839
+        },
+        {
+          "build_seconds": 0.07261480500000062,
+          "case": "ties-4097",
+          "case_process_peak_rss_bytes": 39026688,
+          "count": 4097,
+          "cutoff_tie": true,
+          "database_bytes": 8097792,
+          "max_distance_error": 6.730586865622001e-9,
+          "native_scan_peak_rss_bytes": 39026688,
+          "native_scan_seconds": 0.037552891999979465,
+          "owner_query_seconds": 0.10258731499999385,
+          "pool_sha256": "15068bbb36590629043b627ad33ced13cffb35efac9839c44d884409f72aa6c1",
+          "recall_at_k": 1,
+          "reference_seconds": 0.1264649709999901
+        }
+      ],
+      "declared_python_count": 409,
+      "memory_scope": "separate actual _child process and enclosing numeric-case process",
+      "mode": "installed",
+      "model_inference": "NOT_RUN",
+      "origins": {
+        "carr_library.audio.capture_process": {
+          "relative": "audio/capture_process.py",
+          "sha256": "cd1376f3159ac4ec255c1e1d3a6a589d1df944458cc4d35c3c37eed7ca62469b"
+        },
+        "carr_library.audio.capture_types": {
+          "relative": "audio/capture_types.py",
+          "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+        },
+        "carr_library.audio.jobs": {
+          "relative": "audio/jobs.py",
+          "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9"
+        },
+        "carr_library.audio.windows_job": {
+          "relative": "audio/windows_job.py",
+          "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+        },
+        "carr_library.search.vector_index": {
+          "relative": "search/vector_index.py",
+          "sha256": "e60e3f70935a1a598fa37825a732d0b3627d0d52a3e26e5e79520a4c90c912eb"
+        }
+      },
+      "physical_language_quality": "NOT_RUN",
+      "schema": "carr-native-scope-measurement/1",
+      "script_sha256": "e8beda7613a75088925a62db8ae70ba15db4b06b374d8b57acc134ace2e04e36",
+      "status": "PASS",
+      "whole_library_capacity": "NOT_ASSESSED"
+    }
+  }
+}

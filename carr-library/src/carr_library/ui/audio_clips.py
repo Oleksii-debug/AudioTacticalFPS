@@ -31,6 +31,13 @@ def clip_values(values, *, track, title):
     return {key: value for key, value in data.items() if key not in ('id', 'asset')}
 
 
+def crossfade_duration(value):
+    """Validate the explicit form value; sample alignment is checked on Apply."""
+    if not isinstance(value, str):
+        raise ValueError('Enter crossfade duration as finite seconds.')
+    return number(float(value.strip()), 0.000001, MAX_CLIP_SECONDS, 'Crossfade duration')
+
+
 def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=False, on_ready=None):
     """Return one explicit request; the Studio owns I/O, cancellation and save."""
     import wx
@@ -44,6 +51,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
         'Music and ambience duck under speech, microphone and sound-effects tracks.\n'
         'Save settings before Preview. Copy and Cut keep the original audio; Paste uses this project session.\n'
         'Split uses a sample boundary outside fades. Join combines adjacent selections of the same source.\n'
+        'Crossfade overlaps two adjacent clips with paired fades and retains the original chapter extent.\n'
         'Consolidate bakes adjacent clips of one track into new PCM; original audio and controls remain saved.')),
         0, wx.EXPAND | wx.ALL, 8)
     body = wx.ScrolledWindow(dialog, style=wx.VSCROLL)
@@ -68,7 +76,8 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
     destination.SetSelection(0)
     minimum = field('Minimum chapter duration, seconds', wx.TextCtrl(body, value='1'))
     split_at = field('Split position from clip start, seconds', wx.TextCtrl(body, value='0.5'))
-    join_choice = field('Adjacent clip to join or consolidate', wx.Choice(body))
+    join_choice = field('Adjacent clip to join, consolidate or crossfade', wx.Choice(body))
+    crossfade_seconds = field('Crossfade duration, seconds', wx.TextCtrl(body, value='0.25'))
     body.SetSizer(grid)
     body.FitInside()
     layout.Add(body, 1, wx.EXPAND | wx.ALL, 8)
@@ -101,7 +110,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             controls[key].ChangeValue('' if value is None else str(value))
         title.ChangeValue(clip.title if clip is not None else '')
         track.SetSelection(CLIP_TRACKS.index(clip.track) if clip is not None else 0)
-        for key in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate'):
+        for key in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate', 'crossfade'):
             if key in buttons:
                 buttons[key].Enable(clip is not None)
         if 'paste' in buttons:
@@ -122,7 +131,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
         try:
             scene = current_scene()
             result = {'action': action, 'scene_id': scene.id}
-            if action in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate'):
+            if action in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate', 'crossfade'):
                 result['clip_id'] = current_clip().id
             if action in ('add', 'edit'):
                 index = track.GetSelection()
@@ -148,11 +157,13 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             elif action == 'split':
                 result['split_at'] = number(float(split_at.GetValue()), 0.000001,
                                             MAX_CLIP_SECONDS, 'Split position')
-            elif action in ('join', 'consolidate'):
+            elif action in ('join', 'consolidate', 'crossfade'):
                 index = join_choice.GetSelection()
                 if not 0 <= index < len(scene.clips) or scene.clips[index].id == result['clip_id']:
                     raise ValueError('Choose another adjacent clip in this chapter.')
                 result['other_id'] = scene.clips[index].id
+                if action == 'crossfade':
+                    result['crossfade_seconds'] = crossfade_duration(crossfade_seconds.GetValue())
             elif action == 'duration':
                 result['minimum_duration'] = number(float(minimum.GetValue()), .000001,
                                                    MAX_CLIP_SECONDS, 'Chapter minimum duration')
@@ -172,7 +183,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
         (('move', '&Move to chapter'), ('duration', 'Set chapter &duration'), ('preview', '&Preview saved clip')),
         (('copy', '&Copy clip'), ('cut', 'Cu&t clip'), ('paste', 'Paste c&lip at start')),
         (('split', 'S&plit clip'), ('join', '&Join adjacent clips'),
-         ('consolidate', 'Consolidate into &new audio'))):
+         ('consolidate', 'Consolidate into &new audio'), ('crossfade', 'Cross&fade adjacent clips'))):
         row = wx.BoxSizer(wx.HORIZONTAL)
         for action, label in specs:
             button = wx.Button(dialog, label=label)
@@ -197,7 +208,8 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
     if on_ready is not None:
         wx.CallAfter(on_ready, dialog, {'scene': scene_choice, 'clip': clip_choice, 'title': title,
             'track': track, 'destination': destination, 'minimum': minimum,
-            'split_at': split_at, 'join': join_choice, **controls}, buttons, status)
+            'split_at': split_at, 'join': join_choice,
+            'crossfade_seconds': crossfade_seconds, **controls}, buttons, status)
     try:
         return request if dialog.ShowModal() == wx.ID_OK else None
     finally:

@@ -1,0 +1,35 @@
+{
+  "schema": "carr-bounded-source-peer/1",
+  "recorded_utc": "2026-11-28 11:50:34 UTC",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "candidate": {
+    "path": "carr-library/scripts/current_office_acceptance.py",
+    "git_blob": "60983f66821556b33aa0c09820bc290eea47ac39"
+  },
+  "scope": "Five fixed synthetic-format recipes, provenance/result/report checks; current process-owner/API/origin seam reviewed separately by Progress.",
+  "sources": [
+    {
+      "role": "historical recipe donor only",
+      "git_blob": "f91ee1bae7cb6584d3f7caa1788538d8038dfbf7"
+    },
+    {
+      "role": "current canonical native acceptance contracts",
+      "git_blob": "90d2b0b70e9ac74b600c47c6900efc1de6825684"
+    }
+  ],
+  "findings": [
+    "PalmDoc and WordPerfect function bodies equal the reviewed donor exactly; PalmDoc metadata and records total 112 bytes before the ASCII payload, with two records at offsets 96 and 112. Fixed title length is 18, so current canonical [:18] and donor [:len(title)] are equivalent for that constant; no recipe defect is claimed.",
+    "Flat DOC/PPT/XLS XML preserves the same namespaces, version, mimetype and escaped text/table/frame content; formatting is reorganized and one insignificant newline before office:body is omitted. It is a synthetic recipe, not a product format writer.",
+    "Actual DOC/PPT/XLS export uses the existing selected Office filters and finite 40-second export bound; output must have the binary compound signature and the flat input identity/bytes must remain exact.",
+    "All five ConversionService results bind unchanged original identity/bytes, returned and persisted report equality, output hash/size, exact source format and selected engine, nonquotation/printed-page limitations, and actual synthetic text.",
+    "Every segment binds bounded output character positions and text digest, current converter version, selected runtime component digest, exact private profile, fixed input/output filters and a single intermediate digest.",
+    "The PASS report requires the exact ordered five formats and all 20 unique check labels, with 28 before/after origins and runtime snapshot checks handled in the separately reviewed seam. Partial failures stay FAIL, retaining bounded error/trace; create-only report size is capped at 256 KiB.",
+    "The report declares GUI/NVDA NOT_RUN, arbitrary-document fidelity and quotation NOT_QUALIFIED, and no OS sandbox claim. Source and installed receipts remain separate."
+  ],
+  "limitations": [
+    "No Python/XML parser or runtime execution was available for this review.",
+    "No native success, optional-tool availability, 14-format/full-document acceptance or acoustic qualification is inferred.",
+    "No workflow setup/firewall/parent-budget verdict is included."
+  ]
+}

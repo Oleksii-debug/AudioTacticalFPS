@@ -1,0 +1,163 @@
+{
+  "schema": "carr-current-crossfade-actual/1",
+  "head": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+  "tree": "880f518e35bb6ba2634bd95c2cf8e65e08d16abf",
+  "run": 46146503321,
+  "status": "LINUX_AND_NATIVE_PASS_WINDOWS_PORTABLE_FAIL",
+  "jobs": [
+    {
+      "job": 140983617310,
+      "os": "ubuntu-24.04",
+      "conclusion": "success",
+      "log": {
+        "bytes": 156503,
+        "sha256": "7fd6cc0112b8e79292e31b54b726fb678f4ce11cbe2d4dda526612aa9fd0c16a"
+      },
+      "verdict": {
+        "declared_python_count": 383,
+        "native_ffmpeg_and_wx": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.55,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.55,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.67,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 1.35,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.77,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.89,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job": 140983617517,
+      "os": "windows-2022",
+      "kind": "real_ffmpeg_and_wx",
+      "conclusion": "success",
+      "log": {
+        "bytes": 128418,
+        "sha256": "f65b38e21685b2640a5404d2fa71cb9b8c17e7a21c651a1333c72aaa49308565"
+      },
+      "verdict": {
+        "declared_python_count": 383,
+        "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 9.53,
+              "passed": 5,
+              "suite": "tests/audio/test_clip_render.py"
+            },
+            {
+              "elapsed_seconds": 6.75,
+              "passed": 2,
+              "suite": "tests/audio/test_clip_crossfade_render.py"
+            }
+          ],
+          "native_wx": {
+            "actions": 13,
+            "checks": 29,
+            "installed_identity": [
+              {
+                "declared_python_count": 383,
+                "kind": "installed_native_identity",
+                "phase": "before",
+                "status": "PASS"
+              },
+              {
+                "declared_python_count": 383,
+                "kind": "installed_native_identity",
+                "phase": "after",
+                "status": "PASS"
+              }
+            ]
+          },
+          "selected_ffmpeg": {
+            "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+            "directory": "D:\\a\\_temp\\carr-current-crossfade-44a6401698884ad0b9643df38a3e37e7\\audio-runtime",
+            "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+            "native_validation_keys": [
+              "filter_count",
+              "helpers",
+              "license_report",
+              "platform",
+              "required_filters",
+              "status",
+              "version"
+            ],
+            "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+            "status": "PASS"
+          },
+          "source": [
+            {
+              "elapsed_seconds": 9.47,
+              "passed": 5,
+              "suite": "tests/audio/test_clip_render.py"
+            },
+            {
+              "elapsed_seconds": 6.83,
+              "passed": 2,
+              "suite": "tests/audio/test_clip_crossfade_render.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job": 140983617589,
+      "os": "windows-2022",
+      "kind": "portable",
+      "conclusion": "failure",
+      "log": {
+        "bytes": 221363,
+        "sha256": "1ea59691fe062a9aa4e6a10c1bd5029e84f0782edd12dd3ebf824990df6c9890"
+      },
+      "per_mode": {
+        "old_clip_cases": 43,
+        "old_ui_cases": 9,
+        "new_passed": 51,
+        "new_failed": 5,
+        "skipped": 0
+      },
+      "failures": "All five rewrite-restored-mtime cases stop at fixture assertion state.changed == False after an actual operation refusal. The original assertion did not expose the caught error signature; CRT errno is not yet an observed fact."
+    }
+  ],
+  "limits": [
+    "Current production crossfade sources were exercised by actual successful FFmpeg and native wx jobs.",
+    "Windows portable whole run remains failed until corrected bounded error classification and signature observation execute.",
+    "Physical-device audio, listening quality and NVDA remain NOT_RUN."
+  ]
+}

@@ -1,0 +1,534 @@
+{
+  "schema": "carr-current-voice-profiles-workflow-component/1",
+  "status": "STATIC_NOT_RUN_PENDING_INDEPENDENT_PEER",
+  "base": {
+    "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "working_target_map": "3e5ad0c11aef9490645ef7cc00ed9f68b3567148",
+    "target_status": "Working overlay, not a published tested commit"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "before": null,
+      "after": "6f8b7bea8056c8642ee3c219237dab6955629d61",
+      "bytes": 47422,
+      "lines": 520
+    }
+  ],
+  "seed": {
+    "path": ".github/workflows/carr-canonical-apply.yml",
+    "sha": "fea9dfaf73d19c071025488d47b1ee7592f35c7d",
+    "operations": [
+      {
+        "label": "workflow title",
+        "before": "name: CARR current configured Apply regressions",
+        "after": "name: CARR current consented voice profiles",
+        "occurrences": 1
+      },
+      {
+        "label": "push branch",
+        "before": "branches: ['carr/ci-canonical-apply-*']",
+        "after": "branches: ['carr/ci-canonical-voice-profiles-*']",
+        "occurrences": 1
+      },
+      {
+        "label": "workflow own path",
+        "before": "- .github/workflows/carr-canonical-apply.yml",
+        "after": "- .github/workflows/carr-canonical-voice-profiles.yml",
+        "occurrences": 1
+      },
+      {
+        "label": "concurrency",
+        "before": "group: carr-canonical-apply-${{ github.sha }}",
+        "after": "group: carr-canonical-voice-profiles-${{ github.sha }}",
+        "occurrences": 1
+      },
+      {
+        "label": "job title",
+        "before": "name: ${{ matrix.os }} current configured Apply source 220 and installed 220",
+        "after": "name: ${{ matrix.os }} current voice profiles source 227 and installed 227",
+        "occurrences": 1
+      },
+      {
+        "label": "job budget",
+        "before": "    timeout-minutes: 170\n    # Six complete modules per mode retain their own 600-second child limits.\n    # Existing current test runner and isolated package proof remain authoritative.\n    # 3 + 5 + 2 + 20 + 65 + 65 + 2 + 3 = 165 minutes, with 5 minutes job reserve.",
+        "after": "    timeout-minutes: 245\n    # Eight complete modules per mode retain their own 600-second child limits.\n    # Real FFmpeg is required; synthetic PCM/package data never qualifies an acoustic engine.\n    # Windows: 3 + 5 + 2 + 20 + 25 + 85 + 85 + 2 + 4 + 2 + 3 = 236 minutes.\n    # Linux substitutes a 15-minute FFmpeg step and omits the Windows native steps.",
+        "occurrences": 1
+      },
+      {
+        "label": "closed result namespace",
+        "before": "canonical-apply-results",
+        "after": "canonical-voice-profiles-results",
+        "occurrences": 16
+      },
+      {
+        "label": "source admission label",
+        "before": "Require exact reviewed source and all six case inventories",
+        "after": "Require exact reviewed source and all eight case inventories",
+        "occurrences": 1
+      },
+      {
+        "label": "59 current exact pins",
+        "before": "          pins = json.loads(r'''{\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e\",\"src/carr_library/__main__.py\":\"d8db83376901f82b05354124f8cd1f1d90adbf19\",\"tests/security/test_update_handoff.py\":\"8dabc85af31ed1d89076f42ca11651e4bc29ab56\",\"tests/security/test_update_runtime.py\":\"5c2e58c2dacd34faff9138dc81e6fa04e3839ace\",\"tests/security/test_update_controller_actions.py\":\"9f513139bd6589576a9968d112f8a263a99fcfbd\",\"tests/security/test_update_ui.py\":\"6581b133ce161372c7634cdd63a312f328074b81\",\"docs/MANAGED_UPDATES.md\":\"ff5dcdb62c32bab790498790c3ca3e840fdc4d43\",\"tests/security/__init__.py\":\"8b137891791fe96927ad78e64b0aad7bded08bdc\",\"tests/security/conftest.py\":\"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18\",\"tests/security/test_managed_installation.py\":\"d2286bdcfe80f82731ff1d1831adb4b876ea8443\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/setup.iss.in\":\"4b8ad93718e4e04e088478648247552ca1969ac8\",\"packaging/create_delivery.py\":\"6b105aee0643d3afcac8342a067960d4f30d25ef\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"45be7cff4484f50bf999f56b3e244416d3311236\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2473a3be26faec5f85e307d5920d396d0953db16\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/add_trusted_client.py\":\"ce17bcacd59601fd9a71ef4dcb05971254672aba\",\"tests/packaging/test_trusted_profile.py\":\"81e2ec4edb1de7c2784d41b1133420b9291c6d23\",\"src/carr_library/native_checks.py\":\"625592586297b8b8d10dba1d4c5db0730b26b06e\",\"tests/packaging/test_native_checks.py\":\"7f34ff51f41599b1dec55b5930e11b938cab1e55\"}''')",
+        "after": "          pins = json.loads(r'''{\"src/carr_library/audio/dordiai_packages.py\":\"2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183\",\"src/carr_library/audio/voice_profiles.py\":\"aa89c0fa479fc12b1994e5396f0cd130a630e4df\",\"src/carr_library/audio/dordiai_discovery.py\":\"2e981b8aafc267a78954fa1b85d13086cb14b8e0\",\"src/carr_library/audio/engines.py\":\"22a22ee5e8198a494fad4bdd6542fb80245ba773\",\"src/carr_library/runtime_settings.py\":\"d6616c27d9f7dece71c86bc617ab8947cce04449\",\"src/carr_library/audio/production.py\":\"ac555c5bd52609d76f9c7f3daa48444ffacf25b9\",\"src/carr_library/audio/voice_profile_backup.py\":\"61814e49934ef6683b87b17b037cc5edc5f83990\",\"src/carr_library/library_backup.py\":\"d0d39a6ebeb1a75b847ebb4585b72767da58ece9\",\"src/carr_library/ui/voice_profiles.py\":\"fb6ddb93bfae5d027998913edf58955f1a5cc82c\",\"src/carr_library/ui/engine_settings.py\":\"3ad99f3ee7b63db59ef644fb854c347f4319d4af\",\"src/carr_library/application.py\":\"2473a3be26faec5f85e307d5920d396d0953db16\",\"src/carr_library/ui/desktop_app.py\":\"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e\",\"src/carr_library/ui/transcription_dialog.py\":\"dff5a92602f6baff1debb3b41f47a8ba42a5b9f8\",\"src/carr_library/ui/recording_dialog.py\":\"8f7ed66e89a5fa180ac10d89135541c2d71f6d6d\",\"src/carr_library/ui/operation_progress.py\":\"c9f0f590d88ea49fb25bd12ace9dccb0693eac14\",\"src/carr_library/ui/keyboard_settings.py\":\"566efb1dd5e2468fb10a02180d16923aa05fe56a\",\"src/carr_library/interface_localization.py\":\"62507b80b83d2cd2076d61dda3aa3a0705bb245d\",\"src/carr_library/ui/interface_language.py\":\"a0089db566e634f402ce69d00f04772df14dd4ea\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/audio/player.py\":\"ac0118863edc2b33102731695ec4312660f7ae36\",\"src/carr_library/audio/recording.py\":\"5245aafe775cbcffb26efdfe73d1d7b8d9fd7061\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/models.py\":\"62d819fd49d221299204015f416b493ba2b24ae9\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/operations/_locks.py\":\"ba39ee8380c70b8088632a8feda8c2879b568ec2\",\"src/carr_library/operations/models.py\":\"2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/sync/archive.py\":\"5b57e8e412d4cd48b8e6a7a438c126099e5bb394\",\"src/carr_library/sync/crypto.py\":\"e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"scripts/ci_check.py\":\"4d083f01560f9a90d409a8d1d78e00a664b08751\",\"scripts/windows_voice_profiles_smoke.py\":\"293285d0f4f02f051331b57f6458d74ef35515e9\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/audio-runtime/source-lock.json\":\"53ab236497ca4644713a86714317198853ac9e17\",\"pyproject.toml\":\"9fa2e14353e829e69ca6f68296fd935815966ec2\",\"packaging/windows-cp311.lock\":\"65722ba0a6eae3a2beb8adabaca93817a9c0db26\",\"tests/__init__.py\":\"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331\",\"tests/storage/__init__.py\":\"41dd02329806846c03e3a6d52fe64197026bc046\",\"tests/audio/voice_profile_fixture.py\":\"4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd\",\"tests/ui/test_transcription_dialog.py\":\"091506a9197de57bcd82a0f81426c4674e68801f\",\"tests/audio/test_voice_profiles.py\":\"36866ef4244c45e18635ca0551893adb60163d95\",\"tests/audio/test_voice_profile_registry.py\":\"e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a\",\"tests/audio/test_voice_profile_production.py\":\"c12fd79e732ca5fe7a6abbc15026fada2cba52ba\",\"tests/audio/test_voice_profile_backup.py\":\"c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04\",\"tests/ui/test_voice_profiles.py\":\"d15b3908bebbc94968b88300eea70a1bc263b1c1\",\"tests/audio/test_engine_profiles.py\":\"778b3d443e441b94d1cb6d035690609facc24e3c\",\"tests/ui/test_engine_settings.py\":\"7dbe5c70ffccbc29717f9011f597912782428ff1\",\"tests/storage/test_library_backup.py\":\"42dfa25881b5385e0c90a116d8d3052a2323d8df\",\"docs/VOICE_PROFILES.md\":\"5514c8247d62d6ee692222d881d311bb4ea71921\",\"docs/LOCAL_ENGINE_PROFILES.md\":\"1dad93bd17ed9eaf214dcca80fa828bb8784347e\"}''')",
+        "occurrences": 1
+      },
+      {
+        "label": "ordered 116 function inventory",
+        "before": "          names = json.loads(r'''{\"tests/security/test_update_handoff.py\":[\"test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target\",\"test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change\",\"test_same_byte_runtime_root_replacement_never_reuses_owner_configuration\",\"test_owner_configuration_changes_are_refused_before_launch\",\"test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it\",\"test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped\",\"test_only_actual_close_boolean_can_commit_the_exact_owned_handoff\",\"test_visible_commit_survives_postpublication_error_without_terminating_host\",\"test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation\",\"test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction\",\"test_external_host_failure_retains_exact_existing_rollback_and_backup\",\"test_external_host_recovery_finishes_already_committed_b_without_rollback\",\"test_real_application_child_excludes_host_until_its_own_lease_is_released\",\"test_runtime_manifest_survives_only_outside_every_managed_payload\",\"test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library\",\"test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides\",\"test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority\",\"test_sealed_venv_launch_rechecks_each_real_identity_after_review\",\"test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child\",\"test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership\",\"test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics\",\"test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner\"],\"tests/security/test_update_runtime.py\":[\"test_preparation_copies_only_exact_distribution_then_seals_new_offline_host\",\"test_wrong_independent_a_identity_is_refused_before_copy_or_child\",\"test_changed_exact_distribution_source_never_starts_offline_installer\",\"test_changed_fixed_helper_is_refused_before_import_or_copy\",\"test_explicit_external_destination_cannot_overlap_or_replace_owned_material\",\"test_cancellation_before_preparation_creates_no_runtime_or_receipts\",\"test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched\",\"test_real_competing_publication_is_never_overwritten\",\"test_visible_final_configuration_retains_truth_if_acknowledgment_fails\",\"test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code\",\"test_pip_code_exception_preserves_every_private_component_refusal\",\"test_pip_code_exception_is_closed_to_exact_observed_relative_files\",\"test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity\"],\"tests/security/test_update_controller_actions.py\":[\"test_unconfigured_status_never_creates_update_authority_or_contacts_a_site\",\"test_explicit_current_library_obtains_only_actual_tuf_package_capability\",\"test_wrong_library_is_refused_before_creating_update_cache\",\"test_stale_same_byte_directory_scope_refuses_before_client_or_handoff\",\"test_explicit_preparation_changes_only_this_controller_to_verified_apply_service\",\"test_update_check_outage_preserves_reading_permission_and_starts_no_apply\",\"test_local_apply_never_reinterprets_network_configuration\",\"test_controller_requires_the_real_current_handoff_or_preparation_service\",\"test_apply_cannot_change_the_independently_selected_download_policy\"],\"tests/security/test_update_ui.py\":[\"test_current_run_job_returns_its_real_future_and_preserves_delivery\",\"test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host\",\"test_close_refusal_reaps_real_prepared_host_without_commit\",\"test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner\",\"test_forced_close_drains_the_actual_current_worker_before_application_lease_exit\",\"test_cancellation_after_prepare_and_before_delivery_never_commits\",\"test_original_native_loop_error_survives_real_owned_cleanup\",\"test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge\",\"test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker\"],\"tests/packaging/test_trusted_profile.py\":[\"test_reseal_preserves_every_source_byte_and_reaches_real_installer\",\"test_existing_and_overlapping_destinations_preserve_the_input\",\"test_a_preexisting_trusted_declaration_is_never_overwritten\",\"test_changed_review_inputs_cannot_announce_a_capability\",\"test_wheel_union_cannot_omit_or_add_or_replace_a_dependency\",\"test_application_source_authority_is_preserved_and_required\",\"test_sbom_requires_the_exact_complete_dependency_closure\",\"test_reviewed_notice_hash_is_verified_inside_the_actual_zip\",\"test_copy_time_payload_change_publishes_no_completed_bundle\",\"test_source_manifest_change_during_copy_cannot_be_resealed\",\"test_hardlinked_profile_input_is_not_admitted\",\"test_actual_update_source_refuses_generic_and_accepts_the_checked_profile\"],\"tests/packaging/test_native_checks.py\":[\"test_base_native_extensions_are_loaded_without_optional_engines\",\"test_loader_handle_survives_imports_and_closes_on_success_or_failure\",\"test_missing_native_dll_is_failure_json_and_nonzero\",\"test_runtime_loader_failure_prevents_native_imports\",\"test_native_runtime_flag_is_delegated_to_canonical_loader\",\"test_optional_semantic_uses_shared_policy_before_tokenizers\",\"test_failed_telemetry_policy_fails_before_tokenizer_or_ocr\",\"test_bundled_ocr_reuses_canonical_check_and_restores_environment\",\"test_invalid_manifest_rejected_before_native_imports\",\"test_current_optional_flags_are_preserved_for_native_admission\",\"test_optional_flags_reject_non_boolean_values_before_loading\",\"test_legacy_manifest_without_additive_optional_fields_remains_supported\",\"test_exact_source_tree_identity_is_accepted_without_changing_manifest\",\"test_invalid_source_tree_is_rejected_before_native_loading\",\"test_unselected_trusted_profile_keeps_existing_core_imports\",\"test_trusted_flag_requires_a_boolean_before_any_loading\",\"test_trusted_declaration_requires_its_actual_selected_bundle_shape\",\"test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority\",\"test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime\"]}''')",
+        "after": "          names = json.loads(r'''{\"tests/audio/test_voice_profiles.py\":[\"test_reference_retains_exact_pcm_permission_and_unreviewed_state\",\"test_invalid_consent_never_retains_a_reference\",\"test_invalid_pcm_geometry_is_refused_before_retention\",\"test_reference_review_requires_the_exact_displayed_sample\",\"test_actual_package_preparation_review_activation_are_distinct\",\"test_missing_genuine_prepared_asset_stays_waiting_without_child\",\"test_prepared_npy_is_real_bounded_finite_data_and_never_pickle\",\"test_observed_npy_versions_are_copied_exactly_through_supplied_api\",\"test_unreviewed_reference_and_duplicate_versions_never_gain_authority\",\"test_real_metadata_compare_and_swap_retains_external_update\",\"test_actual_hardlinks_are_rejected_without_reading_alias_authority\",\"test_failed_import_is_indexed_unreviewed_and_explicitly_removable\",\"test_first_save_respects_actual_library_and_namespace_writers\",\"test_original_cancellation_prevents_retention_and_releases_actual_locks\",\"test_live_lease_prevents_deletion_but_revocation_stops_the_owner\",\"test_reference_revocation_stops_every_bound_version_and_cannot_be_reviewed_away\",\"test_pcm_polling_uses_small_authority_checks_and_finalization_rechecks_assets\",\"test_returning_observer_cannot_publish_changed_assets_or_admission\",\"test_package_pending_owner_keeps_real_readers_until_quiescent_and_preserves_error\",\"test_request_replaced_by_returning_cleanup_observer_is_retained\",\"test_interrupted_version_deletion_requires_exact_inspection_and_keeps_unknown_bytes\",\"test_export_is_explicit_encrypted_create_only_custom_data\",\"test_strict_index_identity_does_not_coerce_metadata_types\",\"test_protected_reference_roundtrip_requires_new_local_consent_and_review\",\"test_protected_reference_failure_retains_source_and_grants_no_local_permission\",\"test_protected_profile_import_remains_candidate_with_new_local_reference\",\"test_real_reference_preview_lease_blocks_deletion_until_owner_releases\"],\"tests/audio/test_voice_profile_registry.py\":[\"test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources\",\"test_actual_openvoice_resource_absence_never_falls_back_to_another_engine\",\"test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation\",\"test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state\",\"test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm\",\"test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer\",\"test_exact_selected_language_refuses_before_any_acoustic_worker\",\"test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward\",\"test_returning_observer_at_actual_output_publication_cannot_grant_new_authority\",\"test_owner_cancellation_retains_original_exception_and_never_publishes\",\"test_actual_library_replacement_is_refused_or_native_lock_denies_the_move\"],\"tests/audio/test_voice_profile_production.py\":[\"test_real_production_publishes_and_reuses_current_authorized_managed_pcm\",\"test_initial_render_publication_refuses_reference_revocation_by_returning_observer\",\"test_cached_render_refuses_last_returning_observer_asset_substitution\"],\"tests/audio/test_voice_profile_backup.py\":[\"test_complete_backup_preserves_source_reviews_and_restores_dormant_until_explicit_rebind\",\"test_restore_preserves_reference_withdrawal_and_revoked_or_deleted_profile_refusal\",\"test_actual_live_voice_or_reference_owner_prevents_complete_backup_until_released\",\"test_same_size_restored_mtime_change_after_validation_never_publishes_backup\"],\"tests/ui/test_voice_profiles.py\":[\"test_constructor_uses_current_store_named_controls_and_close_default\",\"test_actual_form_defaults_cancel_and_clears_passphrase\",\"test_actual_modal_rechecks_current_library_and_index_before_return\",\"test_actual_same_path_library_replacement_is_refused_after_modal\",\"test_import_captures_real_consent_and_pcm_before_shared_worker\",\"test_declined_reference_import_preserves_source_and_never_submits\",\"test_reference_review_requires_the_second_explicit_action\",\"test_real_profile_handlers_separate_pending_prepare_review_and_activation\",\"test_enable_cannot_bypass_real_prepared_version_review\",\"test_revoke_and_exact_deletion_handlers_preserve_original_and_tombstones\",\"test_protected_transfer_handlers_keep_new_recipient_permission_inactive\",\"test_export_passphrase_failure_never_submits_or_opens_destination\",\"test_record_handler_uses_only_the_explicit_current_saved_recording\",\"test_queued_operation_rechecks_plain_current_authority_before_store_call\",\"test_actual_finished_worker_waits_for_ui_delivery_and_discards_stale_result\",\"test_original_store_error_survives_actual_worker_and_keeps_the_manager_open\",\"test_preview_holds_exact_reference_and_releases_real_lease_after_output\",\"test_preview_pending_output_retains_reader_quiet_and_lease_until_real_cleanup\",\"test_listen_uses_existing_progress_quiet_request_and_stop_revokes_wait\",\"test_registered_manager_command_refuses_busy_or_closed_host\",\"test_constructor_failure_destroys_its_owned_dialog\"],\"tests/audio/test_engine_profiles.py\":[\"test_registration_is_persistent_and_does_not_execute_or_import_assets\",\"test_registering_the_same_reviewed_installation_preserves_profile_identity\",\"test_content_change_is_rejected_even_when_size_and_mtime_are_restored\",\"test_captured_manifest_hash_cannot_be_silently_replaced_at_registration\",\"test_explicit_new_manifest_revision_gets_a_new_id_and_disables_the_old_one\",\"test_unreviewed_or_incomplete_installations_never_create_registration\",\"test_portable_project_cannot_register_its_own_executable_installation\",\"test_legacy_paths_remain_inert_and_exact_bytes_are_preserved_on_explicit_registration\",\"test_disconnected_installation_remains_listed_and_can_be_disabled_or_removed\",\"test_disabling_and_removing_never_delete_installed_assets\",\"test_cancellation_during_inventory_verification_preserves_previous_registry\",\"test_concurrent_settings_writer_is_not_overridden\",\"test_new_registration_cannot_overwrite_a_duplicate_display_name\",\"test_registry_schema_rejects_malformed_or_unscoped_records\",\"test_copied_registry_at_another_library_root_is_not_active\",\"test_captured_store_rejects_replaced_library_directory\",\"test_music_reference_is_a_registered_id_and_cannot_be_a_project_path\",\"test_registered_speech_ids_coexist_and_revalidate_before_every_call\",\"test_invalid_local_registry_does_not_disable_installed_system_voices\",\"test_machine_engine_registrations_are_excluded_from_complete_backup\",\"test_write_budget_rejection_retains_the_last_readable_registry\",\"test_profile_labels_use_normalized_unicode_before_duplicate_check\",\"test_production_resolves_optional_music_before_any_engine_execution\",\"test_existing_hardlinked_settings_lock_cannot_touch_another_file\",\"test_existing_directory_settings_lock_is_rejected_before_publication\",\"test_legacy_archive_failure_preserves_source_and_retries_without_partial_final\"],\"tests/ui/test_engine_settings.py\":[\"test_selecting_another_profile_clears_previous_registration_authority\",\"test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker\",\"test_changed_manifest_error_preserves_registration_review_and_never_reports_success\",\"test_close_waits_for_cancelled_verification_before_releasing_modal\",\"test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install\",\"test_studio_default_pipeline_resolves_music_only_through_local_profiles\"],\"tests/storage/test_library_backup.py\":[\"test_full_backup_restores_independent_libraries_and_immutable_research\",\"test_backup_copies_only_registered_assets\",\"test_corrupt_or_incomplete_backup_never_publishes_restore\",\"test_no_overwrite_and_no_nested_destination\",\"test_interrupted_publication_is_explicitly_unopenable\",\"test_v4_exact_reading_and_audio_drafts_roundtrip\",\"test_backup_refuses_active_project_writers_before_database_snapshot\",\"test_copy_holds_draft_narration_and_renderer_locks\",\"test_noncooperating_changes_abort_before_publication\",\"test_sidecar_budgets_fail_before_snapshot_and_restore\",\"test_bad_sidecars_rejected_before_writable_storage\",\"test_untrusted_manifest_cannot_publish_external_or_private_paths\",\"test_windows_path_aliases_rejected_before_publication\",\"test_external_hardlinked_audio_never_enters_backup\",\"test_unicode_audio_aliases_cannot_merge_on_restore\",\"test_linked_project_parent_is_never_traversed\",\"test_streamed_audio_copy_can_cancel_without_publication\",\"test_sidecar_publication_interruption_keeps_completion_marker_absent\"]}''')",
+        "occurrences": 1
+      },
+      {
+        "label": "runtime actual sync/current core",
+        "before": "      - name: Install this exact application with its test dependencies\n        id: runtime\n        timeout-minutes: 20\n        run: |\n          set -euo pipefail\n          python -m pip install '.[test,trusted-client]'\n          python -m pip check\n          python -m pip list --format=json > canonical-voice-profiles-results/installed-packages.json\n",
+        "after": "      - name: Install this exact application with its test and protected-transfer dependencies\n        id: runtime\n        timeout-minutes: 20\n        run: |\n          set -euo pipefail\n          if [ \"$RUNNER_OS\" = \"Windows\" ]; then\n            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock\n          fi\n          python -m pip install '.[test,sync]'\n          python -m pip check\n          python -m pip list --format=json > canonical-voice-profiles-results/installed-packages.json\n",
+        "occurrences": 1
+      },
+      {
+        "label": "actual FFmpeg prerequisites",
+        "before": "      - name: Install this exact application with its test and protected-transfer dependencies\n        id: runtime\n        timeout-minutes: 20\n        run: |\n          set -euo pipefail\n          if [ \"$RUNNER_OS\" = \"Windows\" ]; then\n            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock\n          fi\n          python -m pip install '.[test,sync]'\n          python -m pip check\n          python -m pip list --format=json > canonical-voice-profiles-results/installed-packages.json\n",
+        "after": "      - name: Install this exact application with its test and protected-transfer dependencies\n        id: runtime\n        timeout-minutes: 20\n        run: |\n          set -euo pipefail\n          if [ \"$RUNNER_OS\" = \"Windows\" ]; then\n            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock\n          fi\n          python -m pip install '.[test,sync]'\n          python -m pip check\n          python -m pip list --format=json > canonical-voice-profiles-results/installed-packages.json\n      - name: Prepare the selected real Windows FFmpeg with the current owned process helper\n        id: ffmpeg_windows\n        if: ${{ runner.os == 'Windows' }}\n        timeout-minutes: 25\n        shell: pwsh\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $audioRoot = Join-Path $env:RUNNER_TEMP ('carr-current-voice-' + [guid]::NewGuid().ToString('N'))\n          New-Item -ItemType Directory $audioRoot | Out-Null\n          $pin = python -I -B -c \"import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_SHA256, FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))\" | ConvertFrom-Json\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'\n          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 600\n          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }\n          $audioBin = Join-Path $audioRoot 'audio-runtime'\n          @'\n          import importlib.util, os, pathlib, sys\n          source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('_current_voice_runtime_ci', source)\n          ci = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(ci)\n          raise SystemExit(ci._run_test_process([sys.executable, '-I', '-B',\n              str(pathlib.Path('packaging/prepare_ffmpeg_runtime.py').resolve(strict=True)),\n              '--archive', sys.argv[1], '--destination', sys.argv[2], '--verify-native'],\n              env=dict(os.environ), timeout=600))\n          '@ | python -I -B - \"$archive\" \"$audioBin\" 2>&1 | Tee-Object canonical-voice-profiles-results/runtime-native.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          $binary = Join-Path $audioBin 'ffmpeg.exe'\n          @'\n          import hashlib, json, pathlib, sys\n          from carr_library.audio.runtime import verify_runtime\n          root = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          manifest = verify_runtime(root)\n          result = dict(status='PASS', directory=str(root), archive_sha256=manifest['archive_sha256'],\n              source_commit=manifest['source_commit'],\n              manifest_sha256=hashlib.sha256((root / 'ffmpeg-runtime.json').read_bytes()).hexdigest(),\n              native_validation_keys=sorted(manifest['native_validation']))\n          print(json.dumps(result, sort_keys=True))\n          '@ | python -I -B - \"$audioBin\" | Tee-Object canonical-voice-profiles-results/ffmpeg-before.json\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          \"CARR_FFMPEG=$binary\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n\n      - name: Require real Linux FFmpeg\n        id: ffmpeg_linux\n        if: ${{ runner.os == 'Linux' }}\n        timeout-minutes: 15\n        run: |\n          set -euo pipefail\n          sudo apt-get update\n          sudo apt-get install --yes ffmpeg\n          ffmpeg -version > canonical-voice-profiles-results/ffmpeg-linux.txt\n          command -v ffmpeg\n          echo \"CARR_FFMPEG=$(command -v ffmpeg)\" >> \"$GITHUB_ENV\"\n\n",
+        "occurrences": 1
+      },
+      {
+        "label": "source exact eight serial wholes",
+        "before": "      - name: Require all six complete source suites and 220 cases\n        id: source\n        timeout-minutes: 65\n        run: |\n          set -euo pipefail\n          python -B scripts/ci_check.py --jobs 1 tests/security/test_update_handoff.py tests/security/test_update_runtime.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_trusted_profile.py tests/packaging/test_native_checks.py 2>&1 | tee canonical-voice-profiles-results/source.txt\n",
+        "after": "      - name: Require all eight complete source suites and 227 cases\n        id: source\n        timeout-minutes: 85\n        run: |\n          set -euo pipefail\n          python -B scripts/ci_check.py --jobs 1 tests/audio/test_voice_profiles.py tests/audio/test_voice_profile_registry.py tests/audio/test_voice_profile_production.py tests/audio/test_voice_profile_backup.py tests/ui/test_voice_profiles.py tests/audio/test_engine_profiles.py tests/ui/test_engine_settings.py tests/storage/test_library_backup.py 2>&1 | tee canonical-voice-profiles-results/source.txt\n",
+        "occurrences": 1
+      },
+      {
+        "label": "installed attempt independent of ordinary source failure",
+        "before": "      - name: Require all six isolated installed suites and 220 cases\n        id: installed\n        timeout-minutes: 65\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}\n        run: |\n          set -euo pipefail\n          python -I -B scripts/ci_check.py --installed --jobs 1 tests/security/test_update_handoff.py tests/security/test_update_runtime.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_trusted_profile.py tests/packaging/test_native_checks.py 2>&1 | tee canonical-voice-profiles-results/installed.txt\n",
+        "after": "      - name: Require all eight isolated installed suites and 227 cases\n        id: installed\n        timeout-minutes: 85\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && (steps.ffmpeg_windows.outcome == 'success' || steps.ffmpeg_linux.outcome == 'success') }}\n        run: |\n          set -euo pipefail\n          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_voice_profiles.py tests/audio/test_voice_profile_registry.py tests/audio/test_voice_profile_production.py tests/audio/test_voice_profile_backup.py tests/ui/test_voice_profiles.py tests/audio/test_engine_profiles.py tests/ui/test_engine_settings.py tests/storage/test_library_backup.py 2>&1 | tee canonical-voice-profiles-results/installed.txt\n",
+        "occurrences": 1
+      },
+      {
+        "label": "strict eight-whole receipts with independently attempted final proofs",
+        "before": "      - name: Require 220 cases per mode and unchanged reviewed source\n        timeout-minutes: 2\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' | tee canonical-voice-profiles-results/verdict.json\n          import hashlib, json, pathlib, re, tomllib\n          root = pathlib.Path('canonical-voice-profiles-results')\n          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))\n          expected = json.loads(r'''{\"tests/security/test_update_handoff.py\":53,\"tests/security/test_update_runtime.py\":40,\"tests/security/test_update_controller_actions.py\":15,\"tests/security/test_update_ui.py\":16,\"tests/packaging/test_trusted_profile.py\":26,\"tests/packaging/test_native_checks.py\":70}''')\n          assert len(expected) == 6 and sum(expected.values()) == 220\n          results = {}\n          for mode in ('source', 'installed'):\n              raw = (root / (mode + '.txt')).read_bytes()\n              assert len(raw) <= 16 * 1024**2\n              text = raw.decode('utf-8', 'strict')\n              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\\d.]+)\\r?$', text, re.M)\n              assert len(rows) == 6 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)\n              assert text.count('Required suites complete: 6; passed=6; failed=0') == 1\n              if mode == 'installed':\n                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\\d+) declared Python files\\r?$', text, re.M)\n                  assert len(identity_rows) == 6 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows\n              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]\n          for name, expected_blob in before['pins'].items():\n              raw = pathlib.Path(name).read_bytes()\n              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest() == expected_blob, name\n          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'\n          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,\n                            'declared_python_count': before['declared_python_count'],\n                            'configured_apply_native_cycle': 'SEPARATE_REQUIRED_GATE',\n                            'production_publisher': 'NOT_CONFIGURED', 'authenticode': 'NOT_CLAIMED',\n                            'native_ui': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))\n          PY\n",
+        "after": "      - name: Require 227 cases per mode and independently verify source and runtime\n        timeout-minutes: 2\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' | tee canonical-voice-profiles-results/verdict.json\n          import hashlib, json, os, pathlib, re, sys, tomllib\n          def read_bounded(path, maximum):\n              path = pathlib.Path(path)\n              assert path.is_file() and not path.is_symlink(), str(path)\n              assert path.stat().st_size <= maximum, str(path)\n              with path.open('rb') as stream:\n                  raw = stream.read(maximum + 1)\n              assert len(raw) <= maximum, str(path)\n              return raw\n          \n          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          \n          def source_proof(before):\n              errors = []\n              for name, expected_blob in before['pins'].items():\n                  try:\n                      raw = pathlib.Path(name).read_bytes()\n                      assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest() == expected_blob, name\n                  except Exception as error:\n                      errors.append('source ' + name + ': ' + type(error).__name__ + ': ' + str(error)[:1000])\n              try:\n                  assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'\n              except Exception as error:\n                  errors.append('packaged source: ' + type(error).__name__ + ': ' + str(error)[:1000])\n              return errors\n          \n          def selected_runtime(before):\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          \n          root = pathlib.Path('canonical-voice-profiles-results')\n          before = json.loads(read_bounded(root / 'before-source.json', 2 * 1024**2))\n          expected = json.loads(r'''{\"tests/audio/test_voice_profiles.py\":67,\"tests/audio/test_voice_profile_registry.py\":23,\"tests/audio/test_voice_profile_production.py\":3,\"tests/audio/test_voice_profile_backup.py\":8,\"tests/ui/test_voice_profiles.py\":44,\"tests/audio/test_engine_profiles.py\":38,\"tests/ui/test_engine_settings.py\":6,\"tests/storage/test_library_backup.py\":38}''')\n          assert len(expected) == 8 and sum(expected.values()) == 227\n          results, errors = {}, []\n          for mode in ('source', 'installed'):\n              try:\n                  raw = read_bounded(root / (mode + '.txt'), 16 * 1024**2)\n                  text = raw.decode('utf-8', 'strict')\n                  rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\\d.]+)\\r?$', text, re.M)\n                  assert [name for name, _, _ in rows] == list(expected), (mode, rows)\n                  assert {name: int(count) for name, count, _ in rows} == expected, (mode, rows)\n                  summary = re.findall(r'^Required suites complete: 8; passed=8; failed=0\\r?$', text, re.M)\n                  assert len(summary) == 1, (mode, summary)\n                  if mode == 'installed':\n                      identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\\d+) declared Python files\\r?$', text, re.M)\n                      assert len(identity_rows) == 8 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows\n                  results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]\n              except Exception as error:\n                  errors.append(mode + ': ' + type(error).__name__ + ': ' + str(error)[:2000])\n          # Ordinary suite/receipt failures cannot bypass this independently attempted proof.\n          source_errors = source_proof(before)\n          errors.extend(source_errors)\n          try:\n              if os.name == 'nt':\n                  runtime_before = json.loads(read_bounded(root / 'ffmpeg-before.json', 65536).decode('utf-8-sig'))\n                  results['selected_ffmpeg'] = selected_runtime(runtime_before)\n              else:\n                  binary = pathlib.Path(os.environ['CARR_FFMPEG']).resolve(strict=True)\n                  assert binary.is_file()\n                  results['selected_ffmpeg'] = dict(platform='Linux', executable=str(binary),\n                      sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),\n                      version_log_sha256=hashlib.sha256(read_bounded(root / 'ffmpeg-linux.txt', 65536)).hexdigest())\n          except Exception as error:\n              errors.append('selected runtime: ' + type(error).__name__ + ': ' + str(error)[:2000])\n          print(json.dumps(dict(status='FAIL' if errors else 'PASS', results=results, errors=errors,\n              source_unchanged=not source_errors, declared_python_count=before['declared_python_count'],\n              required_wholes=8, required_cases_per_mode=227,\n              acoustic_engine='NOT_RUN', physical_microphone='NOT_RUN', physical_playback='NOT_RUN',\n              native_ui='SEPARATE_REQUIRED_WINDOWS_STEP', nvda='NOT_RUN'), sort_keys=True))\n          raise SystemExit(1 if errors else 0)\n          \n          PY\n",
+        "occurrences": 1
+      },
+      {
+        "label": "preflight inventory dimensions",
+        "before": "          for name, expected in pins.items():\n",
+        "after": "          assert len(pins) == 59\n          assert len(names) == 8 and sum(len(items) for items in names.values()) == 116\n          for name, expected in pins.items():\n",
+        "occurrences": 1
+      },
+      {
+        "label": "actual installed native manager and independent strict source-first receipt check",
+        "before": "      - if: always()\n",
+        "after": "      - name: Exercise the installed Windows voice manager and all 25 native checks\n        id: native\n        timeout-minutes: 4\n        if: ${{ !cancelled() && runner.os == 'Windows' && steps.runtime.outcome == 'success' && steps.ffmpeg_windows.outcome == 'success' }}\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' 2>&1 | tee canonical-voice-profiles-results/native-wx.txt\n          import importlib.util, os, pathlib, sys\n          source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('_current_voice_manager_ci', source)\n          ci = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(ci)\n          suffix = r'''import importlib, json, pathlib, runpy, sys\n          source_root = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          report = pathlib.Path(sys.argv[2])\n          assert report.is_absolute() and not report.exists()\n          assert report.parent.resolve(strict=True) == source_root / 'canonical-voice-profiles-results'\n          selected = {}\n          first_count = None\n          failure = None\n          def identity(phase):\n              count = verify_packaged_python(source_root, selected)\n              print(json.dumps(dict(status='PASS', kind='installed_native_identity',\n                  phase=phase, declared_python_count=count), sort_keys=True), flush=True)\n              return count\n          try:\n              try:\n                  selected = {name: pathlib.Path(importlib.import_module(name).__file__).resolve(strict=True).parent\n                              for name in ('carr_library', 'bootstrap')}\n                  first_count = identity('before')\n              except BaseException as error:\n                  print(json.dumps(dict(status='FAIL', kind='installed_native_identity',\n                      phase='before', declared_python_count=None, error=type(error).__name__ + ': ' + str(error)[:2000]),\n                      sort_keys=True), flush=True)\n                  raise\n              script = source_root / 'scripts/windows_voice_profiles_smoke.py'\n              sys.argv = [str(script), '--native', '--timeout', '120', '--report', str(report)]\n              try:\n                  runpy.run_path(str(script), run_name='__main__')\n              except SystemExit as error:\n                  if error.code not in (0, None):\n                      raise\n          except BaseException as error:\n              failure = error\n          finally:\n              try:\n                  final_count = identity('after')\n                  assert first_count is None or final_count == first_count\n              except BaseException as error:\n                  print(json.dumps(dict(status='FAIL', kind='installed_native_identity',\n                      phase='after', declared_python_count=None, error=type(error).__name__ + ': ' + str(error)[:2000]),\n                      sort_keys=True), flush=True)\n                  if failure is None:\n                      failure = error\n                  else:\n                      failure.add_note('Final installed identity proof failed: ' + type(error).__name__)\n          if failure is not None:\n              raise failure\n          '''\n          root = pathlib.Path.cwd().resolve(strict=True)\n          report = root / 'canonical-voice-profiles-results/native-wx-report.json'\n          assert not report.exists()\n          command = [sys.executable, '-I', '-B', '-c', ci.NETWORK_POLICY + ci.INSTALLED_IDENTITY + suffix,\n                     'offline', str(root), str(report)]\n          raise SystemExit(ci._run_test_process(command, env=dict(os.environ), timeout=180))\n          \n          PY\n      - name: Require the exact native receipt and unchanged installed and source bytes\n        timeout-minutes: 2\n        if: ${{ !cancelled() && runner.os == 'Windows' && steps.runtime.outcome == 'success' && steps.ffmpeg_windows.outcome == 'success' }}\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' | tee canonical-voice-profiles-results/native-verdict.json\n          import hashlib, importlib, importlib.util, json, pathlib, re, sys, tomllib\n          def read_bounded(path, maximum):\n              path = pathlib.Path(path)\n              assert path.is_file() and not path.is_symlink(), str(path)\n              assert path.stat().st_size <= maximum, str(path)\n              with path.open('rb') as stream:\n                  raw = stream.read(maximum + 1)\n              assert len(raw) <= maximum, str(path)\n              return raw\n          \n          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          \n          def source_proof(before):\n              errors = []\n              for name, expected_blob in before['pins'].items():\n                  try:\n                      raw = pathlib.Path(name).read_bytes()\n                      assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest() == expected_blob, name\n                  except Exception as error:\n                      errors.append('source ' + name + ': ' + type(error).__name__ + ': ' + str(error)[:1000])\n              try:\n                  assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'\n              except Exception as error:\n                  errors.append('packaged source: ' + type(error).__name__ + ': ' + str(error)[:1000])\n              return errors\n          \n          def selected_runtime(before):\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          \n          root = pathlib.Path('canonical-voice-profiles-results')\n          before = json.loads(read_bounded(root / 'before-source.json', 2 * 1024**2))\n          # Verify current source before interpreting the native receipt, including after a failed child.\n          source_errors = source_proof(before)\n          errors, result = list(source_errors), {}\n          try:\n              assert not source_errors, 'Reviewed source or declared package changed'\n              source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)\n              spec = importlib.util.spec_from_file_location('_current_voice_final_identity', source)\n              ci = importlib.util.module_from_spec(spec)\n              spec.loader.exec_module(ci)\n              namespace = {}\n              exec(ci.INSTALLED_IDENTITY, namespace)\n              selected = {name: pathlib.Path(importlib.import_module(name).__file__).resolve(strict=True).parent\n                          for name in ('carr_library', 'bootstrap')}\n              current_count = namespace['verify_packaged_python'](pathlib.Path.cwd(), selected)\n              assert current_count == before['declared_python_count']\n              result['final_installed_python_count'] = current_count\n              runtime_before = json.loads(read_bounded(root / 'ffmpeg-before.json', 65536).decode('utf-8-sig'))\n              result['selected_ffmpeg'] = selected_runtime(runtime_before)\n          except (Exception, SystemExit) as error:\n              errors.append('final source/package/runtime proof: ' + type(error).__name__ + ': ' + str(error)[:2000])\n          try:\n              assert not errors, 'Source/package/runtime admission must precede native receipt interpretation'\n              raw = read_bounded(root / 'native-wx.txt', 16 * 1024**2)\n              lines = raw.decode('utf-8', 'strict').splitlines()\n              json_lines = [line for line in lines if line.startswith('{')]\n              rows = [json.loads(line) for line in json_lines]\n              assert len(rows) == 3 and all(type(row) is dict for row in rows), rows\n              identities = [row for row in rows if row.get('kind') == 'installed_native_identity']\n              assert len(identities) == 2 and [row['phase'] for row in identities] == ['before', 'after']\n              assert all(set(row) == {'status', 'kind', 'phase', 'declared_python_count'}\n                  and row['status'] == 'PASS' and type(row['declared_python_count']) is int\n                  and row['declared_python_count'] == before['declared_python_count'] for row in identities)\n              reports = [(line, row) for line, row in zip(json_lines, rows) if 'kind' not in row]\n              assert len(reports) == 1\n              report_line, actual = reports[0]\n              report_raw = read_bounded(root / 'native-wx-report.json', 65536)\n              assert report_raw == (report_line + '\\n').encode('ascii')\n              assert report_raw == (json.dumps(actual, ensure_ascii=True, sort_keys=True) + '\\n').encode('ascii')\n              expected_checks = json.loads(r'''[\"current installed module origins are exact and outside checkout\",\"current Tools contains one enabled voice manager command\",\"real empty manager belongs to the current host\",\"all seventeen native actions have exact accessible names and unique mnemonics\",\"empty manager defaults to Close and does not create voice state\",\"real keyboard Close destroys the empty owned manager\",\"synthetic reference uses the actual retained PCM and permission store\",\"synthetic pending profile remains unadmitted and has no runtime registration\",\"reopened manager shows actual reference and pending version\",\"real reference list receives keyboard focus and selection\",\"reference verification runs through the current shared worker\",\"reference permission question belongs to the current manager\",\"actual reference question focuses No by default\",\"real default No leaves reference review and all retained bytes unchanged\",\"real profile list receives keyboard focus and selection\",\"voice activation question belongs to the current manager\",\"actual activation question focuses No by default\",\"real default No leaves the pending profile unadmitted\",\"protected export form contains two native masked passphrase controls\",\"protected export form defaults to Cancel without starting a transfer\",\"real Escape destroys the owned export form without writes\",\"real keyboard Close destroys the populated owned manager\",\"source bytes and current research selection remain unchanged\",\"actual shared executor settles before host destruction\",\"actual host destruction and private fixture cleanup complete\"]''')\n              expected_origins = json.loads(r'''[\"carr_library.application\",\"carr_library.ui.desktop_app\",\"carr_library.ui.engine_settings\",\"carr_library.ui.voice_profiles\",\"carr_library.ui.transcription_dialog\",\"carr_library.audio.voice_profiles\",\"carr_library.audio.jobs\",\"carr_library.audio.player\",\"carr_library.runtime_settings\",\"carr_library.ui.operation_progress\"]''')\n              qualifiers = json.loads(r'''{\"fixtures\":\"synthetic PCM, recorded permission and unadmitted waiting-input row\",\"acoustic_engine\":\"NOT_RUN\",\"microphone\":\"NOT_RUN\",\"playback_output\":\"NOT_RUN\",\"private_model\":\"NOT_RUN\",\"nvda\":\"NOT_RUN\",\"speaker_identity\":\"NOT_QUALIFIED\",\"native_file_pickers\":\"NOT_RUN\",\"encrypted_transfer\":\"SEPARATE_PORTABLE_TESTS\"}''')\n              assert len(expected_checks) == len(set(expected_checks)) == 25\n              assert len(expected_origins) == len(set(expected_origins)) == 10\n              assert set(actual) == {'status', 'checks', 'check_names', 'origins', 'native_key_backend',\n                  'source_override', 'worker_settled', 'host_destroyed', 'fixtures_removed',\n                  'retained_fixture', 'errors'} | set(qualifiers)\n              assert actual['status'] == 'PASS' and type(actual['checks']) is int and actual['checks'] == 25\n              assert actual['check_names'] == expected_checks\n              assert [line[6:] for line in lines if line.startswith('PASS: ')] == expected_checks\n              assert actual['native_key_backend'] == 'wx.UIActionSimulator'\n              assert actual['source_override'] is None and actual['retained_fixture'] is None and actual['errors'] == []\n              assert all(actual[key] is True for key in ('worker_settled', 'host_destroyed', 'fixtures_removed'))\n              assert all(actual[key] == value for key, value in qualifiers.items())\n              assert type(actual['origins']) is dict and set(actual['origins']) == set(expected_origins)\n              checkout = pathlib.Path.cwd().resolve(strict=True)\n              for name in expected_origins:\n                  expected = pathlib.Path(importlib.import_module(name).__file__).resolve(strict=True)\n                  reported = pathlib.Path(actual['origins'][name])\n                  assert reported.is_absolute() and reported.resolve(strict=True) == expected\n                  assert expected.is_relative_to(selected['carr_library']) and not expected.is_relative_to(checkout.parent)\n              result['installed_identity'] = identities\n              result['native_report'] = actual\n              result['native_report_sha256'] = hashlib.sha256(report_raw).hexdigest()\n          except (Exception, SystemExit) as error:\n              errors.append('native receipt: ' + type(error).__name__ + ': ' + str(error)[:2000])\n          print(json.dumps(dict(status='FAIL' if errors else 'PASS', result=result, errors=errors,\n              source_unchanged=not source_errors, required_checks=25, required_origins=10), sort_keys=True))\n          raise SystemExit(1 if errors else 0)\n          \n          PY\n      - if: always()\n",
+        "occurrences": 1
+      },
+      {
+        "label": "artifact name",
+        "before": "name: carr-canonical-apply-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}",
+        "after": "name: carr-canonical-voice-profiles-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}",
+        "occurrences": 1
+      },
+      {
+        "label": "closed13 artifact paths; runtime binaries excluded",
+        "before": "            carr-library/canonical-voice-profiles-results/verdict.json\n",
+        "after": "            carr-library/canonical-voice-profiles-results/verdict.json\n            carr-library/canonical-voice-profiles-results/runtime-native.txt\n            carr-library/canonical-voice-profiles-results/ffmpeg-before.json\n            carr-library/canonical-voice-profiles-results/ffmpeg-linux.txt\n            carr-library/canonical-voice-profiles-results/native-wx.txt\n            carr-library/canonical-voice-profiles-results/native-wx-report.json\n            carr-library/canonical-voice-profiles-results/native-verdict.json\n",
+        "occurrences": 1
+      },
+      {
+        "label": "final installed full-package proof on both OS after ordinary receipt failure",
+        "before": "          source_errors = source_proof(before)\n          errors.extend(source_errors)\n          try:\n              if os.name == 'nt':",
+        "after": "          source_errors = source_proof(before)\n          errors.extend(source_errors)\n          try:\n              assert not source_errors, 'Reviewed source must remain current before installed-byte verification'\n              import importlib, importlib.util\n              source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)\n              spec = importlib.util.spec_from_file_location('_current_voice_portable_identity', source)\n              ci = importlib.util.module_from_spec(spec)\n              spec.loader.exec_module(ci)\n              namespace = {}\n              exec(ci.INSTALLED_IDENTITY, namespace)\n              selected = {name: pathlib.Path(importlib.import_module(name).__file__).resolve(strict=True).parent\n                          for name in ('carr_library', 'bootstrap')}\n              current_count = namespace['verify_packaged_python'](pathlib.Path.cwd(), selected)\n              assert current_count == before['declared_python_count']\n              results['final_installed_python_count'] = current_count\n          except (Exception, SystemExit) as error:\n              errors.append('final installed package: ' + type(error).__name__ + ': ' + str(error)[:2000])\n          try:\n              if os.name == 'nt':",
+        "occurrences": 1
+      },
+      {
+        "label": "both selected-runtime helpers bind actual CARR_FFMPEG and native-validation inventory",
+        "before": "          def selected_runtime(before):\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          ",
+        "after": "          def selected_runtime(before):\n              import os\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert pathlib.Path(os.environ['CARR_FFMPEG']).resolve(strict=True) == runtime_root.resolve(strict=True) / 'ffmpeg.exe'\n              assert sorted(manifest['native_validation']) == before['native_validation_keys']\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          ",
+        "occurrences": 2
+      }
+    ],
+    "forward_exact": true,
+    "inverse_exact": true
+  },
+  "selected_runtime_seed": {
+    "sha": "5da63da37490702f2d90d1b7811612d515702c66",
+    "path": ".github/workflows/carr-canonical-markers.yml",
+    "original_lines": "265-305",
+    "changes": "Only matrix Windows condition/id, result namespace, private root prefix and private ci module label. Original600-second owned preparer/native command, exact archive size/hash, verify_runtime fields and25-minute bound retained."
+  },
+  "pins": {
+    "src/carr_library/audio/dordiai_packages.py": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+    "src/carr_library/audio/voice_profiles.py": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "src/carr_library/audio/dordiai_discovery.py": "2e981b8aafc267a78954fa1b85d13086cb14b8e0",
+    "src/carr_library/audio/engines.py": "22a22ee5e8198a494fad4bdd6542fb80245ba773",
+    "src/carr_library/runtime_settings.py": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+    "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+    "src/carr_library/audio/voice_profile_backup.py": "61814e49934ef6683b87b17b037cc5edc5f83990",
+    "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+    "src/carr_library/ui/voice_profiles.py": "fb6ddb93bfae5d027998913edf58955f1a5cc82c",
+    "src/carr_library/ui/engine_settings.py": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+    "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+    "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+    "src/carr_library/ui/recording_dialog.py": "8f7ed66e89a5fa180ac10d89135541c2d71f6d6d",
+    "src/carr_library/ui/operation_progress.py": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+    "src/carr_library/ui/keyboard_settings.py": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+    "src/carr_library/interface_localization.py": "62507b80b83d2cd2076d61dda3aa3a0705bb245d",
+    "src/carr_library/ui/interface_language.py": "a0089db566e634f402ce69d00f04772df14dd4ea",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+    "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "src/carr_library/audio/player.py": "ac0118863edc2b33102731695ec4312660f7ae36",
+    "src/carr_library/audio/recording.py": "5245aafe775cbcffb26efdfe73d1d7b8d9fd7061",
+    "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+    "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+    "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+    "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "src/carr_library/operations/_locks.py": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+    "src/carr_library/operations/models.py": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/sync/archive.py": "5b57e8e412d4cd48b8e6a7a438c126099e5bb394",
+    "src/carr_library/sync/crypto.py": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf",
+    "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+    "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+    "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+    "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+    "scripts/windows_voice_profiles_smoke.py": "293285d0f4f02f051331b57f6458d74ef35515e9",
+    "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+    "packaging/audio-runtime/source-lock.json": "53ab236497ca4644713a86714317198853ac9e17",
+    "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+    "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+    "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+    "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+    "tests/audio/voice_profile_fixture.py": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+    "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f",
+    "tests/audio/test_voice_profiles.py": "36866ef4244c45e18635ca0551893adb60163d95",
+    "tests/audio/test_voice_profile_registry.py": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+    "tests/audio/test_voice_profile_production.py": "c12fd79e732ca5fe7a6abbc15026fada2cba52ba",
+    "tests/audio/test_voice_profile_backup.py": "c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04",
+    "tests/ui/test_voice_profiles.py": "d15b3908bebbc94968b88300eea70a1bc263b1c1",
+    "tests/audio/test_engine_profiles.py": "778b3d443e441b94d1cb6d035690609facc24e3c",
+    "tests/ui/test_engine_settings.py": "7dbe5c70ffccbc29717f9011f597912782428ff1",
+    "tests/storage/test_library_backup.py": "42dfa25881b5385e0c90a116d8d3052a2323d8df",
+    "docs/VOICE_PROFILES.md": "5514c8247d62d6ee692222d881d311bb4ea71921",
+    "docs/LOCAL_ENGINE_PROFILES.md": "1dad93bd17ed9eaf214dcca80fa828bb8784347e"
+  },
+  "inventory": {
+    "whole_modules": 8,
+    "cases_per_mode": 227,
+    "functions": 116,
+    "ordered_cases": {
+      "tests/audio/test_voice_profiles.py": 67,
+      "tests/audio/test_voice_profile_registry.py": 23,
+      "tests/audio/test_voice_profile_production.py": 3,
+      "tests/audio/test_voice_profile_backup.py": 8,
+      "tests/ui/test_voice_profiles.py": 44,
+      "tests/audio/test_engine_profiles.py": 38,
+      "tests/ui/test_engine_settings.py": 6,
+      "tests/storage/test_library_backup.py": 38
+    },
+    "ordered_functions": {
+      "tests/audio/test_voice_profiles.py": [
+        "test_reference_retains_exact_pcm_permission_and_unreviewed_state",
+        "test_invalid_consent_never_retains_a_reference",
+        "test_invalid_pcm_geometry_is_refused_before_retention",
+        "test_reference_review_requires_the_exact_displayed_sample",
+        "test_actual_package_preparation_review_activation_are_distinct",
+        "test_missing_genuine_prepared_asset_stays_waiting_without_child",
+        "test_prepared_npy_is_real_bounded_finite_data_and_never_pickle",
+        "test_observed_npy_versions_are_copied_exactly_through_supplied_api",
+        "test_unreviewed_reference_and_duplicate_versions_never_gain_authority",
+        "test_real_metadata_compare_and_swap_retains_external_update",
+        "test_actual_hardlinks_are_rejected_without_reading_alias_authority",
+        "test_failed_import_is_indexed_unreviewed_and_explicitly_removable",
+        "test_first_save_respects_actual_library_and_namespace_writers",
+        "test_original_cancellation_prevents_retention_and_releases_actual_locks",
+        "test_live_lease_prevents_deletion_but_revocation_stops_the_owner",
+        "test_reference_revocation_stops_every_bound_version_and_cannot_be_reviewed_away",
+        "test_pcm_polling_uses_small_authority_checks_and_finalization_rechecks_assets",
+        "test_returning_observer_cannot_publish_changed_assets_or_admission",
+        "test_package_pending_owner_keeps_real_readers_until_quiescent_and_preserves_error",
+        "test_request_replaced_by_returning_cleanup_observer_is_retained",
+        "test_interrupted_version_deletion_requires_exact_inspection_and_keeps_unknown_bytes",
+        "test_export_is_explicit_encrypted_create_only_custom_data",
+        "test_strict_index_identity_does_not_coerce_metadata_types",
+        "test_protected_reference_roundtrip_requires_new_local_consent_and_review",
+        "test_protected_reference_failure_retains_source_and_grants_no_local_permission",
+        "test_protected_profile_import_remains_candidate_with_new_local_reference",
+        "test_real_reference_preview_lease_blocks_deletion_until_owner_releases"
+      ],
+      "tests/audio/test_voice_profile_registry.py": [
+        "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources",
+        "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine",
+        "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation",
+        "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state",
+        "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm",
+        "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer",
+        "test_exact_selected_language_refuses_before_any_acoustic_worker",
+        "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward",
+        "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority",
+        "test_owner_cancellation_retains_original_exception_and_never_publishes",
+        "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move"
+      ],
+      "tests/audio/test_voice_profile_production.py": [
+        "test_real_production_publishes_and_reuses_current_authorized_managed_pcm",
+        "test_initial_render_publication_refuses_reference_revocation_by_returning_observer",
+        "test_cached_render_refuses_last_returning_observer_asset_substitution"
+      ],
+      "tests/audio/test_voice_profile_backup.py": [
+        "test_complete_backup_preserves_source_reviews_and_restores_dormant_until_explicit_rebind",
+        "test_restore_preserves_reference_withdrawal_and_revoked_or_deleted_profile_refusal",
+        "test_actual_live_voice_or_reference_owner_prevents_complete_backup_until_released",
+        "test_same_size_restored_mtime_change_after_validation_never_publishes_backup"
+      ],
+      "tests/ui/test_voice_profiles.py": [
+        "test_constructor_uses_current_store_named_controls_and_close_default",
+        "test_actual_form_defaults_cancel_and_clears_passphrase",
+        "test_actual_modal_rechecks_current_library_and_index_before_return",
+        "test_actual_same_path_library_replacement_is_refused_after_modal",
+        "test_import_captures_real_consent_and_pcm_before_shared_worker",
+        "test_declined_reference_import_preserves_source_and_never_submits",
+        "test_reference_review_requires_the_second_explicit_action",
+        "test_real_profile_handlers_separate_pending_prepare_review_and_activation",
+        "test_enable_cannot_bypass_real_prepared_version_review",
+        "test_revoke_and_exact_deletion_handlers_preserve_original_and_tombstones",
+        "test_protected_transfer_handlers_keep_new_recipient_permission_inactive",
+        "test_export_passphrase_failure_never_submits_or_opens_destination",
+        "test_record_handler_uses_only_the_explicit_current_saved_recording",
+        "test_queued_operation_rechecks_plain_current_authority_before_store_call",
+        "test_actual_finished_worker_waits_for_ui_delivery_and_discards_stale_result",
+        "test_original_store_error_survives_actual_worker_and_keeps_the_manager_open",
+        "test_preview_holds_exact_reference_and_releases_real_lease_after_output",
+        "test_preview_pending_output_retains_reader_quiet_and_lease_until_real_cleanup",
+        "test_listen_uses_existing_progress_quiet_request_and_stop_revokes_wait",
+        "test_registered_manager_command_refuses_busy_or_closed_host",
+        "test_constructor_failure_destroys_its_owned_dialog"
+      ],
+      "tests/audio/test_engine_profiles.py": [
+        "test_registration_is_persistent_and_does_not_execute_or_import_assets",
+        "test_registering_the_same_reviewed_installation_preserves_profile_identity",
+        "test_content_change_is_rejected_even_when_size_and_mtime_are_restored",
+        "test_captured_manifest_hash_cannot_be_silently_replaced_at_registration",
+        "test_explicit_new_manifest_revision_gets_a_new_id_and_disables_the_old_one",
+        "test_unreviewed_or_incomplete_installations_never_create_registration",
+        "test_portable_project_cannot_register_its_own_executable_installation",
+        "test_legacy_paths_remain_inert_and_exact_bytes_are_preserved_on_explicit_registration",
+        "test_disconnected_installation_remains_listed_and_can_be_disabled_or_removed",
+        "test_disabling_and_removing_never_delete_installed_assets",
+        "test_cancellation_during_inventory_verification_preserves_previous_registry",
+        "test_concurrent_settings_writer_is_not_overridden",
+        "test_new_registration_cannot_overwrite_a_duplicate_display_name",
+        "test_registry_schema_rejects_malformed_or_unscoped_records",
+        "test_copied_registry_at_another_library_root_is_not_active",
+        "test_captured_store_rejects_replaced_library_directory",
+        "test_music_reference_is_a_registered_id_and_cannot_be_a_project_path",
+        "test_registered_speech_ids_coexist_and_revalidate_before_every_call",
+        "test_invalid_local_registry_does_not_disable_installed_system_voices",
+        "test_machine_engine_registrations_are_excluded_from_complete_backup",
+        "test_write_budget_rejection_retains_the_last_readable_registry",
+        "test_profile_labels_use_normalized_unicode_before_duplicate_check",
+        "test_production_resolves_optional_music_before_any_engine_execution",
+        "test_existing_hardlinked_settings_lock_cannot_touch_another_file",
+        "test_existing_directory_settings_lock_is_rejected_before_publication",
+        "test_legacy_archive_failure_preserves_source_and_retries_without_partial_final"
+      ],
+      "tests/ui/test_engine_settings.py": [
+        "test_selecting_another_profile_clears_previous_registration_authority",
+        "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker",
+        "test_changed_manifest_error_preserves_registration_review_and_never_reports_success",
+        "test_close_waits_for_cancelled_verification_before_releasing_modal",
+        "test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install",
+        "test_studio_default_pipeline_resolves_music_only_through_local_profiles"
+      ],
+      "tests/storage/test_library_backup.py": [
+        "test_full_backup_restores_independent_libraries_and_immutable_research",
+        "test_backup_copies_only_registered_assets",
+        "test_corrupt_or_incomplete_backup_never_publishes_restore",
+        "test_no_overwrite_and_no_nested_destination",
+        "test_interrupted_publication_is_explicitly_unopenable",
+        "test_v4_exact_reading_and_audio_drafts_roundtrip",
+        "test_backup_refuses_active_project_writers_before_database_snapshot",
+        "test_copy_holds_draft_narration_and_renderer_locks",
+        "test_noncooperating_changes_abort_before_publication",
+        "test_sidecar_budgets_fail_before_snapshot_and_restore",
+        "test_bad_sidecars_rejected_before_writable_storage",
+        "test_untrusted_manifest_cannot_publish_external_or_private_paths",
+        "test_windows_path_aliases_rejected_before_publication",
+        "test_external_hardlinked_audio_never_enters_backup",
+        "test_unicode_audio_aliases_cannot_merge_on_restore",
+        "test_linked_project_parent_is_never_traversed",
+        "test_streamed_audio_copy_can_cancel_without_publication",
+        "test_sidecar_publication_interruption_keeps_completion_marker_absent"
+      ]
+    },
+    "source_and_installed_both_os": true,
+    "whole_timeout_seconds": 600,
+    "zero_fail_skip_xfail_xpass": true,
+    "fixture_companions": {
+      "tests/audio/voice_profile_fixture.py": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046"
+    },
+    "package_identity": "Dynamic complete explicit27-package source inventory. Every installed suite uses unchanged current ci.INSTALLED_IDENTITY. A final actual installed full-byte proof is independently attempted on both OS after ordinary receipt failures; native child is bracketed by actual before/after full-byte proofs."
+  },
+  "native": {
+    "script": "293285d0f4f02f051331b57f6458d74ef35515e9",
+    "source_peer": "090ac33a802cf5f6f4efb5a794f15553e01f9cb8",
+    "installed_only": true,
+    "command": [
+      "python",
+      "-I",
+      "-B",
+      "scripts/windows_voice_profiles_smoke.py",
+      "--native",
+      "--timeout",
+      "120",
+      "--report",
+      "<absolute new canonical-voice-profiles-results/native-wx-report.json>"
+    ],
+    "parent_seconds": 180,
+    "flow_seconds": 120,
+    "cleanup_barrier_seconds": 15,
+    "step_minutes": 4,
+    "report_max_bytes": 65536,
+    "report_fields": 20,
+    "check_names": [
+      "current installed module origins are exact and outside checkout",
+      "current Tools contains one enabled voice manager command",
+      "real empty manager belongs to the current host",
+      "all seventeen native actions have exact accessible names and unique mnemonics",
+      "empty manager defaults to Close and does not create voice state",
+      "real keyboard Close destroys the empty owned manager",
+      "synthetic reference uses the actual retained PCM and permission store",
+      "synthetic pending profile remains unadmitted and has no runtime registration",
+      "reopened manager shows actual reference and pending version",
+      "real reference list receives keyboard focus and selection",
+      "reference verification runs through the current shared worker",
+      "reference permission question belongs to the current manager",
+      "actual reference question focuses No by default",
+      "real default No leaves reference review and all retained bytes unchanged",
+      "real profile list receives keyboard focus and selection",
+      "voice activation question belongs to the current manager",
+      "actual activation question focuses No by default",
+      "real default No leaves the pending profile unadmitted",
+      "protected export form contains two native masked passphrase controls",
+      "protected export form defaults to Cancel without starting a transfer",
+      "real Escape destroys the owned export form without writes",
+      "real keyboard Close destroys the populated owned manager",
+      "source bytes and current research selection remain unchanged",
+      "actual shared executor settles before host destruction",
+      "actual host destruction and private fixture cleanup complete"
+    ],
+    "origins": [
+      "carr_library.application",
+      "carr_library.ui.desktop_app",
+      "carr_library.ui.engine_settings",
+      "carr_library.ui.voice_profiles",
+      "carr_library.ui.transcription_dialog",
+      "carr_library.audio.voice_profiles",
+      "carr_library.audio.jobs",
+      "carr_library.audio.player",
+      "carr_library.runtime_settings",
+      "carr_library.ui.operation_progress"
+    ],
+    "qualifiers": {
+      "fixtures": "synthetic PCM, recorded permission and unadmitted waiting-input row",
+      "acoustic_engine": "NOT_RUN",
+      "microphone": "NOT_RUN",
+      "playback_output": "NOT_RUN",
+      "private_model": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "speaker_identity": "NOT_QUALIFIED",
+      "native_file_pickers": "NOT_RUN",
+      "encrypted_transfer": "SEPARATE_PORTABLE_TESTS"
+    },
+    "strict": "Exact ordered25 PASS labels +check_names, exact10 current installed origins, no override, all actual worker/host/fixture cleanupTrue, no retained fixture/errors, exact stdout/file canonicalASCIIJSON equality. Parent prints two actual package proof records, after proof attempted even on probe failure."
+  },
+  "budgets": {
+    "job_minutes": 245,
+    "windows_declared_minutes": 236,
+    "steps": {
+      "checkout": 3,
+      "python": 5,
+      "source_admission": 2,
+      "dependency_install": 20,
+      "windows_ffmpeg": 25,
+      "linux_ffmpeg": 15,
+      "source": 85,
+      "installed": 85,
+      "portable_verdict": 2,
+      "windows_native": 4,
+      "windows_native_verdict": 2,
+      "upload": 3
+    }
+  },
+  "failure_order": [
+    "Ordinary sourcefailure does not skip the installed attempt while runtime/FFmpeg admission succeeded.",
+    "Both mode receipt failures are retained before independent current source and installed full-byte/runtime verification and nonzero verdict.",
+    "Windows native attempt is independent of ordinary portable outcomes.",
+    "Native child uses exact current NETWORK_POLICY and INSTALLED_IDENTITY; after-byte proof is in finally and preserves original probe exception.",
+    "Final native verifier checks source and actual installed package/runtime before interpreting the native receipt.",
+    "No stage result is relabelled PASS; any missing/failed suite, count, origin, cleanup or proof makes the job fail."
+  ],
+  "artifacts": {
+    "outputs": [
+      "carr-library/canonical-voice-profiles-results/tested-commit.txt",
+      "carr-library/canonical-voice-profiles-results/tested-tree.txt",
+      "carr-library/canonical-voice-profiles-results/before-source.json",
+      "carr-library/canonical-voice-profiles-results/installed-packages.json",
+      "carr-library/canonical-voice-profiles-results/source.txt",
+      "carr-library/canonical-voice-profiles-results/installed.txt",
+      "carr-library/canonical-voice-profiles-results/verdict.json",
+      "carr-library/canonical-voice-profiles-results/runtime-native.txt",
+      "carr-library/canonical-voice-profiles-results/ffmpeg-before.json",
+      "carr-library/canonical-voice-profiles-results/ffmpeg-linux.txt",
+      "carr-library/canonical-voice-profiles-results/native-wx.txt",
+      "carr-library/canonical-voice-profiles-results/native-wx-report.json",
+      "carr-library/canonical-voice-profiles-results/native-verdict.json"
+    ],
+    "retention_days": 7,
+    "downloaded_runtime_upload": false
+  },
+  "components": {
+    "products": "9e2544cb30520157470693096f92a2b59ebfa6db",
+    "product_peer": "eea065d436a06211c7b82c8f45168e85065d681c",
+    "domain_registry_production_backup": "6f91b3a9587d5679e06342dda12a37dd0986b521",
+    "manager_ui": "c73a23f4413eebd74f32345f59c4e7215c9fae00",
+    "manager_peer": "be4523dc1e99a6ce21065757de8ccf0f900b22b9",
+    "menu6": "34bba33aba50916c80d7e82b8a82e227ae00261b",
+    "native": "aea8b50e221d987df55ecf7edba43cf2dd03f287",
+    "docs_precision": "452f7c9cce2e9cf04116ad9ecbe7440ab2d2832e",
+    "docs_peer": "21b1dcfc33ab78b178910b7bc5b7552341bbcb37"
+  },
+  "validation": {
+    "performed": [
+      "Exact Git create/fetch readback.",
+      "Complete21-operation forward reconstruction and inverse to immutable seed.",
+      "All59 pins agree with current S+3e5ad target; ordered8 selectors/227cases/116names agree with accepted components.",
+      "Closed13 artifact path inventory,245/236 deadline arithmetic and native25/10/20 field contracts checked statically."
+    ],
+    "not_run": [
+      "YAML/Python compilation or execution in this unavailable local executor",
+      "Actual source and isolated-installed pytest",
+      "Actual Windows native manager",
+      "Acoustic/private-model/device/NVDA qualification"
+    ]
+  },
+  "ref_changes": false,
+  "supersedes": "7847addf4b9f865e7026d92edfafc45113e07d1c",
+  "selected_runtime_binding": {
+    "previous_workflow": "86aa73743b862afcbc67c7731a7e5346c726e340",
+    "operation": {
+      "label": "both selected-runtime helpers bind actual CARR_FFMPEG and native-validation inventory",
+      "before": "          def selected_runtime(before):\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          ",
+      "after": "          def selected_runtime(before):\n              import os\n              from carr_library.audio.runtime import verify_runtime\n              runtime_root = pathlib.Path(before['directory'])\n              manifest = verify_runtime(runtime_root)\n              assert pathlib.Path(os.environ['CARR_FFMPEG']).resolve(strict=True) == runtime_root.resolve(strict=True) / 'ffmpeg.exe'\n              assert sorted(manifest['native_validation']) == before['native_validation_keys']\n              assert manifest['archive_sha256'] == before['archive_sha256']\n              assert manifest['source_commit'] == before['source_commit']\n              assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == before['manifest_sha256']\n              return before\n          ",
+      "occurrences": 2
+    },
+    "inverse_exact": true,
+    "reason": "Both final verifiers now prove CARR_FFMPEG is exactly the previously sealed runtime executable and recheck the actual native-validation inventory."
+  }
+}

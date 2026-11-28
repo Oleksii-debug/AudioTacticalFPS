@@ -99,7 +99,8 @@ def format_topic_results(rows):
 
 
 class DesktopSearchPanel(PagedSearchPanel):
-    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')
+    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced',
+             'indexed_thematic', 'indexed_semantic')
 
     def __init__(self, parent, frame, services):
         self.frame = frame
@@ -110,7 +111,9 @@ class DesktopSearchPanel(PagedSearchPanel):
                          verified_copy=services.verified_copy)
         self.retrieval.SetItems(['Exact phrase', 'Whole word', 'All words on one page',
                                  'Thematic (local keywords)', 'Semantic (local model)',
-                                 'Advanced (AND, OR, NOT, NEAR)'])
+                                 'Advanced (AND, OR, NOT, NEAR)',
+                                 'Indexed keywords (whole selected scope)',
+                                 'Indexed semantic (bounded candidate fusion)'])
         self.retrieval.SetSelection(0)
         # Source presentation is independent from retrieval. These offsets also
         # identify the quotation used by copying, saved evidence and More.
@@ -145,6 +148,16 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
         self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
+        self.prepare_index = wx.Button(self, label='Prepare or resume selected-scope index')
+        self.prepare_index.SetName('Prepare or resume selected-scope index')
+        self.prepare_index.Bind(wx.EVT_BUTTON, self.on_prepare_index)
+        self.GetSizer().Insert(4, self.prepare_index, 0, wx.ALL, 4)
+        self.prepare_index.MoveAfterInTabOrder(self.retrieval)
+        self.reset_index = wx.Button(self, label='Clear derived search indexes...')
+        self.reset_index.SetName('Clear derived search indexes')
+        self.reset_index.Bind(wx.EVT_BUTTON, self.on_reset_index)
+        self.GetSizer().Insert(5, self.reset_index, 0, wx.ALL, 4)
+        self.reset_index.MoveAfterInTabOrder(self.prepare_index)
         save = wx.Button(self, label='Save selected quotation to &topic')
         save.Bind(wx.EVT_BUTTON, self.save_selected)
         self.GetSizer().Add(save, 0, wx.ALL, 4)
@@ -190,6 +203,166 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.on_options_changed()
         self.status.ChangeValue('Advanced query ready. Press Enter in the query field to search the selected library.')
         self.query.SetFocus()
+
+    def on_prepare_index(self, event=None):
+        """Run committed bounded checkpoints on the current shared worker."""
+        if self.frame.working:
+            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            return
+        workspace = self.model.workspace
+        if (not workspace or workspace != self.bound_workspace
+                or self.frame.library is not self.bound_library):
+            self.status.ChangeValue('Open the current library before preparing its search index.')
+            self.status.SetFocus()
+            return
+        selected = self.retrieval.GetSelection()
+        if not 0 <= selected < len(self.MODES) or self.MODES[selected] not in (
+                'indexed_thematic', 'indexed_semantic'):
+            self.status.ChangeValue('Choose Indexed keywords or Indexed semantic, then prepare that selected scope.')
+            self.retrieval.SetFocus()
+            return
+        semantic = self.MODES[selected] == 'indexed_semantic'
+        index = self.collection.GetSelection()
+        if not 0 <= index < len(self.collection_ids):
+            self.status.ChangeValue('Choose a search collection first.')
+            self.collection.SetFocus()
+            return
+        options = {key: control.GetValue().strip() or None for key, control in self.filters.items()}
+        options['collection'] = self.collection_ids[index]
+        self.on_options_changed()
+        epoch, library, frame = self._context_epoch, self.bound_library, self.frame
+        committed = []
+
+        def current():
+            # These are captured Python owner fields, never native control reads.
+            return (not getattr(frame, '_closing', False) and frame.library is library
+                    and self._context_epoch == epoch and self.model.workspace == workspace)
+
+        def stopped():
+            return frame.cancel_event.is_set() or not current()
+
+        def progress(status):
+            committed[:] = [status]
+            from carr_library.progress import report_progress
+            try:
+                report_progress(phase='Preparing selected-scope search index',
+                    message=f'{status.indexed_pages} of {status.total_pages} sources durably indexed.',
+                    completed=status.indexed_pages, total=status.total_pages,
+                    total_changed_reason='The exact selected catalog scope.')
+            except Exception:
+                # Progress presentation cannot revoke a durable checkpoint.
+                pass
+
+        def run():
+            from time import monotonic
+            deadline, generation = monotonic() + 600.0, None
+            while True:
+                if stopped():
+                    raise InterruptedError('Selected-scope index preparation was cancelled.')
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    if committed:
+                        return committed[-1]
+                    raise TimeoutError('The index preparation action reached its deadline.')
+                status = library.index_search_scope(workspace, semantic=semantic, **options,
+                    timeout=min(60.0, remaining), cancelled=stopped, on_progress=progress,
+                    expected_generation=generation)
+                generation = status.generation
+                if status.complete:
+                    return status
+
+        def done(status):
+            if not current():
+                return
+            message = (f'{status.indexed_pages} of {status.total_pages} sources and '
+                       f'{status.indexed_windows} semantic windows durably indexed. ')
+            message += ('The selected generation is complete; choose Search.'
+                        if status.complete else
+                        'Preparation is partial; choose Prepare or resume to continue the same scope.')
+            if semantic:
+                message += ' Semantic search ranks a bounded candidate union, not every possible semantic match.'
+            self.status.ChangeValue(message)
+            self.status.SetInsertionPoint(0)
+            self.status.SetFocus()
+
+        def failed(error):
+            if not current():
+                return
+            message = f'Index preparation stopped: {error}'
+            if committed:
+                status = committed[-1]
+                message += (f' The last committed checkpoint retains {status.indexed_pages} of '
+                            f'{status.total_pages} sources. Choose Prepare or resume for the current scope.')
+            self.status.ChangeValue(message)
+            self.status.SetInsertionPoint(0)
+            self.status.SetFocus()
+
+        frame.run_job('Preparing the selected search scope', run, done, failed=failed)
+
+    def on_reset_index(self, event=None):
+        if self.frame.working:
+            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            return
+        frame, library, workspace = self.frame, self.bound_library, self.model.workspace
+        if (not workspace or workspace != self.bound_workspace
+                or frame.library is not library or getattr(frame, '_closing', False)):
+            return
+        from carr_library.audio.jobs import checked_directory
+        try:
+            root = checked_directory(library.root)
+            info = root.stat()
+            binding = str(root), info.st_dev, info.st_ino
+        except (OSError, ValueError) as error:
+            frame.report(str(error))
+            return
+        before_epoch = self._context_epoch
+
+        def current():
+            return (not getattr(frame, '_closing', False) and frame.library is library
+                    and library.root == root and self.model.workspace == workspace)
+
+        answer = wx.MessageBox(
+            'Clear every derived search-index generation for all libraries in this data folder?\n\n'
+            + str(root) + '\n\nOriginals, catalog, research evidence and the embedding cache are preserved. '
+            'Indexes must be prepared again. Unknown or linked content will be preserved and reported.',
+            'Clear derived search indexes', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)
+        if answer != wx.YES:
+            return
+        try:
+            after = checked_directory(library.root).stat()
+            same = ((str(library.root), after.st_dev, after.st_ino) == binding)
+        except (OSError, ValueError):
+            same = False
+        if not current() or self._context_epoch != before_epoch or not same:
+            if not getattr(frame, '_closing', False):
+                frame.report('The reviewed data folder or search selection changed. Review reset again.')
+            return
+        self.on_options_changed()
+        epoch = self._context_epoch
+
+        def stopped():
+            return frame.cancel_event.is_set() or not current() or self._context_epoch != epoch
+
+        def done(result):
+            if not current() or self._context_epoch != epoch:
+                return
+            self.status.ChangeValue(f'Cleared {result.deleted_generations} derived index generations '
+                f'({result.deleted_files} files). Original sources and research data were preserved. '
+                'Choose an indexed mode and Prepare or resume to rebuild the selected scope.')
+            self.status.SetFocus()
+
+        def failed(error):
+            if not current() or self._context_epoch != epoch:
+                return
+            self.status.ChangeValue(f'Index reset stopped: {error} '
+                'Some known index files may already have been removed; remaining content was not declared cleared. '
+                'After resolving the reported condition, review Clear derived search indexes again.')
+            self.status.SetFocus()
+
+        frame.run_job('Clearing explicitly reviewed derived search indexes',
+            lambda: library.reset_search_indexes(timeout=60.0, cancelled=stopped,
+                                                  expected_root=binding),
+            done, failed=failed)
 
     def on_options_changed(self, event=None):
         """Discard old results when query, filters or presentation change."""
@@ -304,12 +477,22 @@ class DesktopSearchPanel(PagedSearchPanel):
             info = (f'Search page {navigation.number}: {len(rows)} results. '
                     f'Inspected {page.scanned_segments} source segments; '
                     f'the catalog scope contains {page.scope_editions} editions. ')
-            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
-                     else 'The selected source search is complete.')
+            if mode.startswith('indexed_'):
+                if page.next_cursor is not None:
+                    info += 'More ranked candidates remain; choose Next search page.'
+                elif page.exhaustion == 'candidate_pool':
+                    info += 'This bounded semantic candidate union is exhausted; this is not every possible semantic match.'
+                else:
+                    info += 'All matching sources in this selected index have been visited.'
+                info += ' ' + page.ordering
+            else:
+                info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
+                         else 'The selected source search is complete.')
             if rows:
                 info += (' Short source quotations.' if result_mode == 'short' else
                          ' Expanded source excerpts from the matching page or text segment.')
-                info += ' ' + page.ordering
+                if not mode.startswith('indexed_'):
+                    info += ' ' + page.ordering
             if notes:
                 info += ' ' + ' '.join(dict.fromkeys(notes))
             if mode == 'advanced':
@@ -332,8 +515,11 @@ class DesktopSearchPanel(PagedSearchPanel):
                 self.status.ChangeValue(f'Search page failed: {exc}')
                 self.status.SetFocus()
 
-        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(
-            workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
+        search = (self.bound_library.search_indexed_page if mode.startswith('indexed_')
+                  else self.bound_library.search_page)
+        retrieval_mode = mode.removeprefix('indexed_')
+        self.frame.run_job('Searching the selected library', lambda: search(
+            workspace, query, mode=retrieval_mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
             authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
             failed=failed)
 
@@ -619,6 +805,8 @@ class DesktopFrame(WorkspaceFrame):
             ('&Research', [('Export active topic\tCtrl+E', self.export_topic),
                 ('Search saved research\tCtrl+Shift+F', lambda event: search_saved_research(self, event)),
                 ('Build advanced query\tCtrl+Alt+Q', self.build_advanced_query),
+                ('Prepare or resume selected-scope index', self.prepare_search_index),
+                ('Clear derived search indexes...', self.reset_search_index),
                 ('Edit selected evidence tags',self.edit_tags),
                 ('Save a topic search', self.save_query), ('Run a saved topic search', self.run_saved_query),
                 ('Refresh libraries and topics\tF5', self.refresh_scopes)]),
@@ -633,6 +821,16 @@ class DesktopFrame(WorkspaceFrame):
             for title, handler in actions:
                 item = menu.Append(wx.ID_ANY, title)
                 self.Bind(wx.EVT_MENU, handler, item)
+                if handler == self.prepare_search_index:
+                    from .command_registry import CommandSpec
+                    from .keyboard_settings import register_menu_command
+                    register_menu_command(self, CommandSpec('research.prepare_index',
+                        'Prepare or resume selected-scope index'), item)
+                if handler == self.reset_search_index:
+                    from .command_registry import CommandSpec
+                    from .keyboard_settings import register_menu_command
+                    register_menu_command(self, CommandSpec('research.reset_index',
+                        'Clear derived search indexes'), item)
             self.menu_bar.Append(menu, label)
         self.SetMenuBar(self.menu_bar)
         cancel = wx.Button(self.host, label='Cancel current operation')
@@ -682,6 +880,32 @@ class DesktopFrame(WorkspaceFrame):
                     panel.on_build_query(event)
                     return
         self.report('Open a library or research topic before building a query.')
+
+    def prepare_search_index(self, event=None):
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return
+        if self.book is not None and self.active is not None:
+            for index in range(self.book.GetPageCount()):
+                panel = self.book.GetPage(index)
+                if isinstance(panel, DesktopSearchPanel):
+                    self.book.ChangeSelection(index)
+                    panel.on_prepare_index(event)
+                    return
+        self.report('Open a library before preparing its selected search scope.')
+
+    def reset_search_index(self, event=None):
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return
+        if self.book is not None and self.active is not None:
+            for index in range(self.book.GetPageCount()):
+                panel = self.book.GetPage(index)
+                if isinstance(panel, DesktopSearchPanel):
+                    self.book.ChangeSelection(index)
+                    panel.on_reset_index(event)
+                    return
+        self.report('Open a library before reviewing the derived-index reset.')
 
     def make_evidence_panel(self,parent,services):
         return DesktopEvidencePanel(parent,self,services.workspace,services.topic,services.evidence_tx)
@@ -888,6 +1112,7 @@ class DesktopFrame(WorkspaceFrame):
                         failed(exc)
             wx.CallAfter(apply)
         future.add_done_callback(finish)
+        return future
 
     def _finish_job_controls(self):
         self.working = self.busy = False
@@ -1361,7 +1586,14 @@ class DesktopFrame(WorkspaceFrame):
 
     def help(self, event):
         if getattr(self, 'keyboard_commands', None) is not None:
-            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())
+            show_text(self, 'Keyboard guide',
+            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '
+            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '
+            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '
+            'The local semantic model and optional native vector runtime must already be installed. '
+            'Clear derived search indexes requires confirmation and retires indexes for all libraries in this data folder; '
+            'original sources and research data remain.\n\n'
+                + self.keyboard_commands.help_text())
             return
         show_text(self, 'Keyboard guide',
             'Use Alt+F for File, Alt+O for Options, Alt+L for Library, Alt+R for Research, Alt+A for Academic, Alt+U for Audio, Alt+B for Bibliography, '
@@ -1383,6 +1615,12 @@ class DesktopFrame(WorkspaceFrame):
             'Ctrl+Shift+O opens contents, headings, chapter search and an extraction report for the selected EPUB.\n'
             'Ctrl+Shift+I resumes an interrupted import in the selected library.\n'
             'Ctrl+Alt+Q opens the advanced query builder with All, Any, Exclude and Nearby conditions.\n'
+            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '
+            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '
+            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '
+            'The local semantic model and optional native vector runtime must already be installed. '
+            'Clear derived search indexes requires confirmation and retires indexes for all libraries in this data folder; '
+            'original sources and research data remain.\n\n'
             'Ctrl+Shift+M edits the book selected in Books and Collections. Saved citations keep their original metadata.\n'
             'Ctrl+Shift+B opens the academic bibliography and reading list for the current library.\n'
             'Inside the Reading Desk dialog, Ctrl+Shift+B manages page bookmarks instead.\n'

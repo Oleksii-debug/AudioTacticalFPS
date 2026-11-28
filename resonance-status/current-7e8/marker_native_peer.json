@@ -1,0 +1,46 @@
+{
+  "schema": "carr-current-marker-native-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "source": {
+    "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+    "git_blob": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+    "new_path": true
+  },
+  "reviewed_draft": "13144c53f6445bc0426f17b323a7cc4f58528d91",
+  "exact_successor_operations": [
+    {
+      "before": "        self.api.GetFocus.argtypes, self.api.GetFocus.restype = [], wintypes.HWND",
+      "after": "        self.api.GetFocus.argtypes, self.api.GetFocus.restype = [], wintypes.HWND\n        self.api.SetActiveWindow.argtypes, self.api.SetActiveWindow.restype = [wintypes.HWND], wintypes.HWND"
+    },
+    {
+      "before": "        self.api.SendMessageW(button, 0x00F5, 0, 0)",
+      "after": "        self.api.SetActiveWindow(question)\n        self.api.SendMessageW(button, 0x00F5, 0, 0)"
+    }
+  ],
+  "compared_actual_apis": {
+    "form": "7197106f54b1c9944821c48572f60d3192e98470",
+    "controller": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+    "draft": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+    "models": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "editor": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+    "complete_library_backup": "acc61b61d195a3894bf1cc7e67a17694c65bf899"
+  },
+  "requested_scope": "Current wx form/controller call signatures, native question/window ownership, event-turn lifetime, first-error preservation and declared qualifications. Wrapper/package source identity and actual runtime acceptance are separate.",
+  "findings": [
+    "Seven actual show_marker_editor calls exercise Add, Edit, exact no-op, Cancel, Remove-No, Remove-Yes and a restored current form through native wx command events on separate event turns. on_ready captures actual HWND/ID and live named controls before the driver uses them.",
+    "The actual fixed title/current-process owner chain and bounded child traversal select the owned native Yes/No question. Default-No is observed using real focus before answering. The reviewed successor adds typed SetActiveWindow only after question/title/PID/owner revalidation and before BM_CLICK; the actual returned form result remains authoritative.",
+    "Per-form callbacks retain current draft fingerprints; the shared deadline is 15 seconds, one retained CallLater chain is stopped on exit, and observed Destroy-event ID plus HWND disappearance is required. The driver pumps only outside event callbacks during final settlement.",
+    "The same current StudioController prepares and accepts metadata edits, retains source text and one draft revision, checks exact saved bytes on no-op/cancel/No, and uses actual NarrationDraft undo/redo semantics. NarrationDraft.to_dict records applied edits, so equality after undo and replay matches its current API.",
+    "The current complete-library create/verify/restore owner and portable managed output rebinding match the reopened project/history assertions. There is no separate store or legacy backup owner.",
+    "Failure cleanup answers only the captured owned question and ends only the recorded marker modal. Secondary settlement errors cannot replace a recorded primary failure; parent destruction is observed before activation release and the final check set is strict.",
+    "Exactly 40 unique required labels and seven forms remain unchanged by the activation repair. Real Desktop worker dispatch, physical keyboard, native picker, NVDA and playback-device acceptance are explicitly NOT_RUN; synthetic PCM/cache correctness belongs to the separate required 29-case suite."
+  ],
+  "verification": {
+    "all_source_read": true,
+    "successor_forward_inverse": "EXACT_TWO_OPERATIONS",
+    "functions_and_api": "STATIC_REVIEW",
+    "syntax_execution": "NOT_RUN",
+    "windows_wx_execution": "NOT_RUN",
+    "refs_changed": false
+  }
+}

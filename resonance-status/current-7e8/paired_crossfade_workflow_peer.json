@@ -1,0 +1,87 @@
+{
+  "schema": "carr-current-studio-workflow-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "path": ".github/workflows/carr-canonical-studio.yml",
+  "git_blob": "a6b272ac2658d43b7f5967a8cd294566830ee035",
+  "seed": ".github/workflows/carr-canonical-language.yml",
+  "seed_git_blob": "c6ec7d265b9deb93812f2ffa8b85ca05d553a77c",
+  "complete_seed_inverse": true,
+  "prior_unpublished_candidate": "a1613b68b778418280f0e8003408588b30258909",
+  "correction_inverse": true,
+  "source_test_peer": "4d9650fb439e393fd68b53ce1d1975f6e8ad8a41",
+  "inventories": {
+    "portable": {
+      "modes": [
+        "source",
+        "installed"
+      ],
+      "operating_systems": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ],
+      "wholes": 3,
+      "cases": 108,
+      "functions": 33,
+      "suites": {
+        "tests/audio/test_clips.py": 43,
+        "tests/ui/test_audio_clips.py": 9,
+        "tests/audio/test_clip_crossfade.py": 56
+      }
+    },
+    "native_pcm": {
+      "modes": [
+        "source",
+        "installed"
+      ],
+      "operating_system": "windows-2022",
+      "wholes": 2,
+      "cases": 7,
+      "functions": 6,
+      "suites": {
+        "tests/audio/test_clip_render.py": 5,
+        "tests/audio/test_clip_crossfade_render.py": 2
+      }
+    },
+    "native_wx": {
+      "actions": 13,
+      "unique_required_checks": 29,
+      "mode": "installed"
+    }
+  },
+  "exact_pin_validation": {
+    "maps": 2,
+    "entries_per_map": 24,
+    "maps_equal": true,
+    "bad_or_missing": []
+  },
+  "current_runner": "a384145f94331dc4571c3c7c59c625618f91e62c",
+  "findings": [
+    "Both fixed maps match current canonical dependencies plus accepted crossfade/L backup overlays. Independently extracted all five suites' actual top-level test names; exact 19+4+10 and 5+1 lists match. Case sums are 108 and 7.",
+    "The source and isolated installed invocations preserve current ci_check whole-suite JUnit, no-skip/no-xfail, actual owned process cleanup and 600-second limits. Installed proof compares the complete dynamic declared application/bootstrap Python inventory; the verdict expects one actual proof per selected whole and accepts only the optional CR at line end.",
+    "The selected Windows FFmpeg is acquired by the exact current archive URL/size/hash constants, prepared through the exact current helper with --verify-native under the existing owned process runner/600, and verified before and after all work. No model, private audio or substitute speech engine is acquired.",
+    "The wx child runs -I under current NETWORK_POLICY + INSTALLED_IDENTITY; the offline token is consumed before the unchanged source-root argument. Whole installed package identity is checked before and after the actual native probe. Exit0, the two exact identity reports and all 29 unique native labels are required.",
+    "The initial a161 candidate wrote three native outputs to an uncreated sibling directory and did not retain them. a6b changes only those three destinations to the already created canonical-studio-native-results and appends all three fixed text/JSON artifact paths. The final readers and artifact list now refer to their actual outputs.",
+    "Actual source and installed failure outcomes cannot become a passing final verdict: both complete strict summaries and every exact count are required. No source/installed/native result is inferred from the static maps."
+  ],
+  "bounds": {
+    "whole_seconds": 600,
+    "runtime_preparation_seconds": 600,
+    "native_wx_parent_seconds": 180,
+    "native_probe_action_seconds": 10,
+    "portable_declared_step_minutes": 105,
+    "portable_job_minutes": 110,
+    "native_declared_step_minutes": 119,
+    "native_job_minutes": 125
+  },
+  "qualification": {
+    "syntax": "NOT_RUN",
+    "source": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "actual_ffmpeg": "NOT_RUN",
+    "native_wx": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "refs_changed": false
+  }
+}

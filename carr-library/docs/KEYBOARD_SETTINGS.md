@@ -43,3 +43,13 @@ with a readable notice while preserving the invalid file for recovery.
 Native Windows event checks and manual NVDA acceptance are separate. Automated
 tests do not establish screen-reader speech quality or physical keyboard
 acceptance.
+
+## Interface language plan
+
+The current interface starts in English. The
+[English, Ukrainian and Slovak localization plan](INTERFACE_LOCALIZATION_PLAN.md)
+describes the remaining message, preference, offline-pack, accessible-name and
+help work through the existing command registry. The language evidence matrix
+records reviewed observations; it does not switch the interface language.
+This link does not claim that translated menus or packaged localized help are
+already available.

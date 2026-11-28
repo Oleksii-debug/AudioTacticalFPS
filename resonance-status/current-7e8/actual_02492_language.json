@@ -1,0 +1,511 @@
+{
+  "schema": "carr.actual-ci-evidence/1",
+  "component": "current canonical passive language evidence O",
+  "captured_by": "canonical_regression",
+  "source": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+    "parent": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "recursive_file_count": 1470,
+    "commit_tree_verified": true
+  },
+  "run": {
+    "id": 46148865942,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46148865942",
+    "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "branch": "carr/ci-canonical-language-20261128-5a9e",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T13:17:21Z",
+    "updated_at": "2026-11-28T13:21:56Z"
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-language.yml",
+    "git_blob": "a3c14392755e006e50cb6cec2307a6bc16e8b34c",
+    "bytes": 17578
+  },
+  "jobs": [
+    {
+      "job_id": 140990790114,
+      "platform": "windows-2022",
+      "closed_log_utf8": {
+        "sha256": "2e7e88581ebfa3ef6900c0efe9c85e8cfa2ec9e04f6926bc87becee75ed2d4f9",
+        "bytes": 192301
+      },
+      "actual_checkout_head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "strict_rows": [
+        {
+          "line": 511,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.7
+        },
+        {
+          "line": 537,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_ui.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.81
+        },
+        {
+          "line": 614,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 16.75
+        },
+        {
+          "line": 663,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_backup.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 64.41
+        },
+        {
+          "line": 711,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_ui.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 25.83
+        },
+        {
+          "line": 781,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.69
+        },
+        {
+          "line": 808,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_ui.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.69
+        },
+        {
+          "line": 886,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 16.06
+        },
+        {
+          "line": 936,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_backup.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 63.61
+        },
+        {
+          "line": 985,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_ui.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 25.33
+        }
+      ],
+      "aggregate_lines": [
+        {
+          "line": 712,
+          "text": "Required suites complete: 5; passed=5; failed=0"
+        },
+        {
+          "line": 986,
+          "text": "Required suites complete: 5; passed=5; failed=0"
+        }
+      ],
+      "installed_identity_lines": [
+        {
+          "line": 732,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 783,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 810,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 888,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 938,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "final_report": {
+        "current_device_qualification": "NOT_RUN",
+        "declared_python_count": 388,
+        "language_quality": "NOT_RUN",
+        "native_ui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.69,
+              "passed": 32,
+              "suite": "tests/language_qualification/test_catalog.py"
+            },
+            {
+              "elapsed_seconds": 0.69,
+              "passed": 8,
+              "suite": "tests/language_qualification/test_ui.py"
+            },
+            {
+              "elapsed_seconds": 16.06,
+              "passed": 59,
+              "suite": "tests/language_qualification/test_evidence.py"
+            },
+            {
+              "elapsed_seconds": 63.61,
+              "passed": 31,
+              "suite": "tests/language_qualification/test_evidence_backup.py"
+            },
+            {
+              "elapsed_seconds": 25.33,
+              "passed": 30,
+              "suite": "tests/language_qualification/test_evidence_ui.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 0.7,
+              "passed": 32,
+              "suite": "tests/language_qualification/test_catalog.py"
+            },
+            {
+              "elapsed_seconds": 0.81,
+              "passed": 8,
+              "suite": "tests/language_qualification/test_ui.py"
+            },
+            {
+              "elapsed_seconds": 16.75,
+              "passed": 59,
+              "suite": "tests/language_qualification/test_evidence.py"
+            },
+            {
+              "elapsed_seconds": 64.41,
+              "passed": 31,
+              "suite": "tests/language_qualification/test_evidence_backup.py"
+            },
+            {
+              "elapsed_seconds": 25.83,
+              "passed": 30,
+              "suite": "tests/language_qualification/test_evidence_ui.py"
+            }
+          ]
+        },
+        "reviewer_authentication": "NOT_PROVIDED",
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job_id": 140990790485,
+      "platform": "ubuntu-24.04",
+      "closed_log_utf8": {
+        "sha256": "50817f6bf661c081d29aae104a904069d981b9cbdd8c5eef668d0f3cfd8afa0f",
+        "bytes": 193820
+      },
+      "actual_checkout_head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "strict_rows": [
+        {
+          "line": 528,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.62
+        },
+        {
+          "line": 554,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_ui.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.55
+        },
+        {
+          "line": 631,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.35
+        },
+        {
+          "line": 680,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_backup.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 8.46
+        },
+        {
+          "line": 728,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_ui.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.15
+        },
+        {
+          "line": 799,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.4
+        },
+        {
+          "line": 826,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_ui.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.41
+        },
+        {
+          "line": 904,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.32
+        },
+        {
+          "line": 954,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_backup.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.48
+        },
+        {
+          "line": 1003,
+          "status": "PASS",
+          "suite": "tests/language_qualification/test_evidence_ui.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.27
+        }
+      ],
+      "aggregate_lines": [
+        {
+          "line": 729,
+          "text": "Required suites complete: 5; passed=5; failed=0"
+        },
+        {
+          "line": 1004,
+          "text": "Required suites complete: 5; passed=5; failed=0"
+        }
+      ],
+      "installed_identity_lines": [
+        {
+          "line": 750,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 801,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 828,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 906,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 956,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "final_report": {
+        "current_device_qualification": "NOT_RUN",
+        "declared_python_count": 388,
+        "language_quality": "NOT_RUN",
+        "native_ui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.4,
+              "passed": 32,
+              "suite": "tests/language_qualification/test_catalog.py"
+            },
+            {
+              "elapsed_seconds": 0.41,
+              "passed": 8,
+              "suite": "tests/language_qualification/test_ui.py"
+            },
+            {
+              "elapsed_seconds": 2.32,
+              "passed": 59,
+              "suite": "tests/language_qualification/test_evidence.py"
+            },
+            {
+              "elapsed_seconds": 7.48,
+              "passed": 31,
+              "suite": "tests/language_qualification/test_evidence_backup.py"
+            },
+            {
+              "elapsed_seconds": 3.27,
+              "passed": 30,
+              "suite": "tests/language_qualification/test_evidence_ui.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 0.62,
+              "passed": 32,
+              "suite": "tests/language_qualification/test_catalog.py"
+            },
+            {
+              "elapsed_seconds": 0.55,
+              "passed": 8,
+              "suite": "tests/language_qualification/test_ui.py"
+            },
+            {
+              "elapsed_seconds": 2.35,
+              "passed": 59,
+              "suite": "tests/language_qualification/test_evidence.py"
+            },
+            {
+              "elapsed_seconds": 8.46,
+              "passed": 31,
+              "suite": "tests/language_qualification/test_evidence_backup.py"
+            },
+            {
+              "elapsed_seconds": 3.15,
+              "passed": 30,
+              "suite": "tests/language_qualification/test_evidence_ui.py"
+            }
+          ]
+        },
+        "reviewer_authentication": "NOT_PROVIDED",
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15264439316,
+      "name": "carr-canonical-language-ubuntu-24.04-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+      "bytes": 31053,
+      "digest": "sha256:60ab50d8b936cd08240df64332462d8c046c322eff62dcd5e06d2f846e376e62",
+      "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "run": 46148865942,
+      "expired": false
+    },
+    {
+      "id": 15264249419,
+      "name": "carr-canonical-language-windows-2022-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+      "bytes": 31219,
+      "digest": "sha256:acc7b26440ad215843c1a725321be8cd84958e832a08d8e56717f7be0c9c9db1",
+      "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "run": 46148865942,
+      "expired": false
+    }
+  ],
+  "overall_verdict": "PASS_SOURCE_AND_ISOLATED_INSTALLED_BOTH_OS",
+  "expected_suites": {
+    "tests/language_qualification/test_catalog.py": 32,
+    "tests/language_qualification/test_ui.py": 8,
+    "tests/language_qualification/test_evidence.py": 59,
+    "tests/language_qualification/test_evidence_backup.py": 31,
+    "tests/language_qualification/test_evidence_ui.py": 30
+  },
+  "qualification_scope": "Synthetic passive observation/review metadata, current catalog/EngineVoice/UI controller semantics, actual filesystem/CAS/locks and current complete-library backup/restore. No real language quality, reviewer authentication, current-device qualification or native UI/audio execution is inferred.",
+  "refs_mutated": false,
+  "files": [
+    {
+      "path": "carr-library/tests/language_qualification/test_catalog.py",
+      "git_blob": "df1151479d9e5e81178d04f0e4cac02dea210141",
+      "bytes": 11154
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_ui.py",
+      "git_blob": "11364b15ab8b24a8c07cd75729c2620c3239a23c",
+      "bytes": 8752
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence.py",
+      "git_blob": "b95dfb9ffe2a4bbcd2aac69c392931881382a14d",
+      "bytes": 22500
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence_backup.py",
+      "git_blob": "9ba06b4748dfce5ddfaee2970897df1b0eb925b7",
+      "bytes": 12289
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence_ui.py",
+      "git_blob": "e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30",
+      "bytes": 22325
+    }
+  ]
+}

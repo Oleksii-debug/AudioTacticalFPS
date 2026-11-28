@@ -1,0 +1,108 @@
+{
+  "schema": "carr-current-google-oauth-focused-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "base": {
+    "commit": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67",
+    "actual_execution": "NOT_RUN"
+  },
+  "scope": "Final focused workflow, documentation, dependent current remote-STT two-pin cascade and exact one-mnemonic UI successor; previously accepted source/UI/store and protocol peers remain separate.",
+  "inputs": {
+    "workflow": {
+      "path": ".github/workflows/carr-canonical-google-oauth.yml",
+      "after": "ae9d2ba7b721d7f162688b76ce7b04941f25dd48",
+      "seed": ".github/workflows/carr-canonical-remote-stt.yml",
+      "seed_blob": "6cd371f9b1a38831be53f3b58f93833a578dd8f6"
+    },
+    "guide": {
+      "path": "carr-library/docs/TRANSLATION_ADVANCED.md",
+      "before": "62311557a6e35fc60c77ac34dfc0c6ca48178a3f",
+      "after": "2161b769d2e3400985e37f11657fdac0f2d8a3c0"
+    },
+    "cascade": {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "before": "a3bc1ff7adc2dd736f7e01c786a52a7b10f2cfd4",
+      "after": "2bb6904b7e3634c5739e79ada61ab3798becb4af"
+    },
+    "mnemonic": {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "before": "8b400561898f971b127d292cc08aa1e4392c8952",
+      "after": "a481257e1799e3af43c1a6fbfc3933f2144eb683"
+    },
+    "earlier_ui_store_peer": "c6bb777a37d8d935b8c6fdb8415014057edf209f",
+    "core": "47b66031cccecdcbf31814afe071f2e31c6bf073",
+    "providers": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0",
+    "form": "a0b65e42cea231c0b76758198d1afb0d69398012",
+    "core_test": "6d0c54b22492b3fd8552f7d59aa3411d094cd2f6",
+    "ui_test": "a3e0b4e7160c1419267463beeea216b25b4363bc"
+  },
+  "inventory": {
+    "wholes": 13,
+    "cases": 317,
+    "required_function_names": 131,
+    "pins": 60,
+    "new_oauth_cases": {
+      "core": 71,
+      "ui": 26,
+      "total": 97
+    },
+    "expected": {
+      "tests/test_google_oauth_refresh.py": 71,
+      "tests/ui/test_google_oauth_refresh.py": 26,
+      "tests/e2e/test_google_translation_gateway.py": 45,
+      "tests/e2e/test_google_translation_v3.py": 57,
+      "tests/assistant/test_translation_advanced.py": 17,
+      "tests/ui/test_translation_advanced.py": 10,
+      "tests/ui/test_api_connections.py": 5,
+      "tests/e2e/test_provider_gateway.py": 18,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/e2e/test_provider_transport_boundaries.py": 11,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/test_remote_transcription_provider.py": 37,
+      "tests/test_remote_transcription_worker.py": 16
+    },
+    "selectors_same_source_and_installed": true,
+    "selected_function_lists_match_exact_fetched_test_sources": true,
+    "all_pins_match_current_P_plus_seven_reviewed_overlays": true
+  },
+  "proofs": {
+    "complete_inverse_checks": {
+      "gate": true,
+      "doc": true,
+      "cascade": true,
+      "api": true
+    },
+    "source_installed_inventory": "The identical ordered 13-selector lists equal the expected-case and required-name map keys; no node-only selectors. Each suite's function list matches the fetched current test blob. Two new OAuth tests require qualified tests.test_google_oauth_refresh; remote tests require tests.remote_transcription_fixture; both and tests/__init__.py are pinned.",
+    "mode_execution": "Original current ci_check source and isolated installed invocations retained, serial jobs1 and 600-second child limits. Both modes must report exactly 13 PASS rows, exact per-whole JUnit counts, zero failed/skipped and one strict actual completion summary. Installed requires 13 current dynamic declared-Python identity rows.",
+    "source_proof": "Whole declared-package Python source snapshot is required before and after, alongside all 60 exact Git blobs. AST name guard includes test methods in classes. No source/installed PASS is manufactured from pin checks.",
+    "bounds": "600 seconds per whole; 135 minutes per serial mode; job310 with explicit305-minute step total and5-minute reserve. Setup actions, original ordinary offline runner and retention seven exact outputs/seven days unchanged.",
+    "cascade": "Replacing only providers3b3bf911... with8510d1be... and APIe4bc7bdb... witha481257e... reconstructs the final STT successor exactly. All13/284/163 counts, children, original P mnemonic corrections and budgets are byte-identical.",
+    "mnemonic": "Exact sole '&Export profiles' -> 'E&xport profiles' literal replaces inherited duplicate E with X, preserving visible text and handlers; actual six explicit action keys are A,E,R,X,W,V.",
+    "documentation": "Preserves manual-token route, adds only explicit already-authorized Desktop grant setup, default-No/unchecked same-account confirmation, current profile/root/CAS checks, shared120-second deadline, single unsent exchange/no uncertain resend, bounded cached token lifetime and explicit synchronous-DNS limitation. New97 portable cases is truthful. Real Google account/billing/language/native/NVDA remain separate; no execution transfer.",
+    "unchanged_policy": "No new provider request authority, executor, package dependency, network exception, native qualification, ref move or runtime result."
+  },
+  "content_digests": {
+    "oauth_final_gate": {
+      "bytes": 26066,
+      "sha256": "9c118375e41fb3674d8eff8295292cee74855e8f31244ba2259503e265643171"
+    },
+    "oauth_final_doc": {
+      "bytes": 12084,
+      "sha256": "f019e1287c3e45b8dc1bcd3a76b58a36c73757798ab208936e10328f3b8c0ebc"
+    },
+    "oauth_final_cascade": {
+      "bytes": 27214,
+      "sha256": "136a7eac1a8a7f7352822037e64eb3c6276d53dfc37ed63aea81f1293fc9b086"
+    },
+    "oauth_final_api": {
+      "bytes": 20715,
+      "sha256": "e46a5a4a11f10b78cfe8a94ca5706bd60d1b31b78c9d9cbefc15dc7f1b4958c0"
+    }
+  },
+  "limitations": [
+    "Static source and exact string/JSON/inverse analysis only; no YAML parser, pytest, native runtime or real Google call executed here.",
+    "Existing current CI still must collect and execute all317 source and317 isolated installed cases on each OS.",
+    "No inherited historical donor verdict qualifies this current component."
+  ]
+}

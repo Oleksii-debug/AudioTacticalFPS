@@ -1,0 +1,81 @@
+{
+  "schema": "carr-current-mapper-fixture-api-peer/1",
+  "reviewer": "locate_project",
+  "time": "2026-11-28 11:38:02 UTC",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "current_canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "test": {
+    "path": "carr-library/tests/search/test_literal_unicode_memory.py",
+    "before": "611409d816da765f753c9a1f50f793cddfbdaaa6",
+    "after": "d14ad96454e8131437e17e42d20108394546c0bb",
+    "before_cases": 9,
+    "after_cases": 30,
+    "before_functions": 6,
+    "after_functions": 11,
+    "old_file_byte_prefix_exact": true,
+    "inverse": "Remove the single appended block after the exact old5064-character prefix.",
+    "added_cases": {
+      "test_bulk_ascii_runs_match_all_boundaries": 1,
+      "test_bulk_ascii_runs_keep_checkpoints_and_bounded_work": 4,
+      "test_bulk_ascii_runs_keep_mark_cluster_edges": 6,
+      "test_bulk_ascii_runs_keep_validation_and_stop": 6,
+      "test_ascii_runs_keep_current_pagination_source_authority_and_cleanup": 4
+    },
+    "companions": []
+  },
+  "source": {
+    "before": "810a814174d0daece99aef739911b078e6709710",
+    "after": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+    "path": "carr-library/src/carr_library/search/literal.py",
+    "separate_source_peer": "705ba799607b81924192a401670cb8cfe43e4508"
+  },
+  "read_current_apis": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "methods": [
+        "add_text",
+        "_search_read",
+        "search_page",
+        "_retained_source",
+        "_materialize_search",
+        "copy",
+        "context"
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "sha": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+      "methods": [
+        "query_binding",
+        "decode_cursor",
+        "_scope_snapshot",
+        "_read_source",
+        "_literal_matches",
+        "candidates"
+      ]
+    },
+    {
+      "path": "carr-library/tests/search/test_source_pagination.py",
+      "sha": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+      "purpose": "Existing actual SQLite/source/context/cancellation API references."
+    }
+  ],
+  "findings": [
+    "The old9-case/6-function current canonical file is exact byte prefix;21 added cases expand across5 functions, total30/11. No old test assertion, fixture, skip policy, companion or inventory is changed.",
+    "The independent oracle groups Unicode Mark categories and complete whitespace runs, then independently applies canonical NFD/casefold/whitespace folding. All128 ASCII membership controls preserve source boundary dictionaries/compact items and nonempty exact spans.",
+    "Actual category and retained-parts observations wrap real production calls, with checkpoints compared to exact existing raw positions at256/65535/65536/65537. They do not substitute a map, source text or timing result.",
+    "Mn/Mc/Me controls span1024/65536 edges, preserving the preceding ASCII base in its original cluster and refusing internal partial boundaries. Whole-fold corruption and original InterruptedError/TimeoutError objects are observed; no result cache survives refusal.",
+    "The four actual LibraryApp cases retain one real UTF-8 original with40 form-feed segments, request37 then3 through current search_page and its cursor API, and check exact source ordinals/quoted text/context/copy/workspace authority.",
+    "The fresh source-mutation case changes actual equal-length bytes, expects a current integrity refusal, retains previous selections and verifies the actual mutated source. Cancellation arms from inside the actual mapper on the second request, preserves selections and permits a fresh recovery request.",
+    "Wrong-workspace cursor refusal uses current query_binding, not an old continuation API. Both source requests enter the real _search_read lifetime; every captured real SQLite connection must reject a later query because it is closed.",
+    "No old G source paging or alternate product namespace is imported; source-only performance improvement and actual current runtime remain unmeasured."
+  ],
+  "limitations": {
+    "tests_executed": false,
+    "parser_executed": false,
+    "speed_claim": false,
+    "whole_capacity_claim": false,
+    "old_donor_pass_transfer": false
+  }
+}

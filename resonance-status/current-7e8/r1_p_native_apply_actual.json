@@ -1,0 +1,114 @@
+{
+  "schema": "carr-current-configured-apply-actual/1",
+  "status": "FAIL",
+  "head": "039cadd32de081841b7ad936358409ece1d55eb0",
+  "source_A": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+  "run": 46151018180,
+  "job": 140997459810,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46151018180/job/140997459810",
+  "closed_log": {
+    "bytes": 183911,
+    "sha256": "ff1cca6b3113444bdd781708c586c5b295c9124b18d9864ff4948d84a9cff8c6"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "number": 1,
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out exact B source",
+      "number": 2,
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out immutable reviewed A source",
+      "number": 3,
+      "conclusion": "success"
+    },
+    {
+      "name": "Set up native x64 build host",
+      "number": 4,
+      "conclusion": "success"
+    },
+    {
+      "name": "Pin the host profile and record both actual source identities",
+      "number": 5,
+      "conclusion": "success"
+    },
+    {
+      "name": "Acquire the existing pinned compilers and original Python/native runtime",
+      "number": 6,
+      "conclusion": "success"
+    },
+    {
+      "name": "Build two exact trusted-client distributions and actual standard setups",
+      "number": 7,
+      "conclusion": "success"
+    },
+    {
+      "name": "Require real configured native Apply, full A retention and checked B restart",
+      "number": 8,
+      "conclusion": "failure"
+    },
+    {
+      "name": "Require unchanged exact source and installed host payload after native work",
+      "number": 9,
+      "conclusion": "success"
+    },
+    {
+      "name": "Retain only the bounded public diagnostic contract",
+      "number": 10,
+      "conclusion": "success"
+    },
+    {
+      "name": "Preserve bounded configured-update text evidence",
+      "number": 11,
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Set up native x64 build host",
+      "number": 20,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Check out immutable reviewed A source",
+      "number": 21,
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out exact B source",
+      "number": 22,
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "number": 23,
+      "conclusion": "success"
+    }
+  ],
+  "failure": {
+    "child_log_sha256": "f98314473fc7e0d81a2284a84409b371e139775f7d8bf9c45e47c76e83d4e5de",
+    "last_lines": "carr_library.security._files.TrustError: A must contain the verified offline trusted-client dependencies and Python runtime.\n\nNATIVE_UPDATE_ERROR Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 355, in invoke\n    callback()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 635, in drive\n    raise RuntimeError('Actual update worker failed: ' + operation_errors[0])\nRuntimeError: Actual update worker failed: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 685, in work\n    return operation(*arguments, **options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\trust_status.py\", line 274, in work\n    return operation(stopped, lambda *args: None)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\ui\\trust_status.py\", line 130, in <lambda>\n    lambda cancelled, progress: self.controller.prepare_update_host(cancelled=cancelled),\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\security\\controller.py\", line 162, in prepare_update_host\n    result = prepare_update_host(self.provisioning, cancelled=cancelled)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\security\\update_runtime.py\", line 275, in prepare_update_host\n    raw, files, helpers = _source(recipe, cancelled=stopped)\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-configured-upgrade-private\\actual-native-work\\Configured Resonance Україна Ω\\app\\.venv\\Lib\\site-packages\\carr_library\\security\\update_runtime.py\", line 201, in _source\n    raise TrustError('A must contain the verified offline trusted-client dependencies and Python runtime.')\ncarr_library.security._files.TrustError: A must contain the verified offline trusted-client dependencies and Python runtime.\n\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 1244, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 1234, in main\n    return ui_child(args.ui_child, args.plan_sha256, args.probe_sha256)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 861, in ui_child\n    assert_checks(checks, UI_CHECKS)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\scripts\\windows_current_apply_smoke.py\", line 283, in assert_checks\n    raise RuntimeError('Native configured-update check inventory is incomplete or duplicated.')\nRuntimeError: Native configured-update check inventory is incomplete or duplicated."
+  },
+  "observed": {
+    "actual_host_preparation": "NOT_RUN",
+    "actual_native_restart": "NOT_RUN",
+    "actual_update": "NOT_RUN",
+    "parent_checks": 2,
+    "ui_checks": 0,
+    "report_sha256": "1862095d5ea893be5d4853f9ebf4c1eb3f5956615f16298203f4ea80b32cc114"
+  },
+  "retained_artifact": {
+    "id": 15267116528,
+    "bytes": 528918,
+    "sha256": "ccdb11801cf3fafbd7acd0e6a1cb8f9138663dd92a99af0ff6b20072d3fcc003",
+    "archive_contents_read": false
+  },
+  "diagnosis": "The generic builder does not seal the reviewed trusted-client capability declaration required by the existing installed _source. The proposed packaging adapter and native flag compatibility are new work, not a successful historical run.",
+  "qualification": [
+    "Closed original failure retained; no completed update/rollback/restart claim.",
+    "The later compatibility baseline must be a new immutable source, not a patched installed A.",
+    "The public artifact metadata is from the closed job; its raw archive was not downloaded."
+  ]
+}

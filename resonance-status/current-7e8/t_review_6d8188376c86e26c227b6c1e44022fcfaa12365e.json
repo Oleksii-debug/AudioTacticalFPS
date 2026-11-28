@@ -1,0 +1,48 @@
+{
+  "schema": "carr-current-apply-component-graph-correction/1",
+  "status": "STATIC_NOT_RUN_PENDING_ROOT_PEER",
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-apply-native.yml",
+    "before": "b553ac331cbd9d740ad3cf1a18c5fb548e470b1f",
+    "after": "7b519c32848588171c86d6ef10774d8e7b4ca447",
+    "sha256": "40c2e7127c8daff987f9398bf54a1b56336ad973054377429c65fd2dcf966198",
+    "bytes": 63926,
+    "operation": {
+      "before": "          bom['dependencies'].append({'ref':root_ref,'dependsOn':sorted(refs.values())})",
+      "after": "          assert len(bom['dependencies']) == profile_count\n          assert {row['ref'] for row in bom['dependencies']} == set(refs.values())"
+    },
+    "inverse": {
+      "before": "          assert len(bom['dependencies']) == profile_count\n          assert {row['ref'] for row in bom['dependencies']} == set(refs.values())",
+      "after": "          bom['dependencies'].append({'ref':root_ref,'dependsOn':sorted(refs.values())})"
+    },
+    "readback_exact": true
+  },
+  "prerequisite": {
+    "packaging_component": "2188fb32810649be7e326d9f03edaba9e11d1900",
+    "peer": "2026f207ce2a65bb750b19ac6ea7261f7fcd085f",
+    "workflow_seed": "fb9a1135d9884a46b32c8ba42df4c4be3501b45f"
+  },
+  "actual": {
+    "run": 46163128314,
+    "job": 141034665837,
+    "head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "root_reported_failure": "A generic bundle reached exact trusted helper, which refused the surplus metadata application-root dependency graph node.",
+    "receipt_owner": "root"
+  },
+  "source_api": {
+    "builder": "2c25df88854cc0645906349650976fab1304f0b8",
+    "immutable_a_helper": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+    "current_b_helper": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+    "review": "Independently reread complete builder SBOM path: it verifies exact component pairs/unique refs and preserves the provided bytes; no root dependency node is required. Both current trusted helpers require exactly one dependency node for each admitted wheel component."
+  },
+  "changed": "Remove only the producer-added application-root graph row. Preserve application metadata root, every actual Windows Requires-Dist edge, selected extras closure, exact20(A)/21(B) component graph and both helpers' strict validators.",
+  "preserved": [
+    "All62 input pins",
+    "A immutable41feafd helper/core17/union20",
+    "Current B ownhelper/core18/union21",
+    "Every source/wheel/compiled-TUF/native ownership check",
+    "UI15/parent10/origins20",
+    "All child/step/job budgets, firewall and40-output retention"
+  ],
+  "runtime": "NOT_RUN"
+}

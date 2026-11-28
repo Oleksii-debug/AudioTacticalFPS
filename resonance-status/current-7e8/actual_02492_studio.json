@@ -1,0 +1,408 @@
+{
+  "schema": "carr-current-studio-actual/1",
+  "status": "PASS",
+  "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+  "workflow": "6c5bd23adc0eb907e689cefa5409ab9e3298ea33",
+  "run_id": 46148860845,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46148860845",
+  "jobs": [
+    {
+      "job_id": 140990774611,
+      "key": "studio-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "bytes": 157082,
+        "sha256": "6e5f5704585de637470d37764038ebd3b4f11570f61c6caa16321318226906e0"
+      },
+      "verdict": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.55,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.56,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.69,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 1.17,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.74,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 0.87,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job_id": 140990774553,
+      "key": "studio-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "bytes": 160704,
+        "sha256": "5ae24a1b71d60af8a789d91c8626294619e65f9933b9d3e47984039489ed67c5"
+      },
+      "verdict": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 2.31,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 2.09,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 2.88,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 3.97,
+              "passed": 43,
+              "suite": "tests/audio/test_clips.py"
+            },
+            {
+              "elapsed_seconds": 2.56,
+              "passed": 9,
+              "suite": "tests/ui/test_audio_clips.py"
+            },
+            {
+              "elapsed_seconds": 3.22,
+              "passed": 56,
+              "suite": "tests/audio/test_clip_crossfade.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "job_id": 140990774361,
+      "key": "studio-native",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "bytes": 128991,
+        "sha256": "77c58c55286f43e01971705b7fd1961ab148342088043dde0ee93401f9ee1189"
+      },
+      "verdict": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 8.88,
+              "passed": 5,
+              "suite": "tests/audio/test_clip_render.py"
+            },
+            {
+              "elapsed_seconds": 5.53,
+              "passed": 2,
+              "suite": "tests/audio/test_clip_crossfade_render.py"
+            }
+          ],
+          "native_wx": {
+            "actions": 13,
+            "checks": 29,
+            "installed_identity": [
+              {
+                "declared_python_count": 388,
+                "kind": "installed_native_identity",
+                "phase": "before",
+                "status": "PASS"
+              },
+              {
+                "declared_python_count": 388,
+                "kind": "installed_native_identity",
+                "phase": "after",
+                "status": "PASS"
+              }
+            ]
+          },
+          "selected_ffmpeg": {
+            "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+            "directory": "D:\\a\\_temp\\carr-current-crossfade-adfd36ef4d914da69ed401acb2b8c7d9\\audio-runtime",
+            "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+            "native_validation_keys": [
+              "filter_count",
+              "helpers",
+              "license_report",
+              "platform",
+              "required_filters",
+              "status",
+              "version"
+            ],
+            "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+            "status": "PASS"
+          },
+          "source": [
+            {
+              "elapsed_seconds": 9.98,
+              "passed": 5,
+              "suite": "tests/audio/test_clip_render.py"
+            },
+            {
+              "elapsed_seconds": 9.64,
+              "passed": 2,
+              "suite": "tests/audio/test_clip_crossfade_render.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    }
+  ],
+  "windows_mutation_observations": [
+    {
+      "boundary": "first-header",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "second",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "second",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "first-header",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "second",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "second",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "first-header",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "second",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "first",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "second",
+      "mutation": "rewrite-restored-mtime",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": null,
+      "filename_matches": true,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "first-header",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "second-header",
+      "target": "second",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "first",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    },
+    {
+      "boundary": "last-callback",
+      "target": "second",
+      "mutation": "replace",
+      "error_type": "PermissionError",
+      "errno": 13,
+      "winerror": 5,
+      "filename_matches": false,
+      "bytes_and_identity_unchanged": true
+    }
+  ],
+  "qualification": {
+    "portable": "108 source and 108 installed on each OS; zero failures/skips",
+    "native": "7 source and 7 installed real pinned FFmpeg plus 13 wx actions/29 checks",
+    "crt": "Actual held rewrite PermissionError errno13, winerror null, exact filename and unchanged bytes/identity observed; original objects remained guarded.",
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "successor_runtime": "NOT_INFERRED",
+    "current_composition": "Actual complete current O Studio verdicts, including new marker-model/production/preview sources in full388-file identity."
+  }
+}

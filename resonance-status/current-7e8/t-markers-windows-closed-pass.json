@@ -1,0 +1,249 @@
+{
+  "schema": "carr.closed-source-scoped-gate.v1",
+  "title": "T markers windows: closed exact-source and installed acceptance",
+  "status": "PASS",
+  "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+  "run_id": 46177372307,
+  "job_id": 141079014022,
+  "job": {
+    "run_id": 46177372307,
+    "job_id": 141079014022,
+    "name": "windows-2022 current scene markers source 98 and installed 98",
+    "status": "completed",
+    "conclusion": "success",
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "started": "2026-11-28T20:25:57Z",
+    "completed": "2026-11-28T20:26:54Z",
+    "log_digest": {
+      "bytes": 151737,
+      "sha256": "7077505e58f79ca98266646dc54ddbd40b4bbfabe56cab7db0a2aa7cc6c2210c"
+    },
+    "checkout_lines": [
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07\r",
+      "HEAD is now at 656bca8 feat(carr): integrate HTTPS updates, voice profiles and automatic OCR\r",
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07\r"
+    ],
+    "strict_modules": 4,
+    "strict_passed": 196,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "strict_nonzero_exits": 0,
+    "complete_batches": 2,
+    "installed_identities": 2,
+    "structured_reports": 2,
+    "errors": [],
+    "artifact_lines": [
+      "SHA256 digest of uploaded artifact is e9f8a982ba9057f8d7680296d41020069af153fddc346025153eb26e0a4df161",
+      "Artifact carr-canonical-markers-portable-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1 has been successfully uploaded! Final size is 27181 bytes. Artifact ID is 15279797273",
+      "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177372307/artifacts/15279797273"
+    ]
+  },
+  "validation": {
+    "status": "PASS",
+    "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "job_id": 141079014022,
+    "workflow_path": ".github/workflows/carr-canonical-markers.yml",
+    "workflow_blob": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+    "per_mode_cases": 98,
+    "total_cases": 196,
+    "strict_wholes": 4,
+    "pin_count": 31,
+    "function_count": 23,
+    "declared_python_count": 409,
+    "installed_identity_proofs": 2,
+    "full_packaged_sha256_map_independently_matches_git": true,
+    "source_unchanged": true,
+    "exact_whole_counts": {
+      "tests/audio/test_markers.py": 60,
+      "tests/ui/test_audio_markers.py": 38
+    },
+    "verdict": {
+      "declared_python_count": 409,
+      "native_ffmpeg_and_wx": "SEPARATE_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.78,
+            "passed": 60,
+            "suite": "tests/audio/test_markers.py"
+          },
+          {
+            "elapsed_seconds": 2.27,
+            "passed": 38,
+            "suite": "tests/ui/test_audio_markers.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 0.83,
+            "passed": 60,
+            "suite": "tests/audio/test_markers.py"
+          },
+          {
+            "elapsed_seconds": 2.84,
+            "passed": 38,
+            "suite": "tests/ui/test_audio_markers.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "log": {
+    "path": "resonance-status/current-7e8/logs/t-markers-windows-141079014022.txt",
+    "sha": "80d19b0460c2f22f96350ce393b3c99afda22585",
+    "kind": "closed_actual_pass_log",
+    "bytes": 151737,
+    "sha256": "7077505e58f79ca98266646dc54ddbd40b4bbfabe56cab7db0a2aa7cc6c2210c",
+    "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+  },
+  "strict_rows": [
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_markers.py",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.83
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_audio_markers.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.84
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_markers.py",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.78
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_audio_markers.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.27
+    }
+  ],
+  "complete_batches": [
+    "Required suites complete: 2; passed=2; failed=0",
+    "Required suites complete: 2; passed=2; failed=0"
+  ],
+  "installed_identity_lines": [
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+  ],
+  "preflight": {
+    "status": "PASS",
+    "declared_python_count": 409,
+    "pins": {
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/backup.py": "4737a8abe42f52c46de876912e4c141db811e66c",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+      "src/carr_library/audio/effect_editing.py": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/managed.py": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+      "src/carr_library/audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+      "src/carr_library/audio/mastering.py": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+      "src/carr_library/audio/publishing.py": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/admission.py": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+      "src/carr_library/reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "src/carr_library/research/export_file.py": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+      "src/carr_library/ui/audio_markers.py": "7197106f54b1c9944821c48572f60d3192e98470",
+      "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "tests/audio/test_marker_consumers.py": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "tests/audio/test_markers.py": "79af814f76b2806369176dafb1a16213b826a03a",
+      "tests/ui/test_audio_markers.py": "11e3c73f41ae92b0462c27a7352ed079b2a60b09"
+    },
+    "required_functions": {
+      "tests/audio/test_markers.py": [
+        "test_legacy_wire_is_independent_exact_data_without_marker_fields",
+        "test_version_four_retains_the_exact_old_audio_contract_and_events",
+        "test_closed_marker_wire_refuses_every_unreviewed_shape_or_hidden_audio",
+        "test_direct_construction_cannot_hide_markers_in_legacy_or_literal_projects",
+        "test_marker_directive_is_closed_and_never_becomes_an_event",
+        "test_actual_editor_add_edit_remove_and_noop_preserve_exact_nonmarker_source",
+        "test_marker_edit_preserves_original_cancellation_and_exact_unedited_snapshot",
+        "test_retained_scene_ids_cannot_be_reused_by_an_ambiguous_script_edit",
+        "test_unique_scene_text_edits_and_marker_only_duplicate_changes_remain_explicit",
+        "test_editor_request_cannot_change_an_unselected_scene_or_add_authority",
+        "test_all_supported_sample_grids_and_exact_collection_limit_remain_passive"
+      ],
+      "tests/ui/test_audio_markers.py": [
+        "test_marker_changes_use_one_actual_draft_history_and_unchanged_noop_saved_bytes",
+        "test_actual_pending_marker_result_cannot_cross_a_changed_draft_scope",
+        "test_prepared_marker_cancellation_preserves_real_saved_project_and_history",
+        "test_marker_save_retains_current_cas_and_recovery_without_erasing_a_commit",
+        "test_controller_and_literal_replace_refuse_marker_scene_retargeting",
+        "test_actual_book_plan_and_literal_drafts_refuse_marker_metadata_without_changing_the_plan",
+        "test_ui_form_explicitly_quantizes_to_the_existing_sample_grid",
+        "test_ui_form_never_clamps_invalid_values_or_passes_control_text",
+        "test_actual_form_callback_binds_selected_identity_and_default_no",
+        "test_actual_modal_scope_checks_never_return_stale_marker_requests",
+        "test_actual_studio_marker_callback_preserves_its_current_owner_through_delivery",
+        "test_actual_current_studio_lock_refuses_marker_work_until_render_releases_it"
+      ]
+    },
+    "packaged_source_map": {
+      "entries": 409,
+      "canonical_sorted_map_digest": {
+        "bytes": 44685,
+        "sha256": "1a0b9419acfea8e507ead2b13040f17f0bc19df35b6c19faf7e51cf33ec6057a"
+      },
+      "independently_compared_with_actual_git_blobs": true,
+      "full_map_location": "The exact committed raw log contains the full actual map."
+    }
+  },
+  "artifact": {
+    "id": 15279797273,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3OTc5NzI3Mw==",
+    "name": "carr-canonical-markers-portable-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 27181,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279797273",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279797273/zip",
+    "expired": false,
+    "digest": "sha256:e9f8a982ba9057f8d7680296d41020069af153fddc346025153eb26e0a4df161",
+    "created_at": "2026-11-28T20:26:50Z",
+    "updated_at": "2026-11-28T20:26:50Z",
+    "expires_at": "2026-12-05T20:26:49Z",
+    "workflow_run": {
+      "id": 46177372307,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-markers-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "binary_downloaded": false
+  },
+  "limitations": [
+    "This is the recorded T source execution; it is not relabeled as execution of a later commit.",
+    "Scope exclusions and native/human qualification status are retained exactly in the validated verdict."
+  ]
+}

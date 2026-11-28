@@ -1,0 +1,433 @@
+{
+  "schema": "carr-current-indexed-search-interface-source-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "preimage": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "sha": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "utf8": {
+        "sha256": "a1f5ce90f60eaf974c288673c0f617c61b5da226f72fc329e1bf676c188835bb",
+        "bytes": 87939
+      },
+      "hunks": [
+        {
+          "old_start": 101,
+          "new_start": 101,
+          "before": [
+            "    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')"
+          ],
+          "after": [
+            "    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced',",
+            "             'indexed_thematic', 'indexed_semantic')"
+          ]
+        },
+        {
+          "old_start": 112,
+          "new_start": 113,
+          "before": [
+            "                                 'Advanced (AND, OR, NOT, NEAR)'])"
+          ],
+          "after": [
+            "                                 'Advanced (AND, OR, NOT, NEAR)',",
+            "                                 'Indexed keywords (whole selected scope)',",
+            "                                 'Indexed semantic (bounded candidate fusion)'])"
+          ]
+        },
+        {
+          "old_start": 147,
+          "new_start": 150,
+          "before": [],
+          "after": [
+            "        self.prepare_index = wx.Button(self, label='Prepare or resume selected-scope index')",
+            "        self.prepare_index.SetName('Prepare or resume selected-scope index')",
+            "        self.prepare_index.Bind(wx.EVT_BUTTON, self.on_prepare_index)",
+            "        self.GetSizer().Insert(4, self.prepare_index, 0, wx.ALL, 4)",
+            "        self.prepare_index.MoveAfterInTabOrder(self.retrieval)",
+            "        self.reset_index = wx.Button(self, label='Clear derived search indexes...')",
+            "        self.reset_index.SetName('Clear derived search indexes')",
+            "        self.reset_index.Bind(wx.EVT_BUTTON, self.on_reset_index)",
+            "        self.GetSizer().Insert(5, self.reset_index, 0, wx.ALL, 4)",
+            "        self.reset_index.MoveAfterInTabOrder(self.prepare_index)"
+          ]
+        },
+        {
+          "old_start": 193,
+          "new_start": 206,
+          "before": [],
+          "after": [
+            "    def on_prepare_index(self, event=None):",
+            "        \"\"\"Run committed bounded checkpoints on the current shared worker.\"\"\"",
+            "        if self.frame.working:",
+            "            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')",
+            "            return",
+            "        workspace = self.model.workspace",
+            "        if (not workspace or workspace != self.bound_workspace",
+            "                or self.frame.library is not self.bound_library):",
+            "            self.status.ChangeValue('Open the current library before preparing its search index.')",
+            "            self.status.SetFocus()",
+            "            return",
+            "        selected = self.retrieval.GetSelection()",
+            "        if not 0 <= selected < len(self.MODES) or self.MODES[selected] not in (",
+            "                'indexed_thematic', 'indexed_semantic'):",
+            "            self.status.ChangeValue('Choose Indexed keywords or Indexed semantic, then prepare that selected scope.')",
+            "            self.retrieval.SetFocus()",
+            "            return",
+            "        semantic = self.MODES[selected] == 'indexed_semantic'",
+            "        index = self.collection.GetSelection()",
+            "        if not 0 <= index < len(self.collection_ids):",
+            "            self.status.ChangeValue('Choose a search collection first.')",
+            "            self.collection.SetFocus()",
+            "            return",
+            "        options = {key: control.GetValue().strip() or None for key, control in self.filters.items()}",
+            "        options['collection'] = self.collection_ids[index]",
+            "        self.on_options_changed()",
+            "        epoch, library, frame = self._context_epoch, self.bound_library, self.frame",
+            "        committed = []",
+            "",
+            "        def current():",
+            "            # These are captured Python owner fields, never native control reads.",
+            "            return (not getattr(frame, '_closing', False) and frame.library is library",
+            "                    and self._context_epoch == epoch and self.model.workspace == workspace)",
+            "",
+            "        def stopped():",
+            "            return frame.cancel_event.is_set() or not current()",
+            "",
+            "        def progress(status):",
+            "            committed[:] = [status]",
+            "            from carr_library.progress import report_progress",
+            "            try:",
+            "                report_progress(phase='Preparing selected-scope search index',",
+            "                    message=f'{status.indexed_pages} of {status.total_pages} sources durably indexed.',",
+            "                    completed=status.indexed_pages, total=status.total_pages,",
+            "                    total_changed_reason='The exact selected catalog scope.')",
+            "            except Exception:",
+            "                # Progress presentation cannot revoke a durable checkpoint.",
+            "                pass",
+            "",
+            "        def run():",
+            "            from time import monotonic",
+            "            deadline, generation = monotonic() + 600.0, None",
+            "            while True:",
+            "                if stopped():",
+            "                    raise InterruptedError('Selected-scope index preparation was cancelled.')",
+            "                remaining = deadline - monotonic()",
+            "                if remaining <= 0:",
+            "                    if committed:",
+            "                        return committed[-1]",
+            "                    raise TimeoutError('The index preparation action reached its deadline.')",
+            "                status = library.index_search_scope(workspace, semantic=semantic, **options,",
+            "                    timeout=min(60.0, remaining), cancelled=stopped, on_progress=progress,",
+            "                    expected_generation=generation)",
+            "                generation = status.generation",
+            "                if status.complete:",
+            "                    return status",
+            "",
+            "        def done(status):",
+            "            if not current():",
+            "                return",
+            "            message = (f'{status.indexed_pages} of {status.total_pages} sources and '",
+            "                       f'{status.indexed_windows} semantic windows durably indexed. ')",
+            "            message += ('The selected generation is complete; choose Search.'",
+            "                        if status.complete else",
+            "                        'Preparation is partial; choose Prepare or resume to continue the same scope.')",
+            "            if semantic:",
+            "                message += ' Semantic search ranks a bounded candidate union, not every possible semantic match.'",
+            "            self.status.ChangeValue(message)",
+            "            self.status.SetInsertionPoint(0)",
+            "            self.status.SetFocus()",
+            "",
+            "        def failed(error):",
+            "            if not current():",
+            "                return",
+            "            message = f'Index preparation stopped: {error}'",
+            "            if committed:",
+            "                status = committed[-1]",
+            "                message += (f' The last committed checkpoint retains {status.indexed_pages} of '",
+            "                            f'{status.total_pages} sources. Choose Prepare or resume for the current scope.')",
+            "            self.status.ChangeValue(message)",
+            "            self.status.SetInsertionPoint(0)",
+            "            self.status.SetFocus()",
+            "",
+            "        frame.run_job('Preparing the selected search scope', run, done, failed=failed)",
+            "",
+            "    def on_reset_index(self, event=None):",
+            "        if self.frame.working:",
+            "            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')",
+            "            return",
+            "        frame, library, workspace = self.frame, self.bound_library, self.model.workspace",
+            "        if (not workspace or workspace != self.bound_workspace",
+            "                or frame.library is not library or getattr(frame, '_closing', False)):",
+            "            return",
+            "        from carr_library.audio.jobs import checked_directory",
+            "        try:",
+            "            root = checked_directory(library.root)",
+            "            info = root.stat()",
+            "            binding = str(root), info.st_dev, info.st_ino",
+            "        except (OSError, ValueError) as error:",
+            "            frame.report(str(error))",
+            "            return",
+            "        before_epoch = self._context_epoch",
+            "",
+            "        def current():",
+            "            return (not getattr(frame, '_closing', False) and frame.library is library",
+            "                    and library.root == root and self.model.workspace == workspace)",
+            "",
+            "        answer = wx.MessageBox(",
+            "            'Clear every derived search-index generation for all libraries in this data folder?\\n\\n'",
+            "            + str(root) + '\\n\\nOriginals, catalog, research evidence and the embedding cache are preserved. '",
+            "            'Indexes must be prepared again. Unknown or linked content will be preserved and reported.',",
+            "            'Clear derived search indexes', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)",
+            "        if answer != wx.YES:",
+            "            return",
+            "        try:",
+            "            after = checked_directory(library.root).stat()",
+            "            same = ((str(library.root), after.st_dev, after.st_ino) == binding)",
+            "        except (OSError, ValueError):",
+            "            same = False",
+            "        if not current() or self._context_epoch != before_epoch or not same:",
+            "            if not getattr(frame, '_closing', False):",
+            "                frame.report('The reviewed data folder or search selection changed. Review reset again.')",
+            "            return",
+            "        self.on_options_changed()",
+            "        epoch = self._context_epoch",
+            "",
+            "        def stopped():",
+            "            return frame.cancel_event.is_set() or not current() or self._context_epoch != epoch",
+            "",
+            "        def done(result):",
+            "            if not current() or self._context_epoch != epoch:",
+            "                return",
+            "            self.status.ChangeValue(f'Cleared {result.deleted_generations} derived index generations '",
+            "                f'({result.deleted_files} files). Original sources and research data were preserved. '",
+            "                'Choose an indexed mode and Prepare or resume to rebuild the selected scope.')",
+            "            self.status.SetFocus()",
+            "",
+            "        def failed(error):",
+            "            if not current() or self._context_epoch != epoch:",
+            "                return",
+            "            self.status.ChangeValue(f'Index reset stopped: {error} '",
+            "                'Some known index files may already have been removed; remaining content was not declared cleared. '",
+            "                'After resolving the reported condition, review Clear derived search indexes again.')",
+            "            self.status.SetFocus()",
+            "",
+            "        frame.run_job('Clearing explicitly reviewed derived search indexes',",
+            "            lambda: library.reset_search_indexes(timeout=60.0, cancelled=stopped,",
+            "                                                  expected_root=binding),",
+            "            done, failed=failed)",
+            ""
+          ]
+        },
+        {
+          "old_start": 306,
+          "new_start": 479,
+          "before": [
+            "            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None",
+            "                     else 'The selected source search is complete.')"
+          ],
+          "after": [
+            "            if mode.startswith('indexed_'):",
+            "                if page.next_cursor is not None:",
+            "                    info += 'More ranked candidates remain; choose Next search page.'",
+            "                elif page.exhaustion == 'candidate_pool':",
+            "                    info += 'This bounded semantic candidate union is exhausted; this is not every possible semantic match.'",
+            "                else:",
+            "                    info += 'All matching sources in this selected index have been visited.'",
+            "                info += ' ' + page.ordering",
+            "            else:",
+            "                info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None",
+            "                         else 'The selected source search is complete.')"
+          ]
+        },
+        {
+          "old_start": 311,
+          "new_start": 493,
+          "before": [
+            "                info += ' ' + page.ordering"
+          ],
+          "after": [
+            "                if not mode.startswith('indexed_'):",
+            "                    info += ' ' + page.ordering"
+          ]
+        },
+        {
+          "old_start": 334,
+          "new_start": 517,
+          "before": [
+            "        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(",
+            "            workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,"
+          ],
+          "after": [
+            "        search = (self.bound_library.search_indexed_page if mode.startswith('indexed_')",
+            "                  else self.bound_library.search_page)",
+            "        retrieval_mode = mode.removeprefix('indexed_')",
+            "        self.frame.run_job('Searching the selected library', lambda: search(",
+            "            workspace, query, mode=retrieval_mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,"
+          ]
+        },
+        {
+          "old_start": 621,
+          "new_start": 807,
+          "before": [],
+          "after": [
+            "                ('Prepare or resume selected-scope index', self.prepare_search_index),",
+            "                ('Clear derived search indexes...', self.reset_search_index),"
+          ]
+        },
+        {
+          "old_start": 635,
+          "new_start": 823,
+          "before": [],
+          "after": [
+            "                if handler == self.prepare_search_index:",
+            "                    from .command_registry import CommandSpec",
+            "                    from .keyboard_settings import register_menu_command",
+            "                    register_menu_command(self, CommandSpec('research.prepare_index',",
+            "                        'Prepare or resume selected-scope index'), item)",
+            "                if handler == self.reset_search_index:",
+            "                    from .command_registry import CommandSpec",
+            "                    from .keyboard_settings import register_menu_command",
+            "                    register_menu_command(self, CommandSpec('research.reset_index',",
+            "                        'Clear derived search indexes'), item)"
+          ]
+        },
+        {
+          "old_start": 685,
+          "new_start": 883,
+          "before": [],
+          "after": [
+            "    def prepare_search_index(self, event=None):",
+            "        if self.working:",
+            "            self.report('An operation is already running. Wait or choose Cancel current operation.')",
+            "            return",
+            "        if self.book is not None and self.active is not None:",
+            "            for index in range(self.book.GetPageCount()):",
+            "                panel = self.book.GetPage(index)",
+            "                if isinstance(panel, DesktopSearchPanel):",
+            "                    self.book.ChangeSelection(index)",
+            "                    panel.on_prepare_index(event)",
+            "                    return",
+            "        self.report('Open a library before preparing its selected search scope.')",
+            "",
+            "    def reset_search_index(self, event=None):",
+            "        if self.working:",
+            "            self.report('An operation is already running. Wait or choose Cancel current operation.')",
+            "            return",
+            "        if self.book is not None and self.active is not None:",
+            "            for index in range(self.book.GetPageCount()):",
+            "                panel = self.book.GetPage(index)",
+            "                if isinstance(panel, DesktopSearchPanel):",
+            "                    self.book.ChangeSelection(index)",
+            "                    panel.on_reset_index(event)",
+            "                    return",
+            "        self.report('Open a library before reviewing the derived-index reset.')",
+            ""
+          ]
+        },
+        {
+          "old_start": 1364,
+          "new_start": 1588,
+          "before": [
+            "            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())"
+          ],
+          "after": [
+            "            show_text(self, 'Keyboard guide',",
+            "            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '",
+            "            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '",
+            "            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '",
+            "            'The local semantic model and optional native vector runtime must already be installed. '",
+            "            'Clear derived search indexes requires confirmation and retires indexes for all libraries in this data folder; '",
+            "            'original sources and research data remain.\\n\\n'",
+            "                + self.keyboard_commands.help_text())"
+          ]
+        },
+        {
+          "old_start": 1386,
+          "new_start": 1617,
+          "before": [],
+          "after": [
+            "            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '",
+            "            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '",
+            "            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '",
+            "            'The local semantic model and optional native vector runtime must already be installed. '",
+            "            'Clear derived search indexes requires confirmation and retires indexes for all libraries in this data folder; '",
+            "            'original sources and research data remain.\\n\\n'"
+          ]
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "preimage": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+      "sha": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "utf8": {
+        "sha256": "1c1ab3cc4042d1dde10f8d78fbb4e7f7037e3aa7ee9b68aeaa19b0f2b4454d33",
+        "bytes": 21330
+      },
+      "hunks": [
+        {
+          "old_start": 91,
+          "new_start": 91,
+          "before": [],
+          "after": [
+            "    if arguments and arguments[0] == 'search-index':",
+            "        from .search_index_cli import main as search_index_main",
+            "        return search_index_main(arguments[1:])"
+          ]
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/search_index_cli.py",
+      "preimage": null,
+      "sha": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+      "utf8": {
+        "sha256": "fc7d7026dd18167f846c2850aa99e7459de7183c1ff0092c1ac895a1b8343679",
+        "bytes": 6308
+      },
+      "inverse": "Delete only this newly added source path."
+    }
+  ],
+  "current_api": {
+    "application": "2473a3be26faec5f85e307d5920d396d0953db16",
+    "scope_index": "c9de330893e0d8b11034bfd271c230222df586c2",
+    "reset_fixture_peer": "3e15b2c24c782c87f0c2be22fb6064563b378539"
+  },
+  "findings": [
+    "The six existing retrieval modes keep their indices and route through the existing search_page API. Two appended indexed modes select the current search_indexed_page API, preserving filters, source authorization, continuation and Copy.",
+    "Prepare captures library/workspace/filter values and presentation epoch before the existing shared run_job submission. Worker cancellation reads only captured Python owner fields; generation binding is None only for the first bounded checkpoint and exact thereafter. A single600-second action calls checkpoints with at most60seconds remaining each.",
+    "Postcommit progress retains actual durable counts. Stop/error presentation identifies the last committed checkpoint; revoked library, workspace, closing state or epoch prevents stale result delivery. Existing DesktopFrame.run_job, executor, event loop and Apply owner lifetime are unchanged byte-for-byte.",
+    "Indexed keyword completion and bounded semantic candidate-union exhaustion are explicitly distinct. No absent model or vector runtime is silently treated as semantic success.",
+    "Reset is explicit/default-No and names the whole data-folder scope. Captured root device/inode, library, workspace and epoch are rechecked after the modal; current reset receives that exact expected_root and60-second/cancellation contract. Unknown content and partial cancellation are never presented as complete deletion.",
+    "Current menu registry receives explicit research.prepare_index and research.reset_index commands. Both registry and fallback help describe current actions and remaining model/runtime prerequisites.",
+    "The new CLI is dispatched under the unchanged installed_entrypoint decorator. It requires an existing library, one workspace for prepare/query, paired explicit model inputs and current LibraryApp APIs; native runtime activation/close uses the existing owner pattern.",
+    "CLI reset requires --confirm and rejects per-workspace/filter/model flags because its target is all derived generations in the chosen data folder. The command does not invent a narrower deletion scope.",
+    "ensure_ascii=True preserves decoded original Unicode in redirected legacy consoles. Session-local quotation handles are explicitly described; no cross-process Copy authority is claimed."
+  ],
+  "meaningful_tests": {
+    "component": "d262317fe941d08c71560ece5b97bfd58f29e7c2",
+    "independent_fixture_peer": "22b15ec20c01d8bb7928f5346957dd6b58b2ceb9",
+    "ui": {
+      "sha": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+      "cases": 34,
+      "functions": 14
+    },
+    "cli": {
+      "sha": "d9e24aef65919d0696952ce5d5e13cee4402de47",
+      "cases": 20,
+      "functions": 10
+    }
+  },
+  "limits": {
+    "runtime": "NOT_RUN; no local executor or native event loop was run for this review.",
+    "native_ui": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "actual_model": "SEPARATE_REQUIRED_GATE",
+    "no_ref_changes": true
+  }
+}

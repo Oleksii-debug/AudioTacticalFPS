@@ -1,0 +1,328 @@
+name: CARR current English interface foundation
+
+on:
+  push:
+    branches: ['carr/ci-canonical-interface-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-interface.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-interface-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} interface foundation source 187 and installed 187
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 160
+    # Five complete modules per mode retain their own 600-second child limits.
+    # 3 checkout + 5 Python + 2 binding + 20 installation + 55 source + 55 installed
+    # + 2 verification + 4 native + 2 native verification + 3 retention = 151 minutes.
+    # The 160-minute job has 9 minutes reserve; Linux omits both native steps.
+    # Native Windows retains the current 120-second flow and 180-second owned parent.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and all five case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p canonical-interface-results
+          git rev-parse HEAD > canonical-interface-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-interface-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-interface-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/interface_localization.py":"62507b80b83d2cd2076d61dda3aa3a0705bb245d","src/carr_library/ui/interface_language.py":"a0089db566e634f402ce69d00f04772df14dd4ea","src/carr_library/ui/keyboard_settings.py":"566efb1dd5e2468fb10a02180d16923aa05fe56a","src/carr_library/library_backup.py":"d0d39a6ebeb1a75b847ebb4585b72767da58ece9","tests/test_interface_localization.py":"dc548f4ddfcb80abfcb978a6bcd4ff0439a82798","tests/ui/test_interface_language.py":"7fa808b414e02de1e14eae2a0b5189bb3a24b791","tests/storage/test_keyboard_preferences.py":"a2b12f19dc58974ce56d70d8262ac077ba1ce3d0","tests/ui/test_keyboard_manager.py":"769c77c72eb383286d183667d484647ac0c13919","tests/storage/test_library_backup.py":"42dfa25881b5385e0c90a116d8d3052a2323d8df","tests/ui/native_keyboard_settings_smoke.py":"fa7d49083832645a46465c2df0e4bc0475eb1c5f","scripts/ci_check.py":"4d083f01560f9a90d409a8d1d78e00a664b08751","pyproject.toml":"9fa2e14353e829e69ca6f68296fd935815966ec2","packaging/windows-cp311.lock":"65722ba0a6eae3a2beb8adabaca93817a9c0db26","src/carr_library/language_qualification/catalog.py":"4bcab32d9b2539c64a9e7d7045a8767858fa4e7c","src/carr_library/language_qualification/__init__.py":"9a6572a3c1a7e46d859d6cb8242c65880b02f285","src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md":"caea8c5a8a5698971d75a565cba9a5a9c00b411f","src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md":"8081b24c7c33eff578e7896052d4221cfff8c684","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/capture_process.py":"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/ingest/writer_guard.py":"2445a40f97cdb45bd590e64da415a18fae31ce54","src/carr_library/keyboard_preferences.py":"c1356f198030e5acbb68ccaa7ccd784eb3ab68a4","src/carr_library/ui/command_registry.py":"77f02048ba8348deea271b8b13e6b18a7d1e99cc","src/carr_library/ui/builtin_keyboard_commands.py":"3d1e5a6c7e394a4896a9701afb77ff917a5d3e78","src/carr_library/application.py":"2473a3be26faec5f85e307d5920d396d0953db16","src/carr_library/ui/desktop_app.py":"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e","src/carr_library/preferences.py":"cc60a9d30c5b3d9d89490036c06534520f95dea6","src/carr_library/keybindings.py":"cdf57b3cb0466e2cd02636fb343aa33b5db9a74d","src/carr_library/backup_files.py":"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972","src/carr_library/backup_capacity.py":"e281ab50c9c34d104367c9765d0585f5b004e68f","src/carr_library/incremental_backup.py":"e16835c93efb97776b82c58d89f17a724318a93a","src/carr_library/operations/policy_backup.py":"2eb505330a6367fc549de26cf86e095b0ed77785","src/carr_library/operations/_state.py":"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b","src/carr_library/progress.py":"5d4faf5ede53bec754ea6c7c535218c000f80f0c","src/carr_library/runtime_settings.py":"d6616c27d9f7dece71c86bc617ab8947cce04449"}''')
+          names = json.loads(r'''{"tests/test_interface_localization.py":["test_stdlib_english_boundary_substitutes_user_data_after_message_selection","test_complete_candidate_cannot_claim_application_activation_or_change_saved_choice","test_incomplete_or_ambiguous_pack_is_refused_before_any_activation","test_candidate_admission_uses_actual_bounded_plain_file","test_actual_preference_first_read_save_reopen_and_noop","test_actual_competing_file_change_cannot_be_overwritten","test_original_cancellation_before_publication_preserves_file_and_owned_stage","test_real_root_replacement_or_native_denial_retains_ownership","test_preference_load_rejects_actual_unsafe_shape_without_modification","test_existing_library_writer_blocks_preference_save","test_original_publication_error_reports_actual_committed_state","test_actual_complete_backup_and_restore_preserve_passive_request_and_originals","test_resigned_invalid_locale_sidecar_is_refused_by_actual_restore","test_actual_backup_blocks_first_preference_save_and_retains_absence","test_returning_observer_cannot_publish_changed_stage_or_remove_a_new_owner","test_unavailable_pack_identity_is_passive_but_fabricated_catalog_identity_is_refused"],"tests/ui/test_interface_language.py":["test_actual_registry_preserves_old_bindings_and_registers_locale_before_caption_changes","test_current_keyboard_constructor_uses_messages_and_distinct_english_mnemonics","test_locale_form_defaults_to_close_and_only_offers_active_english","test_actual_save_reopen_and_passive_candidate_review_do_not_change_keymap_or_source","test_scope_revocation_after_native_file_choice_prevents_candidate_admission","test_current_save_refuses_revoked_scope_without_writing_either_root","test_competing_preference_is_preserved_by_real_handler_cas","test_destroyed_status_and_parent_cannot_replace_scope_failure_or_write","test_partial_native_constructor_failure_destroys_only_its_owned_dialog","test_restored_unavailable_request_is_explicit_english_and_preserved_until_save"],"tests/storage/test_keyboard_preferences.py":["test_first_run_is_read_only_and_save_roundtrips","test_corrupt_settings_are_never_overwritten_by_load","test_oversized_binding_population_is_rejected","test_invalid_save_never_changes_disk_or_caller_mapping","test_io_failure_before_commit_preserves_previous_file_and_removes_temporary","test_other_window_edit_is_reported_without_losing_newer_settings","test_external_deletion_is_not_silently_recreated","test_directory_and_symlink_targets_are_refused","test_known_version_file_still_requires_registry_validation","test_corrupt_load_still_detects_external_change_before_explicit_repair","test_explicit_repair_of_unchanged_corrupt_file_is_possible","test_hard_link_settings_and_lock_are_rejected_without_touching_original","test_windows_reparse_attribute_is_rejected_even_without_posix_symlink","test_backup_validator_preserves_inert_future_commands_but_requires_bounded_strict_bytes","test_external_edit_during_temporary_write_is_preserved"],"tests/ui/test_keyboard_manager.py":["test_keymap_export_keeps_file_changed_during_validation","test_apply_and_reopen_preserve_semantic_bindings_and_menu_display","test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged","test_native_parser_failure_happens_before_any_change","test_storage_failure_does_not_change_live_or_saved_bindings","test_native_apply_failure_on_first_save_does_not_create_a_settings_file","test_native_apply_failure_cannot_commit_then_require_a_second_disk_write","test_rejected_extension_registration_does_not_leave_partial_command_or_binding","test_explicit_late_command_registration_is_discoverable_and_rebindable","test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults","test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write","test_unknown_menu_shortcut_is_a_real_conflict","test_disabled_native_item_or_parent_is_unavailable","test_root_change_loads_the_new_folders_map_without_overwriting_either","test_invalid_import_keeps_draft_live_map_and_persisted_settings","test_valid_import_is_only_a_draft_until_save","test_settings_open_before_root_change_cannot_save_into_new_library","test_pending_saved_module_map_activates_only_after_all_command_ids_are_known","test_native_registration_failure_rolls_back_registry_bindings_and_active_profile","test_failed_registration_cannot_partly_activate_a_pending_saved_map","test_inserted_top_level_menu_does_not_change_enablement_of_registered_command","test_registration_queued_before_installation_preserves_saved_module_profile","test_legacy_menu_map_migrates_once_without_changing_original","test_incompatible_legacy_map_preserves_bytes_and_current_defaults","test_canonical_menu_preferences_migrate_by_current_path_and_original_default","test_incompatible_canonical_shortcuts_preserve_defaults_and_source","test_migration_rechecks_canonical_source_under_its_native_lock","test_canonical_migration_does_not_overwrite_late_current_settings","test_two_older_formats_require_review_instead_of_guessing_which_to_keep","test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity","test_change_library_migrates_canonical_map_and_keeps_original"],"tests/storage/test_library_backup.py":["test_full_backup_restores_independent_libraries_and_immutable_research","test_backup_copies_only_registered_assets","test_corrupt_or_incomplete_backup_never_publishes_restore","test_no_overwrite_and_no_nested_destination","test_interrupted_publication_is_explicitly_unopenable","test_v4_exact_reading_and_audio_drafts_roundtrip","test_backup_refuses_active_project_writers_before_database_snapshot","test_copy_holds_draft_narration_and_renderer_locks","test_noncooperating_changes_abort_before_publication","test_sidecar_budgets_fail_before_snapshot_and_restore","test_bad_sidecars_rejected_before_writable_storage","test_untrusted_manifest_cannot_publish_external_or_private_paths","test_windows_path_aliases_rejected_before_publication","test_external_hardlinked_audio_never_enters_backup","test_unicode_audio_aliases_cannot_merge_on_restore","test_linked_project_parent_is_never_traversed","test_streamed_audio_copy_can_cancel_without_publication","test_sidecar_publication_interruption_keeps_completion_marker_absent"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install this exact application with its test dependencies
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = 'Windows' ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          fi
+          python -m pip install '.[test]'
+          python -m pip check
+          python -m pip list --format=json > canonical-interface-results/installed-packages.json
+      - name: Require all five complete source suites and 187 cases
+        id: source
+        timeout-minutes: 55
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/test_interface_localization.py tests/ui/test_interface_language.py tests/storage/test_keyboard_preferences.py tests/ui/test_keyboard_manager.py tests/storage/test_library_backup.py 2>&1 | tee canonical-interface-results/source.txt
+      - name: Require all five isolated installed suites and 187 cases
+        id: installed
+        timeout-minutes: 55
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/test_interface_localization.py tests/ui/test_interface_language.py tests/storage/test_keyboard_preferences.py tests/ui/test_keyboard_manager.py tests/storage/test_library_backup.py 2>&1 | tee canonical-interface-results/installed.txt
+      - name: Require 187 cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-interface-results/verdict.json
+          import hashlib, json, pathlib, re, tomllib
+          root = pathlib.Path('canonical-interface-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/test_interface_localization.py":57,"tests/ui/test_interface_language.py":16,"tests/storage/test_keyboard_preferences.py":32,"tests/ui/test_keyboard_manager.py":44,"tests/storage/test_library_backup.py":38}''')
+          assert len(expected) == 5 and sum(expected.values()) == 187
+          results = {}
+          for mode in ('source', 'installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8', 'strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 5 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
+              assert text.count('Required suites complete: 5; passed=5; failed=0') == 1
+              if mode == 'installed':
+                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                  assert len(identity_rows) == 5 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'native_ui': 'SEPARATE_WINDOWS_STEP', 'non_english_activation': 'REFUSED',
+                            'application_message_migration': 'INCOMPLETE', 'language_quality': 'NOT_RUN',
+                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - name: Exercise the installed native keyboard and interface-language forms
+        id: native
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && matrix.os == 'windows-2022' }}
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee canonical-interface-results/native.txt
+          import importlib.util, os, pathlib, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('current_interface_ci', root / 'scripts/ci_check.py')
+          ci = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(ci)
+          child = ci.INSTALLED_IDENTITY + r'''
+          import pathlib, runpy, sys
+          import carr_library, bootstrap
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          probe = pathlib.Path(sys.argv[2]).resolve(strict=True)
+          selected = {'carr_library': pathlib.Path(carr_library.__file__).resolve().parent,
+                      'bootstrap': pathlib.Path(bootstrap.__file__).resolve().parent}
+          checked = verify_packaged_python(root, selected)
+          print('PASS: isolated installed package bytes match this exact source checkout; '
+                + str(checked) + ' declared Python files', flush=True)
+          failure = None
+          try:
+              sys.argv = [str(probe), '--native', '--timeout', '120']
+              runpy.run_path(str(probe), run_name='__main__')
+          except SystemExit as error:
+              if error.code not in (None, 0):
+                  failure = error
+          except BaseException as error:
+              failure = error
+          try:
+              checked = verify_packaged_python(root, selected)
+              print('PASS: isolated installed package bytes match this exact source checkout; '
+                    + str(checked) + ' declared Python files', flush=True)
+          except BaseException as proof_error:
+              if failure is None:
+                  failure = proof_error
+              else:
+                  failure.add_note('Post-native package identity also failed: ' + type(proof_error).__name__)
+          if failure is not None:
+              raise failure
+          '''
+          compile(child, '<current-interface-native>', 'exec')
+          result = ci._run_test_process([sys.executable, '-I', '-B', '-X', 'utf8', '-c', child,
+                                        str(root), str(root / 'tests/ui/native_keyboard_settings_smoke.py')],
+                                       env=dict(os.environ), cwd=root, timeout=180)
+          if result:
+              raise SystemExit(result)
+          PY
+
+      - name: Require the complete native receipt and unchanged source after it
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && matrix.os == 'windows-2022' }}
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-interface-results/native-verdict.json
+          from collections import Counter
+          import hashlib, json, pathlib, re, tomllib
+          import carr_library
+          root = pathlib.Path.cwd().resolve(strict=True)
+          before = json.loads((root / 'canonical-interface-results/before-source.json').read_text(encoding='utf-8'))
+          raw = (root / 'canonical-interface-results/native.txt').read_bytes()
+          assert 0 < len(raw) <= 16 * 1024**2
+          text = raw.decode('utf-8', 'strict')
+          def closed_pairs(rows):
+              result = {}
+              for key, value in rows:
+                  if key in result:
+                      raise ValueError('Duplicate native receipt key')
+                  result[key] = value
+              return result
+          def bad_constant(value):
+              raise ValueError('Non-finite native receipt value')
+          records = [json.loads(line, object_pairs_hook=closed_pairs, parse_constant=bad_constant)
+                     for line in text.splitlines() if line.startswith('{')]
+          assert len(records) == 1, 'Require the one actual completed keyboard receipt'
+          report, = records
+          assert set(report) == {'status', 'checks', 'check_names', 'wx', 'platform', 'origins',
+                                 'native_key_backend', 'settings_controls', 'source_override',
+                                 'interface_non_english', 'native_pack_file_picker', 'linguistic_quality', 'nvda'}
+          expected = json.loads(r'''{"production DesktopFrame opens the synthetic evidence topic":1,"probe starts with a real unsaved research note":1,"application and keyboard modules load from the installed distribution":1,"extension command uses the production stable-ID registry":1,"actual default shortcut dispatches the current native menu handler":1,"settings use named native controls in a real modal dialog":5,"actual keyboard actions keep distinct English mnemonics including both reset controls":5,"native Assign edits a draft before persistence":1,"native Save closes the settings dialog successfully":1,"saved native settings persist a semantic command ID and update the menu":1,"saving keyboard settings preserves the complete unsaved research note":1,"old native menu accelerator stops after remapping":1,"new native menu accelerator dispatches exactly once":1,"actual shortcut cannot dispatch a disabled native menu item":1,"cancel probe chooses an available integrated shortcut":1,"cancel probe has an unapplied native settings draft":1,"actual Escape cancels the native settings dialog":1,"Cancel preserves the saved keymap bytes and active binding":1,"Cancel preserves the complete unsaved evidence note":1,"conflicting shortcut remains in the open native settings dialog":1,"failed native Save preserves the previous file, binding, source, and note":1,"rejected settings can be cancelled without publication":1,"native settings support explicit unassignment":1,"unassigned native accelerator no longer dispatches":1,"native launcher finds an available command with no assigned shortcut":1,"native launcher invokes the original current menu handler":1,"native reset selects the original command shortcut":1,"native settings save the reset shortcut":1,"reset removes the previously custom native accelerator":1,"reset restores the original native accelerator":1,"native Ctrl+A still selects editable note text":1,"interface preference starts absent and its stable native command is available":1,"Options contains one genuine named interface-language action":1,"real locale form has English-only native controls and four unique action mnemonics":3,"real locale form defaults to Close without changing its preference":3,"current Options locale handler returns after destroying its native modal":3,"native locale actions preserve keymap and complete unsaved source context":3,"opening locale form is read-only and states the English default":1,"actual native Close leaves the interface preference absent":1,"actual native Save publishes the exact built-in English preference":1,"reopened native locale form reads the actual saved English preference":1,"native English reset is a true no-op for the existing exact preference":1,"all keyboard workflows preserve the original data root, source, saved note, and unsaved draft":1}''')
+          assert len(expected) == 43 and sum(expected.values()) == 59
+          assert report['status'] == 'PASS' and report['platform'] == 'Windows'
+          assert type(report['checks']) is int and report['checks'] == 59
+          assert type(report['check_names']) is list and Counter(report['check_names']) == Counter(expected)
+          pass_labels = re.findall(r'^PASS: (.*?)\r?$', text, re.M)
+          assert [label for label in pass_labels if not label.startswith(
+              'isolated installed package bytes match ')] == report['check_names']
+          identities = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+          assert len(identities) == 2 and all(int(value) == before['declared_python_count'] for value in identities)
+          expected_origins = {
+              'carr_library.application': 'application.py',
+              'carr_library.keyboard_preferences': 'keyboard_preferences.py',
+              'carr_library.ui.desktop_app': 'ui/desktop_app.py',
+              'carr_library.ui.keyboard_settings': 'ui/keyboard_settings.py',
+              'carr_library.interface_localization': 'interface_localization.py',
+              'carr_library.ui.interface_language': 'ui/interface_language.py'}
+          installed = pathlib.Path(carr_library.__file__).resolve(strict=True).parent
+          assert not installed.is_relative_to(root)
+          assert set(report['origins']) == set(expected_origins)
+          for name, relative in expected_origins.items():
+              assert pathlib.Path(report['origins'][name]).resolve(strict=True) == installed / relative, name
+          assert report['source_override'] is None and report['native_key_backend'] == 'wx.UIActionSimulator'
+          assert report['settings_controls'] == 'native; command filter and shortcut text supplied by probe'
+          assert report['interface_non_english'] == 'NOT_IMPLEMENTED'
+          assert all(report[name] == 'NOT_RUN' for name in ('native_pack_file_picker', 'linguistic_quality', 'nvda'))
+          for name, expected_blob in before['pins'].items():
+              data = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Source changed during the native keyboard flow'
+          print(json.dumps({'status': 'PASS', 'native_unique_checks': 43, 'native_check_occurrences': 59,
+                            'native_origins': report['origins'], 'declared_python_count': before['declared_python_count'],
+                            'source_unchanged': True, 'native_key_backend': report['native_key_backend'],
+                            'flow_seconds': 120, 'parent_seconds': 180,
+                            'non_english_activation': 'REFUSED', 'linguistic_quality': 'NOT_RUN',
+                            'native_pack_file_picker': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
+                            'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-interface-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-interface-results/tested-commit.txt
+            carr-library/canonical-interface-results/tested-tree.txt
+            carr-library/canonical-interface-results/before-source.json
+            carr-library/canonical-interface-results/installed-packages.json
+            carr-library/canonical-interface-results/source.txt
+            carr-library/canonical-interface-results/installed.txt
+            carr-library/canonical-interface-results/verdict.json
+            carr-library/canonical-interface-results/native.txt
+            carr-library/canonical-interface-results/native-verdict.json
+          if-no-files-found: error
+          retention-days: 7
+

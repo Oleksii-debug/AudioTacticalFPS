@@ -101,3 +101,77 @@ def test_complete_corpus_backup_reopens_every_catalog_and_exact_retained_tail(tm
     assert result['status'] == 'PASS' and result['catalog']['editions'] == 32
     assert result['all_manifest_files_verified'] and not app.root.exists()
     assert result['source_open']['sampled_books'] == 3
+
+
+@pytest.mark.parametrize('books, segments, admitted', (
+    (50_000, 20, True), (50_000, 40, True), (50_000, 41, False),
+    (50_001, 40, False), (True, 40, False), (50_000, False, False),
+    (1, 1001, False), (0, 40, False)))
+def test_declared_capacity_boundary_preserves_real_writer_and_original_early_cancellation(
+        tmp_path, books, segments, admitted):
+    from carr_library.ingest.writer_guard import exclusive_writer
+
+    module = harness()
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Finite profile admission')
+    collection = app.create_collection(workspace, 'No partially constructed corpus')
+    original = InterruptedError('Original cancellation before the first retained book')
+
+    class StopBeforeFirstBatch:
+        calls = 0
+
+        def check(self):
+            self.calls += 1
+            raise original
+
+    deadline = StopBeforeFirstBatch()
+    assets_before = {path.relative_to(app.root).as_posix(): path.read_bytes()
+                     for path in app.assets.root.rglob('*') if path.is_file()}
+    if admitted:
+        with pytest.raises(InterruptedError) as caught:
+            module.seed_corpus(app, workspace, collection, books, segments, deadline)
+        assert caught.value is original and deadline.calls == 1
+    else:
+        with pytest.raises(ValueError, match='Choose'):
+            module.seed_corpus(app, workspace, collection, books, segments, deadline)
+        assert deadline.calls == 0
+    with exclusive_writer(app.root, timeout=1), app.read(workspace) as db:
+        assert db.execute('SELECT count(*) FROM catalog_edition WHERE workspace=?',
+                          (workspace,)).fetchone()[0] == 0
+        assert db.execute('SELECT count(*) FROM active_page WHERE workspace=?',
+                          (workspace,)).fetchone()[0] == 0
+    assert {path.relative_to(app.root).as_posix(): path.read_bytes()
+            for path in app.assets.root.rglob('*') if path.is_file()} == assets_before
+
+
+def test_actual_forty_segment_corpus_reaches_every_hit_and_restores_complete_library(tmp_path):
+    module, app, workspace, collection, evidence = corpus(tmp_path, books=51, segments=40)
+    app.create_workspace('Independent empty library')
+    assert evidence['books'] == evidence['distinct_originals'] == 51
+    assert evidence['source_segments'] == 2040
+    reopened, search = module.measure_search(app, workspace, collection, 51,
+        page_size=25, deadline=module.Deadline(120))
+    assert reopened is not app and reopened.root == app.root
+    assert search['exact_hits'] == 51 and search['result_pages'] >= 3
+    assert search['latency']['observations'] == search['result_pages']
+    assert search['reopen_with_saved_cursor']['observations'] == 1
+    source = module.measure_sources(reopened, workspace, 51, 40, 3, module.Deadline(60))
+    assert source['sampled_books'] == 3
+    restored = module.measure_complete_backup(reopened, workspace, 51, 40, 3,
+                                              tmp_path, module.Deadline(180))
+    assert restored['status'] == 'PASS' and restored['catalog']['editions'] == 51
+    assert restored['all_manifest_files_verified'] and restored['original_fixture_library_removed']
+    assert restored['source_open']['sampled_books'] == 3
+    assert restored['fresh_restored_startup']['latency']['observations'] == 3
+    assert not app.root.exists() and (tmp_path / 'restored-library').is_dir()
+
+
+def test_cli_over_limit_refuses_before_creating_a_measurement_directory(tmp_path):
+    module = harness()
+    output = tmp_path / 'never-created'
+    command = [sys.executable, '-I', '-B', str(Path(module.__file__)), '--installed',
+        '--output-dir', str(output), '--books', '50000', '--segments-per-book', '41',
+        '--samples', '3', '--timeout', '180', '--source-commit', '0' * 40]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0 and 'bounded corpus' in result.stderr
+    assert not output.exists()

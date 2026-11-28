@@ -1,0 +1,2048 @@
+{
+  "schema": "carr-current-language-evidence-inverse/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "head": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+    "tree": "3ba3f0e9b734030d2673a8ddc4b00422d4f71ad2",
+    "canonical_parent": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f"
+  },
+  "scope": "Four current-file inverses and six new-path donor comparisons. Donor comparison does not authorize restoration of removed owner modules.",
+  "current_diffs": [
+    {
+      "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+      "preimage": "f6c94e01d61b82959209e64b9e78bd59692c74cd",
+      "successor": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c",
+      "hunks": [
+        {
+          "oldLine": 361,
+          "newLine": 361,
+          "before": [],
+          "after": [
+            "    evidence_id: str | None = None",
+            "    review_id: str | None = None",
+            "    qualification_scope: str | None = None"
+          ]
+        },
+        {
+          "oldLine": 383,
+          "newLine": 386,
+          "before": [],
+          "after": [
+            "    recorded_context: str | None = None"
+          ]
+        },
+        {
+          "oldLine": 389,
+          "newLine": 393,
+          "before": [
+            "        if status is not None and status not in ('untested', 'unsupported', 'candidate', 'partial', 'verified'):"
+          ],
+          "after": [
+            "        if status is not None and status not in ('untested', 'unsupported', 'candidate', 'partial', 'verified', 'failed', 'revoked'):"
+          ]
+        },
+        {
+          "oldLine": 410,
+          "newLine": 414,
+          "before": [
+            "                'qualified_entries': 0, 'unmatched_voices': len(self.unmatched_voice_ids),"
+          ],
+          "after": [
+            "                'qualified_entries': sum(",
+            "                    all(row.status == 'verified' and row.qualification_scope for row in entry.capabilities)",
+            "                    and len({row.qualification_scope for row in entry.capabilities}) == 1",
+            "                    for entry in self.entries),",
+            "                'unmatched_voices': len(self.unmatched_voice_ids),"
+          ]
+        },
+        {
+          "oldLine": 418,
+          "newLine": 426,
+          "before": [
+            "                'unmatched_voice_ids': list(self.unmatched_voice_ids), 'warnings': list(self.warnings)}"
+          ],
+          "after": [
+            "                'unmatched_voice_ids': list(self.unmatched_voice_ids), 'warnings': list(self.warnings),",
+            "                'recorded_context': self.recorded_context}"
+          ]
+        },
+        {
+          "oldLine": 423,
+          "newLine": 432,
+          "before": [
+            "                            bindings: Iterable[DeclaredLanguageBinding] = ()) -> CapabilityMatrix:"
+          ],
+          "after": [
+            "                            bindings: Iterable[DeclaredLanguageBinding] = (),",
+            "                            evidence=None, recorded_context: str | None = None) -> CapabilityMatrix:"
+          ]
+        },
+        {
+          "oldLine": 431,
+          "newLine": 441,
+          "before": [],
+          "after": [
+            "    assessments = {}",
+            "    if evidence is not None:",
+            "        from .evidence import EvidenceSnapshot, assessment_detail, assessment_status",
+            "        if type(evidence) is not EvidenceSnapshot:",
+            "            raise CatalogError('Use validated passive qualification evidence.')",
+            "        # Validate direct callers too; no external path or runtime is consulted.",
+            "        evidence = EvidenceSnapshot.from_dict(evidence.to_dict(), catalog=catalog)",
+            "        if recorded_context is not None:",
+            "            assessments = evidence.assessments(recorded_context)",
+            "    elif recorded_context is not None:",
+            "        raise CatalogError('Select a configuration from the recorded evidence.')"
+          ]
+        },
+        {
+          "oldLine": 497,
+          "newLine": 518,
+          "before": [],
+          "after": [
+            "            assessment = assessments.get((entry.id, name))",
+            "            if assessment is not None:",
+            "                observation, review, active = assessment",
+            "                value = Capability(name, assessment_status(observation, review, active),",
+            "                    assessment_detail(observation, review, active), (), observation.fingerprint,",
+            "                    review.fingerprint if review else None, observation.qualification_scope)"
+          ]
+        },
+        {
+          "oldLine": 500,
+          "newLine": 527,
+          "before": [
+            "    return CapabilityMatrix(catalog, tuple(records), tuple(unmatched), tuple(warnings))"
+          ],
+          "after": [
+            "    if recorded_context is not None:",
+            "        warnings.append('Verified means an explicitly recorded human assessment for the selected '",
+            "                        'app/environment and exact engine/pack, not authenticated identity, '",
+            "                        'automatic execution, current-device support or another language variety.')",
+            "    return CapabilityMatrix(catalog, tuple(records), tuple(unmatched), tuple(warnings),",
+            "                            recorded_context=recorded_context)"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "preimage": "69429f88081aa5195db6d517727ef188e6431d15",
+      "successor": "caa0375c92f82682b0056c026d358a7e0c390716",
+      "hunks": [
+        {
+          "oldLine": 1,
+          "newLine": 1,
+          "before": [
+            "\"\"\"Read-only canonical languages, capability evidence and separate local voices.\"\"\"",
+            "from dataclasses import dataclass"
+          ],
+          "after": [
+            "\"\"\"Canonical languages, passive evidence and scoped recorded human assessments.\"\"\"",
+            "from dataclasses import asdict, dataclass"
+          ]
+        },
+        {
+          "oldLine": 7,
+          "newLine": 7,
+          "before": [],
+          "after": [
+            "from ..language_qualification.evidence import (",
+            "    EvidenceSnapshot, EvidenceStore, PersonProvenance, REPORT_SCHEMA,",
+            "    EvidenceSaveCommittedError, assessment_detail, import_observation,",
+            ")",
+            "from ..language_qualification.evidence import atomic_bytes, encode, local_path, read_json_snapshot, regular",
+            "from ..backup_files import optional_present",
+            "import json",
+            "import os"
+          ]
+        },
+        {
+          "oldLine": 24,
+          "newLine": 32,
+          "before": [
+            "    \"candidate\": \"Declared candidate\", \"partial\": \"Partial candidate\", \"verified\": \"Verified\","
+          ],
+          "after": [
+            "    \"candidate\": \"Declared candidate\", \"partial\": \"Partial assessment\",",
+            "    \"verified\": \"Verified for the recorded configuration\",",
+            "    \"failed\": \"Reported failure or rejected assessment\", \"revoked\": \"Revoked assessment\","
+          ]
+        },
+        {
+          "oldLine": 71,
+          "newLine": 81,
+          "before": [
+            "    def __init__(self):"
+          ],
+          "after": [
+            "    def __init__(self, library_root=None, *, guard=lambda: None):"
+          ]
+        },
+        {
+          "oldLine": 76,
+          "newLine": 86,
+          "before": [],
+          "after": [
+            "        self.store = EvidenceStore(library_root, guard=guard) if library_root is not None else None",
+            "        self.evidence, self.evidence_token = EvidenceSnapshot(), None",
+            "        self.recorded_context = None",
+            "        self.evidence_loaded = False"
+          ]
+        },
+        {
+          "oldLine": 92,
+          "newLine": 106,
+          "before": [
+            "        matrix = build_capability_matrix(catalog=self.catalog, voices=inventory.voices, bindings=())"
+          ],
+          "after": [
+            "        if self.store is not None:",
+            "            self.store.guard()",
+            "        matrix = build_capability_matrix(catalog=self.catalog, voices=inventory.voices, bindings=(),",
+            "            evidence=self.evidence, recorded_context=self.recorded_context)"
+          ]
+        },
+        {
+          "oldLine": 96,
+          "newLine": 113,
+          "before": [],
+          "after": [
+            "    def _require_store(self):",
+            "        if self.store is None:",
+            "            raise ValueError(\"Open language evidence from a current library.\")",
+            "        self.store.guard()",
+            "        return self.store",
+            "",
+            "    def load_evidence(self, *, cancelled=lambda: False):",
+            "        return self._require_store().load(cancelled=cancelled)",
+            "",
+            "    def accept_evidence(self, result):",
+            "        snapshot, token = result",
+            "        if type(snapshot) is not EvidenceSnapshot:",
+            "            raise ValueError(\"Use an exact checked evidence snapshot.\")",
+            "        if self.recorded_context not in {row.fingerprint for row in snapshot.contexts()}:",
+            "            self.recorded_context = None",
+            "        self.evidence, self.evidence_token = snapshot, token",
+            "        self.evidence_loaded = True",
+            "        self._rebuild()",
+            "",
+            "    def _rebuild(self):",
+            "        self.matrix = build_capability_matrix(catalog=self.catalog,",
+            "            voices=self.inventory.voices if self.inventory is not None else (), bindings=(),",
+            "            evidence=self.evidence, recorded_context=self.recorded_context)",
+            "",
+            "    def choose_configuration(self, identity):",
+            "        if self.store is not None:",
+            "            self.store.guard()",
+            "        if identity is not None and identity not in {row.fingerprint for row in self.evidence.contexts()}:",
+            "            raise ValueError(\"Choose one exact recorded configuration.\")",
+            "        self.recorded_context = identity",
+            "        self._rebuild()",
+            "",
+            "    def read_observation(self, path, *, cancelled=lambda: False):",
+            "        store = self._require_store()",
+            "        result = import_observation(path, cancelled=cancelled)",
+            "        store.guard()",
+            "        return result",
+            "",
+            "    def evidence_details(self, identity):",
+            "        observation = self.evidence.get(identity)",
+            "        reviews = [(index, row) for index, row in enumerate(self.evidence.reviews, 1)",
+            "                   if row.observation_sha256 == identity]",
+            "        last = reviews[-1] if reviews else None",
+            "        detail = assessment_detail(observation, last[1] if last else None,",
+            "                                   bool(last and last[0] > self.evidence.dormant_through))",
+            "        return (self.catalog.get(observation.language_id).label_uk + \" — \"",
+            "                + CAPABILITY_LABELS[observation.capability] + \"\\n\" + detail",
+            "                + \"\\n\\nComplete passive observation\\n\"",
+            "                + json.dumps(observation.to_dict(), ensure_ascii=False, indent=2)",
+            "                + f\"\\n\\nReview history: last {min(32, len(reviews))} of {len(reviews)}; \"",
+            "                \"the report retains the full history.\\n\" + json.dumps(",
+            "                    [{\"sequence\": index, \"active_after_restore\": index > self.evidence.dormant_through,",
+            "                      **asdict(row)} for index, row in reviews[-32:]], ensure_ascii=False, indent=2))",
+            "",
+            "    def export_report(self, path, *, expected_token, cancelled=lambda: False):",
+            "        store = self._require_store()",
+            "        snapshot, token = store.load(cancelled=cancelled)",
+            "        if token != expected_token:",
+            "            raise ValueError(\"Language evidence changed. Reload before exporting its report.\")",
+            "        context = self.recorded_context",
+            "        matrix = build_capability_matrix(catalog=self.catalog, evidence=snapshot,",
+            "                                          recorded_context=context)",
+            "        payload = encode({\"schema\": REPORT_SCHEMA, \"qualification\":",
+            "            \"Recorded human assessments of exact configurations; no automatic execution, \"",
+            "            \"authenticated reviewer identity or current-device qualification.\",",
+            "            \"evidence\": snapshot.to_dict(), \"matrix\": matrix.to_dict()})",
+            "        destination = local_path(path)",
+            "        if destination.is_relative_to(store.root):",
+            "            raise ValueError(\"Choose a new report outside the library's private state.\")",
+            "        regular(local_path(destination.parent, exists=True), directory=True)",
+            "        store._check(cancelled)",
+            "        # No callback after this fresh exact-token check and before create-only write.",
+            "        if optional_present(store.path):",
+            "            _, latest = read_json_snapshot(store.path)",
+            "        else:",
+            "            latest = None",
+            "        store._validate_scope()",
+            "        if latest != token:",
+            "            raise ValueError(\"Language evidence changed before report publication.\")",
+            "        atomic_bytes(destination, payload, replace=False)",
+            "        return destination",
+            ""
+          ]
+        },
+        {
+          "oldLine": 101,
+          "newLine": 200,
+          "before": [
+            "            f\"Qualified language entries: {values['qualified_entries']}.\\n\""
+          ],
+          "after": [
+            "            f\"Qualified language entries: {values['qualified_entries']} \"",
+            "            \"(all 22 capabilities in the selected recorded configuration only).\\n\""
+          ]
+        },
+        {
+          "oldLine": 105,
+          "newLine": 205,
+          "before": [
+            "            \"Local voices are not automatically assigned to the selected languages.\""
+          ],
+          "after": [
+            "            \"Local voices are not automatically assigned to the selected languages. \"",
+            "            \"Human assessments are recorded claims, not authenticated identities or current-device tests.\""
+          ]
+        },
+        {
+          "oldLine": 165,
+          "newLine": 266,
+          "before": [],
+          "after": [
+            "class EvidenceDeliveryScopeError(ValueError):",
+            "    \"\"\"Retain an old-library outcome without applying it to the current view.\"\"\"",
+            "    def __init__(self, scope_error, *, completed_result=None, original_error=None):",
+            "        self.scope_error = scope_error",
+            "        self.completed_result = completed_result",
+            "        self.original_error = original_error",
+            "        if isinstance(original_error, EvidenceSaveCommittedError):",
+            "            detail = \"A change was saved in the original library; its receipt is retained. \"",
+            "        elif completed_result is not None:",
+            "            detail = \"The completed operation result for the original library is retained. \"",
+            "        else:",
+            "            detail = \"The original operation error is retained. \"",
+            "        super().__init__(\"The library changed before the language evidence outcome could be shown. \"",
+            "                         + detail + \"Reload that library before repeating a change.\")",
+            "",
+            "",
+            "def request_evidence_operation(frame, controller, operation, *, completed, failed):",
+            "    \"\"\"Use the existing worker and exact current-library guard for passive I/O.\"\"\"",
+            "    if getattr(frame, \"_closing\", False):",
+            "        raise ValueError(\"The application is closing.\")",
+            "    if getattr(frame, \"working\", False) or getattr(frame, \"busy\", False):",
+            "        raise ValueError(\"Wait for the current operation or cancel it first.\")",
+            "    library = frame.library",
+            "    root_spelling = str(library.root)",
+            "    store = controller._require_store()",
+            "",
+            "    def check():",
+            "        if (getattr(frame, \"_closing\", False) or frame.library is not library",
+            "                or str(library.root) != root_spelling):",
+            "            raise ValueError(\"The library changed during language evidence work.\")",
+            "        store.guard()",
+            "",
+            "    def work():",
+            "        check()",
+            "        return operation(frame.cancel_event.is_set)",
+            "",
+            "    def done(result):",
+            "        try:",
+            "            check()",
+            "        except Exception as scope_error:",
+            "            raise EvidenceDeliveryScopeError(scope_error, completed_result=result) from scope_error",
+            "        completed(result)",
+            "",
+            "    def failure(error):",
+            "        if isinstance(error, EvidenceDeliveryScopeError):",
+            "            failed(error)",
+            "            return",
+            "        try:",
+            "            check()",
+            "        except Exception as scope_error:",
+            "            retained = EvidenceDeliveryScopeError(scope_error, original_error=error)",
+            "            retained.__cause__ = error",
+            "            failed(retained)",
+            "            return",
+            "        failed(error)",
+            "",
+            "    frame.run_job(\"Language qualification evidence\", work, done, failure)",
+            "",
+            ""
+          ]
+        },
+        {
+          "oldLine": 225,
+          "newLine": 385,
+          "before": [],
+          "after": [
+            "            evidence_page = wx.Panel(self.tabs)",
+            "            self.tabs.AddPage(evidence_page, \"Recorded qualification evidence\")",
+            "            evidence_layout = wx.BoxSizer(wx.VERTICAL)",
+            "            self.contexts = labelled(evidence_page, evidence_layout,",
+            "                \"Recorded application and environment; does not inspect this device\", wx.Choice(evidence_page))",
+            "            self.contexts.Bind(wx.EVT_CHOICE, self.choose_context)",
+            "            self.evidence_rows = ()",
+            "            self.evidence_list = labelled(evidence_page, evidence_layout,",
+            "                \"Observations for the selected language\", wx.ListBox(evidence_page), 1)",
+            "            self.evidence_list.Bind(wx.EVT_LISTBOX, self.select_evidence)",
+            "            self.evidence_text = labelled(evidence_page, evidence_layout,",
+            "                \"Exact observation, configuration and recorded review history\",",
+            "                wx.TextCtrl(evidence_page, style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 220)), 2)",
+            "            evidence_buttons = wx.BoxSizer(wx.HORIZONTAL)",
+            "            self.load_button = wx.Button(evidence_page, label=\"&Load recorded evidence\")",
+            "            self.import_button = wx.Button(evidence_page, label=\"&Import passive observation...\")",
+            "            self.review_button = wx.Button(evidence_page, label=\"Record human &assessment...\")",
+            "            self.export_button = wx.Button(evidence_page, label=\"Export evidence &report...\")",
+            "            for button, callback in ((self.load_button, self.load_evidence),",
+            "                    (self.import_button, self.import_evidence), (self.review_button, self.record_review),",
+            "                    (self.export_button, self.export_evidence)):",
+            "                button.SetName(button.GetLabel().replace(\"&\", \"\"))",
+            "                button.Bind(wx.EVT_BUTTON, callback)",
+            "                evidence_buttons.Add(button, 0, wx.ALL, 5)",
+            "            evidence_layout.Add(evidence_buttons, 0, wx.EXPAND)",
+            "            evidence_page.SetSizer(evidence_layout)"
+          ]
+        },
+        {
+          "oldLine": 249,
+          "newLine": 435,
+          "before": [],
+          "after": [
+            "            self.update_evidence()"
+          ]
+        },
+        {
+          "oldLine": 251,
+          "newLine": 438,
+          "before": [],
+          "after": [
+            "            if controller.store is not None:",
+            "                wx.CallAfter(self.load_evidence)"
+          ]
+        },
+        {
+          "oldLine": 269,
+          "newLine": 458,
+          "before": [],
+          "after": [
+            "                self.update_evidence()"
+          ]
+        },
+        {
+          "oldLine": 280,
+          "newLine": 470,
+          "before": [],
+          "after": [
+            "                self.update_evidence()"
+          ]
+        },
+        {
+          "oldLine": 284,
+          "newLine": 475,
+          "before": [
+            "            self.pending = True",
+            "            self.refresh_button.Disable()",
+            "            self.cancel_button.Enable()"
+          ],
+          "after": [
+            "            self._set_pending(True)"
+          ]
+        },
+        {
+          "oldLine": 292,
+          "newLine": 481,
+          "before": [
+            "                self.pending = False",
+            "                self.refresh_button.Enable()",
+            "                self.cancel_button.Disable()"
+          ],
+          "after": [
+            "                self._set_pending(False)"
+          ]
+        },
+        {
+          "oldLine": 300,
+          "newLine": 487,
+          "before": [
+            "                    \"Use Ctrl+Tab for details. Qualified language entries remain zero; no exact bindings or acoustic tests were added.\")"
+          ],
+          "after": [
+            "                    \"Use Ctrl+Tab for details. Enumeration adds no qualification or exact language binding.\")"
+          ]
+        },
+        {
+          "oldLine": 304,
+          "newLine": 491,
+          "before": [
+            "                    self.pending = False",
+            "                    self.refresh_button.Enable()",
+            "                    self.cancel_button.Disable()"
+          ],
+          "after": [
+            "                    self._set_pending(False)"
+          ]
+        },
+        {
+          "oldLine": 314,
+          "newLine": 499,
+          "before": [],
+          "after": [
+            "        def _set_pending(self, value):",
+            "            self.pending = value",
+            "            self.refresh_button.Enable(not value)",
+            "            self.cancel_button.Enable(value)",
+            "            usable = self.controller.store is not None and not value",
+            "            self.load_button.Enable(usable)",
+            "            self.contexts.Enable(usable and self.controller.evidence_loaded)",
+            "            for button in (self.import_button, self.review_button, self.export_button):",
+            "                button.Enable(usable and self.controller.evidence_loaded)",
+            "",
+            "        def _run_evidence(self, operation, completed):",
+            "            if self.pending:",
+            "                return",
+            "            self._set_pending(True)",
+            "",
+            "            def done(result):",
+            "                if not self._alive:",
+            "                    return",
+            "                self._set_pending(False)",
+            "                completed(result)",
+            "",
+            "            def failed(error):",
+            "                if self._alive:",
+            "                    self._set_pending(False)",
+            "                    if isinstance(error, EvidenceSaveCommittedError):",
+            "                        self.controller.accept_evidence((error.snapshot, error.token))",
+            "                        self.update_evidence()",
+            "                        self.filter()",
+            "                    self.status.ChangeValue(str(error))",
+            "",
+            "            try:",
+            "                request_evidence_operation(self.GetParent(), self.controller, operation,",
+            "                                           completed=done, failed=failed)",
+            "            except Exception as error:",
+            "                failed(error)",
+            "",
+            "        def update_evidence(self):",
+            "            controller = self.controller",
+            "            contexts = controller.evidence.contexts()",
+            "            self.context_ids = (None,) + tuple(row.fingerprint for row in contexts)",
+            "            self.contexts.Set([\"No recorded configuration selected\"] + [",
+            "                row.application.name + \" \" + row.application.version + \" | \" + row.platform",
+            "                + \" | \" + row.fingerprint[:16] for row in contexts])",
+            "            self.contexts.SetSelection(self.context_ids.index(controller.recorded_context))",
+            "            selected = self.languages.GetSelection()",
+            "            language_id = self.rows[selected].language.id if 0 <= selected < len(self.rows) else None",
+            "            self.evidence_rows = tuple(row for row in controller.evidence.observations",
+            "                                       if row.language_id == language_id)",
+            "            self.evidence_list.Set([",
+            "                CAPABILITY_LABELS[row.capability] + \" | \" + row.language_tag",
+            "                + \" | reported \" + row.test.outcome + \" | \" + row.fingerprint[:16]",
+            "                for row in self.evidence_rows])",
+            "            if self.evidence_rows:",
+            "                self.evidence_list.SetSelection(0)",
+            "                self.select_evidence()",
+            "            else:",
+            "                self.evidence_text.ChangeValue(\"No saved observation for this selected language. \"",
+            "                    \"Importing a claim cannot verify it. Reviewer identities are recorded assertions.\")",
+            "            self.summary.ChangeValue(controller.summary())",
+            "            self._set_pending(self.pending)",
+            "",
+            "        def choose_context(self, event=None):",
+            "            try:",
+            "                index = self.contexts.GetSelection()",
+            "                if not 0 <= index < len(self.context_ids):",
+            "                    raise ValueError(\"Choose an exact recorded configuration.\")",
+            "                self.controller.choose_configuration(self.context_ids[index])",
+            "                self.filter()",
+            "                self.summary.ChangeValue(self.controller.summary())",
+            "            except Exception as error:",
+            "                self.status.ChangeValue(str(error))",
+            "",
+            "        def select_evidence(self, event=None):",
+            "            index = self.evidence_list.GetSelection()",
+            "            if 0 <= index < len(self.evidence_rows):",
+            "                self.evidence_text.ChangeValue(",
+            "                    self.controller.evidence_details(self.evidence_rows[index].fingerprint))",
+            "                self.evidence_text.SetInsertionPoint(0)",
+            "",
+            "        def _accepted_evidence(self, result):",
+            "            self.controller.accept_evidence(result)",
+            "            self.update_evidence()",
+            "            self.filter()",
+            "            self.status.ChangeValue(\"Recorded evidence loaded. Choose its exact application/environment \"",
+            "                \"to view assessments; this does not qualify the current device.\")",
+            "",
+            "        def load_evidence(self, event=None):",
+            "            self._run_evidence(lambda cancelled: self.controller.load_evidence(cancelled=cancelled),",
+            "                               self._accepted_evidence)",
+            "",
+            "        def import_evidence(self, event=None):",
+            "            if self.pending or not self.controller.evidence_loaded:",
+            "                return",
+            "            token = self.controller.evidence_token",
+            "            picker = wx.FileDialog(self, \"Choose one passive qualification observation\",",
+            "                wildcard=\"JSON observation (*.json)|*.json\", style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)",
+            "            try:",
+            "                if picker.ShowModal() != wx.ID_OK:",
+            "                    return",
+            "                path = picker.GetPath()",
+            "                self.controller._require_store()",
+            "            finally:",
+            "                picker.Destroy()",
+            "",
+            "            def read(result):",
+            "                observation, source_digest = result",
+            "                question = wx.MessageDialog(self,",
+            "                    \"Save this passive observation?\\n\\n\"",
+            "                    + self.controller.catalog.get(observation.language_id).label_uk + \" — \"",
+            "                    + CAPABILITY_LABELS[observation.capability] + \"\\nReported outcome: \"",
+            "                    + observation.test.outcome + \"\\nObservation SHA-256: \" + observation.fingerprint",
+            "                    + \"\\nImported file SHA-256: \" + source_digest",
+            "                    + \"\\n\\nThis action records a claim only. It does not verify a capability.\",",
+            "                    \"Import passive language observation\", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)",
+            "                try:",
+            "                    if question.ShowModal() != wx.ID_YES:",
+            "                        return",
+            "                    store = self.controller._require_store()",
+            "                finally:",
+            "                    question.Destroy()",
+            "                self._run_evidence(lambda cancelled: store.add(observation, expected_token=token,",
+            "                    cancelled=cancelled), self._accepted_evidence)",
+            "",
+            "            self._run_evidence(lambda cancelled: self.controller.read_observation(path, cancelled=cancelled), read)",
+            "",
+            "        def record_review(self, event=None):",
+            "            if self.pending or not self.controller.evidence_loaded:",
+            "                return",
+            "            index = self.evidence_list.GetSelection()",
+            "            if not 0 <= index < len(self.evidence_rows):",
+            "                self.status.ChangeValue(\"Select the exact saved observation first.\")",
+            "                return",
+            "            observation = self.evidence_rows[index]",
+            "            token = self.controller.evidence_token",
+            "            dialog = wx.Dialog(self, title=\"Record a human language assessment\", size=(900, 820),",
+            "                               style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)",
+            "            layout = wx.BoxSizer(wx.VERTICAL)",
+            "            labelled(dialog, layout, \"Exact observation and prior reviews; no current-device test\",",
+            "                wx.TextCtrl(dialog, value=self.controller.evidence_details(observation.fingerprint),",
+            "                            style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 250)), 1)",
+            "            fields = {}",
+            "            for name, label in ((\"identity\", \"Reviewer identity\"), (\"source\", \"Reviewer provenance reference\"),",
+            "                                (\"role\", \"Reviewer role\"), (\"statement\", \"Assessment and limitations\")):",
+            "                fields[name] = labelled(dialog, layout, label,",
+            "                    wx.TextCtrl(dialog, style=wx.TE_MULTILINE if name == \"statement\" else 0))",
+            "            decision = labelled(dialog, layout, \"Recorded decision\", wx.Choice(dialog,",
+            "                choices=[\"Accept recorded test assessment\", \"Reject assessment\", \"Revoke assessment\"]))",
+            "            decision.SetSelection(0)",
+            "            independent = wx.CheckBox(dialog, label=\"I record an independent assessment; identities are not authenticated\")",
+            "            exact = wx.CheckBox(dialog, label=\"This decision concerns the exact observation SHA-256 displayed above\")",
+            "            independent.SetName(\"Recorded independent assessment acknowledgement\")",
+            "            exact.SetName(\"Confirm the exact displayed observation\")",
+            "            layout.Add(independent, 0, wx.ALL, 7)",
+            "            layout.Add(exact, 0, wx.ALL, 7)",
+            "            layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 7)",
+            "            dialog.SetSizer(layout)",
+            "            dialog.SetEscapeId(wx.ID_CANCEL)",
+            "            try:",
+            "                self.controller._require_store()",
+            "                if dialog.ShowModal() != wx.ID_OK:",
+            "                    return",
+            "                if not exact.GetValue():",
+            "                    raise ValueError(\"Confirm the exact displayed observation before recording an assessment.\")",
+            "                choice = decision.GetSelection()",
+            "                if not 0 <= choice < 3:",
+            "                    raise ValueError(\"Choose a recorded review decision.\")",
+            "                selected = (\"accept\", \"reject\", \"revoke\")[choice]",
+            "                reviewer = PersonProvenance(fields[\"identity\"].GetValue(),",
+            "                    fields[\"source\"].GetValue(), fields[\"role\"].GetValue())",
+            "                statement = fields[\"statement\"].GetValue()",
+            "                acknowledged = bool(independent.GetValue())",
+            "                store = self.controller._require_store()",
+            "            except Exception as error:",
+            "                self.status.ChangeValue(str(error))",
+            "                return",
+            "            finally:",
+            "                dialog.Destroy()",
+            "            self._run_evidence(lambda cancelled: store.review(observation.fingerprint, reviewer,",
+            "                decision=selected, independent_assessment=acknowledged, statement=statement,",
+            "                confirmation=selected.upper() + \" \" + observation.fingerprint,",
+            "                expected_token=token, cancelled=cancelled), self._accepted_evidence)",
+            "",
+            "        def export_evidence(self, event=None):",
+            "            if self.pending or not self.controller.evidence_loaded:",
+            "                return",
+            "            token = self.controller.evidence_token",
+            "            picker = wx.FileDialog(self, \"Create a new passive evidence report outside the library\",",
+            "                wildcard=\"JSON report (*.json)|*.json\", style=wx.FD_SAVE)",
+            "            try:",
+            "                if picker.ShowModal() != wx.ID_OK:",
+            "                    return",
+            "                path = picker.GetPath()",
+            "                self.controller._require_store()",
+            "            finally:",
+            "                picker.Destroy()",
+            "            self._run_evidence(lambda cancelled: self.controller.export_report(path,",
+            "                expected_token=token, cancelled=cancelled),",
+            "                lambda destination: self.status.ChangeValue(",
+            "                    \"Passive evidence report created. It cannot be imported as review authority.\"))",
+            ""
+          ]
+        },
+        {
+          "oldLine": 317,
+          "newLine": 702,
+          "before": [
+            "                self.status.ChangeValue(\"Cancellation requested. The current bounded adapter probe must finish or reach its time limit.\")"
+          ],
+          "after": [
+            "                self.status.ChangeValue(\"Cancellation requested. Current bounded work will settle before another operation.\")"
+          ]
+        },
+        {
+          "oldLine": 337,
+          "newLine": 722,
+          "before": [
+            "        controller = LanguageMatrixController()"
+          ],
+          "after": [
+            "        library = frame.library",
+            "        root_spelling = str(library.root)",
+            "",
+            "        def guard():",
+            "            if (getattr(frame, \"_closing\", False) or frame.library is not library",
+            "                    or str(library.root) != root_spelling):",
+            "                raise ValueError(\"The selected library changed. Reopen language evidence.\")",
+            "",
+            "        controller = LanguageMatrixController(library.root, guard=guard)"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "preimage": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "successor": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "hunks": [
+        {
+          "oldLine": 55,
+          "newLine": 55,
+          "before": [],
+          "after": [
+            "from .language_qualification.backup import (",
+            "    MAX_STATE_BYTES as MAX_LANGUAGE_EVIDENCE_BYTES,",
+            "    is_state_path as _language_evidence_path, state_paths as _language_evidence_files,",
+            "    validate_state_tree as _validate_language_evidence,",
+            "    snapshot_guard as _language_evidence_guard,",
+            "    prepare_restored_inventory as _prepare_language_evidence_restore,",
+            ")"
+          ]
+        },
+        {
+          "oldLine": 351,
+          "newLine": 358,
+          "before": [
+            "            or _recording_path(value) or _media_path(value) or _book_path(value)):"
+          ],
+          "after": [
+            "            or _recording_path(value) or _media_path(value) or _book_path(value)",
+            "            or _language_evidence_path(value)):"
+          ]
+        },
+        {
+          "oldLine": 437,
+          "newLine": 445,
+          "before": [],
+          "after": [
+            "             MAX_LANGUAGE_EVIDENCE_BYTES if _language_evidence_path(relative) else"
+          ]
+        },
+        {
+          "oldLine": 500,
+          "newLine": 509,
+          "before": [],
+          "after": [
+            "    language_evidence = _language_evidence_files(root, cancelled=cancelled)"
+          ]
+        },
+        {
+          "oldLine": 548,
+          "newLine": 558,
+          "before": [],
+          "after": [
+            "        stack.enter_context(_language_evidence_guard(root, cancelled=cancelled))",
+            "        if _language_evidence_files(root, cancelled=cancelled) != language_evidence:",
+            "            raise RestoreError('Language evidence changed before backup; retry after the update.')"
+          ]
+        },
+        {
+          "oldLine": 575,
+          "newLine": 588,
+          "before": [],
+          "after": [
+            "                    or _language_evidence_files(root, cancelled=cancelled) != language_evidence"
+          ]
+        },
+        {
+          "oldLine": 727,
+          "newLine": 741,
+          "before": [],
+          "after": [
+            "    for path in _language_evidence_files(root, cancelled=cancelled):",
+            "        add(path)"
+          ]
+        },
+        {
+          "oldLine": 933,
+          "newLine": 949,
+          "before": [],
+          "after": [
+            "                _validate_language_evidence(snapshot_storage.db, app.root, cancelled=cancelled)"
+          ]
+        },
+        {
+          "oldLine": 1265,
+          "newLine": 1282,
+          "before": [],
+          "after": [
+            "            if _language_evidence_path(entry[field]) and entry['size_bytes'] > MAX_LANGUAGE_EVIDENCE_BYTES:",
+            "                raise RestoreError('language evidence sidecar byte limit')"
+          ]
+        },
+        {
+          "oldLine": 1407,
+          "newLine": 1426,
+          "before": [],
+          "after": [
+            "                _validate_language_evidence(storage.db, checked_root, cancelled=cancelled)"
+          ]
+        },
+        {
+          "oldLine": 1476,
+          "newLine": 1496,
+          "before": [],
+          "after": [
+            "        sidecars = _prepare_language_evidence_restore(stage / SIDECARS, sidecars, cancelled=cancelled)",
+            "        if sum(row['size_bytes'] for row in sidecars) > max_sidecar_bytes:",
+            "            raise RestoreError('Restored passive evidence exceeds the sidecar byte budget.')"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true
+    },
+    {
+      "path": "carr-library/docs/language_qualification.md",
+      "preimage": "0762689c5b844dd7498da2ee70b46f72d29e7e51",
+      "successor": "7509ba13f69d55362eb2da0a89c3dac622a19db9",
+      "hunks": [
+        {
+          "oldLine": 92,
+          "newLine": 92,
+          "before": [],
+          "after": [
+            "The current engine registry's multilingual `Voice.languages`, availability,",
+            "controls and notices remain unchanged. An unavailable voice is not treated as",
+            "local support; a recorded historical assessment cannot establish that a voice",
+            "or pack is installed on the current device."
+          ]
+        },
+        {
+          "oldLine": 110,
+          "newLine": 114,
+          "before": [
+            "licensing compatibility, code switching or native accessibility. `verified`",
+            "filters intentionally return no rows until a separately implemented evidence",
+            "workflow records actual independent acceptance."
+          ],
+          "after": [
+            "licensing compatibility, code switching or native accessibility. The default",
+            "`verified` filter remains empty. Explicitly selected recorded evidence can show",
+            "**Verified for the recorded configuration** only after a separate local human",
+            "assessment of its exact observation. This is a recorded assessment, not proof",
+            "of authenticated reviewer identity, genuine independence, automatic execution",
+            "or current-device qualification."
+          ]
+        },
+        {
+          "oldLine": 115,
+          "newLine": 122,
+          "before": [
+            "upstream resource counts and qualified entries separate. Current qualification",
+            "count is **zero**. This is an honest foundation for the final expansion stage,",
+            "not acceptance of 135 working voices. No source-language substitution or silent",
+            "fallback is performed."
+          ],
+          "after": [
+            "upstream resource counts and qualified entries separate. Default qualification",
+            "count is **zero**. In an explicitly selected app/environment, an entry counts",
+            "only when all 22 capabilities have accepted complete PASS observations for the",
+            "same exact language tag, scope and coverage. Each row still identifies its own",
+            "engine and pack. No real language-quality acceptance is shipped with this",
+            "software; synthetic regression fixtures do not qualify any of the 135 entries.",
+            "No source-language substitution or silent fallback is performed."
+          ]
+        },
+        {
+          "oldLine": 122,
+          "newLine": 132,
+          "before": [
+            "`install_language_actions(frame)` from `ui.language_matrix` adds a read-only",
+            "native language matrix command. Search, region and capability/status filters"
+          ],
+          "after": [
+            "`install_language_actions(frame)` from `ui.language_matrix` adds the existing",
+            "native language matrix and its passive evidence workflow under the current",
+            "**Audio** menu. Its command identity stays `audio.language_evidence`. Search,",
+            "region and capability/status filters"
+          ]
+        },
+        {
+          "oldLine": 138,
+          "newLine": 150,
+          "before": [],
+          "after": [
+            "## Recording evidence without granting execution authority",
+            "",
+            "The **Recorded qualification evidence** section uses the current library's",
+            "existing private state and worker. Opening it loads records without creating",
+            "state, enumerating engines, fetching models or running tests. Choose one exact",
+            "**Recorded application and environment** before viewing reviewed statuses.",
+            "Selecting a context only filters recorded data; it does not inspect this",
+            "computer or assert that the named engine or pack is installed.",
+            "",
+            "1. Choose **Import passive observation...** and one local JSON observation.",
+            "   The default-No confirmation displays the canonical language, capability,",
+            "   reported result and complete observation/file digests. Import stores a claim",
+            "   only. A claim with an asserted PASS remains a candidate until reviewed.",
+            "2. Select the saved observation and inspect its complete configuration, test",
+            "   input/result, hashes and history. The detail pane shows the latest 32 reviews;",
+            "   the report preserves the complete bounded history.",
+            "3. Choose **Record human assessment...**. Record reviewer identity, provenance",
+            "   reference, role, assessment and limitations. Confirm that the decision binds",
+            "   the complete displayed observation. Acceptance also requires the explicit",
+            "   independent-assessment acknowledgement and a reviewer identity different",
+            "   from the executor after Unicode compatibility/case normalization.",
+            "4. Record **Accept**, **Reject** or **Revoke**. The decision binds the complete",
+            "   canonical observation digest and receives a local UTC time. Reject/revoke",
+            "   remain in history; importing another observation cannot silently replace the",
+            "   selected reviewed record. A later explicit review can select another exact",
+            "   observation for that capability and context.",
+            "5. Choose **Export evidence report...** to create a new file outside the",
+            "   library. Reports retain the observation/review history and selected matrix,",
+            "   and are deliberately not accepted as observation or approval imports.",
+            "",
+            "Reviewer names, roles, provenance references and independence acknowledgements",
+            "are **recorded human assertions**. Comparing two strings does not authenticate",
+            "two people or establish real independence. The application checks the bounded",
+            "record and its internal consistency; it does not verify an external person,",
+            "laboratory, receipt, model, acoustic result or document merely because its",
+            "digest is supplied. A real qualification still needs the actual relevant",
+            "experiment and a competent independent reviewer.",
+            "",
+            "### Exact observation schema and API",
+            "",
+            "Use the frozen types in",
+            "[language_qualification/evidence.py](../src/carr_library/language_qualification/evidence.py).",
+            "One imported document has schema `carr-language-observation/1` and exactly:",
+            "",
+            "| Field | Required meaning |",
+            "| --- | --- |",
+            "| `catalog_sha256` | Exact pinned canonical selection digest, not another language list. |",
+            "| `language_id`, `language_tag`, `language_scope` | Existing canonical entry ID, structurally valid canonical tag spelling, and the exact standard/variety being assessed. |",
+            "| `coverage` | `full-selected-entry` or `partial-variety`; a partial variety cannot qualify the whole selected entry. |",
+            "| `capability` | One of the existing 22 capability IDs. |",
+            "| `context` | Exact application name/version/SHA-256, platform, architecture, environment description and environment-record SHA-256. |",
+            "| `engine`, `pack` | Name/version/SHA-256, or explicit null identity fields with a reason that the artifact is not applicable. The application itself cannot be inapplicable. |",
+            "| `test` | Test ID/version, executed versus declaration, executor identity/provenance/role, UTC execution time, exact bounded input text and its matching digest, expected result, outcome, result description and result-artifact digest. |",
+            "",
+            "Artifact identity objects have exactly `name`, `version`, `sha256` and",
+            "`not_applicable_reason`. Contexts have exactly `application`, `platform`,",
+            "`architecture`, `environment` and `environment_sha256`. Person provenance has",
+            "exactly `identity`, `source` and `role`. Test records have exactly `identity`,",
+            "`version`, `kind`, `executor`, `performed_utc`, `input_text`, `input_sha256`,",
+            "`expected_result`, `outcome`, `result` and `result_sha256`.",
+            "",
+            "Digests are lowercase SHA-256. The input digest is checked against the retained",
+            "UTF-8 input itself. The result-artifact and configuration digests remain",
+            "passive references for the reviewer; the application does not open a path or",
+            "download a URL to resolve them. A declaration must use `not_run`, with no",
+            "execution time or completed result digest. Executed outcomes distinguish",
+            "`pass`, `partial`, `fail` and `not_run`. Approval/status/review fields are not",
+            "permitted in imports; generated state and reports use different closed schemas.",
+            "",
+            "For API consumers that already have a genuinely observed, typed record:",
+            "",
+            "~~~python",
+            "from carr_library.language_qualification.evidence import EvidenceStore, import_observation",
+            "from carr_library.language_qualification import build_capability_matrix",
+            "",
+            "store = EvidenceStore(current_library_root, guard=current_library_guard)",
+            "snapshot, token = store.load(cancelled=cancelled)",
+            "observation, original_file_digest = import_observation(selected_json, cancelled=cancelled)",
+            "snapshot, token = store.add(observation, expected_token=token, cancelled=cancelled)",
+            "",
+            "# Explicitly selecting the record's context still yields a candidate until a",
+            "# separate deliberate local review has been recorded.",
+            "matrix = build_capability_matrix(",
+            "    evidence=snapshot, recorded_context=observation.context.fingerprint)",
+            "~~~",
+            "",
+            "A store review uses `store.review(observation.fingerprint, reviewer,",
+            "decision=..., independent_assessment=..., statement=...,",
+            "confirmation=decision.upper() + \" \" + observation.fingerprint,",
+            "expected_token=token, cancelled=cancelled)`. The native dialog constructs that",
+            "exact binding from the displayed immutable record after explicit confirmation;",
+            "it does not ask users to retype a 64-character hash.",
+            "",
+            "An accepted full PASS can become `verified` only within that recorded context",
+            "and language scope. Accepted partial coverage/results remain `partial`;",
+            "accepted failed tests remain `failed`; accepted unexecuted declarations remain",
+            "`untested`. Rejected and revoked assessments remain visibly distinct.",
+            "Unreviewed claims and restored positive historical reviews cannot verify rows.",
+            "",
+            "### Shared state, conflicts and backup",
+            "",
+            "The sole producer file is",
+            "`state/language-qualification/evidence.json`. It uses the existing bounded",
+            "snapshot reader and ordinary-file checks. Mutations acquire the existing",
+            "library writer before the fixed language-evidence lock, then use the current",
+            "atomic create/replace writer and exact-byte compare-before-save token. Every captured directory identity is",
+            "checked again. Changed bytes with an unchanged revision still conflict. The",
+            "last callback is followed by a fresh token/scope check before publication;",
+            "cancellation does not erase a completed save. A visible late durability error",
+            "returns a committed-state receipt and tells the user to reload instead of",
+            "repeating the change.",
+            "",
+            "Each observation is limited to 64 KiB; the collection is limited to 32 MiB,",
+            "8,192 distinct observations and 16,384 reviews. Unknown fields, duplicate JSON",
+            "keys, non-finite values, unrecognized catalog/capability IDs, mismatched input",
+            "digests, invalid review references, links and reserved namespace aliases are",
+            "refused. These bounds allow the complete 135-by-22 capability matrix without",
+            "introducing an editable catalog.",
+            "",
+            "The existing complete-library backup owner includes this same typed collection",
+            "in its standard and capacity-profile snapshots. Read-only verification checks",
+            "the original hashes without changing their review authority. Restore verifies",
+            "the copied entry first, makes prior positive reviews dormant only in private",
+            "staging, and publishes the updated bytes through that same backup owner.",
+            "There is no second state-backup route. Restore preserves every observation,",
+            "review, failed result and revocation as passive history. It advances a",
+            "`dormant_through` boundary over all prior reviews; a positive historical review",
+            "must receive an explicit new local assessment before it can be shown as",
+            "verified again. Rejections and revocations remain visible. Restore never",
+            "reopens an engine, pack, test input or provenance reference.",
+            "",
+            "This closes the software path for recording and reviewing evidence. It does",
+            "not supply actual 135-language qualification, authenticated reviewer identity,",
+            "physical playback, native screen-reader listening, model rights or acoustic",
+            "quality. Those remain separate evidence requirements.",
+            ""
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true
+    }
+  ],
+  "new_path_donor_diffs": [
+    {
+      "path": "carr-library/src/carr_library/language_qualification/evidence.py",
+      "canonical_preimage": null,
+      "donor": "befc09f3b9ac1724baf37d1d4016bb59b27f956c",
+      "successor": "5985ded77c2ce8ecc77c2c86a6771c4024b2bf06",
+      "hunks": [
+        {
+          "oldLine": 15,
+          "newLine": 15,
+          "before": [
+            "from ..durable_state import (atomic_bytes, encode, local_path, read_json_snapshot,",
+            "                             regular, state_lock)"
+          ],
+          "after": [
+            "from ..audio import jobs as _files",
+            "from ..backup_files import optional_present",
+            "from ..ingest.writer_guard import exclusive_writer",
+            "from ..operations._state import local_path, regular",
+            "import json",
+            "import tempfile"
+          ]
+        },
+        {
+          "oldLine": 30,
+          "newLine": 34,
+          "before": [],
+          "after": [
+            "def encode(value):",
+            "    \"\"\"Keep the reviewed evidence wire format; no runtime metadata is loaded.\"\"\"",
+            "    raw = (json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,",
+            "                      separators=(',', ':')) + '\\n').encode('utf-8')",
+            "    if len(raw) > MAX_STATE_BYTES:",
+            "        raise ValueError('Language evidence exceeds its JSON byte allowance.')",
+            "    return raw",
+            "",
+            "",
+            "def _unique(pairs):",
+            "    value = {}",
+            "    for name, child in pairs:",
+            "        if name in value:",
+            "            raise ValueError('Duplicate language evidence field.')",
+            "        value[name] = child",
+            "    return value",
+            "",
+            "",
+            "def read_json_snapshot(path, *, max_bytes=MAX_STATE_BYTES):",
+            "    \"\"\"Use the current bounded, held-descriptor mutable JSON reader.\"\"\"",
+            "    if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_STATE_BYTES:",
+            "        raise ValueError('Invalid language evidence byte allowance.')",
+            "    path = local_path(path, exists=True)",
+            "    regular(path)",
+            "    raw = _files.read_json_bytes(path, limit=max_bytes)",
+            "    try:",
+            "        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,",
+            "            parse_constant=lambda _: (_ for _ in ()).throw(",
+            "                ValueError('Nonfinite language evidence number.')))",
+            "    except (RecursionError, UnicodeError) as error:",
+            "        raise ValueError('Invalid language evidence JSON.') from error",
+            "    return value, sha256(raw).hexdigest()",
+            "",
+            "",
+            "def atomic_bytes(path, raw, *, replace=False):",
+            "    \"\"\"Publish passive data through the current checked JSON/file primitives.\"\"\"",
+            "    if type(raw) is not bytes or not 0 < len(raw) <= MAX_STATE_BYTES:",
+            "        raise ValueError('Invalid bounded language evidence bytes.')",
+            "    path = local_path(path)",
+            "    regular(local_path(path.parent, exists=True), directory=True)",
+            "    if optional_present(path):",
+            "        regular(path)",
+            "        if not replace:",
+            "            raise FileExistsError(path)",
+            "    descriptor, name = tempfile.mkstemp(prefix='.pending-', dir=path.parent)",
+            "    temporary = Path(name)",
+            "    try:",
+            "        with os.fdopen(descriptor, 'wb') as stream:",
+            "            stream.write(raw)",
+            "            stream.flush()",
+            "            os.fsync(stream.fileno())",
+            "        if replace:",
+            "            _files.replace_json_file(temporary, path)",
+            "            _files._sync_directory(path.parent)",
+            "        else:",
+            "            _files.publish_noreplace(temporary, path)",
+            "    finally:",
+            "        temporary.unlink(missing_ok=True)",
+            "    return path",
+            "",
+            "",
+            "def state_lock(root, name='language-evidence'):",
+            "    \"\"\"One existing native lock for the fixed passive evidence namespace.\"\"\"",
+            "    if name != 'language-evidence':",
+            "        raise ValueError('Use the language evidence lock.')",
+            "    root = local_path(root, exists=True)",
+            "    regular(root, directory=True)",
+            "    return _files.project_lock(root, lock_name='.language-evidence.lock')",
+            "",
+            ""
+          ]
+        },
+        {
+          "oldLine": 414,
+          "newLine": 488,
+          "before": [
+            "            if os.path.lexists(directory):"
+          ],
+          "after": [
+            "            if optional_present(directory):"
+          ]
+        },
+        {
+          "oldLine": 436,
+          "newLine": 510,
+          "before": [
+            "        if not os.path.lexists(self.path):"
+          ],
+          "after": [
+            "        if not optional_present(self.path):"
+          ]
+        },
+        {
+          "oldLine": 461,
+          "newLine": 535,
+          "before": [
+            "            with state_lock(self.path.parent, 'language-evidence'):"
+          ],
+          "after": [
+            "            with exclusive_writer(self.root), state_lock(self.path.parent, 'language-evidence'):"
+          ]
+        },
+        {
+          "oldLine": 476,
+          "newLine": 550,
+          "before": [
+            "                if os.path.lexists(self.path):"
+          ],
+          "after": [
+            "                if optional_present(self.path):"
+          ]
+        },
+        {
+          "oldLine": 488,
+          "newLine": 562,
+          "before": [
+            "                except OSError as error:"
+          ],
+          "after": [
+            "                except (OSError, ValueError) as error:"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    },
+    {
+      "path": "carr-library/src/carr_library/language_qualification/backup.py",
+      "canonical_preimage": null,
+      "donor": "45f11351d946bd10587d2842dca80c3e4eb7a39a",
+      "successor": "52a87f1e91e7750fd7bfe458761d4d9ea35ddac7",
+      "hunks": [
+        {
+          "oldLine": 1,
+          "newLine": 1,
+          "before": [
+            "\"\"\"Typed backup/restore of passive language evidence, without runtime authority.\"\"\""
+          ],
+          "after": [
+            "\"\"\"Typed passive language evidence in the existing complete library backup.\"\"\"",
+            "from contextlib import contextmanager"
+          ]
+        },
+        {
+          "oldLine": 5,
+          "newLine": 6,
+          "before": [
+            "from pathlib import Path"
+          ],
+          "after": [
+            "import re"
+          ]
+        },
+        {
+          "oldLine": 7,
+          "newLine": 8,
+          "before": [
+            "from ..durable_state import atomic_bytes, encode, local_path, read_json_snapshot, regular",
+            "from .evidence import EvidenceSnapshot, MAX_STATE_BYTES, RELATIVE_PATH, _check"
+          ],
+          "after": [
+            "from ..audio import jobs as _files",
+            "from ..backup_files import optional_present",
+            "from .evidence import (EvidenceSnapshot, MAX_STATE_BYTES, RELATIVE_PATH, _check,",
+            "    atomic_bytes, encode, local_path, read_json_snapshot, regular, state_lock)"
+          ]
+        },
+        {
+          "oldLine": 12,
+          "newLine": 15,
+          "before": [],
+          "after": [
+            "MAX_FILES = 1",
+            "MAX_SNAPSHOT_BYTES = MAX_STATE_BYTES",
+            "_TRANSIENT = re.compile(r'\\.pending-[A-Za-z0-9_-]{1,100}\\Z')"
+          ]
+        },
+        {
+          "oldLine": 14,
+          "newLine": 20,
+          "before": [
+            "def reserved(name):",
+            "    folded = name.casefold()",
+            "    return folded == PREFIX or folded.startswith(PREFIX + '/')"
+          ],
+          "after": [
+            "def is_state_path(value):",
+            "    return value == FILENAME"
+          ]
+        },
+        {
+          "oldLine": 19,
+          "newLine": 24,
+          "before": [
+            "def limit(name):",
+            "    return MAX_STATE_BYTES if name == FILENAME else None"
+          ],
+          "after": [
+            "def state_limit(value):",
+            "    if not is_state_path(value):",
+            "        raise ValueError('Unknown file in the reserved language evidence namespace.')",
+            "    return MAX_STATE_BYTES"
+          ]
+        },
+        {
+          "oldLine": 23,
+          "newLine": 30,
+          "before": [
+            "def ignored(name):",
+            "    parent, separator, leaf = name.rpartition('/')",
+            "    return (separator and parent == PREFIX",
+            "            and (leaf == '.language-evidence.lock' or leaf.startswith('.pending-')))"
+          ],
+          "after": [
+            "def _namespace(root, cancelled):",
+            "    state = root / 'state'",
+            "    _check(cancelled)",
+            "    if not optional_present(state):",
+            "        return None",
+            "    regular(local_path(state, root=root, exists=True), directory=True)",
+            "    # A case alias must not become an omitted namespace on a different platform.",
+            "    with os.scandir(state) as entries:",
+            "        for index, entry in enumerate(entries):",
+            "            _check(cancelled)",
+            "            if index >= 1024:",
+            "                raise ValueError('The private state directory exceeds its entry allowance.')",
+            "            if entry.name.casefold() == 'language-qualification' and entry.name != 'language-qualification':",
+            "                raise ValueError('Use the exact reserved language evidence namespace.')",
+            "    directory = state / 'language-qualification'",
+            "    if not optional_present(directory):",
+            "        return None",
+            "    regular(local_path(directory, root=root, exists=True), directory=True)",
+            "    return directory"
+          ]
+        },
+        {
+          "oldLine": 29,
+          "newLine": 51,
+          "before": [
+            "def validate_directory(name):",
+            "    if reserved(name) and name != PREFIX:",
+            "        raise ValueError('Invalid directory in the reserved language evidence namespace.')"
+          ],
+          "after": [
+            "def state_paths(root, *, cancelled=lambda: False):",
+            "    root = local_path(root, exists=True)",
+            "    directory = _namespace(root, cancelled)",
+            "    if directory is None:",
+            "        return ()",
+            "    paths = []",
+            "    with os.scandir(directory) as entries:",
+            "        for index, entry in enumerate(entries):",
+            "            _check(cancelled)",
+            "            if index >= 256:",
+            "                raise ValueError('Language evidence directory exceeds its entry allowance.')",
+            "            path = local_path(directory / entry.name, root=root, exists=True)",
+            "            info = regular(path)",
+            "            if entry.name == 'evidence.json':",
+            "                if not 0 < info.st_size <= MAX_STATE_BYTES:",
+            "                    raise ValueError('Language evidence exceeds its byte allowance.')",
+            "                paths.append(path)",
+            "            elif entry.name == '.language-evidence.lock':",
+            "                if info.st_size not in (0, 1):",
+            "                    raise ValueError('Invalid language evidence lock metadata.')",
+            "            elif not _TRANSIENT.fullmatch(entry.name) or info.st_size > MAX_STATE_BYTES:",
+            "                raise ValueError('Unknown file in the reserved language evidence namespace.')",
+            "    _check(cancelled)",
+            "    return tuple(paths)"
+          ]
+        },
+        {
+          "oldLine": 34,
+          "newLine": 77,
+          "before": [
+            "def validate_record(name, value, *, cancelled=lambda: False):",
+            "    if name != FILENAME:",
+            "        raise ValueError('Unknown file in the reserved language evidence namespace.')",
+            "    return EvidenceSnapshot.from_dict(value, cancelled=cancelled)",
+            "",
+            "",
+            "def collection_budgets(entries, *, cancelled=lambda: False):",
+            "    seen = False",
+            "    for entry in entries:",
+            "        _check(cancelled)",
+            "        name = entry['filename']",
+            "        if not reserved(name):",
+            "            continue",
+            "        if (name != FILENAME or seen or type(entry['size_bytes']) is not int",
+            "                or not 1 <= entry['size_bytes'] <= MAX_STATE_BYTES):",
+            "            raise ValueError('Invalid bounded language evidence inventory.')",
+            "        seen = True"
+          ],
+          "after": [
+            "def validate_state_tree(db, root, *, cancelled=lambda: False):",
+            "    \"\"\"Read only typed passive data; no engine, model, lock or review is adopted.\"\"\"",
+            "    for path in state_paths(root, cancelled=cancelled):",
+            "        value, _ = read_json_snapshot(path, max_bytes=MAX_STATE_BYTES)",
+            "        EvidenceSnapshot.from_dict(value, cancelled=cancelled)"
+          ]
+        },
+        {
+          "oldLine": 54,
+          "newLine": 85,
+          "before": [
+            "def validate_collection(copied_state_root, entries, *, cancelled=lambda: False):",
+            "    from ..backup_sidecars import _json, read_regular",
+            "    root = Path(copied_state_root)",
+            "    entries = tuple(entries)",
+            "    collection_budgets(",
+            "        ({**entry, 'filename': 'state/' + entry['filename']} for entry in entries),",
+            "        cancelled=cancelled)",
+            "    for entry in entries:",
+            "        _check(cancelled)",
+            "        name = 'state/' + entry['filename']",
+            "        if not reserved(name):",
+            "            continue",
+            "        path = local_path(root / entry['filename'], root=root, exists=True)",
+            "        raw = read_regular(path, MAX_STATE_BYTES)",
+            "        _check(cancelled)",
+            "        if len(raw) != entry['size_bytes'] or sha256(raw).hexdigest() != entry['sha256']:",
+            "            raise ValueError('Copied language evidence differs from its verified manifest.')",
+            "        validate_record(name, _json(raw), cancelled=cancelled)",
+            "    _check(cancelled)"
+          ],
+          "after": [
+            "@contextmanager",
+            "def snapshot_guard(root, *, cancelled=lambda: False):",
+            "    \"\"\"The caller already holds the existing library writer, in that order.\"\"\"",
+            "    root = local_path(root, exists=True)",
+            "    before = state_paths(root, cancelled=cancelled)",
+            "    directory = _namespace(root, cancelled)",
+            "    if directory is None:",
+            "        yield",
+            "        return",
+            "    with state_lock(directory, 'language-evidence'):",
+            "        if state_paths(root, cancelled=cancelled) != before:",
+            "            raise ValueError('Language evidence changed before its backup.')",
+            "        yield"
+          ]
+        },
+        {
+          "oldLine": 81,
+          "newLine": 106,
+          "before": [
+            "    if not os.path.lexists(path):"
+          ],
+          "after": [
+            "    if not optional_present(path):"
+          ]
+        },
+        {
+          "oldLine": 95,
+          "newLine": 120,
+          "before": [
+            "    from .. import backup_sidecars"
+          ],
+          "after": [
+            "    \"\"\"Rewrite only verified private staging bytes, retaining the input backup.\"\"\""
+          ]
+        },
+        {
+          "oldLine": 97,
+          "newLine": 122,
+          "before": [
+            "    selected = [row for row in entries if row['filename'] == FILENAME]"
+          ],
+          "after": [
+            "    selected = [row for row in entries if row['path'] == FILENAME]"
+          ]
+        },
+        {
+          "oldLine": 102,
+          "newLine": 127,
+          "before": [],
+          "after": [
+            "    _check(cancelled)"
+          ]
+        },
+        {
+          "oldLine": 103,
+          "newLine": 129,
+          "before": [
+            "    path = stage / FILENAME",
+            "    raw = backup_sidecars.read_regular(path, MAX_STATE_BYTES)"
+          ],
+          "after": [
+            "    path = local_path(stage / FILENAME, root=stage, exists=True)",
+            "    regular(path)",
+            "    raw = _files.read_json_bytes(path, limit=MAX_STATE_BYTES)"
+          ]
+        },
+        {
+          "oldLine": 108,
+          "newLine": 135,
+          "before": [
+            "    validate_record(FILENAME, backup_sidecars._json(raw), cancelled=cancelled)"
+          ],
+          "after": [
+            "    validate_state_tree(None, stage, cancelled=cancelled)"
+          ]
+        },
+        {
+          "oldLine": 111,
+          "newLine": 138,
+          "before": [
+            "    raw = backup_sidecars.read_regular(path, MAX_STATE_BYTES)",
+            "    replacement = dict(filename=FILENAME, size_bytes=len(raw), sha256=sha256(raw).hexdigest())"
+          ],
+          "after": [
+            "    raw = _files.read_json_bytes(path, limit=MAX_STATE_BYTES)",
+            "    replacement = dict(path=FILENAME, size_bytes=len(raw), sha256=sha256(raw).hexdigest())"
+          ]
+        },
+        {
+          "oldLine": 114,
+          "newLine": 141,
+          "before": [
+            "    return tuple(replacement if row['filename'] == FILENAME else row for row in entries)"
+          ],
+          "after": [
+            "    return tuple(replacement if row['path'] == FILENAME else row for row in entries)"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence.py",
+      "canonical_preimage": null,
+      "donor": "6c5d52a8102d40842f23838a1eb65630626a2a9d",
+      "successor": "b95dfb9ffe2a4bbcd2aac69c392931881382a14d",
+      "hunks": [
+        {
+          "oldLine": 15,
+          "newLine": 15,
+          "before": [
+            "from carr_library.durable_state import encode"
+          ],
+          "after": [
+            "from carr_library.language_qualification.evidence import encode"
+          ]
+        },
+        {
+          "oldLine": 38,
+          "newLine": 38,
+          "before": [
+            "    from carr_library import runtime_settings"
+          ],
+          "after": [
+            "    from carr_library.audio.engines import VoiceRegistry"
+          ]
+        },
+        {
+          "oldLine": 43,
+          "newLine": 43,
+          "before": [
+            "    monkeypatch.setattr(runtime_settings, 'voice_registry', forbidden)"
+          ],
+          "after": [
+            "    monkeypatch.setattr(VoiceRegistry, 'voices', forbidden)"
+          ]
+        },
+        {
+          "oldLine": 378,
+          "newLine": 378,
+          "before": [],
+          "after": [
+            "",
+            "@pytest.mark.parametrize('owner', ['library-first-save', 'evidence-review'])",
+            "def test_current_native_writer_owners_refuse_mutation_until_released(tmp_path, owner):",
+            "    from carr_library.ingest.writer_guard import WriterBusy, exclusive_writer",
+            "    value = fixture.observation()",
+            "    store = EvidenceStore(tmp_path)",
+            "    if owner == 'library-first-save':",
+            "        before, token = store.load()",
+            "        guard = exclusive_writer(tmp_path)",
+            "        expected_error = WriterBusy",
+            "        operation = lambda: store.add(value, expected_token=token)",
+            "    else:",
+            "        before, token = store.add(value, expected_token=None)",
+            "        guard = module.state_lock(store.path.parent, 'language-evidence')",
+            "        expected_error = RuntimeError",
+            "        operation = lambda: fixture.assess(store, value, token)",
+            "    raw = store.path.read_bytes() if token else None",
+            "    with guard:",
+            "        with pytest.raises(expected_error):",
+            "            operation()",
+            "        assert store.load() == (before, token)",
+            "        assert (store.path.read_bytes() if token else None) == raw",
+            "    after, next_token = operation()",
+            "    assert next_token != token and store.load() == (after, next_token)",
+            "    assert not list(store.path.parent.glob('.pending-*'))",
+            "    assert len(after.observations) == 1",
+            "    assert len(after.reviews) == (0 if owner == 'library-first-save' else 1)",
+            "",
+            "",
+            "def test_current_json_publication_value_error_retains_the_actual_commit(tmp_path, monkeypatch):",
+            "    store, value, before, token = fixture.saved(tmp_path)",
+            "    actual = module._files.replace_json_file",
+            "    original = ValueError('Synthetic post-publication identity observation failure')",
+            "    observed = []",
+            "",
+            "    def late_failure(source, destination):",
+            "        actual(source, destination)",
+            "        observed.append(Path(destination).read_bytes())",
+            "        raise original",
+            "",
+            "    monkeypatch.setattr(module._files, 'replace_json_file', late_failure)",
+            "    with pytest.raises(module.EvidenceSaveCommittedError) as caught:",
+            "        fixture.assess(store, value, token)",
+            "    snapshot, next_token = store.load()",
+            "    assert caught.value.__cause__ is original",
+            "    assert (caught.value.snapshot, caught.value.token) == (snapshot, next_token)",
+            "    assert observed == [store.path.read_bytes()] and next_token == sha256(observed[0]).hexdigest()",
+            "    assert snapshot.observations == before.observations",
+            "    assert len(snapshot.reviews) == 1",
+            "    review = snapshot.reviews[0]",
+            "    assert review.observation_sha256 == value.fingerprint",
+            "    assert review.reviewer == fixture.reviewer() and review.decision == 'accept'",
+            "    assert review.independent_assessment is True and review.statement == 'Synthetic fixture assessment only.'",
+            "    assert status(snapshot, value) == 'verified'",
+            "    assert not list(store.path.parent.glob('.pending-*'))",
+            "    with module.state_lock(store.path.parent, 'language-evidence'):",
+            "        assert EvidenceStore(tmp_path).load() == (snapshot, next_token)",
+            "",
+            "",
+            "@pytest.mark.parametrize('available', [False, True])",
+            "def test_current_multilingual_voices_do_not_change_recorded_review_authority(tmp_path, available):",
+            "    from carr_library.audio.engines import Voice",
+            "    from carr_library.language_qualification import DeclaredLanguageBinding",
+            "    store, value, snapshot, token = fixture.saved(tmp_path)",
+            "    snapshot, token = fixture.assess(store, value, token)",
+            "    catalog = load_catalog()",
+            "    ukrainian = next(row for row in catalog.entries if row.label_uk == 'Українська')",
+            "    voice = Voice('synthetic:two-tags', 'Synthetic metadata only', ('en-GB', 'uk-UA'),",
+            "                  'fixture', controls=('rate',), license='Synthetic fixture', available=available)",
+            "    bindings = (",
+            "        DeclaredLanguageBinding(value.language_id, 'en-GB', 'Synthetic exact tag binding'),",
+            "        DeclaredLanguageBinding(ukrainian.id, 'uk-UA', 'Synthetic exact tag binding'),",
+            "    )",
+            "    current = build_capability_matrix(voices=(voice,), bindings=bindings,",
+            "        evidence=snapshot, recorded_context=value.context.fingerprint)",
+            "    rows = {row.language.id: row for row in current.entries}",
+            "    assert rows[value.language_id].capability('tts').status == 'verified'",
+            "    assert rows[value.language_id].capability('tts').evidence_id == value.fingerprint",
+            "    assert rows[value.language_id].capability('tts').qualification_scope == value.qualification_scope",
+            "    assert rows[ukrainian.id].capability('tts').status == ('candidate' if available else 'unsupported')",
+            "    assert current.summary()['distinct_matched_voices'] == int(available)",
+            "    assert current.summary()['qualified_entries'] == 0",
+            "    assert any('not authenticated identity' in warning for warning in current.warnings)",
+            "    if not available:",
+            "        assert current.unmatched_voice_ids == (voice.id,)",
+            "        assert any('unavailable' in warning for warning in current.warnings)",
+            "    unselected = build_capability_matrix(voices=(voice,), bindings=bindings, evidence=snapshot)",
+            "    assert not unselected.search(status='verified')",
+            "    assert store.load() == (snapshot, token)",
+            ""
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence_backup.py",
+      "canonical_preimage": null,
+      "donor": "a40f8b1964fa0a2ccc66e06e46134701484adb38",
+      "successor": "9ba06b4748dfce5ddfaee2970897df1b0eb925b7",
+      "hunks": [
+        {
+          "oldLine": 1,
+          "newLine": 1,
+          "before": [
+            "\"\"\"Real typed library/state backup closure for passive language assessments.\"\"\""
+          ],
+          "after": [
+            "\"\"\"Actual standard and capacity-profile paths of the sole complete-backup owner.\"\"\""
+          ]
+        },
+        {
+          "oldLine": 14,
+          "newLine": 14,
+          "before": [
+            "from carr_library.durable_state import encode"
+          ],
+          "after": [
+            "from carr_library.language_qualification.evidence import encode"
+          ]
+        },
+        {
+          "oldLine": 18,
+          "newLine": 18,
+          "before": [
+            "from carr_library.library_backup import create_backup, restore_backup",
+            "from carr_library.state_backup import snapshot_state, restore_state"
+          ],
+          "after": [
+            "from carr_library.library_backup import create_backup, restore_backup, verify_backup"
+          ]
+        },
+        {
+          "oldLine": 24,
+          "newLine": 23,
+          "before": [
+            "ROUTES = ('library', 'state')"
+          ],
+          "after": [
+            "ROUTES = ('library', 'large-source')"
+          ]
+        },
+        {
+          "oldLine": 28,
+          "newLine": 27,
+          "before": [
+            "    if route == 'library':",
+            "        create_backup(app, path)",
+            "        return path, json.loads((path / 'manifest.json').read_bytes()), route",
+            "    path.mkdir()",
+            "    return path, snapshot_state(app.root / 'state', path), route"
+          ],
+          "after": [
+            "    assert route in ROUTES",
+            "    expected = create_backup(app, path, **(",
+            "        {'capacity_profile': 'large-source-v1'} if route == 'large-source' else {}))",
+            "    raw = (path / 'manifest.json').read_bytes()",
+            "    assert sha256(raw).hexdigest() == expected",
+            "    manifest = json.loads(raw)",
+            "    assert manifest['version'] in ((6,) if route == 'large-source' else (4, 5))",
+            "    return path, manifest, route"
+          ]
+        },
+        {
+          "oldLine": 36,
+          "newLine": 38,
+          "before": [
+            "    return saved[1]['sidecars'] if saved[2] == 'library' else saved[1]"
+          ],
+          "after": [
+            "    return saved[1]['sidecars']"
+          ]
+        },
+        {
+          "oldLine": 40,
+          "newLine": 42,
+          "before": [
+            "    return module.FILENAME if saved[2] == 'library' else module.RELATIVE_PATH"
+          ],
+          "after": [
+            "    return 'sidecars/' + module.FILENAME"
+          ]
+        },
+        {
+          "oldLine": 46,
+          "newLine": 48,
+          "before": [
+            "    row = next(row for row in entries(saved) if row['filename'] == filename(saved))"
+          ],
+          "after": [
+            "    row = next(row for row in entries(saved) if row['path'] == module.FILENAME)"
+          ]
+        },
+        {
+          "oldLine": 52,
+          "newLine": 54,
+          "before": [
+            "    if route == 'library':",
+            "        raw = encode(manifest)",
+            "        (path / 'manifest.json').write_bytes(raw)",
+            "        return restore_backup(path, target, sha256(raw).hexdigest())",
+            "    restore_state(path, target / 'state', manifest)",
+            "    return target"
+          ],
+          "after": [
+            "    raw = encode(manifest)",
+            "    (path / 'manifest.json').write_bytes(raw)",
+            "    return restore_backup(path, target, sha256(raw).hexdigest())"
+          ]
+        },
+        {
+          "oldLine": 74,
+          "newLine": 73,
+          "before": [
+            "    from carr_library import runtime_settings"
+          ],
+          "after": [
+            "    from carr_library.audio.engines import VoiceRegistry"
+          ]
+        },
+        {
+          "oldLine": 78,
+          "newLine": 77,
+          "before": [
+            "    monkeypatch.setattr(subprocess, 'Popen', forbidden)"
+          ],
+          "after": [
+            "    monkeypatch.setattr(subprocess.Popen, '__init__', forbidden)"
+          ]
+        },
+        {
+          "oldLine": 80,
+          "newLine": 79,
+          "before": [
+            "    monkeypatch.setattr(runtime_settings, 'voice_registry', forbidden)"
+          ],
+          "after": [
+            "    monkeypatch.setattr(VoiceRegistry, 'voices', forbidden)"
+          ]
+        },
+        {
+          "oldLine": 83,
+          "newLine": 82,
+          "before": [
+            "    assert all(not row['filename'].endswith('.lock') for row in entries(saved))"
+          ],
+          "after": [
+            "    assert all(not row['path'].endswith('.lock') for row in entries(saved))",
+            "    manifest_before = (saved[0] / 'manifest.json').read_bytes()",
+            "    verified = verify_backup(saved[0], sha256(manifest_before).hexdigest())",
+            "    assert verified == saved[1]",
+            "    assert (saved[0] / 'manifest.json').read_bytes() == manifest_before",
+            "    assert (saved[0] / filename(saved)).read_bytes() == raw",
+            "    assert store.load() == (before, token)"
+          ]
+        },
+        {
+          "oldLine": 96,
+          "newLine": 101,
+          "before": [
+            "    if route == 'library':",
+            "        assert LibraryApp(target).edition_metadata(workspace, 'original').title == 'Retained original'"
+          ],
+          "after": [
+            "    assert LibraryApp(target).edition_metadata(workspace, 'original').title == 'Retained original'"
+          ]
+        },
+        {
+          "oldLine": 161,
+          "newLine": 165,
+          "before": [
+            "    row = next(row for row in entries(saved) if row['filename'] == filename(saved))",
+            "    row['filename'] = row['filename'].replace('language-qualification', 'Language-Qualification')",
+            "    with pytest.raises(ValueError, match='language evidence|backup adapter|reserved'):"
+          ],
+          "after": [
+            "    row = next(row for row in entries(saved) if row['path'] == module.FILENAME)",
+            "    row['path'] = row['path'].replace('language-qualification', 'Language-Qualification')",
+            "    with pytest.raises(ValueError, match='sidecar|unsupported|reserved'):"
+          ]
+        },
+        {
+          "oldLine": 187,
+          "newLine": 191,
+          "before": [
+            "    names = [row['filename'] for row in entries(saved)]",
+            "    assert filename(saved) in names"
+          ],
+          "after": [
+            "    names = [row['path'] for row in entries(saved)]",
+            "    assert module.FILENAME in names"
+          ]
+        },
+        {
+          "oldLine": 193,
+          "newLine": 197,
+          "before": [],
+          "after": [
+            "",
+            "@pytest.mark.parametrize('field', ['size_bytes', 'sha256'])",
+            "def test_current_manifest_binding_refuses_resigned_size_or_digest_changes(tmp_path, field):",
+            "    app, store, first, revoked, before, token, workspace = prepared(tmp_path)",
+            "    saved = snapshot(app, tmp_path / 'backup', 'library')",
+            "    original = (saved[0] / filename(saved)).read_bytes()",
+            "    row = next(row for row in entries(saved) if row['path'] == module.FILENAME)",
+            "    row[field] = row[field] + 1 if field == 'size_bytes' else 'f' * 64",
+            "    target = tmp_path / 'refused'",
+            "    with pytest.raises(ValueError, match='sidecar|digest|size'):",
+            "        restore(saved, target)",
+            "    assert not target.exists()",
+            "    assert (saved[0] / filename(saved)).read_bytes() == original",
+            "    assert store.load() == (before, token)",
+            "",
+            "",
+            "def test_current_backup_refuses_a_live_case_alias_instead_of_omitting_evidence(tmp_path):",
+            "    app, store, first, revoked, before, token, workspace = prepared(tmp_path)",
+            "    raw = store.path.read_bytes()",
+            "    alias = store.path.parent.with_name('Language-Qualification')",
+            "    held = tmp_path / 'held-evidence-namespace'",
+            "    store.path.parent.rename(held)",
+            "    held.rename(alias)",
+            "    with pytest.raises(ValueError, match='exact reserved'):",
+            "        snapshot(app, tmp_path / 'refused', 'library')",
+            "    assert not (tmp_path / 'refused').exists()",
+            "    assert (alias / 'evidence.json').read_bytes() == raw",
+            "    assert json.loads(raw)['revision'] == before.revision",
+            "",
+            "",
+            "def test_absent_namespace_first_save_cannot_cross_the_current_backup_writer(tmp_path, monkeypatch):",
+            "    from contextlib import contextmanager",
+            "    from carr_library import library_backup",
+            "    from carr_library.ingest.writer_guard import WriterBusy",
+            "    from carr_library.language_qualification.evidence import EvidenceSnapshot",
+            "    app = LibraryApp(tmp_path / 'library')",
+            "    store = EvidenceStore(app.root)",
+            "    value = fixture.observation()",
+            "    assert not (app.root / 'state').exists()",
+            "    actual = library_backup._language_evidence_guard",
+            "    attempted = []",
+            "",
+            "    @contextmanager",
+            "    def observed_guard(root, *, cancelled=lambda: False):",
+            "        assert root == app.root and not store.path.exists()",
+            "        with actual(root, cancelled=cancelled):",
+            "            # The real backup already owns the library writer even when there",
+            "            # was no evidence directory for its component guard to lock.",
+            "            with pytest.raises(WriterBusy):",
+            "                store.add(value, expected_token=None)",
+            "            attempted.append(store.load())",
+            "            assert attempted[-1] == (EvidenceSnapshot(), None)",
+            "            assert not store.path.exists()",
+            "            yield",
+            "",
+            "    monkeypatch.setattr(library_backup, '_language_evidence_guard', observed_guard)",
+            "    backup = tmp_path / 'backup'",
+            "    digest = create_backup(app, backup)",
+            "    assert attempted == [(EvidenceSnapshot(), None)]",
+            "    manifest = verify_backup(backup, digest)",
+            "    assert all(row['path'] != module.FILENAME for row in manifest.get('sidecars', ()))",
+            "    # The exact failed first write can proceed after the real backup releases",
+            "    # its writer. It cannot retroactively appear in the completed snapshot.",
+            "    snapshot, token = store.add(value, expected_token=None)",
+            "    assert snapshot.observations == (value,) and snapshot.reviews == ()",
+            "    assert store.load() == (snapshot, token)",
+            "    restored = restore_backup(backup, tmp_path / 'restored', digest)",
+            "    assert EvidenceStore(restored).load() == (EvidenceSnapshot(), None)",
+            "    assert store.load() == (snapshot, token)",
+            "    assert not list(store.path.parent.glob('.pending-*'))",
+            ""
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_evidence_ui.py",
+      "canonical_preimage": null,
+      "donor": "a367681b16b41b161e9a581444cdb463220d1547",
+      "successor": "e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30",
+      "hunks": [
+        {
+          "oldLine": 14,
+          "newLine": 14,
+          "before": [
+            "from carr_library.durable_state import encode"
+          ],
+          "after": [
+            "from carr_library.language_qualification.evidence import encode"
+          ]
+        },
+        {
+          "oldLine": 32,
+          "newLine": 32,
+          "before": [
+            "    from carr_library import runtime_settings"
+          ],
+          "after": []
+        },
+        {
+          "oldLine": 36,
+          "newLine": 35,
+          "before": [
+            "    monkeypatch.setattr(runtime_settings, 'voice_registry', forbidden)"
+          ],
+          "after": [
+            "    monkeypatch.setattr(module, '_voice_registry', forbidden)"
+          ]
+        },
+        {
+          "oldLine": 106,
+          "newLine": 105,
+          "before": [
+            "    monkeypatch.setattr(subprocess, 'Popen', lambda *a, **k: pytest.fail('Report executed an input.'))"
+          ],
+          "after": [
+            "    monkeypatch.setattr(subprocess.Popen, '__init__', lambda *a, **k: pytest.fail('Report executed an input.'))"
+          ]
+        },
+        {
+          "oldLine": 451,
+          "newLine": 450,
+          "before": [],
+          "after": [
+            "",
+            "@pytest.mark.parametrize('available', [False, True])",
+            "def test_current_engine_voice_inventory_preserves_passive_selected_evidence(tmp_path, monkeypatch, available):",
+            "    from carr_library.audio.engines import Voice",
+            "    current, value, before, token = controller(tmp_path)",
+            "    current.choose_configuration(value.context.fingerprint)",
+            "    voice = Voice('synthetic:multilingual', 'Synthetic local metadata',",
+            "                  ('en-GB', 'uk-UA'), 'fixture', controls=('rate', 'pitch'),",
+            "                  license='Synthetic fixture only', available=available)",
+            "    calls = []",
+            "",
+            "    def voices(**kwargs):",
+            "        calls.append(kwargs)",
+            "        return (voice,)",
+            "",
+            "    monkeypatch.setattr(module, '_voice_registry',",
+            "        lambda library: SimpleNamespace(voices=voices,",
+            "            notices=[{'engine': 'fixture', 'reason': 'Synthetic inventory, not quality evidence'}]))",
+            "    inventory = module.collect_installed_voices(SimpleNamespace(root=tmp_path))",
+            "    current.set_inventory(inventory)",
+            "    assert len(calls) == 1 and calls[0]['refresh'] is True and callable(calls[0]['cancelled'])",
+            "    assert inventory.voices == (voice,)",
+            "    assert 'en-GB, uk-UA' in current.inventory_text()",
+            "    assert 'rate, pitch' in current.inventory_text()",
+            "    assert inventory.notices == ('fixture: Synthetic inventory, not quality evidence',)",
+            "    assert current.matrix.unmatched_voice_ids == (voice.id,)",
+            "    assert current.matrix.summary()['entries_with_declared_voice_matches'] == 0",
+            "    qualified = current.filter(capability='tts', status='verified')",
+            "    assert len(qualified) == 1 and qualified[0].capability('tts').evidence_id == value.fingerprint",
+            "    assert (current.evidence, current.evidence_token) == (before, token)",
+            "    assert current.store.load() == (before, token)",
+            "    current.choose_configuration(None)",
+            "    assert current.filter(status='verified') == ()",
+            ""
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    },
+    {
+      "path": "carr-library/tests/language_qualification/evidence_fixture.py",
+      "canonical_preimage": null,
+      "donor": "72944369f7304650e8742f97372d41415e3e35da",
+      "successor": "72944369f7304650e8742f97372d41415e3e35da",
+      "hunks": [],
+      "inverse_exact": true,
+      "forward_exact": true,
+      "donor_is_reference_only": true
+    }
+  ],
+  "all_k_preimages_or_absences_exact": true,
+  "all_ten_successors_readback_exact": true,
+  "validation": {
+    "parser": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "linguistic_quality": "NOT_RUN"
+  }
+}

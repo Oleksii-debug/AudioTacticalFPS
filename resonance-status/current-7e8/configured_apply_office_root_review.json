@@ -1,0 +1,179 @@
+{
+  "schema": "carr-current-composition-root-review/1",
+  "parent": {
+    "commit": "9754e69e669a740a8ffdc60159742b4b94c1f4b5",
+    "tree": "57a3d9ccb43d63761afd334ef8a16256edff94c3",
+    "parent": "303be0cf0d336861db321dee1515afa7693b6642",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1399,
+    "live_changes": 6,
+    "records": 4,
+    "changed_paths": 10,
+    "manifest": "8bf33df6db748483e048662ae1c2ee07b46f85f3",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "apply": {
+    "component": "19133737e867c23df24df2f26fac5b271b8ca65e",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/security/update_handoff.py",
+        "before": null,
+        "after": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+        "bytes": 34348,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_host.py",
+        "before": null,
+        "after": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+        "bytes": 17327,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_runtime.py",
+        "before": null,
+        "after": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+        "bytes": 21512,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "before": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+        "after": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+        "bytes": 13471,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/trust_status.py",
+        "before": "723e983a3ded2d7975521e945c385e3390149771",
+        "after": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+        "bytes": 21109,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "before": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+        "after": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+        "bytes": 74674,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/__main__.py",
+        "before": "f5c7da411569cfabed560530997f77a2f0580740",
+        "after": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+        "bytes": 21165,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/tests/security/test_update_handoff.py",
+        "before": null,
+        "after": "8debef39e3f9eb296eecf1dc24f302ae255540a4",
+        "bytes": 35241,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/tests/security/test_update_runtime.py",
+        "before": null,
+        "after": "5bd75e89658c642759532a2e0fcf51dceae792cc",
+        "bytes": 19732,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/tests/security/test_update_controller_actions.py",
+        "before": null,
+        "after": "03af4ddd2a58e1bceb1857ce1301ab9b314d3397",
+        "bytes": 7063,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/tests/security/test_update_ui.py",
+        "before": null,
+        "after": "6581b133ce161372c7634cdd63a312f328074b81",
+        "bytes": 19489,
+        "digest_equal": true
+      },
+      {
+        "path": "carr-library/docs/MANAGED_UPDATES.md",
+        "before": "a16cf118e9054244e9e76b9e0c79352372a2dc5b",
+        "after": "ff5dcdb62c32bab790498790c3ca3e840fdc4d43",
+        "bytes": 15823,
+        "digest_equal": true
+      }
+    ],
+    "inverses": [
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "hunks": 6,
+        "inverse": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/trust_status.py",
+        "hunks": 9,
+        "inverse": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "hunks": 1,
+        "inverse": true
+      },
+      {
+        "path": "carr-library/src/carr_library/__main__.py",
+        "hunks": 4,
+        "inverse": true
+      },
+      {
+        "path": "carr-library/docs/MANAGED_UPDATES.md",
+        "hunks": 2,
+        "inverse": true
+      }
+    ],
+    "workflow": {
+      "forward": true,
+      "inverse": true,
+      "operations": 22,
+      "pins": 49,
+      "functions": 53,
+      "cases": 124
+    }
+  },
+  "odf": {
+    "source": {
+      "core_inverse": true,
+      "helper_inverse": true,
+      "loaded_native_pins": 28,
+      "source_native_pins": 28,
+      "portable_cases": 123,
+      "new_cases": 55,
+      "new_functions": 8,
+      "comment_only_successor": true
+    },
+    "workflow": {
+      "portable_fullforward": true,
+      "native_inverse": true,
+      "native_delta": "11 source pins/34 names and Python-only compile guard",
+      "portable_cases": 123,
+      "source_and_installed": true,
+      "source_package_inventory": "dynamic before/after",
+      "whole_seconds": 600,
+      "portable_job_minutes": 110,
+      "native_job_minutes": 60
+    }
+  },
+  "language_binding": {
+    "path": ".github/workflows/carr-canonical-language.yml",
+    "before": "c6ec7d265b9deb93812f2ffa8b85ca05d553a77c",
+    "after": "14ec3524ead1613d706476ddf1a9e89cf9213319",
+    "operations": [
+      {
+        "before": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+        "after": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+        "count": 1
+      }
+    ],
+    "inventory": "All160 cases/62 functions and dynamic source/installed identity unchanged."
+  },
+  "current_execution": "NOT_RUN",
+  "historical_proof_transfer": false
+}

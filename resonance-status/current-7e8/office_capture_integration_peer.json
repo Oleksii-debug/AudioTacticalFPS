@@ -1,0 +1,78 @@
+{
+  "schema": "carr-current-office-capture-gate-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "component": "a8ea9b1b66daf86c1f2ca615c1bd9a6f4e0b6fd1",
+  "base": {
+    "commit": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "preimage": "79051f76adad523188da872f987036bd8b1b4f3e",
+      "successor": "3bf8b63c395972d5d0e1f448fd596b3f4ee4a1ce"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "preimage": "1dbdfb990370b3797962cf341f7126b1a138813c",
+      "successor": "1ad11424da9c590c01fe90cfaf21daf2e4bb63ce"
+    }
+  ],
+  "independent_checks": {
+    "proofs": [
+      {
+        "path": "carr-library/scripts/current_office_acceptance.py",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true,
+        "base_tree_exact": true
+      },
+      {
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "operations": 16,
+        "forward_exact": true,
+        "inverse_exact": true,
+        "base_tree_exact": true
+      }
+    ],
+    "pin_occurrences": 26,
+    "pin_maps": 2,
+    "pins_each": 13,
+    "function_maps": 2,
+    "total_function_names": 69,
+    "counts": {
+      "tests/conversion/test_office_selection.py": 56,
+      "tests/search/test_literal_unicode_memory.py": 30,
+      "tests/extract/test_odf_empty_page_variants.py": 69,
+      "tests/audio/test_capture_ownership.py": 54
+    },
+    "whole_modules": 4,
+    "total_cases": 209,
+    "phase_seconds": 2700,
+    "maximum_child_seconds": 2400,
+    "phase_reserve_seconds": 300,
+    "portable_stages_minutes": 125,
+    "portable_job_minutes": 130
+  },
+  "findings": [
+    "Independently fetched both full predecessors and successors; the helper's one literal substitution and workflow's 16 declared operations reconstruct both complete predecessor byte strings exactly.",
+    "Both thirteen-entry pin maps match the complete P tree plus exactly the accepted capture source/test, source-bound helper and reviewed Word pyproject overlay. All 26 pin occurrences are coherent.",
+    "The existing ordered three suite/name/count entries are preserved. The full capture module is appended to both source and isolated-installed selectors; its 26 function names equal the final da772 test source exactly and its full 54-case map equals the accepted 0fdb contract.",
+    "The resulting whole contract is 56 Office +30 mapper +69 ODF +54 capture =209, with 69 function names across four whole modules. Both name maps and the expected count map agree with the component.",
+    "Every ordinary child retains the current ci_check 600-second limit and jobs1. Each source/installed phase is 45 minutes: four600-second children plus300 seconds reserve. Declared stages total125 minutes inside130; this funds added work without claiming a runtime outcome.",
+    "The existing strict per-whole rows, exact aggregate, no failed/skipped/foreign rows, CRLF-aware anchored parsing, dynamic installed file identity, before/after source assertions and closed output retention remain exact outside the declared substitutions.",
+    "The native Office job remains60 minutes with all five formats,20 checks, two source/installed modes, current MSI acquisition, interpreter/runtime firewall and finally cleanup unchanged. Its helper changes only the accepted capture source pin."
+  ],
+  "related": {
+    "capture_component": "d183cf4f1983d62b6dc870e98ac85d7a6a9f671a",
+    "capture_source_tests_peer": "9a979158de48ab18bf73095510188f1e3e0384de",
+    "capture_case_contract": "0fdb80ca470683fb8b7e07d7bae7626daf48216a",
+    "word_pyproject_component": "a4fc7ffc276a555430698ae744e95c8d104fbba6"
+  },
+  "limitations": [
+    "No Python/YAML parser or child execution was run by this reviewer.",
+    "No prior P installed native-format pass qualifies the new capture candidate.",
+    "The Word pyproject overlay must be composed exactly with this gate; root retains all ref/publication authority."
+  ]
+}

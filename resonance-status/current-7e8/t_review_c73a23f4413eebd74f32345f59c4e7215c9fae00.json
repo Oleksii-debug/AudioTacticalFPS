@@ -1,0 +1,92 @@
+{
+  "schema": "carr-current-voice-manager-fixture-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "paths": [
+    {
+      "path": "carr-library/tests/ui/test_voice_profiles.py",
+      "before": null,
+      "after": "d15b3908bebbc94968b88300eea70a1bc263b1c1",
+      "sha256": "40cea9c2fed4669f397ff4a6b6db59eddc98069cc2a73136cbe5d08782c6a54d",
+      "bytes": 42243
+    }
+  ],
+  "whole": {
+    "cases": 44,
+    "function_count": 21,
+    "functions": {
+      "test_constructor_uses_current_store_named_controls_and_close_default": 1,
+      "test_actual_form_defaults_cancel_and_clears_passphrase": 3,
+      "test_actual_modal_rechecks_current_library_and_index_before_return": 6,
+      "test_actual_same_path_library_replacement_is_refused_after_modal": 1,
+      "test_import_captures_real_consent_and_pcm_before_shared_worker": 1,
+      "test_declined_reference_import_preserves_source_and_never_submits": 1,
+      "test_reference_review_requires_the_second_explicit_action": 2,
+      "test_real_profile_handlers_separate_pending_prepare_review_and_activation": 3,
+      "test_enable_cannot_bypass_real_prepared_version_review": 1,
+      "test_revoke_and_exact_deletion_handlers_preserve_original_and_tombstones": 2,
+      "test_protected_transfer_handlers_keep_new_recipient_permission_inactive": 2,
+      "test_export_passphrase_failure_never_submits_or_opens_destination": 2,
+      "test_record_handler_uses_only_the_explicit_current_saved_recording": 2,
+      "test_queued_operation_rechecks_plain_current_authority_before_store_call": 4,
+      "test_actual_finished_worker_waits_for_ui_delivery_and_discards_stale_result": 3,
+      "test_original_store_error_survives_actual_worker_and_keeps_the_manager_open": 1,
+      "test_preview_holds_exact_reference_and_releases_real_lease_after_output": 3,
+      "test_preview_pending_output_retains_reader_quiet_and_lease_until_real_cleanup": 1,
+      "test_listen_uses_existing_progress_quiet_request_and_stop_revokes_wait": 2,
+      "test_registered_manager_command_refuses_busy_or_closed_host": 2,
+      "test_constructor_failure_destroys_its_owned_dialog": 1
+    }
+  },
+  "fixture_companions": {
+    "tests/audio/voice_profile_fixture.py": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd"
+  },
+  "source_bindings": {
+    "src/carr_library/ui/voice_profiles.py": "fb6ddb93bfae5d027998913edf58955f1a5cc82c",
+    "src/carr_library/ui/engine_settings.py": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+    "src/carr_library/audio/voice_profiles.py": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "src/carr_library/audio/dordiai_packages.py": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+    "src/carr_library/runtime_settings.py": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+    "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+    "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "src/carr_library/ui/operation_progress.py": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/recording.py": "5245aafe775cbcffb26efdfe73d1d7b8d9fd7061"
+  },
+  "method": [
+    "Actual current VoiceProfilesDialog construction, controls and modal methods; inert native widgets enforce their creating thread on every access.",
+    "The complete actual DesktopFrame class is AST-loaded from its installed/source module origin with only native base/controls supplied; run_job and final-control bodies are not rewritten.",
+    "Real TranscriptionSession, ThreadPoolExecutor, Future callbacks and same-worker barriers distinguish finished worker from UI delivery. Current OperationProgress is real; notification output is inert.",
+    "The exact shared supplied package fixture stages real passive APIs and actual package subprocesses with disclosed interpreter-marker redirection, synthetic PCM/NPY and no acoustic execution.",
+    "Real store import/review/pending/prepare/review/activate/revoke/delete/protected-transfer handlers; explicit default No/Cancel, all captured form values and original/reference/runtime preservation checked.",
+    "Real selected-library/index/root replacements across native modal return, queued-before-worker scope changes, Stop/Close and suppressed late delivery retain current authority.",
+    "Actual RecordingService validates a clearly synthetic retained microphone-declaration receipt and PCM before the recorder-selection boundary returns it; no capture claimed.",
+    "Preview tests keep real verified readers/native reference leases until output close or actual CleanupOwner quiescence. Output device alone is controlled; existing progress quiet requests are exercised."
+  ],
+  "inverse": "The test path is new relative to S. Removing only this exact addition restores S for this component.",
+  "validation": {
+    "performed": [
+      "Exact Git blob write/readback.",
+      "Independent balanced literal decorator inventory gives44 cases/21 functions.",
+      "Read actual invoked current store/session/frame/progress/recording/player ownership APIs."
+    ],
+    "not_run": [
+      "Python compilation/pytest; local executor unavailable",
+      "native wx or keyboard delivery",
+      "physical microphone/playback",
+      "acoustic model inference or quality",
+      "NVDA"
+    ]
+  },
+  "independent_peer": "be4523dc1e99a6ce21065757de8ccf0f900b22b9",
+  "supersedes": "55ed35e8b7691f9f3d7640d68b0d0c035dc0b93f",
+  "related_existing_menu_fixture": {
+    "before": "31c9069b81c086088b2059429fbf264416cea7c0",
+    "after": "7dbe5c70ffccbc29717f9011f597912782428ff1",
+    "peer": "7c11ec1d39352a99e470878902a0abd3b3d742cb",
+    "cases": 6,
+    "function_count": 6,
+    "scope": "Existing menu whole remains a separate unchanged-count regression; its correction is not included in the44-case new UI whole."
+  }
+}

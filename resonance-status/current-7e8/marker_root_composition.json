@@ -1,0 +1,252 @@
+{
+  "schema": "carr-current-marker-root-composition/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "tree": "79c8b66fbd950c70807709b6ee9da51dfe3f3195",
+    "parent": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1425,
+    "live_changes": 5,
+    "records": 6,
+    "changed_paths": 11,
+    "manifest": "3068cd84597b4f6cc456123880a4457debe9c70f",
+    "full_tree_equal": true,
+    "product_python_unchanged": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "source_component": "dd179e57c2f5529ee9b044d7477e8218e7174327",
+  "source_inverse": "3887b1c7f872d3cc82a3ac682d789dbba3fcb3fe",
+  "source_inverse_proof": [
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "hunks": 16,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "hunks": 11,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "hunks": 6,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "hunks": 1,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "hunks": 1,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "hunks": 6,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "hunks": 1,
+      "inverse": true
+    }
+  ],
+  "focused_component": "af8236a1f9e3a591a445386a4d507ba5929a95d1",
+  "focused_inverse": "f1c8e2598d3fbc4f923b377ea32334be36890b3a",
+  "native_probe": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+  "native_peer": "544b5e9c0e211b22fa56a3f70d24a4ad29ff6490",
+  "preview": {
+    "core": {
+      "key": "marker-preview-core",
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "preimage": "aee91f9edbae17c4651d9d6934d8a8669801bdf5",
+      "operations": [
+        {
+          "before": "            preview_plan = replace(self.plan, schema_version=2, master_effects=(), master_mix=1.0,\n                scenes=(Scene('preview', 'Selected clip', (), clips=(replace(clip, start=0),)),))",
+          "after": "            preview_plan = replace(self.plan, schema_version=2, master_effects=(), master_mix=1.0,\n                markers=(), audio_schema_version=None,\n                scenes=(Scene('preview', 'Selected clip', (), clips=(replace(clip, start=0),)),))",
+          "count": 1
+        }
+      ],
+      "sha": "14b13b898f52e924e922d2f528893384c711ec75"
+    },
+    "tests": {
+      "key": "marker-preview-tests",
+      "path": "carr-library/tests/audio/test_marker_consumers.py",
+      "preimage": "65e84c8d7584bb417281a9ec159d54ea55c16faa",
+      "operations": [
+        {
+          "before": "from carr_library.audio.effect_editing import RoleEffectEditor",
+          "after": "from carr_library.audio.clips import ClipEditor\nfrom carr_library.audio.effect_editing import RoleEffectEditor"
+        },
+        {
+          "before": "from carr_library.operations.admission import production_request",
+          "after": "from carr_library.operations import ResourceBroker\nfrom carr_library.operations.admission import production_request"
+        }
+      ],
+      "appendix": "\n\n@pytest.mark.parametrize('version', [2, 3])\ndef test_actual_admitted_clip_preview_erases_markers_and_reuses_exact_pcm(ffmpeg, tmp_path, monkeypatch, version):\n    root = tmp_path / 'preview'\n    assets(root)\n    script = source(version)\n    marked_script = add(script)['script']\n    original = ClipEditor(script, root, voice='fixture:marker')\n    marked = ClipEditor(marked_script, root, voice='fixture:marker')\n    assert original.plan.schema_version == version\n    assert marked.plan.schema_version == 4 and marked.plan.render_schema_version == version\n    assert marked.plan.markers[0].position == 86400.125\n    retained = root / 'assets' / 'retained.wav'\n    source_bytes, source_stat = retained.read_bytes(), retained.stat()\n    broker = ResourceBroker(tmp_path / 'resources')\n    before = original.preview('c1', ffmpeg=ffmpeg, broker=broker,\n                              operation_id='marker-preview:before')\n    with wave.open(str(before), 'rb') as stream:\n        assert stream.getframerate() == 8000 and stream.getnframes() == 800\n    pcm = before.read_bytes()\n    proof = cache_proof(root)\n    assert proof and broker.snapshot()['leases'] == []\n    from carr_library.audio import clips\n    def forbidden(*args, **kwargs):\n        pytest.fail('The marked clip preview must reuse the actual verified PCM cache.')\n    monkeypatch.setattr(clips, 'process_clip', forbidden)\n    after = marked.preview('c1', ffmpeg=ffmpeg, broker=broker,\n                           operation_id='marker-preview:after')\n    assert after == before and after.read_bytes() == pcm\n    assert cache_proof(root) == proof and broker.snapshot()['leases'] == []\n    assert original.original == script and marked.original == marked_script\n    assert retained.read_bytes() == source_bytes\n    now = retained.stat()\n    assert (now.st_dev, now.st_ino, now.st_size, now.st_mtime_ns) == (\n        source_stat.st_dev, source_stat.st_ino, source_stat.st_size, source_stat.st_mtime_ns)\n    assert not list(root.glob('.clip-preview-*'))\n",
+      "sha": "cf641d5009e3d59319875d996eb062007bb89a66"
+    },
+    "peer": "92d7bce5539e865a849ea05ed6f9dcddd3aed9c4"
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-markers.yml",
+    "preimage": null,
+    "from": "838d00cd44fd4f56526934a801d9ea07ecaedb2f",
+    "sha": "2c81c9acc5a7e0da75e812673ca449f8fd846278",
+    "operations": [
+      {
+        "before": "{\"src/carr_library/audio/models.py\":\"62d819fd49d221299204015f416b493ba2b24ae9\",\"src/carr_library/audio/production.py\":\"ee9fe90d633401b678c8beb5d7bc8db975702bb7\",\"src/carr_library/audio/publishing.py\":\"226e840c0fda1d2d614f82c6c9632a373af0d984\",\"src/carr_library/audio/effect_editing.py\":\"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f\",\"src/carr_library/audio/markers.py\":\"09ff6c4be87d143e407babcf8d5620e8c240d013\",\"src/carr_library/operations/admission.py\":\"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/ui/audio_markers.py\":\"7197106f54b1c9944821c48572f60d3192e98470\",\"src/carr_library/audio/backup.py\":\"4737a8abe42f52c46de876912e4c141db811e66c\",\"src/carr_library/audio/managed.py\":\"b574fc7cfbffbd88d7705b325ff471486956d5a6\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/mastering.py\":\"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/research/export_file.py\":\"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_markers.py\":\"41a64967f03193f272879398ff91ba43d90acb5a\",\"tests/ui/test_audio_markers.py\":\"11e3c73f41ae92b0462c27a7352ed079b2a60b09\",\"tests/audio/test_marker_consumers.py\":\"65e84c8d7584bb417281a9ec159d54ea55c16faa\",\"scripts/windows_marker_editor_smoke.py\":\"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062\"}",
+        "after": "{\"src/carr_library/audio/models.py\":\"62d819fd49d221299204015f416b493ba2b24ae9\",\"src/carr_library/audio/production.py\":\"ee9fe90d633401b678c8beb5d7bc8db975702bb7\",\"src/carr_library/audio/publishing.py\":\"226e840c0fda1d2d614f82c6c9632a373af0d984\",\"src/carr_library/audio/effect_editing.py\":\"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f\",\"src/carr_library/audio/markers.py\":\"09ff6c4be87d143e407babcf8d5620e8c240d013\",\"src/carr_library/operations/admission.py\":\"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/ui/audio_markers.py\":\"7197106f54b1c9944821c48572f60d3192e98470\",\"src/carr_library/audio/backup.py\":\"4737a8abe42f52c46de876912e4c141db811e66c\",\"src/carr_library/audio/managed.py\":\"b574fc7cfbffbd88d7705b325ff471486956d5a6\",\"src/carr_library/audio/clip_audio.py\":\"9003388064ad32a42496760ceb41cb1fb22525a6\",\"src/carr_library/audio/mastering.py\":\"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5\",\"src/carr_library/audio/runtime.py\":\"4b8dd520d74375e3d9e43303fe971d5236ed44e6\",\"src/carr_library/audio/ffmpeg.py\":\"e865a7e69e562d4375211773cfd0ae648f7f2e54\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/research/export_file.py\":\"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"packaging/prepare_ffmpeg_runtime.py\":\"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/audio/test_markers.py\":\"41a64967f03193f272879398ff91ba43d90acb5a\",\"tests/ui/test_audio_markers.py\":\"11e3c73f41ae92b0462c27a7352ed079b2a60b09\",\"tests/audio/test_marker_consumers.py\":\"cf641d5009e3d59319875d996eb062007bb89a66\",\"scripts/windows_marker_editor_smoke.py\":\"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062\",\"src/carr_library/audio/clips.py\":\"14b13b898f52e924e922d2f528893384c711ec75\"}",
+        "count": 2
+      },
+      {
+        "before": "{\"tests/audio/test_marker_consumers.py\":[\"test_real_pcm_and_all_node_caches_are_exact_across_marker_only_revisions\",\"test_measured_publication_refuses_unbound_marker_or_audio_metadata\",\"test_measured_marker_verification_retains_the_original_control_exception\",\"test_current_effect_editor_keeps_markers_and_the_explicit_audio_schema\",\"test_resource_admission_uses_the_unchanged_audio_schema_and_ignores_marker_distance\",\"test_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm\",\"test_marker_edit_still_reads_current_retained_clip_bytes_before_reusing_cache\"]}",
+        "after": "{\"tests/audio/test_marker_consumers.py\":[\"test_real_pcm_and_all_node_caches_are_exact_across_marker_only_revisions\",\"test_measured_publication_refuses_unbound_marker_or_audio_metadata\",\"test_measured_marker_verification_retains_the_original_control_exception\",\"test_current_effect_editor_keeps_markers_and_the_explicit_audio_schema\",\"test_resource_admission_uses_the_unchanged_audio_schema_and_ignores_marker_distance\",\"test_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm\",\"test_marker_edit_still_reads_current_retained_clip_bytes_before_reusing_cache\",\"test_actual_admitted_clip_preview_erases_markers_and_reuses_exact_pcm\"]}",
+        "count": 1
+      },
+      {
+        "before": "source 29 and installed 29",
+        "after": "source 31 and installed 31",
+        "count": 1
+      },
+      {
+        "before": "consumer suite and 29 cases",
+        "after": "consumer suite and 31 cases",
+        "count": 2
+      },
+      {
+        "before": "Require 29 cases per mode",
+        "after": "Require 31 cases per mode",
+        "count": 1
+      },
+      {
+        "before": "{\"tests/audio/test_marker_consumers.py\":29}",
+        "after": "{\"tests/audio/test_marker_consumers.py\":31}",
+        "count": 1
+      },
+      {
+        "before": "sum(expected.values()) == 29",
+        "after": "sum(expected.values()) == 31",
+        "count": 1
+      }
+    ],
+    "pins": {
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+      "src/carr_library/audio/publishing.py": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+      "src/carr_library/audio/effect_editing.py": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+      "src/carr_library/audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+      "src/carr_library/operations/admission.py": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+      "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "src/carr_library/ui/audio_markers.py": "7197106f54b1c9944821c48572f60d3192e98470",
+      "src/carr_library/audio/backup.py": "4737a8abe42f52c46de876912e4c141db811e66c",
+      "src/carr_library/audio/managed.py": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+      "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "src/carr_library/audio/mastering.py": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "src/carr_library/research/export_file.py": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+      "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+      "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "tests/audio/test_markers.py": "41a64967f03193f272879398ff91ba43d90acb5a",
+      "tests/ui/test_audio_markers.py": "11e3c73f41ae92b0462c27a7352ed079b2a60b09",
+      "tests/audio/test_marker_consumers.py": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "scripts/windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75"
+    },
+    "checks": [
+      "add: owned named controls",
+      "add: exact native result",
+      "add: modal Destroy acknowledged",
+      "edit: owned named controls",
+      "edit: exact native result",
+      "edit: modal Destroy acknowledged",
+      "no-op: owned named controls",
+      "no-op: exact native result",
+      "no-op: modal Destroy acknowledged",
+      "cancel: owned named controls",
+      "cancel: exact native result",
+      "cancel: modal Destroy acknowledged",
+      "remove-no: owned named controls",
+      "remove-no: exact native result",
+      "remove-no: modal Destroy acknowledged",
+      "remove-yes: owned named controls",
+      "remove-yes: exact native result",
+      "remove-yes: modal Destroy acknowledged",
+      "restored: owned named controls",
+      "restored: exact native result",
+      "restored: modal Destroy acknowledged",
+      "invalid marker position retains modal",
+      "marker numeric field keeps native focus",
+      "remove-no: native question defaults to No",
+      "remove-no: explicit native answer",
+      "remove-yes: native question defaults to No",
+      "remove-yes: explicit native answer",
+      "saved baseline has no marker metadata",
+      "native add uses one saved draft revision",
+      "native edit retains marker identity and one revision",
+      "native no-op keeps saved bytes and history",
+      "native cancel keeps saved bytes and history",
+      "native No keeps saved bytes and history",
+      "native Yes removes only marker metadata",
+      "normal undo restores the saved marker",
+      "read-only backup verification preserves source project",
+      "complete library restore preserves marker plan and history",
+      "restored native form preserves selected marker",
+      "restored current draft undo and redo remain valid",
+      "parent Destroy event and HWND closure acknowledged"
+    ]
+  },
+  "verification": {
+    "source_preimages": "EXACT_N1",
+    "old_component_inverse": "SEVEN_FULL_FILES_EXACT",
+    "workflow_seed_review": "Forty bounded original-template hunks reviewed and inverted, then two native-probe pin replacements and seven explicit preview-suite operations.",
+    "final_pins": 31,
+    "all_pins_match_overlay": true,
+    "all_test_functions_match": true,
+    "portable": {
+      "cases": 98,
+      "functions": 23,
+      "wholes": 2,
+      "platforms": [
+        "Linux",
+        "Windows"
+      ]
+    },
+    "actual_ffmpeg": {
+      "cases": 31,
+      "functions": 8,
+      "wholes": 1,
+      "platform": "Windows"
+    },
+    "native_wx": {
+      "forms": 7,
+      "checks": 40,
+      "strict_report_shape": true
+    },
+    "cases": 129,
+    "functions": 31,
+    "syntax_execution": "NOT_RUN",
+    "runtime": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "behavior": [
+    "Markers use existing Studio draft/history/CAS and backup owners while preserving legacy schema wire and audio-node keys.",
+    "The actual broker preview derives a schema2 audio-only temporary plan with markers empty and audio_schema_version None; original plans/scripts remain untouched.",
+    "The new two-case real FFmpeg regression covers marker-bearing v2/v3 underlying audio, exact 800-frame clip selection, shared PCM cache, no second DSP processing, retained bytes and actual lease release."
+  ]
+}

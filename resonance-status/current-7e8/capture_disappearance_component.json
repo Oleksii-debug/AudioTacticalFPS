@@ -1,0 +1,221 @@
+{
+  "schema": "carr-current-capture-watch-disappearance-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67",
+    "files": 1498,
+    "preimages_verified_against_full_recursive_tree": true
+  },
+  "actual_failure": {
+    "run_id": 46151003803,
+    "job_id": 140997417081,
+    "root_receipt_git_blob": "a9ccbae98bc0d68a6ec2440f23bac958a13c2ec4",
+    "head": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "sha256": "cdb2823dab71ef3d5abaee481595e61fc4617f2a233bcbb53a069b30d2580d08",
+    "bytes": 88787,
+    "closed": true,
+    "first_trace_excerpt": "Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\current_office_acceptance.py\\\", line 826, in main\\n    qualify(args, report)\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\current_office_acceptance.py\\\", line 800, in qualify\\n    raise pending\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\current_office_acceptance.py\\\", line 694, in qualify\\n    source = fixture(root, suffix, office, broker, observer, report['checks'], PROFILE)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\current_office_acceptance.py\\\", line 407, in fixture\\n    native(office, ['-env:UserInstallation=' + selected.as_uri(), '--headless',\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\current_office_acceptance.py\\\", line 384, in native\\n    return run_process([str(office), *arguments], owned_tree=True,\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\audio\\\\capture_process.py\\\", line 348, in run_process\\n    check()\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\src\\\\carr_library\\\\audio\\\\capture_process.py\\\", line 324, in check\\n    with os.scandir(path) as entries:\\n         ^^^^^^^^^^^^^^^^\\nFileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\carr-current-office-g3sbcgi7\\\\\\\\fixture-doc\\\\\\\\lu26846rhb.tmp\\\\\\\\lu26846rhc.tmp'\\n\", \"type\": \"FileNotFoundError\"}, \"native_owners\": [{\"actual_job_and_process_handles_closed\": true, \"constructed\": true, \"diagnostic_streams_closed\": true, \"phase\": \"version",
+    "diagnostic": {
+      "schema": "carr-current-office-acceptance/1",
+      "result": "FAIL",
+      "mode": "source",
+      "stage": "fixture_doc",
+      "checks": [
+        "source_modules_before",
+        "loaded_modules_before",
+        "selected_runtime_before",
+        "selected_runtime_version",
+        "resource_leases_released",
+        "selected_runtime_after",
+        "temporary_files_removed",
+        "source_modules_after",
+        "loaded_modules_after"
+      ],
+      "error": {
+        "message": "[WinError 3] The system cannot find the path specified: 'D:\\\\a\\\\_temp\\\\carr-current-office-g3sbcgi7\\\\fixture-doc\\\\lu26846rhb.tmp\\\\lu26846rhc.tmp'",
+        "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 826, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 800, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 694, in qualify\n    source = fixture(root, suffix, office, broker, observer, report['checks'], PROFILE)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 407, in fixture\n    native(office, ['-env:UserInstallation=' + selected.as_uri(), '--headless',\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 384, in native\n    return run_process([str(office), *arguments], owned_tree=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\capture_process.py\", line 348, in run_process\n    check()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\capture_process.py\", line 324, in check\n    with os.scandir(path) as entries:\n         ^^^^^^^^^^^^^^^^\nFileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\\\a\\\\_temp\\\\carr-current-office-g3sbcgi7\\\\fixture-doc\\\\lu26846rhb.tmp\\\\lu26846rhc.tmp'\n",
+        "type": "FileNotFoundError"
+      },
+      "native_owners": [
+        {
+          "actual_job_and_process_handles_closed": true,
+          "constructed": true,
+          "diagnostic_streams_closed": true,
+          "phase": "version",
+          "pid": 4872,
+          "request_directory_removed": null,
+          "returncode": 0
+        },
+        {
+          "actual_job_and_process_handles_closed": true,
+          "constructed": true,
+          "diagnostic_streams_closed": true,
+          "phase": "fixture_doc",
+          "pid": 7456,
+          "request_directory_removed": null,
+          "returncode": 1
+        }
+      ],
+      "child_exit": 1,
+      "report_sha256": "0e4667256a18ede41f534865ad30eb41c9b6d5c06fb4fd13881303c98adbda84"
+    },
+    "separate_installed_result": {
+      "result": "PASS",
+      "checks": 20,
+      "formats": 5,
+      "report_sha256": "948832cdbedf234d68b38b5763811fd0d7087b18f9b34f60cd1f3311ded5d646"
+    },
+    "interpretation": "The selected directory passed lstat and then vanished before scandir opened it. This component addresses that observed race only; the failed source run remains failed."
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "preimage": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "successor": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "mode": "100644",
+      "bytes": 18311,
+      "sha256": "cd1376f3159ac4ec255c1e1d3a6a589d1df944458cc4d35c3c37eed7ca62469b",
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_capture_ownership.py",
+      "preimage": "29ce8bc044523aff5f03ada0336031af207975fd",
+      "successor": "da772baa8345117b1db94c14b83a2ef8d8385974",
+      "mode": "100644",
+      "bytes": 33827,
+      "sha256": "cf0ead6fb86aa1347052e229d2fa1856968475b60235b1e0e6216fae2b23b831",
+      "readback_exact": true
+    }
+  ],
+  "source_change": {
+    "hunks": 2,
+    "description": "Catch FileNotFoundError only from opening the directory iterator. Accept it only after a fresh selected-name absence, validation of the first existing ancestor by current checked_directory, and a second selected-name absence. All other outcomes propagate; a reappeared name retains the original open failure.",
+    "new_private_helper": "_watch_directory_disappeared",
+    "existing_owner_dependencies": [
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "sha": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "mode": "100644"
+      }
+    ],
+    "unchanged": [
+      "Process launch and native-family owner selection.",
+      "Cancellation, graceful stop, deadlines, output logs and progress callbacks.",
+      "Staging entry and byte quotas, and free-disk reserve.",
+      "Every iterator-enter/iteration error remains outside the new catch.",
+      "Required final check after actual child exit.",
+      "Stream draining, process-family cleanup, retained pending cleanup and final results.",
+      "Existing lstat FileNotFoundError semantics; no cross-operation metadata cache."
+    ]
+  },
+  "tests": {
+    "path": "carr-library/tests/audio/test_capture_ownership.py",
+    "prior_whole_cases": 31,
+    "prior_functions": 18,
+    "added_cases": 23,
+    "added_functions": 8,
+    "whole_cases": 54,
+    "whole_functions": 26,
+    "prior_complete_bytes_are_exact_prefix": true,
+    "case_map": {
+      "test_real_owned_stop_delivers_only_fixed_quit_command": 1,
+      "test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget": 1,
+      "test_ambient_ffreport_is_removed_without_mutating_selected_environment": 1,
+      "test_runner_retains_failed_cleanup_and_delivers_quiescence_callback": 1,
+      "test_retained_state_lock_releases_only_after_cross_thread_quiescence": 1,
+      "test_failed_native_cleanup_keeps_unconfirmed_job_handle": 7,
+      "test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child": 1,
+      "test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job": 1,
+      "test_exit_racing_termination_still_requires_a_bounded_signaled_handle": 3,
+      "test_owned_handle_survives_accounting_removal_and_a_timed_out_wait": 1,
+      "test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks": 1,
+      "test_reader_thread_admission_failure_still_reaps_actual_child": 2,
+      "test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment": 1,
+      "test_shared_owner_discard_mode_requires_no_drain_thread_on_windows": 1,
+      "test_shared_owner_rejects_implicit_or_unowned_standard_handles": 5,
+      "test_explicit_streams_keep_caller_ownership_and_require_readonly_input": 1,
+      "test_native_shared_owner_uses_only_explicit_caller_streams": 1,
+      "test_shared_owner_never_combines_interactive_and_file_input": 1,
+      "test_watcher_accepts_confirmed_directory_disappearance_with_actual_child": 4,
+      "test_watcher_preserves_original_open_errors_and_refuses_reappeared_names": 5,
+      "test_watcher_refuses_missing_names_below_actual_unsafe_ancestor_replacements": 2,
+      "test_watcher_rechecks_absence_after_actual_ancestor_validation": 2,
+      "test_watcher_disappearance_confirmation_preserves_fresh_metadata_refusal": 2,
+      "test_watcher_does_not_suppress_errors_from_an_opened_directory_iterator": 2,
+      "test_watcher_keeps_staging_quotas_after_actual_directory_disappearance": 4,
+      "test_watcher_keeps_original_control_failure_and_retires_actual_child": 2
+    },
+    "case_contract_git_blob": "0fdb80ca470683fb8b7e07d7bae7626daf48216a",
+    "companions": [],
+    "new_boundaries": [
+      "Actual child live and already exited, with removed leaf and removed ancestor.",
+      "Original permission, type, I/O, stale-absence and reappeared-name exceptions.",
+      "Actual file replacement and Windows junction/POSIX symlink ancestors.",
+      "A name recreated after real ancestor validation, including oversized content.",
+      "Fresh selected-name and ancestor metadata permission refusals.",
+      "FileNotFoundError after successful iterator open, at enter and after one real entry.",
+      "Both real staging quotas following the permitted disappearance, including the required final audit.",
+      "Original cancellation and timeout callback objects, and actual child/stream/Windows Job-handle closure."
+    ],
+    "fixture_review_correction": {
+      "preimage": "2a055eb22401f995718f95048d5a001cf70b3eba",
+      "operations": [
+        {
+          "before": "    code = (\"print('released')\" if exited else\n",
+          "after": "    code = (\"import sys; sys.stdout.buffer.write(b'released\\\\n')\" if exited else\n"
+        },
+        {
+          "before": "            \"print('released')\\n\")\n",
+          "after": "            \"sys.stdout.buffer.write(b'released\\\\n')\\n\")\n"
+        }
+      ],
+      "inverse_exact": true
+    },
+    "execution": "NOT_RUN"
+  },
+  "proofs": {
+    "full_literal_inverse_git_blob": "008e0a3c958fce66e137561101f2ecdd705b7aad",
+    "source_full_inverse": true,
+    "test_append_full_inverse": true,
+    "all_two_source_blobs_readback_exact": true,
+    "independent_root_peer_git_blob": "9a979158de48ab18bf73095510188f1e3e0384de",
+    "independent_peer_status": "ACCEPTED_STATIC_NOT_RUN"
+  },
+  "integration": {
+    "changed_product_or_test_paths": 2,
+    "new_whole_modules": 0,
+    "ordinary_whole_cases": 54,
+    "ordinary_child_allowance_seconds": 600,
+    "budget_changes": [],
+    "root_owned_gate_followup": "Add the complete 54-case module to the current Office portable gate's existing 155 cases, yielding 209 cases in four whole modules. Root owns all current shared capture-source pins, Office helper pins and workflow publication.",
+    "refs_changed": false
+  },
+  "qualification": {
+    "source_or_installed_candidate_execution": "NOT_RUN",
+    "native_office_after_candidate": "NOT_RUN",
+    "physical_audio_and_quality": "NOT_CLAIMED",
+    "unchanged_predecessor_passes_do_not_qualify_candidate": true
+  }
+}

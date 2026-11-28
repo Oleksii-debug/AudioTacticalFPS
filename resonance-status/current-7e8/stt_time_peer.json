@@ -1,0 +1,106 @@
+{
+  "schema": "carr-bounded-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current remote transcription finite approval clock precision correction and exact dependent gate closure",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "before": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "after": "989b42f080729b91590891dde3506dc61ffd709c"
+    },
+    {
+      "path": "carr-library/tests/remote_transcription_fixture.py",
+      "before": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "after": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d"
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_service.py",
+      "before": "f0fd8343d4dd38b176648c19225f5543249dfc5f",
+      "after": "3ea40d96375b3422971fb1191b537ceb851fd5e9"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "before": "131a2a22381c987c0bd45c81c10c04096abd40ef",
+      "after": "6cd371f9b1a38831be53f3b58f93833a578dd8f6"
+    }
+  ],
+  "source_binding": {
+    "protocol": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+    "unchanged_validator": "approved.timestamp() < expires <= approved.timestamp() + MAX_REVIEW_SECONDS",
+    "max_review_seconds": 300
+  },
+  "findings": [
+    "Production has exactly one changed expression: int(time.time()) + MAX_REVIEW_SECONDS. For current positive epoch values it conservatively shortens the former expiry by less than one second; no validator or expiry rule is relaxed.",
+    "Passive fixture captures one actual datetime approval anchor and caps the existing review using min. It cannot extend the original approval; Gateway/ledger/local publication remain real.",
+    "Old 52-case/18-function test file is an exact byte prefix. New three-case parametrization calls real review_remote, review_current and validate_attempt under one controlled fractional clock, with unchanged strict invalid-interval/expiry refusals and no provider/ledger/vault launch.",
+    "Two constructed residual-tick inputs demonstrate the old addition exceeds the serialized microsecond anchor's 300-second upper bound. This static arithmetic check does not claim it measured the precise native clock values in the failed run.",
+    "All four complete predecessor files reconstruct byte-for-byte. Workflow has exactly ten bounded logical replacements: three pins, one function name, one case value and five display/assertion fields.",
+    "No ordinary selector, previous function, source/installed child body, module-origin inventory, cleanup policy, 600-second whole bound, 8100-second group cap or 310-minute job bound changed."
+  ],
+  "inverse_checks": [
+    {
+      "name": "source",
+      "hunks": 1,
+      "full_inverse": true
+    },
+    {
+      "name": "fixture",
+      "hunks": 3,
+      "full_inverse": true
+    },
+    {
+      "name": "test",
+      "hunks": 1,
+      "full_inverse": true,
+      "old_prefix": true
+    },
+    {
+      "name": "workflow",
+      "hunks": 6,
+      "full_inverse": true
+    }
+  ],
+  "inventory": {
+    "pins": 50,
+    "changed_pins": [
+      {
+        "path": "src/carr_library/transcription_service.py",
+        "before": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+        "after": "989b42f080729b91590891dde3506dc61ffd709c"
+      },
+      {
+        "path": "tests/test_remote_transcription_service.py",
+        "before": "f0fd8343d4dd38b176648c19225f5543249dfc5f",
+        "after": "3ea40d96375b3422971fb1191b537ceb851fd5e9"
+      },
+      {
+        "path": "tests/remote_transcription_fixture.py",
+        "before": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+        "after": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d"
+      }
+    ],
+    "suites": 13,
+    "cases": 284,
+    "functions": 163,
+    "changed_counts": [
+      {
+        "path": "tests/test_remote_transcription_service.py",
+        "before": 52,
+        "after": 55
+      }
+    ],
+    "changed_names": [
+      {
+        "path": "tests/test_remote_transcription_service.py",
+        "old_retained": true,
+        "added": [
+          "test_real_review_retains_strict_approval_interval_on_one_fractional_system_clock_tick"
+        ]
+      }
+    ]
+  },
+  "actual_evidence_scope": "Author-provided actual Windows receipt 14c97485f2dfd8206f6743346dca0322d412d5ee remains a failed historical run; this review does not recertify it or claim new execution.",
+  "execution": "NOT_RUN",
+  "refs_mutated": false
+}

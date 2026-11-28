@@ -20,6 +20,14 @@ import sys
 MAX_MANIFEST = 8 * 1024 * 1024
 MAX_FILES = 50000
 TARGET = 'Windows x64 / CPython 3.11'
+TRUSTED_MODULES = (
+    ('cryptography Ed25519', 'cryptography.hazmat.primitives.asymmetric.ed25519'),
+    ('CFFI native extension', '_cffi_backend'),
+    ('C parser dependency', 'pycparser'),
+    ('TUF metadata', 'tuf.api.metadata'),
+    ('secure system signing', 'securesystemslib.signer'),
+    ('HTTPS transport dependency', 'urllib3'),
+)
 NATIVE_MODULES = (
     ('wx desktop extension', 'wx._core'),
     ('PDFium renderer', 'pypdfium2.raw'),
@@ -53,14 +61,15 @@ def _manifest(root):
     if (type(value) is not dict or not required <= value.keys()
             or value.keys() - required - {'source_commit', 'source_tree',
                                          'bundled_native_runtime', 'bundled_launcher',
-                                         'bundled_audio_runtime'}
+                                         'bundled_audio_runtime', 'bundled_trusted_client'}
             or type(value['schema']) is not int or value['schema'] != 1
             or value['target'] != TARGET
             or any(type(value[name]) is not bool
                    for name in ('bundled_python', 'bundled_model', 'bundled_ocr'))
             or type(value['files']) is not dict or not 1 <= len(value['files']) <= MAX_FILES):
         raise ValueError('Unsupported installation manifest or optional-component flags.')
-    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime'):
+    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime',
+                 'bundled_trusted_client'):
         if name in value and type(value[name]) is not bool:
             raise ValueError(f'The {name} installation flag must be a boolean.')
     for name in ('source_commit', 'source_tree'):
@@ -80,6 +89,14 @@ def _manifest(root):
                 or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
             raise ValueError('Invalid or duplicate installation inventory entry.')
         folded.add(name.casefold())
+    trusted = value.get('bundled_trusted_client', False)
+    declaration = 'trusted-client-dependencies.json'
+    if trusted:
+        if (not value['bundled_python'] or value.get('bundled_launcher') is not True
+                or declaration not in value['files']):
+            raise ValueError('The trusted profile requires its declared dependencies, Python and launcher.')
+    elif declaration in value['files'] or os.path.lexists(root / declaration):
+        raise ValueError('Unannounced trusted-client dependency declaration.')
     return value
 
 
@@ -88,7 +105,8 @@ def check_native_dependencies(bundle_root):
     report = {'status': 'FAIL', 'platform': sys.platform, 'machine': platform.machine(),
               'python': platform.python_version(), 'windows_execution': 'NOT_RUN',
               'native_gui': 'NOT_RUN', 'windows_nvda': 'NOT_RUN', 'checks': [],
-              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'}}
+              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},
+              'trusted_client': {'status': 'NOT_INCLUDED'}}
     component = 'installation manifest'
     _runtime_handle = None
     try:
@@ -98,6 +116,8 @@ def check_native_dependencies(bundle_root):
         for name, flag in (('semantic', 'bundled_model'), ('ocr', 'bundled_ocr')):
             if manifest[flag]:
                 report[name]['status'] = 'NOT_RUN'
+        if manifest.get('bundled_trusted_client', False):
+            report['trusted_client']['status'] = 'NOT_RUN'
         component = 'bundled native runtime'
         native_runtime = import_module('carr_library.native_runtime')
         # Keep the shared loader's returned directory handle alive until all
@@ -106,6 +126,13 @@ def check_native_dependencies(bundle_root):
         for component, module in NATIVE_MODULES:
             import_module(module)
             report['checks'].append(component)
+        if manifest.get('bundled_trusted_client', False):
+            report['trusted_client']['status'] = 'FAIL'
+            for component, module in TRUSTED_MODULES:
+                import_module(module)
+                report['checks'].append(component)
+            report['trusted_client'] = {'status': 'PASS', 'production_authority': 'NOT_ASSESSED',
+                                        'signature_protocol': 'SEPARATE_REQUIRED_ACCEPTANCE'}
         if manifest['bundled_model']:
             report['semantic']['status'] = 'FAIL'
             component = 'ONNX Runtime offline initialization'

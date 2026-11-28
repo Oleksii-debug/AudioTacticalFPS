@@ -344,18 +344,23 @@ def test_expired_before_send_is_unsent_and_exact_renewal_can_resume(ready, clock
 
 
 def test_expiry_after_vault_read_is_rechecked_before_transport(ready, clock):
-    selected, _, _, transport, ledger, gateway = ready
+    selected, _, vault, transport, ledger, gateway = ready
     request = translation_request(selected, 'Source', 'en', 'uk')
-    checks = []
-    def cancelled():
-        checks.append(True)
-        if len(checks) == 2:
-            clock[0] += 1801
-        return False
+    binding = (selected.credential_ref, selected.credential_binding)
+    token, expires_at = google_oauth_token(vault.values[binding], selected.endpoint)
+    assert token == TOKEN and clock[0] < expires_at
+
+    def expire_during_vault_read():
+        assert vault.reads == [binding]
+        assert clock[0] < expires_at
+        clock[0] = expires_at + 1
+
+    vault.on_get = expire_during_vault_read
     with pytest.raises(ProviderError, match='No request was sent'):
         gateway.perform(selected, request, approval=approval(selected, request), operation_id='text',
-                        estimated_micros=50, cancelled=cancelled)
-    assert len(checks) == 2 and not transport.calls
+                        estimated_micros=50)
+    assert vault.reads == [binding] and clock[0] == expires_at + 1
+    assert not transport.calls
     assert ledger.report('a' * 32)[0]['state'] == 'cancelled_before_send'
 
 

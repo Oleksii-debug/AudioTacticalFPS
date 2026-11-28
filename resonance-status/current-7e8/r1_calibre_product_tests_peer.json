@@ -1,0 +1,74 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current Calibre exact optional upstream version-attribution line and retained-files fixtures",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed": {
+    "source": {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "after": "7c3d56910b1b192a84841fbad9f62e59868df73d"
+    },
+    "tests": {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "after": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93"
+    }
+  },
+  "verification": {
+    "source_hunks": [
+      {
+        "oldLine": 306,
+        "newLine": 306,
+        "before": [
+          "    if not re.fullmatch(r'ebook-convert(?:\\.exe)? \\(calibre [0-9]{1,3}\\.[0-9]{1,3}(?:\\.[0-9]{1,3})?\\)', version):"
+        ],
+        "after": [
+          "    match = re.fullmatch(",
+          "        r'(ebook-convert(?:\\.exe)? \\(calibre [0-9]{1,3}\\.[0-9]{1,3}(?:\\.[0-9]{1,3})?\\))'",
+          "        r'(?:\\r?\\nCreated by: Kovid Goyal <kovid@kovidgoyal\\.net>)?', version)",
+          "    if match is None:"
+        ]
+      },
+      {
+        "oldLine": 308,
+        "newLine": 311,
+        "before": [],
+        "after": [
+          "    version = match.group(1)"
+        ]
+      }
+    ],
+    "complete_source_inverse": true,
+    "old_test_prefix_exact": true,
+    "old_cases": 59,
+    "added_cases": 12,
+    "whole_cases": 71,
+    "old_functions": 19,
+    "new_functions": 21,
+    "new_functions_and_counts": {
+      "test_exact_upstream_version_attribution_preserves_single_line_provenance": 4,
+      "test_unrecognized_version_output_is_refused_before_actual_conversion": 8
+    }
+  },
+  "findings": [
+    "The original bounded version grammar is retained inside one capture group. Only one optional LF/CRLF-delimited exact author line is newly admitted after the existing strict UTF-8 decode and strip.",
+    "The saved converter provenance remains the original first line, so the public logical-locator format is unchanged. Source/core admission, owned launch, output limits and all deadlines are byte-identical.",
+    "Four positive cases traverse actual calibre_records with real selected files and retain exact original bytes, source selection, converter line and converted text. Eight malformed output shapes refuse before the conversion call and preserve the real source/core files.",
+    "The entire original 59-case/19-function module is an exact byte prefix. No test case, assertion or original collection guard was removed."
+  ],
+  "primary_source": {
+    "commit": "d69ad111794cf2032264d2b02b3f9b9adfb139a2",
+    "cli": "src/calibre/ebooks/conversion/cli.py",
+    "cli_sha256": "af0e5a24c950c7a025dc1a4f6a96d6c4435e6ae5e5117b8f8dc64ac9abaf1daa",
+    "constants": "src/calibre/constants.py",
+    "constants_sha256": "c91a622f936b13509276bd9c58e989bfe1b8ef6cc2af761136fe2b8052cfa2df",
+    "independently_fetched": true,
+    "finding": "Pinned create_option_parser prints the version and Created by author separately; the pinned constants give 9.19.0 and exactly the admitted author string."
+  },
+  "actual_failure_receipt": "5a1728a0e9fe1348e84f1ffe7ab33735352114af",
+  "limitations": [
+    "The actual failed version bytes were not retained; upstream behavior explains a possible mismatch but is not the observed value.",
+    "No runtime, eight-format conversion, native platform or quality PASS is inferred. The acceptance helper/workflow pin correction is outside this source/test peer."
+  ]
+}

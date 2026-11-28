@@ -1,0 +1,95 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "scope": "New current-canonical CI-only pinned LibreOffice runtime preparer",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "observed_at": "2026-11-28 11:46:01 UTC",
+  "source": {
+    "path": "carr-library/scripts/prepare_current_office_runtime.py",
+    "git_blob": "564ef966574c941058d995623a3fcc07f5e0f00f",
+    "sha256": "8ab1aa59bae52db0b1abc0fac342d6f33986c85582b278c1e0b737b0b53079aa",
+    "bytes": 11041
+  },
+  "references": {
+    "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "canonical_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+    "current_ci_helper": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "donor_acquisition_helper": "de90870ad234b0a3e329b9748d05485a231f0bfd",
+    "fixed_runtime_lock": "c5822c7ff56d5139da911ea153a8fdcd626d70dd"
+  },
+  "evidence": {
+    "reused_function_bodies": [
+      {
+        "name": "require",
+        "exact": true
+      },
+      {
+        "name": "snapshot",
+        "exact": true
+      },
+      {
+        "name": "download",
+        "exact": true
+      },
+      {
+        "name": "inventory",
+        "exact": true
+      }
+    ],
+    "fixed_runtime_tuple_exact": true,
+    "selected_runtime": {
+      "name": "libreoffice",
+      "version": "26.8.3.1",
+      "upstream_commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "filename": "LibreOffice_26.8.3_Win_x86-64.msi",
+      "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+      "maximum_bytes": 536870912,
+      "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+      "hash_authority": "Microsoft winget-pkgs commit eb172399c084b8b1e06a868d026405291a0cfe37; exact official vendor URL",
+      "source": {
+        "git": "https://github.com/LibreOffice/core",
+        "commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+        "tag": "libreoffice-26.8.3.1"
+      },
+      "license": "MPL-2.0 / LGPL-3.0-or-later as applicable; installed LICENSE and third-party notices remain authoritative"
+    },
+    "source_checks": [
+      "Exact current ci_check Git object is verified before its private module import.",
+      "The one archive must match its fixed SHA-256 before administrative MSI extraction.",
+      "Fresh direct RUNNER_TEMP child; fresh exclusive receipt; runtime and archive remain outside uploaded report roots.",
+      "Copied snapshot checks ordinary single-link archive identity, exact bytes and digest before and after extraction.",
+      "Copied expanded inventory refuses links/reparse/special/multiply-linked files and applies50000 entries/4GiB totals."
+    ],
+    "current_owner_api": [
+      "Exact _run_test_process(command, env=..., cwd=..., timeout=600) signature matches a384.",
+      "The current helper spools both streams in owned regular files and calls stop_owned_process in finally even after the leader exits.",
+      "Inventory and runtime selection execute only after the existing owner has settled the process family.",
+      "No subprocess shell, application downloader, alternate execution stack or new native ABI is added."
+    ],
+    "fixed_command": [
+      "SystemRoot/System32/msiexec.exe",
+      "/a",
+      "<verified-fixed-archive>",
+      "/qn",
+      "TARGETDIR=<fresh-expanded-root>",
+      "/lwe",
+      "<owned-log>"
+    ],
+    "bounds": {
+      "archive_maximum_bytes": 536870912,
+      "acquisition_seconds": 600,
+      "read_timeout_seconds": 30,
+      "msi_owner_seconds": 600,
+      "expanded_entries": 50000,
+      "expanded_bytes": 4294967296,
+      "msi_log_bytes": 8388608
+    },
+    "bound_precision": "Expanded totals and MSI-log limit are checked after the owned extraction returns; this peer does not describe them as live disk-write quotas.",
+    "receipt": "carr-current-office-runtime/1 records acquisition PASS while conversion acceptance remains NOT_RUN.",
+    "escape_review": "Read the actual source literals: Git object framing uses b'\\0'; receipt newline uses '\\n'. No escaped-source or shell interpolation defect found."
+  },
+  "exclusions": [
+    "No Python parser or runtime execution was performed by this static peer.",
+    "No MSI acquisition/extraction, actual LibreOffice conversion, Windows sharing behavior or current-canonical suite PASS is claimed.",
+    "The workflow/firewall/helper/5-format report binding is a separate review."
+  ]
+}

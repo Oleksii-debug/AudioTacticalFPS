@@ -1,0 +1,151 @@
+{
+  "schema": "carr-current-empty-odf-page-variants/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "source_actual": "0b41bdbc320b2d866363d1003200cd4959a33f88",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "before": "a09bc00a438e14ee631978498884961e8e396f00",
+      "after": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+      "bytes": 40554,
+      "sha256": "ee78c1ae2166f364e742131a8d7aad97b745c563163d73fcb44fde759c52927f",
+      "operations": [
+        {
+          "before": "    for element in root.iter():\n        budget.check()\n        if element.tag in blocked or element.tag == OFFICE + 'scripts' and len(element):",
+          "after": "    # ODF 1.3 §§16.11, 16.13-16.15 and 19.475 permit disabled page\n    # variants. LibreOffice emits these empty nodes even for plain XLS cells.\n    # Admit only exact empty variant containers in their declared style ancestry;\n    # populated, foreign, body-level or otherwise hidden content stays refused.\n    empty_variants = set()\n    variants = {STYLE + name for name in\n                ('header-left', 'header-first', 'footer-left', 'footer-first')}\n    if root.tag == OFFICE + 'document-styles':\n        for styles in root:\n            budget.check()\n            if styles.tag != OFFICE + 'master-styles':\n                continue\n            for page in styles:\n                budget.check()\n                if page.tag != STYLE + 'master-page':\n                    continue\n                for variant in page:\n                    budget.check()\n                    if (variant.tag in variants\n                            and variant.attrib == {STYLE + 'display': 'false'}\n                            and not len(variant) and not (variant.text or '').strip()\n                            and not (variant.tail or '').strip()):\n                        empty_variants.add(variant)\n    for element in root.iter():\n        budget.check()\n        if element.tag in blocked or element.tag == OFFICE + 'scripts' and len(element):",
+          "count": 1
+        },
+        {
+          "before": "                or element.get(STYLE + 'display') == 'false'):\n",
+          "after": "                or element.get(STYLE + 'display') == 'false' and element not in empty_variants):\n",
+          "count": 1
+        },
+        {
+          "before": "    # variants. LibreOffice emits these empty nodes even for plain XLS cells.\n",
+          "after": "    # variants. LibreOffice may emit empty variants for otherwise plain XLS cells.\n",
+          "count": 1
+        }
+      ],
+      "readback": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_odf_empty_page_variants.py",
+      "before": null,
+      "after": "5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51",
+      "bytes": 8184,
+      "sha256": "e050c657ca74e80c0de3b28c9dbf490432f668ba5b41b57e436474b14ad71e98",
+      "operations": null,
+      "readback": true
+    },
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "before": "dce4832f792240e0a9c02eb74524496efdb7ac98",
+      "after": "5e4a66e9c4ba064de79749b5af770fd2d4823f47",
+      "bytes": 42605,
+      "sha256": "d5b48be920f93d384ead40e40071265024a1ea7387caf8715781beb4067a6f75",
+      "operations": [
+        {
+          "before": "a09bc00a438e14ee631978498884961e8e396f00",
+          "after": "be54ae4320c72dc6579bef7f99a0bc9796762772",
+          "count": 2
+        },
+        {
+          "before": "current_hidden_guard_matches",
+          "after": "hidden_attribute_matches",
+          "count": 1
+        },
+        {
+          "before": "matching_hidden_element_count",
+          "after": "matching_hidden_attribute_element_count",
+          "count": 1
+        },
+        {
+          "before": "visibility_predicate_source_git_blob",
+          "after": "visibility_attribute_reference_git_blob",
+          "count": 1
+        },
+        {
+          "before": "be54ae4320c72dc6579bef7f99a0bc9796762772",
+          "after": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+          "count": 2
+        }
+      ],
+      "readback": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "before": "c5e7060f4e167d5e4e95184347e99d09b755ff53",
+      "after": "30be2b465e9216d0e44fc82f1c466cb6ffaaf2ca",
+      "bytes": 37610,
+      "sha256": "1ef87e94489728c4dd5283b5d6c0df479ea807b7c1fbf35585f6d3f83c1bd550",
+      "operations": null,
+      "readback": true
+    }
+  ],
+  "contract": [
+    "Only four disabled variants directly beneath document-styles/master-styles/master-page can qualify.",
+    "Only the exact style:display=false attribute, zero children and whitespace-only direct text and tail qualify.",
+    "All original hidden text, changed/active content and inherited spreadsheet visibility scans still traverse the complete original trees.",
+    "The current parser, archive validator, cancellation and byte/node/depth budgets remain unchanged."
+  ],
+  "peer": {
+    "sha": "978b7cc36cc9a69fdfd592833fa7d17c8b57d842",
+    "reviewed_core": "be54ae4320c72dc6579bef7f99a0bc9796762772",
+    "selected_core": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+    "sole_post_peer_delta": "A comment now says LibreOffice may emit empty variants; actual emptiness was not observed in the predecessor diagnostic.",
+    "tests": "5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51"
+  },
+  "tests": {
+    "path": "tests/extract/test_odf_empty_page_variants.py",
+    "cases": 55,
+    "functions": 8,
+    "function_cases": {
+      "test_real_empty_disabled_variants_preserve_visible_source_and_review_status": 12,
+      "test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused": 12,
+      "test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception": 12,
+      "test_same_empty_tag_cannot_bypass_the_declared_style_ancestry": 6,
+      "test_empty_style_variants_never_admit_actual_hidden_or_active_body_content": 6,
+      "test_unreviewed_regular_header_or_footer_exception_is_not_added": 2,
+      "test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry": 3,
+      "test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant": 2
+    }
+  },
+  "workflow_review": {
+    "portable_fullforward": true,
+    "native_inverse": true,
+    "native_delta": "11 source pins/34 names and Python-only compile guard",
+    "portable_cases": 123,
+    "source_and_installed": true,
+    "source_package_inventory": "dynamic before/after",
+    "whole_seconds": 600,
+    "portable_job_minutes": 110,
+    "native_job_minutes": 60
+  },
+  "native_helper_review": {
+    "core_inverse": true,
+    "helper_inverse": true,
+    "loaded_native_pins": 28,
+    "source_native_pins": 28,
+    "portable_cases": 123,
+    "new_cases": 55,
+    "new_functions": 8,
+    "comment_only_successor": true
+  },
+  "primary_reference": {
+    "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html",
+    "sections": [
+      "16.11",
+      "16.13",
+      "16.14",
+      "16.15",
+      "19.475"
+    ]
+  },
+  "qualification": {
+    "parser": "NOT_RUN",
+    "source": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "real_office": "NOT_RUN",
+    "five_format_acceptance": "NOT_ESTABLISHED"
+  }
+}

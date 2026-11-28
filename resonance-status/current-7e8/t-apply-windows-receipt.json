@@ -1,0 +1,439 @@
+{
+  "schema": "carr-current-configured-apply-portable-actual/1",
+  "status": "PASS_WINDOWS_JOB_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_at": "2026-11-28 20:11:36 UTC",
+  "source": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "published_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-apply.yml",
+    "workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+    "source_pin_count": 56,
+    "source_pin_mismatches": [],
+    "declared_python_count": 409,
+    "source_unchanged": true
+  },
+  "execution": {
+    "run": 46177320198,
+    "job": 141078849515,
+    "event": "push",
+    "attempt": 1,
+    "branch": "carr/ci-canonical-apply-native-20261128-5a9e",
+    "name": "windows-2022 current configured Apply source 220 and installed 220",
+    "started": "2026-11-28T20:04:36Z",
+    "completed": "2026-11-28T20:08:36Z",
+    "conclusion": "success",
+    "checkout_commit_printed": true,
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Require exact reviewed source and all six case inventories",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Install this exact application with its test dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Require all six complete source suites and 220 cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Require all six isolated installed suites and 220 cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Require 220 cases per mode and unchanged reviewed source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 17,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 18,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 19,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "collection_policy": "Fetched the log only after this job completed successfully. First closed exact-T Windows portable result; Linux and the second branch-triggered duplicate are separate pending outcomes. No complete-run conclusion, cancellation success or result transfer.",
+  "actual": {
+    "source": {
+      "whole_modules": 6,
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 552,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.64
+        },
+        {
+          "line": 610,
+          "status": "PASS",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 43.19
+        },
+        {
+          "line": 643,
+          "status": "PASS",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.09
+        },
+        {
+          "line": 677,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.48
+        },
+        {
+          "line": 721,
+          "status": "PASS",
+          "suite": "tests/packaging/test_trusted_profile.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.11
+        },
+        {
+          "line": 809,
+          "status": "PASS",
+          "suite": "tests/packaging/test_native_checks.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        }
+      ]
+    },
+    "installed": {
+      "whole_modules": 6,
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 900,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 25.97
+        },
+        {
+          "line": 959,
+          "status": "PASS",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 42.38
+        },
+        {
+          "line": 993,
+          "status": "PASS",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.27
+        },
+        {
+          "line": 1028,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.3
+        },
+        {
+          "line": 1073,
+          "status": "PASS",
+          "suite": "tests/packaging/test_trusted_profile.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.16
+        },
+        {
+          "line": 1162,
+          "status": "PASS",
+          "suite": "tests/packaging/test_native_checks.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.95
+        }
+      ]
+    },
+    "required_function_count": 84,
+    "final_report": {
+      "authenticode": "NOT_CLAIMED",
+      "configured_apply_native_cycle": "SEPARATE_REQUIRED_GATE",
+      "declared_python_count": 409,
+      "native_ui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "production_publisher": "NOT_CONFIGURED",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 25.97,
+            "passed": 53,
+            "suite": "tests/security/test_update_handoff.py"
+          },
+          {
+            "elapsed_seconds": 42.38,
+            "passed": 40,
+            "suite": "tests/security/test_update_runtime.py"
+          },
+          {
+            "elapsed_seconds": 6.27,
+            "passed": 15,
+            "suite": "tests/security/test_update_controller_actions.py"
+          },
+          {
+            "elapsed_seconds": 9.3,
+            "passed": 16,
+            "suite": "tests/security/test_update_ui.py"
+          },
+          {
+            "elapsed_seconds": 3.16,
+            "passed": 26,
+            "suite": "tests/packaging/test_trusted_profile.py"
+          },
+          {
+            "elapsed_seconds": 0.95,
+            "passed": 70,
+            "suite": "tests/packaging/test_native_checks.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 29.64,
+            "passed": 53,
+            "suite": "tests/security/test_update_handoff.py"
+          },
+          {
+            "elapsed_seconds": 43.19,
+            "passed": 40,
+            "suite": "tests/security/test_update_runtime.py"
+          },
+          {
+            "elapsed_seconds": 6.09,
+            "passed": 15,
+            "suite": "tests/security/test_update_controller_actions.py"
+          },
+          {
+            "elapsed_seconds": 9.48,
+            "passed": 16,
+            "suite": "tests/security/test_update_ui.py"
+          },
+          {
+            "elapsed_seconds": 3.11,
+            "passed": 26,
+            "suite": "tests/packaging/test_trusted_profile.py"
+          },
+          {
+            "elapsed_seconds": 1.02,
+            "passed": 70,
+            "suite": "tests/packaging/test_native_checks.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    },
+    "printed_installed_identity_rows": [
+      {
+        "line": 830,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 902,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 961,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 995,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1030,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1075,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      }
+    ],
+    "packaged_source_inventory": {
+      "entries": 409,
+      "ordered_json_sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba",
+      "full_map_location": {
+        "log_blob": "b69620d302856fe05ed38d33f24b7fbd03cfb48a",
+        "line": 237
+      }
+    },
+    "source_pin_bindings": {
+      "docs/MANAGED_UPDATES.md": "aaa5163a6941b68c150632bc9be1808b2da98b86",
+      "packaging/add_trusted_client.py": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+      "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+      "packaging/create_delivery.py": "6b105aee0643d3afcac8342a067960d4f30d25ef",
+      "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+      "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "packaging/windows_installer/create_update_target.py": "347846c571030fb30ee809562985ab643c644b6b",
+      "packaging/windows_installer/maintenance.py": "61ce446587afc47802c7a375f5623aad69def497",
+      "packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "src/carr_library/native_checks.py": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/anchors.py": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "src/carr_library/security/boundary.py": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "src/carr_library/security/controller.py": "0809224434d59509be150a20cd43d24bc2b56f15",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/security/installation.py": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "src/carr_library/security/managed_installation.py": "65131da37888860f9027c48dac752da32c8c21e4",
+      "src/carr_library/security/update_handoff.py": "c4bdef33df4ee91b7d7d7a367aa57fd40247d269",
+      "src/carr_library/security/update_host.py": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+      "src/carr_library/security/update_runtime.py": "521353b8e8395351b07aaaa5257114700f4c5e69",
+      "src/carr_library/security/updates.py": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "src/carr_library/security/windows_registration.py": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ui/trust_status.py": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "tests/packaging/test_native_checks.py": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+      "tests/packaging/test_trusted_profile.py": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+      "tests/security/__init__.py": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "tests/security/conftest.py": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+      "tests/security/test_managed_installation.py": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "tests/security/test_update_controller_actions.py": "475e5e9a6ba2c7e6635c66ef1138ea8519dcf74a",
+      "tests/security/test_update_handoff.py": "8dabc85af31ed1d89076f42ca11651e4bc29ab56",
+      "tests/security/test_update_runtime.py": "5c2e58c2dacd34faff9138dc81e6fa04e3839ace",
+      "tests/security/test_update_ui.py": "6581b133ce161372c7634cdd63a312f328074b81"
+    }
+  },
+  "evidence": {
+    "log": {
+      "blob": "b69620d302856fe05ed38d33f24b7fbd03cfb48a",
+      "sha256": "1ebf602ee9c326e95d0510a9c263177f33702222a2e2bbea600e029caf0a58c5",
+      "bytes": 224815,
+      "decoded_lines": 1290
+    },
+    "artifact": {
+      "id": 15279206688,
+      "name": "carr-canonical-apply-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+      "size_in_bytes": 35796,
+      "digest": "sha256:7e718e85fcf5325ba339d001829486126519752436a8b0227a3b5f55d9b9d9e8",
+      "expired": false
+    },
+    "artifact_contents": "Archive not downloaded. API metadata and the closed upload log agree on ID, size and SHA256; complete decoded stdout retained independently."
+  },
+  "scope": {
+    "configured_native_A_to_T": "SEPARATE_REQUIRED_GATE_NOT_RUN_BY_THIS_JOB",
+    "native_ui": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "runtime_after_T": "No U/V or later-head qualification transferred."
+  },
+  "changes": {
+    "product": false,
+    "workflow": false,
+    "refs": false
+  }
+}

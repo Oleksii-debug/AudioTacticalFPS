@@ -1,0 +1,198 @@
+{
+  "schema": "carr-current-search-test-and-numeric-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "source_component": "60f0523f4300a0ea1359edc461dba5389bdc89be",
+  "source_dependencies": {
+    "src/carr_library/semantic_cache.py": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+    "src/carr_library/search/pagination.py": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+    "src/carr_library/search/thematic.py": "5a526259eb764b2f2a940d491802c4f903344487",
+    "src/carr_library/search/semantic_windows.py": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+    "src/carr_library/search/presentation.py": "215bec49315c8ef83254f3258f3deb8163bdbcda",
+    "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+    "src/carr_library/search/_vendor/rifflux/rrf.py": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+    "src/carr_library/catalog/membership.py": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+    "src/carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+    "src/carr_library/catalog/registration.py": "337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9",
+    "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+    "src/carr_library/citations/anchors.py": "4f98faed9fab652b12d0c6f0d7085ed7433a3057",
+    "src/carr_library/citations/text_attestation.py": "bcd966d4fdb0fc1eca4935e00559620cd3538a09",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+    "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+    "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+    "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+    "src/carr_library/offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+    "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
+    "tests/search/test_source_pagination.py": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+    "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+    "src/carr_library/semantic.py": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+    "src/carr_library/search/scope_index.py": "c9de330893e0d8b11034bfd271c230222df586c2",
+    "src/carr_library/search/vector_index.py": "3cda63489ae899625f00995d2e3d442ce5f62686",
+    "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+    "src/carr_library/search_index_cli.py": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+    "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+    "packaging/semantic-index-cp311.lock": "9bd8a081bc8066ed38327aa92366b7658f58fbb0",
+    "tests/test_search_scope_index.py": "ff478475252bd144764fd7c95109952b94288740",
+    "tests/test_search_scope_native.py": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+    "scripts/benchmark_search_scope_native.py": "db5c94db95b4ed968035eb991b1741a026764ad0",
+    "tests/e2e/test_search_scope_model.py": "452aac1d93a13b06c5c246e7767e314304602ecb",
+    "tests/ui/test_indexed_search.py": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+    "tests/test_search_index_cli.py": "d9e24aef65919d0696952ce5d5e13cee4402de47"
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/test_search_scope_index.py",
+      "before": null,
+      "after": "ff478475252bd144764fd7c95109952b94288740",
+      "bytes": 60484,
+      "cases": 76,
+      "functions": {
+        "test_committed_progress_failure_resumes_in_new_app_without_replaying_sources": 1,
+        "test_2097_matching_sources_have_global_rank_and_full_continuation": 1,
+        "test_index_normalization_preserves_exact_quote_context_and_copy": 3,
+        "test_bm25_statistics_and_completed_generation_exclude_other_scopes": 2,
+        "test_fresh_revision_or_catalog_selects_new_generation_and_refuses_old_cursor": 2,
+        "test_continuation_cannot_rebind_query_scope_or_ranking_contract": 5,
+        "test_cancel_before_checkpoint_commit_rolls_back_real_rows_and_releases_writer": 2,
+        "test_stop_after_durable_progress_preserves_committed_cursor_for_retry": 1,
+        "test_status_callback_mutation_cannot_publish_stale_results": 2,
+        "test_original_callback_exception_preserves_prior_selection_and_retry": 1,
+        "test_character_budget_retains_partial_progress_then_explicitly_refuses_oversized_page": 1,
+        "test_explicit_index_bounds_refuse_without_false_completion": 3,
+        "test_replaced_current_database_cannot_resume_an_index_from_old_identity": 1,
+        "test_completed_index_is_read_only_and_real_library_writers_are_released": 1,
+        "test_no_query_embedding_uses_only_exact_source_cache_and_preserves_rank_parity": 1,
+        "test_reused_embedding_cache_never_bypasses_current_locator_and_coverage": 4,
+        "test_actual_checkpoint_damage_never_becomes_complete_or_repairs_its_own_seal": 12,
+        "test_real_commit_before_seal_failure_recovers_exactly_one_valid_successor": 2,
+        "test_resigned_unsealed_damage_cannot_bypass_old_prefix_or_current_original": 2,
+        "test_missing_nonempty_seal_is_refused_without_adopting_or_rewriting_the_database": 1,
+        "test_integrity_memo_rehashes_replaced_or_same_timestamp_changed_files": 2,
+        "test_hardlink_alias_invalidates_index_admission_and_releases_real_handles": 1,
+        "test_explicit_resume_generation_cannot_silently_follow_a_changed_scope": 1,
+        "test_returning_progress_callback_cannot_grant_authority_to_changed_original": 1,
+        "test_cancel_during_actual_full_digest_preserves_selections_and_allows_clean_retry": 1,
+        "test_full_backup_restores_sources_and_explicitly_rebuilds_derived_index": 2,
+        "test_explicit_reset_removes_only_derived_generations_and_preserves_source_copy": 1,
+        "test_empty_reset_has_no_source_effect_and_does_not_create_an_absent_namespace": 2,
+        "test_reset_preflights_every_generation_before_any_real_unlink": 7,
+        "test_reset_requires_the_actual_namespace_writer_and_releases_it_after_refusal": 1,
+        "test_reset_interruption_reports_actual_partial_removal_and_allows_explicit_retry": 2,
+        "test_reset_confirmation_cannot_move_to_a_same_byte_replaced_library": 1,
+        "test_returning_reset_callback_cannot_declare_new_namespace_content_cleared": 2,
+        "test_reset_callback_cannot_delete_a_replaced_known_file": 2,
+        "test_final_returning_observer_keeps_only_passive_snapshot_rows_and_fresh_actions": 2
+      },
+      "companions": [],
+      "progression": {
+        "initial": "b964a80abd5575075133340a3a9886d21970836a",
+        "retained_attestor_limit_fix": "ceacef2a97971fd5b21870a2a874a7a67c2cc699",
+        "bounded_schema": "77caf3ce8de49ec128db8a6ec874feedc2f9d1a3",
+        "reset": "09e97f33e508c4c5170d65e15cc0d2f2fe4f6cee",
+        "passive_snapshot": "ff478475252bd144764fd7c95109952b94288740"
+      }
+    },
+    {
+      "path": "carr-library/tests/test_search_scope_native.py",
+      "before": null,
+      "after": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+      "bytes": 14593,
+      "cases": 19,
+      "functions": {
+        "test_real_extension_loads_with_both_sqlite_row_factories_then_disables_loading": 2,
+        "test_actual_native_cosine_matches_independent_float32_oracle_and_reopens": 3,
+        "test_cutoff_tie_across_native_chunks_uses_global_ascending_id": 1,
+        "test_native_coverage_and_identity_failures_never_return_shorter_success": 5,
+        "test_hardlinked_index_is_refused_before_creating_any_native_child": 1,
+        "test_actual_owned_child_stop_retains_original_failure_and_releases_all_resources": 3,
+        "test_resumed_semantic_index_uses_real_native_pool_and_declares_bounded_exhaustion": 1,
+        "test_semantic_generation_binds_current_approved_model_and_native_runtime": 2,
+        "test_native_vector_admission_rejects_nonfinite_nonunit_and_wrong_dimensions": 1
+      },
+      "companions": [
+        "carr-library/tests/test_search_scope_index.py"
+      ]
+    },
+    {
+      "path": "carr-library/tests/e2e/test_search_scope_model.py",
+      "before": null,
+      "after": "452aac1d93a13b06c5c246e7767e314304602ecb",
+      "bytes": 6896,
+      "cases": 1,
+      "functions": {
+        "test_actual_approved_model_resumes_native_index_and_keeps_fresh_copy_authority": 1
+      },
+      "companions": [],
+      "assets": "Requires the separately acquired exact approved9-file MiniLM and existing locked Windows semantic runtime; the focused mandatory gate refuses skips."
+    },
+    {
+      "path": "carr-library/scripts/benchmark_search_scope_native.py",
+      "before": null,
+      "after": "db5c94db95b4ed968035eb991b1741a026764ad0",
+      "bytes": 20443,
+      "measurements": [
+        "normal-1024",
+        "normal-8192",
+        "normal-32768",
+        "ties-4097"
+      ],
+      "qualification": "Synthetic numeric exact-cosine integration; measured native/process RSS scopes are separate; no model, relevance, language-quality or whole-library-capacity claim."
+    },
+    {
+      "path": ".github/workflows/carr-canonical-search.yml",
+      "before": null,
+      "after": "8d6babd4ef0bfae12da35faba6499a50f896e4fd",
+      "bytes": 60060,
+      "contract": "f946390478b91e859e17a96218e47689d709c1fd"
+    }
+  ],
+  "peers": {
+    "scope_source": "863210c784de5b6d4fb056df0f8ecc6e594e93a6",
+    "core56": "6a581305e8dfa1268237a7787bba18231266de81",
+    "reset18": "3e15b2c24c782c87f0c2be22fb6064563b378539",
+    "snapshot2": "e42c1b87a0d0e3d59a1d852e0d9521e4ae6dd48a",
+    "native19_and_semantic_factoring": "3625e7ef6a6fe47f87be60310e38dd7dd5754591",
+    "numeric_benchmark": "a0edf0116377ee0e3c6e1a61d37edee0c7066872",
+    "interface54": "22b15ec20c01d8bb7928f5346957dd6b58b2ceb9",
+    "workflow_model": "f65dcb95afce56aaa8712ef7cc5c9dc34bd7d1dd",
+    "actual_model_test": "Root read and accepted actual452aac integration API and fixture; final native-model wrapper/API peer f65dcb95afce56aaa8712ef7cc5c9dc34bd7d1dd covers the required source/installed route. Execution remains NOT_RUN.",
+    "workflow_inventory": "25032cfae865d2c549864874f5f4613a16427f67"
+  },
+  "external_interface_component": "d262317fe941d08c71560ece5b97bfd58f29e7c2",
+  "focused_portable": {
+    "wholes": 6,
+    "cases": 187,
+    "functions": 93,
+    "source_and_installed": true,
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "whole_seconds": 600
+  },
+  "focused_model": {
+    "wholes": 1,
+    "cases": 1,
+    "functions": 1,
+    "source_and_installed": true,
+    "platform": "windows-2022",
+    "whole_seconds": 600
+  },
+  "backup_append": {
+    "record": "4433714ae5696a2e56aecdd5b527bd291153cecf",
+    "integration": "Exact two-case append with only root-approved mode='thematic' added to restored.search_page, preserving the actual standard backup exclusion/rebuild contract."
+  },
+  "review_limits": "No local executor, parser, pytest, native, model inference or performance result is claimed. Required focused jobs establish actual behavior on their exact published head.",
+  "new_test_modules": 3,
+  "new_test_cases": 96,
+  "new_test_functions": 45,
+  "new_test_scope": "Three owned new test modules96/45: portable scope76/35 and native19/9 run on both OS; acquired-model1/1 runs in the separate mandatory Windows job. External interface54/24 adds two distinct modules, totaling five new modules150/69.",
+  "inventory_authority": "Final76/35 and187/93 supersede earlier74/pending-two metadata. Final source component60f052 contains the same12 source hashes as4cf13 and binds final counts and peers.",
+  "inverse": "All five owned paths are new to the current integration base. Source progression and append-only test proofs are retained in the named peer records; the workflow contract stores all32 exact template operations plus the append-only model job and reconstructs the complete reviewed language template."
+}

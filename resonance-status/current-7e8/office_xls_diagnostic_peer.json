@@ -1,0 +1,31 @@
+{
+  "schema": "carr-bounded-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "scope": "Current Office failure-only XLS intermediate diagnostic, original exception and native owner settlement",
+  "source": {
+    "path": "carr-library/scripts/current_office_acceptance.py",
+    "preimage": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+    "successor": "dce4832f792240e0a9c02eb74524496efdb7ac98"
+  },
+  "proof": {
+    "full_two_hunk_inverse": true,
+    "actual_visibility_predicate_blob": "a09bc00a438e14ee631978498884961e8e396f00",
+    "unchanged_success_checks": 20,
+    "unchanged_required_success_owners": 9,
+    "unchanged_loaded_module_pins": 28
+  },
+  "findings": [
+    "The branch is reachable only after the current synthetic .xls conversion raises its existing hidden-text refusal. It does not replace or bypass the conversion guard.",
+    "Original actual native ownership is settled before diagnostic export, then the same reviewed source bytes and identity are rechecked. One explicit native re-export uses the same fixed input/output filters and private profile, with the existing 40-second child limit and enclosing 900-second owner.",
+    "The bounded in-memory ZIP reader admits at most 256 unique case-distinct entries, 32 MiB expanded inventory, and two exact XML members of at most 4 MiB each. No archive extraction or document content execution is introduced.",
+    "DefusedXMLParser forbids DTD/entities/external references; five seconds, 100000 nodes, depth 96, bounded exact attributes, 32 rows and 8192 row bytes bound passive context. The hidden predicate matches the current exact production source.",
+    "The nested diagnostic catches its own failure for a bounded report, then the outer bare raise preserves the original conversion exception object. Existing outer owner/lease/runtime/source cleanup and strict success inventory remain unchanged."
+  ],
+  "limitations": {
+    "execution": "NOT_RUN",
+    "diagnosis": "Observed attributes are not a root-cause verdict or document-visibility approval",
+    "product_changed": false,
+    "refs_changed": false
+  }
+}

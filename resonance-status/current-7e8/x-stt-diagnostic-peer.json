@@ -1,0 +1,178 @@
+{
+  "schema": "carr-remote-stt-child-mutation-diagnostic-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "component": "e7d3ca593758659af7c6a96260d8e8e2a79feb09",
+  "base": {
+    "commit": "eaef3d2faa6e4b7e117f45e940ec6cf01aed85b6",
+    "tree": "0cfb91d6e4d9c5f4a41352825bf320bfcebf6112",
+    "parent": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+    "preimages_verified_from_complete_tree": true
+  },
+  "actual_predecessor_receipt": "f8a1ce8bc9fb5cac591cdf4c267ab11280ef67f7",
+  "scope": "Actual owned-child fixture diagnostics and the two exact dependent workflow pin substitutions; no product correction or cause attribution.",
+  "proof": {
+    "paths": [
+      {
+        "path": "carr-library/tests/test_remote_transcription_worker.py",
+        "before": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+        "after": "f6c7568f05e91db218dd355a3bcec96b1d0533b6",
+        "current_preimage": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+        "operations": 3,
+        "forward_exact": true,
+        "inverse_exact": true,
+        "digests_exact": true
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "before": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+        "after": "1085fea1903d96d45f8d3f1c56c8babfa1951779",
+        "current_preimage": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true,
+        "digests_exact": true,
+        "pins": 60,
+        "pin_mismatches": [],
+        "non_pin_maps_unchanged": true,
+        "wholes": 13,
+        "cases": 317,
+        "functions": 131
+      },
+      {
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "before": "fcaabfe198c70743209dcf7b17fd488080715b92",
+        "after": "70cb77a256931dddd276f4f5e0fd132bed477213",
+        "current_preimage": "fcaabfe198c70743209dcf7b17fd488080715b92",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true,
+        "digests_exact": true,
+        "pins": 50,
+        "pin_mismatches": [],
+        "non_pin_maps_unchanged": true,
+        "wholes": 13,
+        "cases": 284,
+        "functions": 163
+      }
+    ],
+    "literal_operations": 5,
+    "all_full_forward_inverse_checks": true,
+    "all_byte_hashes_and_lengths_match": true,
+    "test_cases": 16,
+    "test_functions": 9,
+    "ordered_functions": [
+      {
+        "name": "test_real_owned_gateway_child_publishes_one_exact_response_usage_and_text",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_only_a_current_explicit_review_can_launch_the_owned_child",
+        "count": 3,
+        "parametrizations": [
+          {
+            "value": "('not-approved', 'wrong-job', 'expired')",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "name": "test_original_prelaunch_control_objects_are_preserved_without_a_recorded_attempt",
+        "count": 2,
+        "parametrizations": [
+          {
+            "value": "(InterruptedError, TimeoutError)",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "test_real_child_uncertain_request_is_retained_and_never_automatically_resent",
+        "count": 2,
+        "parametrizations": [
+          {
+            "value": "('transport-failure', 'invalid-response')",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "test_actual_remote_child_is_reaped_before_stop_releases_job_and_admission",
+        "count": 2,
+        "parametrizations": [
+          {
+            "value": "('callback', 'existing-stop-control')",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "test_finite_parent_timeout_retains_actual_child_ownership_until_quiescent",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_changed_profile_after_actual_submission_stops_publication_and_releases_owned_child",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_failed_response_publication_retains_paid_data_but_erases_ephemeral_approval_after_real_cleanup",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_actual_child_refuses_changed_private_request_before_provider_or_ledger",
+        "count": 3,
+        "parametrizations": [
+          {
+            "value": "('request-bytes', 'definition', 'request-alias')",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "decorators_unchanged": true,
+    "source_pins_total": 110,
+    "consumer_scan": {
+      "texts": 109,
+      "matches": [
+        {
+          "path": ".github/workflows/carr-canonical-google-oauth.yml",
+          "sha": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+          "count": 1
+        },
+        {
+          "path": ".github/workflows/carr-canonical-remote-stt.yml",
+          "sha": "fcaabfe198c70743209dcf7b17fd488080715b92",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "findings": [
+    "Read the exact before/after fixture, actual child construction and original owner settlement assertions. The definition branch still performs the same real request/definition reads, canonical temporary write and os.replace before provider admission; no mutation or refusal control is bypassed.",
+    "The added child record contains only a fixed operation phase/outcome, actual exception class and numeric errno/winerror. It does not serialize request, audio, credentials, provider payloads or arbitrary exception text. A mutation error is re-raised with the same object; a diagnostic-write OSError adds only a bounded type note.",
+    "The parent retains the original caught AudioError/ValueError. Existing no-provider marker, exactly one actual child, closed streams/native handles, released broker leases, disposed private request and no-ledger assertions remain before the final title assertion. That assertion retains its exact condition and gains only a<=2048-byte metadata record plus at most512 credential-redacted characters of caught error text.",
+    "All16 cases and9 names/decorators remain. The negative1-second control, actual operation120-second setting, whole600-second limits, installed-source proof and all other deadline/fixture semantics are unchanged.",
+    "All110 pins independently match the complete current W tree plus the single new fixture. Google remains13 wholes/317 cases/131 names; remote STT remains13/284/163. Each workflow differs solely by its one test hash.",
+    "The109-text current consumer scan independently finds precisely the two declared raw predecessor consumers and no others."
+  ],
+  "qualification": {
+    "actual_T_windows_source": "316 PASS /1 FAIL retained",
+    "actual_T_windows_installed": "317 PASS retained",
+    "actual_T_linux": "317 source +317 installed PASS retained",
+    "new_diagnostic_execution": "NOT_RUN",
+    "inner_failure_cause": "UNESTABLISHED",
+    "product_changes": false,
+    "remote_paid_or_account_claims": false,
+    "native_ui_or_quality_claims": false
+  },
+  "limitations": [
+    "The observed unchanged synthetic title does not identify whether replacement, a preceding operation or another control failed. This diagnostic is intended to make a future actual failure attributable; it is not claimed to fix it.",
+    "The actual predecessor failure remains FAIL and is not converted to PASS by this peer.",
+    "No refs, source owners or workflow runtime limits were changed by this review."
+  ]
+}

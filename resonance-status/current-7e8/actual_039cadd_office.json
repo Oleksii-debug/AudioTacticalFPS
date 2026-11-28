@@ -1,0 +1,212 @@
+{
+  "schema": "carr-current-p-office-actual/1",
+  "status": "PARTIAL_SOURCE_NATIVE_FAILED_INSTALLED_NATIVE_PASSED",
+  "head": "039cadd32de081841b7ad936358409ece1d55eb0",
+  "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67",
+  "run": 46151003803,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46151003803",
+  "portable": {
+    "linux": {
+      "job_id": 140997417352,
+      "conclusion": "success",
+      "log": {
+        "bytes": 178278,
+        "sha256": "20d4124ec89b1a54eb448439dbd939481deb9f370ad83f96ee33c32b662d6642"
+      },
+      "verdict": {
+        "declared_python_count": 388,
+        "native_converters": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.74,
+              "passed": 56,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 3.3,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.32,
+              "passed": 69,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 1.18,
+              "passed": 56,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 3.55,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.31,
+              "passed": 69,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    },
+    "windows": {
+      "job_id": 140997417244,
+      "conclusion": "success",
+      "log": {
+        "bytes": 176856,
+        "sha256": "31c575425515667db3a7c62cc284b7c85a76ae3b2716df25ceccfa19841cd8b8"
+      },
+      "verdict": {
+        "declared_python_count": 388,
+        "native_converters": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 3.3,
+              "passed": 56,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 9.2,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.58,
+              "passed": 69,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 3.53,
+              "passed": 56,
+              "suite": "tests/conversion/test_office_selection.py"
+            },
+            {
+              "elapsed_seconds": 9.45,
+              "passed": 30,
+              "suite": "tests/search/test_literal_unicode_memory.py"
+            },
+            {
+              "elapsed_seconds": 0.55,
+              "passed": 69,
+              "suite": "tests/extract/test_odf_empty_page_variants.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    }
+  },
+  "native": {
+    "job": 140997417081,
+    "conclusion": "failure",
+    "log": {
+      "bytes": 88787,
+      "sha256": "cdb2823dab71ef3d5abaee481595e61fc4617f2a233bcbb53a069b30d2580d08"
+    },
+    "emitted_records": [
+      {
+        "checks": 9,
+        "formats": 0,
+        "mode": "source",
+        "report_sha256": "0e4667256a18ede41f534865ad30eb41c9b6d5c06fb4fd13881303c98adbda84",
+        "result": "FAIL"
+      },
+      {
+        "schema": "carr-current-office-acceptance/1",
+        "result": "FAIL",
+        "mode": "source",
+        "stage": "fixture_doc",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "selected_runtime_before",
+          "selected_runtime_version",
+          "resource_leases_released",
+          "selected_runtime_after",
+          "temporary_files_removed",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "[WinError 3] The system cannot find the path specified: 'D:\\\\a\\\\_temp\\\\carr-current-office-g3sbcgi7\\\\fixture-doc\\\\lu26846rhb.tmp\\\\lu26846rhc.tmp'",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 826, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 800, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 694, in qualify\n    source = fixture(root, suffix, office, broker, observer, report['checks'], PROFILE)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 407, in fixture\n    native(office, ['-env:UserInstallation=' + selected.as_uri(), '--headless',\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 384, in native\n    return run_process([str(office), *arguments], owned_tree=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\capture_process.py\", line 348, in run_process\n    check()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\capture_process.py\", line 324, in check\n    with os.scandir(path) as entries:\n         ^^^^^^^^^^^^^^^^\nFileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\\\a\\\\_temp\\\\carr-current-office-g3sbcgi7\\\\fixture-doc\\\\lu26846rhb.tmp\\\\lu26846rhc.tmp'\n",
+          "type": "FileNotFoundError"
+        },
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version",
+            "pid": 4872,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_doc",
+            "pid": 7456,
+            "request_directory_removed": null,
+            "returncode": 1
+          }
+        ],
+        "child_exit": 1,
+        "report_sha256": "0e4667256a18ede41f534865ad30eb41c9b6d5c06fb4fd13881303c98adbda84"
+      },
+      {
+        "checks": 20,
+        "formats": 5,
+        "mode": "installed",
+        "report_sha256": "948832cdbedf234d68b38b5763811fd0d7087b18f9b34f60cd1f3311ded5d646",
+        "result": "PASS"
+      },
+      {
+        "status": "PASS",
+        "mode": "installed",
+        "current_owner_quiet": true,
+        "source_unchanged": true,
+        "report_sha256": "948832cdbedf234d68b38b5763811fd0d7087b18f9b34f60cd1f3311ded5d646"
+      }
+    ],
+    "observed_source_failure": "Real selected LibreOffice removed a temporary descendant after lstat and before the current capture watcher scandir. Source mode stops in DOC fixture generation; all file/Job/lease cleanup records are quiet.",
+    "observed_installed_success": "All five actual selected conversions and20 checks passed under the same exact installed source. This does not make the failed native job pass."
+  },
+  "artifacts": [
+    {
+      "id": 15266275787,
+      "name": "carr-canonical-regressions-windows-2022-039cadd32de081841b7ad936358409ece1d55eb0-1",
+      "size": 28337,
+      "digest": "sha256:15b7cd18893743591adfbbbdf1c34790d34e081b76dbbcb71408992095774695"
+    },
+    {
+      "id": 15265678875,
+      "name": "carr-current-office-native-039cadd32de081841b7ad936358409ece1d55eb0-1",
+      "size": 19418,
+      "digest": "sha256:52be6317a7d10a213a3c1565d33f84ebd7faa0ca6faa9dce613eedd1c124f488"
+    },
+    {
+      "id": 15265492106,
+      "name": "carr-canonical-regressions-ubuntu-24.04-039cadd32de081841b7ad936358409ece1d55eb0-1",
+      "size": 28203,
+      "digest": "sha256:541ca2b0fd431ec62eb8babf1e206b13397e6e6f7eb36b726e2bdbeef573b467"
+    }
+  ],
+  "qualification": "Portable results are155 per mode per OS; actual installed5-format/20-check result is scoped. New current shared-watcher correction and complete final-head native run are required. No unchanged-source inference across future compositions."
+}

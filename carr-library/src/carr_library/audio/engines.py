@@ -28,6 +28,7 @@ from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file
                              local_path, offline_environment, read_json)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
 from .capture_process import start_owned_process, stop_owned_process
+from .jobs import checked_directory
 
 
 ADAPTER_VERSION = 'local-speech-2'
@@ -573,7 +574,8 @@ class DordiaiVoicesEngine:
     """
     id = 'dordiai-voices'
 
-    def __init__(self, manifest, *, timeout=900):
+    def __init__(self, manifest, *, timeout=900, managed_references=None,
+                 reference_engine='holos', reference_model=None, managed_languages=()):
         self.manifest = LocalModelManifest.load(manifest, engine=self.id)
         settings = self.manifest.settings
         if settings.get('protocol') != 'nvda-worker-jsonl-pcm24k-v1':
@@ -589,6 +591,30 @@ class DordiaiVoicesEngine:
         for filename in REQUIRED_HELPERS:
             relative = (self.runtime_root / filename).relative_to(self.manifest.root).as_posix()
             self.manifest.asset(relative)
+        self.reference_engine = reference_engine
+        self.reference_model = self.models / 'Holos'
+        self.managed_languages = ()
+        self._managed = managed_references is not None
+        if self._managed:
+            if reference_engine not in {'holos', 'openvoice', 'omnivoice'}:
+                raise ModelManifestError('Unsupported managed reference engine.')
+            self.references = checked_directory(managed_references)
+            self.managed_languages = tuple(managed_languages)
+            if (not self.managed_languages or len(self.managed_languages) > 135
+                    or any(type(code) is not str or not re.fullmatch(
+                        r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', code) for code in self.managed_languages)):
+                raise ModelManifestError('Invalid reviewed managed languages.')
+            if reference_engine == 'openvoice':
+                self.reference_model = self.models / 'OpenVoiceV2'
+            elif reference_engine == 'omnivoice':
+                if type(reference_model) is not str:
+                    raise ModelManifestError('Review an inventory-covered OmniVoice backend directory.')
+                loader = self.manifest.asset(reference_model.rstrip('/') + '/use_onnx.py')
+                self.reference_model = loader.parent
+                if not self.reference_model.is_relative_to(self.runtime_root):
+                    raise ModelManifestError('The OmniVoice backend belongs to another runtime.')
+        elif reference_engine != 'holos' or reference_model is not None or managed_languages:
+            raise ModelManifestError('Managed adapter settings require an admitted private depot.')
         self.timeout = _number(timeout, .01, 86400, 'Speech timeout')
         self._profiles = {}
         self._voice_languages = {}
@@ -600,6 +626,10 @@ class DordiaiVoicesEngine:
         bridge = Path(__file__).with_name('dordiai_discovery.py')
         command = [self.binary, '-I', '-B', '-u', bridge,
                    self.runtime_root, self.models, self.references]
+        if self._managed:
+            command.extend(['--managed', self.reference_engine,
+                            json.dumps(self.managed_languages, ensure_ascii=True),
+                            str(self.reference_model)])
         raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),
                    env=offline_environment(), cwd=self.runtime_root)
         try:
@@ -647,17 +677,17 @@ class DordiaiVoicesEngine:
         # command supplied by a script, book, scene or model response.
         command = [str(self.binary), '-I', '-B', '-u', '-c', _DORDIAI_OFFLINE_BOOTSTRAP,
                    str(self.worker), str(self.models),
-                   '--reference-model', str(self.models / 'Holos'),
-                   '--references', str(self.references), '--reference-engine', 'holos',
+                   '--reference-model', str(self.reference_model),
+                   '--references', str(self.references), '--reference-engine', self.reference_engine,
                    '--preload-language', 'mixed']
         request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
                    'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
                    'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
-                   'numberLanguage': 'auto', 'character': False, 'nativeProfile': code in {'en', 'ru'},
+                   'numberLanguage': 'auto', 'character': False, 'nativeProfile': self.reference_engine == 'holos' and code in {'en', 'ru'},
                    'nativeEnglish': False}
-        if code in {'sk', 'pl', 'de', 'fr', 'da', 'it', 'es'}:
+        if self.reference_engine == 'holos' and code in {'sk', 'pl', 'de', 'fr', 'da', 'it', 'es'}:
             request['nativeLocale'] = True
-        elif code not in {'uk', 'en', 'ru'}:
+        elif self.reference_engine == 'holos' and code not in {'uk', 'en', 'ru'}:
             request.update(wideLocale=True, reportLoading=True)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
@@ -865,6 +895,10 @@ class VoiceRegistry:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
+
+    def publication_guard(self, voice, identity, *, cancelled=lambda: False):
+        factory = getattr(self._engine(voice), 'publication_guard', None)
+        return factory(voice, identity, cancelled=cancelled) if callable(factory) else None
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):

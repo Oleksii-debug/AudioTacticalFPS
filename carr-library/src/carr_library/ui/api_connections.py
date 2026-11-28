@@ -99,7 +99,8 @@ def show_api_connections(frame):
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
-                                  ('&Remove profile and key', self.remove), ('&Export profiles', self.export),
+                                  ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
+                                  ('Google token rene&wal', self.google_refresh),
                                   ('Run a re&viewed task', self.run)]:
                 button = wx.Button(self, label=label)
                 button.Bind(wx.EVT_BUTTON, action)
@@ -203,10 +204,13 @@ def show_api_connections(frame):
             elif provider in TRANSLATION_PROVIDERS:
                 local, capabilities = provider == LOCAL_TRANSLATION_PROVIDER, ('translation',)
             else:
-                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])
+                cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects',
+                    'Speech transcription (scribe_v2; separate exact audio upload review)'])
                 if cap is None:
                     return
-                local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)
+                local, capabilities = False, (('tts', 'music', 'sound_effects', 'transcription')[cap],)
+                if cap == 3:
+                    fields['model'] = 'scribe_v2'
             advanced = provider == 'google-translation-v3'
             key = '' if provider == LOCAL_TRANSLATION_PROVIDER else self.prompt('OAuth access token' if advanced else 'API key',
                 ('IAM/ADC OAuth access token (masked), not an API key or JSON file. '
@@ -223,7 +227,7 @@ def show_api_connections(frame):
                 if advanced and key:
                     expires = self.prompt('OAuth token expiry',
                         'Actual expiry with UTC offset, for example 2026-11-27T15:30:00Z. '
-                        'This app does not discover ADC files, run gcloud or refresh tokens.')
+                        'This manually supplied token is not renewed automatically; no ADC files or gcloud are used.')
                     if expires is None:
                         return
                     renewal = False
@@ -255,6 +259,25 @@ def show_api_connections(frame):
                 self.configure(self.selected())
             except Exception as exc:
                 self.status.SetValue(str(exc))
+
+        def google_refresh(self, event):
+            from .google_oauth import show_google_refresh
+            try:
+                saved = show_google_refresh(self, frame, controller.store, self.selected())
+                if saved is not None:
+                    self.refresh()
+                    self.status.SetValue('Google refresh grant saved in Windows Credential Manager. '
+                                         'No token exchange or translation was sent; later work still needs explicit approval.'
+                                         + (' ' + controller.store.warning if controller.store.warning else ''))
+                    self.status.SetFocus()
+            except Exception as exc:
+                try:
+                    if not getattr(frame, '_closing', False) and bool(self):
+                        self.status.SetValue(str(exc))
+                except RuntimeError:
+                    # A nested modal can outlive its destroyed native parent.
+                    # Reporting must not replace the original operation error.
+                    pass
 
         def remove(self, event):
             try:
@@ -288,6 +311,11 @@ def show_api_connections(frame):
         def run(self, event):
             try:
                 profile = self.selected()
+                if profile.capabilities == ('transcription',):
+                    from .transcription_remote import show_remote_transcription
+                    self.EndModal(wx.ID_OK)
+                    wx.CallAfter(show_remote_transcription, frame)
+                    return
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
                     self.EndModal(wx.ID_OK)

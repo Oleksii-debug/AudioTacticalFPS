@@ -1,0 +1,468 @@
+{
+  "schema": "carr.actual-ci-evidence/1",
+  "component": "current canonical passive scene markers O",
+  "captured_by": "canonical_regression",
+  "source": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+    "parent": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "recursive_file_count": 1470,
+    "commit_tree_verified": true
+  },
+  "run": {
+    "id": 46148873115,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46148873115",
+    "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "branch": "carr/ci-canonical-markers-20261128-5a9e",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-28T13:17:26Z",
+    "updated_at": "2026-11-28T13:20:39Z"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/carr-canonical-markers.yml",
+      "git_blob": "2c81c9acc5a7e0da75e812673ca449f8fd846278",
+      "bytes": 35722
+    },
+    {
+      "path": "carr-library/tests/audio/test_markers.py",
+      "git_blob": "41a64967f03193f272879398ff91ba43d90acb5a",
+      "bytes": 13111
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_markers.py",
+      "git_blob": "11e3c73f41ae92b0462c27a7352ed079b2a60b09",
+      "bytes": 18114
+    },
+    {
+      "path": "carr-library/tests/audio/test_marker_consumers.py",
+      "git_blob": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "bytes": 18955
+    },
+    {
+      "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+      "git_blob": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "bytes": 25704
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "git_blob": "14b13b898f52e924e922d2f528893384c711ec75",
+      "bytes": 28563
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "git_blob": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "bytes": 25782
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/markers.py",
+      "git_blob": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+      "bytes": 8005
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "git_blob": "7197106f54b1c9944821c48572f60d3192e98470",
+      "bytes": 6925
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "bytes": 120781
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": 140990812237,
+      "platform": "windows-2022",
+      "closed_log_utf8": {
+        "sha256": "afdf701aeb896e4e605682c9dfac5c98fce265d22ab856a5801dc87008ac6a33",
+        "bytes": 129981
+      },
+      "actual_checkout_head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "strict_rows": [
+        {
+          "line": 478,
+          "status": "FAIL",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 2,
+          "seconds": 0.89
+        },
+        {
+          "line": 534,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.25
+        },
+        {
+          "line": 572,
+          "status": "FAIL",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 2,
+          "seconds": 0.39
+        },
+        {
+          "line": 629,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.84
+        }
+      ],
+      "aggregate_lines": [
+        {
+          "line": 535,
+          "text": "Required suites complete: 2; passed=1; failed=1"
+        },
+        {
+          "line": 630,
+          "text": "Required suites complete: 2; passed=1; failed=1"
+        }
+      ],
+      "installed_identity_lines": [
+        {
+          "line": 556,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 574,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        {
+          "number": 6,
+          "name": "Require both complete source suites and 98 cases"
+        },
+        {
+          "number": 7,
+          "name": "Require both isolated installed suites and 98 cases"
+        },
+        {
+          "number": 8,
+          "name": "Require 98 cases per mode and unchanged reviewed source"
+        }
+      ],
+      "collection_failures": [
+        {
+          "first_line": 471,
+          "last_line": 477,
+          "text": "________________ ERROR collecting tests/audio/test_markers.py _________________\ntests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n- generated xml file: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-ci-bx4qhejy\\junit.xml -\n=========================== short test summary info ===========================\nERROR tests/audio/test_markers.py - Failed: tests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n============================== 1 error in 0.62s ==============================="
+        },
+        {
+          "first_line": 565,
+          "last_line": 571,
+          "text": "________________ ERROR collecting tests/audio/test_markers.py _________________\ntests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n- generated xml file: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-ci-818gvqc9\\junit.xml -\n=========================== short test summary info ===========================\nERROR tests/audio/test_markers.py - Failed: tests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n============================== 1 error in 0.12s ==============================="
+        }
+      ]
+    },
+    {
+      "job_id": 140990812248,
+      "platform": "ubuntu-24.04",
+      "closed_log_utf8": {
+        "sha256": "8972b833bace659cddacc07257f126e7bca142e903c98f476183fffae66d678b",
+        "bytes": 131862
+      },
+      "actual_checkout_head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "strict_rows": [
+        {
+          "line": 495,
+          "status": "FAIL",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 2,
+          "seconds": 0.77
+        },
+        {
+          "line": 551,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.02
+        },
+        {
+          "line": 590,
+          "status": "FAIL",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 2,
+          "seconds": 0.33
+        },
+        {
+          "line": 647,
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.59
+        }
+      ],
+      "aggregate_lines": [
+        {
+          "line": 552,
+          "text": "Required suites complete: 2; passed=1; failed=1"
+        },
+        {
+          "line": 648,
+          "text": "Required suites complete: 2; passed=1; failed=1"
+        }
+      ],
+      "installed_identity_lines": [
+        {
+          "line": 574,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        },
+        {
+          "line": 592,
+          "text": "PASS: isolated installed package bytes match this exact source checkout; 388 declared Python files"
+        }
+      ],
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        {
+          "number": 6,
+          "name": "Require both complete source suites and 98 cases"
+        },
+        {
+          "number": 7,
+          "name": "Require both isolated installed suites and 98 cases"
+        },
+        {
+          "number": 8,
+          "name": "Require 98 cases per mode and unchanged reviewed source"
+        }
+      ],
+      "collection_failures": [
+        {
+          "first_line": 488,
+          "last_line": 494,
+          "text": "_________________ ERROR collecting tests/audio/test_markers.py _________________\ntests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n------------- generated xml file: /tmp/carr-ci-fqsv8b8i/junit.xml --------------\n=========================== short test summary info ============================\nERROR tests/audio/test_markers.py - Failed: tests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n=============================== 1 error in 0.20s ==============================="
+        },
+        {
+          "first_line": 583,
+          "last_line": 589,
+          "text": "_________________ ERROR collecting tests/audio/test_markers.py _________________\ntests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n------------- generated xml file: /tmp/carr-ci-jth8zmuq/junit.xml --------------\n=========================== short test summary info ============================\nERROR tests/audio/test_markers.py - Failed: tests/audio/test_markers.py::test_editor_request_cannot_change_an_unselected_scene_or_add_authority: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n=============================== 1 error in 0.10s ==============================="
+        }
+      ]
+    },
+    {
+      "job_id": 140990812019,
+      "platform": "windows-2022",
+      "closed_log_utf8": {
+        "sha256": "27543b516f2c35b0d36fa39e46db7aea63177bb9fb43ad9e224624208d968091",
+        "bytes": 141022
+      },
+      "actual_checkout_head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "strict_rows": [
+        {
+          "line": 461,
+          "status": "PASS",
+          "suite": "tests/audio/test_marker_consumers.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 43.2
+        },
+        {
+          "line": 531,
+          "status": "PASS",
+          "suite": "tests/audio/test_marker_consumers.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 42.41
+        }
+      ],
+      "aggregate_lines": [],
+      "installed_identity_lines": [],
+      "status": "completed",
+      "conclusion": "success",
+      "final_report": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 42.41,
+              "passed": 31,
+              "suite": "tests/audio/test_marker_consumers.py"
+            }
+          ],
+          "native_wx": {
+            "actions": 7,
+            "checks": 40,
+            "installed_identity": [
+              {
+                "declared_python_count": 388,
+                "kind": "installed_native_identity",
+                "phase": "before",
+                "status": "PASS"
+              },
+              {
+                "declared_python_count": 388,
+                "kind": "installed_native_identity",
+                "phase": "after",
+                "status": "PASS"
+              }
+            ],
+            "report": {
+              "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+              "backup_manifest_sha256": "54ecd6b613ff0d2e34cafd7a136480f08b5408d6a9a3af0f44b5ebe57e8d843a",
+              "checks": [
+                "saved baseline has no marker metadata",
+                "add: owned named controls",
+                "invalid marker position retains modal",
+                "marker numeric field keeps native focus",
+                "add: exact native result",
+                "add: modal Destroy acknowledged",
+                "native add uses one saved draft revision",
+                "edit: owned named controls",
+                "edit: exact native result",
+                "edit: modal Destroy acknowledged",
+                "native edit retains marker identity and one revision",
+                "no-op: owned named controls",
+                "no-op: exact native result",
+                "no-op: modal Destroy acknowledged",
+                "native no-op keeps saved bytes and history",
+                "cancel: owned named controls",
+                "cancel: exact native result",
+                "cancel: modal Destroy acknowledged",
+                "native cancel keeps saved bytes and history",
+                "remove-no: owned named controls",
+                "remove-no: native question defaults to No",
+                "remove-no: explicit native answer",
+                "remove-no: exact native result",
+                "remove-no: modal Destroy acknowledged",
+                "native No keeps saved bytes and history",
+                "remove-yes: owned named controls",
+                "remove-yes: native question defaults to No",
+                "remove-yes: explicit native answer",
+                "remove-yes: exact native result",
+                "remove-yes: modal Destroy acknowledged",
+                "native Yes removes only marker metadata",
+                "normal undo restores the saved marker",
+                "read-only backup verification preserves source project",
+                "complete library restore preserves marker plan and history",
+                "restored: owned named controls",
+                "restored: exact native result",
+                "restored: modal Destroy acknowledged",
+                "restored native form preserves selected marker",
+                "restored current draft undo and redo remain valid",
+                "parent Destroy event and HWND closure acknowledged"
+              ],
+              "desktop_worker_dispatch": "NOT_RUN",
+              "history_entries": 2,
+              "manual_nvda": "NOT_RUN",
+              "native_dialogs": 7,
+              "native_file_picker": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "playback_device_acceptance": "NOT_RUN",
+              "saved_project_sha256": "50ea24f0d54b77c41d841eab9c7d1c4482f44786c62dbdf4da42423728321f88",
+              "status": "PASS",
+              "synthetic_content": true
+            }
+          },
+          "selected_ffmpeg": {
+            "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+            "directory": "D:\\a\\_temp\\carr-current-crossfade-f05764155b35474385920e563f093a9e\\audio-runtime",
+            "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+            "native_validation_keys": [
+              "filter_count",
+              "helpers",
+              "license_report",
+              "platform",
+              "required_filters",
+              "status",
+              "version"
+            ],
+            "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+            "status": "PASS"
+          },
+          "source": [
+            {
+              "elapsed_seconds": 43.2,
+              "passed": 31,
+              "suite": "tests/audio/test_marker_consumers.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15265165136,
+      "name": "carr-canonical-markers-portable-ubuntu-24.04-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+      "bytes": 24363,
+      "digest": "sha256:2d583298e0162210613f5a333e25ce89aff017d93d616c87cb8b85a3346ab1f1",
+      "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "run": 46148873115,
+      "expired": false
+    },
+    {
+      "id": 15264723781,
+      "name": "carr-canonical-markers-native-windows-2022-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+      "bytes": 29204,
+      "digest": "sha256:a8369e6c170d9ad8e2fb5cc8399f35fb0ace6521e055e699bdb8e3b868912a18",
+      "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "run": 46148873115,
+      "expired": false
+    },
+    {
+      "id": 15264318700,
+      "name": "carr-canonical-markers-portable-windows-2022-02492a699acde18be60b6b23f9b21ff175a2c966-1",
+      "bytes": 24467,
+      "digest": "sha256:c0b815209cd3ac2e0a89bf48f6eda530fda642dcbb25b3c03fa118617c38efc9",
+      "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+      "run": 46148873115,
+      "expired": false
+    }
+  ],
+  "overall_verdict": "FAIL",
+  "interpretation": {
+    "portable_domain": "NOT_COLLECTED in all four source/installed OS invocations; the JUnit one error is a collection error, not one of the 60 domain cases.",
+    "portable_ui": "All38 cases PASS independently in source and installed modes on both OS.",
+    "native_consumers": "Actual Windows FFmpeg source31 and isolated installed31 PASS, including root's current preview compatibility cases.",
+    "native_forms": "All40 named checks across seven actual forms PASS.",
+    "no_transfer": "The successful native/UI outcomes do not qualify the uncollected60 domain cases, a corrected source head or physical audio/NVDA/keyboard."
+  },
+  "proposed_fixture_only_fix": {
+    "test": "79af814f76b2806369176dafb1a16213b826a03a",
+    "workflow": "7dba25df6f58ee42eee84bbc2fa079049f813ca7",
+    "peer": "76a501e48b6bd9defc08a56e7347a49bb3edc134",
+    "status": "STATIC_NOT_RUN"
+  },
+  "refs_mutated": false
+}

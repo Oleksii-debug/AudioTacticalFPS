@@ -1,0 +1,73 @@
+{
+  "schema": "carr-current-chm-diagnostic-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+    "parent": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1575,
+    "live_changes": 15,
+    "records": 16,
+    "changed_paths": 31,
+    "manifest": "0b2b06ff0643ce92d1c2ef235af9064da4de74af",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "component": "d5bd6117415666d0731ca66c56cba4f5b74139cc",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "938dedd0e9b84c9128dbcd0dab37d13dd4b2391d",
+      "sha": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+      "utf8": {
+        "bytes": 42273,
+        "sha256": "0e7743b3068f922729ceb12a02934f42a95bdd0764accb3bee3db38728b1489a"
+      },
+      "operations": [
+        {
+          "from": "def qualify(args, report):\n",
+          "to": "def diagnose_chm_failure(error, root, calibre, selected, selected_before,\n                         acceptance, manifest, broker, observer, report):\n    \"\"\"Capture a fresh fixed CHM command only after the observed failed family.\"\"\"\n    from carr_library.audio.capture_process import run_process, wait_for_cleanup\n    from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending\n    from carr_library.audio.jobs import file_identity, regular_file, verified_reader\n    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage\n    from carr_library.conversion.models import ConversionBudget, ConversionError\n    from carr_library.operations.models import ResourceRequest\n    expected = ('The existing document reader could not produce a complete derivative. '\n                'ConversionUnavailable: Selected Calibre could not convert this '\n                'unprotected document (exit 1).')\n    failed = [row for row in observer.rows if row['phase'] == 'calibre_eight']\n    if (type(error) is not ConversionError or str(error) != expected\n            or report.get('stage') != 'calibre_eight' or len(failed) != 3\n            or [row['process'].returncode for row in failed] != [0, 0, 2]):\n        return\n    diagnostic = dict(schema='carr-current-chm-failure-diagnostic/1', status='RUNNING',\n        scope='CI_ONLY_FRESH_DIAGNOSTIC_ORIGINAL_FAILURE_RETAINED',\n        original_owner_count=len(observer.rows), timeout_seconds=120,\n        original_result_unchanged=True, qualification='NOT_QUALIFIED')\n    report['chm_failure_diagnostic'] = diagnostic\n    observer.settle()\n    diagnostic['original_owners_settled_before_diagnostic'] = True\n    deadline = time.monotonic() + 120\n    def remaining():\n        value = deadline - time.monotonic()\n        if value <= .05:\n            raise TimeoutError('The fixed CHM diagnostic exhausted its 120-second allowance.')\n        return value\n    def current():\n        remaining()\n        return False\n    rows, manifest_hash = acceptance.fixtures(manifest)\n    require(tuple(row['format'] for row, _ in rows) == FORMATS,\n            'The original eight-format fixture inventory changed.')\n    row, original = rows[2]\n    raw, original_before = read_file(original, MAX_SOURCE_BYTES)\n    require(row['format'] == '.chm' and original_before['sha256'] == row['sha256']\n            == report['runtime_inputs_before']['inputs']['putty.chm']['sha256'],\n            'The diagnostic must retain the exact selected public CHM.')\n    require(selected.snapshot(cancelled=current) == selected_before,\n            'Selected Calibre core changed before failure diagnostics.')\n    stage = root / 'failed-chm-diagnostic'\n    stage.mkdir(mode=0o700)\n    directory(stage)\n    source, output = stage / 'source.chm', stage / 'calibre-reading.txt'\n    write_new(source, raw)\n    source_before = read_file(source, MAX_SOURCE_BYTES)[1]\n    private = stage / 'calibre-private'\n    private.mkdir(mode=0o700)\n    for name in ('home', 'config', 'cache', 'temporary'):\n        (private / name).mkdir(mode=0o700)\n    arguments = [str(calibre), str(source), str(output), '--txt-output-encoding=utf-8',\n                 '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0']\n    environment = _environment(private, calibre.parent)\n    budget = ConversionBudget()\n    stage_limit = budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES\n    diagnostic.update(fixture_inventory_sha256=manifest_hash,\n        source_bytes=len(raw), source_sha256=source_before['sha256'],\n        arguments=['ebook-convert.exe', 'source.chm', 'calibre-reading.txt', *arguments[3:]],\n        environment='CURRENT_CALIBRE_PRIVATE_ENVIRONMENT',\n        stage_limit_bytes=stage_limit, text_limit_bytes=budget.max_text_bytes,\n        stream_limit_bytes=MAX_LOG_BYTES, printed_prefix_bytes_per_stream=4096)\n    request = ResourceRequest(cpu_slots=2, memory_bytes=3 * 1024**3,\n                              disk_path=stage, disk_bytes=stage_limit)\n    with broker.reserve(request, operation_id='selected-diagnostic:chm',\n                        timeout=min(60, remaining())) as lease:\n        def check():\n            if lease.cancelled():\n                return True\n            remaining()\n            _stage_usage(stage, stage_limit, deadline)\n            if os.path.lexists(output) and regular_file(output).st_size > budget.max_text_bytes:\n                raise ConversionError('Selected Calibre output exceeded its text budget.')\n            return False\n        with verified_reader(source, expected_identity=file_identity(regular_file(source))):\n            observer.phase = 'diagnostic_chm'\n            try:\n                try:\n                    result = run_process(arguments, owned_tree=True, cwd=stage, watch=(stage,),\n                        env=environment, cancelled=check, allow_failure=True,\n                        budget=AudioBudget(timeout=remaining(), max_log_bytes=MAX_LOG_BYTES,\n                            max_output_bytes=stage_limit, max_staging_files=10000,\n                            reserve_disk_bytes=32 * 1024**2))\n                except AudioCleanupPending as cleanup:\n                    wait_for_cleanup(cleanup)\n                    raise\n            finally:\n                observer.settle()\n    diagnostic['returncode'] = result.returncode\n    diagnostic['elapsed_seconds'] = result.elapsed\n    for name in ('stdout', 'stderr'):\n        data = getattr(result, name)\n        prefix = data[:4096]\n        diagnostic[name] = dict(bytes=len(data), sha256=sha256(data).hexdigest(),\n            prefix_hex=prefix.hex(), prefix_utf8=prefix.decode('utf-8', 'replace'),\n            prefix_complete=len(data) <= 4096)\n    require(read_file(source, MAX_SOURCE_BYTES)[1] == source_before\n            and read_file(original, MAX_SOURCE_BYTES)[1] == original_before,\n            'The exact public CHM bytes changed during diagnostics.')\n    require(acceptance.fixtures(manifest)[1] == manifest_hash\n            and selected.snapshot(cancelled=current) == selected_before,\n            'Fixture inventory or selected core changed during diagnostics.')\n    if os.path.lexists(output):\n        _, found = read_file(output, budget.max_text_bytes)\n        diagnostic['output'] = dict(bytes=found['bytes'], sha256=found['sha256'])\n    diagnostic['status'] = 'CAPTURED'\n    diagnostic['all_diagnostic_owners_settled'] = all(observer.settled(row) for row in observer.rows)\n\n\ndef qualify(args, report):\n"
+        },
+        {
+          "from": "            except BaseException as error:\n                pending = error\n            finally:\n",
+          "to": "            except BaseException as error:\n                pending = error\n                try:\n                    if report.get('stage') == 'calibre_eight':\n                        diagnose_chm_failure(error, root, calibre, selected, selected_before,\n                                             acceptance, manifest, broker, observer, report)\n                except BaseException as diagnostic_error:\n                    diagnostic = report.setdefault('chm_failure_diagnostic', {})\n                    diagnostic.update(status='DIAGNOSTIC_FAILED_OR_NOT_STARTED',\n                        error_type=type(diagnostic_error).__name__,\n                        error_message=str(diagnostic_error)[:2000])\n            finally:\n"
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "eaf68c9ae34c03f51c9b0728246d84752014cfd6",
+      "sha": "f05f2c0c6af0d66094fe964a95cd80164f6ee236",
+      "utf8": {
+        "bytes": 53808,
+        "sha256": "0089d836c7548c60134f62e2a16b7b0d2299e5e39466b097c8bf4bdf6c6ae3ee"
+      },
+      "operations": [
+        {
+          "from": "938dedd0e9b84c9128dbcd0dab37d13dd4b2391d",
+          "to": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a"
+        },
+        {
+          "from": "'native_owners','leases','version_observations')",
+          "to": "'native_owners','leases','version_observations','chm_failure_diagnostic')"
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "pins": 39,
+  "origins": 30,
+  "actual_failure": "37c5c46ac0c325cc11985fbc2628e02b00eaa762",
+  "review": [
+    "The exact observed third CHM failure alone admits this diagnostic: current ConversionError message, Calibre-eight stage and the three0,0,2 original ingest returns. It is a fresh CI execution, not recovered bytes from closed original streams.",
+    "Read the original current Calibre argv, private environment, source/text/staging/log limits; the diagnostic uses those fixed choices and the exact already pinned public CHM with before/after hashes.",
+    "All original owners settle before the separately reserved diagnostic. Current run_process owned_tree and native Job/stream observer settle the new family before lease/output/report retirement. Verified original/core/helper dependencies remain unchanged.",
+    "One shared120-second diagnostic allowance fits inside the unchanged1200-second aggregate and22-minute native step; aggregate188 declared minutes remain inside195. It is not a promise that every child can consume its maximum.",
+    "Original pending conversion failure remains the final qualification. Diagnostic stdout/stderr are bounded by current adapter limit; full hashes/byte counts plus at most4096-byte prefixes are printed. No product fallback, relaxed quota or eight-format PASS is introduced.",
+    "Full2+2 forward/inverse transformations verified. The39 workflow pins and30 module origins match final R1+diagnostic source;104-case ordinary and native gate selections remain unchanged."
+  ],
+  "qualification": "Static helper/workflow review. Actual CHM cause is still unknown until the successor closes; a diagnostic success does not retroactively qualify the failed original conversion."
+}

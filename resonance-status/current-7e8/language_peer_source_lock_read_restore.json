@@ -1,0 +1,60 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "observed_at": "2026-11-28 11:50:51 UTC",
+  "scope": "Current-canonical language evidence: bounded read/publication/lock and passive complete-backup restore",
+  "canonical": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/language_qualification/evidence.py",
+      "before": null,
+      "after": "5985ded77c2ce8ecc77c2c86a6771c4024b2bf06"
+    },
+    {
+      "path": "carr-library/src/carr_library/language_qualification/backup.py",
+      "before": null,
+      "after": "52a87f1e91e7750fd7bfe458761d4d9ea35ddac7"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "after": "acc61b61d195a3894bf1cc7e67a17694c65bf899"
+    },
+    {
+      "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+      "before": "f6c94e01d61b82959209e64b9e78bd59692c74cd",
+      "after": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c"
+    }
+  ],
+  "compared_owners": {
+    "audio_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "writer_guard": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "operations_state": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "backup_files": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972"
+  },
+  "wire_comparison": {
+    "donor": "befc09f3b9ac1724baf37d1d4016bb59b27f956c",
+    "typed_block": "Exact bytes from def _fields through immediately before class EvidenceStore.",
+    "assessment_status_and_detail": "Exact bytes.",
+    "evidence_store_deltas": "Current optional_present checks, current writer before fixed namespace lock, and committed ValueError recognition only, in addition to the current IO adapter definitions."
+  },
+  "findings": [
+    "Current audio.jobs.read_json_bytes retains a bounded mutable JSON descriptor and rejects hard-link/reparse aliases and in-place changes. The new strict UTF-8 decoder preserves duplicate-key/nonfinite refusal and exact raw-byte token.",
+    "The store uses the existing library exclusive_writer before the fixed .language-evidence.lock through existing project_lock. Complete backup takes these locks in the same order and does not reacquire the outer writer.",
+    "EvidenceStore retains captured directory identities, expected exact-byte token, final post-callback token/scope verification and one current checked atomic publication. It reuses current replace_json_file/publish_noreplace without introducing a deleted state owner or alternate Win32 binding.",
+    "The original typed observation/review/snapshot semantics are preserved: imports carry no review authority, exact full-digest confirmation binds the explicit local review, recorded identities remain assertions, and the selected configuration/engine/pack/language scope controls the matrix assessment.",
+    "Current catalog changes do not modify the existing EngineVoice definition or its owner route; only the evidence-backed capability fields/filter/matrix overlay change.",
+    "The backup component accepts only state/language-qualification/evidence.json. Lock/pending names are checked but excluded from the saved payload. Entry and byte allowances are finite, and case-alias namespace refusal is explicit.",
+    "Existing complete backup includes the single typed sidecar in its common inventory, size limits, snapshot guard and validation. All old backup/publication paths remain in the same current owner.",
+    "Restoration verifies the copied private staging entry against the original manifest size/SHA before changing it. It advances dormant_through to all prior reviews, preserving those review bytes, rebinds the staged entry hash/size and checks aggregate sidecar bytes before destination creation. The original backup is not edited.",
+    "Read-only verify_backup validation does not call the dormant rewrite. Only restore_backup applies the change in its private staging tree."
+  ],
+  "limits": [
+    "This is a cooperative trusted-local writer contract, consistent with current writer_guard; it is not a hostile-filesystem transaction or reviewer authentication.",
+    "No tests/UI/native/actual language quality, current-device capability or source/installed execution is qualified by this static peer.",
+    "No donor durable_state/state_backup owner was restored."
+  ]
+}

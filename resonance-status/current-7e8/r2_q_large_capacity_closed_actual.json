@@ -1,0 +1,1562 @@
+{
+  "schema": "carr-current-q-large-capacity-closed-actual/1",
+  "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+  "status": "ALL_LARGE_JOBS_PASS_CAPACITY_PARTIAL",
+  "large_sources": [
+    {
+      "run": 46154314812,
+      "job": 141007470924,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007470924",
+      "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:22:30Z",
+      "completed_at": "2026-11-28T14:27:26Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:22:31Z",
+          "completed_at": "2026-11-28T14:22:32Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:22:32Z",
+          "completed_at": "2026-11-28T14:22:39Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:22:39Z",
+          "completed_at": "2026-11-28T14:22:40Z"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:22:40Z",
+          "completed_at": "2026-11-28T14:23:23Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:23:23Z",
+          "completed_at": "2026-11-28T14:24:11Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:24:11Z",
+          "completed_at": "2026-11-28T14:27:21Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T14:27:21Z",
+          "completed_at": "2026-11-28T14:27:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T14:27:22Z",
+          "completed_at": "2026-11-28T14:27:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T14:27:22Z",
+          "completed_at": "2026-11-28T14:27:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T14:27:24Z",
+          "completed_at": "2026-11-28T14:27:24Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 69645,
+        "sha256": "34668f5b7c4f5a61ad56cd7bf753b56092044ebda52f47419db53bd18350fe43"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 11.12
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 23.95
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 47.62
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is fc632994ab41a5880c9e9db13abcb9297e4bc06fe469ebd70cc68dfcd2329feb",
+        "Artifact carr-large-windows-2022-257-129-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5558 bytes. Artifact ID is 15267471505",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15267471505"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314812,
+      "job": 141007471165,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007471165",
+      "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:39:49Z",
+      "completed_at": "2026-11-28T14:41:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:39:49Z",
+          "completed_at": "2026-11-28T14:39:51Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:39:51Z",
+          "completed_at": "2026-11-28T14:39:55Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:39:55Z",
+          "completed_at": "2026-11-28T14:39:56Z"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:39:56Z",
+          "completed_at": "2026-11-28T14:40:11Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:40:11Z",
+          "completed_at": "2026-11-28T14:40:18Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:40:18Z",
+          "completed_at": "2026-11-28T14:41:53Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T14:41:53Z",
+          "completed_at": "2026-11-28T14:41:54Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T14:41:54Z",
+          "completed_at": "2026-11-28T14:41:54Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T14:41:54Z",
+          "completed_at": "2026-11-28T14:41:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T14:41:54Z",
+          "completed_at": "2026-11-28T14:41:55Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 71727,
+        "sha256": "4d28e675dd7e64bfe3f8d582c758c2d00936d34a2a4022d6a88ac21f56ad7f19"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.96
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 4.74
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 6.43
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is 503a2e33ce149713ab1f0d7ca2864c13796609632245cc995f6260901da02364",
+        "Artifact carr-large-ubuntu-24.04-257-129-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5553 bytes. Artifact ID is 15267826319",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15267826319"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314812,
+      "job": 141007471172,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007471172",
+      "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:32:43Z",
+      "completed_at": "2026-11-28T14:33:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:32:44Z",
+          "completed_at": "2026-11-28T14:32:46Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:32:46Z",
+          "completed_at": "2026-11-28T14:32:51Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:32:51Z",
+          "completed_at": "2026-11-28T14:32:51Z"
+        },
+        {
+          "name": "Install the current portable wheel and exact declared test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:32:51Z",
+          "completed_at": "2026-11-28T14:33:08Z"
+        },
+        {
+          "name": "Require installed historical archive, current migration and admission contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:33:08Z",
+          "completed_at": "2026-11-28T14:33:11Z"
+        },
+        {
+          "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:33:11Z",
+          "completed_at": "2026-11-28T14:33:49Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T14:33:49Z",
+          "completed_at": "2026-11-28T14:33:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T14:33:51Z",
+          "completed_at": "2026-11-28T14:33:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T14:33:51Z",
+          "completed_at": "2026-11-28T14:33:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T14:33:51Z",
+          "completed_at": "2026-11-28T14:33:51Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 68654,
+        "sha256": "7cb086f07ec0280a6da33263d273afbf42c7ff7da76183ed8a7aa71386dc43ed"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.98
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.98
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [
+        {
+          "status": "PASS",
+          "fixture": "physically_written_pcm16",
+          "bytes": 537919532,
+          "frames": 268959744,
+          "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+          "selected_mib": 513,
+          "required_free_bytes": 6450839904,
+          "observed_initial_free_bytes": 94024634368,
+          "phases_seconds": {
+            "create_empty_base": 0.029,
+            "write_physical_pcm": 1.339,
+            "hash_original": 0.35,
+            "verify_actual_historical_backup": 1.414,
+            "restore_inert_history": 4.059,
+            "review_retained_history": 1.428,
+            "import_current_managed_queue": 5.59,
+            "verify_current_queue": 0.703,
+            "complete_backup": 11.537,
+            "verify_complete_backup": 3.539,
+            "restore_complete_under_new_root": 6.686,
+            "review_relocated_queue": 0.716,
+            "hash_final_retained_pcm": 0.358
+          },
+          "checks": [
+            "restore leaves historical queue inactive",
+            "restore preserves exact old queue bytes",
+            "actual retained historical input exceeds 512 MiB",
+            "saved order and historical coordinate survive explicit import",
+            "old controls and device do not become current settings",
+            "current project retains exact raw provenance",
+            "current PCM is a separate unaliased retained file",
+            "relocated managed queue preserves exact typed state",
+            "relocated project preserves original provenance bytes",
+            "relocated history preserves raw queue independently",
+            "relocated PCM matches every original byte"
+          ],
+          "historical_backup": "PASS",
+          "explicit_current_import": "PASS",
+          "complete_rebackup": "PASS",
+          "actual_audio_output": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "four_gib_capacity": "NOT_RUN"
+        }
+      ],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is 36c72e006b9d49daec5b17674989e39d91f542cabeacaadf07b475e00b9eb557",
+        "Artifact carr-legacy-queue-ubuntu-24.04-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5185 bytes. Artifact ID is 15266978177",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15266978177"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314812,
+      "job": 141007471174,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007471174",
+      "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:33:10Z",
+      "completed_at": "2026-11-28T15:03:59Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:33:10Z",
+          "completed_at": "2026-11-28T14:33:11Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:33:11Z",
+          "completed_at": "2026-11-28T14:33:18Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:33:18Z",
+          "completed_at": "2026-11-28T14:33:18Z"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:33:18Z",
+          "completed_at": "2026-11-28T14:34:00Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:34:00Z",
+          "completed_at": "2026-11-28T14:34:48Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:34:48Z",
+          "completed_at": "2026-11-28T15:03:54Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:03:54Z",
+          "completed_at": "2026-11-28T15:03:55Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T15:03:55Z",
+          "completed_at": "2026-11-28T15:03:55Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T15:03:55Z",
+          "completed_at": "2026-11-28T15:03:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T15:03:58Z",
+          "completed_at": "2026-11-28T15:03:58Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 69659,
+        "sha256": "f1f0e80b72eb2be0a9a8a78af541d47bdfea69957670184fd11a90eade8908d6"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 10.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.44
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 24.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 47.86
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is 82bcb3362441bcaf409e510409038df4b1a056bfa29f24c365dd236b806a90e0",
+        "Artifact carr-large-windows-2022-2048-2048-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5579 bytes. Artifact ID is 15268421445",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15268421445"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314812,
+      "job": 141007471178,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007471178",
+      "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:49:51Z",
+      "completed_at": "2026-11-28T15:11:53Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:49:51Z",
+          "completed_at": "2026-11-28T14:49:52Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:49:52Z",
+          "completed_at": "2026-11-28T14:49:54Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:49:54Z",
+          "completed_at": "2026-11-28T14:49:54Z"
+        },
+        {
+          "name": "Install exact portable package without model payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:49:54Z",
+          "completed_at": "2026-11-28T14:50:14Z"
+        },
+        {
+          "name": "Require profile, backup, parser and real fixture contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:50:14Z",
+          "completed_at": "2026-11-28T14:50:26Z"
+        },
+        {
+          "name": "Execute actual retained bytes and current owned import recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:50:26Z",
+          "completed_at": "2026-11-28T15:11:50Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:11:50Z",
+          "completed_at": "2026-11-28T15:11:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T15:11:51Z",
+          "completed_at": "2026-11-28T15:11:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T15:11:51Z",
+          "completed_at": "2026-11-28T15:11:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T15:11:52Z",
+          "completed_at": "2026-11-28T15:11:52Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 71721,
+        "sha256": "149dae530b01fd8d2a74553696e2cd37db917810e0d90ab4766e5d57cd2b63c0"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 5.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 6.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.71
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 11.96
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is 7f1d3072a5034fb95f714738005be03f997fbfa7576ebafad5423577d03dc435",
+        "Artifact carr-large-ubuntu-24.04-2048-2048-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5553 bytes. Artifact ID is 15268538247",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15268538247"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314812,
+      "job": 141007471227,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/job/141007471227",
+      "name": "windows-2022 actual 513 MiB legacy playback queue",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T15:00:56Z",
+      "completed_at": "2026-11-28T15:03:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T15:00:57Z",
+          "completed_at": "2026-11-28T15:00:58Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T15:00:58Z",
+          "completed_at": "2026-11-28T15:01:06Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T15:01:06Z",
+          "completed_at": "2026-11-28T15:01:06Z"
+        },
+        {
+          "name": "Install the current portable wheel and exact declared test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T15:01:06Z",
+          "completed_at": "2026-11-28T15:01:46Z"
+        },
+        {
+          "name": "Require installed historical archive, current migration and admission contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T15:01:46Z",
+          "completed_at": "2026-11-28T15:02:14Z"
+        },
+        {
+          "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T15:02:14Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:06Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-28T15:03:06Z",
+          "completed_at": "2026-11-28T15:03:06Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-28T15:03:06Z",
+          "completed_at": "2026-11-28T15:03:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-28T15:03:08Z",
+          "completed_at": "2026-11-28T15:03:08Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 66558,
+        "sha256": "a07e714ba787383b2af88b45247f0abfbdbd88fe1f27f1541c5a914c091ee1bd"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 13.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_legacy_playlist.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 27.91
+        }
+      ],
+      "complete": [
+        "Required suites complete: 4; passed=4; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [
+        {
+          "status": "PASS",
+          "fixture": "physically_written_pcm16",
+          "bytes": 537919532,
+          "frames": 268959744,
+          "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+          "selected_mib": 513,
+          "required_free_bytes": 6450839904,
+          "observed_initial_free_bytes": 236034457600,
+          "phases_seconds": {
+            "create_empty_base": 0.093,
+            "write_physical_pcm": 2.032,
+            "hash_original": 0.437,
+            "verify_actual_historical_backup": 1.813,
+            "restore_inert_history": 5.531,
+            "review_retained_history": 1.875,
+            "import_current_managed_queue": 8.5,
+            "verify_current_queue": 0.906,
+            "complete_backup": 14.969,
+            "verify_complete_backup": 4.547,
+            "restore_complete_under_new_root": 8.344,
+            "review_relocated_queue": 0.906,
+            "hash_final_retained_pcm": 0.438
+          },
+          "checks": [
+            "restore leaves historical queue inactive",
+            "restore preserves exact old queue bytes",
+            "actual retained historical input exceeds 512 MiB",
+            "saved order and historical coordinate survive explicit import",
+            "old controls and device do not become current settings",
+            "current project retains exact raw provenance",
+            "current PCM is a separate unaliased retained file",
+            "relocated managed queue preserves exact typed state",
+            "relocated project preserves original provenance bytes",
+            "relocated history preserves raw queue independently",
+            "relocated PCM matches every original byte"
+          ],
+          "historical_backup": "PASS",
+          "explicit_current_import": "PASS",
+          "complete_rebackup": "PASS",
+          "actual_audio_output": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "four_gib_capacity": "NOT_RUN"
+        }
+      ],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is ae1c96e175113c6dcd0f2a097f833e9d8702fe41c93c1b76a0bf760763d3e092",
+        "Artifact carr-legacy-queue-windows-2022-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 5263 bytes. Artifact ID is 15268317511",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314812/artifacts/15268317511"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    }
+  ],
+  "capacity_closed": [
+    {
+      "run": 46154314805,
+      "job": 141007470872,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/job/141007470872",
+      "name": "ubuntu-24.04 actual corpus source 19 and installed 19",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:31:41Z",
+      "completed_at": "2026-11-28T14:32:41Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T14:31:42Z",
+          "completed_at": "2026-11-28T14:31:45Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T14:31:45Z",
+          "completed_at": "2026-11-28T14:31:51Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T14:31:51Z",
+          "completed_at": "2026-11-28T14:31:51Z"
+        },
+        {
+          "name": "Bind reviewed source, complete test inventories and actual event tree",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T14:31:51Z",
+          "completed_at": "2026-11-28T14:31:55Z"
+        },
+        {
+          "name": "Build, verify and install one exact application wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T14:31:55Z",
+          "completed_at": "2026-11-28T14:32:17Z"
+        },
+        {
+          "name": "Execute both complete source modules and 19 cases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T14:32:17Z",
+          "completed_at": "2026-11-28T14:32:26Z"
+        },
+        {
+          "name": "Execute both complete isolated installed modules and 19 cases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T14:32:26Z",
+          "completed_at": "2026-11-28T14:32:34Z"
+        },
+        {
+          "name": "Require exact case rows and unchanged whole installed payload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T14:32:34Z",
+          "completed_at": "2026-11-28T14:32:35Z"
+        },
+        {
+          "name": "Retain only bounded public contract evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-28T14:32:35Z",
+          "completed_at": "2026-11-28T14:32:35Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-28T14:32:35Z",
+          "completed_at": "2026-11-28T14:32:37Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-28T14:32:37Z",
+          "completed_at": "2026-11-28T14:32:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-11-28T14:32:37Z",
+          "completed_at": "2026-11-28T14:32:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-11-28T14:32:37Z",
+          "completed_at": "2026-11-28T14:32:37Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 245422,
+        "sha256": "13cf94217d0d2cfb472ad48a25ffc00b07e5bea13825f3dd3839724b403bf95b"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 8.68
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 8.04
+        }
+      ],
+      "complete": [
+        "Required suites complete: 2; passed=2; failed=0",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [
+        {
+          "cases": 19,
+          "functions": 10,
+          "pins": 25,
+          "status": "PASS",
+          "wholes": 2
+        }
+      ],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is daf32bef15a192e7af141bf7a02d5d2431ed81ccb03c4d0724ac8084296c46c6",
+        "Artifact carr-capacity-contracts-ubuntu-24.04-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 126601 bytes. Artifact ID is 15267042827",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/artifacts/15267042827"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314805,
+      "job": 141007471063,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/job/141007471063",
+      "name": "windows-2022 actual corpus source 19 and installed 19",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T15:02:32Z",
+      "completed_at": "2026-11-28T15:07:04Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T15:02:33Z",
+          "completed_at": "2026-11-28T15:02:34Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T15:02:34Z",
+          "completed_at": "2026-11-28T15:02:45Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T15:02:45Z",
+          "completed_at": "2026-11-28T15:02:45Z"
+        },
+        {
+          "name": "Bind reviewed source, complete test inventories and actual event tree",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T15:02:45Z",
+          "completed_at": "2026-11-28T15:03:08Z"
+        },
+        {
+          "name": "Build, verify and install one exact application wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T15:03:08Z",
+          "completed_at": "2026-11-28T15:05:11Z"
+        },
+        {
+          "name": "Execute both complete source modules and 19 cases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T15:05:11Z",
+          "completed_at": "2026-11-28T15:05:42Z"
+        },
+        {
+          "name": "Execute both complete isolated installed modules and 19 cases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:05:42Z",
+          "completed_at": "2026-11-28T15:06:13Z"
+        },
+        {
+          "name": "Require exact case rows and unchanged whole installed payload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T15:06:13Z",
+          "completed_at": "2026-11-28T15:07:00Z"
+        },
+        {
+          "name": "Retain only bounded public contract evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-28T15:07:00Z",
+          "completed_at": "2026-11-28T15:07:00Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-28T15:07:00Z",
+          "completed_at": "2026-11-28T15:07:01Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-28T15:07:01Z",
+          "completed_at": "2026-11-28T15:07:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-11-28T15:07:01Z",
+          "completed_at": "2026-11-28T15:07:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-11-28T15:07:03Z",
+          "completed_at": "2026-11-28T15:07:03Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 243321,
+        "sha256": "631e4a2a7595f647957a4468bef147a7970a4a3b1384095895103a643f7398b9"
+      },
+      "rows": [
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 30.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 30.76
+        }
+      ],
+      "complete": [
+        "Required suites complete: 2; passed=2; failed=0",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "identities": [
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 396 declared Python files"
+      ],
+      "actual": [
+        {
+          "cases": 19,
+          "functions": 10,
+          "pins": 25,
+          "status": "PASS",
+          "wholes": 2
+        }
+      ],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is 4dac73b0ac5159a795aa0f407509f99922a47bb8f6ee4d8efa8fdae0f4161c7c",
+        "Artifact carr-capacity-contracts-windows-2022-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 121622 bytes. Artifact ID is 15268487648",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/artifacts/15268487648"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    },
+    {
+      "run": 46154314805,
+      "job": 141019249567,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/job/141019249567",
+      "name": "1000 retained books and 20 actual segments per book",
+      "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+      "conclusion": "success",
+      "started_at": "2026-11-28T15:17:38Z",
+      "completed_at": "2026-11-28T15:18:35Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T15:17:39Z",
+          "completed_at": "2026-11-28T15:17:40Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T15:17:40Z",
+          "completed_at": "2026-11-28T15:17:45Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T15:17:45Z",
+          "completed_at": "2026-11-28T15:17:45Z"
+        },
+        {
+          "name": "Bind reviewed source, complete test inventories and actual event tree",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T15:17:45Z",
+          "completed_at": "2026-11-28T15:17:48Z"
+        },
+        {
+          "name": "Build, verify and install one exact application wheel",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T15:17:48Z",
+          "completed_at": "2026-11-28T15:18:09Z"
+        },
+        {
+          "name": "Measure every actual result and complete independent restore",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T15:18:09Z",
+          "completed_at": "2026-11-28T15:18:33Z"
+        },
+        {
+          "name": "Require actual counts, observed page and latency rows, and complete backup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:18:33Z",
+          "completed_at": "2026-11-28T15:18:33Z"
+        },
+        {
+          "name": "Preserve bounded actual measurement and proof metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T15:18:33Z",
+          "completed_at": "2026-11-28T15:18:33Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-28T15:18:33Z",
+          "completed_at": "2026-11-28T15:18:34Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-28T15:18:34Z",
+          "completed_at": "2026-11-28T15:18:34Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-28T15:18:34Z",
+          "completed_at": "2026-11-28T15:18:34Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-28T15:18:34Z",
+          "completed_at": "2026-11-28T15:18:34Z"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 211586,
+        "sha256": "151cad88eea32b305d3054335fd81e5b7ecf804b7e87ecfd094c51c4a8c3cc59"
+      },
+      "rows": [],
+      "complete": [],
+      "identities": [],
+      "actual": [
+        {
+          "cases": 19,
+          "functions": 10,
+          "pins": 25,
+          "status": "PASS",
+          "wholes": 2
+        },
+        {
+          "phase": "fixture-construction",
+          "books": 250,
+          "requested_books": 1000,
+          "seconds": 0.3317818670000179
+        },
+        {
+          "phase": "fixture-construction",
+          "books": 500,
+          "requested_books": 1000,
+          "seconds": 0.6722646820001046
+        },
+        {
+          "phase": "fixture-construction",
+          "books": 750,
+          "requested_books": 1000,
+          "seconds": 1.0260154770001009
+        },
+        {
+          "phase": "fixture-construction",
+          "books": 1000,
+          "requested_books": 1000,
+          "seconds": 1.3881558059999861
+        },
+        {
+          "phase": "exact-result-pages",
+          "pages": 41,
+          "exact_hits": 1000,
+          "requested_books": 1000
+        },
+        {
+          "phase": "public-import-sampling",
+          "observations": 12
+        },
+        {
+          "phase": "actual-worker-cancellation-and-recovery"
+        },
+        {
+          "phase": "complete-library-backup"
+        },
+        {
+          "phase": "complete-library-verify"
+        },
+        {
+          "phase": "complete-library-restore"
+        },
+        {
+          "status": "PASS",
+          "evidence": "/home/runner/work/_temp/carr-capacity-1000-20/library-corpus.json",
+          "books": 1000,
+          "segments": 20000,
+          "result_pages": 41
+        }
+      ],
+      "errors": [],
+      "artifact_lines": [
+        "SHA256 digest of uploaded artifact is a71d8b30735102c031d89a835276bb0b41704c33729de8921f92c60290204b32",
+        "Artifact carr-capacity-1000-x-20-ded6492869b16bc0c64a5bdd581384de09f3a6b3-1 has been successfully uploaded! Final size is 129205 bytes. Artifact ID is 15268723518",
+        "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154314805/artifacts/15268723518"
+      ],
+      "stdout_parser": "Timestamp and ANSI stripped; echoed Run groups excluded; exact strict result rows; balanced complete JSON objects only."
+    }
+  ],
+  "producer": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+  "qualification": [
+    "All six large-source jobs closedSUCCESS:257MiB TXT/129MiB PDF and2048MiB TXT/PDF on eachOS, plus513MiB legacy playback on eachOS. Exact actual-size steps and zero exits are recorded; report JSON was artifact-only and is not claimed as read here.",
+    "Both legacy jobs print actual537919532-byte fixture and eleven checks. Their audio-output/NVDA/fourGiB qualifications remain as emitted.",
+    "Both capacity portable jobs passed19 source+19 installed. The actual1000-book/20000-segment profile completed with41result-page requests and the required complete backup/verify/independent restore phases.",
+    "The10000-book/200000-segment,50000-book/1M and50000-book/2M profile jobs remain pending. No transfer of1k success to those scales.",
+    "Neither Q actual-size report details nor unprinted P50/P95/RAM/disk values are invented. Successor large-source bounded report projection is peer-reviewed separately.",
+    "No later source automatically inherits this installed-package qualification."
+  ]
+}

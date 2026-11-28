@@ -1,0 +1,45 @@
+{
+  "schema": "carr-peer-current-remote-stt-workflow/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-remote-stt.yml",
+    "git_blob": "1fde6331e885c225c422fc7a1036da31d86a080c",
+    "new_file": true,
+    "seed": "babbcb313173163f078898431093afe08dcc7b65"
+  },
+  "component": "77e690503b38e19c59ff5f5e686044bd3121ce30",
+  "checks": {
+    "exact_24_operation_forward_inverse": true,
+    "all_50_pins_match_N_plus_accepted_STT_component": true,
+    "actual_test_function_names_read": 162,
+    "whole_modules": 13,
+    "cases_per_mode": 281,
+    "expected": {
+      "tests/test_remote_transcription_provider.py": 37,
+      "tests/test_remote_transcription_service.py": 52,
+      "tests/test_remote_transcription_worker.py": 16,
+      "tests/ui/test_remote_transcription.py": 22,
+      "tests/e2e/test_provider_gateway.py": 18,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/e2e/test_provider_transport_boundaries.py": 11,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/test_transcription_service.py": 49,
+      "tests/storage/test_transcription_backup.py": 27,
+      "tests/test_transcription_exports.py": 12,
+      "tests/ui/test_transcription_dialog.py": 28,
+      "tests/ui/test_api_connections.py": 5
+    },
+    "source_and_installed_argv_order_exact": true,
+    "qualified_test_package_and_companion_pins": true,
+    "unchanged_current_runner": "a384145f94331dc4571c3c7c59c625618f91e62c"
+  },
+  "findings": [
+    "The AST preflight includes top-level test functions and methods of top-level unittest classes, matching the actual162 declared names in all13 immutable source modules.",
+    "The existing current runner keeps -I/-B installed mode, importlib collection, full declared-package byte identity and offline policy. New tests use qualified tests.* imports and the pinned inert fixture; no new executor or loopback authority is introduced.",
+    "Exact strict rows require every whole and case count, zero failure/skip, one13-suite aggregate and13 installed identity rows. Source pins and all declared packaged Python bytes are verified again after both modes.",
+    "Both modes are serial with the unchanged600-second per-whole bound.13*600=7800seconds fits each8100second phase; explicit305minutes of stages fit the310minute job.",
+    "Checkout/setup/runtime/upload and seven closed report paths inherit the accepted template; the paid provider, production TLS, recognition quality, native UI and NVDA remain explicitly unqualified."
+  ],
+  "limits": "Static text/API/inverse review only. No Python/YAML parser, pytest, actual provider or native execution is claimed."
+}

@@ -11,16 +11,19 @@ another provider framework, job store or source reader.
 AI and API connections now offers both Google Basic v2 and Advanced v3.
 Basic v2 retains its exact profile fields, request hash shape, endpoint and API
 key flow. Advanced v3 requires a numeric Google Cloud project number, an
-explicit location, the installed `general/nmt` model, and a short-lived OAuth
-access token obtained by the operator through their authorized IAM/ADC setup.
-The fixed authority is `https://translation.googleapis.com`.
+explicit location, the installed `general/nmt` model, and an explicitly
+configured OAuth credential. The original operator-supplied access-token route
+remains available: provide the real future expiry with an explicit UTC offset.
+An existing authorized Google Desktop app refresh grant can also be configured
+through **Google token renewal**. The fixed translation authority remains
+`https://translation.googleapis.com`.
 
 The application does not discover ADC files, read service-account JSON keys,
-run gcloud, exchange refresh tokens or refresh OAuth credentials automatically.
-The operator supplies the actual future expiry with an explicit UTC offset.
-The bounded token/expiry/endpoint record is stored only in Windows Credential
-Manager. Public profile JSON, job checkpoints, backups, exports and diagnostics
-contain neither the token nor the record. API keys are rejected for v3.
+run gcloud, start a browser sign-in or obtain authorization on the operator's
+behalf. The bounded endpoint-bound credential record is stored only in Windows
+Credential Manager, within its existing 2,400-byte limit. Public profile JSON,
+job checkpoints, backups, exports and diagnostics contain neither the token nor
+the grant. API keys are rejected for v3.
 
 Ordinary credential replacement receives a new opaque reference and invalidates
 previous remote approval bindings. Explicit same-account renewal is available
@@ -36,6 +39,57 @@ requires a separate preview and exact-data approval, with a finite integer
 reservation budget. The UI rechecks the selected account, text, glossary,
 language pair, title, price input, budget and library after the native approval
 dialog returns.
+
+## Explicit Desktop grant renewal
+
+Select an existing Advanced v3 profile in **AI and API connections**, then choose
+**Google token renewal**. Enter the client ID and refresh token from an already
+authorized Google Desktop app grant, with the client secret if that registered
+client uses one. The secret and refresh-token fields are masked and cleared when
+the form closes. The form neither reads a saved secret nor contacts Google.
+
+The confirmation defaults to No. **I confirm this is the same account; preserve
+exact existing approvals** starts unchecked and is available only for a
+connected profile. Leaving it unchecked creates a fresh opaque credential
+reference and requires fresh approval for saved work. Checking it is an explicit
+operator statement about the same account; an opaque grant does not establish
+the principal locally. Both native confirmation boundaries and the final
+profile publication recheck the current library, root identity and selected
+profile. An ambiguous same-account vault write is retained for review; it is
+not rolled back or repeated automatically.
+
+Only a later explicitly authorized job can exchange the grant. The current
+gateway validates the exact request and reserves its existing durable budget
+before opening the vault. It sends one typed form request to
+`https://oauth2.googleapis.com/token` with
+`grant_type=refresh_token`, the client ID, refresh token and optional
+client secret. Source text, document paths and translation task data are absent
+from that request. The token response is bounded to 32 KiB and must describe a
+usable Bearer token; a changed refresh grant, unsupported scope, invalid expiry
+or unrequested token type requires explicit reconnection.
+
+The same original 120-second elapsed deadline covers reservation, vault access,
+any token exchange and the translation call. Every existing blocking network
+boundary rechecks it; a successful refresh does not start another 120 seconds.
+The transport retains its current synchronous OS DNS primitive, address scope,
+verified TLS hostname/certificates, bounded response, no proxy, no redirects and
+no automatic retry. This is not a claim that OS DNS is independently
+interruptible.
+
+Access tokens remain only in the current gateway's memory, with at most sixteen
+entries. Every use freshly reads the selected vault record; a changed or missing
+grant cannot borrow a cached token. Both wall-clock expiry and monotonic expiry
+must retain a sixty-second margin. Near-expiry tokens can be renewed once for a
+new authorized operation; a backward wall-clock change does not prolong the
+monotonic lifetime. The existing manual-token route never performs a refresh
+exchange.
+
+A failed renewal happens before the paid translation send and leaves an
+explicit unsent ledger result. An already accepted chunk remains retained.
+After explicit same-account reconnection, the existing durable translation
+workflow may resume the exact unsent chunk. An uncertain translation request
+still cannot be resent or made retryable by refreshing a token, restarting the
+gateway or replacing credentials.
 
 ## Advanced v3 behavior
 
@@ -105,6 +159,9 @@ v2 results remain attributed to their prior exact source.
 
 Required portable/source and installed-wheel gates:
 
+- `tests/test_google_oauth_refresh.py` and `tests/ui/test_google_oauth_refresh.py`
+  (97 new portable cases; actual profile/ledger/transport code with controlled
+  HTTP and native controls, with no real Google call).
 - `tests/e2e/test_google_translation_gateway.py` (existing Basic v2 boundary).
 - `tests/e2e/test_google_translation_v3.py`.
 - `tests/assistant/test_translation.py` (existing durable Basic v2 jobs).
@@ -127,6 +184,8 @@ acceptance evidence. No real account was contacted during source preparation.
 
 ## Primary protocol references
 
+- [Google Desktop app offline access and refresh](https://developers.google.com/identity/protocols/oauth2/native-app#offline):
+  explicit Desktop client refresh grant and fixed token endpoint.
 - [Cloud Translation authentication](https://docs.cloud.google.com/translate/docs/authentication):
   Advanced v3 uses OAuth/IAM and does not support API keys.
 - [Translate text](https://docs.cloud.google.com/translate/docs/translate-text):
@@ -139,5 +198,5 @@ acceptance evidence. No real account was contacted during source preparation.
   reported numeric-project model and directional language metadata.
 
 No new third-party runtime dependency or package inventory entry is needed:
-all product changes extend already packaged modules; the HTTP/vault code uses
+all product modules stay in already declared packages; the HTTP/vault code uses
 the existing standard-library implementation.

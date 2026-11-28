@@ -1,0 +1,112 @@
+{
+  "schema": "carr-current-google-v3-expiry-fixture-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "component": "8ac1df1cd5a71eec1b8a67c0cdc9c2e904f7eadb",
+  "base": {
+    "commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+    "parent": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1575,
+    "live_changes": 15,
+    "records": 16,
+    "changed_paths": 31,
+    "manifest": "0b2b06ff0643ce92d1c2ef235af9064da4de74af",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/e2e/test_google_translation_v3.py",
+      "before": "a62d5cddec8f6d1ad1a845982f7ecfdd927498db",
+      "sha": "f1c0988d0a2267c8522c06310aa3706e8731e6dc",
+      "utf8": {
+        "sha256": "5582fa33b00072e03feefa1625531cfce5e9e957ab11f4a5478ff4dc16940ebb",
+        "bytes": 21122
+      },
+      "hunks": [
+        {
+          "old_line": 347,
+          "new_line": 347,
+          "removed": [
+            "    selected, _, _, transport, ledger, gateway = ready",
+            "    request = translation_request(selected, 'Source', 'en', 'uk')",
+            "    checks = []",
+            "    def cancelled():",
+            "        checks.append(True)",
+            "        if len(checks) == 2:",
+            "            clock[0] += 1801",
+            "        return False",
+            "    with pytest.raises(ProviderError, match='No request was sent'):",
+            "        gateway.perform(selected, request, approval=approval(selected, request), operation_id='text',",
+            "                        estimated_micros=50, cancelled=cancelled)",
+            "    assert len(checks) == 2 and not transport.calls"
+          ],
+          "added": [
+            "    selected, _, vault, transport, ledger, gateway = ready",
+            "    request = translation_request(selected, 'Source', 'en', 'uk')",
+            "    binding = (selected.credential_ref, selected.credential_binding)",
+            "    token, expires_at = google_oauth_token(vault.values[binding], selected.endpoint)",
+            "    assert token == TOKEN and clock[0] < expires_at",
+            "",
+            "    def expire_during_vault_read():",
+            "        assert vault.reads == [binding]",
+            "        assert clock[0] < expires_at",
+            "        clock[0] = expires_at + 1",
+            "",
+            "    vault.on_get = expire_during_vault_read",
+            "    with pytest.raises(ProviderError, match='No request was sent'):",
+            "        gateway.perform(selected, request, approval=approval(selected, request), operation_id='text',",
+            "                        estimated_micros=50)",
+            "    assert vault.reads == [binding] and clock[0] == expires_at + 1",
+            "    assert not transport.calls"
+          ]
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-google-oauth.yml",
+      "before": "df4775d254859c7a699ab6f9dd83d066bb218f6e",
+      "sha": "4ab2f219b285283ebfaff12e2c2b556bb0673369",
+      "utf8": {
+        "sha256": "d404f545a483ae835d2f899c4b448b4d2a844fdb80fafd4648432a4547a32418",
+        "bytes": 26066
+      },
+      "hunks": [
+        {
+          "old_line": 63,
+          "new_line": 63,
+          "removed": [
+            "          pins = json.loads(r'''{\"src/carr_library/transcription_remote.py\":\"8c30157ccc756b2a272d052170f31a9a17d2c063\",\"src/carr_library/providers.py\":\"8510d1bed40c08df904ef55e8f5e8bd74800b0e0\",\"src/carr_library/transcription_state.py\":\"8166fc7684439afd9043cc1a6486fd66ecbb709a\",\"src/carr_library/transcription_backup.py\":\"d7a0c7044b93b80f4e41da852944fcf246f1f24f\",\"src/carr_library/transcription_service.py\":\"989b42f080729b91590891dde3506dc61ffd709c\",\"src/carr_library/transcription_remote_worker.py\":\"f799ba0d3c083826754ae5efdb7c75a57d1ba58e\",\"src/carr_library/ui/transcription_remote.py\":\"d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7\",\"src/carr_library/ui/transcription_dialog.py\":\"dff5a92602f6baff1debb3b41f47a8ba42a5b9f8\",\"src/carr_library/ui/api_connections.py\":\"a481257e1799e3af43c1a6fbfc3933f2144eb683\",\"src/carr_library/transcription_exports.py\":\"b8a4447425ede17fd1bb5002f825cbfa7fab6434\",\"tests/test_remote_transcription_provider.py\":\"5b0cc3621cc4ff803efbcde156ceb7b5f0f54346\",\"tests/test_remote_transcription_worker.py\":\"92eb6ae52e3288c55e8005ace082a207c7055dc6\",\"tests/remote_transcription_fixture.py\":\"d45f4b8347a9888fab045d63db1f0f5ea6d10f9d\",\"docs/REMOTE_TRANSCRIPTION.md\":\"72c448a3eb74e405c42d142edda0df46b8fe566d\",\"tests/e2e/test_provider_gateway.py\":\"fa97e9d11f051c20ebea0b0c8fab3145f77ec31d\",\"tests/e2e/test_provider_ledger_lifetime.py\":\"5f57b6ddbb1f93255c60944e50beb455735bf5d9\",\"tests/e2e/test_provider_transport_boundaries.py\":\"1bb6498f33ef028a11b8063f596b7ef04343ee88\",\"tests/e2e/test_provider_transport_contract.py\":\"54a84a01318988a1cd4ae5acbe08079473daaa97\",\"tests/ui/test_api_connections.py\":\"0b0872fd5871c0a671be2a8652d880ac3c5d6325\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"tests/__init__.py\":\"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331\",\"src/carr_library/transcription_receipt.py\":\"12ad267c7964bbc9751aea9b7c370ad971fb7914\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/operations/broker.py\":\"7a472bcc07a8f0de289e0f278fd9f7747728a3da\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/ingest/worker.py\":\"28936731768f4ee57e6e9568bf4fafc26d4eedaa\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"tests/test_google_oauth_refresh.py\":\"6d0c54b22492b3fd8552f7d59aa3411d094cd2f6\",\"tests/ui/test_google_oauth_refresh.py\":\"a3e0b4e7160c1419267463beeea216b25b4363bc\",\"tests/e2e/test_google_translation_gateway.py\":\"47d95105fbe65a9a7631639a941461fbe7997393\",\"tests/e2e/test_google_translation_v3.py\":\"a62d5cddec8f6d1ad1a845982f7ecfdd927498db\",\"tests/assistant/test_translation_advanced.py\":\"721cfd55dfd08561f1f94efe8724a4fbdd36ff81\",\"tests/ui/test_translation_advanced.py\":\"99e25c382cf69bb9589251d861a5bfd34ff74753\",\"src/carr_library/google_oauth.py\":\"47b66031cccecdcbf31814afe071f2e31c6bf073\",\"src/carr_library/ui/google_oauth.py\":\"a0b65e42cea231c0b76758198d1afb0d69398012\",\"docs/TRANSLATION_ADVANCED.md\":\"2161b769d2e3400985e37f11657fdac0f2d8a3c0\",\"src/carr_library/ui/translation_dialog.py\":\"b0e4dd7704e9cbdb948d93409748f56325e0bd44\",\"src/carr_library/assistant/translation.py\":\"14c9774cc8606a425846d20385bd80764a75da66\",\"src/carr_library/assistant/translation_state.py\":\"d2febcbfa901a3aa378d19aceea970669113d624\",\"src/carr_library/assistant/translation_structure.py\":\"57acab2e773b62d2e24573ca234212557c11d669\",\"src/carr_library/assistant/models.py\":\"7f8c4994f7a894af3d5cabba8f5e279d2a30cc11\",\"src/carr_library/assistant/state.py\":\"f47ff30693411396697980e0c32111e5a93d0973\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/assistant/translation_local.py\":\"b9a56e2316bcb047ed630f4391536c5fad286a6a\"}''')"
+          ],
+          "added": [
+            "          pins = json.loads(r'''{\"src/carr_library/transcription_remote.py\":\"8c30157ccc756b2a272d052170f31a9a17d2c063\",\"src/carr_library/providers.py\":\"8510d1bed40c08df904ef55e8f5e8bd74800b0e0\",\"src/carr_library/transcription_state.py\":\"8166fc7684439afd9043cc1a6486fd66ecbb709a\",\"src/carr_library/transcription_backup.py\":\"d7a0c7044b93b80f4e41da852944fcf246f1f24f\",\"src/carr_library/transcription_service.py\":\"989b42f080729b91590891dde3506dc61ffd709c\",\"src/carr_library/transcription_remote_worker.py\":\"f799ba0d3c083826754ae5efdb7c75a57d1ba58e\",\"src/carr_library/ui/transcription_remote.py\":\"d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7\",\"src/carr_library/ui/transcription_dialog.py\":\"dff5a92602f6baff1debb3b41f47a8ba42a5b9f8\",\"src/carr_library/ui/api_connections.py\":\"a481257e1799e3af43c1a6fbfc3933f2144eb683\",\"src/carr_library/transcription_exports.py\":\"b8a4447425ede17fd1bb5002f825cbfa7fab6434\",\"tests/test_remote_transcription_provider.py\":\"5b0cc3621cc4ff803efbcde156ceb7b5f0f54346\",\"tests/test_remote_transcription_worker.py\":\"92eb6ae52e3288c55e8005ace082a207c7055dc6\",\"tests/remote_transcription_fixture.py\":\"d45f4b8347a9888fab045d63db1f0f5ea6d10f9d\",\"docs/REMOTE_TRANSCRIPTION.md\":\"72c448a3eb74e405c42d142edda0df46b8fe566d\",\"tests/e2e/test_provider_gateway.py\":\"fa97e9d11f051c20ebea0b0c8fab3145f77ec31d\",\"tests/e2e/test_provider_ledger_lifetime.py\":\"5f57b6ddbb1f93255c60944e50beb455735bf5d9\",\"tests/e2e/test_provider_transport_boundaries.py\":\"1bb6498f33ef028a11b8063f596b7ef04343ee88\",\"tests/e2e/test_provider_transport_contract.py\":\"54a84a01318988a1cd4ae5acbe08079473daaa97\",\"tests/ui/test_api_connections.py\":\"0b0872fd5871c0a671be2a8652d880ac3c5d6325\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"tests/__init__.py\":\"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331\",\"src/carr_library/transcription_receipt.py\":\"12ad267c7964bbc9751aea9b7c370ad971fb7914\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/operations/broker.py\":\"7a472bcc07a8f0de289e0f278fd9f7747728a3da\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/ingest/worker.py\":\"28936731768f4ee57e6e9568bf4fafc26d4eedaa\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"tests/test_google_oauth_refresh.py\":\"6d0c54b22492b3fd8552f7d59aa3411d094cd2f6\",\"tests/ui/test_google_oauth_refresh.py\":\"a3e0b4e7160c1419267463beeea216b25b4363bc\",\"tests/e2e/test_google_translation_gateway.py\":\"47d95105fbe65a9a7631639a941461fbe7997393\",\"tests/e2e/test_google_translation_v3.py\":\"f1c0988d0a2267c8522c06310aa3706e8731e6dc\",\"tests/assistant/test_translation_advanced.py\":\"721cfd55dfd08561f1f94efe8724a4fbdd36ff81\",\"tests/ui/test_translation_advanced.py\":\"99e25c382cf69bb9589251d861a5bfd34ff74753\",\"src/carr_library/google_oauth.py\":\"47b66031cccecdcbf31814afe071f2e31c6bf073\",\"src/carr_library/ui/google_oauth.py\":\"a0b65e42cea231c0b76758198d1afb0d69398012\",\"docs/TRANSLATION_ADVANCED.md\":\"2161b769d2e3400985e37f11657fdac0f2d8a3c0\",\"src/carr_library/ui/translation_dialog.py\":\"b0e4dd7704e9cbdb948d93409748f56325e0bd44\",\"src/carr_library/assistant/translation.py\":\"14c9774cc8606a425846d20385bd80764a75da66\",\"src/carr_library/assistant/translation_state.py\":\"d2febcbfa901a3aa378d19aceea970669113d624\",\"src/carr_library/assistant/translation_structure.py\":\"57acab2e773b62d2e24573ca234212557c11d669\",\"src/carr_library/assistant/models.py\":\"7f8c4994f7a894af3d5cabba8f5e279d2a30cc11\",\"src/carr_library/assistant/state.py\":\"f47ff30693411396697980e0c32111e5a93d0973\",\"src/carr_library/reader/narration_text.py\":\"989922d0495ffa07ad3e6404a6496d2fc7ecd87f\",\"src/carr_library/assistant/translation_local.py\":\"b9a56e2316bcb047ed630f4391536c5fad286a6a\"}''')"
+          ]
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "product_changes": 0,
+  "unchanged_cases": 57,
+  "unchanged_functions": 17,
+  "workflow_pins": 60,
+  "reference_scan": {
+    "paths": 98,
+    "matches": [
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "occurrences": 1
+      }
+    ]
+  },
+  "review": [
+    "Read current ProviderGateway.perform around all approval, total-budget, vault, expiry, submitted and ledger boundaries; read the real fixture Vault.on_get, clock, token and ready setup.",
+    "Replace cancellation-callback ordinal injection with an initially valid exact manual-token record becoming expired during its one selected vault read. Current product guards and all sibling tests remain unchanged.",
+    "The new assertion checks one exact bound read, exact advanced clock, actual empty mock transport list and cancelled_before_send. The old combined assertion short-circuited before independently testing the empty transport list; its failure record does not claim that assertion passed.",
+    "All17 function names remain identical, and the only focused workflow edit is the exact test-source pin. Full source and inverse checked."
+  ],
+  "runtime": "NOT_RUN; exact successor source/installed and general gates required"
+}

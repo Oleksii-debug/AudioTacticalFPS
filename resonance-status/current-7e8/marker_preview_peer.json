@@ -1,0 +1,50 @@
+{
+  "schema": "carr-current-marker-clip-preview-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "preimage": "aee91f9edbae17c4651d9d6934d8a8669801bdf5",
+      "git_blob": "14b13b898f52e924e922d2f528893384c711ec75",
+      "hunks": 1,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_marker_consumers.py",
+      "preimage": "65e84c8d7584bb417281a9ec159d54ea55c16faa",
+      "git_blob": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "hunks": 3,
+      "inverse_exact": true
+    }
+  ],
+  "dependencies": {
+    "models": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "broker": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+    "admission": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa"
+  },
+  "finding": "The existing broker preview intentionally replaces the full project with a schema2 one-clip plan. Current schema4 models reject marker/audio_schema fields hidden in a legacy plan and require markers to bind original scene IDs. Clearing only markers and audio_schema_version on that temporary admission plan preserves the original selected clip, source, sample rate, trim, gain, pan, fades, cache key and actual rendering owner. The original marked project is not modified.",
+  "regression": {
+    "path": "tests/audio/test_marker_consumers.py",
+    "old_cases": 29,
+    "new_cases": 31,
+    "old_functions": 7,
+    "new_functions": 8,
+    "added_function": "test_actual_admitted_clip_preview_erases_markers_and_reuses_exact_pcm",
+    "added_cases": 2,
+    "parameters": [
+      2,
+      3
+    ],
+    "observations": [
+      "Real current ClipEditor with unmarked version2/version3 and corresponding marker-only version4 plans.",
+      "Actual 8kHz retained source, .05-second trim and .1-second selection; actual FFmpeg output must have800frames.",
+      "Real ResourceBroker admission and release on both calls; no residual leases.",
+      "Second marked preview must return the same path and identical PCM/cache bytes; process_clip is explicitly forbidden only for the second call to prove verified cache reuse.",
+      "Original and marked script values, retained source bytes/dev/ino/size/mtime and lack of temporary preview directories are checked after both operations."
+    ]
+  },
+  "preserved": "Exactly one added product line inside the existing broker-only temporary-plan replacement; every other production byte is unchanged. Test delta is two imports and the new two-case function; all prior consumer tests and assertions remain.",
+  "qualification": "No parser, pytest, FFmpeg, native wx, audio-device or physical-listening execution is claimed. The source review closes this schema/admission compatibility seam; the actual focused31-case consumer run remains required.",
+  "refs_changed": false
+}

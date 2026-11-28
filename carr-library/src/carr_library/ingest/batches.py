@@ -7,7 +7,6 @@ untrusted process while an operation is running.
 """
 from collections import Counter
 from contextlib import contextmanager
-from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import math
@@ -22,9 +21,10 @@ from filelock import FileLock, Timeout
 
 from ..catalog.intake import MAX_BYTES
 from ..catalog.membership import Catalog
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_dict
 from ..extract.document_formats import MIME_SUFFIXES
 from .pipeline import canonical
+from .publication_identity import validate_configuration
 from .worker import load_request, prepare_request
 
 
@@ -118,7 +118,7 @@ class ImportBatchStore:
                 or not isinstance(record['config'], dict)
                 or not isinstance(record['rows'], list) or len(record['rows']) > MAX_ROWS):
             raise ValueError('Invalid import batch schema or data-directory binding.')
-        Config(**record['config'])
+        validate_configuration(record['config'])
         if record['version'] == 2:
             from .scan_pages import validate_batch_scan
             validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'])
@@ -231,7 +231,7 @@ class ImportBatchStore:
             raise ValueError('Invalid import batch options.')
         collections = tuple(dict.fromkeys(collections))
         config = config or Config()
-        settings = asdict(config)
+        settings = config_dict(config)
         Config(**settings)
         self._authorize(workspace, collections)
         with self.app.read(workspace) as db:
@@ -305,7 +305,7 @@ class ImportBatchStore:
         check()
         roots = selected_paths(paths, recursive, check)
         collections = tuple(dict.fromkeys(collections))
-        settings = asdict(config or Config())
+        settings = config_dict(config or Config())
         Config(**settings)
         with exclusive_writer(self.root):
             self._authorize(workspace, collections)

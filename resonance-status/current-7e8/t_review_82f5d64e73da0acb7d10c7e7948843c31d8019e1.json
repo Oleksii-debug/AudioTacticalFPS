@@ -1,0 +1,436 @@
+{
+  "schema": "carr-reviewed-component/1",
+  "title": "Current OCR packaging: preserve independent source-wheel historical SBOM proof",
+  "status": "PENDING_INDEPENDENT_STATIC_PEER_NOT_RUN",
+  "base": {
+    "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+    "target_map": "3e5ad0c11aef9490645ef7cc00ed9f68b3567148"
+  },
+  "prerequisites": {
+    "packaging_component": "2188fb32810649be7e326d9f03edaba9e11d1900",
+    "packaging_peer": "2026f207ce2a65bb750b19ac6ea7261f7fcd085f"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "before": "d217b22cb1b1a6f3e5ba3afc1fa307f60abba4d5",
+      "after": "cba0115e8676999695567630687aad8124020e62",
+      "before_digest": {
+        "sha256": "dd8ed5d7bc6b8aad12c57d032e0b81638c291c7f3f5b6e271bb243038f367120",
+        "bytes": 18458
+      },
+      "after_digest": {
+        "sha256": "71f5eab6e68afa1bd7386328d9ee975daad244dcbe05a53c787032a38d39c927",
+        "bytes": 21412
+      },
+      "operations": [
+        {
+          "before": "    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),\n    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),\n], ids=['base-17', 'semantic-53'])",
+          "after": "    ('windows', 18, '35ea070d13a7d9ed4b097215a5b02353e742711a'),\n    ('windows-semantic', 54, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),\n], ids=['base-18', 'semantic-54'])"
+        },
+        {
+          "before": "    assert document['version'] == 4\n",
+          "after": "    assert document['version'] == 5\n"
+        },
+        {
+          "before": "    # The entire prior dependency inventory, hashes, licenses, graph, serial\n    # number and original generation timestamp remain exact. Only the root\n    # association and document revision are changed; no uv rerun is implied.\n    original = raw.replace(carr_library.__version__.encode(), b'0.2.0.dev1')\n    original = original.replace(b'  \"version\": 4,\\n', b'  \"version\": 3,\\n', 1)\n    assert _git_blob_identity(original) == original_blob",
+          "after": "    # First reverse only the explicitly reviewed additive OCR inventory. Each\n    # exact byte fragment must occur once; all other inventory, license, hash,\n    # graph, serial-number and generation-timestamp bytes remain untouched.\n    reviewed = {\n        'windows': ('f0d06bf212cfcaa8dfad83b4ef523c98d473414c',\n                    '7a918a3f36db9ba2fcdf72aaff20206c4bee2592',\n                    '2.4.6', 'numpy-4@2.4.6'),\n        'windows-semantic': ('64a9b441c065460c32abb00a4105ae98d8061339',\n                             'fa676a4f0c53324660e0c3a90d1396b5a5662c68',\n                             '2.3.5', 'numpy-23@2.3.5'),\n    }\n    current_blob, prior_blob, numpy_version, numpy_ref = reviewed[prefix]\n    assert _git_blob_identity(raw) == current_blob\n    metadata_addition = '''      },\n      {\n        \"name\": \"carr:automatic-ocr-language-addition\",\n        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy NUMPY_VERSION satisfies upstream numpy>=2.0.0.\"\n'''.replace('NUMPY_VERSION', numpy_version).encode('ascii')\n    component_addition = b'''    },\n    {\n      \"type\": \"library\",\n      \"bom-ref\": \"py3langid@0.4.0\",\n      \"name\": \"py3langid\",\n      \"version\": \"0.4.0\",\n      \"purl\": \"pkg:pypi/py3langid@0.4.0\",\n      \"licenses\": [\n        {\n          \"license\": {\n            \"id\": \"BSD-3-Clause\"\n          }\n        }\n      ],\n      \"hashes\": [\n        {\n          \"alg\": \"SHA-256\",\n          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"\n        }\n      ],\n      \"properties\": [\n        {\n          \"name\": \"carr:artifact\",\n          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"\n        },\n        {\n          \"name\": \"carr:artifact:size_bytes\",\n          \"value\": \"4600605\"\n        },\n        {\n          \"name\": \"carr:upstream:commit\",\n          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"\n        },\n        {\n          \"name\": \"carr:model:sha256\",\n          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"\n        }\n      ]\n'''\n    dependency_addition = '''    },\n    {\n      \"ref\": \"py3langid@0.4.0\",\n      \"dependsOn\": [\n        \"NUMPY_REF\"\n      ]\n'''.replace('NUMPY_REF', numpy_ref).encode('ascii')\n    inverse = (\n        (b'  \"version\": 5,\\n', b'  \"version\": 4,\\n'),\n        (metadata_addition, b''),\n        (component_addition, b''),\n        (b\"        \\\"cryptography-3@50.0.2\\\",\\n        \\\"py3langid@0.4.0\\\"\\n\", b\"        \\\"cryptography-3@50.0.2\\\"\\n\"),\n        (dependency_addition, b''),\n    )\n    prior = raw\n    for added, previous in inverse:\n        assert prior.count(added) == 1\n        prior = prior.replace(added, previous, 1)\n    assert _git_blob_identity(prior) == prior_blob\n    assert len(json.loads(prior)['components']) == count - 1\n    # Keep the independent development-version proof against the exact dev1\n    # documents, after undoing only the reviewed py3langid component and edges.\n    # Existing NumPy versions and the original uv inventory are not re-resolved.\n    original = prior.replace(carr_library.__version__.encode(), b'0.2.0.dev1')\n    original = original.replace(b'  \"version\": 4,\\n', b'  \"version\": 3,\\n', 1)\n    assert _git_blob_identity(original) == original_blob"
+        },
+        {
+          "before": "    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),\n    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),",
+          "after": "    ('windows-cp311.lock', '65722ba0a6eae3a2beb8adabaca93817a9c0db26'),\n    ('windows-semantic-cp311.lock', '3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea'),"
+        },
+        {
+          "before": "], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])",
+          "after": "], ids=['base-18-lock', 'semantic-54-lock', 'full-ffmpeg-9.1'])"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback": true
+    }
+  ],
+  "source_proof": [
+    {
+      "prefix": "windows",
+      "current": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+      "prior": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "historical": "35ea070d13a7d9ed4b097215a5b02353e742711a",
+      "numpy_version": "2.4.6",
+      "numpy_ref": "numpy-4@2.4.6",
+      "current_components": 18,
+      "prior_components": 17,
+      "exact_current_to_prior": true,
+      "exact_prior_to_historical": true,
+      "current_digest": {
+        "sha256": "ef761ad55e1087a1c9f04e58556a15f87943fef3e11fecf1b3fae445ec0e7a6c",
+        "bytes": 11929
+      },
+      "prior_digest": {
+        "sha256": "aaedf345accc27544f7544889e91f9f10ac2e2040e1abbfa78b03f2ac2cacc5c",
+        "bytes": 10476
+      },
+      "historical_digest": {
+        "sha256": "1c12a087b66ae40f397dcb0352945d58b5b0f0a7feb89beeae2d492b89b59135",
+        "bytes": 10476
+      },
+      "inverse_fragments": [
+        {
+          "added_bytes": 16,
+          "previous_bytes": 16
+        },
+        {
+          "added_bytes": 373,
+          "previous_bytes": 0
+        },
+        {
+          "added_bytes": 955,
+          "previous_bytes": 0
+        },
+        {
+          "added_bytes": 59,
+          "previous_bytes": 32
+        },
+        {
+          "added_bytes": 98,
+          "previous_bytes": 0
+        }
+      ]
+    },
+    {
+      "prefix": "windows-semantic",
+      "current": "64a9b441c065460c32abb00a4105ae98d8061339",
+      "prior": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "historical": "d899c6fffe7452412ef05e42f1f840c47e4cfa99",
+      "numpy_version": "2.3.5",
+      "numpy_ref": "numpy-23@2.3.5",
+      "current_components": 54,
+      "prior_components": 53,
+      "exact_current_to_prior": true,
+      "exact_prior_to_historical": true,
+      "current_digest": {
+        "sha256": "57f4b3cb11ff3fc508f59fa103ac5b55cca0017dfe9bf75eed146b2f8930f2fb",
+        "bytes": 27912
+      },
+      "prior_digest": {
+        "sha256": "599ce4e4a4fca11c8020a68dcf4e4e9338551367d3a8794310bbe3d1d06e9f67",
+        "bytes": 26458
+      },
+      "historical_digest": {
+        "sha256": "89fb40cfa40cd30952249a685b105bb2756b8516886adff989f744c95adc7a2c",
+        "bytes": 26458
+      },
+      "inverse_fragments": [
+        {
+          "added_bytes": 16,
+          "previous_bytes": 16
+        },
+        {
+          "added_bytes": 373,
+          "previous_bytes": 0
+        },
+        {
+          "added_bytes": 955,
+          "previous_bytes": 0
+        },
+        {
+          "added_bytes": 59,
+          "previous_bytes": 32
+        },
+        {
+          "added_bytes": 99,
+          "previous_bytes": 0
+        }
+      ]
+    }
+  ],
+  "contracts": {
+    "before": {
+      "count": 32,
+      "function_count": 16,
+      "functions": [
+        {
+          "name": "test_exact_historical_commit_verified_independently_of_checkout_head",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_same_version_stale_wheel_cannot_be_labeled_as_new_commit",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_required_runtime_file_cannot_be_omitted_with_updated_record",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/__init__.py', 'fixture_app/schema.sql']",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_modified_runtime_and_data_rejected_even_with_valid_record",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_declared_documentation_and_license_cannot_be_omitted",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    ('fixture_app/README.md', 'missing committed package files'),\n    ('fixture_application-1.0.dist-info/licenses/LICENSE', 'missing declared license files')]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_undeclared_payload_rejected_despite_complete_record",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/extra.py', 'undeclared_package/__init__.py',\n    'fixture_application-1.0.data/scripts/extra.py', 'other-1.0.dist-info/METADATA']",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "name": "test_path_alias_and_bytecode_rejected",
+          "count": 5,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/../escaped.py', 'fixture_app\\\\alias.py',\n    'fixture_app/SCHEMA.sql', 'fixture_app/schema.sql.', 'fixture_app/__pycache__/cached.pyc']",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "name": "test_duplicate_zip_member_rejected",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_zip_symlink_rejected",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_record_must_be_complete_unique_and_correct",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[lambda rows: rows.pop(0),\n    lambda rows: rows.append(rows[0]), lambda rows: rows[0].__setitem__(1, 'sha256=wrong')]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_commit_identity_must_resolve_exactly_and_locally",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "['HEAD', '01234567', '0' * 40]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_metadata_identity_and_entry_points_are_bound_to_committed_project",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_development_version_matches_package_and_build_metadata",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_development_sbom_relabels_only_root_identity_and_document_revision",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),\n    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),\n]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_development_version_preserves_exact_runtime_input_pins",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[\n    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),\n    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),\n    ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),\n]",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "count": 32,
+      "function_count": 16,
+      "functions": [
+        {
+          "name": "test_exact_historical_commit_verified_independently_of_checkout_head",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_same_version_stale_wheel_cannot_be_labeled_as_new_commit",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_required_runtime_file_cannot_be_omitted_with_updated_record",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/__init__.py', 'fixture_app/schema.sql']",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_modified_runtime_and_data_rejected_even_with_valid_record",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_declared_documentation_and_license_cannot_be_omitted",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    ('fixture_app/README.md', 'missing committed package files'),\n    ('fixture_application-1.0.dist-info/licenses/LICENSE', 'missing declared license files')]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_undeclared_payload_rejected_despite_complete_record",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/extra.py', 'undeclared_package/__init__.py',\n    'fixture_application-1.0.data/scripts/extra.py', 'other-1.0.dist-info/METADATA']",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "name": "test_path_alias_and_bytecode_rejected",
+          "count": 5,
+          "parametrizations": [
+            {
+              "value": "['fixture_app/../escaped.py', 'fixture_app\\\\alias.py',\n    'fixture_app/SCHEMA.sql', 'fixture_app/schema.sql.', 'fixture_app/__pycache__/cached.pyc']",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "name": "test_duplicate_zip_member_rejected",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_zip_symlink_rejected",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_record_must_be_complete_unique_and_correct",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[lambda rows: rows.pop(0),\n    lambda rows: rows.append(rows[0]), lambda rows: rows[0].__setitem__(1, 'sha256=wrong')]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_commit_identity_must_resolve_exactly_and_locally",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "['HEAD', '01234567', '0' * 40]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_metadata_identity_and_entry_points_are_bound_to_committed_project",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_development_version_matches_package_and_build_metadata",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_development_sbom_relabels_only_root_identity_and_document_revision",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    ('windows', 18, '35ea070d13a7d9ed4b097215a5b02353e742711a'),\n    ('windows-semantic', 54, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),\n]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_development_version_preserves_exact_runtime_input_pins",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[\n    ('windows-cp311.lock', '65722ba0a6eae3a2beb8adabaca93817a9c0db26'),\n    ('windows-semantic-cp311.lock', '3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea'),\n    ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),\n]",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    "unchanged_first_lines": 341,
+    "whole_cases": 32,
+    "whole_functions": 16,
+    "changed_node_ids": [
+      {
+        "function": "test_development_sbom_relabels_only_root_identity_and_document_revision",
+        "before": [
+          "base-17",
+          "semantic-53"
+        ],
+        "after": [
+          "base-18",
+          "semantic-54"
+        ]
+      },
+      {
+        "function": "test_development_version_preserves_exact_runtime_input_pins",
+        "before": [
+          "base-17-lock",
+          "semantic-53-lock",
+          "full-ffmpeg-9.1"
+        ],
+        "after": [
+          "base-18-lock",
+          "semantic-54-lock",
+          "full-ffmpeg-9.1"
+        ]
+      }
+    ]
+  },
+  "rationale": "The reviewed OCR dependency adds only py3langid to each existing profile. The regression now requires the exact current document and input-lock hashes, reverses the five exact additive document fragments, requires the complete prior S document hash, then applies the original root-version/document-revision inverse and requires the same independent dev1 hashes. No dependency inventory is re-resolved or broadly filtered.",
+  "unchanged": "All earlier source-wheel, sdist, payload closure, metadata, immutable historical commit, record and undeclared-file rejection cases remain byte-identical. Both existing NumPy versions, current application version and all other lock pins remain unchanged.",
+  "scope": "Test-only. No production, dependency, workflow, timeout, assertion-removal or selector change. All 32 cases remain required. Actual execution NOT_RUN. Root owns peer/publication; Canonical owns any dependent gate metadata.",
+  "supersedes": "e34ca821dc8373fe48ec2abd9bb025876837c617",
+  "metadata_correction": "Only contracts.before is corrected by deriving it from the exact d217 preimage. The predecessor accidentally duplicated the new inventory there; original 17/53 parameter values and original lock hashes are now represented. Candidate cba, all five operations, all proofs, counts and function names are unchanged."
+}

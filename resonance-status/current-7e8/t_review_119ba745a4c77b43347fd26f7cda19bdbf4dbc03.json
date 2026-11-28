@@ -1,0 +1,86 @@
+{
+  "schema": "carr.current-calibre-private-input-root-peer/1",
+  "status": "STATIC_ACCEPTED_NOT_RUN",
+  "component": "df74ed25bbd0bd9aff595723d39c4f2fb0f0b751",
+  "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "after": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+      "bytes": 20643,
+      "sha256": "249fb1a7bd526ed8e734bce68c1dc5ee3e7fe80508a4885e9f36f5bc7bf437f1",
+      "operations": 1,
+      "full_forward_inverse": true,
+      "preimage_exact_current_overlay": true
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "before": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "after": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "bytes": 19869,
+      "sha256": "4b8c4672e4abfef4810541492c76aa4d07fb788afb42daebcd5475fd7c03e801",
+      "operations": 1,
+      "full_forward_inverse": true,
+      "preimage_exact_current_overlay": true
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+      "after": "81ed5711a61aab0be27bc19c3154acef628d8274",
+      "bytes": 42410,
+      "sha256": "c0459a03dce3a37f614396cd256e5791f6f2d6336023771537449a8f8491f949",
+      "operations": 5,
+      "full_forward_inverse": true,
+      "preimage_exact_current_overlay": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "before": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+      "after": "7e28a5918f66e38c23d63fbdd522cc3841e4454e",
+      "bytes": 18501,
+      "sha256": "d879a792065eb04f80c4911e04dd1f3e13a2ae563efb01d74d18542719dbb0f5",
+      "operations": 1,
+      "full_forward_inverse": true,
+      "preimage_exact_current_overlay": true
+    }
+  ],
+  "review": {
+    "source": "Full final calibre module plus service lease/publication and complete new diagnostic/test operations independently read. Private guard admits exact single-link fixed source.<format>, retains native metadata handle through settled existing process owner, hashes bytes before/after through temporary readers and checks held/named identity plus actual ChangeTime.",
+    "windows": "Root caught implicit zero-access ChangeTime assumption before publication. Final handle explicitly requests FILE_READ_ATTRIBUTES0x80 and FILE_SHARE_READ. It grants no FILE_READ_DATA/write/delete authority. Microsoft documents FileBasicInformation attribute requirement and excludes attributes from share conflicts.",
+    "process": "Existing _invoke/native process family remains sole lifetime owner. Calibre core readers, original source checking, deadlines, CPU/memory/disk/log bounds, publication and original-exception behavior are retained.",
+    "tests": "Old11/3 is exact prefix; appended11/5 requires actual exclusive read child (old Windows reader causes ERROR_SHARING_VIOLATION32), final metadata guard admits it, and actual write/DELETE opens remain denied. BothOS mutation, cancellation and exact service-boundary controls; no mocked file-sharing result.",
+    "composition": "Service successor composes on OCR e388, not obsolete S471b. Complete forward/inverse UTF8/path proof verified for all4."
+  },
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-zwqueryinformationfile",
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea"
+  ],
+  "actual_evidence": {
+    "original_failure": "R1/R2 actual selected Calibre CHM failed; existing diagnostic also held payload reader. This is a concrete sharing mechanism, not a proven sole cause.",
+    "required": "Current selected Windows actual eight-format Calibre+Pandoc and bothOS ownership22 must execute after composition."
+  },
+  "test_inventory": {
+    "cases": 22,
+    "function_count": 8,
+    "functions": {
+      "test_inner_converter_keeps_descendant_in_existing_outer_owner": 3,
+      "test_process_observation_race_does_not_hide_other_read_errors": 4,
+      "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit": 4,
+      "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete": 1,
+      "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held": 2,
+      "test_private_input_rejects_unbound_or_aliased_actual_files_before_yield": 5,
+      "test_private_input_preserves_final_cancellation_and_releases_real_handles": 2,
+      "test_actual_service_holds_private_native_guard_until_existing_owner_returns": 1
+    },
+    "prior_cases": 11,
+    "prior_functions": 3,
+    "prior_prefix_exact": true
+  },
+  "qualification": {
+    "actual_new_windows_execution": "NOT_RUN",
+    "real_CHM_fidelity": "NOT_QUALIFIED",
+    "synthetic_native_control": "file-sharing and ownership only",
+    "budgets": "UNCHANGED"
+  }
+}

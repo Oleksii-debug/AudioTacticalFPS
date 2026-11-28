@@ -1,0 +1,148 @@
+{
+  "schema": "carr-current-empty-odf-page-parts/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+    "parent": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1470,
+    "live_changes": 43,
+    "records": 28,
+    "changed_paths": 71,
+    "manifest": "ca4194aa6c216e086d7a1f567794e8422546a8d3",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "actual_observation": "22c89939ba0b0e0187e34529e4bc11649fe7ba44",
+  "files": [
+    {
+      "key": "odf-empty-parts-core",
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "preimage": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+      "operations": [
+        {
+          "before": "    # ODF 1.3 §§16.11, 16.13-16.15 and 19.475 permit disabled page\n    # variants. LibreOffice may emit empty variants for otherwise plain XLS cells.\n    # Admit only exact empty variant containers in their declared style ancestry;\n    # populated, foreign, body-level or otherwise hidden content stays refused.\n    empty_variants = set()\n    variants = {STYLE + name for name in\n                ('header-left', 'header-first', 'footer-left', 'footer-first')}",
+          "after": "    # ODF 1.3 §§16.10-16.15 and 19.475 permit disabled page headers,\n    # footers and variants. LibreOffice emits empty regular header/footer\n    # containers as well as empty variants for an explicitly plain XLS page.\n    # Admit only exact empty containers in their declared style ancestry;\n    # populated, structural, foreign or body-level hidden content stays refused.\n    empty_page_parts = set()\n    page_parts = {STYLE + name for name in\n                  ('header', 'header-left', 'header-first',\n                   'footer', 'footer-left', 'footer-first')}"
+        },
+        {
+          "before": "if (variant.tag in variants",
+          "after": "if (variant.tag in page_parts"
+        },
+        {
+          "before": "empty_variants.add(variant)",
+          "after": "empty_page_parts.add(variant)"
+        },
+        {
+          "before": "element not in empty_variants",
+          "after": "element not in empty_page_parts"
+        }
+      ],
+      "sha": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab"
+    },
+    {
+      "key": "odf-empty-parts-tests",
+      "path": "carr-library/tests/extract/test_odf_empty_page_variants.py",
+      "preimage": "5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51",
+      "operations": [
+        {
+          "before": "\"\"\"Real ODF containers distinguish empty disabled page variants from hidden text.\"\"\"",
+          "after": "\"\"\"Real ODF containers distinguish empty disabled page parts from hidden text.\"\"\""
+        },
+        {
+          "before": "def test_unreviewed_regular_header_or_footer_exception_is_not_added(name):\n    with pytest.raises(ValueError, match='Hidden document text requires review'):\n        module.extract_xml_document(document('.ods', styles(variant(name))), '.ods')",
+          "after": "def test_populated_regular_header_or_footer_is_never_an_empty_exception(name):\n    with pytest.raises(ValueError, match='Hidden document text requires review'):\n        module.extract_xml_document(document('.ods',\n            styles(variant(name, '<text:p>Hidden original text</text:p>'))), '.ods')"
+        }
+      ],
+      "appendix": "\n\n@pytest.mark.parametrize('suffix', ['.odt', '.ods', '.odp'])\n@pytest.mark.parametrize('name', ['header', 'footer'])\ndef test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning(suffix, name):\n    markup = f'<style:{name} style:display=\"false\"/>'\n    raw = document(suffix, styles(markup))\n    result = module.extract_xml_document(raw, suffix)\n    assert result['status'] == 'review_required'\n    assert [row['raw_text'] for row in result['records']] == [READING]\n    assert result['records'][0]['text_sha256'] == sha256(READING.encode()).hexdigest()\n    assert result['provenance']['asset_sha256'] == sha256(raw).hexdigest()\n    assert 'headers_footers_styles_not_rendered' in result['warnings']\n    assert all(row['physical_index'] is None and not row['printed_label_verified']\n               for row in result['records'])\n\n\n@pytest.mark.parametrize('name', ['header', 'footer'])\n@pytest.mark.parametrize('hazard', ['empty-child', 'extra-attribute', 'wrong-ancestry', 'nonwhitespace-tail'])\ndef test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals(name, hazard):\n    payload = '<text:p/>' if hazard == 'empty-child' else ' \\n\\t'\n    attributes = ' style:name=\"unreviewed\"' if hazard == 'extra-attribute' else ''\n    tail = 'Unreviewed direct style text' if hazard == 'nonwhitespace-tail' else ' \\n'\n    context = 'wrong-root' if hazard == 'wrong-ancestry' else 'normal'\n    raw = document('.ods', styles(variant(name, payload, attributes=attributes, tail=tail),\n                                  context=context))\n    with pytest.raises(ValueError, match='Hidden document text requires review'):\n        module.extract_xml_document(raw, '.ods')\n",
+      "sha": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c"
+    },
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "preimage": "16ed8ff450bb2d1a72b5988d7a5e227c8abccd53",
+      "operations": [
+        {
+          "before": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+          "after": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+          "count": 2
+        }
+      ],
+      "inverse_exact": true,
+      "sha": "79051f76adad523188da872f987036bd8b1b4f3e"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "preimage": "e54a948a05f70fbc0d7b1e82ffce15febe8e217b",
+      "operations": [
+        {
+          "before": "{\"src/carr_library/conversion/office.py\":\"d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453\",\"tests/conversion/test_office_selection.py\":\"fbb11fbbdfcdaf76c72b95ba47304b33ca6553e7\",\"src/carr_library/search/literal.py\":\"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c\",\"tests/search/test_literal_unicode_memory.py\":\"d14ad96454e8131437e17e42d20108394546c0bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"scripts/prepare_current_office_runtime.py\":\"564ef966574c941058d995623a3fcc07f5e0f00f\",\"scripts/current_office_acceptance.py\":\"16ed8ff450bb2d1a72b5988d7a5e227c8abccd53\",\"src/carr_library/extract/document_formats_xml.py\":\"50dbde1921f67077751bcc5c2d8e9133d8b6c6a5\",\"tests/extract/test_odf_empty_page_variants.py\":\"5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\"}",
+          "after": "{\"src/carr_library/conversion/office.py\":\"d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453\",\"tests/conversion/test_office_selection.py\":\"fbb11fbbdfcdaf76c72b95ba47304b33ca6553e7\",\"src/carr_library/search/literal.py\":\"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c\",\"tests/search/test_literal_unicode_memory.py\":\"d14ad96454e8131437e17e42d20108394546c0bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"scripts/prepare_current_office_runtime.py\":\"564ef966574c941058d995623a3fcc07f5e0f00f\",\"scripts/current_office_acceptance.py\":\"79051f76adad523188da872f987036bd8b1b4f3e\",\"src/carr_library/extract/document_formats_xml.py\":\"c7325055e72a2eee4961fb4644eb9d0ec1ed77ab\",\"tests/extract/test_odf_empty_page_variants.py\":\"e91bd8b09bd74fefcd20db4bbaea6ccb0656268c\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\"}",
+          "count": 2
+        },
+        {
+          "before": "{\"tests/conversion/test_office_selection.py\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_queued_selection_refuses_new_authority_before_worker\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_live_office_staging_observes_actual_held_files_without_cached_size\",\"test_live_office_staging_keeps_actual_alias_type_and_parent_refusals\",\"test_live_office_metadata_errors_propagate_once_and_close_owned_handles\",\"test_live_office_staging_rechecks_actual_root_and_parent_identity\",\"test_live_office_staging_keeps_existing_finite_budgets\",\"test_office_run_retains_strict_audit_after_actual_native_child_exit\",\"test_live_stage_directory_disappearance_requires_actual_missing_metadata\",\"test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals\",\"test_live_stage_missing_confirmation_preserves_actual_lookup_errors\",\"test_live_stage_disappearance_rechecks_the_current_existing_ancestor\",\"test_missing_stage_root_is_never_an_optional_transient_directory\",\"test_reappeared_stage_directory_cannot_reuse_an_earlier_absence\",\"test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit\"],\"tests/search/test_literal_unicode_memory.py\":[\"test_long_unicode_native_trigram_preserves_source_exact_spans\",\"test_compact_unicode_mapping_matches_existing_cluster_oracle\",\"test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster\",\"test_long_unicode_mapping_cancels_during_cluster_scan\",\"test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation\",\"test_real_app_long_unicode_copy_context_and_scope\",\"test_bulk_ascii_runs_match_all_boundaries\",\"test_bulk_ascii_runs_keep_checkpoints_and_bounded_work\",\"test_bulk_ascii_runs_keep_mark_cluster_edges\",\"test_bulk_ascii_runs_keep_validation_and_stop\",\"test_ascii_runs_keep_current_pagination_source_authority_and_cleanup\"],\"tests/extract/test_odf_empty_page_variants.py\":[\"test_real_empty_disabled_variants_preserve_visible_source_and_review_status\",\"test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused\",\"test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception\",\"test_same_empty_tag_cannot_bypass_the_declared_style_ancestry\",\"test_empty_style_variants_never_admit_actual_hidden_or_active_body_content\",\"test_unreviewed_regular_header_or_footer_exception_is_not_added\",\"test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry\",\"test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant\"]}",
+          "after": "{\"tests/conversion/test_office_selection.py\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_queued_selection_refuses_new_authority_before_worker\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_live_office_staging_observes_actual_held_files_without_cached_size\",\"test_live_office_staging_keeps_actual_alias_type_and_parent_refusals\",\"test_live_office_metadata_errors_propagate_once_and_close_owned_handles\",\"test_live_office_staging_rechecks_actual_root_and_parent_identity\",\"test_live_office_staging_keeps_existing_finite_budgets\",\"test_office_run_retains_strict_audit_after_actual_native_child_exit\",\"test_live_stage_directory_disappearance_requires_actual_missing_metadata\",\"test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals\",\"test_live_stage_missing_confirmation_preserves_actual_lookup_errors\",\"test_live_stage_disappearance_rechecks_the_current_existing_ancestor\",\"test_missing_stage_root_is_never_an_optional_transient_directory\",\"test_reappeared_stage_directory_cannot_reuse_an_earlier_absence\",\"test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit\"],\"tests/search/test_literal_unicode_memory.py\":[\"test_long_unicode_native_trigram_preserves_source_exact_spans\",\"test_compact_unicode_mapping_matches_existing_cluster_oracle\",\"test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster\",\"test_long_unicode_mapping_cancels_during_cluster_scan\",\"test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation\",\"test_real_app_long_unicode_copy_context_and_scope\",\"test_bulk_ascii_runs_match_all_boundaries\",\"test_bulk_ascii_runs_keep_checkpoints_and_bounded_work\",\"test_bulk_ascii_runs_keep_mark_cluster_edges\",\"test_bulk_ascii_runs_keep_validation_and_stop\",\"test_ascii_runs_keep_current_pagination_source_authority_and_cleanup\"],\"tests/extract/test_odf_empty_page_variants.py\":[\"test_real_empty_disabled_variants_preserve_visible_source_and_review_status\",\"test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused\",\"test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception\",\"test_same_empty_tag_cannot_bypass_the_declared_style_ancestry\",\"test_empty_style_variants_never_admit_actual_hidden_or_active_body_content\",\"test_populated_regular_header_or_footer_is_never_an_empty_exception\",\"test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry\",\"test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant\",\"test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning\",\"test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals\"]}",
+          "count": 2
+        },
+        {
+          "before": "source 141 and installed 141",
+          "after": "source 155 and installed 155",
+          "count": 1
+        },
+        {
+          "before": "and 141 cases",
+          "after": "and 155 cases",
+          "count": 2
+        },
+        {
+          "before": "Require 141 cases per mode",
+          "after": "Require 155 cases per mode",
+          "count": 1
+        },
+        {
+          "before": "\"tests/extract/test_odf_empty_page_variants.py\":55",
+          "after": "\"tests/extract/test_odf_empty_page_variants.py\":69",
+          "count": 1
+        },
+        {
+          "before": "sum(expected.values()) == 141",
+          "after": "sum(expected.values()) == 155",
+          "count": 1
+        }
+      ],
+      "inverse_exact": true,
+      "sha": "1dbdfb990370b3797962cf341f7126b1a138813c"
+    }
+  ],
+  "peer": "c1304aaa4a2be91930213f78a5d6a1c204b453a1",
+  "standards": [
+    {
+      "url": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.html",
+      "sections": [
+        "16.10",
+        "16.12",
+        "16.11-16.15",
+        "19.475"
+      ]
+    }
+  ],
+  "behavior": "The same exact empty-container predicate now includes regular header/footer alongside the four alternate page parts. No child element, nonwhite text/tail, extra attribute, foreign ancestry or hidden body content is admitted.",
+  "tests": {
+    "prior": 55,
+    "added": 14,
+    "total": 69,
+    "functions": 10,
+    "prior_regular_two": "Replaced empty-regular refusal assumptions with two populated-regular refusal controls after the actual empty native observation.",
+    "new_positive": 6,
+    "new_negative": 8,
+    "total_focused_cases_per_mode": 155,
+    "whole_modules": 3
+  },
+  "qualification": {
+    "syntax": "NOT_RUN",
+    "source_or_installed": "NOT_RUN",
+    "actual_five_native_formats": "NOT_RUN",
+    "hidden_content_review": "UNCHANGED"
+  }
+}

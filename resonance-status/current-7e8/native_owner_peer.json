@@ -1,0 +1,50 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "observed_at": "2026-11-28 11:47:26 UTC",
+  "scope": "Current Office five-format native helper: current APIs, exact source/installed origins, process ownership and first-error preservation",
+  "source": {
+    "path": "carr-library/scripts/current_office_acceptance.py",
+    "git_blob": "60983f66821556b33aa0c09820bc290eea47ac39",
+    "sha256": "7a7ca68e85bdfe33797ee0e792405b2369284a7bcc05101c694eb45185decad0",
+    "bytes": 34234
+  },
+  "canonical": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+    "office_overlay": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d"
+  },
+  "checked_source_owners": {
+    "jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "ingest_worker": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+    "conversion_service": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+    "resource_broker": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+  },
+  "independent_pin_audit": {
+    "count": 28,
+    "mismatches": []
+  },
+  "findings": [
+    "All28 module pins match the current canonical tree except the separately accepted c015 Office overlay; no deleted donor execution stack is imported.",
+    "Both modes require isolated Python. Source mode inserts only the explicit verified source root and existing bootstrap route; installed mode requires exact purelib module origins and refuses checkout-shadowed imports. All28 source and loaded identities/hashes are rechecked after operations.",
+    "ObservedJobs patches only the real JobProcess.__init__, forwards all original arguments and retains the actual class. It records the actual stdin/output/error streams and real request directory without substituting execution or cleanup.",
+    "The observed returncode, _job, _process.hProcess/hThread and _members fields match current649 JobProcess.close. Actual stream closure is observed separately from native handle settlement.",
+    "Current run_process(owned_tree=True) is used for one version and three synthetic binary exports. ConversionService.extract uses the actual shared broker and current ingest worker for all five formats. The real worker argv and temporary request directory are checked against289 _invoke.",
+    "Nine actual parent owners are required on success: one version, three fixture exports and five ingest supervisors. Nested converter children are covered by their existing native family owner; this is not a claim that nine is the full descendant count.",
+    "Current stop_owned_process waits on the existing synchronous cleanup owner; AudioCleanupPending is settled before the native() resource reservation unwinds. Runtime leases and the observer remain active through the in-scope settlement attempt.",
+    "Cleanup failures are recorded without replacing the first pending exception. Final deletion follows observer.settle; unconfirmed owners retain their private tree. Fresh source/loaded final verification is still attempted.",
+    "Actual current120-second conversion budget,40-second exports,30-second version and external900-second parent cap remain explicit. No new product timeout or owner implementation is introduced."
+  ],
+  "workflow_binding_notes": [
+    "The parent must pass -I in BOTH modes, as qualify requires sys.flags.isolated ==1.",
+    "The native report success field is result, not status. Root was notified before final workflow composition.",
+    "Exact five-format/provenance/report assertions and effective firewall profile activation remain separately reviewed workflow obligations."
+  ],
+  "exclusions": [
+    "No local parser, Python, Windows, LibreOffice or source/installed execution was performed.",
+    "Recipe/provenance semantics are independently assigned to Canonical; this peer does not replace that review.",
+    "No GUI, arbitrary-document fidelity, acoustic, NVDA or operating-system sandbox qualification is claimed."
+  ]
+}

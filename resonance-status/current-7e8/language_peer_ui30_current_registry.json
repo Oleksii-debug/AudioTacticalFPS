@@ -1,0 +1,92 @@
+{
+  "schema": "carr-current-language-ui-independent-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "source": {
+    "path": "carr-library/src/carr_library/ui/language_matrix.py",
+    "preimage": "69429f88081aa5195db6d517727ef188e6431d15",
+    "git_blob": "caa0375c92f82682b0056c026d358a7e0c390716",
+    "hunks": 22,
+    "complete_inverse": true
+  },
+  "tests": {
+    "path": "carr-library/tests/language_qualification/test_evidence_ui.py",
+    "preimage": null,
+    "git_blob": "e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30",
+    "cases": 30,
+    "functions": 13,
+    "function_cases": {
+      "test_controller_requires_explicit_configuration_and_retains_exact_review_details": 1,
+      "test_worker_and_result_callbacks_reject_current_library_changes": 6,
+      "test_controller_snapshot_cannot_overwrite_a_concurrent_actual_review": 1,
+      "test_report_is_create_only_passive_and_never_roundtrips_as_approval": 1,
+      "test_cancelled_report_preserves_original_exception_and_creates_nothing": 2,
+      "test_report_rechecks_actual_state_after_the_last_callback": 1,
+      "test_actual_native_review_callback_uses_live_fields_and_bound_selected_record": 3,
+      "test_native_callback_never_publishes_unconfirmed_or_stale_review": 4,
+      "test_native_import_requires_explicit_yes_and_stays_passive": 2,
+      "test_late_committed_failure_retains_receipt_without_applying_old_library": 4,
+      "test_current_failure_preserves_original_error_and_only_applies_actual_commit": 2,
+      "test_late_success_retains_exact_result_without_delivering_it_to_changed_library": 1,
+      "test_current_engine_voice_inventory_preserves_passive_selected_evidence": 2
+    },
+    "recipe_predecessor": "00e756cc58ccbf30821b70fee984760c2a1d3756",
+    "recipe_inverse_hunks": 5,
+    "all_previous_assert_and_raises_lines_retained": 73
+  },
+  "companion": {
+    "path": "carr-library/tests/language_qualification/evidence_fixture.py",
+    "git_blob": "72944369f7304650e8742f97372d41415e3e35da",
+    "required_at_tests_relative_path_in_installed_copy": true
+  },
+  "independently_read_api_bindings": {
+    "language_qualification/evidence.py": "5985ded77c2ce8ecc77c2c86a6771c4024b2bf06",
+    "language_qualification/catalog.py": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c",
+    "ui/desktop_app.py": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+    "audio/engines.py": "b2d86c5235f3169a859d93780f3e43e589a4816c"
+  },
+  "preserved_current_owner_blocks": [
+    {
+      "name": "voice_registry",
+      "identical": true
+    },
+    {
+      "name": "voice_collection",
+      "identical": true
+    },
+    {
+      "name": "inventory_text",
+      "identical": true
+    },
+    {
+      "name": "voice_request",
+      "identical": true
+    },
+    {
+      "name": "registration",
+      "identical": true
+    }
+  ],
+  "findings": [
+    "All22 source hunks independently reverse to current69429 byte-for-byte. Current _voice_registry, collect_installed_voices, inventory_text, request_voice_inventory and the full install_language_actions tail are unchanged.",
+    "The existing Audio menu and audio.language_evidence command remain the owner. The current StudioController registry and current EngineVoice fields (languages tuple, controls, license and available) are preserved; no donor Voice provider is restored.",
+    "The new controller captures the actual current EvidenceStore. Its guard combines the original current-library object/root callback with captured real directory identities from5985; report publication uses current bounded files and create-only publication.",
+    "Actual current DesktopFrame3514 run_job uses its one existing executor and existing completion/closing policy. The new UI borrows that path, observes working/busy, uses the current cancellation event, and introduces no executor or alternate shutdown owner.",
+    "The added scoped delivery guard retains original committed-error/success objects and prevents stale library/root/directory results from updating the dialog. Closing the dialog revokes its alive flag and requests cancellation; late callbacks do not access destroyed controls.",
+    "Import uses a real decoded passive observation followed by explicit default-No confirmation and an exact captured token. Review uses the selected observation digest, live decision/reviewer/statement fields, initially unconfirmed checkboxes and the same actual store CAS.",
+    "The portable fixtures execute real store/controller/request/native callback methods with inert controls and explicitly driven callbacks. They do not claim a wx window, actual worker scheduling or physical language qualification.",
+    "All donor28-case assertion/raises lines remain exact after the narrowly adapted encode and current registry sentinels. Popen.__init__ is patched rather than the class, preserving Windows asyncio class identity.",
+    "The two added current Voice cases construct actual audio.engines.Voice with two language tags and available False/True, explicitly enumerate current metadata once, keep voices unmatched without guessed bindings, preserve the selected recorded assessment and clear it when the recorded context is deselected.",
+    "Independent function/decorator inventory is30 cases across13 functions, with one unchanged inert fixture companion. No existing current UI/catalog suite is removed or replaced by this new module."
+  ],
+  "limitations": [
+    "No Python parser, pytest, native wx or installed execution was available; all runtime evidence remains pending on the composed current canonical source.",
+    "The current host suppresses callbacks after its own library/closing change; directly driven fixture callbacks exercise the additional request guard rather than asserting the host delivers stale callbacks.",
+    "Core store/backup/catalog source and their other suites are independently reviewed by Progress. This verdict covers their API as used by this UI and does not replace that peer.",
+    "Recorded reviewer identity is not authenticated independence. No current-device, physical NVDA, acoustic,135-language quality or translated-resource completion follows.",
+    "No source edits or ref changes were made by this peer."
+  ]
+}

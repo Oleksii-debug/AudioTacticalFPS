@@ -178,11 +178,100 @@ def installed_inventory(runtime, models, references):
         for identity, codes in allowed.items() if codes]}
 
 
+
+def managed_inventory(runtime, models, references, engine, declared_languages, reference_model):
+    """Discover one admitted external data depot with the installed pure API.
+
+    Structural asset presence does not establish acoustic quality. Holos keeps
+    the installed language API; OpenVoice exposes only its observed uk/en
+    branches; OmniVoice requires explicit manifest-reviewed language metadata.
+    """
+    if engine not in {'holos', 'openvoice', 'omnivoice'}:
+        raise ValueError('Unsupported reference engine.')
+    paths = tuple(Path(value).absolute() for value in (runtime, models, references, reference_model))
+    if any(path.resolve(strict=True) != path for path in paths):
+        raise ValueError('Managed discovery requires canonical reviewed directories.')
+    runtime, models, references, reference_model = paths
+    if (models != runtime / 'models' or not all(path.is_dir() for path in paths)
+            or not reference_model.is_relative_to(runtime)):
+        raise ValueError('Unsupported reviewed reference-model layout.')
+    if (type(declared_languages) is not list or not 1 <= len(declared_languages) <= 135
+            or len(set(declared_languages)) != len(declared_languages)):
+        raise ValueError('Invalid reviewed managed language selection.')
+    declared = tuple(_language(code) for code in declared_languages)
+    sys.path.insert(0, str(runtime))
+    modules = {}
+    for filename in REQUIRED_HELPERS:
+        name = filename[:-3]
+        module = importlib.import_module(name)
+        if Path(module.__file__).resolve(strict=True) != runtime / filename:
+            raise ValueError('Managed discovery imported another runtime.')
+        modules[name] = module
+    policy, language_api, package_api = (modules[name] for name in
+        ('voice_policy', 'language_catalog', 'voice_assets'))
+    managed = package_api.discover_voices(references, engine_id=engine)
+    if type(managed) is not dict or len(managed) > MAX_VOICES:
+        raise ValueError('Invalid installed managed-voice inventory.')
+    catalog = policy.filter_voice_catalog({identity: _text(document.get('name'), 'voice label')
+        for identity, document in managed.items() if type(document) is dict})
+    if not isinstance(catalog, dict) or len(catalog) != len(managed):
+        raise ValueError('The managed voice is refused by installed policy.')
+    if engine == 'holos':
+        available = language_api.installed_languages(models)
+        if not isinstance(available, dict) or len(available) > MAX_LANGUAGES:
+            raise ValueError('Invalid installed Holos language resources.')
+        available = {_language(language_api.canonical_code(code)) for code in available}
+    elif engine == 'openvoice':
+        converter = models / 'OpenVoiceV2'
+        conversion = any((converter / name).is_file() for name in
+            ('tone_converter.deterministic.onnx', 'tone_converter.fp32.onnx', 'tone_converter_q8.onnx'))
+        encoder = any((converter / name).is_file() for name in
+            ('tone_ref_encoder.onnx', 'tone_ref_encoder_q8.onnx'))
+        available = {code for code, name in
+            (('uk', 'uk_UA-tetiana-high.onnx'), ('en', 'en_US-amy-low.onnx'))
+            if conversion and encoder and (models / 'Piper' / name).is_file()
+            and (models / 'Piper' / (name + '.json')).is_file()}
+    else:
+        if not (reference_model / 'use_onnx.py').is_file():
+            raise ValueError('The selected OmniVoice backend loader is unavailable.')
+        available = set(declared)
+    voices = []
+    for identity, document in managed.items():
+        _profile(identity)
+        if (type(document) is not dict or document.get('id') != identity
+                or document.get('engine') != {'id': engine, 'compatibility_version': 1}
+                or type(document.get('languages')) is not list
+                or len(document['languages']) > MAX_LANGUAGES
+                or type(document.get('files')) is not dict or len(document['files']) > 4096):
+            raise ValueError('Invalid installed managed package binding.')
+        languages = {_language(language_api.canonical_code(code)) for code in document['languages']}
+        roles = {entry.get('role') for entry in document['files'].values() if type(entry) is dict}
+        selected = []
+        for code in declared:
+            base = code.split('-')[0]
+            if base not in available or base not in {item.split('-')[0] for item in languages}:
+                continue
+            required = ({'uk': 'holos_profile', 'en': 'pocket_english_state',
+                         'ru': 'pocket_russian_prompt'}.get(base, 'target_embedding')
+                        if engine == 'holos' else
+                        'target_embedding' if engine == 'openvoice' else 'reference_audio')
+            if required in roles and (engine != 'omnivoice' or 'reference_text' in roles):
+                selected.append(base)
+        selected = list(dict.fromkeys(selected))
+        if selected:
+            voices.append({'id': identity, 'name': catalog[identity], 'languages': selected})
+    return {'protocol': DISCOVERY_PROTOCOL, 'voices': voices}
+
+
 def main():
     sys.addaudithook(_offline_audit)
-    if len(sys.argv) != 4:
+    if len(sys.argv) == 4:
+        document = installed_inventory(*sys.argv[1:])
+    elif len(sys.argv) == 8 and sys.argv[4] == '--managed':
+        document = managed_inventory(*sys.argv[1:4], sys.argv[5],
+                                     _decode(sys.argv[6]), sys.argv[7])
+    else:
         raise ValueError('Installed discovery requires one reviewed runtime and its model directories.')
-    document = installed_inventory(*sys.argv[1:])
     encoded = json.dumps(document, ensure_ascii=True, separators=(',', ':')).encode('ascii')
     if len(encoded) > MAX_RESPONSE_BYTES:
         raise ValueError('Installed voice discovery exceeded its response budget.')

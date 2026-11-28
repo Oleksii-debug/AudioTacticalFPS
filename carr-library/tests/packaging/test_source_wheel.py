@@ -340,9 +340,9 @@ def test_development_version_matches_package_and_build_metadata():
 
 
 @pytest.mark.parametrize('prefix,count,original_blob', [
-    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
-    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
-], ids=['base-17', 'semantic-53'])
+    ('windows', 18, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
+    ('windows-semantic', 54, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
+], ids=['base-18', 'semantic-54'])
 def test_development_sbom_relabels_only_root_identity_and_document_revision(
         prefix, count, original_blob):
     import json
@@ -351,24 +351,101 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
     raw = path.read_bytes()
     document = json.loads(raw)
     root = document['metadata']['component']
-    assert document['version'] == 4
+    assert document['version'] == 5
     assert root['version'] == carr_library.__version__
     assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
     assert len(document['components']) == count
     assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
     assert raw.count(carr_library.__version__.encode()) == 3
-    # The entire prior dependency inventory, hashes, licenses, graph, serial
-    # number and original generation timestamp remain exact. Only the root
-    # association and document revision are changed; no uv rerun is implied.
-    original = raw.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
+    # First reverse only the explicitly reviewed additive OCR inventory. Each
+    # exact byte fragment must occur once; all other inventory, license, hash,
+    # graph, serial-number and generation-timestamp bytes remain untouched.
+    reviewed = {
+        'windows': ('f0d06bf212cfcaa8dfad83b4ef523c98d473414c',
+                    '7a918a3f36db9ba2fcdf72aaff20206c4bee2592',
+                    '2.4.6', 'numpy-4@2.4.6'),
+        'windows-semantic': ('64a9b441c065460c32abb00a4105ae98d8061339',
+                             'fa676a4f0c53324660e0c3a90d1396b5a5662c68',
+                             '2.3.5', 'numpy-23@2.3.5'),
+    }
+    current_blob, prior_blob, numpy_version, numpy_ref = reviewed[prefix]
+    assert _git_blob_identity(raw) == current_blob
+    metadata_addition = '''      },
+      {
+        "name": "carr:automatic-ocr-language-addition",
+        "value": "Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy NUMPY_VERSION satisfies upstream numpy>=2.0.0."
+'''.replace('NUMPY_VERSION', numpy_version).encode('ascii')
+    component_addition = b'''    },
+    {
+      "type": "library",
+      "bom-ref": "py3langid@0.4.0",
+      "name": "py3langid",
+      "version": "0.4.0",
+      "purl": "pkg:pypi/py3langid@0.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:artifact",
+          "value": "py3langid-0.4.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:artifact:size_bytes",
+          "value": "4600605"
+        },
+        {
+          "name": "carr:upstream:commit",
+          "value": "3b99caf00d0dcbc9416a9d06f8e5b690e919a74e"
+        },
+        {
+          "name": "carr:model:sha256",
+          "value": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
+        }
+      ]
+'''
+    dependency_addition = '''    },
+    {
+      "ref": "py3langid@0.4.0",
+      "dependsOn": [
+        "NUMPY_REF"
+      ]
+'''.replace('NUMPY_REF', numpy_ref).encode('ascii')
+    inverse = (
+        (b'  "version": 5,\n', b'  "version": 4,\n'),
+        (metadata_addition, b''),
+        (component_addition, b''),
+        (b"        \"cryptography-3@50.0.2\",\n        \"py3langid@0.4.0\"\n", b"        \"cryptography-3@50.0.2\"\n"),
+        (dependency_addition, b''),
+    )
+    prior = raw
+    for added, previous in inverse:
+        assert prior.count(added) == 1
+        prior = prior.replace(added, previous, 1)
+    assert _git_blob_identity(prior) == prior_blob
+    assert len(json.loads(prior)['components']) == count - 1
+    # Keep the independent development-version proof against the exact dev1
+    # documents, after undoing only the reviewed py3langid component and edges.
+    # Existing NumPy versions and the original uv inventory are not re-resolved.
+    original = prior.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
     original = original.replace(b'  "version": 4,\n', b'  "version": 3,\n', 1)
     assert _git_blob_identity(original) == original_blob
 
 
 @pytest.mark.parametrize('relative,original_blob', [
-    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),
-    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),
+    ('windows-cp311.lock', '65722ba0a6eae3a2beb8adabaca93817a9c0db26'),
+    ('windows-semantic-cp311.lock', '3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea'),
     ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
-], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
+], ids=['base-18-lock', 'semantic-54-lock', 'full-ffmpeg-9.1'])
 def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
     assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

@@ -1,0 +1,1104 @@
+{
+  "schema": "carr-canonical-oauth-t-actual/1",
+  "status": "ACTUAL_FAIL_WINDOWS_SOURCE_WITH_OTHER_MODES_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-google-oauth.yml",
+    "workflow_git_blob": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+    "declared_python_files": 409,
+    "source_pin_count": 60,
+    "source_pins": {
+      "docs/REMOTE_TRANSCRIPTION.md": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "docs/TRANSLATION_ADVANCED.md": "2161b769d2e3400985e37f11657fdac0f2d8a3c0",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/assistant/models.py": "7f8c4994f7a894af3d5cabba8f5e279d2a30cc11",
+      "src/carr_library/assistant/state.py": "f47ff30693411396697980e0c32111e5a93d0973",
+      "src/carr_library/assistant/translation.py": "14c9774cc8606a425846d20385bd80764a75da66",
+      "src/carr_library/assistant/translation_local.py": "b9a56e2316bcb047ed630f4391536c5fad286a6a",
+      "src/carr_library/assistant/translation_state.py": "d2febcbfa901a3aa378d19aceea970669113d624",
+      "src/carr_library/assistant/translation_structure.py": "57acab2e773b62d2e24573ca234212557c11d669",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/google_oauth.py": "47b66031cccecdcbf31814afe071f2e31c6bf073",
+      "src/carr_library/ingest/worker.py": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/providers.py": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0",
+      "src/carr_library/reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/transcription_backup.py": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "src/carr_library/transcription_exports.py": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "src/carr_library/transcription_receipt.py": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+      "src/carr_library/transcription_remote.py": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "src/carr_library/transcription_remote_worker.py": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "src/carr_library/transcription_service.py": "989b42f080729b91590891dde3506dc61ffd709c",
+      "src/carr_library/transcription_state.py": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "src/carr_library/ui/api_connections.py": "a481257e1799e3af43c1a6fbfc3933f2144eb683",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/ui/google_oauth.py": "a0b65e42cea231c0b76758198d1afb0d69398012",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+      "src/carr_library/ui/transcription_remote.py": "d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7",
+      "src/carr_library/ui/translation_dialog.py": "b0e4dd7704e9cbdb948d93409748f56325e0bd44",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/assistant/test_translation_advanced.py": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+      "tests/e2e/test_google_translation_gateway.py": "47d95105fbe65a9a7631639a941461fbe7997393",
+      "tests/e2e/test_google_translation_v3.py": "f1c0988d0a2267c8522c06310aa3706e8731e6dc",
+      "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "tests/remote_transcription_fixture.py": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d",
+      "tests/test_google_oauth_refresh.py": "6d0c54b22492b3fd8552f7d59aa3411d094cd2f6",
+      "tests/test_remote_transcription_provider.py": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "tests/test_remote_transcription_worker.py": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "tests/ui/test_google_oauth_refresh.py": "a3e0b4e7160c1419267463beeea216b25b4363bc",
+      "tests/ui/test_translation_advanced.py": "99e25c382cf69bb9589251d861a5bfd34ff74753"
+    },
+    "verification": "Both closed preflight pin maps match the exact T tree. Each OS has13 isolated-installed409-file identity proofs. Linux final verifier confirms source unchanged; Windows final aggregation stops on its failed source row."
+  },
+  "run_id": 46177367137,
+  "modes": {
+    "windows": {
+      "job_id": 141078997435,
+      "job_name": "windows-2022 Google token renewal source 317 and installed 317",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T20:06:48Z",
+      "completed_at": "2026-11-28T20:09:57Z",
+      "source": [
+        {
+          "line": 554,
+          "status": "PASS",
+          "suite": "tests/test_google_oauth_refresh.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.02
+        },
+        {
+          "line": 598,
+          "status": "PASS",
+          "suite": "tests/ui/test_google_oauth_refresh.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.91
+        },
+        {
+          "line": 661,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.48
+        },
+        {
+          "line": 736,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.95
+        },
+        {
+          "line": 771,
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.36
+        },
+        {
+          "line": 799,
+          "status": "PASS",
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.78
+        },
+        {
+          "line": 824,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.83
+        },
+        {
+          "line": 861,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2
+        },
+        {
+          "line": 881,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.5
+        },
+        {
+          "line": 910,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.28
+        },
+        {
+          "line": 930,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.61
+        },
+        {
+          "line": 985,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.81
+        },
+        {
+          "line": 1056,
+          "status": "FAIL",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 15,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 28.2
+        }
+      ],
+      "installed": [
+        {
+          "line": 1166,
+          "status": "PASS",
+          "suite": "tests/test_google_oauth_refresh.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.86
+        },
+        {
+          "line": 1211,
+          "status": "PASS",
+          "suite": "tests/ui/test_google_oauth_refresh.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.53
+        },
+        {
+          "line": 1275,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.66
+        },
+        {
+          "line": 1351,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.41
+        },
+        {
+          "line": 1387,
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 9.53
+        },
+        {
+          "line": 1416,
+          "status": "PASS",
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.76
+        },
+        {
+          "line": 1442,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.86
+        },
+        {
+          "line": 1480,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.97
+        },
+        {
+          "line": 1501,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.59
+        },
+        {
+          "line": 1531,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.31
+        },
+        {
+          "line": 1552,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.69
+        },
+        {
+          "line": 1608,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.59
+        },
+        {
+          "line": 1643,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 27.8
+        }
+      ],
+      "counts": [
+        {
+          "rows": 13,
+          "passed": 316,
+          "failed": 1,
+          "skipped": 0
+        },
+        {
+          "rows": 13,
+          "passed": 317,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "installed_409_file_proof_lines": [
+        1078,
+        1168,
+        1213,
+        1277,
+        1353,
+        1389,
+        1418,
+        1444,
+        1482,
+        1503,
+        1533,
+        1554,
+        1610
+      ],
+      "preflight_line": 241,
+      "strict_aggregates": [
+        {
+          "number": 1057,
+          "text": "Required suites complete: 13; passed=12; failed=1"
+        },
+        {
+          "number": 1644,
+          "text": "Required suites complete: 13; passed=13; failed=0"
+        }
+      ],
+      "final_verdict": {
+        "status": "FAILED_BEFORE_FINAL_VERDICT_JSON",
+        "reason": "source child summaries were not all PASS"
+      },
+      "artifact": {
+        "id": 15278967349,
+        "name": "carr-canonical-google-oauth-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+        "size_in_bytes": 42574,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278967349",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278967349/zip",
+        "expired": false,
+        "created_at": "2026-11-28T20:09:54Z",
+        "expires_at": "2026-12-05T20:09:53Z",
+        "updated_at": "2026-11-28T20:09:54Z",
+        "digest": "sha256:3bc9a70bae12c63882b106656b7c92215bf99d7a9c100b09f5e1879edbbdd190",
+        "workflow_run": {
+          "id": 46177367137,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/ci-canonical-google-oauth-20261128-5a9e",
+          "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+        },
+        "inspection": "API metadata only; archive not downloaded."
+      },
+      "raw_log": {
+        "sha": "39a7206cae1451ba7b73f31693986406d5156b11",
+        "digest": {
+          "bytes": 295621,
+          "sha256": "5c31286ad3e592ce66ac4690c7c7098e4c8380c328af1007bb4afe2aca40cb9a"
+        }
+      }
+    },
+    "linux": {
+      "job_id": 141078997707,
+      "job_name": "ubuntu-24.04 Google token renewal source 317 and installed 317",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T20:12:51Z",
+      "completed_at": "2026-11-28T20:13:44Z",
+      "source": [
+        {
+          "line": 571,
+          "status": "PASS",
+          "suite": "tests/test_google_oauth_refresh.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.61
+        },
+        {
+          "line": 615,
+          "status": "PASS",
+          "suite": "tests/ui/test_google_oauth_refresh.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.54
+        },
+        {
+          "line": 678,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.47
+        },
+        {
+          "line": 753,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.5
+        },
+        {
+          "line": 788,
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.34
+        },
+        {
+          "line": 816,
+          "status": "PASS",
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.42
+        },
+        {
+          "line": 841,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.33
+        },
+        {
+          "line": 878,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.38
+        },
+        {
+          "line": 898,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.25
+        },
+        {
+          "line": 927,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.36
+        },
+        {
+          "line": 947,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.3
+        },
+        {
+          "line": 1002,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.51
+        },
+        {
+          "line": 1036,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.34
+        }
+      ],
+      "installed": [
+        {
+          "line": 1146,
+          "status": "PASS",
+          "suite": "tests/test_google_oauth_refresh.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.03
+        },
+        {
+          "line": 1191,
+          "status": "PASS",
+          "suite": "tests/ui/test_google_oauth_refresh.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.52
+        },
+        {
+          "line": 1255,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.45
+        },
+        {
+          "line": 1331,
+          "status": "PASS",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.49
+        },
+        {
+          "line": 1367,
+          "status": "PASS",
+          "suite": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.09
+        },
+        {
+          "line": 1396,
+          "status": "PASS",
+          "suite": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.4
+        },
+        {
+          "line": 1422,
+          "status": "PASS",
+          "suite": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.32
+        },
+        {
+          "line": 1460,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.38
+        },
+        {
+          "line": 1481,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.27
+        },
+        {
+          "line": 1511,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.37
+        },
+        {
+          "line": 1532,
+          "status": "PASS",
+          "suite": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.3
+        },
+        {
+          "line": 1588,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_provider.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.51
+        },
+        {
+          "line": 1623,
+          "status": "PASS",
+          "suite": "tests/test_remote_transcription_worker.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.1
+        }
+      ],
+      "counts": [
+        {
+          "rows": 13,
+          "passed": 317,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "rows": 13,
+          "passed": 317,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "installed_409_file_proof_lines": [
+        1058,
+        1148,
+        1193,
+        1257,
+        1333,
+        1369,
+        1398,
+        1424,
+        1462,
+        1483,
+        1513,
+        1534,
+        1590
+      ],
+      "preflight_line": 255,
+      "strict_aggregates": [
+        {
+          "number": 1037,
+          "text": "Required suites complete: 13; passed=13; failed=0"
+        },
+        {
+          "number": 1624,
+          "text": "Required suites complete: 13; passed=13; failed=0"
+        }
+      ],
+      "final_verdict": {
+        "line": 1689,
+        "value": {
+          "actual_google_account": "NOT_RUN",
+          "declared_python_count": 409,
+          "native_ui": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "paid_provider_call": "NOT_RUN",
+          "production_tls": "NOT_RUN",
+          "results": {
+            "installed": [
+              {
+                "elapsed_seconds": 1.03,
+                "passed": 71,
+                "suite": "tests/test_google_oauth_refresh.py"
+              },
+              {
+                "elapsed_seconds": 0.52,
+                "passed": 26,
+                "suite": "tests/ui/test_google_oauth_refresh.py"
+              },
+              {
+                "elapsed_seconds": 0.45,
+                "passed": 45,
+                "suite": "tests/e2e/test_google_translation_gateway.py"
+              },
+              {
+                "elapsed_seconds": 0.49,
+                "passed": 57,
+                "suite": "tests/e2e/test_google_translation_v3.py"
+              },
+              {
+                "elapsed_seconds": 1.09,
+                "passed": 17,
+                "suite": "tests/assistant/test_translation_advanced.py"
+              },
+              {
+                "elapsed_seconds": 0.4,
+                "passed": 10,
+                "suite": "tests/ui/test_translation_advanced.py"
+              },
+              {
+                "elapsed_seconds": 0.32,
+                "passed": 5,
+                "suite": "tests/ui/test_api_connections.py"
+              },
+              {
+                "elapsed_seconds": 0.38,
+                "passed": 18,
+                "suite": "tests/e2e/test_provider_gateway.py"
+              },
+              {
+                "elapsed_seconds": 0.27,
+                "passed": 2,
+                "suite": "tests/e2e/test_provider_ledger_lifetime.py"
+              },
+              {
+                "elapsed_seconds": 0.37,
+                "passed": 11,
+                "suite": "tests/e2e/test_provider_transport_boundaries.py"
+              },
+              {
+                "elapsed_seconds": 0.3,
+                "passed": 2,
+                "suite": "tests/e2e/test_provider_transport_contract.py"
+              },
+              {
+                "elapsed_seconds": 0.51,
+                "passed": 37,
+                "suite": "tests/test_remote_transcription_provider.py"
+              },
+              {
+                "elapsed_seconds": 4.1,
+                "passed": 16,
+                "suite": "tests/test_remote_transcription_worker.py"
+              }
+            ],
+            "source": [
+              {
+                "elapsed_seconds": 1.61,
+                "passed": 71,
+                "suite": "tests/test_google_oauth_refresh.py"
+              },
+              {
+                "elapsed_seconds": 0.54,
+                "passed": 26,
+                "suite": "tests/ui/test_google_oauth_refresh.py"
+              },
+              {
+                "elapsed_seconds": 0.47,
+                "passed": 45,
+                "suite": "tests/e2e/test_google_translation_gateway.py"
+              },
+              {
+                "elapsed_seconds": 0.5,
+                "passed": 57,
+                "suite": "tests/e2e/test_google_translation_v3.py"
+              },
+              {
+                "elapsed_seconds": 1.34,
+                "passed": 17,
+                "suite": "tests/assistant/test_translation_advanced.py"
+              },
+              {
+                "elapsed_seconds": 0.42,
+                "passed": 10,
+                "suite": "tests/ui/test_translation_advanced.py"
+              },
+              {
+                "elapsed_seconds": 0.33,
+                "passed": 5,
+                "suite": "tests/ui/test_api_connections.py"
+              },
+              {
+                "elapsed_seconds": 0.38,
+                "passed": 18,
+                "suite": "tests/e2e/test_provider_gateway.py"
+              },
+              {
+                "elapsed_seconds": 0.25,
+                "passed": 2,
+                "suite": "tests/e2e/test_provider_ledger_lifetime.py"
+              },
+              {
+                "elapsed_seconds": 0.36,
+                "passed": 11,
+                "suite": "tests/e2e/test_provider_transport_boundaries.py"
+              },
+              {
+                "elapsed_seconds": 0.3,
+                "passed": 2,
+                "suite": "tests/e2e/test_provider_transport_contract.py"
+              },
+              {
+                "elapsed_seconds": 0.51,
+                "passed": 37,
+                "suite": "tests/test_remote_transcription_provider.py"
+              },
+              {
+                "elapsed_seconds": 4.34,
+                "passed": 16,
+                "suite": "tests/test_remote_transcription_worker.py"
+              }
+            ]
+          },
+          "source_unchanged": true,
+          "status": "PASS",
+          "translation_quality": "NOT_RUN"
+        }
+      },
+      "artifact": {
+        "id": 15279650632,
+        "name": "carr-canonical-google-oauth-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+        "size_in_bytes": 41922,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279650632",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279650632/zip",
+        "expired": false,
+        "created_at": "2026-11-28T20:13:41Z",
+        "expires_at": "2026-12-05T20:13:39Z",
+        "updated_at": "2026-11-28T20:13:41Z",
+        "digest": "sha256:3a7848f512ef99f92fb0e0f06be4c47866bfb4b104cdb7130ed55227f4c3c05e",
+        "workflow_run": {
+          "id": 46177367137,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/ci-canonical-google-oauth-20261128-5a9e",
+          "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+        },
+        "inspection": "API metadata only; archive not downloaded."
+      },
+      "raw_log": {
+        "sha": "53cf1d646c4bcdbb4c56b3d6c1c15f5ef5ed9931",
+        "digest": {
+          "bytes": 294594,
+          "sha256": "60ec52b467abe128e4c4f1bf53e34f5b3b053ead3c289b12bc6a3147952d452c"
+        }
+      }
+    }
+  },
+  "first_failure": {
+    "case": "tests/test_remote_transcription_worker.py::test_actual_child_refuses_changed_private_request_before_provider_or_ledger[definition]",
+    "fixture_git_blob": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+    "trace": [
+      {
+        "number": 1011,
+        "text": "================================== FAILURES ==================================="
+      },
+      {
+        "number": 1012,
+        "text": "_ test_actual_child_refuses_changed_private_request_before_provider_or_ledger[definition] _"
+      },
+      {
+        "number": 1013,
+        "text": ""
+      },
+      {
+        "number": 1014,
+        "text": "tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-jna8yp8u/pytest/test_actual_child_refuses_chan1')"
+      },
+      {
+        "number": 1015,
+        "text": "monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000024A9FF079D0>"
+      },
+      {
+        "number": 1016,
+        "text": "change = 'definition'"
+      },
+      {
+        "number": 1017,
+        "text": ""
+      },
+      {
+        "number": 1018,
+        "text": "    @pytest.mark.parametrize('change', ('request-bytes', 'definition', 'request-alias'))"
+      },
+      {
+        "number": 1019,
+        "text": "    def test_actual_child_refuses_changed_private_request_before_provider_or_ledger(tmp_path, monkeypatch, change):"
+      },
+      {
+        "number": 1020,
+        "text": "        prepared = environment(tmp_path)"
+      },
+      {
+        "number": 1021,
+        "text": "        identity = prepared.prepare()"
+      },
+      {
+        "number": 1022,
+        "text": "        review = prepared.service.review_remote(identity, estimated_micros=12500)"
+      },
+      {
+        "number": 1023,
+        "text": "        marker = tmp_path / 'must-not-submit'"
+      },
+      {
+        "number": 1024,
+        "text": "        processes, calls = instrument(monkeypatch, prepared, marker, change)"
+      },
+      {
+        "number": 1025,
+        "text": "        with pytest.raises((AudioError, ValueError)):"
+      },
+      {
+        "number": 1026,
+        "text": "            prepared.service.run_remote(identity, review, approved=True)"
+      },
+      {
+        "number": 1027,
+        "text": "        assert not marker.exists() and len(calls) == 1"
+      },
+      {
+        "number": 1028,
+        "text": "        assert_settled(prepared, processes, complete=False)"
+      },
+      {
+        "number": 1029,
+        "text": "        assert not (prepared.root / 'api-operations.sqlite').exists()"
+      },
+      {
+        "number": 1030,
+        "text": "        if change == 'request-alias':"
+      },
+      {
+        "number": 1031,
+        "text": "            observed = json.loads((tmp_path / 'alias-observation.json').read_bytes())"
+      },
+      {
+        "number": 1032,
+        "text": "            assert observed['links'] == 2 and observed['original']"
+      },
+      {
+        "number": 1033,
+        "text": "            assert not (tmp_path / 'private-request-alias.json').exists()"
+      },
+      {
+        "number": 1034,
+        "text": "        elif change == 'definition':"
+      },
+      {
+        "number": 1035,
+        "text": "            definition = json.loads((prepared.service._job(identity) / 'job.json').read_bytes())"
+      },
+      {
+        "number": 1036,
+        "text": ">           assert definition['title'] == 'Changed inside the actual child before provider admission'"
+      },
+      {
+        "number": 1037,
+        "text": "E           AssertionError: assert 'Синтетичний перевірений запис' == 'Changed inside the actual child before provider admission'"
+      },
+      {
+        "number": 1038,
+        "text": "E             "
+      },
+      {
+        "number": 1039,
+        "text": "E             - Changed inside the actual child before provider admission"
+      },
+      {
+        "number": 1040,
+        "text": "E             + Синтетичний перевірений запис"
+      },
+      {
+        "number": 1041,
+        "text": ""
+      },
+      {
+        "number": 1042,
+        "text": "tests\\test_remote_transcription_worker.py:354: AssertionError"
+      }
+    ],
+    "observed": "At the final title assertion, job.json still has the original synthetic title. The preceding caught failure, no-provider marker, one real child, settled handles/streams/leases, disposed request and absent API ledger assertions all passed.",
+    "unobserved": "The original caught AudioError/ValueError and actual child mutation exception are not printed or retained in this traceback. It does not identify the inner failing operation or establish a product or timeout defect."
+  },
+  "source_analysis": {
+    "fixture": "child_code('definition') creates changed-definition.tmp, writes canonical mutated JSON and calls os.replace against job.json before worker.cli().",
+    "parent": "run_remote.scope freshly reads job.json via definition(verify_inputs=False) and model_manifest._read_json_snapshot during actual process supervision.",
+    "current_reader_contract": "The current JSON snapshot helper opens GENERIC_READ with FILE_SHARE_READ|WRITE|DELETE and validates captured/held/named identity; it deliberately permits atomic publication sharing while refusing inconsistent snapshots.",
+    "hypothesis": "A concurrent native replacement/read refusal can prevent the fixture's mandatory title mutation. This is a source-supported possibility, not an observed inner error from this run.",
+    "next_evidence": "Retain all assertions and deadlines; capture a bounded mutation outcome in the actual child and the original caught parent error so another failure exposes its exact cause. No production change is supported yet."
+  },
+  "current_W_compatibility": {
+    "commit": "eaef3d2faa6e4b7e117f45e940ec6cf01aed85b6",
+    "tree": "0cfb91d6e4d9c5f4a41352825bf320bfcebf6112",
+    "verified_against_complete_tree": true,
+    "unchanged_paths": [
+      {
+        "path": "carr-library/tests/test_remote_transcription_worker.py",
+        "T": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+        "W": "92eb6ae52e3288c55e8005ace082a207c7055dc6"
+      },
+      {
+        "path": "carr-library/tests/remote_transcription_fixture.py",
+        "T": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d",
+        "W": "d45f4b8347a9888fab045d63db1f0f5ea6d10f9d"
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_service.py",
+        "T": "989b42f080729b91590891dde3506dc61ffd709c",
+        "W": "989b42f080729b91590891dde3506dc61ffd709c"
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_remote_worker.py",
+        "T": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+        "W": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e"
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_remote.py",
+        "T": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+        "W": "8c30157ccc756b2a272d052170f31a9a17d2c063"
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "T": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+        "W": "7e42a6188b2ea8efd60cd772102f6fb637800d3c"
+      }
+    ]
+  },
+  "supporting_sources": {
+    "model_manifest": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "capture": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+  },
+  "limits": [
+    "All317-case whole inventories and600-second whole budgets remain unchanged.",
+    "Actual provider/account/paid/network/translation quality and native UI are not qualified by offline fixtures.",
+    "Linux317+317 and Windows installed317 remain successful exact-T outcomes; Windows source316/1 and its aggregate remain failed.",
+    "No current W execution result is inferred from identical affected source bytes."
+  ]
+}

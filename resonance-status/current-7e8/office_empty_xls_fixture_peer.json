@@ -1,0 +1,25 @@
+{
+  "schema": "carr-peer-current-office-empty-sheet-fixture/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "path": "carr-library/scripts/current_office_acceptance.py",
+  "preimage": "3a6556db0faa4f4a2f7a0cb03749b7d8793e6425",
+  "successor": "16ed8ff450bb2d1a72b5988d7a5e227c8abccd53",
+  "exact_inverse_hunks": 5,
+  "reviewed": {
+    "selected_current_office_source": "d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453",
+    "strict_XML_policy_unchanged": "50dbde1921f67077751bcc5c2d8e9133d8b6c6a5",
+    "fixture": "Only the XLS synthetic flat-document body selects PlainSheet. PlainSheet names one local PlainPage master, which names one local PlainLayout; all six header/footer containers are explicitly empty. The existing worksheet cell/text bytes remain the same.",
+    "other_formats": "DOC/PPT flat documents receive only an unused style namespace declaration. Their bodies and conversion/filter recipes remain identical. WPD/PDB recipes remain byte-identical.",
+    "closed_checks": "All source and installed provenance/report/identity/origin/failure-retention code is unchanged except the one accepted current-office source pin."
+  },
+  "reason": "The actual N1 diagnostic observes populated hidden alternate page decorations in the generated XLS. The strict reader correctly refuses them. This candidate makes the plain-sheet fixture explicit; it neither admits hidden text nor claims that a future native export will retain the requested empty styles.",
+  "validation": {
+    "source_text_review": "PASS",
+    "inverse": "PASS",
+    "execution": "NOT_RUN",
+    "XML_parser_or_native_export": "NOT_RUN",
+    "five_format_acceptance": "REQUIRED_FRESH_RUN",
+    "refs_changed": false
+  }
+}

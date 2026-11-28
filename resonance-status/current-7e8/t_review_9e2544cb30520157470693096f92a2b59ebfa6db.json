@@ -1,0 +1,324 @@
+{
+  "schema": "carr-current-voice-store-api-checkpoint/1",
+  "status": "SOURCE_CHECKPOINT_STATIC_NOT_RUN",
+  "base": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_packages.py",
+      "before": null,
+      "after": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "before": null,
+      "after": "aa89c0fa479fc12b1994e5396f0cd130a630e4df"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "before": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "after": "2e981b8aafc267a78954fa1b85d13086cb14b8e0"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "before": "b2d86c5235f3169a859d93780f3e43e589a4816c",
+      "after": "22a22ee5e8198a494fad4bdd6542fb80245ba773"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "before": "7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7",
+      "after": "d6616c27d9f7dece71c86bc617ab8947cce04449"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "before": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+      "after": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profile_backup.py",
+      "before": null,
+      "after": "61814e49934ef6683b87b17b037cc5edc5f83990"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "after": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "composed_preimage": "99c73597f0c024a19804281bf56c113d0cf38319"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "before": null,
+      "after": "fb6ddb93bfae5d027998913edf58955f1a5cc82c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "before": "0d6c2466ee07e73c42809b56b68277aa3953f1db",
+      "after": "3ad99f3ee7b63db59ef644fb854c347f4319d4af"
+    }
+  ],
+  "ops": {
+    "discovery": [
+      [
+        "\ndef main():",
+        "\n\ndef managed_inventory(runtime, models, references, engine, declared_languages, reference_model):\n    \"\"\"Discover one admitted external data depot with the installed pure API.\n\n    Structural asset presence does not establish acoustic quality. Holos keeps\n    the installed language API; OpenVoice exposes only its observed uk/en\n    branches; OmniVoice requires explicit manifest-reviewed language metadata.\n    \"\"\"\n    if engine not in {'holos', 'openvoice', 'omnivoice'}:\n        raise ValueError('Unsupported reference engine.')\n    paths = tuple(Path(value).absolute() for value in (runtime, models, references, reference_model))\n    if any(path.resolve(strict=True) != path for path in paths):\n        raise ValueError('Managed discovery requires canonical reviewed directories.')\n    runtime, models, references, reference_model = paths\n    if (models != runtime / 'models' or not all(path.is_dir() for path in paths)\n            or not reference_model.is_relative_to(runtime)):\n        raise ValueError('Unsupported reviewed reference-model layout.')\n    if (type(declared_languages) is not list or not 1 <= len(declared_languages) <= 135\n            or len(set(declared_languages)) != len(declared_languages)):\n        raise ValueError('Invalid reviewed managed language selection.')\n    declared = tuple(_language(code) for code in declared_languages)\n    sys.path.insert(0, str(runtime))\n    modules = {}\n    for filename in REQUIRED_HELPERS:\n        name = filename[:-3]\n        module = importlib.import_module(name)\n        if Path(module.__file__).resolve(strict=True) != runtime / filename:\n            raise ValueError('Managed discovery imported another runtime.')\n        modules[name] = module\n    policy, language_api, package_api = (modules[name] for name in\n        ('voice_policy', 'language_catalog', 'voice_assets'))\n    managed = package_api.discover_voices(references, engine_id=engine)\n    if type(managed) is not dict or len(managed) > MAX_VOICES:\n        raise ValueError('Invalid installed managed-voice inventory.')\n    catalog = policy.filter_voice_catalog({identity: _text(document.get('name'), 'voice label')\n        for identity, document in managed.items() if type(document) is dict})\n    if type(catalog) is not dict or len(catalog) != len(managed):\n        raise ValueError('The managed voice is refused by installed policy.')\n    if engine == 'holos':\n        available = language_api.installed_languages(models)\n        if type(available) is not dict or len(available) > MAX_LANGUAGES:\n            raise ValueError('Invalid installed Holos language resources.')\n        available = {_language(language_api.canonical_code(code)) for code in available}\n    elif engine == 'openvoice':\n        converter = models / 'OpenVoiceV2'\n        conversion = any((converter / name).is_file() for name in\n            ('tone_converter.deterministic.onnx', 'tone_converter.fp32.onnx', 'tone_converter_q8.onnx'))\n        encoder = any((converter / name).is_file() for name in\n            ('tone_ref_encoder.onnx', 'tone_ref_encoder_q8.onnx'))\n        available = {code for code, name in\n            (('uk', 'uk_UA-tetiana-high.onnx'), ('en', 'en_US-amy-low.onnx'))\n            if conversion and encoder and (models / 'Piper' / name).is_file()\n            and (models / 'Piper' / (name + '.json')).is_file()}\n    else:\n        if not (reference_model / 'use_onnx.py').is_file():\n            raise ValueError('The selected OmniVoice backend loader is unavailable.')\n        available = set(declared)\n    voices = []\n    for identity, document in managed.items():\n        _profile(identity)\n        if (type(document) is not dict or document.get('id') != identity\n                or document.get('engine') != {'id': engine, 'compatibility_version': 1}\n                or type(document.get('languages')) is not list\n                or len(document['languages']) > MAX_LANGUAGES\n                or type(document.get('files')) is not dict or len(document['files']) > 4096):\n            raise ValueError('Invalid installed managed package binding.')\n        languages = {_language(language_api.canonical_code(code)) for code in document['languages']}\n        roles = {entry.get('role') for entry in document['files'].values() if type(entry) is dict}\n        selected = []\n        for code in declared:\n            base = code.split('-')[0]\n            if base not in available or base not in {item.split('-')[0] for item in languages}:\n                continue\n            required = ({'uk': 'holos_profile', 'en': 'pocket_english_state',\n                         'ru': 'pocket_russian_prompt'}.get(base, 'target_embedding')\n                        if engine == 'holos' else\n                        'target_embedding' if engine == 'openvoice' else 'reference_audio')\n            if required in roles and (engine != 'omnivoice' or 'reference_text' in roles):\n                selected.append(base)\n        selected = list(dict.fromkeys(selected))\n        if selected:\n            voices.append({'id': identity, 'name': catalog[identity], 'languages': selected})\n    return {'protocol': DISCOVERY_PROTOCOL, 'voices': voices}\n\n\ndef main():"
+      ],
+      [
+        "    if len(sys.argv) != 4:\n        raise ValueError('Installed discovery requires one reviewed runtime and its model directories.')\n    document = installed_inventory(*sys.argv[1:])",
+        "    if len(sys.argv) == 4:\n        document = installed_inventory(*sys.argv[1:])\n    elif len(sys.argv) == 8 and sys.argv[4] == '--managed':\n        document = managed_inventory(*sys.argv[1:4], sys.argv[5],\n                                     _decode(sys.argv[6]), sys.argv[7])\n    else:\n        raise ValueError('Installed discovery requires one reviewed runtime and its model directories.')"
+      ]
+    ],
+    "engines": [
+      [
+        "from .capture_process import start_owned_process, stop_owned_process",
+        "from .capture_process import start_owned_process, stop_owned_process\nfrom .jobs import checked_directory"
+      ],
+      [
+        "    def __init__(self, manifest, *, timeout=900):",
+        "    def __init__(self, manifest, *, timeout=900, managed_references=None,\n                 reference_engine='holos', reference_model=None, managed_languages=()):"
+      ],
+      [
+        "        self.timeout = _number(timeout, .01, 86400, 'Speech timeout')",
+        "        self.reference_engine = reference_engine\n        self.reference_model = self.models / 'Holos'\n        self.managed_languages = ()\n        self._managed = managed_references is not None\n        if self._managed:\n            if reference_engine not in {'holos', 'openvoice', 'omnivoice'}:\n                raise ModelManifestError('Unsupported managed reference engine.')\n            self.references = checked_directory(managed_references)\n            self.managed_languages = tuple(managed_languages)\n            if (not self.managed_languages or len(self.managed_languages) > 135\n                    or any(type(code) is not str or not re.fullmatch(\n                        r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', code) for code in self.managed_languages)):\n                raise ModelManifestError('Invalid reviewed managed languages.')\n            if reference_engine == 'openvoice':\n                self.reference_model = self.models / 'OpenVoiceV2'\n            elif reference_engine == 'omnivoice':\n                if type(reference_model) is not str:\n                    raise ModelManifestError('Review an inventory-covered OmniVoice backend directory.')\n                loader = self.manifest.asset(reference_model.rstrip('/') + '/use_onnx.py')\n                self.reference_model = loader.parent\n                if not self.reference_model.is_relative_to(self.runtime_root):\n                    raise ModelManifestError('The OmniVoice backend belongs to another runtime.')\n        elif reference_engine != 'holos' or reference_model is not None or managed_languages:\n            raise ModelManifestError('Managed adapter settings require an admitted private depot.')\n        self.timeout = _number(timeout, .01, 86400, 'Speech timeout')"
+      ],
+      [
+        "        raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),\n                   env=offline_environment(), cwd=self.runtime_root)",
+        "        if self._managed:\n            command.extend(['--managed', self.reference_engine,\n                            json.dumps(self.managed_languages, ensure_ascii=True),\n                            str(self.reference_model)])\n        raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),\n                   env=offline_environment(), cwd=self.runtime_root)"
+      ],
+      [
+        "                   '--reference-model', str(self.models / 'Holos'),\n                   '--references', str(self.references), '--reference-engine', 'holos',",
+        "                   '--reference-model', str(self.reference_model),\n                   '--references', str(self.references), '--reference-engine', self.reference_engine,"
+      ],
+      [
+        "'nativeProfile': code in {'en', 'ru'},",
+        "'nativeProfile': self.reference_engine == 'holos' and code in {'en', 'ru'},"
+      ],
+      [
+        "        if code in {'sk', 'pl', 'de', 'fr', 'da', 'it', 'es'}:",
+        "        if self.reference_engine == 'holos' and code in {'sk', 'pl', 'de', 'fr', 'da', 'it', 'es'}:"
+      ],
+      [
+        "        elif code not in {'uk', 'en', 'ru'}:",
+        "        elif self.reference_engine == 'holos' and code not in {'uk', 'en', 'ru'}:"
+      ],
+      [
+        "        return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)\n\n",
+        "        return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)\n\n    def publication_guard(self, voice, identity, *, cancelled=lambda: False):\n        factory = getattr(self._engine(voice), 'publication_guard', None)\n        return factory(voice, identity, cancelled=cancelled) if callable(factory) else None\n\n"
+      ]
+    ],
+    "runtime": [
+      [
+        "    return VoiceRegistry(engines, notices=notices)",
+        "    try:\n        from .audio.voice_profiles import managed_engines\n        engines.extend(managed_engines(library_root))\n    except (OSError, ValueError, RuntimeError):\n        notices.append({'engine': 'managed-voices', 'available': False,\n                        'reason': 'Managed voice admissions need current consent and review.'})\n    return VoiceRegistry(engines, notices=notices)"
+      ]
+    ],
+    "production": [
+      [
+        "    requested_cancelled, last_budget_check = cancelled, 0.0\n\n    def guarded_cancelled():",
+        "    requested_cancelled, last_budget_check = cancelled, 0.0\n    managed_voice_guards = []\n\n    def guarded_cancelled():"
+      ],
+      [
+        "        if requested_cancelled():\n            return True\n        now = time.monotonic()",
+        "        if requested_cancelled():\n            return True\n        for guard in managed_voice_guards:\n            guard.check()\n        now = time.monotonic()"
+      ],
+      [
+        "        else:\n            identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}\n        check_cancelled(cancelled)\n    processor",
+        "        else:\n            identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}\n        factory = getattr(engine, 'publication_guard', None)\n        if callable(factory):\n            guard = factory(role.voice, identities[role.name], cancelled=requested_cancelled)\n            if guard is not None:\n                managed_voice_guards.append(guard)\n        check_cancelled(cancelled)\n    processor"
+      ],
+      [
+        "        if previous:\n            source_guard()\n            check_cancelled(cancelled)",
+        "        if previous:\n            for guard in managed_voice_guards:\n                guard.verify_final()\n            source_guard()\n            check_cancelled(cancelled)\n            for guard in managed_voice_guards:\n                guard.final_check()"
+      ],
+      [
+        "            def publication_guard():\n                if cancelled():\n                    return True\n                source_guard()\n                return bool(cancelled())",
+        "            for guard in managed_voice_guards:\n                guard.verify_final()\n            def publication_guard():\n                if cancelled():\n                    return True\n                source_guard()\n                if managed_voice_guards:\n                    if cancelled():\n                        return True\n                    for guard in managed_voice_guards:\n                        guard.final_check()\n                    return False\n                return bool(cancelled())"
+      ]
+    ],
+    "voice_backup": [
+      {
+        "before": "from .audio.recording_backup import (\n",
+        "after": "from .audio.voice_profile_backup import (\n    MAX_FILES as MAX_VOICE_FILES, MAX_SNAPSHOT_BYTES as MAX_VOICE_BYTES,\n    is_state_path as _voice_path, state_limit as _voice_limit,\n    allows_empty as _voice_empty, state_paths as _voice_files,\n    validate_state_tree as _validate_voices, snapshot_guard as _voice_guard,\n    prepare_restored_inventory as _prepare_voice_restore,\n)\nfrom .audio.recording_backup import (\n"
+      },
+      {
+        "before": "            or _language_evidence_path(value)):",
+        "after": "            or _language_evidence_path(value) or _voice_path(value)):"
+      },
+      {
+        "before": "             _recording_limit(relative) if _recording_path(relative) else\n",
+        "after": "             _voice_limit(relative) if _voice_path(relative) else\n             _recording_limit(relative) if _recording_path(relative) else\n"
+      },
+      {
+        "before": "        or _recording_empty(relative)) else 1",
+        "after": "        or _recording_empty(relative) or _voice_empty(relative)) else 1"
+      },
+      {
+        "before": "    language_evidence = _language_evidence_files(root, cancelled=cancelled)\n",
+        "after": "    language_evidence = _language_evidence_files(root, cancelled=cancelled)\n    voices = _voice_files(root, cancelled=cancelled)\n"
+      },
+      {
+        "before": "        stack.enter_context(_legacy_ui_guard(root))\n",
+        "after": "        stack.enter_context(_voice_guard(root, cancelled=cancelled))\n        if _voice_files(root, cancelled=cancelled) != voices:\n            raise RestoreError('Managed voices changed before backup; retry after all voice owners stop.')\n        stack.enter_context(_legacy_ui_guard(root))\n"
+      },
+      {
+        "before": "                    or _language_evidence_files(root, cancelled=cancelled) != language_evidence\n",
+        "after": "                    or _language_evidence_files(root, cancelled=cancelled) != language_evidence\n                    or _voice_files(root, cancelled=cancelled) != voices\n"
+      },
+      {
+        "before": "    for path in _language_evidence_files(root, cancelled=cancelled):\n        add(path)\n",
+        "after": "    for path in _language_evidence_files(root, cancelled=cancelled):\n        add(path)\n    for path in _voice_files(root, cancelled=cancelled):\n        add(path)\n"
+      },
+      {
+        "before": "                _validate_language_evidence(snapshot_storage.db, app.root, cancelled=cancelled)\n",
+        "after": "                _validate_language_evidence(snapshot_storage.db, app.root, cancelled=cancelled)\n                _validate_voices(snapshot_storage.db, app.root, cancelled=cancelled)\n"
+      },
+      {
+        "before": "        book_total, book_files = 0, 0\n",
+        "after": "        book_total, book_files = 0, 0\n        voice_total, voice_files = 0, 0\n"
+      },
+      {
+        "before": "                        and not _recording_empty(entry[field]))",
+        "after": "                        and not _recording_empty(entry[field]) and not _voice_empty(entry[field]))"
+      },
+      {
+        "before": "            if _book_path(entry[field]):\n",
+        "after": "            if _voice_path(entry[field]):\n                voice_total += entry['size_bytes']\n                voice_files += 1\n                if (entry['size_bytes'] > _voice_limit(entry[field])\n                        or voice_total > MAX_VOICE_BYTES or voice_files > MAX_VOICE_FILES):\n                    raise RestoreError('Managed voice sidecar count or byte limit')\n            if _book_path(entry[field]):\n"
+      },
+      {
+        "before": "                _validate_language_evidence(storage.db, checked_root, cancelled=cancelled)\n",
+        "after": "                _validate_language_evidence(storage.db, checked_root, cancelled=cancelled)\n                _validate_voices(storage.db, checked_root, cancelled=cancelled)\n"
+      },
+      {
+        "before": "        sidecars = _prepare_language_evidence_restore(stage / SIDECARS, sidecars, cancelled=cancelled)\n",
+        "after": "        sidecars = _prepare_language_evidence_restore(stage / SIDECARS, sidecars, cancelled=cancelled)\n        sidecars = _prepare_voice_restore(stage / SIDECARS, sidecars, cancelled=cancelled)\n"
+      },
+      {
+        "before": "        stack.enter_context(_voice_guard(root, cancelled=cancelled))",
+        "after": "        check_voices = stack.enter_context(_voice_guard(root, cancelled=cancelled))"
+      },
+      {
+        "before": "                raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')\n        yield verify",
+        "after": "                raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')\n            check_voices()\n        yield verify"
+      },
+      {
+        "before": "            sidecars = [_copy_sidecar(app.root, name, stage / SIDECARS / name, identity, cancelled)\n                        for name, identity in inventory.items()]\n",
+        "after": "            sidecars = [_copy_sidecar(app.root, name, stage / SIDECARS / name, identity, cancelled)\n                        for name, identity in inventory.items()]\n            if any(_voice_path(row['path']) for row in sidecars):\n                _validate_voices(None, stage / SIDECARS, cancelled=cancelled)\n"
+      },
+      {
+        "before": "            if cancelled():\n                raise InterruptedError('Library backup cancelled before manifest publication.')\n            os.link(stage / MANIFEST, destination / MANIFEST)",
+        "after": "            if cancelled():\n                raise InterruptedError('Library backup cancelled before manifest publication.')\n            check_projects()\n            os.link(stage / MANIFEST, destination / MANIFEST)"
+      }
+    ],
+    "voice_entry": [
+      {
+        "before": "    frame.engine_settings_actions = action\n    return action\n",
+        "after": "    from .voice_profiles import COMMAND_ID, show_voice_profiles\n    def voice_profiles(event=None):\n        if getattr(frame, '_closing', False):\n            return\n        if getattr(frame, 'working', False):\n            frame.report('Finish or stop the current operation before opening voice profiles.')\n            return\n        try:\n            return show_voice_profiles(frame)\n        except Exception as error:\n            if not getattr(frame, '_closing', False):\n                frame.report('Voice profiles could not open: ' + _error_text(error))\n    voice_item = menu.Append(wx.ID_ANY, 'Consented &voice references and profiles...')\n    frame.Bind(wx.EVT_MENU, voice_profiles, voice_item)\n    register_menu_command(frame, CommandSpec(COMMAND_ID,\n        'Consented voice references and profiles', 'main'), voice_item)\n    frame.voice_profile_actions = voice_profiles\n    frame.engine_settings_actions = action\n    return action\n"
+      }
+    ],
+    "locale_backup": [
+      {
+        "before": "legacy_ui_preferences import VALIDATORS as LEGACY_UI_PREFERENCES, snapshot_guard as _legacy_ui_guard\nfrom .evidence_drafts import (\n    FILENAME as EVIDENCE_DRAFTS, MAX_BYTES as MAX_EVIDENCE_DRAFTS, validate_evidence_drafts,\n)\nfrom .extract.ocr_languages import FILENAME as OCR_PRESETS, MAX_PRESET_BYTES, validate_presets_bytes\nfrom .progress import (\n    FILENAME as PROGRESS_PREFERENCES, MAX_BYTES as MAX_PROGRESS_PREFERENCES,\n    decode_preferences as decode_progress_preferences,\n)\nfrom .assistant.templates import (\n    is_template_path as _template_path, MAX_TEMPLATES,\n    MAX_COLLECTION_BYTES as MAX_TEMPLATE_COLLECTION_BYTES, template_snapshot_guard,\n)\nfrom .assistant.snapshots import (\n    MAX_JOBS as MAX_ASSISTANT_JOBS, MAX_SNAPSHOT_BYTES as MAX_ASSISTANT_BYTES,\n    is_state_path as _assistant_path, state_limit as _assistant_limit,\n    state_paths as _assistant_files, validate_state_tree as _validate_assistants,\n)\n\nDATABASE = 'library.sqlite'\nORIGINALS = 'originals'\nMANIFEST = 'manifest.json'\nINCOMPLETE = '.restore-incomplete'\nMAX_MANIFEST = 8 * 1024 * 1024\nMAX_DATABASE = 512 * 1024 * 1024\nMAX_ASSETS = 10000\nMAX_ASSET_BYTES = 8 * 1024**3\nSIDECARS = 'sidecars'\nPENDING = 'pending'\nMAX_SIDECAR_FILES = 100000\nMAX_SIDECAR_BYTES = 128 * 1024**3\nMAX_SIDECAR_FILE_BYTES = 32 * 1024**3\nMAX_SIDECAR_JSON_BYTES = 64 * 1024**2\nMAX_AUDIO_PROJECTS = 1000\n_PROJECT_ID = re.compile(r'[0-9a-f]{32}')\n_SIMPLE_SIDECARS = {\n    READER_APPEARANCE: (MAX_APPEARANCE_BYTES, validate_appearance),\n    LIVE_READING: (MAX_LIVE_READING_BYTES, decode_live_reading),\n    PUBLICATION_READING: (MAX_PUBLICATION_READING_BYTES, decode_publication_reading),\n    KEYBINDINGS: (MAX_KEYBINDINGS, decode_preferences),\n    'keyboard-shortcuts.json': (MAX_KEYMAP_BYTES, validate_keymap",
+        "after": "interface_localization import (PREFERENCE_FILENAME as INTERFACE_PREFERENCE,\n    MAX_PREFERENCE_BYTES as MAX_INTERFACE_PREFERENCE_BYTES, validate_preference as validate_interface_preference)\nfrom .legacy_ui_preferences import VALIDATORS as LEGACY_UI_PREFERENCES, snapshot_guard as _legacy_ui_guard\nfrom .evidence_drafts import (\n    FILENAME as EVIDENCE_DRAFTS, MAX_BYTES as MAX_EVIDENCE_DRAFTS, validate_evidence_drafts,\n)\nfrom .extract.ocr_languages import FILENAME as OCR_PRESETS, MAX_PRESET_BYTES, validate_presets_bytes\nfrom .progress import (\n    FILENAME as PROGRESS_PREFERENCES, MAX_BYTES as MAX_PROGRESS_PREFERENCES,\n    decode_preferences as decode_progress_preferences,\n)\nfrom .assistant.templates import (\n    is_template_path as _template_path, MAX_TEMPLATES,\n    MAX_COLLECTION_BYTES as MAX_TEMPLATE_COLLECTION_BYTES, template_snapshot_guard,\n)\nfrom .assistant.snapshots import (\n    MAX_JOBS as MAX_ASSISTANT_JOBS, MAX_SNAPSHOT_BYTES as MAX_ASSISTANT_BYTES,\n    is_state_path as _assistant_path, state_limit as _assistant_limit,\n    state_paths as _assistant_files, validate_state_tree as _validate_assistants,\n)\n\nDATABASE = 'library.sqlite'\nORIGINALS = 'originals'\nMANIFEST = 'manifest.json'\nINCOMPLETE = '.restore-incomplete'\nMAX_MANIFEST = 8 * 1024 * 1024\nMAX_DATABASE = 512 * 1024 * 1024\nMAX_ASSETS = 10000\nMAX_ASSET_BYTES = 8 * 1024**3\nSIDECARS = 'sidecars'\nPENDING = 'pending'\nMAX_SIDECAR_FILES = 100000\nMAX_SIDECAR_BYTES = 128 * 1024**3\nMAX_SIDECAR_FILE_BYTES = 32 * 1024**3\nMAX_SIDECAR_JSON_BYTES = 64 * 1024**2\nMAX_AUDIO_PROJECTS = 1000\n_PROJECT_ID = re.compile(r'[0-9a-f]{32}')\n_SIMPLE_SIDECARS = {\n    READER_APPEARANCE: (MAX_APPEARANCE_BYTES, validate_appearance),\n    LIVE_READING: (MAX_LIVE_READING_BYTES, decode_live_reading),\n    PUBLICATION_READING: (MAX_PUBLICATION_READING_BYTES, decode_publication_reading),\n    KEYBINDINGS: (MAX_KEYBINDINGS, decode_preferences),\n    'keyboard-shortcuts.json': (MAX_KEYMAP_BYTES, validate_keymap),\n    INTERFACE_PREFERENCE: (MAX_INTERFACE_PREFERENCE_BYTES, validate_interface_preference",
+        "offset": 6427
+      }
+    ]
+  },
+  "runtime_pure_api": {
+    "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+    "commit": "a1c73a5747bc86eb11f0c037120442e0c2593e91",
+    "directory": "dordiai-voices/source/0.12.2/kx47Runtime",
+    "voice_packages": "2abe2a50bcf58aea423764ef15acc04538ee2f9b",
+    "voice_assets": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+    "voice_policy": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+    "language_catalog": "ee6faebefb7fdd955ce13621656bfa4678156707",
+    "worker": "8ad1cc32194528d00f7a3bebb351af31fe4c77ce",
+    "review": "e0dbe4d826bcff2c53efbd5328a2f92ddc378996"
+  },
+  "api": {
+    "store": "VoiceProfileStore(library_root)",
+    "operations": [
+      "snapshot/current",
+      "import_reference/import_recording",
+      "review_reference/revoke_reference",
+      "create_profile(waiting-input)/prepare_profile",
+      "review_profile/activate/revoke/delete",
+      "verify_profile/use",
+      "export_profile/import_protected_profile"
+    ],
+    "reference_consent": [
+      "speaker",
+      "authority",
+      "source",
+      "license",
+      "permitted_use",
+      "permission_confirmed=True",
+      "export_allowed=bool"
+    ],
+    "reference_format": "real 16-bit PCM WAV mono/stereo8..96kHz<=120s<=32MiB; exact transcript required",
+    "prepared_assets": {
+      "holos": "holos_profile shape(1,256), optional target_embedding(1,256,1)",
+      "openvoice": "target_embedding(1,256,1), optional english_embedding",
+      "omnivoice": "exact retained WAV/transcript, no fabricated embedding"
+    },
+    "snapshot": "frozen wrapper.document with strict copied metadata; token sha; rows explicit waiting-input/candidate/active/revoked/dormant/deleted",
+    "lease": "NativeLock per immutable version; current index/runtime/receipt stamps at PCM callbacks; full assets/runtime before and final; synchronous current native owner settles before release",
+    "registry": "managed-<profileid>:<version> stays version-bound despite cached voice lists; actual current backend discovery and worker selector only",
+    "manager": {
+      "entry": "Tools / Consented voice references and profiles",
+      "command_id": "engines.voice_profiles",
+      "class": "VoiceProfilesDialog",
+      "controls": 17,
+      "worker": "current TranscriptionSession / DesktopFrame.run_job",
+      "default_confirmation": "No",
+      "input_dialog_default": "Cancel",
+      "physical_or_acoustic": "NOT_RUN"
+    }
+  },
+  "tests_reserved": [
+    "carr-library/tests/audio/test_voice_profiles.py",
+    "carr-library/tests/audio/test_voice_profile_registry.py"
+  ],
+  "dependencies": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "sha": "9e2cb3346ff5439e35427bb1ba46236d093fe53d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha": "2445a40f97cdb45bd590e64da415a18fae31ce54"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "sha": "ba39ee8380c70b8088632a8feda8c2879b568ec2"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_state.py",
+      "sha": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b"
+    },
+    {
+      "path": "carr-library/src/carr_library/sync/crypto.py",
+      "sha": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf"
+    }
+  ],
+  "pending": [
+    "Root final store/backup/UI peer",
+    "Canonical domain90 plus protected/backup/production tests",
+    "Progress current manager UI fixtures",
+    "Small Windows native manager smoke",
+    "Root focused workflow"
+  ],
+  "metadata_note": "Store latest aa89 includes root pending-owner/type/callback/ZIP/suffix corrections. Package bridge root scoped peer e0dbe4. Ninth engines publication_guard operation is included; no live source change."
+}

@@ -217,7 +217,90 @@ def _runtime_lease(selection):
         yield
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_directory(path, *, live=False):
+    """Keep strict path checks; normalize only a proven live disappearance."""
+    try:
+        return checked_directory(path)
+    except ValueError as error:
+        if (not live or type(error) is not ValueError
+                or error.args != ('The project directory does not exist.',)):
+            raise
+        selected = Path(path).absolute()
+        try:
+            selected.lstat()
+        except FileNotFoundError as missing:
+            # A missing child is harmless only below a currently safe ancestor.
+            # Do not turn permissions, links, files or a reappeared name into
+            # absence, and do not modify the strict pre/post native audits.
+            vanished = []
+            for ancestor in selected.parents:
+                try:
+                    ancestor.lstat()
+                except FileNotFoundError:
+                    continue
+                try:
+                    checked_directory(ancestor)
+                except ValueError as ancestor_error:
+                    if (type(ancestor_error) is not ValueError
+                            or ancestor_error.args != ('The project directory does not exist.',)):
+                        raise
+                    try:
+                        ancestor.lstat()
+                    except FileNotFoundError:
+                        vanished.append((ancestor, ancestor_error))
+                        continue
+                    raise
+                for removed, refusal in vanished:
+                    try:
+                        removed.lstat()
+                    except FileNotFoundError:
+                        continue
+                    raise refusal
+                try:
+                    selected.lstat()
+                except FileNotFoundError:
+                    raise missing from error
+                break
+        raise
+
+
+def _stage_file(path, *, live=False):
+    """Inspect owned staging without opening a live Windows writer for data."""
+    if not live or os.name != 'nt':
+        try:
+            return regular_file(path)
+        except ValueError as error:
+            if (live and type(error) is ValueError
+                    and error.args == ('The project directory does not exist.',)):
+                _stage_directory(Path(path).parent, live=True)
+            raise
+    from ..audio.jobs import _windows_descriptor
+    from ..audio.paths import filename_component
+
+    result = Path(path).absolute()
+    filename_component(result.name)
+    parent = _stage_directory(result.parent, live=live)
+    before = parent.stat()
+    text = str(result)
+    if not text.startswith('\\\\?\\'):
+        text = '\\\\?\\' + text
+    # Reuse the existing noninheritable, OPEN_REPARSE_POINT descriptor owner.
+    # Zero desired access observes metadata; it never reads or writes data.
+    descriptor = _windows_descriptor(text, 0, share=0x7)
+    try:
+        info = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, 'st_file_attributes', 0) & 0x400):
+        raise ValueError('The file must be regular and must not have links or reparse points.')
+    after = _stage_directory(result.parent, live=live).stat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise ConversionError('Private LibreOffice staging parent was replaced.')
+    return info
+
+
+def _stage_usage(stage, maximum, deadline, *, live=False):
     """Bound profile, intermediates and transient files without following links."""
     from .adapters import _remaining
     root = checked_directory(stage)
@@ -238,9 +321,9 @@ def _stage_usage(stage, maximum, deadline):
                         if stat.S_ISDIR(info.st_mode):
                             if depth >= 16:
                                 raise ConversionError('Selected LibreOffice staging exceeds its depth budget.')
-                            pending.append((checked_directory(entry.path), depth + 1))
+                            pending.append((_stage_directory(entry.path, live=live), depth + 1))
                         else:
-                            info = regular_file(entry.path)
+                            info = _stage_file(entry.path, live=live)
                             if info.st_nlink != 1:
                                 raise ConversionError('Selected LibreOffice staging contains an aliased file.')
                             size += info.st_size
@@ -278,12 +361,21 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
                 _remaining(deadline)
                 if any(os.fstat(stream.fileno()).st_size > 256 * 1024 for stream in (stdout, stderr)):
                     raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')
-                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
-                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                if output is not None:
+                    try:
+                        info = _stage_file(output, live=True)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if info.st_size > output_limit:
+                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
+                _stage_usage(stage, stage_limit, deadline, live=True)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
+            process.wait()
+            # The native writer has exited: retain the ordinary fresh path audit.
+            _stage_usage(stage, stage_limit, deadline)
             if process.returncode:
                 raise ConversionUnavailable('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').')
             stdout.seek(0)

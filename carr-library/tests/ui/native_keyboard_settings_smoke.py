@@ -41,6 +41,8 @@ def run_native(source=None, timeout=120):
     import carr_library.keyboard_preferences as preferences_module
     import carr_library.ui.desktop_app as desktop_module
     import carr_library.ui.keyboard_settings as keyboard_module
+    import carr_library.interface_localization as locale_module
+    import carr_library.ui.interface_language as locale_ui_module
     from carr_library.application import LibraryApp
     from carr_library.keyboard_preferences import KeymapStore
     from carr_library.ui.command_registry import CommandSpec
@@ -128,7 +130,8 @@ def run_native(source=None, timeout=120):
         press(wx.WXK_SPACE)
 
     origins = {module.__name__: str(Path(module.__file__).resolve()) for module in
-               (application_module, preferences_module, desktop_module, keyboard_module)}
+               (application_module, preferences_module, desktop_module, keyboard_module,
+                locale_module, locale_ui_module)}
     checkout = Path(__file__).resolve().parents[2]
     with TemporaryDirectory(prefix='carr-native-main-keyboard-', ignore_cleanup_errors=True) as temporary:
         root = Path(temporary)
@@ -207,6 +210,12 @@ def run_native(source=None, timeout=120):
                         check('settings use named native controls in a real modal dialog',
                               settings.dialog.IsModal() and isinstance(settings.shortcut, wx.TextCtrl)
                               and settings.context.GetName() == 'Command context')
+                        action_labels = [child.GetLabel() for child in settings.dialog.GetChildren()
+                                         if isinstance(child, wx.Button) and '&' in child.GetLabel()]
+                        check('actual keyboard actions keep distinct English mnemonics including both reset controls',
+                              action_labels == ['&Assign shortcut', 'Reset se&lected', 'Reset all &defaults',
+                                                '&Import keymap...', '&Export keymap...', '&Save']
+                              and len({label.split('&', 1)[1][0].lower() for label in action_labels}) == 6)
                         settings.search.SetValue(test_caption)
                         if not pump(lambda: len(settings.rows) == 1
                                     and settings.rows[0].command_id == test_id):
@@ -356,14 +365,116 @@ def run_native(source=None, timeout=120):
             press(ord('A'), wx.MOD_CONTROL)
             check('native Ctrl+A still selects editable note text',
                   frame.evidence.note.GetStringSelection() == draft and len(calls) == 4)
+            # Exercise the current Options command itself. Native menu-event
+            # dispatch enters the production modal; every action inside it is
+            # an actual focused Space key through the existing simulator.
+            locale_path = library.root / locale_module.PREFERENCE_FILENAME
+            locale_keymap = keymap.read_bytes()
+            check('interface preference starts absent and its stable native command is available',
+                  not locale_path.exists() and manager.available('options.interface_language'))
+            options = next(frame.GetMenuBar().GetMenu(index)
+                           for index in range(frame.GetMenuBar().GetMenuCount())
+                           if frame.GetMenuBar().GetMenuLabel(index).replace('&', '') == 'Options')
+            locale_items = [item for item in options.GetMenuItems()
+                            if item.GetItemLabel().split('\t', 1)[0].replace('&', '') == 'Interface language...']
+            check('Options contains one genuine named interface-language action',
+                  len(locale_items) == 1 and locale_items[0].IsEnabled()
+                  and locale_items[0].GetItemLabel().split('\t', 1)[0] == '&Interface language...')
+
+            def locale_session(operation):
+                captured, errors = [], []
+                def edit_locale():
+                    dialog = None
+                    try:
+                        dialogs = [window for window in wx.GetTopLevelWindows()
+                                   if isinstance(window, wx.Dialog) and window.GetTitle() == 'Interface language'
+                                   and window.GetParent() == frame and window.IsModal()]
+                        if len(dialogs) != 1:
+                            raise AssertionError('The current Options action did not open its one owned locale form.')
+                        dialog, = dialogs
+                        captured.append(dialog)
+                        selection = next(child for child in dialog.GetChildren()
+                                         if child.GetName() == 'Interface language for the next window')
+                        status = next(child for child in dialog.GetChildren()
+                                      if child.GetName() == 'Interface language status')
+                        labels = [child.GetLabel() for child in dialog.GetChildren()
+                                  if isinstance(child, wx.Button)]
+                        check('real locale form has English-only native controls and four unique action mnemonics',
+                              isinstance(selection, wx.Choice) and isinstance(status, wx.TextCtrl)
+                              and selection.GetCount() == 1 and selection.GetSelection() == 0
+                              and selection.GetString(0) == 'English (current complete default)'
+                              and labels == ['&Review local pack...', 'Reset to &English',
+                                             '&Save preference', '&Close']
+                              and len({label.split('&', 1)[1][0].lower() for label in labels}) == 4)
+                        check('real locale form defaults to Close without changing its preference',
+                              dialog.GetDefaultItem() == button(dialog, identifier=wx.ID_CANCEL))
+                        operation(dialog, selection, status)
+                        if dialog.IsShown():
+                            raise AssertionError('Native locale action did not close its owned modal.')
+                    except BaseException as error:
+                        errors.append(error)
+                    finally:
+                        if dialog is not None and dialog.IsModal() and dialog.IsShown():
+                            dialog.EndModal(wx.ID_CANCEL)
+
+                wx.CallAfter(edit_locale)
+                event = wx.CommandEvent(wx.EVT_MENU.typeId, locale_items[0].GetId())
+                dispatched = frame.GetEventHandler().ProcessEvent(event)
+                settle()
+                if errors:
+                    raise errors[0]
+                healthy()
+                check('current Options locale handler returns after destroying its native modal',
+                      dispatched and len(captured) == 1
+                      and not any(isinstance(window, wx.Dialog)
+                                  and window.GetTitle() == 'Interface language'
+                                  and window.GetParent() == frame
+                                  for window in wx.GetTopLevelWindows()))
+                check('native locale actions preserve keymap and complete unsaved source context',
+                      keymap.read_bytes() == locale_keymap and preserved())
+
+            def close_locale(dialog, selection, status):
+                check('opening locale form is read-only and states the English default',
+                      not locale_path.exists()
+                      and status.GetValue() == locale_module.MESSAGES.text('locale.default'))
+                activate(button(dialog, identifier=wx.ID_CANCEL))
+
+            locale_session(close_locale)
+            check('actual native Close leaves the interface preference absent', not locale_path.exists())
+
+            def save_locale(dialog, selection, status):
+                activate(button(dialog, caption='Save preference'))
+                selected = locale_module.InterfacePreferenceStore(library.root).load()
+                check('actual native Save publishes the exact built-in English preference',
+                      selected == locale_module.preference_for_pack(locale_module.english_pack())
+                      and status.GetValue() == locale_module.MESSAGES.text('locale.saved')
+                      and dialog.IsModal())
+                activate(button(dialog, identifier=wx.ID_CANCEL))
+
+            locale_session(save_locale)
+            saved_locale = locale_path.read_bytes()
+            saved_stamp = locale_path.stat().st_mtime_ns
+
+            def reset_locale(dialog, selection, status):
+                check('reopened native locale form reads the actual saved English preference',
+                      status.GetValue() == locale_module.MESSAGES.text('locale.active'))
+                activate(button(dialog, caption='Reset to English'))
+                check('native English reset is a true no-op for the existing exact preference',
+                      locale_path.read_bytes() == saved_locale
+                      and locale_path.stat().st_mtime_ns == saved_stamp
+                      and status.GetValue() == locale_module.MESSAGES.text('locale.saved'))
+                activate(button(dialog, identifier=wx.ID_CANCEL))
+
+            locale_session(reset_locale)
             check('all keyboard workflows preserve the original data root, source, saved note, and unsaved draft',
                   preserved())
-            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'wx': wx.version(),
+            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'check_names': checks, 'wx': wx.version(),
                               'platform': platform.system(), 'origins': origins,
                               'native_key_backend': 'wx.UIActionSimulator',
                               'settings_controls': 'native; command filter and shortcut text supplied by probe',
                               'source_override': str(source) if source is not None else None,
-                              'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
+                              'interface_non_english': 'NOT_IMPLEMENTED', 'native_pack_file_picker': 'NOT_RUN',
+                              'linguistic_quality': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
             return 0
         except Exception as exc:
             print(json.dumps({'status': 'FAIL', 'checks_passed': len(checks), 'error': str(exc),

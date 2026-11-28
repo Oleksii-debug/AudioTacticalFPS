@@ -1,0 +1,26 @@
+{
+  "schema": "carr-current-canonical-workflow-diagnostic-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "path": ".github/workflows/carr-canonical-regressions.yml",
+  "preimage": "33a6602c8420e1ed80071a5d479819d461e99a33",
+  "successor": "08dfdae5a668938b50a7d7643a5bd9e2a2f042b6",
+  "proof": {
+    "full_inverse": true,
+    "regex_replacements": 1,
+    "identical_failure_blocks": 2,
+    "utf8": {
+      "sha256": "52d0c79bd7664ff95612cd007b89319d2214b7089913ce6cf180aefcb2153005",
+      "bytes": 31558
+    }
+  },
+  "reviewed_helper": "60983f66821556b33aa0c09820bc290eea47ac39",
+  "findings": [
+    "Only an optional carriage return is admitted immediately before the strict PASS-record line ending; all suite names, counts, zero-failure/skip and exit-zero tokens stay mandatory.",
+    "The two exact child-failure branches read only their existing pinned helper report, retain its existing 256-KiB producer and consumer bound, and print only the closed diagnostic fields including native_owners plus child exit and exact report SHA-256.",
+    "Missing, malformed or non-UTF8 diagnostic reports enter a diagnostic error path with a 2000-character message; the original nonzero child SystemExit remains outside that catch and is unchanged.",
+    "Success schema, five-format and20-check assertions,9 real owners,28 before/after origins, provenance, empty leases, source/installed modes and qualifications are byte-identical.",
+    "Source/helper/pin, process ownership, deadline, firewall and retention bodies are otherwise byte-identical."
+  ],
+  "limits": "Static review only. The native failure cause and corrected runtime verdict still require actual execution. The prior portable PASS rows are not reinterpreted as a successful previous gate.",
+  "refs_changed": false
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "carr-selected-native-vector-dependency/1",
+  "qualification": "STATIC_NOT_RUN",
+  "package": "sqlite-vec",
+  "version": "0.1.9",
+  "extra": "semantic-index",
+  "lock": "carr-library/packaging/semantic-index-cp311.lock",
+  "upstream": "https://github.com/asg017/sqlite-vec",
+  "tag": "v0.1.9",
+  "commit": "e9f598abfa0c06b328d8fe5da9c3760cce74be10",
+  "source_blob": "de3176f9ca28a273c5086f1cc995ebf4e3c04c22",
+  "wheels": [
+    {
+      "filename": "sqlite_vec-0.1.9-py3-none-win_amd64.whl",
+      "sha256": "4a28dc12fa4b53d7b1dced22da2488fade444e96b5d16fd2d698cd670675cf32"
+    },
+    {
+      "filename": "sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl",
+      "sha256": "1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786"
+    }
+  ],
+  "authority": [
+    "https://pypi.org/project/sqlite-vec/0.1.9/#files",
+    "https://github.com/asg017/sqlite-vec/releases/tag/v0.1.9",
+    "https://alexgarcia.xyz/sqlite-vec/python.html",
+    "https://alexgarcia.xyz/sqlite-vec/features/knn.html"
+  ],
+  "contract": {
+    "dimensions": 384,
+    "storage": "unit vectors rounded to little-endian IEEE754 float32",
+    "distance": "cosine",
+    "query": "vec0 MATCH with explicit k; ORDER BY distance only, then bounded parent sorting",
+    "tie_repair": "K+1 boundary equality invokes scalar native cosine over the same stored/query float32 bytes, ordered by distance and stable window ID",
+    "deadline": "current owned subprocess <=60 seconds within caller's original budget; no native-error lexical fallback",
+    "product_acquisition": "none; explicit optional installation and separately reviewed local model",
+    "evidence": "Actual two-OS numeric/provenance measurement is required; no real model quality or million-vector timing is established by this record."
+  }
+}

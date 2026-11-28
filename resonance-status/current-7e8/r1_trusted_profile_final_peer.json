@@ -1,0 +1,94 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Final trusted-profile fixture, portable/native workflow integration, and baseline-policy guide",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "component": "f55042563b3ecabed4ade192861649c98ef4e494",
+  "base": {
+    "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+    "tree": "94d242c80561983f5f59a37713788ef15cbe69c9"
+  },
+  "reviewed": {
+    "fixture": {
+      "before_reviewed_seed": "46cb1fa22d69763af0ff961118bef4bc7158d4f8",
+      "after": "81e2ec4edb1de7c2784d41b1133420b9291c6d23",
+      "exact_operations": 2,
+      "cases": 26,
+      "functions": 12
+    },
+    "portable": {
+      "path": ".github/workflows/carr-canonical-apply.yml",
+      "before": "7cbc8c1cd68ed495e8399a81edafd717f35ba440",
+      "after": "f72734bd729efb36f80e2dd8ed371888b91037b6",
+      "exact_operations": 17,
+      "pins": 56,
+      "wholes": 6,
+      "cases": 220,
+      "functions": 84
+    },
+    "native": {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "before": "0b6ee58cce03e845528a0500a33b124f67fee02a",
+      "after": "551c7da88dd5172b00f9fa5cccd91bc8106b3c04",
+      "exact_operations": 8,
+      "pins": 62
+    },
+    "guide": {
+      "path": "carr-library/docs/TRUSTED_PROFILE_PACKAGING.md",
+      "before": null,
+      "after": "9e71b4d4ffb62912719fd02dd248957bc00be71a"
+    }
+  },
+  "source_peers": {
+    "packaging": "6d30b6bf94d2625aa27661bb838a29c0dee60d25",
+    "native_compatibility": "fd24260439bd443df4590f3c6587e0565237578b"
+  },
+  "verification": {
+    "exact_operations_reversed_to_complete_predecessors": true,
+    "all_118_pin_occurrences_match_base_plus_four_reviewed_overlays": true,
+    "expected_suites": {
+      "tests/security/test_update_handoff.py": 53,
+      "tests/security/test_update_runtime.py": 40,
+      "tests/security/test_update_controller_actions.py": 15,
+      "tests/security/test_update_ui.py": 16,
+      "tests/packaging/test_trusted_profile.py": 26,
+      "tests/packaging/test_native_checks.py": 70
+    },
+    "expected_names_total": 84,
+    "legacy_four_suite_selectors_and_order_retained": true,
+    "current_ci_check": "a384145f94331dc4571c3c7c59c625618f91e62c"
+  },
+  "findings": [
+    "The final synthetic bundle fixture adds the actual target/model/OCR manifest fields and independently checks the real current native_checks._manifest on the checked output. All twelve test functions and twenty-six cases remain unchanged.",
+    "Portable source and isolated installed modes append exactly trusted-profile26 and native-checks70 to the original four124. Exact AST names, strict PASS/count/zero-skip summaries, CRLF-aware row parsing, full installed package identity and complete input before/after seals remain intact.",
+    "The native job resolves the source-bound B packaging tool once, invokes it for both separately verified A/B generic bundles, checks its actual exit, then supplies its fresh output to each existing native-runtime attachment and setup build. Original A/B application wheels and source receipts remain separately bound.",
+    "The only public retention expansion is trusted-profile-a.json and trusted-profile-b.json through the existing exact label/stem inventory. Existing path/alias/per-member/total-byte/UTF validation and private-binary exclusions are unchanged.",
+    "The guide accurately distinguishes source-bound packaging/import compatibility from actual installation, Apply/restart, signed authority and native qualification. It explicitly preserves the old immutable baseline and requires a new compatible immutable A plus distinct later B."
+  ],
+  "budgets": {
+    "ordinary_child_seconds": 600,
+    "jobs": 1,
+    "wholes_per_mode": 6,
+    "per_mode_declared_seconds": 3900,
+    "per_mode_derivation": "6*600 + 300 = 3900 seconds (65 minutes)",
+    "portable_stage_minutes": 165,
+    "portable_job_minutes": 170,
+    "native_stage_minutes": 262,
+    "native_job_minutes": 270,
+    "native_step_minutes": 150,
+    "native_family_seconds": 5400,
+    "native_ui_seconds": 2700,
+    "native_bounds_unchanged": true
+  },
+  "activation_boundary": {
+    "current_native_candidate_A": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "status": "TEMPLATE_ACCEPTED_BASELINE_BINDING_PENDING",
+    "requirement": "Do not invoke the new-profile native cycle against old N. After publishing the compatibility baseline, bind its immutable commit and truthful baseline-policy text in a distinct later B before native acceptance.",
+    "old_baseline_not_modified": true
+  },
+  "limitations": [
+    "This is source-only review; no workflow parsing, child execution, native imports or A-to-B qualification is claimed.",
+    "Actual failed P native evidence remains separate at 9651e68f92c2f107911d025ef2fac070e6be06cd.",
+    "The unchanged native aggregate cap is still a finite refusal boundary; this review does not predict setup or native completion time."
+  ]
+}

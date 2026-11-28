@@ -1,0 +1,177 @@
+{
+  "schema": "carr-current-capacity-gap-assessment/1",
+  "reviewer": "locate_project",
+  "recorded_utc": "2026-11-28 13:35:45 UTC",
+  "mode": "READ_ONLY_STATIC_ASSESSMENT",
+  "head": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+  "inputs": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/retained-capacity-431-observed.json",
+      "git_blob": "78b9e4897c8d88472ebc6de1da1a24838f4565fd"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+      "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "git_blob": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "git_blob": "2c709aec25e5e31a58735eb8ce82608dfe2243c2"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "git_blob": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_capacity.py",
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+    },
+    {
+      "path": "carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md",
+      "git_blob": "743a6cc336a8f9b8403dcb221368dc9d66aa0c02"
+    },
+    {
+      "path": "carr-library/docs/CANONICAL_NONPRODUCT_RESOLUTION_20261127.md",
+      "git_blob": "4d5885da040b242f7dec11dd64d503a4253abc49"
+    },
+    {
+      "path": "carr-library/tests/search/test_source_pagination.py",
+      "git_blob": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8"
+    },
+    {
+      "path": "carr-library/docs/acceptance.md",
+      "git_blob": "45752d31899f91bbdc9c71e4b256ac42975beaac"
+    }
+  ],
+  "conclusion": {
+    "requirement": "The current authority retains 1k/10k/50k real-book-count synthetic corpora, millions of retained source segments and thousands of result pages. The cited authority does not prescribe two million result hits.",
+    "concrete_gap": "The current benchmark admits at most 1,000,000 source segments and its workflow has only 1k×20,10k×20,50k×20. Therefore it cannot execute a two-million-segment current-owner profile as written. This is a harness/profile coverage gap; no total one-million-segment product ceiling was found in the inspected current read/search path.",
+    "minimal_candidate": "Extend only the finite benchmark profile admission to 2,000,000 segments, preserve all three old profiles and add 50,000×40; add meaningful boundary/current-pagination harness regressions and an exact-current source/installed measurement gate. Do not change product pagination, read transactions, retention, hashing or source authority to obtain a result.",
+    "source_edit_authorized": false
+  },
+  "authority": [
+    {
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "lines": "38-40",
+      "obligations": [
+        "Bounded streaming and durable work/continuation rather than deleting security caps",
+        "1k/10k/50k books; millions of segments; thousands of result pages",
+        "Measured throughput,p50/p95,peak memory,disk,startup,restart,exactness/isolation",
+        "Incremental FTS5/hybrid/semantic-index requirements are separate; this literal corpus benchmark does not qualify them"
+      ]
+    },
+    {
+      "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+      "lines": "72-78",
+      "obligations": [
+        "Safety limits are not capacity measurements",
+        "Raise finite bounds only with measured fixtures, streaming design and regressions",
+        "Declare hardware/corpus and retain cancellation/recovery evidence",
+        "Do not invent numerical performance claims"
+      ]
+    }
+  ],
+  "current_semantics": {
+    "corpus": "Every book has its own real retained UTF-8 original, exact sealed source segments, ordered edition identity and original hash; existing Catalog/register_batch/Storage writers use 250-book transactions followed by a complete storage check.",
+    "counts": "Token occurs only in segment zero of each book. 50k×40 means 2M retained segments and 50k expected exact hits. It does not mean 2M matches.",
+    "page_count": "Record the actual number returned by the current cursor. Do not assert the historical 2,001 count for the new 40-segment profile: page_budget=1000 can terminate a window before it collects 25 new hits, and a continuation can reread its prior matching segment.",
+    "retrieval": "Each LibraryApp.search_page owns a fresh authorized read transaction with rollback/connection close in finally. Cursor binds root/database identity,workspace,query/options and streamed catalog/active-revision digest. Candidates use ordered source metadata, bounded segment/character windows, raw text SHA, current literal mapping and fresh retained-original attestation before materialization.",
+    "bounds": "Product per-request limits remain results≤100,source segments≤20000,characters≤5000000; the benchmark requests25/1000. Its per-call maximum600 and total7200 remain unchanged. A page with no hits and a continuation is not exhaustion.",
+    "cache": "No long-lived SQLite reader, cached authority or donor full-result walker is introduced. Same-head checks must include the actual installed literal and all packaged modules, not only infer their identity from the ten current benchmark module records.",
+    "backup": "Complete backup uses the existing explicit large-source-v1 profile (64GiB database,100000 assets,finite manifest/pending bounds). Doubling segments per book keeps the fixture at50000 retained originals; no backup/file-count budget widening is proposed."
+  },
+  "evidence_in_hand": {
+    "observed_receipt": "78b9e4897c8d88472ebc6de1da1a24838f4565fd",
+    "historical_head": "431ac08712b4c31c70a6253711481c02d092de94",
+    "historical_run": 46004721023,
+    "historical_pass_profiles": [
+      {
+        "books": 1000,
+        "segments": 20000,
+        "hits": 1000,
+        "pages": 41
+      },
+      {
+        "books": 10000,
+        "segments": 200000,
+        "hits": 10000,
+        "pages": 401
+      },
+      {
+        "books": 50000,
+        "segments": 1000000,
+        "hits": 50000,
+        "pages": 2001
+      }
+    ],
+    "complete_backup_at_historical_head": "NOT_RUN",
+    "numeric_latency_values": "NOT_EXTRACTED_FROM_THAT_ARTIFACT",
+    "current_head_result_transfer": "NONE",
+    "donor_H_two_million": "Separate historical owner/workload/failed or partial evidence; not current capacity qualification"
+  },
+  "proposed_execution": [
+    {
+      "phase": "contracts",
+      "requirements": [
+        "Preserve existing five benchmark tests and current pagination negatives",
+        "Exercise a small real 40-segment corpus with page_budget1000, exact one hit/book and terminal continuation",
+        "Test finite admission at2M and rejection above2M without constructing a fake large corpus or reporting it as performance",
+        "Run current source and isolated installed contracts with exact wheel/package identities and current dependencies"
+      ]
+    },
+    {
+      "phase": "measured profiles",
+      "requirements": [
+        "Preserve1k×20,10k×20,50k×20; add50k×40",
+        "Reuse existing current benchmark and7200-second total deadline; keep each existing operation limit",
+        "Include both books and segments-per-book in artifact/output identifiers so50k profiles cannot collide",
+        "Require real exit0 plus complete PASS report and exact declared corpus/hit/scope totals; partial FAIL remains visible",
+        "Require --complete-backup with all manifest files verified, independent restore after removal of synthetic original library, complete catalog identity and retained-tail reopening"
+      ]
+    },
+    {
+      "phase": "measurement meaning",
+      "requirements": [
+        "Publish raw p50/p95 and sample counts for actual search/catalog/open/public-import/startup series",
+        "Keep construction separate from supervised import speed",
+        "Record hardware/runner,source/tree/harness/package identities and resource observations",
+        "Retain current parent-process-only RSS and phase-sampled logical-disk limitations; do not label them whole-family peak or cold-storage measurements",
+        "Require actual cancellation/retained worker recovery/scope isolation; no model,NVDA,language or native-GUI qualification"
+      ]
+    },
+    {
+      "phase": "following actual result",
+      "requirements": [
+        "If2M exceeds unchanged finite budget, retain partial phase/counters and profile current owner before any source optimization",
+        "Change only a demonstrated current bottleneck, preserving new-read authorization/raw-source checks",
+        "Do not increase product timeouts, cache trust across requests, omit backup, replace corpus with vector rows or reuse donor PASS"
+      ]
+    }
+  ],
+  "scope_limits": [
+    "This is not a global proof that all V3-07 index/hybrid/multi-GB/native requirements are implemented.",
+    "Current large-source acceptance and semantic-cache scripts exist as separate owners; neither is qualified by this literal retained-corpus benchmark.",
+    "No source,workflow,branch or tag was modified."
+  ],
+  "next_action": "Root review/authorization of the narrow current benchmark and gate successor before edits."
+}

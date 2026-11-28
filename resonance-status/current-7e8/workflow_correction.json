@@ -1,0 +1,32 @@
+{
+  "schema": "carr-current-regression-correction/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+    "tree": "3ba3f0e9b734030d2673a8ddc4b00422d4f71ad2"
+  },
+  "change": {
+    "path": ".github/workflows/carr-canonical-regressions.yml",
+    "before": "33a6602c8420e1ed80071a5d479819d461e99a33",
+    "sha": "08dfdae5a668938b50a7d7643a5bd9e2a2f042b6",
+    "operations": [
+      {
+        "before": "elapsed_seconds=([\\d.]+)$', text, re.M)",
+        "after": "elapsed_seconds=([\\d.]+)\\r?$', text, re.M)",
+        "count": 1
+      },
+      {
+        "before": "          if code:\n              raise SystemExit(code)\n",
+        "after": "          if code:\n              # The exact helper already creates a bounded data-only report.\n              # Preserve the failed child exit while exposing its stored cause.\n              try:\n                  diagnostic_raw = report.read_bytes()\n                  assert len(diagnostic_raw) <= 256 * 1024\n                  failure = json.loads(diagnostic_raw.decode('utf-8', 'strict'))\n                  fields = ('schema', 'result', 'mode', 'stage', 'checks', 'error',\n                            'cleanup_errors', 'verification_errors', 'native_owners')\n                  diagnostic = {key: failure[key] for key in fields if key in failure}\n                  diagnostic['child_exit'] = code\n                  diagnostic['report_sha256'] = hashlib.sha256(diagnostic_raw).hexdigest()\n                  print('CURRENT_OFFICE_FAILURE ' + json.dumps(diagnostic, ensure_ascii=True), flush=True)\n              except Exception as diagnostic_error:\n                  print(json.dumps({'child_exit': code, 'diagnostic_read_error':\n                      type(diagnostic_error).__name__, 'message': str(diagnostic_error)[:2000]},\n                      ensure_ascii=True), flush=True)\n              raise SystemExit(code)\n",
+        "count": 2
+      }
+    ],
+    "complete_inverse_exact": true
+  },
+  "actual_prior": "d29dca9c871782ed394502dc143610d9576f21c5",
+  "peer": "4dd32ae06e472653feaaff19771fc2cbf723586a",
+  "product_and_test_source_unchanged": true,
+  "helper_unchanged": "60983f66821556b33aa0c09820bc290eea47ac39",
+  "required_next": "Repeat both portable modes on both systems and actual native source/installed conversion; read saved native failure fields if child fails.",
+  "unchanged": "All strict success conditions, identities, native bounds, process owners and firewall activation/cleanup."
+}

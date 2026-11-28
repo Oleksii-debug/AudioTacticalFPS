@@ -408,6 +408,7 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
 def test_settings_open_before_root_change_cannot_save_into_new_library(manager, tmp_path):
     dialog = dialog_double(manager)
     dialog.draft['library.import'] = 'Ctrl+K'
+    (tmp_path / 'new-library').mkdir()
     manager.change_root(tmp_path / 'new-library')
     before = snapshot(manager)
     dialog.save()

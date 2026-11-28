@@ -1,0 +1,90 @@
+{
+  "schema": "carr-current-search-index-fixture-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "path": "carr-library/tests/test_search_scope_index.py",
+  "test_git_blob": "77caf3ce8de49ec128db8a6ec874feedc2f9d1a3",
+  "test_utf8": {
+    "sha256": "f5d998ffb14a0e1cd7a914fb19c3295db813ecc1650532aa5720c12442571105",
+    "bytes": 43778
+  },
+  "whole_cases": 56,
+  "functions": {
+    "test_committed_progress_failure_resumes_in_new_app_without_replaying_sources": 1,
+    "test_2097_matching_sources_have_global_rank_and_full_continuation": 1,
+    "test_index_normalization_preserves_exact_quote_context_and_copy": 3,
+    "test_bm25_statistics_and_completed_generation_exclude_other_scopes": 2,
+    "test_fresh_revision_or_catalog_selects_new_generation_and_refuses_old_cursor": 2,
+    "test_continuation_cannot_rebind_query_scope_or_ranking_contract": 5,
+    "test_cancel_before_checkpoint_commit_rolls_back_real_rows_and_releases_writer": 2,
+    "test_stop_after_durable_progress_preserves_committed_cursor_for_retry": 1,
+    "test_status_callback_mutation_cannot_publish_stale_results": 2,
+    "test_original_callback_exception_preserves_prior_selection_and_retry": 1,
+    "test_character_budget_retains_partial_progress_then_explicitly_refuses_oversized_page": 1,
+    "test_explicit_index_bounds_refuse_without_false_completion": 3,
+    "test_replaced_current_database_cannot_resume_an_index_from_old_identity": 1,
+    "test_completed_index_is_read_only_and_real_library_writers_are_released": 1,
+    "test_no_query_embedding_uses_only_exact_source_cache_and_preserves_rank_parity": 1,
+    "test_reused_embedding_cache_never_bypasses_current_locator_and_coverage": 4,
+    "test_actual_checkpoint_damage_never_becomes_complete_or_repairs_its_own_seal": 12,
+    "test_real_commit_before_seal_failure_recovers_exactly_one_valid_successor": 2,
+    "test_resigned_unsealed_damage_cannot_bypass_old_prefix_or_current_original": 2,
+    "test_missing_nonempty_seal_is_refused_without_adopting_or_rewriting_the_database": 1,
+    "test_integrity_memo_rehashes_replaced_or_same_timestamp_changed_files": 2,
+    "test_hardlink_alias_invalidates_index_admission_and_releases_real_handles": 1,
+    "test_explicit_resume_generation_cannot_silently_follow_a_changed_scope": 1,
+    "test_returning_progress_callback_cannot_grant_authority_to_changed_original": 1,
+    "test_cancel_during_actual_full_digest_preserves_selections_and_allows_clean_retry": 1,
+    "test_full_backup_restores_sources_and_explicitly_rebuilds_derived_index": 2
+  },
+  "source_bindings": {
+    "scope_index": "772ce4922075ed357892c4854e339ef637d5def0",
+    "application": "cc3613544435ec3964ccc92e3b8378a4e226ede0",
+    "semantic": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+    "library_backup": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "text_attestation": "bcd966d4fdb0fc1eca4935e00559620cd3538a09"
+  },
+  "predecessor": {
+    "git_blob": "b964a80abd5575075133340a3a9886d21970836a",
+    "cases": 31,
+    "functions": 16,
+    "only_prefix_operations": [
+      {
+        "from": "from hashlib import sha256\nimport math\n",
+        "to": "from hashlib import sha256\nimport json\nimport math\n",
+        "count": 1
+      },
+      {
+        "from": "                edition, revision, work = uuid4().hex, uuid4().hex, uuid4().hex\n",
+        "to": "                edition = str(number).zfill(8) + \"-\" + uuid4().hex\n                revision, work = uuid4().hex, uuid4().hex\n",
+        "count": 1
+      },
+      {
+        "from": "    seed(app, workspace, (\"\\f\".join(originals),))\n",
+        "to": "    seed(app, workspace, tuple(\"\\f\".join(originals[start:start + 699])\n                               for start in range(0, len(originals), 699)))\n",
+        "count": 1
+      },
+      {
+        "from": "match=\"incomplete\"",
+        "to": "match=\"incomplete|completed integrity seal\"",
+        "count": 3
+      }
+    ],
+    "full_transformed_prefix_exact": true,
+    "new_cases": 25,
+    "new_functions": 10
+  },
+  "findings": [
+    "The prior single2097-page TXT fixture exceeded the current1000-segment attestor bound. This fixture uses three actual699-page retained originals and allowed monotonically prefixed unique edition IDs; all2097 hits/global ranking/continuation/Copy remain required.",
+    "Actual52-to56 addition mutates real257 state rows and64 foreign tables in both partial and complete states. Current bounded LIMIT2/LIMIT64 admission refuses the real DB without rewriting the separate checkpoint.",
+    "Read actual current _state/_opened/_write_checkpoint/_admit_checkpoint/_verify_ordered_chain/_validate_recovered_tail and prepare/search callbacks. Source ordering, real FTS postings, independent seal, one real committed successor, old-prefix and current raw-tail refusal match fixture APIs.",
+    "Exact-byte replacement and restored-mtime mutation exercise real descriptors and native change-time. Hash cancellation retains prior selections and clears verified-identity memo. Real aliases are removed before retry; real SQLite writers are reacquired after operations.",
+    "The actual backup owner copies registered catalog/originals and typed sidecars; _sidecar_inventory omits derived search-index. Both source states preserve original index bytes, restore real sources without copying the derived index, reauthorize exact Copy, and rebuild a fresh generation.",
+    "The31 prior cases remain apart from these documented fixture corrections and the added json import. Synthetic vectors are explicit; no MiniLM/native/language qualification is inferred."
+  ],
+  "limits": {
+    "execution": "NOT_RUN: no usable local executor.",
+    "source_review": "Bounded fixture/API review only; core source verdict independently owned.",
+    "reset": "The new reset API/fixtures are outside this56-case verdict."
+  }
+}

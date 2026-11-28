@@ -1,0 +1,336 @@
+{
+  "schema": "carr-u-composition-manifest/1",
+  "status": "REVIEWED_SOURCE_READY_RUNTIME_PENDING",
+  "parent": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "root_proof": "10b3344aa1bb8118b45d40329ecc66e0dd4852d9"
+  },
+  "code_changes": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "after": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+      "bytes": 21138,
+      "sha256": "9881692251b8f3b393b0d0745b622073f5ed2476af79da3b9c64698a9e4c4ea1"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "before": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "after": "76c0364e1746edce551ae307276ee8cc5a33e403",
+      "bytes": 26624,
+      "sha256": "c451d872d46fbc3dc8f900737045b9eb2af95c806b61ad60ae39ebd4b225f614"
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "29929f2ce3176355318455bd015d540f823287c1",
+      "after": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f",
+      "bytes": 42750,
+      "sha256": "c8af07423fa5ad39928a4ce851a2958dbaf7b745b0a309a18152b9ccac75d5d1"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+      "after": "7448ebac590af9f642df07cb3cf19ee159763020",
+      "bytes": 54269,
+      "sha256": "288e0d05ecfb3163e9de5bb0d8603ea6fb75162066d82a8dd94fbc08dce438b7"
+    }
+  ],
+  "reviews": [
+    {
+      "path": "resonance-status/current-7e8/u_private_guard_component.json",
+      "sha": "055eed913e26e5ba46cd41493ec67b28b285b2d6",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_private_guard_peer.json",
+      "sha": "21fb541a85366ca755a8beb06eb9f576362a5178",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_root_private_guard_proof.json",
+      "sha": "88383eebbea6dc5756ca4de291741f869e736692",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "root_proof": "88383eebbea6dc5756ca4de291741f869e736692",
+  "acceptance": {
+    "branch_policy": "Advance only the development PR branch and the existing selected-conversion CI branch. Preserve every other already queued T run and ref.",
+    "explicitly_affected_workflows": [
+      ".github/workflows/carr-canonical-selected-conversion.yml",
+      ".github/workflows/carr-windows.yml",
+      ".github/workflows/carr-audio.yml"
+    ],
+    "automatic_PR_workflows": "Existing seven PR workflows will run under their unchanged triggers; this is not a manual expansion or claim for earlier runs.",
+    "parent_runs": [
+      {
+        "run_id": 46177382222,
+        "workflow": ".github/workflows/carr-v3-contracts.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "successor_workflow_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382161,
+        "workflow": ".github/workflows/carr-capacity.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "558c06dd145b6356e2035d29792291360e4d8561",
+        "successor_workflow_blob": "558c06dd145b6356e2035d29792291360e4d8561",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382181,
+        "workflow": ".github/workflows/carr-large-sources.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+        "successor_workflow_blob": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+        "owner": "locate_project",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382193,
+        "workflow": ".github/workflows/carr-windows.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "d3e20de41bdf8d155cb16c447a6298270426e512",
+        "successor_workflow_blob": "d3e20de41bdf8d155cb16c447a6298270426e512",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Predecessor run retained; successor execution is required for changed ownership assertions."
+      },
+      {
+        "run_id": 46177382182,
+        "workflow": ".github/workflows/carr-trusted-client.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "successor_workflow_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382163,
+        "workflow": ".github/workflows/carr-bibliography.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "successor_workflow_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382167,
+        "workflow": ".github/workflows/carr-audio.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "bec478a3ea75693280f957012275ba92d16da9ae",
+        "successor_workflow_blob": "bec478a3ea75693280f957012275ba92d16da9ae",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Predecessor run retained; successor execution is required for changed ownership assertions."
+      },
+      {
+        "run_id": 46177382266,
+        "workflow": ".github/workflows/carr-managed-update.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "612f4c43a7db8f751a87084f7008cabdc216deee",
+        "successor_workflow_blob": "612f4c43a7db8f751a87084f7008cabdc216deee",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382162,
+        "workflow": ".github/workflows/carr-publication.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "176ff0a3d820bf2082bce26979c1e6b4c834ed16",
+        "successor_workflow_blob": "176ff0a3d820bf2082bce26979c1e6b4c834ed16",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177382230,
+        "workflow": ".github/workflows/carr-sync.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "successor_workflow_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177379242,
+        "workflow": ".github/workflows/carr-canonical-word.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "8872048f7ff085721521d3c144915a2934c5f2b5",
+        "successor_workflow_blob": "8872048f7ff085721521d3c144915a2934c5f2b5",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177376420,
+        "workflow": ".github/workflows/carr-canonical-studio.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+        "successor_workflow_blob": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177374241,
+        "workflow": ".github/workflows/carr-canonical-remote-stt.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "fcaabfe198c70743209dcf7b17fd488080715b92",
+        "successor_workflow_blob": "fcaabfe198c70743209dcf7b17fd488080715b92",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177372307,
+        "workflow": ".github/workflows/carr-canonical-markers.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+        "successor_workflow_blob": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177369557,
+        "workflow": ".github/workflows/carr-canonical-language.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "c9ffc9da339c91c32de9b3f45a177dbe7788d300",
+        "successor_workflow_blob": "c9ffc9da339c91c32de9b3f45a177dbe7788d300",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177367137,
+        "workflow": ".github/workflows/carr-canonical-google-oauth.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+        "successor_workflow_blob": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177365238,
+        "workflow": ".github/workflows/carr-canonical-regressions.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+        "successor_workflow_blob": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+        "owner": "canonical_regression",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177362469,
+        "workflow": ".github/workflows/carr-canonical-apply.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "successor_workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "owner": "progress_completion",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177359572,
+        "workflow": ".github/workflows/carr-canonical-search.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+        "successor_workflow_blob": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+        "owner": "canonical_regression",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177340279,
+        "workflow": ".github/workflows/carr-canonical-voice-profiles.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "6f8b7bea8056c8642ee3c219237dab6955629d61",
+        "successor_workflow_blob": "6f8b7bea8056c8642ee3c219237dab6955629d61",
+        "owner": "locate_project",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177334991,
+        "workflow": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "successor_workflow_blob": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "owner": "progress_completion",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177329898,
+        "workflow": ".github/workflows/carr-canonical-interface.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "542b853e75226f6068011858c661b2615e45a887",
+        "successor_workflow_blob": "542b853e75226f6068011858c661b2615e45a887",
+        "owner": "locate_project",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177325392,
+        "workflow": ".github/workflows/carr-canonical-update-https.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+        "successor_workflow_blob": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+        "owner": "root",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177320198,
+        "workflow": ".github/workflows/carr-canonical-apply.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "successor_workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "owner": "progress_completion",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177320240,
+        "workflow": ".github/workflows/carr-canonical-apply-native.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+        "successor_workflow_blob": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+        "owner": "progress_completion",
+        "state": "ACTUAL_PENDING",
+        "scope": "Exact T run retained; workflow and executable behavior under this four-path docstring/test-only successor are unchanged. Results remain attributed to T."
+      },
+      {
+        "run_id": 46177317463,
+        "workflow": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "tested_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+        "workflow_blob": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+        "successor_workflow_blob": "7448ebac590af9f642df07cb3cf19ee159763020",
+        "owner": "canonical_regression",
+        "state": "ACTUAL_PENDING",
+        "scope": "Predecessor run retained; successor execution is required for changed ownership assertions."
+      }
+    ],
+    "evidence_rule": "Each actual report retains its own checkout and tree. No pending run, static proof or predecessor success is a successor runtime PASS.",
+    "finish_rule": "Do not finish merely because CI is queued; complete all available safe work and required actual acceptance. No merge or release."
+  },
+  "merge": false,
+  "release": false
+}

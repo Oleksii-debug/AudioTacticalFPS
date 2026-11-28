@@ -1,0 +1,46 @@
+{
+  "schema": "carr-current-capacity-source-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "inputs": {
+    "benchmark_before": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+    "benchmark_after": "05a336c7eada7766b7aa500568818605b256d239",
+    "test_before": "80b2261523153ee2add868c53eb8848953d7c65a",
+    "test_after": "2447bab6a5b478f93088b5cfac47c29885683e82",
+    "scope_audit": "dc18bccd9f7435946aad4125154a6b252a3e2d9a"
+  },
+  "proof": {
+    "two_literal_operations": [
+      {
+        "before": "MAX_SEGMENTS = 1_000_000",
+        "after": "MAX_SEGMENTS = 2_000_000"
+      },
+      {
+        "before": "Choose a corpus of at most one million actual source segments.",
+        "after": "Choose a corpus of at most 2000000 actual source segments."
+      }
+    ],
+    "exact_forward_and_inverse": true,
+    "all_existing_five_tests_unchanged_prefix": true,
+    "test_inventory": {
+      "cases": 15,
+      "functions": 8,
+      "added_cases": 10,
+      "added_functions": 3
+    }
+  },
+  "checks": [
+    "Complete current seed, exact cursor traversal, source-open, cancellation, complete-backup/restore and CLI paths inspected.",
+    "Only finite harness population cap and matching refusal text change; no current search, storage, writer, backup or deadline implementation is altered.",
+    "Eight boundary controls enter the actual seed function; accepted sizes reach the original first deadline with the original exception identity, rejected values do not. Actual writer reacquisition, zero rows and preserved retained-asset bytes are asserted.",
+    "Actual 51-book by40-segment fixture checks2040 retained segments, all51 authenticated hits, actual returned page count, reopened continuation, last source page and complete library backup with source removal and independent restore.",
+    "CLI50000x41 refusal is executed in an isolated child and must precede output directory creation.",
+    "Current search verifies one exact result per book, source order, page_budget1000 and terminal continuation.50k x40 establishes2M retained segments with50k expected results, not2M hits; page count remains measured."
+  ],
+  "qualification": {
+    "runtime": "NOT_RUN",
+    "large_profile": "NOT_RUN",
+    "workflow": "REVIEW_PENDING",
+    "model_or_real_book_quality": "NOT_CLAIMED",
+    "no_ref_mutations": true
+  }
+}

@@ -467,3 +467,370 @@ def test_shared_owner_never_combines_interactive_and_file_input(tmp_path):
     with path.open('rb') as stream:
         with pytest.raises(ValueError, match='one explicit stdin'):
             JobProcess([str(Path(sys.executable).resolve())], stdin_pipe=True, stdin_file=stream)
+
+
+def _watch_child(monkeypatch, tmp_path, *, exited=False):
+    """Observe the real shared owner without replacing its class identity."""
+    owner = JobProcess if os.name == 'nt' else subprocess.Popen
+    original_init = owner.__init__
+    children = []
+    release = tmp_path / 'release-child'
+    code = ("import sys; sys.stdout.buffer.write(b'released\\n')" if exited else
+            "import pathlib,sys,time\n"
+            "release=pathlib.Path(sys.argv[1]); end=time.monotonic()+10\n"
+            "while not release.exists():\n"
+            "    if time.monotonic()>end: raise RuntimeError('release not observed')\n"
+            "    time.sleep(.01)\n"
+            "sys.stdout.buffer.write(b'released\\n')\n")
+
+    def initialize(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        children.append(self)
+        if exited:
+            assert self.wait(timeout=15) == 0
+
+    monkeypatch.setattr(owner, '__init__', initialize)
+
+    def run(watch, *, cancelled=lambda: False, **limits):
+        return process.run_process(
+            [str(Path(sys.executable).resolve()), '-I', '-B', '-c', code, str(release)],
+            owned_tree=True, watch=watch, cancelled=cancelled,
+            budget=AudioBudget(timeout=15, reserve_disk_bytes=0, **limits))
+
+    return children, release, run
+
+
+def _assert_watch_child_closed(children):
+    assert len(children) == 1
+    child = children[0]
+    assert child.poll() is not None
+    assert child.stdout.closed and child.stderr.closed
+    if os.name == 'nt':
+        assert child._job is None
+        assert not child._process.hProcess and not child._process.hThread
+
+
+@pytest.mark.parametrize('scope', ['leaf', 'ancestor'])
+@pytest.mark.parametrize('phase', ['live', 'exited'])
+def test_watcher_accepts_confirmed_directory_disappearance_with_actual_child(
+        tmp_path, monkeypatch, scope, phase):
+    stage = tmp_path / 'stage'
+    parent = stage / 'private'
+    selected = parent / 'temporary'
+    selected.mkdir(parents=True)
+    children, release, run = _watch_child(monkeypatch, tmp_path, exited=phase == 'exited')
+    actual_scandir = process.os.scandir
+    observed = []
+
+    def scan(path):
+        if Path(path) == selected and not observed:
+            assert (children[0].poll() is None) is (phase == 'live')
+            selected.rmdir()
+            if scope == 'ancestor':
+                parent.rmdir()
+            release.write_bytes(b'release')
+            try:
+                return actual_scandir(path)
+            except FileNotFoundError as error:
+                observed.append(error)
+                raise
+        return actual_scandir(path)
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    result = run((stage,))
+    assert result.returncode == 0 and result.stdout == b'released\n'
+    assert len(observed) == 1 and not selected.exists()
+    assert stage.is_dir() and parent.exists() is (scope == 'leaf')
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('kind', ['unchanged', 'permission', 'type', 'other', 'reappeared'])
+def test_watcher_preserves_original_open_errors_and_refuses_reappeared_names(
+        tmp_path, monkeypatch, kind):
+    import errno
+
+    selected = tmp_path / 'stage' / 'temporary'
+    selected.mkdir(parents=True)
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    failures = []
+    initial = {
+        'unchanged': FileNotFoundError(errno.ENOENT, 'injected open race'),
+        'permission': PermissionError(errno.EACCES, 'injected access refusal'),
+        'type': NotADirectoryError(errno.ENOTDIR, 'injected type refusal'),
+        'other': OSError(errno.EIO, 'injected device refusal'),
+    }
+
+    def scan(path):
+        if Path(path) == selected and not failures:
+            if kind == 'reappeared':
+                selected.rmdir()
+                try:
+                    actual_scandir(path)
+                except FileNotFoundError as error:
+                    failures.append(error)
+                selected.mkdir()
+                (selected / 'unscanned.bin').write_bytes(b'x' * 4097)
+            else:
+                failures.append(initial[kind])
+            raise failures[0]
+        return actual_scandir(path)
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    with pytest.raises(OSError) as caught:
+        run((selected,), max_output_bytes=4096)
+    assert len(failures) == 1 and caught.value is failures[0]
+    assert selected.is_dir()
+    if kind == 'reappeared':
+        assert (selected / 'unscanned.bin').read_bytes() == b'x' * 4097
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('kind', ['file', 'link'])
+def test_watcher_refuses_missing_names_below_actual_unsafe_ancestor_replacements(
+        tmp_path, monkeypatch, kind):
+    stage = tmp_path / 'stage'
+    parent = stage / 'private'
+    selected = parent / 'temporary'
+    selected.mkdir(parents=True)
+    outside = tmp_path / 'outside'
+    outside.mkdir()
+    retained = outside / 'retained.bin'
+    retained.write_bytes(b'outside is never an admitted watch root')
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    changed = []
+    created_link = []
+
+    def scan(path):
+        if Path(path) == selected and not changed:
+            changed.append(True)
+            selected.rmdir()
+            parent.rmdir()
+            if kind == 'file':
+                parent.write_bytes(b'not a directory')
+            elif os.name == 'nt':
+                executable = Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'
+                subprocess.run([str(executable), '/d', '/c', 'mklink', '/J',
+                                str(parent), str(outside)], check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+                created_link.append(True)
+            else:
+                parent.symlink_to(outside, target_is_directory=True)
+                created_link.append(True)
+        return actual_scandir(path)
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    try:
+        if kind == 'link':
+            with pytest.raises(ValueError, match='symbolic links|reparse points'):
+                run((selected,))
+        else:
+            with pytest.raises((NotADirectoryError, ValueError)):
+                run((selected,))
+        assert changed == [True]
+        assert retained.read_bytes() == b'outside is never an admitted watch root'
+        assert not (outside / 'temporary').exists()
+        if kind == 'file':
+            assert parent.read_bytes() == b'not a directory'
+        _assert_watch_child_closed(children)
+    finally:
+        if created_link:
+            if os.name == 'nt':
+                parent.rmdir()
+            else:
+                parent.unlink()
+
+
+@pytest.mark.parametrize('payload', [b'', b'x' * 4097])
+def test_watcher_rechecks_absence_after_actual_ancestor_validation(
+        tmp_path, monkeypatch, payload):
+    from carr_library.audio import jobs
+
+    stage = tmp_path / 'stage'
+    selected = stage / 'temporary'
+    selected.mkdir(parents=True)
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    actual_directory = jobs.checked_directory
+    failures = []
+    validated = []
+
+    def scan(path):
+        if Path(path) == selected and not failures:
+            selected.rmdir()
+            try:
+                return actual_scandir(path)
+            except FileNotFoundError as error:
+                failures.append(error)
+                raise
+        return actual_scandir(path)
+
+    def directory(path, **options):
+        result = actual_directory(path, **options)
+        if Path(path) == stage and failures and not validated:
+            validated.append(result)
+            selected.mkdir()
+            (selected / 'late.bin').write_bytes(payload)
+        return result
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    monkeypatch.setattr(jobs, 'checked_directory', directory)
+    with pytest.raises(FileNotFoundError) as caught:
+        run((selected,), max_output_bytes=4096)
+    assert len(failures) == 1 and caught.value is failures[0]
+    assert validated == [stage.resolve()]
+    assert (selected / 'late.bin').read_bytes() == payload
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('boundary', ['name', 'ancestor'])
+def test_watcher_disappearance_confirmation_preserves_fresh_metadata_refusal(
+        tmp_path, monkeypatch, boundary):
+    selected = tmp_path / 'stage' / 'temporary'
+    selected.mkdir(parents=True)
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    actual_lstat = Path.lstat
+    armed = []
+    error = PermissionError('fresh watched metadata denied')
+    refused = selected if boundary == 'name' else selected.parent
+
+    def scan(path):
+        if Path(path) == selected and not armed:
+            selected.rmdir()
+            armed.append(True)
+        return actual_scandir(path)
+
+    def metadata(path, *args, **kwargs):
+        if armed and path == refused:
+            raise error
+        return actual_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    monkeypatch.setattr(Path, 'lstat', metadata)
+    with pytest.raises(PermissionError) as caught:
+        run((selected,))
+    assert armed == [True] and caught.value is error
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('boundary', ['enter', 'next'])
+def test_watcher_does_not_suppress_errors_from_an_opened_directory_iterator(
+        tmp_path, monkeypatch, boundary):
+    selected = tmp_path / 'stage' / 'temporary'
+    selected.mkdir(parents=True)
+    (selected / 'ordinary.bin').write_bytes(b'counted actual entry')
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    error = FileNotFoundError('injected iterator failure after successful open')
+    closed = []
+    yielded = []
+
+    class Iterator:
+        def __init__(self, underlying):
+            self.underlying = underlying
+
+        def __enter__(self):
+            if boundary == 'enter':
+                self.underlying.close()
+                closed.append(True)
+                raise error
+            return self
+
+        def __exit__(self, *args):
+            self.underlying.close()
+            closed.append(True)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if yielded:
+                raise error
+            entry = next(self.underlying)
+            yielded.append(entry.name)
+            return entry
+
+    def scan(path):
+        result = actual_scandir(path)
+        return Iterator(result) if Path(path) == selected else result
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    with pytest.raises(FileNotFoundError) as caught:
+        run((selected,))
+    assert caught.value is error and closed == [True]
+    assert yielded == ([] if boundary == 'enter' else ['ordinary.bin'])
+    assert (selected / 'ordinary.bin').read_bytes() == b'counted actual entry'
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('quota', ['files', 'bytes'])
+@pytest.mark.parametrize('phase', ['live', 'exited'])
+def test_watcher_keeps_staging_quotas_after_actual_directory_disappearance(
+        tmp_path, monkeypatch, quota, phase):
+    stage = tmp_path / 'stage'
+    selected = stage / 'temporary'
+    payload = stage / 'payload'
+    selected.mkdir(parents=True)
+    payload.mkdir()
+    if quota == 'files':
+        for number in range(3):
+            (payload / f'part-{number}.bin').write_bytes(b'x')
+        limits = {'max_staging_files': 1}
+        message = 'staging file budget'
+    else:
+        (payload / 'large.bin').write_bytes(b'x' * 4097)
+        limits = {'max_output_bytes': 4096}
+        message = 'output disk budget'
+    children, release, run = _watch_child(monkeypatch, tmp_path, exited=phase == 'exited')
+    actual_scandir = process.os.scandir
+    removed = []
+
+    def scan(path):
+        if Path(path) == selected and not removed:
+            assert (children[0].poll() is None) is (phase == 'live')
+            selected.rmdir()
+            removed.append(True)
+            release.write_bytes(b'release')
+        return actual_scandir(path)
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    with pytest.raises(AudioError, match=message):
+        # The transient name is visited first; its disappearance cannot skip
+        # the remaining actual directory or the mandatory post-exit audit.
+        run((payload, selected), **limits)
+    assert removed == [True] and payload.is_dir() and not selected.exists()
+    _assert_watch_child_closed(children)
+
+
+@pytest.mark.parametrize('failure', ['cancelled', 'timeout'])
+def test_watcher_keeps_original_control_failure_and_retires_actual_child(
+        tmp_path, monkeypatch, failure):
+    from carr_library.audio.capture_types import AudioCancelled
+
+    selected = tmp_path / 'stage' / 'temporary'
+    selected.mkdir(parents=True)
+    children, _, run = _watch_child(monkeypatch, tmp_path)
+    actual_scandir = process.os.scandir
+    removed = []
+    error = (AudioCancelled('original cancellation') if failure == 'cancelled'
+             else TimeoutError('original control deadline'))
+
+    def scan(path):
+        if Path(path) == selected and not removed:
+            assert children[0].poll() is None
+            selected.rmdir()
+            removed.append(True)
+        return actual_scandir(path)
+
+    def cancelled():
+        if removed:
+            raise error
+        return False
+
+    monkeypatch.setattr(process.os, 'scandir', scan)
+    with pytest.raises(type(error)) as caught:
+        run((selected,), cancelled=cancelled)
+    assert removed == [True] and caught.value is error
+    _assert_watch_child_closed(children)

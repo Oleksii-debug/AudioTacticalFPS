@@ -12,6 +12,8 @@ from pathlib import Path
 import weakref
 
 from ..keyboard_preferences import KeymapStore
+from ..interface_localization import (InterfacePreferenceStore, MESSAGES,
+    resolve_preference)
 from ..research.export_file import write_export
 from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import MAIN_COMMANDS, builtin_commands, plain_caption
@@ -19,6 +21,7 @@ from .command_registry import CommandRegistry, normalize_shortcut
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
+CONTEXT_MESSAGE_KEYS = {'main': 'context.main', 'reader': 'context.reader'}
 
 
 @dataclass
@@ -59,7 +62,21 @@ class KeyboardManager:
         self._adapters = weakref.WeakSet()
         self._unmanaged = {}
         self._pending_saved = None
+        self._load_locale()
         self._load()
+
+    def text(self, key, **values):
+        return self.messages.text(key, **values)
+
+    def _load_locale(self):
+        self.messages, self.locale_notice = MESSAGES, ''
+        self.locale_store = None
+        if self.store is not None:
+            try:
+                self.locale_store = InterfacePreferenceStore(self.store.path.parent)
+                self.messages, self.locale_notice = resolve_preference(self.locale_store.load())
+            except (ValueError, OSError, RuntimeError) as exc:
+                self.locale_notice = MESSAGES.text('locale.invalid', error=str(exc))
 
     def _load(self):
         self.overrides = {}
@@ -78,12 +95,16 @@ class KeyboardManager:
 
     def change_root(self, root):
         self.store = KeymapStore(Path(root) / 'keyboard-shortcuts.json')
+        self._load_locale()
         self._load()
         self.activate_loaded()
         migrate_legacy_keymap(self, getattr(self, 'legacy_command_ids', {}))
         if self.load_notice and self.frame is not None:
             import wx
             wx.CallAfter(self.frame.report, self.load_notice)
+        if self.locale_notice and self.frame is not None:
+            import wx
+            wx.CallAfter(self.frame.report, self.locale_notice)
 
     def register_menu_command(self, spec, item):
         """Register an explicit stable ID for a newly installed native module."""
@@ -253,23 +274,24 @@ class KeyboardManager:
 
     def help_text(self):
         lines = [
-            'Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.',
-            'Use Options, Find a command to search commands by name and run the selected action.',
-            'Options, Keyboard shortcuts edits separate Main window and Reading Desk bindings.',
-            'These shortcuts work inside this application. Your usual text-editing and screen-reader keys remain available.',
-            '', 'Current Main window shortcuts:',
+            self.text('help.navigation'),
+            self.text('help.launcher'),
+            self.text('help.keyboard'),
+            self.text('help.scope'),
+            '', self.text('help.main'),
         ]
         for command in self.registry.commands('main'):
             if command.command_id in self.bindings:
-                lines.append(f'{self.shortcut(command.command_id) or "Not assigned"}: {command.label}')
+                lines.append(self.text('help.row', shortcut=self.shortcut(command.command_id)
+                    or self.text('common.unassigned'), label=command.label))
         lines.extend(('',
-            'Within the Reading Desk, open Reader keyboard guide for its current contextual bindings.',
-            'Choose a library or research topic before running scoped actions. The original handlers still check access and selections.',
-            'Library, Import Center manages files, folders and resumable import queues.',
-            'Academic library manages references, reading progress, tags and notes. Bibliography exports references.',
-            'Research Search Center searches only the libraries you explicitly select.',
-            'Original source text stays read-only. Put your commentary in Evidence and Notes.',
-            'Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.'))
+            self.text('help.reader'),
+            self.text('help.selections'),
+            self.text('help.import'),
+            self.text('help.academic'),
+            self.text('help.search'),
+            self.text('help.originals'),
+            self.text('help.quotations')))
         return '\n'.join(lines)
 
 
@@ -280,48 +302,48 @@ class KeyboardSettingsDialog:
         self.wx, self.manager = wx, manager
         self.original_store = manager.store
         self.draft = dict(manager.overrides)
-        self.dialog = wx.Dialog(parent, title='Keyboard shortcuts', size=(760, 670))
+        self.dialog = wx.Dialog(parent, title=manager.text('keyboard.title'), size=(760, 670))
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self.dialog, label=(
-            'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '
-            'Changes take effect only when you choose Save.'))
+            manager.text('keyboard.explanation')))
         explanation.Wrap(710)
         layout.Add(explanation, 0, wx.ALL | wx.EXPAND, 8)
         self.contexts = list(dict.fromkeys(command.context for command in manager.registry.commands()))
-        layout.Add(wx.StaticText(self.dialog, label='Command context'), 0, wx.LEFT | wx.TOP, 8)
-        self.context = wx.Choice(self.dialog, choices=[CONTEXT_NAMES.get(value, value) for value in self.contexts])
-        self.context.SetName('Command context')
+        layout.Add(wx.StaticText(self.dialog, label=manager.text('keyboard.context')), 0, wx.LEFT | wx.TOP, 8)
+        self.context = wx.Choice(self.dialog, choices=[manager.text(CONTEXT_MESSAGE_KEYS[value])
+            if value in CONTEXT_MESSAGE_KEYS else value for value in self.contexts])
+        self.context.SetName(manager.text('keyboard.context'))
         self.context.SetSelection(self.contexts.index(context) if context in self.contexts else 0)
         layout.Add(self.context, 0, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label='Filter commands'), 0, wx.LEFT, 8)
+        layout.Add(wx.StaticText(self.dialog, label=manager.text('keyboard.filter')), 0, wx.LEFT, 8)
         self.search = wx.TextCtrl(self.dialog)
-        self.search.SetName('Filter keyboard commands')
+        self.search.SetName(manager.text('keyboard.filter_name'))
         layout.Add(self.search, 0, wx.ALL | wx.EXPAND, 8)
         self.commands = wx.ListBox(self.dialog)
-        self.commands.SetName('Commands and their current shortcuts')
+        self.commands.SetName(manager.text('keyboard.commands_name'))
         layout.Add(self.commands, 1, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label='Shortcut for selected command'), 0, wx.LEFT, 8)
+        layout.Add(wx.StaticText(self.dialog, label=manager.text('keyboard.shortcut')), 0, wx.LEFT, 8)
         self.shortcut = wx.TextCtrl(self.dialog)
-        self.shortcut.SetName('Shortcut for selected command; leave empty to unassign')
+        self.shortcut.SetName(manager.text('keyboard.shortcut_name'))
         layout.Add(self.shortcut, 0, wx.ALL | wx.EXPAND, 8)
         actions = wx.WrapSizer(wx.HORIZONTAL)
         for label, handler in (
-                ('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected),
-                ('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map),
-                ('&Export keymap...', self.export_map)):
+                (manager.text('keyboard.assign'), self.assign), (manager.text('keyboard.reset_selected'), self.reset_selected),
+                (manager.text('keyboard.reset_all'), self.reset_all), (manager.text('keyboard.import'), self.import_map),
+                (manager.text('keyboard.export'), self.export_map)):
             button = wx.Button(self.dialog, label=label)
             button.Bind(wx.EVT_BUTTON, handler)
             actions.Add(button, 0, wx.ALL, 4)
         layout.Add(actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
         self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('Keyboard settings status')
+        self.status.SetName(manager.text('keyboard.status_name'))
         self.status.SetMinSize((-1, 75))
         layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self.dialog, wx.ID_OK, '&Save')
+        save = wx.Button(self.dialog, wx.ID_OK, manager.text('common.save'))
         save.Bind(wx.EVT_BUTTON, self.save)
         footer.Add(save, 0, wx.ALL, 4)
-        footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, 'Cancel'), 0, wx.ALL, 4)
+        footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, manager.text('common.cancel')), 0, wx.ALL, 4)
         layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
         self.dialog.SetSizer(layout)
         self.dialog.SetEscapeId(wx.ID_CANCEL)
@@ -346,9 +368,9 @@ class KeyboardSettingsDialog:
         self.rows = [command for command in self.manager.registry.commands(context)
                      if needle in command.label.casefold()
                      or needle in self.manager.registry.shortcut(command.command_id, self.draft).casefold()]
-        self.commands.Set([f'{command.label} — '
-                           f'{self.manager.registry.shortcut(command.command_id, self.draft) or "Not assigned"}'
-                           for command in self.rows])
+        self.commands.Set([self.manager.text('keyboard.row', label=command.label,
+                           shortcut=self.manager.registry.shortcut(command.command_id, self.draft)
+                           or self.manager.text('common.unassigned')) for command in self.rows])
         if self.rows:
             index = next((i for i, row in enumerate(self.rows) if row.command_id == selected), 0)
             self.commands.SetSelection(index)
@@ -357,7 +379,7 @@ class KeyboardSettingsDialog:
     def _selected(self):
         index = self.commands.GetSelection()
         if not 0 <= index < len(self.rows):
-            raise ValueError('Choose a command first.')
+            raise ValueError(self.manager.text('keyboard.choose_command'))
         return self.rows[index]
 
     def selected(self, event=None):
@@ -377,7 +399,7 @@ class KeyboardSettingsDialog:
             proposed[command.command_id] = self.shortcut.GetValue()
             self.draft = self.manager.validate(proposed)
             self.rebuild(selected=command.command_id)
-            self._message('Shortcut assigned in this draft. Choose Save to apply the changes.')
+            self._message(self.manager.text('keyboard.assigned'))
         except (ValueError, OSError) as exc:
             self._message(str(exc))
 
@@ -388,7 +410,7 @@ class KeyboardSettingsDialog:
             proposed.pop(command.command_id, None)
             self.draft = self.manager.validate(proposed)
             self.rebuild(selected=command.command_id)
-            self._message('Default restored for this command in the draft. Choose Save to apply.')
+            self._message(self.manager.text('keyboard.selected_reset'))
         except (ValueError, OSError) as exc:
             self._message(str(exc))
 
@@ -396,13 +418,14 @@ class KeyboardSettingsDialog:
         try:
             self.draft = self.manager.validate({})
             self.rebuild()
-            self._message('All default shortcuts are selected in this draft. Choose Save to apply.')
+            self._message(self.manager.text('keyboard.all_reset'))
         except ValueError as exc:
             self._message(str(exc))
 
     def import_map(self, event=None):
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Import keyboard shortcuts', wildcard='Keymap JSON (*.json)|*.json',
+        chooser = wx.FileDialog(self.dialog, self.manager.text('keyboard.import_title'),
+                                wildcard=self.manager.text('keyboard.file_filter') + ' (*.json)|*.json',
                                 style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if chooser.ShowModal() != wx.ID_OK:
@@ -414,14 +437,14 @@ class KeyboardSettingsDialog:
             proposed = self.manager.validate(KeymapStore(path).load())
             self.draft = proposed
             self.rebuild()
-            self._message('Keymap imported into the draft. Review it and choose Save to apply.')
+            self._message(self.manager.text('keyboard.imported'))
         except (ValueError, OSError) as exc:
-            self._message('Keymap not imported; the current draft was kept. ' + str(exc))
+            self._message(self.manager.text('keyboard.import_failed', error=str(exc)))
 
     def export_map(self, event=None):
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Export keyboard shortcuts', defaultFile='keyboard-shortcuts.json',
-                                wildcard='Keymap JSON (*.json)|*.json', style=wx.FD_SAVE)
+        chooser = wx.FileDialog(self.dialog, self.manager.text('keyboard.export_title'), defaultFile='keyboard-shortcuts.json',
+                                wildcard=self.manager.text('keyboard.file_filter') + ' (*.json)|*.json', style=wx.FD_SAVE)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
@@ -437,13 +460,13 @@ class KeyboardSettingsDialog:
             normalized = self.manager.validate(self.draft)
             content = json.dumps({'version': 1, 'bindings': normalized}, ensure_ascii=False, indent=2) + '\n'
             write_export(path, content, private_root=root, approval=approval)
-            self._message('The draft keymap was exported. Application shortcuts change only after Save.')
+            self._message(self.manager.text('keyboard.exported'))
         except (ValueError, OSError, AttributeError) as exc:
-            self._message('Keymap not exported. ' + str(exc))
+            self._message(self.manager.text('keyboard.export_failed', error=str(exc)))
 
     def save(self, event=None):
         if self.original_store is not self.manager.store:
-            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            self._message(self.manager.text('keyboard.root_changed'))
             return
         try:
             if self.rows and self.commands.GetSelection() >= 0:
@@ -453,7 +476,7 @@ class KeyboardSettingsDialog:
                 self.draft = self.manager.validate(proposed)
             self.manager.apply_overrides(self.draft)
         except (ValueError, OSError) as exc:
-            self._message('Shortcuts were not saved. ' + str(exc))
+            self._message(self.manager.text('keyboard.save_failed', error=str(exc)))
             return
         self.dialog.EndModal(self.wx.ID_OK)
 
@@ -482,23 +505,23 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     invoke = invoke or manager.invoke
     available = available or manager.available
     focus = wx.Window.FindFocus()
-    dialog = wx.Dialog(parent, title='Find a command', size=(720, 560))
+    dialog = wx.Dialog(parent, title=manager.text('launcher.title'), size=(720, 560))
     layout = wx.BoxSizer(wx.VERTICAL)
-    layout.Add(wx.StaticText(dialog, label='Search commands. Use Tab to choose a result, then Run command.'),
+    layout.Add(wx.StaticText(dialog, label=manager.text('launcher.explanation')),
                0, wx.ALL | wx.EXPAND, 8)
     search = wx.TextCtrl(dialog)
-    search.SetName('Search commands by name')
+    search.SetName(manager.text('launcher.search_name'))
     layout.Add(search, 0, wx.ALL | wx.EXPAND, 8)
     results = wx.ListBox(dialog)
-    results.SetName('Matching commands and shortcuts')
+    results.SetName(manager.text('launcher.results_name'))
     layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
     status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
-    status.SetName('Command availability')
+    status.SetName(manager.text('launcher.status_name'))
     layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
     footer = wx.BoxSizer(wx.HORIZONTAL)
-    run = wx.Button(dialog, wx.ID_OK, '&Run command')
+    run = wx.Button(dialog, wx.ID_OK, manager.text('launcher.run'))
     footer.Add(run, 0, wx.ALL, 4)
-    footer.Add(wx.Button(dialog, wx.ID_CANCEL, 'Cancel'), 0, wx.ALL, 4)
+    footer.Add(wx.Button(dialog, wx.ID_CANCEL, manager.text('common.cancel')), 0, wx.ALL, 4)
     layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
     dialog.SetSizer(layout)
     dialog.SetEscapeId(wx.ID_CANCEL)
@@ -512,14 +535,16 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
         index = results.GetSelection()
         can_run = 0 <= index < len(rows) and enabled.get(rows[index].command_id, False)
         run.Enable(can_run)
-        status.ChangeValue('Ready to run.' if can_run else 'This command is unavailable in the current view.')
+        status.ChangeValue(manager.text('launcher.ready' if can_run else 'launcher.unavailable'))
 
     def rebuild(event=None):
         needle = search.GetValue().strip().casefold()
         rows[:] = [command for command in manager.registry.commands(context)
                    if needle in command.label.casefold()]
-        results.Set([f'{command.label} — {manager.shortcut(command.command_id) or "Not assigned"}'
-                     + ('' if enabled.get(command.command_id) else ' — unavailable') for command in rows])
+        results.Set([manager.text('keyboard.row', label=command.label,
+                     shortcut=manager.shortcut(command.command_id) or manager.text('common.unassigned'))
+                     + ('' if enabled.get(command.command_id) else manager.text('launcher.unavailable_suffix'))
+                     for command in rows])
         if rows:
             results.SetSelection(0)
         selected()
@@ -631,9 +656,13 @@ def install_keyboard_settings(frame):
         existing.refresh()
         return existing
     menu = wx.Menu()
-    commands = menu.Append(wx.ID_ANY, '&Find a command...\tCtrl+Shift+P')
-    settings = menu.Append(wx.ID_ANY, '&Keyboard shortcuts...\tCtrl+Alt+K')
-    frame.GetMenuBar().Append(menu, '&Options')
+    commands = menu.Append(wx.ID_ANY, MESSAGES.text('menu.find') + '\tCtrl+Shift+P')
+    settings = menu.Append(wx.ID_ANY, MESSAGES.text('menu.keyboard') + '\tCtrl+Alt+K')
+    language = menu.Append(wx.ID_ANY, MESSAGES.text('menu.language'))
+    frame.GetMenuBar().Append(menu, MESSAGES.text('menu.options'))
+    from .command_registry import CommandSpec
+    register_menu_command(frame, CommandSpec('options.interface_language',
+        MESSAGES.text('locale.command_label')), language)
     pending = getattr(frame, '_pending_keyboard_commands', [])
     registry = CommandRegistry((*builtin_commands(), *(spec for spec, _ in pending)))
     discovered, legacy_ids = _complete_menu_registry(frame, registry, pending)
@@ -647,8 +676,12 @@ def install_keyboard_settings(frame):
     frame.keyboard_commands = manager
     frame.Bind(wx.EVT_MENU, lambda event: show_command_launcher(frame, manager), commands)
     frame.Bind(wx.EVT_MENU, lambda event: show_keyboard_settings(frame, manager), settings)
+    from .interface_language import show_interface_language
+    frame.Bind(wx.EVT_MENU, lambda event: show_interface_language(frame, manager), language)
     manager.activate_loaded()
     migrate_legacy_keymap(manager, legacy_ids)
     if manager.load_notice:
         wx.CallAfter(frame.report, manager.load_notice)
+    if manager.locale_notice:
+        wx.CallAfter(frame.report, manager.locale_notice)
     return manager

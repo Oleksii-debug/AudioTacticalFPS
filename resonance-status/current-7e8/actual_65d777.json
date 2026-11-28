@@ -1,0 +1,225 @@
+{
+  "schema": "carr-current-regression-actual/1",
+  "status": "BOTH_PORTABLE_JOBS_PASS_NATIVE_FIXTURE_ADMISSION_FAIL",
+  "source": {
+    "commit": "65d777df7aea69db817b4d82359a89c80800ae58",
+    "tree": "4e431eb57da1814857e857966dd6308c3ed05b02",
+    "parent": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "trigger": "carr/ci-canonical-fixes-20261128-5a9e",
+    "files": 1366,
+    "changes": 4,
+    "product_unchanged": true,
+    "manifest": "01fa13cbaf9dc0fd282345aaed5ab6bb345024f6",
+    "full_tree_equal": true,
+    "readback": true
+  },
+  "run_id": 46143182016,
+  "portable": [
+    {
+      "key": "linux",
+      "id": 140973430269,
+      "bytes": 87748,
+      "summaries": [
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.21",
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.98",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.05"
+      ],
+      "verdict": [
+        {
+          "native_converters": "SEPARATE_JOB",
+          "nvda": "NOT_RUN",
+          "physical_audio": "NOT_RUN",
+          "results": {
+            "installed": [
+              {
+                "elapsed_seconds": 0.98,
+                "passed": 38,
+                "suite": "tests/conversion/test_office_selection.py"
+              },
+              {
+                "elapsed_seconds": 5.05,
+                "passed": 30,
+                "suite": "tests/search/test_literal_unicode_memory.py"
+              }
+            ],
+            "source": [
+              {
+                "elapsed_seconds": 1.33,
+                "passed": 38,
+                "suite": "tests/conversion/test_office_selection.py"
+              },
+              {
+                "elapsed_seconds": 5.21,
+                "passed": 30,
+                "suite": "tests/search/test_literal_unicode_memory.py"
+              }
+            ]
+          },
+          "source_unchanged": true,
+          "status": "PASS"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 88870,
+        "sha256": "15fe76dcc25a11b618b7984a6793702b27a0ffffbb6f74a6135b3df02743ad56"
+      }
+    },
+    {
+      "key": "windows",
+      "id": 140973430552,
+      "bytes": 87214,
+      "summaries": [
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.72",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.58",
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.94",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.08"
+      ],
+      "verdict": [
+        {
+          "native_converters": "SEPARATE_JOB",
+          "nvda": "NOT_RUN",
+          "physical_audio": "NOT_RUN",
+          "results": {
+            "installed": [
+              {
+                "elapsed_seconds": 1.94,
+                "passed": 38,
+                "suite": "tests/conversion/test_office_selection.py"
+              },
+              {
+                "elapsed_seconds": 8.08,
+                "passed": 30,
+                "suite": "tests/search/test_literal_unicode_memory.py"
+              }
+            ],
+            "source": [
+              {
+                "elapsed_seconds": 2.72,
+                "passed": 38,
+                "suite": "tests/conversion/test_office_selection.py"
+              },
+              {
+                "elapsed_seconds": 8.58,
+                "passed": 30,
+                "suite": "tests/search/test_literal_unicode_memory.py"
+              }
+            ]
+          },
+          "source_unchanged": true,
+          "status": "PASS"
+        }
+      ],
+      "log_utf8": {
+        "bytes": 87216,
+        "sha256": "f017b9b36e117f56f7f8f3eb664de33eb18601a698dd6d74c9276085d92a22c9"
+      }
+    }
+  ],
+  "native": {
+    "job_id": 140973430410,
+    "conclusion": "failure",
+    "reports": [
+      {
+        "schema": "carr-current-office-acceptance/1",
+        "result": "FAIL",
+        "mode": "source",
+        "stage": "fixture_doc",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "selected_runtime_before",
+          "selected_runtime_version",
+          "resource_leases_released",
+          "selected_runtime_after",
+          "temporary_files_removed",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "Directory route is not canonical.",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 658, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 632, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 538, in qualify\n    source = fixture(root, suffix, office, broker, observer, report['checks'], PROFILE)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 392, in fixture\n    _, flat_before = read_file(flat, MAX_SOURCE_BYTES)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 186, in read_file\n    directory(path.parent)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 180, in directory\n    require(path.resolve(strict=True) == path, 'Directory route is not canonical.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 163, in require\n    raise AssertionError(message)\nAssertionError: Directory route is not canonical.\n",
+          "type": "AssertionError"
+        },
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version",
+            "pid": 6704,
+            "request_directory_removed": null,
+            "returncode": 0
+          }
+        ],
+        "child_exit": 1,
+        "report_sha256": "b999a9e3f8dc5a7805231805d49b06f2d31ac5c60935d68407a246616db10cb2"
+      },
+      {
+        "schema": "carr-current-office-acceptance/1",
+        "result": "FAIL",
+        "mode": "installed",
+        "stage": "fixture_doc",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "selected_runtime_before",
+          "selected_runtime_version",
+          "resource_leases_released",
+          "selected_runtime_after",
+          "temporary_files_removed",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "Directory route is not canonical.",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 658, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 632, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 538, in qualify\n    source = fixture(root, suffix, office, broker, observer, report['checks'], PROFILE)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 392, in fixture\n    _, flat_before = read_file(flat, MAX_SOURCE_BYTES)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 186, in read_file\n    directory(path.parent)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 180, in directory\n    require(path.resolve(strict=True) == path, 'Directory route is not canonical.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_office_acceptance.py\", line 163, in require\n    raise AssertionError(message)\nAssertionError: Directory route is not canonical.\n",
+          "type": "AssertionError"
+        },
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version",
+            "pid": 1708,
+            "request_directory_removed": null,
+            "returncode": 0
+          }
+        ],
+        "child_exit": 1,
+        "report_sha256": "8c7e9bba8336d4c4a2013400e6d0a5c2c3849de6a96e9d934cd155c6c6ee5501"
+      }
+    ],
+    "log_utf8": {
+      "bytes": 87003,
+      "sha256": "2b662420b0f56e9cc43acfcfb521e8fb900c16ce512e6cadde052020a609d11c"
+    },
+    "qualification": "Actual exact selected runtime version launched and closed; first DOC fixture failed canonical directory admission before its native export. No format conversion executed. The specific implicit temporary-path spelling was not logged."
+  },
+  "artifacts": [
+    {
+      "id": 15263001407,
+      "name": "carr-canonical-regressions-ubuntu-24.04-65d777df7aea69db817b4d82359a89c80800ae58-1",
+      "size": 6706,
+      "digest": "sha256:1d363e004773a9c4716032f9ba5958575da6192ab7612679f574a03e9c850643"
+    },
+    {
+      "id": 15262508175,
+      "name": "carr-canonical-regressions-windows-2022-65d777df7aea69db817b4d82359a89c80800ae58-1",
+      "size": 6836,
+      "digest": "sha256:9af7736f0eac9ed4697aed2edcbe5f4e57a6f2d3c975a66c4d47cf8b928febec"
+    },
+    {
+      "id": 15262287174,
+      "name": "carr-current-office-native-65d777df7aea69db817b4d82359a89c80800ae58-1",
+      "size": 17642,
+      "digest": "sha256:7402c2c9d6611afd0e1b0de543f36b7a2fc377711c40cfebbfc955f6120cb34c"
+    }
+  ],
+  "limits": [
+    "Only exact65d source and scopes are qualified.",
+    "No format, 2M throughput, language quality, manual accessibility, physical device or release qualification."
+  ]
+}

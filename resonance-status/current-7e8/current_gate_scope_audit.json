@@ -1,0 +1,279 @@
+{
+  "schema": "carr-current-P-finite-source-gate-audit/1",
+  "status": "BOUNDED_STATIC_GATE_MAP_NOT_RELEASE_ACCEPTANCE",
+  "base": {
+    "sha": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67",
+    "files": 1498
+  },
+  "authoritative_documents": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    },
+    {
+      "path": "carr-library/docs/V3_FINITE_GAP_AUDIT_2026_11_27.md",
+      "git_blob": "d231833816e08bb0c11af52c492a09b8791e35db"
+    },
+    {
+      "path": "carr-library/docs/acceptance.md",
+      "git_blob": "45752d31899f91bbdc9c71e4b256ac42975beaac"
+    }
+  ],
+  "audit_scope": "Current source owners and all17 P carr workflows; no blanket implementation or runtime completeness claim.",
+  "large_sources": {
+    "workflow": {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0"
+    },
+    "helper": {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+    },
+    "trigger": {
+      "push_patterns": [
+        "carr-library",
+        "carr/v3-local-studio-20261126-a4f9",
+        "carr/v3-acceptance-*"
+      ],
+      "workflow_dispatch": true,
+      "pull_request": false,
+      "canonical_focused_pattern": false,
+      "requires_path_filter_match": true,
+      "exact_self_trigger_path": ".github/workflows/carr-large-sources.yml"
+    },
+    "actual_size_matrix": [
+      {
+        "os": "ubuntu-24.04",
+        "txt_MiB": 257,
+        "pdf_MiB": 129
+      },
+      {
+        "os": "windows-2022",
+        "txt_MiB": 257,
+        "pdf_MiB": 129
+      },
+      {
+        "os": "ubuntu-24.04",
+        "txt_MiB": 2048,
+        "pdf_MiB": 2048
+      },
+      {
+        "os": "windows-2022",
+        "txt_MiB": 2048,
+        "pdf_MiB": 2048
+      }
+    ],
+    "actual_size_limits": {
+      "job_minutes": 180,
+      "script_seconds": 7200
+    },
+    "legacy_queue": {
+      "platforms": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ],
+      "actual_MiB": 513,
+      "job_minutes": 90,
+      "script_seconds": 3600
+    },
+    "final_head_action": "Root should bind the desired exact final head to an accepted carr/v3-acceptance-* ref. If its diff contains only OAuth/Word/capacity and no admitted path, one comment-only edit to the existing workflow supplies an exact matching path without changing commands, sizes, timeouts or claims.",
+    "qualification": "Real generated retained bytes, current import/search/backup/restore and queue controls. The large PDF uses a small painted content page plus a large unused stream; size is not OCR page count, arbitrary PDF complexity or language quality. Historical donor outcomes do not qualify current source."
+  },
+  "selected_conversion": {
+    "required_eight_calibre_formats": [
+      ".azw",
+      ".azw3",
+      ".chm",
+      ".djvu",
+      ".lit",
+      ".mobi",
+      ".prc",
+      ".tcr"
+    ],
+    "current_helper": {
+      "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "git_blob": "497549f2aead724fc42231594578a6476e69a180"
+    },
+    "current_owner": {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82"
+    },
+    "P_gate_gap": "None of the17 current P workflows calls the existing eight-format actual acceptance helper.",
+    "prepared_new_gate": {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "git_blob": "b180b7095aaff66bde638e1cd98cf53a85df5f16",
+      "branch_pattern": "carr/ci-canonical-selected-conversion-*",
+      "modes": {
+        "portable_whole_source": 92,
+        "portable_whole_installed": 92,
+        "selected_pandoc_source": 3,
+        "selected_pandoc_installed": 3,
+        "actual_installed_calibre_formats": 8
+      },
+      "status": "STATIC_PEER_PENDING; no ref or runtime result"
+    },
+    "native_module": {
+      "path": "carr-library/tests/conversion/test_selected_adapters_native.py",
+      "git_blob": "7a36325add9bcf8c5bd29258846b83f33037ce4b",
+      "whole_case_count": 6,
+      "selected_pandoc_nodes": [
+        "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+        "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+        "test_real_pandoc_output_limit_publishes_no_partial_copy"
+      ],
+      "other_cases": "Two parametrized PNG/TIFF OCR cases plus actual OCR cancellation. These remain required in the current main native OCR path; the selected probe does not claim this whole module."
+    },
+    "P_pandoc_evidence_path": {
+      "workflow": ".github/workflows/carr-windows.yml",
+      "git_blob": "22eb918d025c879295ca771ae53deb541981bdd4",
+      "linux": "Portable source whole six with apt-provisioned Pandoc and Tesseract.",
+      "windows": "Installed selection includes three OCR cases only; actual selected Pandoc nodes are complemented by the new focused gate."
+    }
+  },
+  "remaining_boundaries": [
+    {
+      "capability": "Application localization and135-language qualification",
+      "classification": "Explicit later scope and unqualified capabilities, not a new competing implementation assignment.",
+      "source": "V3-10 retains English default with Ukrainian/Slovak plan; V3-15 preserves these workflows and requires exact engine/pack/test/reviewer evidence. No claim of a translated135-language UI or universal language quality is supported.",
+      "action": "Retain unsupported/untested rows and actual independent reviewer/device requirements; do not call a catalog or plan full implementation."
+    },
+    {
+      "capability": "BRF/Braille",
+      "classification": "Optional software extension, currently absent from inspected publishing route.",
+      "current_owner": {
+        "path": "carr-library/src/carr_library/audio/publishing.py",
+        "git_blob": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+        "formats": [
+          "epub",
+          "daisy-2.02",
+          "pcm-parts"
+        ]
+      },
+      "action": "Do not claim implemented; compatible Liblouis tables, licenses, tactile translation and layout qualification are distinct prerequisites."
+    },
+    {
+      "capability": "SAPI4",
+      "classification": "Conditional legacy compatibility, currently explicitly unavailable.",
+      "current_owner": {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "git_blob": "b2d86c5235f3169a859d93780f3e43e589a4816c"
+      },
+      "action": "A separately validated compatible32-bit helper/runtime would be needed for any claimed supported combination; do not promise arbitrary obsolete drivers or implement a competing engine."
+    },
+    {
+      "capability": "Private engines/models/accounts and production configuration",
+      "classification": "External actual qualification inputs",
+      "examples": [
+        "Authorized dordiai/private-cloning runtime and voice samples",
+        "Reviewed local music/ASR/model weights and hardware",
+        "Actual Google/ElevenLabs account grants and paid-call evidence",
+        "Production entitlement issuer and signed-update endpoints/keys",
+        "Installed Word COM with an authorized open document",
+        "Real keyboard/NVDA, microphones/audio devices and independent language-quality review"
+      ],
+      "action": "Keep actual configuration and quality limits visible; source tests do not substitute for these results."
+    }
+  ],
+  "current_actual_stt_receipt": {
+    "git_blob": "c969c699e0c1d9b430c5664c201fff46a51aa27f",
+    "scope": "Exact P offline284source+284installed on both OS only; future OAuth or new runtime source is not qualified by it."
+  },
+  "workflows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "git_blob": "bec478a3ea75693280f957012275ba92d16da9ae",
+      "trigger_declaration": "name: CARR local audio studio\n\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-audio.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "git_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+      "trigger_declaration": "name: CARR bibliography and import acceptance\n\non:\n  pull_request:\n    branches: [carr-library]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  push:\n    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-bibliography.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "git_blob": "d31aa86a0a0c53bcf066bbb1ebdb9487cdaac025",
+      "trigger_declaration": "name: CARR current configured Apply native A-to-B and checked restart\n\non:\n  push:\n    branches: ['carr/ci-canonical-apply-native-*']\n  workflow_call:\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply.yml",
+      "git_blob": "5b00c0a49516512c54474deafa4327e60c735791",
+      "trigger_declaration": "name: CARR current configured Apply regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-apply-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-apply.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-language.yml",
+      "git_blob": "a3c14392755e006e50cb6cec2307a6bc16e8b34c",
+      "trigger_declaration": "name: CARR current language evidence regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-language-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-language.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-markers.yml",
+      "git_blob": "7dba25df6f58ee42eee84bbc2fa079049f813ca7",
+      "trigger_declaration": "name: CARR current scene marker regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-markers-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-markers.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "git_blob": "1dbdfb990370b3797962cf341f7126b1a138813c",
+      "trigger_declaration": "name: CARR current Office and source mapping regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-fixes-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-regressions.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "git_blob": "a3bc1ff7adc2dd736f7e01c786a52a7b10f2cfd4",
+      "trigger_declaration": "name: CARR current remote transcription regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-remote-stt-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-remote-stt.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-studio.yml",
+      "git_blob": "6c5bd23adc0eb907e689cefa5409ab9e3298ea33",
+      "trigger_declaration": "name: CARR current paired clip regressions\n\non:\n  push:\n    branches: ['carr/ci-canonical-studio-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-canonical-studio.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+      "trigger_declaration": "name: CARR retained library capacity\n\non:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/scripts/benchmark_library_corpus.py\n      - carr-library/pyproject.toml\n      - carr-library/src/carr_library/__init__.py\n      - carr-library/docs/acceptance/canonical-e3cf-*.json\n      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/src/carr_library/search/pagination.py\n      - carr-library/src/carr_library/ingest/source_profiles.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/tests/storage/test_scoped_locator_capacity.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/tests/packaging/test_library_corpus_benchmark.py\n      - .github/workflows/carr-capacity.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+      "trigger_declaration": "name: CARR actual large retained sources\n\non:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/src/carr_library/ingest/**\n      - carr-library/src/carr_library/extract/page_ocr.py\n      - carr-library/src/carr_library/backup_capacity.py\n      - carr-library/src/carr_library/library_backup.py\n      - carr-library/src/carr_library/pending_backup.py\n      - carr-library/tests/storage/test_pending_backup.py\n      - carr-library/src/carr_library/storage/revisions.py\n      - carr-library/scripts/large_source_acceptance.py\n      - carr-library/src/carr_library/audio/legacy_playlist.py\n      - carr-library/src/carr_library/audio/legacy_playlist_state.py\n      - carr-library/src/carr_library/audio/playlist.py\n      - carr-library/src/carr_library/audio/backup.py\n      - carr-library/src/carr_library/backup_historical.py\n      - carr-library/src/carr_library/backup_legacy_state.py\n      - carr-library/tests/storage/test_legacy_playlist*\n      - carr-library/tests/audio/test_legacy_playlist.py\n      - carr-library/scripts/legacy_playlist_acceptance.py\n      - .github/workflows/carr-large-sources.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "9b240321d167b2f39e4098dc19f3692db0fa1da0",
+      "trigger_declaration": "name: CARR actual managed A-to-B update\n\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-managed-update.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "git_blob": "eb298f2c76771e0e283c93abd167d128c3b00bb4",
+      "trigger_declaration": "name: CARR independent audiobook conformance\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: ['carr-library/**', '.github/workflows/carr-publication.yml']\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "git_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+      "trigger_declaration": "name: CARR portable encrypted snapshots\n\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-sync.yml]\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+      "trigger_declaration": "name: CARR signed client and maintenance boundaries\n\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-trusted-client.yml\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "git_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+      "trigger_declaration": "name: CARR V3 completion contracts\n\non:\n  push:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "22eb918d025c879295ca771ae53deb541981bdd4",
+      "trigger_declaration": "name: CARR Windows integrated desktop\n\non:\n  pull_request:\n    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  push:\n    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']\n    paths:\n      - carr-library/**\n      - .github/workflows/carr-windows.yml\n  workflow_dispatch:\n"
+    }
+  ],
+  "mutations": {
+    "refs": false,
+    "source": false,
+    "large_source_workflow": false,
+    "selected_gate_status": "Three new CI-only files are prepared separately and await final review/composition."
+  }
+}

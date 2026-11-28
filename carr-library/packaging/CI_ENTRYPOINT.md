@@ -57,26 +57,30 @@ the development version alone are not a reproducible-build or release claim.
 ## Unified development version
 
 The reconciled source uses `0.2.0.dev3` in pyproject, the package version,
-and the root associations of both runtime SBOMs. It succeeds the current dev1
+and the root associations of both runtime SBOMs. It succeeds the earlier dev1
 and parallel canonical dev2 identifiers without presenting the union as a
-released or signed product. CycloneDX document revisions advance from 3 to 4;
-the existing serial numbers and original dependency-generation timestamps are
-retained. Dependency components, hashes, licenses and graph edges are unchanged
-apart from the root-reference spelling. This is not a claim of a new uv export.
+released or signed product. That version-only reconciliation advanced the
+CycloneDX document revisions from 3 to 4 while preserving the dependency graph.
+The subsequent reviewed automatic-OCR addition advances those revisions to 5
+and adds `py3langid==0.4.0`, its exact wheel/model provenance, its existing NumPy
+dependency edge and its application-root edge. The existing serial numbers and
+original dependency-generation timestamps remain. This is not a new uv export.
 
-The 17- and 53-dependency locks and FULL FFmpeg 9.1 source lock remain byte-exact.
-Regression tests compare those complete input files and reconstruct the previous
-SBOM bytes after removing only the reviewed root/revision edits. Setup derives
-the displayed version from its actual sealed wheel. Existing dev1/dev2 artifacts
-keep their original receipts; no old result is relabelled as dev3 qualification.
-The exact commit, tree, wheel, bundle and setup hashes still distinguish builds
-that share a development version.
+The current 18- and 54-dependency locks include that single reviewed detector
+addition; the FULL FFmpeg 9.1 source lock remains byte-exact. Regression tests
+bind the complete current input files and preserve the historical SBOM proof
+by reversing the exact reviewed detector addition before the earlier
+root/revision edits. Setup derives the displayed version from its actual sealed
+wheel. Existing dev1/dev2 artifacts keep their original receipts; no old result
+is relabelled as dev3 qualification. Exact commit, tree, wheel, bundle and setup
+hashes distinguish builds that share a development version.
 
 ## Dependency and citation runtime
 
-The current base Windows profile contains 17 pinned dependencies; the semantic
-profile contains 53. Their matching CycloneDX files retain the admitted
-dependency names, versions, hashes, licenses and dependency graph. Optional
+The current base Windows profile contains 18 pinned dependencies; the semantic
+profile contains 54. Their matching CycloneDX files bind the admitted dependency
+names, versions, hashes, licenses and dependency graph, including the reviewed
+OCR language detector. Optional
 spelling and trusted-client components have separate reviewed inputs. Adding an
 optional component does not silently rewrite the base dependency locks.
 

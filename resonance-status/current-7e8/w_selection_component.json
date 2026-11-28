@@ -1,0 +1,124 @@
+{
+  "schema": "carr-calibre-private-snapshot-fixture-component/1",
+  "status": "STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+    "tree": "1ae25506de4b62e5a18aa8529d01dae7dd4a52de",
+    "parent": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "preimage_verification": "Read immutable V commit and complete recursive tree; both before hashes match V exactly. V inherits these paths unchanged from U."
+  },
+  "reason": {
+    "actual_receipt": "c8d8f176fc97c8c50c9bb97b043f1a42a430a242",
+    "actual_run": 46177317463,
+    "actual_job": 141078841001,
+    "actual_source": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "first_trace_lines": [
+      549,
+      616
+    ],
+    "observation": "The source-snapshot fixture actually writes/fsyncs/restores the private input; the existing metadata-only guard correctly refuses it on normal worker return. The old blanket Windows success/denial expectation is false for this private snapshot."
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "after": "fec1f734eacc004805af3b5f251d7424e39fadd8",
+      "before_utf8": {
+        "bytes": 21422,
+        "sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995"
+      },
+      "after_utf8": {
+        "bytes": 21725,
+        "sha256": "77e751fef8ed626e2b72c348ee99b8dded8a09785cff6e1184cbfacadc5a4134"
+      },
+      "operations": [
+        {
+          "old": "    converter = ConversionService(output, input_roots=(source,), calibre=path)\n    if os.name == 'nt':\n",
+          "new": "    converter = ConversionService(output, input_roots=(source,), calibre=path)\n    if kind == 'source-snapshot':\n        with pytest.raises(ConversionError,\n                           match=r'^The private Calibre input changed during native conversion\\.$'):\n            converter.extract(source, 'copy.txt')\n        assert attempts == ['changed'] and list(output.iterdir()) == []\n    elif os.name == 'nt':\n"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "7448ebac590af9f642df07cb3cf19ee159763020",
+      "after": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+      "before_utf8": {
+        "bytes": 54269,
+        "sha256": "288e0d05ecfb3163e9de5bb0d8603ea6fb75162066d82a8dd94fbc08dce438b7"
+      },
+      "after_utf8": {
+        "bytes": 54269,
+        "sha256": "c430fe3d990ca578c96b7608732856e53748eaa12fe60afb66e6ebe6d8bca67e"
+      },
+      "operations": [
+        {
+          "old": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+          "new": "fec1f734eacc004805af3b5f251d7424e39fadd8"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "product_changes": false,
+  "tests": {
+    "path": "carr-library/tests/conversion/test_calibre_selection.py",
+    "cases": 71,
+    "functions": 21,
+    "ordered_functions": [
+      "test_core_selection_and_snapshot_bind_real_files_without_executing",
+      "test_legacy_extension_never_activates_an_implicit_runtime",
+      "test_selected_calibre_does_not_implicitly_admit_other_tools",
+      "test_incomplete_or_unbound_installation_is_refused_before_launch",
+      "test_queued_converter_selection_cannot_change_before_the_owned_worker",
+      "test_worker_refuses_modified_selected_inventory",
+      "test_false_format_header_is_refused_before_native_admission",
+      "test_fixed_plain_text_arguments_and_source_lineage_for_every_enabled_family",
+      "test_invalid_or_empty_converter_text_is_not_accepted",
+      "test_private_environment_does_not_inherit_user_plugins_python_hooks_or_secrets",
+      "test_worker_and_parent_publish_existing_reading_pair_with_exact_provenance",
+      "test_actual_parent_readers_remain_held_through_the_outer_worker",
+      "test_early_cancellation_never_admits_native_code",
+      "test_native_invocation_inherits_existing_owner_and_uses_fixed_binary_streams",
+      "test_fast_finished_child_cannot_bypass_diagnostic_byte_limit",
+      "test_expired_adapter_never_starts_another_native_child",
+      "test_existing_complete_staging_bounds_are_retained",
+      "test_actual_upstream_entrypoint_version_names_are_accepted",
+      "test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb",
+      "test_exact_upstream_version_attribution_preserves_single_line_provenance",
+      "test_unrecognized_version_output_is_refused_before_actual_conversion"
+    ],
+    "decorators_unchanged": true,
+    "all_prior_assertion_lines_retained": true,
+    "corrected_boundary": "Source-snapshot always requires the exact anchored ConversionError after real changed bytes and empty output, on both operating systems. Existing Windows selected-core GENERIC_READ denial/success branch remains byte-identical; existing POSIX selected-core mutation/refusal branch remains byte-identical.",
+    "other_wholes_unchanged": {
+      "tests/conversion/test_calibre_process_ownership.py": 26,
+      "tests/conversion/test_selected_adapters.py": 22
+    }
+  },
+  "gate": {
+    "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+    "whole_suites": 3,
+    "total_cases": 119,
+    "functions": 40,
+    "pins": 39,
+    "changed_pin": "tests/conversion/test_calibre_selection.py only",
+    "whole_seconds": 600,
+    "source_and_installed_argv_and_deadlines_unchanged": true,
+    "native_pandoc_and_calibre_contracts_unchanged": true
+  },
+  "evidence_boundary": "This two-path fixture/pin candidate has not run. Exact T Calibre8/24/14 and Pandoc3+3 PASS stays separately attributed; T ordinary failures remain FAIL. U/V or this candidate are not qualified by T outcomes.",
+  "validation": {
+    "literal_forward_operations": 2,
+    "complete_inverse_operations": 2,
+    "all_candidate_readbacks_exact": true,
+    "exact_V_preimages": true,
+    "functions_and_decorators_unchanged": true
+  },
+  "independent_peer": "Pending bounded Progress review; retain its separate immutable verdict when closed."
+}

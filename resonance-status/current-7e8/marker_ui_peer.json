@@ -1,0 +1,66 @@
+{
+  "schema": "carr-current-markers-ui-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Current Studio controller, native form source and 38 portable cases; no native execution or acoustic claim.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "before": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+      "after": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "inverse": "Six complete diff hunks independently reverse to the exact predecessor."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "before": null,
+      "after": "7197106f54b1c9944821c48572f60d3192e98470"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_markers.py",
+      "before": null,
+      "after": "11e3c73f41ae92b0462c27a7352ed079b2a60b09",
+      "cases": 38,
+      "functions": {
+        "test_marker_changes_use_one_actual_draft_history_and_unchanged_noop_saved_bytes": 1,
+        "test_actual_pending_marker_result_cannot_cross_a_changed_draft_scope": 6,
+        "test_prepared_marker_cancellation_preserves_real_saved_project_and_history": 2,
+        "test_marker_save_retains_current_cas_and_recovery_without_erasing_a_commit": 1,
+        "test_controller_and_literal_replace_refuse_marker_scene_retargeting": 3,
+        "test_actual_book_plan_and_literal_drafts_refuse_marker_metadata_without_changing_the_plan": 1,
+        "test_ui_form_explicitly_quantizes_to_the_existing_sample_grid": 3,
+        "test_ui_form_never_clamps_invalid_values_or_passes_control_text": 9,
+        "test_actual_form_callback_binds_selected_identity_and_default_no": 4,
+        "test_actual_modal_scope_checks_never_return_stale_marker_requests": 2,
+        "test_actual_studio_marker_callback_preserves_its_current_owner_through_delivery": 5,
+        "test_actual_current_studio_lock_refuses_marker_work_until_render_releases_it": 1
+      }
+    }
+  ],
+  "companion_source": {
+    "audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+    "audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+    "reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+    "audio/book_plan.py": "c7514f1d717b3e4423b71be23ab4ee7b0236116a",
+    "audio/book_store.py": "313a99382ddd88eea97357f67fc4c51783095df0"
+  },
+  "related_core_peer": "72b364e2035e22ea8cb661552d55b93b41a69852",
+  "findings": [
+    "marker_snapshot binds the exact script/title/voice/language/input kind plus source identity and project/reference scope; result admission rechecks it before one ordinary draft edit.",
+    "The existing nonblocking render lock encloses prepare and is released in finally, including original cancellation exceptions. No new worker or audio engine is added.",
+    "The native form returns one exact add/edit/remove request. Visible labels avoid raw IDs; operations retain the selected saved ID. Removal uses a real default-No MessageDialog and rechecks current ownership after the modal.",
+    "The caller captures controller and draft objects, rejects closed, close-pending, cancelled, replaced or changed-scope delivery and routes both phases through unchanged AudioStudioDialog._run.",
+    "Marker bindings are protected on ordinary script edits and actual literal replacement. Managed save, source text, CAS/recovery and Undo/Redo remain current owners; BookPlan and literal-mode marker editing are explicitly refused.",
+    "All 12 actual test functions and their 38 parametrized cases were inspected against the exact current APIs. Real draft/save/cancellation/lock cases and inert native callback controls are appropriately distinct from wx qualification."
+  ],
+  "checks": {
+    "complete_studio_inverse": "PASS_STATIC",
+    "test_function_count": 12,
+    "test_case_count": 38,
+    "new_companions": [],
+    "new_runtime_tests": "NOT_RUN",
+    "python_parse": "NOT_RUN",
+    "native_wx": "NOT_RUN"
+  }
+}

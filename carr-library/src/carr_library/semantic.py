@@ -148,7 +148,54 @@ class OfflineSemanticRanker:
             raise ValueError('Duplicate semantic locator.')
         if not candidates:
             return []
-        texts = [query, *(text for _, text in candidates)]
+        if query is None:
+            raise ValueError('Invalid semantic source text.')
+        embeddings = self._embedding_vectors(query, candidates, check, cache)
+        query_vector, *document_vectors = embeddings
+        scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
+                  for key, vector in zip(keys, document_vectors)]
+        check()
+        # Similarity is a retrieval heuristic, never a probability or source
+        # verification. Existing BM25/RRF supplies the lexical fallback.
+        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
+                if score >= self.minimum_similarity]
+
+    def embed_current(self, candidates=(), *, query=None, cancelled=lambda: False,
+                      timeout=60.0, cache=None):
+        """Return checked unit vectors for an explicitly authorized bounded batch.
+
+        Sources use exact workspace/edition/revision/window locators. A query
+        is optional, so resumable indexing does not invent a dummy query or
+        mistake cache presence for source coverage. No downloads occur here.
+        """
+        if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:
+            raise ValueError('Invalid semantic runtime budget.')
+        deadline = monotonic() + timeout
+        latched = False
+
+        def check():
+            nonlocal latched
+            latched = latched or cancelled() or monotonic() >= deadline
+            if latched:
+                raise TimeoutError('Semantic search cancelled or timed out.')
+
+        check()
+        candidates = tuple(candidates)
+        if len(candidates) > 500:
+            raise ValueError('Semantic candidate budget exceeded.')
+        keys = [key for key, _ in candidates]
+        if (len(set(keys)) != len(keys) or any(not isinstance(key, tuple) or len(key) != 4
+                or any(not isinstance(value, str) or not value or len(value) > 512
+                       or '\x00' in value for value in key) for key in keys)):
+            raise ValueError('An exact unique semantic source locator is required.')
+        if query is None and not candidates:
+            return ()
+        embeddings = tuple(self._embedding_vectors(query, candidates, check, cache))
+        check()
+        return embeddings
+
+    def _embedding_vectors(self, query, candidates, check, cache):
+        texts = ([query] if query is not None else []) + [text for _, text in candidates]
         runtime_tokenizer = self.engine.model.tokenizer
         for text in texts:
             check()
@@ -171,7 +218,7 @@ class OfflineSemanticRanker:
         cached = {}
         if cache is not None:
             from .semantic_cache import content_identity
-            identities = [content_identity(cache.model, query)]
+            identities = ([content_identity(cache.model, query)] if query is not None else [])
             identities.extend(content_identity(cache.model, text, key) for key, text in candidates)
             check()
             cached = cache.get_many(identities)
@@ -197,14 +244,7 @@ class OfflineSemanticRanker:
                 cache.put_many({identities[i]: vector for i, vector in zip(indices, normalized)})
                 check()
                 self.cache_statistics['available'] = cache.available
-        query_vector, *document_vectors = embeddings
-        scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
-                  for key, vector in zip(keys, document_vectors)]
-        check()
-        # Similarity is a retrieval heuristic, never a probability or source
-        # verification. Existing BM25/RRF supplies the lexical fallback.
-        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
-                if score >= self.minimum_similarity]
+        return embeddings
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,

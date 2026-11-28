@@ -1,0 +1,335 @@
+{
+  "schema": "carr-canonical-word-workflow-checkpoint/1",
+  "status": "STATIC_NOT_RUN",
+  "source_base": "02492a699acde18be60b6b23f9b21ff175a2c966",
+  "core_checkpoint": "3be33e2ff02ffe958627f52c20dc5cbb6423c75b",
+  "test_checkpoint": "489cdff3952e01964f2fd3a24b36b19bf55d7aab",
+  "path": ".github/workflows/carr-canonical-word.yml",
+  "preimage": null,
+  "sha": "3744fca4ced6eb05db2f10c70afa119775a89681",
+  "seed": {
+    "path": ".github/workflows/carr-canonical-language.yml",
+    "sha": "a3c14392755e006e50cb6cec2307a6bc16e8b34c"
+  },
+  "operations": [
+    {
+      "before": "{\"src/carr_library/language_qualification/evidence.py\":\"5985ded77c2ce8ecc77c2c86a6771c4024b2bf06\",\"src/carr_library/language_qualification/backup.py\":\"52a87f1e91e7750fd7bfe458761d4d9ea35ddac7\",\"src/carr_library/language_qualification/catalog.py\":\"4bcab32d9b2539c64a9e7d7045a8767858fa4e7c\",\"src/carr_library/ui/language_matrix.py\":\"caa0375c92f82682b0056c026d358a7e0c390716\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"tests/language_qualification/test_evidence.py\":\"b95dfb9ffe2a4bbcd2aac69c392931881382a14d\",\"tests/language_qualification/test_evidence_backup.py\":\"9ba06b4748dfce5ddfaee2970897df1b0eb925b7\",\"tests/language_qualification/test_evidence_ui.py\":\"e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30\",\"tests/language_qualification/evidence_fixture.py\":\"72944369f7304650e8742f97372d41415e3e35da\",\"tests/language_qualification/test_catalog.py\":\"df1151479d9e5e81178d04f0e4cac02dea210141\",\"tests/language_qualification/test_ui.py\":\"11364b15ab8b24a8c07cd75729c2620c3239a23c\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"src/carr_library/language_qualification/__init__.py\":\"9a6572a3c1a7e46d859d6cb8242c65880b02f285\",\"src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md\":\"caea8c5a8a5698971d75a565cba9a5a9c00b411f\",\"src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md\":\"8081b24c7c33eff578e7896052d4221cfff8c684\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/engines.py\":\"b2d86c5235f3169a859d93780f3e43e589a4816c\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/runtime_settings.py\":\"7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7\"}",
+      "after": "{\"src/carr_library/citations/word_records.py\":\"55d40c59289e87fa1af78678f6b3fbb823c6ee50\",\"src/carr_library/citations/word_native.py\":\"dd4f85eae9f0b4ac373f84d1260c49d5f174692a\",\"src/carr_library/citations/word_transport.py\":\"b9abff28333d9f04a3b83c689313cf2e44edbca2\",\"src/carr_library/citations/word_bridge.py\":\"6e3f71295f5f22e5b296df462b31f758a0b5eb47\",\"src/carr_library/citations/word_worker.py\":\"e50a37dab5b657c70dacfcd717bcb60e3fc90ef5\",\"src/carr_library/ui/word_citations_dialog.py\":\"580ab9d8864f01c5b215fe2140b4c4e966fe875b\",\"src/carr_library/ui/citation_styles_dialog.py\":\"5c96cd2bdb7e53319998a2ebb390bfc9c1c98f2e\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"packaging/windows-word-cp311.lock\":\"e25cc9d0939badec4ae311e4c3470756bec144af\",\"tests/citations/test_word_records.py\":\"249bf01dd2fe1edbd40a216b40f954609969ab49\",\"tests/citations/test_word_bridge.py\":\"ad9358e26f81f42ee12c53ab5989032ed976d716\",\"tests/citations/test_word_worker.py\":\"77295c323cc1c5037537a39fca9ca2d23b87f851\",\"tests/citations/test_word_transport.py\":\"e8f8a9625eed87a726b23d4bcf2cf6add3881e01\",\"tests/ui/test_word_citations.py\":\"8fe57d36b4e9317c308f4ca970cf3bdff2ed1691\",\"tests/citations/word_fixtures.py\":\"474d79c5ae3fec8fbc86ec96d00821706fe4685b\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"src/carr_library/citations/csl.py\":\"7145d04ef689a5b5d12955ceb1482c29c0d14de6\",\"src/carr_library/citations/_vendor_citeproc/UPSTREAM.json\":\"5c9a42c08c1d9854f5aeb071672c8b25986e9761\",\"src/carr_library/citations/bibliography_workbench.py\":\"912ae43318a5268cf9eb922ac511e235b5302ef3\",\"src/carr_library/citations/documents.py\":\"2b0615c354552cac13562652450f97612e86a2b2\",\"src/carr_library/citations/regeneration.py\":\"cd9239f80ee3fc95326a23d3447f07f4a344c445\",\"src/carr_library/ui/academic_library_dialog.py\":\"c64b4abdc9fcc758e2678af576b22823346cebce\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/operations/__init__.py\":\"93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/operations/broker.py\":\"7a472bcc07a8f0de289e0f278fd9f7747728a3da\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"tests/citations/test_bibliography_workbench.py\":\"6b44a472ed08bcfbf4d78db30d4035d7466c8d7d\",\"tests/citations/test_regeneration.py\":\"0f6ae4698c4d908c9d24e07c68611c2c41ee10f4\",\"tests/ui/test_citation_styles_jobs.py\":\"8dc471df58255378d2edb5be1d677c034c2255db\"}",
+      "count": 1
+    },
+    {
+      "before": "{\"tests/language_qualification/test_catalog.py\":[\"test_exact_pinned_source_bytes_and_135_stable_unique_entries\",\"test_geographic_order_and_overlaps_are_preserved_without_double_counting\",\"test_source_lines_reconstruct_every_selected_geographic_row\",\"test_ambiguous_groups_named_standards_and_ndebele_remain_distinct\",\"test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified\",\"test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent\",\"test_search_uses_unicode_names_countries_and_fixed_region\",\"test_tampered_selection_or_audit_is_rejected\",\"test_structural_tags_preserve_script_region_variants_and_extensions\",\"test_unsafe_or_malformed_tags_are_rejected\",\"test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name\",\"test_partial_group_resource_does_not_qualify_every_variety\",\"test_binding_is_explicit_and_cannot_be_a_verification_certificate\",\"test_catalog_and_matrix_do_not_launch_processes_or_discover_resources\",\"test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices\"],\"tests/language_qualification/test_ui.py\":[\"test_initial_view_and_filters_never_discover_voices\",\"test_all_22_capabilities_full_source_labels_and_geography_are_readable\",\"test_filter_preserves_canonical_order_and_preferred_selection_when_hidden\",\"test_inventory_counts_stay_separate_and_never_infer_language_bindings\",\"test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker\",\"test_cancelled_enumeration_retains_previous_inventory\",\"test_changed_library_or_busy_frame_cannot_apply_an_old_inventory\",\"test_existing_registry_notice_records_are_readable_without_language_inference\"],\"tests/language_qualification/test_evidence.py\":[\"test_passive_import_and_zero_default_never_execute_or_accept_reviews\",\"test_import_refuses_forged_or_ambiguous_observation_shapes\",\"test_import_uses_strict_real_json_snapshot_decoder\",\"test_review_binds_complete_observation_and_explicit_distinct_provenance\",\"test_scoped_assessment_never_upgrades_partial_failed_or_unexecuted_tests\",\"test_all_twenty_two_capabilities_require_one_exact_selected_context_and_scope\",\"test_real_token_cas_and_noop_preserve_files_and_detect_same_revision_changes\",\"test_real_directory_substitution_is_not_silently_adopted\",\"test_linked_or_nonregular_evidence_is_refused_without_modification\",\"test_original_cancellation_objects_leave_real_state_and_cleanup_unchanged\",\"test_final_callback_cannot_replace_state_or_scope_before_actual_publication\",\"test_visible_late_commit_is_reported_without_repeating_or_erasing_it\",\"test_review_history_preserves_all_prior_rejections_and_revocations\",\"test_collection_bounds_refuse_before_unbounded_history_processing\",\"test_current_native_writer_owners_refuse_mutation_until_released\",\"test_current_json_publication_value_error_retains_the_actual_commit\",\"test_current_multilingual_voices_do_not_change_recorded_review_authority\"],\"tests/language_qualification/test_evidence_backup.py\":[\"test_real_backups_preserve_history_but_restored_positive_reviews_are_dormant\",\"test_resigned_invalid_typed_evidence_cannot_be_restored\",\"test_unknown_reserved_namespace_cannot_be_omitted_or_copied_opaquely\",\"test_portable_case_alias_is_rejected_before_looking_for_copied_state\",\"test_cancelled_dormancy_preparation_preserves_exact_copied_bytes_and_exception\",\"test_only_exact_writer_temporaries_are_excluded_from_passive_backup\",\"test_current_manifest_binding_refuses_resigned_size_or_digest_changes\",\"test_current_backup_refuses_a_live_case_alias_instead_of_omitting_evidence\",\"test_absent_namespace_first_save_cannot_cross_the_current_backup_writer\"],\"tests/language_qualification/test_evidence_ui.py\":[\"test_controller_requires_explicit_configuration_and_retains_exact_review_details\",\"test_worker_and_result_callbacks_reject_current_library_changes\",\"test_controller_snapshot_cannot_overwrite_a_concurrent_actual_review\",\"test_report_is_create_only_passive_and_never_roundtrips_as_approval\",\"test_cancelled_report_preserves_original_exception_and_creates_nothing\",\"test_report_rechecks_actual_state_after_the_last_callback\",\"test_actual_native_review_callback_uses_live_fields_and_bound_selected_record\",\"test_native_callback_never_publishes_unconfirmed_or_stale_review\",\"test_native_import_requires_explicit_yes_and_stays_passive\",\"test_late_committed_failure_retains_receipt_without_applying_old_library\",\"test_current_failure_preserves_original_error_and_only_applies_actual_commit\",\"test_late_success_retains_exact_result_without_delivering_it_to_changed_library\",\"test_current_engine_voice_inventory_preserves_passive_selected_evidence\"]}",
+      "after": "{\"tests/citations/test_word_records.py\":[\"test_metadata_xml_roundtrip_is_inert_and_preserves_complete_current_wire\",\"test_strict_json_refuses_ambiguous_or_unencodable_records\",\"test_strict_json_rejects_surrogates_in_keys_and_nested_values\",\"test_unicode_record_preserves_canonical_bytes_and_valid_non_bmp_text\",\"test_changed_or_forged_capture_refuses_before_any_operation\",\"test_existing_word_editing_policy_is_never_modified_or_bypassed\",\"test_insertion_requires_a_collapsed_main_story_outside_foreign_objects\",\"test_replacing_managed_text_never_discards_nested_foreign_fields_or_controls\",\"test_whole_proposal_binding_is_required\",\"test_completed_receipt_cannot_self_assert_a_different_commit\",\"test_completed_binding_requires_exact_text_identity_inventory_and_metadata\",\"test_approval_is_exact_single_explicit_and_revocable\",\"test_typography_preserves_unicode_underline_superscript_and_literal_text\",\"test_duplicate_reference_items_preserve_their_distinct_verified_locators\",\"test_actual_canonical_processor_builds_complete_source_bound_proposal\",\"test_actual_regeneration_retains_stable_ids_and_updates_the_entire_sequence\",\"test_real_bibliography_only_preview_includes_all_selected_records_without_invented_citations\"],\"tests/citations/test_word_bridge.py\":[\"test_real_child_inspection_does_not_offer_approval_or_write\",\"test_real_child_receipt_and_csl_win_over_late_close_error\",\"test_no_approval_stops_before_any_native_mutation\",\"test_changed_source_after_preview_is_rejected_before_grant\",\"test_word_changed_during_preview_cannot_use_earlier_document_approval\",\"test_interruption_after_grant_is_uncertain_never_retryable_success\",\"test_source_change_or_cancellation_after_completed_receipt_cannot_relabel_success\",\"test_preview_observer_failure_prevents_approval_and_preserves_native_document\",\"test_stale_owner_is_refused_before_launch_or_admission\",\"test_visible_grant_sync_failure_is_uncertain_even_if_begun_marker_is_missing\",\"test_postcommit_lease_release_notice_preserves_verified_outcome\",\"test_pending_real_child_retains_staging_and_native_resource_lease_until_death\",\"test_pending_stage_cleanup_remains_owned_after_a_confirmed_result\",\"test_deferred_interruption_after_native_quiescence_cannot_delete_a_complete_receipt\"],\"tests/citations/test_word_worker.py\":[\"test_actual_protocol_waits_for_each_explicit_approval_boundary\",\"test_changed_immutable_protocol_authority_refuses_before_first_mutation\",\"test_expired_preview_cannot_be_applied_or_replayed\",\"test_slow_native_first_write_cannot_use_an_expired_source_grant\",\"test_fixed_request_has_no_arbitrary_program_or_document_operations\",\"test_actual_worker_keeps_completed_record_when_adapter_close_fails\",\"test_production_native_method_never_ends_a_foreign_undo_record_or_changes_revision_policy\",\"test_first_write_authority_is_checked_immediately_before_content_control_add\",\"test_native_capture_refuses_aggregate_repeated_text_before_reading_remaining_controls\",\"test_outside_proof_uses_native_offsets_when_display_text_has_different_length\"],\"tests/citations/test_word_transport.py\":[\"test_actual_fixed_child_preserves_current_style_context_and_installed_provenance\",\"test_actual_custom_style_is_captured_xml_not_a_path_or_second_engine\",\"test_real_child_reply_requires_fresh_complete_request_and_directory_authority\",\"test_actual_current_format_child_settles_before_original_stop_is_delivered\",\"test_current_csl_admission_refuses_before_any_child_or_transport_publication\",\"test_current_upstream_provenance_uses_exact_regular_held_bytes\",\"test_current_create_only_records_and_held_reads_preserve_original_bytes\",\"test_current_inline_projection_keeps_text_without_new_layout_or_active_markup\"],\"tests/ui/test_word_citations.py\":[\"test_opening_and_closing_do_not_attach_or_mutate_word_or_shutdown_borrowed_worker\",\"test_real_borrowed_worker_inspection_exposes_stable_ids_and_inert_references\",\"test_preview_never_applies_without_default_no_confirmation\",\"test_explicit_yes_keeps_exact_preview_and_actual_completion_visible\",\"test_confirmation_return_rechecks_exact_owner_directory_and_preview\",\"test_stop_after_approval_does_not_erase_a_verified_late_completion\",\"test_busy_close_requests_stop_and_waits_for_outcome_before_native_destruction\",\"test_destroyed_dialog_ignores_all_queued_callbacks_and_retains_worker_cleanup\",\"test_queued_work_rechecks_original_scope_before_attaching\",\"test_invalid_selection_is_refused_without_attaching_or_mutating\",\"test_csl_workbench_hook_borrows_same_worker_and_preserves_exact_host_scope\",\"test_current_saved_document_regeneration_keeps_its_independent_default_no_boundary\"],\"tests/citations/test_bibliography_workbench.py\":[\"test_real_apa_keeps_name_mode_explicit_and_never_infers_quotation_page\",\"test_corporate_name_marker_remains_literal\",\"test_explicit_name_mode_does_not_guess_unseparated_names\",\"test_changed_reference_revoked_workspace_and_cross_scope_prevent_stale_exports\",\"test_all_active_formatting_excludes_archived_foreign_and_personal_notes\",\"test_real_word_and_html_output_keep_italics_but_never_active_metadata\",\"test_private_destination_and_cancelled_export_preserve_files\",\"test_actual_processor_remains_offline\",\"test_cli_preview_commit_duplicates_and_nonoverwriting_format\",\"test_cli_requires_existing_library_and_exposes_offline_styles\",\"test_bibtex_import_uses_existing_atomic_scope_and_preserves_source\",\"test_invalid_name_convention_fails_without_changing_data\",\"test_destination_approval_preserves_other_work_created_during_real_render\",\"test_native_citation_document_reuses_scoped_export_and_excludes_private_notes\",\"test_regeneration_cli_preserves_original_and_requires_new_destination\",\"test_regeneration_rechecks_library_access_after_real_render\",\"test_direct_workbench_export_captures_before_render_without_supplied_approval\",\"test_cli_overwrite_captures_before_real_preview\",\"test_cli_explicit_overwrite_still_publishes_unchanged_approved_target\",\"test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography\",\"test_invalid_receipt_option_never_touches_output\"],\"tests/citations/test_regeneration.py\":[\"test_real_roundtrip_preserves_snapshot_ids_order_prose_and_native_endnotes\",\"test_explicit_insert_and_reorder_recompute_numeric_context\",\"test_changed_source_with_locator_requires_explicit_new_request_without_verification_claim\",\"test_metadata_change_never_reuses_publication_extent_as_locator\",\"test_rehashed_invalid_snapshot_is_rejected_before_processor\",\"test_checksum_corruption_is_rejected\",\"test_native_note_gaps_are_not_silently_renumbered\",\"test_actual_render_cannot_publish_after_source_or_destination_change\",\"test_cancellation_new_destination_and_explicit_order_guards\",\"test_custom_style_needs_explicit_identical_selected_bytes\",\"test_visible_word_edits_are_kept_only_in_source_file\",\"test_queued_destination_parent_replacement_is_rejected_before_render\"],\"tests/ui/test_citation_styles_jobs.py\":[\"test_options_change_invalidates_running_preview_before_new_completion\",\"test_export_is_queued_and_does_not_render_in_native_event_handler\",\"test_new_job_does_not_clear_old_export_cancellation_or_publish_its_file\",\"test_closed_or_destroyed_dialog_ignores_late_preview_delivery\",\"test_completed_preview_is_reauthorized_before_controls_enable_copy\",\"test_copy_authorization_failure_never_opens_clipboard\",\"test_native_new_destination_preserves_file_created_while_export_is_queued\",\"test_native_existing_destination_requires_confirmation_and_can_be_replaced\",\"test_native_declined_overwrite_does_not_submit_or_change_file\",\"test_native_existing_approval_is_bound_before_confirmation_and_async_work\",\"test_custom_load_replaces_one_slot_and_invalidates_the_previous_preview\",\"test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview\",\"test_pending_job_disables_custom_load_and_ignores_queued_load_events\",\"test_custom_jobs_capture_their_own_style_and_replaced_completion_stays_hidden\",\"test_installed_selection_after_custom_load_submits_the_installed_style_id\",\"test_unavailable_custom_selection_does_not_submit_a_formatting_job\",\"test_regeneration_is_an_explicit_background_job_with_new_output\",\"test_regeneration_decline_does_not_open_a_file_or_queue_work\",\"test_regeneration_refuses_existing_file_and_keeps_its_bytes\",\"test_closed_regeneration_keeps_worker_cancellation_and_ignores_delivery\",\"test_saved_export_with_cleanup_warning_remains_successful_and_accessible\"]}",
+      "count": 1
+    },
+    {
+      "before": "{\"tests/language_qualification/test_catalog.py\":32,\"tests/language_qualification/test_ui.py\":8,\"tests/language_qualification/test_evidence.py\":59,\"tests/language_qualification/test_evidence_backup.py\":31,\"tests/language_qualification/test_evidence_ui.py\":30}",
+      "after": "{\"tests/citations/test_word_records.py\":50,\"tests/citations/test_word_bridge.py\":20,\"tests/citations/test_word_worker.py\":17,\"tests/citations/test_word_transport.py\":28,\"tests/ui/test_word_citations.py\":18,\"tests/citations/test_bibliography_workbench.py\":37,\"tests/citations/test_regeneration.py\":21,\"tests/ui/test_citation_styles_jobs.py\":26}",
+      "count": 1
+    },
+    {
+      "before": "name: CARR current language evidence regressions",
+      "after": "name: CARR current live Word protocol regressions",
+      "count": 1
+    },
+    {
+      "before": "carr-canonical-language",
+      "after": "carr-canonical-word",
+      "count": 3
+    },
+    {
+      "before": "carr/ci-canonical-language-*",
+      "after": "carr/ci-canonical-word-*",
+      "count": 1
+    },
+    {
+      "before": "canonical-language-results",
+      "after": "canonical-word-results",
+      "count": 16
+    },
+    {
+      "before": "current language evidence source 160 and installed 160",
+      "after": "current live Word source 217 and installed 217",
+      "count": 1
+    },
+    {
+      "before": "timeout-minutes: 150",
+      "after": "timeout-minutes: 210",
+      "count": 1
+    },
+    {
+      "before": "    # Five complete modules per mode retain their own 600-second child limits.\n    # 3 checkout + 5 Python + 2 binding + 20 installation + 55 source + 55 installed\n    # + 2 verification + 3 retention = 145 minutes, with 5 minutes job reserve.",
+      "after": "    # Eight complete modules per mode retain their own 600-second child limits.\n    # 3 checkout + 5 Python + 2 binding + 20 installation + 85 source + 85 installed\n    # + 2 verification + 3 retention = 205 minutes, with 5 minutes job reserve.",
+      "count": 1
+    },
+    {
+      "before": "Require exact reviewed source and all five case inventories",
+      "after": "Require exact reviewed source and all eight case inventories",
+      "count": 1
+    },
+    {
+      "before": "Require all five complete source suites and 160 cases",
+      "after": "Require all eight complete source suites and 217 cases",
+      "count": 1
+    },
+    {
+      "before": "Require all five isolated installed suites and 160 cases",
+      "after": "Require all eight isolated installed suites and 217 cases",
+      "count": 1
+    },
+    {
+      "before": "timeout-minutes: 55",
+      "after": "timeout-minutes: 85",
+      "count": 2
+    },
+    {
+      "before": "tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_evidence.py tests/language_qualification/test_evidence_backup.py tests/language_qualification/test_evidence_ui.py",
+      "after": "tests/citations/test_word_records.py tests/citations/test_word_bridge.py tests/citations/test_word_worker.py tests/citations/test_word_transport.py tests/ui/test_word_citations.py tests/citations/test_bibliography_workbench.py tests/citations/test_regeneration.py tests/ui/test_citation_styles_jobs.py",
+      "count": 2
+    },
+    {
+      "before": "Require 160 cases per mode and unchanged reviewed source",
+      "after": "Require 217 cases per mode and unchanged reviewed source",
+      "count": 1
+    },
+    {
+      "before": "assert len(expected) == 5 and sum(expected.values()) == 160",
+      "after": "assert len(expected) == 8 and sum(expected.values()) == 217",
+      "count": 1
+    },
+    {
+      "before": "assert len(rows) == 5 and {name: int(count) for name, count, _ in rows} == expected",
+      "after": "assert len(rows) == 8 and {name: int(count) for name, count, _ in rows} == expected",
+      "count": 1
+    },
+    {
+      "before": "Required suites complete: 5; passed=5; failed=0",
+      "after": "Required suites complete: 8; passed=8; failed=0",
+      "count": 1
+    },
+    {
+      "before": "assert len(identity_rows) == 5",
+      "after": "assert len(identity_rows) == 8",
+      "count": 1
+    },
+    {
+      "before": "'native_ui': 'NOT_RUN', 'language_quality': 'NOT_RUN',\n                            'reviewer_authentication': 'NOT_PROVIDED', 'current_device_qualification': 'NOT_RUN',\n                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'",
+      "after": "'actual_word': 'NOT_RUN', 'native_ui': 'NOT_RUN',\n                            'word_version_compatibility': 'NOT_RUN', 'publication_layout': 'NOT_RUN',\n                            'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'",
+      "count": 1
+    }
+  ],
+  "inverse_exact": true,
+  "readback_exact": true,
+  "pins": {
+    "src/carr_library/citations/word_records.py": "55d40c59289e87fa1af78678f6b3fbb823c6ee50",
+    "src/carr_library/citations/word_native.py": "dd4f85eae9f0b4ac373f84d1260c49d5f174692a",
+    "src/carr_library/citations/word_transport.py": "b9abff28333d9f04a3b83c689313cf2e44edbca2",
+    "src/carr_library/citations/word_bridge.py": "6e3f71295f5f22e5b296df462b31f758a0b5eb47",
+    "src/carr_library/citations/word_worker.py": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+    "src/carr_library/ui/word_citations_dialog.py": "580ab9d8864f01c5b215fe2140b4c4e966fe875b",
+    "src/carr_library/ui/citation_styles_dialog.py": "5c96cd2bdb7e53319998a2ebb390bfc9c1c98f2e",
+    "pyproject.toml": "ab97d29ae81bb486d1f9f4f511bd624d51960934",
+    "packaging/windows-word-cp311.lock": "e25cc9d0939badec4ae311e4c3470756bec144af",
+    "tests/citations/test_word_records.py": "249bf01dd2fe1edbd40a216b40f954609969ab49",
+    "tests/citations/test_word_bridge.py": "ad9358e26f81f42ee12c53ab5989032ed976d716",
+    "tests/citations/test_word_worker.py": "77295c323cc1c5037537a39fca9ca2d23b87f851",
+    "tests/citations/test_word_transport.py": "e8f8a9625eed87a726b23d4bcf2cf6add3881e01",
+    "tests/ui/test_word_citations.py": "8fe57d36b4e9317c308f4ca970cf3bdff2ed1691",
+    "tests/citations/word_fixtures.py": "474d79c5ae3fec8fbc86ec96d00821706fe4685b",
+    "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "src/carr_library/citations/csl.py": "7145d04ef689a5b5d12955ceb1482c29c0d14de6",
+    "src/carr_library/citations/_vendor_citeproc/UPSTREAM.json": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+    "src/carr_library/citations/bibliography_workbench.py": "912ae43318a5268cf9eb922ac511e235b5302ef3",
+    "src/carr_library/citations/documents.py": "2b0615c354552cac13562652450f97612e86a2b2",
+    "src/carr_library/citations/regeneration.py": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+    "src/carr_library/ui/academic_library_dialog.py": "c64b4abdc9fcc758e2678af576b22823346cebce",
+    "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+    "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+    "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "tests/citations/test_bibliography_workbench.py": "6b44a472ed08bcfbf4d78db30d4035d7466c8d7d",
+    "tests/citations/test_regeneration.py": "0f6ae4698c4d908c9d24e07c68611c2c41ee10f4",
+    "tests/ui/test_citation_styles_jobs.py": "8dc471df58255378d2edb5be1d677c034c2255db"
+  },
+  "suites": {
+    "tests/citations/test_word_records.py": 50,
+    "tests/citations/test_word_bridge.py": 20,
+    "tests/citations/test_word_worker.py": 17,
+    "tests/citations/test_word_transport.py": 28,
+    "tests/ui/test_word_citations.py": 18,
+    "tests/citations/test_bibliography_workbench.py": 37,
+    "tests/citations/test_regeneration.py": 21,
+    "tests/ui/test_citation_styles_jobs.py": 26
+  },
+  "functions": {
+    "tests/citations/test_word_records.py": [
+      "test_metadata_xml_roundtrip_is_inert_and_preserves_complete_current_wire",
+      "test_strict_json_refuses_ambiguous_or_unencodable_records",
+      "test_strict_json_rejects_surrogates_in_keys_and_nested_values",
+      "test_unicode_record_preserves_canonical_bytes_and_valid_non_bmp_text",
+      "test_changed_or_forged_capture_refuses_before_any_operation",
+      "test_existing_word_editing_policy_is_never_modified_or_bypassed",
+      "test_insertion_requires_a_collapsed_main_story_outside_foreign_objects",
+      "test_replacing_managed_text_never_discards_nested_foreign_fields_or_controls",
+      "test_whole_proposal_binding_is_required",
+      "test_completed_receipt_cannot_self_assert_a_different_commit",
+      "test_completed_binding_requires_exact_text_identity_inventory_and_metadata",
+      "test_approval_is_exact_single_explicit_and_revocable",
+      "test_typography_preserves_unicode_underline_superscript_and_literal_text",
+      "test_duplicate_reference_items_preserve_their_distinct_verified_locators",
+      "test_actual_canonical_processor_builds_complete_source_bound_proposal",
+      "test_actual_regeneration_retains_stable_ids_and_updates_the_entire_sequence",
+      "test_real_bibliography_only_preview_includes_all_selected_records_without_invented_citations"
+    ],
+    "tests/citations/test_word_bridge.py": [
+      "test_real_child_inspection_does_not_offer_approval_or_write",
+      "test_real_child_receipt_and_csl_win_over_late_close_error",
+      "test_no_approval_stops_before_any_native_mutation",
+      "test_changed_source_after_preview_is_rejected_before_grant",
+      "test_word_changed_during_preview_cannot_use_earlier_document_approval",
+      "test_interruption_after_grant_is_uncertain_never_retryable_success",
+      "test_source_change_or_cancellation_after_completed_receipt_cannot_relabel_success",
+      "test_preview_observer_failure_prevents_approval_and_preserves_native_document",
+      "test_stale_owner_is_refused_before_launch_or_admission",
+      "test_visible_grant_sync_failure_is_uncertain_even_if_begun_marker_is_missing",
+      "test_postcommit_lease_release_notice_preserves_verified_outcome",
+      "test_pending_real_child_retains_staging_and_native_resource_lease_until_death",
+      "test_pending_stage_cleanup_remains_owned_after_a_confirmed_result",
+      "test_deferred_interruption_after_native_quiescence_cannot_delete_a_complete_receipt"
+    ],
+    "tests/citations/test_word_worker.py": [
+      "test_actual_protocol_waits_for_each_explicit_approval_boundary",
+      "test_changed_immutable_protocol_authority_refuses_before_first_mutation",
+      "test_expired_preview_cannot_be_applied_or_replayed",
+      "test_slow_native_first_write_cannot_use_an_expired_source_grant",
+      "test_fixed_request_has_no_arbitrary_program_or_document_operations",
+      "test_actual_worker_keeps_completed_record_when_adapter_close_fails",
+      "test_production_native_method_never_ends_a_foreign_undo_record_or_changes_revision_policy",
+      "test_first_write_authority_is_checked_immediately_before_content_control_add",
+      "test_native_capture_refuses_aggregate_repeated_text_before_reading_remaining_controls",
+      "test_outside_proof_uses_native_offsets_when_display_text_has_different_length"
+    ],
+    "tests/citations/test_word_transport.py": [
+      "test_actual_fixed_child_preserves_current_style_context_and_installed_provenance",
+      "test_actual_custom_style_is_captured_xml_not_a_path_or_second_engine",
+      "test_real_child_reply_requires_fresh_complete_request_and_directory_authority",
+      "test_actual_current_format_child_settles_before_original_stop_is_delivered",
+      "test_current_csl_admission_refuses_before_any_child_or_transport_publication",
+      "test_current_upstream_provenance_uses_exact_regular_held_bytes",
+      "test_current_create_only_records_and_held_reads_preserve_original_bytes",
+      "test_current_inline_projection_keeps_text_without_new_layout_or_active_markup"
+    ],
+    "tests/ui/test_word_citations.py": [
+      "test_opening_and_closing_do_not_attach_or_mutate_word_or_shutdown_borrowed_worker",
+      "test_real_borrowed_worker_inspection_exposes_stable_ids_and_inert_references",
+      "test_preview_never_applies_without_default_no_confirmation",
+      "test_explicit_yes_keeps_exact_preview_and_actual_completion_visible",
+      "test_confirmation_return_rechecks_exact_owner_directory_and_preview",
+      "test_stop_after_approval_does_not_erase_a_verified_late_completion",
+      "test_busy_close_requests_stop_and_waits_for_outcome_before_native_destruction",
+      "test_destroyed_dialog_ignores_all_queued_callbacks_and_retains_worker_cleanup",
+      "test_queued_work_rechecks_original_scope_before_attaching",
+      "test_invalid_selection_is_refused_without_attaching_or_mutating",
+      "test_csl_workbench_hook_borrows_same_worker_and_preserves_exact_host_scope",
+      "test_current_saved_document_regeneration_keeps_its_independent_default_no_boundary"
+    ],
+    "tests/citations/test_bibliography_workbench.py": [
+      "test_real_apa_keeps_name_mode_explicit_and_never_infers_quotation_page",
+      "test_corporate_name_marker_remains_literal",
+      "test_explicit_name_mode_does_not_guess_unseparated_names",
+      "test_changed_reference_revoked_workspace_and_cross_scope_prevent_stale_exports",
+      "test_all_active_formatting_excludes_archived_foreign_and_personal_notes",
+      "test_real_word_and_html_output_keep_italics_but_never_active_metadata",
+      "test_private_destination_and_cancelled_export_preserve_files",
+      "test_actual_processor_remains_offline",
+      "test_cli_preview_commit_duplicates_and_nonoverwriting_format",
+      "test_cli_requires_existing_library_and_exposes_offline_styles",
+      "test_bibtex_import_uses_existing_atomic_scope_and_preserves_source",
+      "test_invalid_name_convention_fails_without_changing_data",
+      "test_destination_approval_preserves_other_work_created_during_real_render",
+      "test_native_citation_document_reuses_scoped_export_and_excludes_private_notes",
+      "test_regeneration_cli_preserves_original_and_requires_new_destination",
+      "test_regeneration_rechecks_library_access_after_real_render",
+      "test_direct_workbench_export_captures_before_render_without_supplied_approval",
+      "test_cli_overwrite_captures_before_real_preview",
+      "test_cli_explicit_overwrite_still_publishes_unchanged_approved_target",
+      "test_receipt_is_additive_and_late_stop_cannot_reverse_saved_bibliography",
+      "test_invalid_receipt_option_never_touches_output"
+    ],
+    "tests/citations/test_regeneration.py": [
+      "test_real_roundtrip_preserves_snapshot_ids_order_prose_and_native_endnotes",
+      "test_explicit_insert_and_reorder_recompute_numeric_context",
+      "test_changed_source_with_locator_requires_explicit_new_request_without_verification_claim",
+      "test_metadata_change_never_reuses_publication_extent_as_locator",
+      "test_rehashed_invalid_snapshot_is_rejected_before_processor",
+      "test_checksum_corruption_is_rejected",
+      "test_native_note_gaps_are_not_silently_renumbered",
+      "test_actual_render_cannot_publish_after_source_or_destination_change",
+      "test_cancellation_new_destination_and_explicit_order_guards",
+      "test_custom_style_needs_explicit_identical_selected_bytes",
+      "test_visible_word_edits_are_kept_only_in_source_file",
+      "test_queued_destination_parent_replacement_is_rejected_before_render"
+    ],
+    "tests/ui/test_citation_styles_jobs.py": [
+      "test_options_change_invalidates_running_preview_before_new_completion",
+      "test_export_is_queued_and_does_not_render_in_native_event_handler",
+      "test_new_job_does_not_clear_old_export_cancellation_or_publish_its_file",
+      "test_closed_or_destroyed_dialog_ignores_late_preview_delivery",
+      "test_completed_preview_is_reauthorized_before_controls_enable_copy",
+      "test_copy_authorization_failure_never_opens_clipboard",
+      "test_native_new_destination_preserves_file_created_while_export_is_queued",
+      "test_native_existing_destination_requires_confirmation_and_can_be_replaced",
+      "test_native_declined_overwrite_does_not_submit_or_change_file",
+      "test_native_existing_approval_is_bound_before_confirmation_and_async_work",
+      "test_custom_load_replaces_one_slot_and_invalidates_the_previous_preview",
+      "test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview",
+      "test_pending_job_disables_custom_load_and_ignores_queued_load_events",
+      "test_custom_jobs_capture_their_own_style_and_replaced_completion_stays_hidden",
+      "test_installed_selection_after_custom_load_submits_the_installed_style_id",
+      "test_unavailable_custom_selection_does_not_submit_a_formatting_job",
+      "test_regeneration_is_an_explicit_background_job_with_new_output",
+      "test_regeneration_decline_does_not_open_a_file_or_queue_work",
+      "test_regeneration_refuses_existing_file_and_keeps_its_bytes",
+      "test_closed_regeneration_keeps_worker_cancellation_and_ignores_delivery",
+      "test_saved_export_with_cleanup_warning_remains_successful_and_accessible"
+    ]
+  },
+  "counts": {
+    "whole_modules": 8,
+    "cases_each_mode": 217,
+    "new_whole_modules": 5,
+    "new_cases": 133,
+    "old_unchanged_related_cases": 84,
+    "total_function_names": 115
+  },
+  "budgets": {
+    "each_ordinary_child_seconds": 600,
+    "jobs": 1,
+    "source_minutes": 85,
+    "installed_minutes": 85,
+    "job_minutes": 210,
+    "step_sum_minutes": 205,
+    "job_reserve_minutes": 5
+  },
+  "evidence": {
+    "reports": [
+      "tested-commit.txt",
+      "tested-tree.txt",
+      "before-source.json",
+      "installed-packages.json",
+      "source.txt",
+      "installed.txt",
+      "verdict.json"
+    ],
+    "full_declared_python_bytes": "Dynamic package declaration snapshot before and after; current ci_check proves exact isolated installed Python bytes before each of eight wholes.",
+    "qualification": "Actual Microsoft Word/native UI/physical keyboard/layout/NVDA all NOT_RUN; no optional COM acquisition by this portable workflow."
+  }
+}

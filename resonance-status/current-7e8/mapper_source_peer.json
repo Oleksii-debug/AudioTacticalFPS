@@ -1,0 +1,51 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "recorded_utc": "2026-11-28 11:33:00 UTC",
+  "scope": "Only the two insertion hunks in the current canonical literal mapper; appended tests and measured throughput are outside this verdict.",
+  "source": {
+    "path": "carr-library/src/carr_library/search/literal.py",
+    "preimage": "810a814174d0daece99aef739911b078e6709710",
+    "blob": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c"
+  },
+  "inverse": {
+    "remove_once": [
+      "_ASCII_NONSPACE_RUN = re.compile(r'[\\x00-\\x08\\x0e-\\x1b\\x21-\\x7f]+')\n",
+      "        # Batch only complete ASCII non-whitespace clusters, within the same\n        # next cancellation checkpoint. A following Unicode mark still owns\n        # its preceding base and must use the original canonical-cluster path.\n        run = _ASCII_NONSPACE_RUN.match(text, i, min(len(text), next_check))\n        if run is not None:\n            end = run.end()\n            if end < len(text) and ud.category(text[end]).startswith('M'):\n                end -= 1\n            if end - i >= 2:\n                width = end - i\n                part = text[i:end].lower()\n                if compact:\n                    if not folded.startswith(part, pos):\n                        raise ValueError('unsupported normalization mapping')\n                    starts.values[pos:pos + width] = array('i', range(i, end))\n                    ends.values[pos + 1:pos + width + 1] = array('i', range(i + 1, end + 1))\n                else:\n                    starts.update(zip(range(pos, pos + width), range(i, end)))\n                    ends.update(zip(range(pos + 1, pos + width + 1), range(i + 1, end + 1)))\n                    parts.append(part)\n                pos += width\n                i = end\n                continue\n"
+    ],
+    "complete_preimage_reconstructed": true,
+    "added_lines": 24,
+    "removed_lines": 0
+  },
+  "checks": {
+    "actual_current_entire_source_read": true,
+    "ascii_membership": "Exactly all ASCII scalars except Python whitespace09-0d and1c-20; no non-ASCII scalar enters the batched lowercase branch.",
+    "finite_work": "Each match ends no later than the existing next_check; each allocated range is bounded by that same checkpoint.",
+    "canonical_cluster_boundary": "If the next scalar is Unicode category M, the last ASCII base is backed out before batching, including marks immediately beyond a checkpoint.",
+    "minimum_width": 2,
+    "lowercase_equivalence": "For complete nonspace ASCII singleton clusters, lower equals the existing NFD/full-casefold result and preserves length.",
+    "original_raw_boundaries": "Both dictionary and compact-array routes insert exactly the original singleton start/end offsets; combining clusters remain on the original fallback.",
+    "unchanged_current_apis": [
+      "Existing _LONG_ASCII threshold",
+      "_AsciiOffsets sparse mapping",
+      "_CompactOffsets.items and other APIs",
+      "Existing whitespace and combining-mark loops",
+      "Whole-fold final equality and compact startswith checks",
+      "All search/presentation consumers below _word"
+    ],
+    "existing_callback_positions_and_exception_objects": "The branch does not swallow or replace callback exceptions; it stops at the same existing checkpoints.",
+    "no_new_retained_text_or_mapping_cache": true,
+    "full_tail_after_word_identical": true
+  },
+  "qualification": {
+    "parser_execution": "NOT_RUN",
+    "test_execution": "NOT_RUN",
+    "elapsed_performance": "NOT_QUALIFIED",
+    "large_corpus": "NOT_QUALIFIED",
+    "refs_moved": false,
+    "edits_to_candidate": false
+  },
+  "findings": [],
+  "conclusion": "No concrete semantic blocker was found in the requested pure current-owner mapper change."
+}

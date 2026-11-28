@@ -1,0 +1,160 @@
+{
+  "schema": "carr-current-calibre-private-input-checkpoint/1",
+  "status": "STATIC_NOT_RUN_PENDING_ROOT_PEER",
+  "base": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "composition_note": "Conversion service layers over accepted OCR successor e388e722c87a619fb8a04a9ac935a54e025f8ea8; no OCR serializer bytes changed. Other preimages are exact S. Root owns all gate/pin propagation.",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "after": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+      "bytes": 20643,
+      "sha256": "249fb1a7bd526ed8e734bce68c1dc5ee3e7fe80508a4885e9f36f5bc7bf437f1",
+      "operations": [
+        {
+          "old": "\ndef _layout(path):\n",
+          "new": "\n\n@contextmanager\ndef private_input_lease(path, *, expected_identity, expected_sha256, maximum_bytes,\n                        cancelled=lambda: False):\n    \"\"\"Guard only the fixed private source through the settled native family.\n\n    CHMLib opens its Windows input for exclusive reading. A metadata-only\n    descriptor permits that open while denying writes and deletion. Actual\n    payload readers hash before and after the family, without overlapping it.\n    The original user-source copy and selected runtime readers are unchanged.\n    \"\"\"\n    from ..audio.jobs import _windows_descriptor\n    from ..native_file_metadata import stream_change_time\n\n    path = Path(path)\n    if (not path.is_absolute() or path.suffix not in CALIBRE_SUFFIXES\n            or path.name != 'source' + path.suffix\n            or type(expected_sha256) is not str or not _HASH.fullmatch(expected_sha256)\n            or type(maximum_bytes) is not int or maximum_bytes <= 0):\n        raise ConversionError('Invalid private Calibre input binding.')\n    _cancel(cancelled)\n    before = regular_file(path)\n    if (before.st_nlink != 1 or not 0 < before.st_size <= maximum_bytes\n            or file_identity(before) != expected_identity):\n        raise ConversionError('The private Calibre input changed before admission.')\n    with ExitStack() as owned:\n        if os.name == 'nt':\n            # Existing descriptor helper: noninheritable, OPEN_REPARSE_POINT,\n            # FILE_READ_ATTRIBUTES for ChangeTime, FILE_SHARE_READ.\n            # No data read/write/delete access is granted by this handle.\n            descriptor = _windows_descriptor(path, 0x80, share=0x1)\n            try:\n                held = os.fdopen(descriptor, 'rb')\n            except BaseException:\n                os.close(descriptor)\n                raise\n            owned.enter_context(held)\n        else:\n            held = owned.enter_context(verified_reader(path, expected_identity=expected_identity))\n        native_time = stream_change_time(held)\n\n        def current():\n            actual, named = os.fstat(held.fileno()), regular_file(path)\n            if (actual.st_nlink != 1 or named.st_nlink != 1\n                    or file_identity(actual) != expected_identity\n                    or file_identity(named) != expected_identity\n                    or stream_change_time(held) != native_time):\n                raise ConversionError('The private Calibre input changed during native conversion.')\n\n        def verify():\n            _cancel(cancelled)\n            current()\n            digest, count = sha256(), 0\n            with verified_reader(path, expected_identity=expected_identity) as payload:\n                while True:\n                    _cancel(cancelled)\n                    block = payload.read(min(1024 * 1024, before.st_size + 1 - count))\n                    if not block:\n                        break\n                    count += len(block)\n                    if count > before.st_size:\n                        raise ConversionError('The private Calibre input exceeded its admitted bytes.')\n                    digest.update(block)\n            _cancel(cancelled)\n            current()\n            if count != before.st_size or digest.hexdigest() != expected_sha256:\n                raise ConversionError('The private Calibre input checksum changed.')\n\n        verify()\n        yield\n        verify()\n\n\ndef _layout(path):\n"
+        }
+      ],
+      "review_followup": {
+        "before": "593e5cfe187717213a174f8c7fbc8d214f231474",
+        "after": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+        "operations": [
+          {
+            "old": "            # Existing descriptor helper: noninheritable, OPEN_REPARSE_POINT,\n            # access=0, FILE_SHARE_READ. No write/delete access is granted.\n            descriptor = _windows_descriptor(path, 0, share=0x1)\n",
+            "new": "            # Existing descriptor helper: noninheritable, OPEN_REPARSE_POINT,\n            # FILE_READ_ATTRIBUTES for ChangeTime, FILE_SHARE_READ.\n            # No data read/write/delete access is granted by this handle.\n            descriptor = _windows_descriptor(path, 0x80, share=0x1)\n"
+          }
+        ]
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "before": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "after": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "bytes": 19869,
+      "sha256": "4b8c4672e4abfef4810541492c76aa4d07fb788afb42daebcd5475fd7c03e801",
+      "operations": [
+        {
+          "old": "                if suffix in CALIBRE_SUFFIXES:\n                    # The current outer process owner settles the entire family\n                    # before these immutable source/core leases can be released.\n                    readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))\n                    readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))\n",
+          "new": "                if suffix in CALIBRE_SUFFIXES:\n                    from .calibre import private_input_lease\n                    # The current outer process owner settles the entire family\n                    # before these immutable source/core leases can be released.\n                    readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))\n                    readers.enter_context(private_input_lease(snapshot,\n                        expected_identity=file_identity(regular_file(snapshot)),\n                        expected_sha256=source_hash, maximum_bytes=self.budget.max_source_bytes,\n                        cancelled=cancelled))\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+      "after": "81ed5711a61aab0be27bc19c3154acef628d8274",
+      "bytes": 42410,
+      "sha256": "c0459a03dce3a37f614396cd256e5791f6f2d6336023771537449a8f8491f949",
+      "operations": [
+        {
+          "old": "    from carr_library.audio.jobs import file_identity, regular_file, verified_reader\n",
+          "new": "    from carr_library.audio.jobs import file_identity, regular_file\n"
+        },
+        {
+          "old": "    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage\n",
+          "new": "    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage, private_input_lease\n"
+        },
+        {
+          "old": "        with verified_reader(source, expected_identity=file_identity(regular_file(source))):\n",
+          "new": "        with private_input_lease(source, expected_identity=file_identity(regular_file(source)),\n                expected_sha256=source_before['sha256'], maximum_bytes=budget.max_source_bytes,\n                cancelled=check):\n"
+        },
+        {
+          "old": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+          "new": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d"
+        },
+        {
+          "old": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+          "new": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5"
+        }
+      ],
+      "review_followup": {
+        "before": "d2fad45386894e12374ec5957125d9f75d26ca1e",
+        "after": "81ed5711a61aab0be27bc19c3154acef628d8274",
+        "operations": [
+          {
+            "old": "593e5cfe187717213a174f8c7fbc8d214f231474",
+            "new": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d"
+          }
+        ]
+      }
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "before": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+      "after": "7e28a5918f66e38c23d63fbdd522cc3841e4454e",
+      "bytes": 18501,
+      "sha256": "d879a792065eb04f80c4911e04dd1f3e13a2ae563efb01d74d18542719dbb0f5",
+      "operations": [
+        {
+          "old": "",
+          "new": "\n\n# These controls exercise actual native file sharing and existing process\n# ownership. Synthetic bytes are not evidence of a valid or qualified CHM.\n_NATIVE_READER = r\"\"\"\nimport ctypes, hashlib, json, os, pathlib, sys\npath = pathlib.Path(sys.argv[1])\nif os.name == 'nt':\n    from ctypes import wintypes\n    import msvcrt\n    kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n    create = kernel.CreateFileW\n    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,\n                      ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)\n    create.restype = wintypes.HANDLE\n    close = kernel.CloseHandle\n    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL\n    handle = create(str(path), 0x80000000, 0, None, 3, 0x00200000, None)\n    if handle == ctypes.c_void_p(-1).value:\n        error = ctypes.get_last_error()\n        sys.stdout.buffer.write(json.dumps({'winerror': error}).encode('ascii'))\n        raise SystemExit(3)\n    try:\n        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)\n    except BaseException:\n        close(handle)\n        raise\n    with os.fdopen(descriptor, 'rb') as stream:\n        data = stream.read()\nelse:\n    data = path.read_bytes()\nsys.stdout.buffer.write(json.dumps({\n    'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),\n    'native_exclusive_read': os.name == 'nt', 'pid': os.getpid(),\n}).encode('ascii'))\n\"\"\"\n\n\ndef _exclusive_reader(path, *, allow_failure=False):\n    import json\n    try:\n        result = run_process(\n            [str(Path(sys.executable).resolve()), '-I', '-B', '-c', _NATIVE_READER, str(path)],\n            owned_tree=True, cwd=path.parent, watch=(path.parent,), allow_failure=allow_failure,\n            budget=AudioBudget(timeout=15, max_log_bytes=64 * 1024,\n                               max_output_bytes=2 * 1024 * 1024))\n    except AudioCleanupPending as pending:\n        wait_for_cleanup(pending)\n        raise\n    return result, json.loads(result.stdout)\n\n\ndef _private_input(tmp_path):\n    from hashlib import sha256\n    from carr_library.audio.jobs import file_identity, regular_file\n    source = tmp_path / 'source.chm'\n    raw = b'ITSF' + b'Synthetic native file-sharing control.\\n' * 4\n    source.write_bytes(raw)\n    options = dict(expected_identity=file_identity(regular_file(source)),\n                   expected_sha256=sha256(raw).hexdigest(), maximum_bytes=len(raw))\n    return source, raw, options\n\n\ndef _denied_native_access(path, access):\n    \"\"\"Observe exact Windows sharing denial, without changing the selected file.\"\"\"\n    from ctypes import wintypes\n    kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n    create = kernel.CreateFileW\n    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,\n                      ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)\n    create.restype = wintypes.HANDLE\n    close = kernel.CloseHandle\n    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL\n    handle = create(str(path), access, 7, None, 3, 0x00200000, None)\n    if handle != ctypes.c_void_p(-1).value:\n        try:\n            pytest.fail('The private native input admitted write/delete access.')\n        finally:\n            assert close(handle)\n    assert ctypes.get_last_error() == 32  # ERROR_SHARING_VIOLATION, not a path/ACL guess.\n\n\ndef test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete(tmp_path):\n    from carr_library.audio.jobs import verified_reader\n    from carr_library.conversion.calibre import private_input_lease\n    source, raw, options = _private_input(tmp_path)\n    if os.name == 'nt':\n        with verified_reader(source, expected_identity=options['expected_identity']):\n            failed, evidence = _exclusive_reader(source, allow_failure=True)\n        assert failed.returncode == 3 and evidence == {'winerror': 32}\n    with private_input_lease(source, **options):\n        result, evidence = _exclusive_reader(source)\n        assert result.returncode == 0 and evidence['bytes'] == len(raw)\n        assert evidence['sha256'] == options['expected_sha256']\n        assert evidence['native_exclusive_read'] is (os.name == 'nt')\n        assert not _alive(evidence['pid'])\n        if os.name == 'nt':\n            _denied_native_access(source, 0x40000000)  # GENERIC_WRITE\n            _denied_native_access(source, 0x00010000)  # DELETE, also required for rename.\n    assert source.read_bytes() == raw\n    with source.open('r+b') as stream:\n        assert stream.read() == raw  # Actual writer succeeds only after the native guard settles.\n\n\n@pytest.mark.parametrize('mutation', ['write-and-restore', 'same-bytes-replacement'])\ndef test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held(\n        tmp_path, mutation):\n    from carr_library.conversion.calibre import private_input_lease\n    from carr_library.conversion.models import ConversionError\n    source, raw, options = _private_input(tmp_path)\n    original = source.stat()\n    replacement = source.with_name('replacement.chm')\n    replacement.write_bytes(raw)\n    attempts = []\n\n    def change():\n        try:\n            if mutation == 'write-and-restore':\n                with source.open('r+b') as stream:\n                    stream.write(b'X' * len(raw))\n                    stream.flush()\n                    os.fsync(stream.fileno())\n                    stream.seek(0)\n                    stream.write(raw)\n                    stream.flush()\n                    os.fsync(stream.fileno())\n                os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))\n            else:\n                os.replace(replacement, source)\n        except PermissionError as denied:\n            assert os.name == 'nt' and denied.errno == errno.EACCES\n            assert getattr(denied, 'winerror', None) in (None, 5, 32)\n            attempts.append('native-denial')\n        else:\n            attempts.append('changed')\n\n    if os.name == 'nt':\n        with private_input_lease(source, **options):\n            change()\n        assert attempts == ['native-denial']\n    else:\n        with pytest.raises((ConversionError, RuntimeError)):\n            with private_input_lease(source, **options):\n                change()\n        assert attempts == ['changed']\n    assert source.read_bytes() == raw\n    replacement.unlink(missing_ok=True)\n    with source.open('r+b') as stream:\n        assert stream.read() == raw\n\n\n@pytest.mark.parametrize('fault', ['hash', 'size', 'identity', 'hardlink', 'directory'])\ndef test_private_input_rejects_unbound_or_aliased_actual_files_before_yield(tmp_path, fault):\n    from carr_library.audio.jobs import file_identity, regular_file\n    from carr_library.conversion.calibre import private_input_lease\n    source, raw, options = _private_input(tmp_path)\n    alias = tmp_path / 'alias.chm'\n    if fault == 'hash':\n        options['expected_sha256'] = 'f' * 64\n    elif fault == 'size':\n        options['maximum_bytes'] = len(raw) - 1\n    elif fault == 'identity':\n        alias.write_bytes(raw)\n        os.replace(alias, source)\n    elif fault == 'hardlink':\n        os.link(source, alias)\n        options['expected_identity'] = file_identity(regular_file(source))\n    else:\n        source.unlink()\n        source.mkdir()\n    yielded = []\n    with pytest.raises((ValueError, RuntimeError)):\n        with private_input_lease(source, **options):\n            yielded.append(True)\n    assert yielded == []\n    if source.is_file():\n        assert source.read_bytes() == raw\n    if alias.exists():\n        assert alias.read_bytes() == raw and source.stat().st_nlink == 2\n\n\n@pytest.mark.parametrize('stop', ['true', 'original-exception'])\ndef test_private_input_preserves_final_cancellation_and_releases_real_handles(tmp_path, stop):\n    from carr_library.conversion.calibre import private_input_lease\n    source, raw, options = _private_input(tmp_path)\n    completed = []\n    original = InterruptedError('Original caller cancellation object')\n\n    def cancelled():\n        if completed:\n            if stop == 'original-exception':\n                raise original\n            return True\n        return False\n\n    with pytest.raises(InterruptedError) as error:\n        with private_input_lease(source, **options, cancelled=cancelled):\n            completed.append(True)\n    if stop == 'original-exception':\n        assert error.value is original\n    else:\n        assert 'Selected book conversion cancelled' in str(error.value)\n    assert completed == [True] and source.read_bytes() == raw\n    with source.open('r+b') as stream:\n        stream.write(raw)\n        stream.flush()\n        os.fsync(stream.fileno())\n\n\ndef test_actual_service_holds_private_native_guard_until_existing_owner_returns(tmp_path, monkeypatch):\n    from hashlib import sha256\n    from carr_library.conversion import ConversionError, ConversionService, service\n    from tests.conversion.test_calibre_selection import installed, header\n    executable = installed(tmp_path)\n    original = tmp_path / 'original.chm'\n    raw = header('.chm')\n    original.write_bytes(raw)\n    output = tmp_path / 'reading'\n    output.mkdir()\n    observations = []\n\n    def actual_native_probe(message, **kwargs):\n        private = Path(message['source'])\n        assert private != original and message['sha256'] == sha256(raw).hexdigest()\n        result, evidence = _exclusive_reader(private)\n        assert result.returncode == 0 and evidence['sha256'] == message['sha256']\n        if os.name == 'nt':\n            _denied_native_access(private, 0x40000000)\n            _denied_native_access(executable, 0x40000000)\n        observations.append((private, evidence['pid']))\n        # This controlled worker tests sharing/ownership only, never document fidelity.\n        return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}\n\n    monkeypatch.setattr(service, '_invoke', actual_native_probe)\n    with pytest.raises(ConversionError, match='Synthetic native sharing control finished'):\n        ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')\n    assert len(observations) == 1 and not observations[0][0].exists()\n    assert not _alive(observations[0][1])\n    assert original.read_bytes() == raw and list(output.iterdir()) == []\n    with executable.open('r+b') as stream:\n        assert stream.read()\n",
+          "at": "append-only"
+        }
+      ],
+      "whole": {
+        "cases": 22,
+        "function_count": 8,
+        "functions": {
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner": 3,
+          "test_process_observation_race_does_not_hide_other_read_errors": 4,
+          "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit": 4,
+          "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete": 1,
+          "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held": 2,
+          "test_private_input_rejects_unbound_or_aliased_actual_files_before_yield": 5,
+          "test_private_input_preserves_final_cancellation_and_releases_real_handles": 2,
+          "test_actual_service_holds_private_native_guard_until_existing_owner_returns": 1
+        },
+        "prior_cases": 11,
+        "prior_functions": 3,
+        "prior_prefix_exact": true
+      }
+    }
+  ],
+  "source_evidence": {
+    "original_service": "471b663446dde44d2aaffbfe8d72bb6e635295be:215-221 holds verified_reader(snapshot) through _invoke; OCR e388 retains this exact block.",
+    "reader": "jobs5aa opens GENERIC_READ and FILE_SHARE_READ; metadata-only helper delegates same no-follow/noninheritable descriptor with access0/shareREAD.",
+    "calibre_commit": "d69ad111794cf2032264d2b02b3f9b9adfb139a2",
+    "calibre_reader": "src/calibre/ebooks/chm/reader.py:67 raises only for false LoadCHM.",
+    "calibre_chm_input": "src/calibre/ebooks/conversion/plugins/chm_input.py closes its own stream before CHMReader.",
+    "pychm_version": "0.8.6, exact pinned pyproject at d69",
+    "pychm_blobs": {
+      "high": "a8516086acd2e47ae909d0036602500219345d2f",
+      "native_wrapper": "0664d625cbe1f3c938c1212afa619c7931be5bc1"
+    },
+    "upstream_library": "CHMLib inspected Win32 CreateFileA GENERIC_READ/share0; exact bundled C build identity is not established here.",
+    "microsoft": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea",
+    "diagnosis": "Two-way native sharing conflict is a concrete current-code mechanism; actual R2 CHMError alone does not identify a Win32 error or certify this as the sole remaining conversion cause."
+  },
+  "bounds": {
+    "whole_timeout_seconds": 600,
+    "probe_child_seconds": 15,
+    "original_conversion_budgets": "UNCHANGED",
+    "fallbacks": "NONE"
+  },
+  "coverage": [
+    "Windows actual old payload reader makes same exclusive-read child fail ERROR_SHARING_VIOLATION32; new metadata-only guard lets it read exact bytes while real write/DELETE opens still fail32.",
+    "BothOS real same-byte writes/restored mtime/replacements are denied by Windows or fail post-read verification on POSIX; original bytes retained.",
+    "Wrong digest/size/identity/hardlink/directory refuses before yield; final true/original cancellation releases actual handles.",
+    "Actual ConversionService invokes real owned native probe under the private guard and selected core readers, then deliberate synthetic failure leaves no completed derivative.",
+    "Original ownership11 byte prefix unchanged; all helper operations exact forward/inverse."
+  ],
+  "qualifiers": [
+    "No runtime execution performed here.",
+    "Synthetic native probe is file-sharing/owner evidence only, not actual CHM interpretation.",
+    "Actual selected Calibre eight-format source/installed acceptance must rerun on composed head.",
+    "Original user source copy, selected runtime lease, _invoke ownership, timeouts, stage quotas and final source provenance unchanged."
+  ],
+  "supersedes": "2bbdbf0b5e4539e4b6ef6b07a25b1f24e3212fd3",
+  "windows_access": {
+    "desired_access": "FILE_READ_ATTRIBUTES (0x80), without FILE_READ_DATA",
+    "share_mode": "FILE_SHARE_READ (0x1)",
+    "reason": "FileBasicInformation explicitly requires FILE_READ_ATTRIBUTES. Attribute access is excluded from file sharing conflicts, so this grants the actual ChangeTime query while retaining native exclusive data-read compatibility.",
+    "primary_sources": [
+      "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-zwqueryinformationfile",
+      "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea",
+      "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex"
+    ],
+    "review_followup": "Root independently found the missing explicit attribute query right in the access=0 draft. Only this right/comment and dependent diagnostic pin changed; all service/test bytes remain exact."
+  }
+}

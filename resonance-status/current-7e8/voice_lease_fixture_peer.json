@@ -1,0 +1,127 @@
+{
+  "schema": "carr-current-voice-lease-fixture-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-11-28",
+  "component": "a75427bec91c334056f7365919aff84fbd48dc36",
+  "base": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "tree": "349dd469454cc579fc66490972b6c40c87c52b54"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "preimage": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "successor": "acf471e32963dc62eb1332b16ec76749a6e2acbe",
+      "operations": 1,
+      "full_forward_and_inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "preimage": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "successor": "a1931ccd71f29b6c055dd6bd5a10acd84f0e5cd1",
+      "operations": 1,
+      "full_forward_and_inverse_exact": true
+    }
+  ],
+  "actual": {
+    "receipt": "108281826554b161702bb39e5c3252de3c781b8a",
+    "raw": "1261a17e0f0f2d6a902c1520edd7bfcd079860bd",
+    "observed_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run_id": 46177340279,
+    "job_id": 141078911910,
+    "lines": [
+      1792,
+      1823
+    ],
+    "finding": "The installed registry case raises PermissionError errno13 when the shared helper's second handle reads the active native version lease. It fails before the actual rename, so this is a fixture observation error.",
+    "separate_source_timeout": "The source whole reaches600 seconds with the same final item label and no completed JUnit. This trace does not establish its unfinished operation or cause."
+  },
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "git_blob": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+      "lines": [
+        744,
+        757,
+        861,
+        1106,
+        1125,
+        1454,
+        1477,
+        1492,
+        1519
+      ],
+      "finding": "prepare/review/activate already acquire and release the exact version lease. VoiceUse acquires it before admission, keeps it through the rename/guard checks, and releases in finally even when root replacement raises."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "git_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+      "finding": "NativeLock requires the actual pinned filelock3.29 backend and preserves held-versus-named identity. Replaced/moved lock cleanup closes only the original descriptor and raises ResourceStateError rather than acting on a replacement."
+    },
+    {
+      "path": "carr-library/tests/audio/voice_profile_fixture.py",
+      "git_blob": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "lines": [
+        88,
+        93,
+        136,
+        148
+      ],
+      "finding": "tree_bytes still reads every file, including any lease files, without filters or ignored read failures. prepared(active=True) establishes and fully releases the exact version lease before the initial snapshot."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://api.github.com/repos/tox-dev/filelock/contents/src/filelock/_windows.py?ref=3.29.0",
+      "observed": "Read official pinned-version WindowsFileLock source: msvcrt.LK_NBLCK over one byte; release unlocks/closes and attempts removal. No claim that all lock files always disappear."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex",
+      "observed": "Primary Windows byte-range locking contract states that a second handle opened by the locking process cannot access the locked region before unlock. The actual installed error above is separately observed."
+    }
+  ],
+  "verification": {
+    "two_component_operations_exact": true,
+    "current_Y_preimages_match": true,
+    "all_preceding_test_bytes_unchanged": true,
+    "all_61_original_assertion_or_raises_texts_retained": true,
+    "functions": [
+      "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources",
+      "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine",
+      "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation",
+      "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state",
+      "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm",
+      "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer",
+      "test_exact_selected_language_refuses_before_any_acoustic_worker",
+      "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward",
+      "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority",
+      "test_owner_cancellation_retains_original_exception_and_never_publishes",
+      "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move"
+    ],
+    "function_count": 11,
+    "cases": 23,
+    "workflow_pins": 59,
+    "all_pins_match_Y_plus_only_registry_successor": true,
+    "wholes": 8,
+    "cases_per_mode": 227,
+    "total_function_names": 116,
+    "one_workflow_hash_replacement_only": true,
+    "whole_timeout600_unchanged": true,
+    "native25_checks_10_origins_and_all_gate_budgets_unchanged": true
+  },
+  "review": [
+    "The complete initial bytes snapshot now occurs before VoiceUse acquisition. No data file or lock file is excluded.",
+    "The actual rename, exact Windows WinError5 denial branch and publication_guard remain inside the real native lease. Root replacement continues to require refusal; unrelated PermissionError is not swallowed.",
+    "The same complete-tree equality assertion on the denied branch now executes after __exit__ and before the existing real reacquisition check. The moved-root equality remains after exit, and would still expose unexpected retained or changed files.",
+    "The earlier X RenderCancelled correction, original LookupError identity check, all other cases, shared fixture and every product module remain byte-identical.",
+    "All source/installed case counts, function maps, native obligations and finite600-second per-whole limits remain unchanged."
+  ],
+  "limitations": {
+    "runtime": "NOT_RUN",
+    "source600_cause": "NOT_ESTABLISHED",
+    "acoustic_model": "NOT_QUALIFIED",
+    "refs_mutated": false
+  }
+}

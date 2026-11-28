@@ -1,0 +1,166 @@
+{
+  "schema": "carr-current-remote-stt-storage-ui-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "component": "77e690503b38e19c59ff5f5e686044bd3121ce30",
+  "reviewed": [
+    {
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "preimage": "99989c1b4b1b61f8a4b6762de4ef66425c7741e3",
+      "git_blob": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "utf8_bytes": 6900
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "preimage": "661b2c96204afffb304c7d2ee09fa4896f82cf18",
+      "git_blob": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "utf8_bytes": 43738
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "preimage": "7669220955adcd4fa03c326af26f426f0f0e7908",
+      "git_blob": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "utf8_bytes": 50126
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_remote.py",
+      "preimage": null,
+      "git_blob": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "utf8_bytes": 18598
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "preimage": "867485146bcb90a60fab3ee23163d6c8f5626e8e",
+      "git_blob": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "utf8_bytes": 35199
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "preimage": "13aa48dfa9d158fd249704c2236947b39e54399a",
+      "git_blob": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "utf8_bytes": 19532
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "preimage": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70",
+      "git_blob": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "utf8_bytes": 9551
+    },
+    {
+      "path": "carr-library/tests/test_remote_transcription_service.py",
+      "preimage": null,
+      "git_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "utf8_bytes": 27325
+    },
+    {
+      "path": "carr-library/tests/ui/test_remote_transcription.py",
+      "preimage": null,
+      "git_blob": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "utf8_bytes": 17385
+    },
+    {
+      "path": "carr-library/tests/remote_transcription_fixture.py",
+      "preimage": null,
+      "git_blob": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "utf8_bytes": 4907
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "preimage": "d1768c20a857e8a52dea05ce6b6daa382805cf73",
+      "git_blob": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "utf8_bytes": 19412
+    },
+    {
+      "path": "carr-library/docs/REMOTE_TRANSCRIPTION.md",
+      "preimage": null,
+      "git_blob": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "utf8_bytes": 7810
+    }
+  ],
+  "dependencies": {
+    "protocol": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+    "worker": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+    "worker_test_companion": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+    "desktop": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+    "library_backup": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "audio_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a"
+  },
+  "inverse_proofs": [
+    {
+      "key": "service",
+      "hunks": 7,
+      "inverse_exact": true
+    },
+    {
+      "key": "state",
+      "hunks": 3,
+      "inverse_exact": true
+    },
+    {
+      "key": "backup",
+      "hunks": 5,
+      "inverse_exact": true
+    },
+    {
+      "key": "exports",
+      "hunks": 5,
+      "inverse_exact": true
+    },
+    {
+      "key": "local_ui",
+      "hunks": 4,
+      "inverse_exact": true
+    },
+    {
+      "key": "api_ui",
+      "hunks": 3,
+      "inverse_exact": true
+    },
+    {
+      "key": "local_ui_tests",
+      "hunks": 1,
+      "inverse_exact": true
+    }
+  ],
+  "source_findings": [
+    "Remote preparation and live review retain one actual input, exact profile/request/definition and library/namespace/job identities. Approval is consumed only after the native default-No confirmation returns Yes and the exact current review, scope, expiry and consent are rechecked. Saved jobs never restore upload consent.",
+    "The existing TranscriptionService resource admission, namespace/job/worker native locks and capture_process owner remain in use. A permanent attempt precedes the one owned child. Timeout/cancellation/uncertainty never cause automatic resend. Local supplied-runtime routing refuses remote definitions.",
+    "Fresh publication requires the actual complete current ledger row and exact response/usage binding. Completion and all four renderings are revalidated as passive saved data; export preserves the current new-only publication owner and exact source/receipt checks.",
+    "Private paid-response recovery admits exactly one settled wrapper and call-data inventory. It requires the actual existing complete ledger row, reconstructs missing usage only from that row, rechecks content and full file/directory identity before the atomic no-replace move, and retains a post-move error for a later explicit local recovery. Unknown/request/multiple/aliased/unbacked data cannot authorize a provider call.",
+    "The current transcription backup owner remains the single owner. Local definitions cannot adopt remote result paths. Remote snapshots validate the exact passive input/response/usage/output/completion set, never archived provider authority. Restore/export/reading copy require no active provider credential.",
+    "The new modal borrows the existing TranscriptionSession and DesktopFrame run_job/ThreadPoolExecutor. Busy Close requests cancellation and waits for the actual operation settlement; suppressed result delivery after library replacement cannot destroy the borrowed worker. Reading copies reverify saved bytes and retain the current editor guard."
+  ],
+  "tests": {
+    "service": {
+      "path": "tests/test_remote_transcription_service.py",
+      "git_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "cases": 52,
+      "functions": 18,
+      "exact_function_map": true,
+      "scope": "Actual retained files, current Gateway ledger with synthetic transport, current complete-library backup/restore/rebackup, source/profile/scope/alias/ledger refusals, original cancellation objects and real no-replace publication failures."
+    },
+    "ui": {
+      "path": "tests/ui/test_remote_transcription.py",
+      "git_blob": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "cases": 22,
+      "functions": 9,
+      "exact_function_map": true,
+      "scope": "Actual selected-package DesktopFrame methods extracted by exact class/method AST; real single shared executor and borrowed TranscriptionSession; one actual instrumented owned Gateway child, current modal handlers with inert controls, default-No/Cancel and seven modal revocations, Close/changed-library settlement, saved reading-copy byte recheck."
+    },
+    "companions": {
+      "tests/remote_transcription_fixture.py": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "tests/test_remote_transcription_worker.py": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331"
+    },
+    "qualified_imports": "Final service/UI files import tests.remote_transcription_fixture and tests.test_remote_transcription_worker, matching the current source/installed test package. These changes alter import paths only.",
+    "local_fixture": "One inert remote-button inventory member added; all existing 28 cases/21 functions and assertions are unchanged."
+  },
+  "guide": "72c448a3eb74e405c42d142edda0df46b8fe566d accurately describes the reviewed controls, passive backup, explicit paid-stage recovery, current limits and pending real provider/native/accessibility qualification.",
+  "separate_peers": {
+    "provider_child": "e326190c0d1df7d53c5e491748822479a64336f7",
+    "final_text_worker_followup": "76cdd3195a33f57152aeb978b4b64c032e475177"
+  },
+  "limits": "No Python parser, pytest, native wx, physical audio, paid request, billing, TLS or NVDA execution is claimed. The current 281-case gate and any actual native/provider qualification still require execution. This verdict covers storage/backup/UI and the named portable fixtures, not an independent repeat of the separately assigned Gateway transport/child peer.",
+  "refs_changed": false
+}

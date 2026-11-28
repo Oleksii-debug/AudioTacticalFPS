@@ -1,0 +1,146 @@
+{
+  "schema": "carr-current-configured-apply-portable-both-os-actual/1",
+  "status": "PASS_PORTABLE_TWO_OS_SOURCE_AND_INSTALLED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_at": "2026-11-28 20:30:15 UTC",
+  "source": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "published_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-apply.yml",
+    "workflow_blob": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+    "source_pin_count": 56,
+    "source_pin_mismatches": [],
+    "declared_python_count": 409,
+    "source_unchanged": true
+  },
+  "selected_run": {
+    "id": 46177320198,
+    "event": "push",
+    "attempt": 1,
+    "branch": "carr/ci-canonical-apply-native-20261128-5a9e",
+    "other_branch_triggered_run": 46177362469,
+    "other_run_used_for_this_receipt": false,
+    "no_rerun_requested": true
+  },
+  "jobs": [
+    {
+      "os": "windows-2022",
+      "receipt": "7302153af776bf0b8c688e8b1367f911d5dbadd9",
+      "job": 141078849515,
+      "started": "2026-11-28T20:04:36Z",
+      "completed": "2026-11-28T20:08:36Z",
+      "conclusion": "success",
+      "actual_checkout": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "source": {
+        "whole_modules": 6,
+        "passed": 220,
+        "failed": 0,
+        "skipped": 0
+      },
+      "installed": {
+        "whole_modules": 6,
+        "passed": 220,
+        "failed": 0,
+        "skipped": 0
+      },
+      "printed_installed_identity_rows": 6,
+      "evidence": {
+        "log": {
+          "blob": "b69620d302856fe05ed38d33f24b7fbd03cfb48a",
+          "sha256": "1ebf602ee9c326e95d0510a9c263177f33702222a2e2bbea600e029caf0a58c5",
+          "bytes": 224815,
+          "decoded_lines": 1290
+        },
+        "artifact": {
+          "id": 15279206688,
+          "name": "carr-canonical-apply-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+          "size_in_bytes": 35796,
+          "digest": "sha256:7e718e85fcf5325ba339d001829486126519752436a8b0227a3b5f55d9b9d9e8",
+          "expired": false
+        },
+        "artifact_contents": "Archive not downloaded. API metadata and the closed upload log agree on ID, size and SHA256; complete decoded stdout retained independently."
+      }
+    },
+    {
+      "os": "ubuntu-24.04",
+      "receipt": "37440292c8cbe0ae994b2613166b9fa30b8e7bf6",
+      "job": 141078849833,
+      "started": "2026-11-28T20:14:51Z",
+      "completed": "2026-11-28T20:16:00Z",
+      "conclusion": "success",
+      "actual_checkout": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "source": {
+        "whole_modules": 6,
+        "passed": 220,
+        "failed": 0,
+        "skipped": 0
+      },
+      "installed": {
+        "whole_modules": 6,
+        "passed": 220,
+        "failed": 0,
+        "skipped": 0
+      },
+      "printed_installed_identity_rows": 6,
+      "evidence": {
+        "log": {
+          "blob": "be8a5adb6b2ebe9b9d91fdfa0102a5477120bc4b",
+          "sha256": "a0c74f91182eaa7a4d1d2951476b0ba0b12ba3c582b09418aa20cd2d056500c9",
+          "bytes": 226479,
+          "decoded_lines": 1310
+        },
+        "artifact": {
+          "id": 15279885186,
+          "name": "carr-canonical-apply-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+          "size_in_bytes": 35598,
+          "digest": "sha256:5d62d86757b57146ce30e55f96a742cff49de95b5bd2b1d3ea43e17497d15610",
+          "expired": false
+        },
+        "artifact_contents": "Archive not downloaded. API metadata and the closed upload log agree on ID, size and SHA256; complete decoded stdout retained independently."
+      }
+    }
+  ],
+  "combined": {
+    "whole_suites_per_mode_per_os": 6,
+    "required_functions": 84,
+    "source_cases_per_os": 220,
+    "installed_cases_per_os": 220,
+    "total_strict_whole_executions": 24,
+    "total_strict_case_executions": 880,
+    "failed": 0,
+    "skipped": 0,
+    "source_pin_maps_equal": true,
+    "source_pin_count": 56,
+    "declared_python_count": 409,
+    "source_inventory_sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba",
+    "full_source_inventory_locations": [
+      {
+        "log_blob": "b69620d302856fe05ed38d33f24b7fbd03cfb48a",
+        "line": 237
+      },
+      {
+        "log_blob": "be8a5adb6b2ebe9b9d91fdfa0102a5477120bc4b",
+        "line": 251
+      }
+    ],
+    "source_unchanged_both_os": true
+  },
+  "preservation": {
+    "individual_receipts_retained": [
+      "7302153af776bf0b8c688e8b1367f911d5dbadd9",
+      "37440292c8cbe0ae994b2613166b9fa30b8e7bf6"
+    ],
+    "closed_logs_only": true,
+    "artifact_metadata_correlated_to_closed_upload_logs": true,
+    "artifact_archive_contents_downloaded": false
+  },
+  "limits": {
+    "compiled_configured_A_to_T_cycle": "SEPARATE_REQUIRED_GATE_NOT_QUALIFIED_BY_PORTABLE_TESTS",
+    "native_ui": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "production_publisher": "NOT_CONFIGURED",
+    "authenticode": "NOT_CLAIMED",
+    "later_head": "No later-head result is inferred from these exact-T executions."
+  }
+}

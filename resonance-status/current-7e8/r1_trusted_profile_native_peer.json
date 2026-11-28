@@ -1,0 +1,143 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current native-check compatibility for the separately validated trusted-client bundle profile",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "path": "carr-library/src/carr_library/native_checks.py",
+    "before": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+    "after": "625592586297b8b8d10dba1d4c5db0730b26b06e"
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_native_checks.py",
+    "before": "28a3d608ba0ebb02c5d959c65f63ed6370af2221",
+    "after": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+    "old_cases": 51,
+    "old_functions": 14,
+    "added_cases": 19,
+    "added_functions": 5,
+    "cases": 70,
+    "functions": 19,
+    "added_function_cases": {
+      "test_unselected_trusted_profile_keeps_existing_core_imports": 2,
+      "test_trusted_flag_requires_a_boolean_before_any_loading": 5,
+      "test_trusted_declaration_requires_its_actual_selected_bundle_shape": 5,
+      "test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority": 1,
+      "test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime": 6
+    }
+  },
+  "verification": {
+    "complete_source_inverse": true,
+    "source_hunks": [
+      {
+        "oldLine": 23,
+        "newLine": 23,
+        "before": [],
+        "after": [
+          "TRUSTED_MODULES = (",
+          "    ('cryptography Ed25519', 'cryptography.hazmat.primitives.asymmetric.ed25519'),",
+          "    ('CFFI native extension', '_cffi_backend'),",
+          "    ('C parser dependency', 'pycparser'),",
+          "    ('TUF metadata', 'tuf.api.metadata'),",
+          "    ('secure system signing', 'securesystemslib.signer'),",
+          "    ('HTTPS transport dependency', 'urllib3'),",
+          ")"
+        ]
+      },
+      {
+        "oldLine": 56,
+        "newLine": 64,
+        "before": [
+          "                                         'bundled_audio_runtime'}"
+        ],
+        "after": [
+          "                                         'bundled_audio_runtime', 'bundled_trusted_client'}"
+        ]
+      },
+      {
+        "oldLine": 63,
+        "newLine": 71,
+        "before": [
+          "    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime'):"
+        ],
+        "after": [
+          "    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime',",
+          "                 'bundled_trusted_client'):"
+        ]
+      },
+      {
+        "oldLine": 83,
+        "newLine": 92,
+        "before": [],
+        "after": [
+          "    trusted = value.get('bundled_trusted_client', False)",
+          "    declaration = 'trusted-client-dependencies.json'",
+          "    if trusted:",
+          "        if (not value['bundled_python'] or value.get('bundled_launcher') is not True",
+          "                or declaration not in value['files']):",
+          "            raise ValueError('The trusted profile requires its declared dependencies, Python and launcher.')",
+          "    elif declaration in value['files'] or os.path.lexists(root / declaration):",
+          "        raise ValueError('Unannounced trusted-client dependency declaration.')"
+        ]
+      },
+      {
+        "oldLine": 91,
+        "newLine": 108,
+        "before": [
+          "              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'}}"
+        ],
+        "after": [
+          "              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},",
+          "              'trusted_client': {'status': 'NOT_INCLUDED'}}"
+        ]
+      },
+      {
+        "oldLine": 101,
+        "newLine": 119,
+        "before": [],
+        "after": [
+          "        if manifest.get('bundled_trusted_client', False):",
+          "            report['trusted_client']['status'] = 'NOT_RUN'"
+        ]
+      },
+      {
+        "oldLine": 109,
+        "newLine": 129,
+        "before": [],
+        "after": [
+          "        if manifest.get('bundled_trusted_client', False):",
+          "            report['trusted_client']['status'] = 'FAIL'",
+          "            for component, module in TRUSTED_MODULES:",
+          "                import_module(module)",
+          "                report['checks'].append(component)",
+          "            report['trusted_client'] = {'status': 'PASS', 'production_authority': 'NOT_ASSESSED',",
+          "                                        'signature_protocol': 'SEPARATE_REQUIRED_ACCEPTANCE'}"
+        ]
+      }
+    ],
+    "old_test_bytes_exact_prefix": true,
+    "all_old_assertions_and_decorators_retained": true
+  },
+  "findings": [
+    "The exact manifest allowlist gains only the named optional flag. Its presence requires a real bool; unknown fields and every old path/hash/schema/source identity guard remain intact.",
+    "True requires bundled Python, the launcher flag and the declared dependency metadata path. Absent/false does not load trusted imports and refuses an announced or physically present declaration. Full payload/metadata authentication remains the preceding installer and reviewed packaging adapter obligation, rather than an invented new authority in this diagnostic.",
+    "The six selected imports execute through the existing import_module path while the existing native DLL directory handle remains alive. All failures retain the existing FAIL report/final handle closure.",
+    "The report labels only import readiness. production_authority remains NOT_ASSESSED and signature_protocol remains a separate required acceptance. No credentials, provisioning, network or signed-policy state are read.",
+    "All original51 cases/14 functions are exact prefix bytes; the new19/5 independently counted. Real manifest files plus explicit controlled import/loader-handle fixtures exercise absent/false, malformed selection, six-step order and each failure cutoff. These controls do not constitute actual native extension loading."
+  ],
+  "baseline_policy": {
+    "old_baseline": "Immutable N remains unchanged and its failed native attempt is preserved.",
+    "new_baseline": "Publish a new immutable baseline including this compatibility fix and trusted-profile helper, then test a distinct later target. Do not hot-patch the original A wheel.",
+    "related_packaging_peer": "6d30b6bf94d2625aa27661bb838a29c0dee60d25"
+  },
+  "other_consumer_read": {
+    "native_runtime": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f: no closed outer top-level allowlist; inner runtime schema unchanged",
+    "create_delivery": "6b105aee0643d3afcac8342a067960d4f30d25ef: no closed top-level optional-flag allowlist",
+    "installer": "e3e7dacdf7cabb8041813525d3749a7572c114ea: existing component verification retained"
+  },
+  "limitations": [
+    "Source/test execution has not run in this peer.",
+    "Native import readiness, actual A-to-B Apply/restart and production authority remain separate qualification boundaries.",
+    "Workflow companion/pin/count integration and final baseline publication are outside this source/test verdict."
+  ]
+}

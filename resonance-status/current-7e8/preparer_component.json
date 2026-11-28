@@ -1,0 +1,46 @@
+{
+  "schema": "carr-current-office-runtime-preparer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "change": {
+    "path": "carr-library/scripts/prepare_current_office_runtime.py",
+    "preimage": null,
+    "sha": "564ef966574c941058d995623a3fcc07f5e0f00f",
+    "utf8": {
+      "bytes": 11041,
+      "sha256": "8ab1aa59bae52db0b1abc0fac342d6f33986c85582b278c1e0b737b0b53079aa"
+    },
+    "inverse": "Remove this new CI-only helper."
+  },
+  "reused_functions": [
+    "require",
+    "snapshot",
+    "download",
+    "inventory"
+  ],
+  "donor": "de90870ad234b0a3e329b9748d05485a231f0bfd",
+  "lock": "c5822c7ff56d5139da911ea153a8fdcd626d70dd",
+  "current_owner": {
+    "path": "carr-library/scripts/ci_check.py",
+    "sha": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "api": "_run_test_process; timeout 600s; complete family ownership"
+  },
+  "peer": "4bceaf3ebfb4ecef06836b4440162dd5042191a3",
+  "bounds": {
+    "archive_bytes": 536870912,
+    "download_seconds": 600,
+    "msi_seconds": 600,
+    "expanded_bytes": 4294967296,
+    "expanded_members": 50000,
+    "expansion_inventory": "post-process audit; not a live disk quota"
+  },
+  "qualification": {
+    "runtime_execution": "NOT_RUN",
+    "product_downloader": "NOT_ADDED",
+    "dependency_release_clearance": "NOT_CLAIMED",
+    "official_msi_hash": "Pinned before and after expansion; verify actual download during CI"
+  }
+}

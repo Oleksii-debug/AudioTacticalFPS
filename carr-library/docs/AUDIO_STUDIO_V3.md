@@ -163,3 +163,57 @@ language-specific prosody quality, microphone/device controls, full effects and
 player parity, CSL/Word/synchronization, large-library scale benchmarks, general
 local LLM tool planning, real optional models and independent manual Windows/NVDA
 acceptance. This implemented audio slice is not a claim that all V3 gates are done.
+
+## Named scene markers
+
+In **Audio Studio**, select **Structured production script**, then open
+**Production > Edit scene markers**. Choose an existing scene, enter a marker
+name and its position in seconds relative to that scene, and choose **Add scene
+marker**. The form rounds explicit seconds to the nearest sample at the
+project's current sample rate. A project accepts up to 1024 markers; each name
+is limited to 256 characters.
+
+Choose an existing marker to update its name or time with **Save marker
+settings**. **Remove scene marker** asks a native question whose default is No.
+A marker keeps its saved identity and scene when its name or position changes.
+Moving a marker to another scene requires explicitly removing it and adding a
+new one. Closing the editor without an accepted operation leaves the draft
+unchanged.
+
+Each actual add, edit or remove uses one normal Studio draft history entry.
+An unchanged name and time add no entry. Save the project with Ctrl+S to retain
+the change; the usual recovery draft, undo/redo, stale-file conflict checks and
+both complete-library and audio-project backups apply. Restoring an audio
+snapshot rebinds its output folder and compatible recovery baseline while
+preserving the marker directives and draft history.
+
+Markers are passive metadata. They add no speech, sound, clip, chapter duration
+or playback operation. Their time does not extend a scene, even when it lies
+beyond the scene's measured audio. Marker-only edits retain the same audio
+settings and reusable verified audio chunks, while the complete plan and source
+fingerprints record the changed metadata. Publication keeps the same measured
+audio intervals and binds the marker metadata to that exact plan.
+
+Markers are unavailable in literal narration and source-bound Book Plan
+projects. Use an independent structured project for this editing workflow.
+When markers remain in a structured script, ordinary text edits must preserve
+the ordered scene identities and titles. A marked title that occurs more than
+once is ambiguous: remove and review its markers before changing that script.
+Project-title changes and unchanged script text remain available.
+
+The structured form stores a closed directive such as:
+
+```text
+[marker id=review-point scene=scene-000001 position=1.25 label="Review this passage"]
+```
+
+The scene must already exist in the parsed plan. Imported numeric positions
+must be exactly sample-aligned; unknown fields or hidden audio settings are
+refused. Marker-bearing typed plans use version 4 with an explicit underlying
+audio version. Existing version 1, 2 and 3 plans keep their original serialized
+format and audio behavior.
+
+The automated checks use synthetic PCM and real filesystem/FFmpeg boundaries.
+They do not qualify physical playback, accessibility with NVDA, or listening
+quality. Native interaction and execution results must be attributed to the
+exact tested revision.

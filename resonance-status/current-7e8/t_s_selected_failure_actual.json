@@ -1,0 +1,1535 @@
+{
+  "schema": "carr-current-selected-conversion-actual/1",
+  "status": "FAIL",
+  "title": "S selected Calibre/Pandoc: exact ordinary passes and first Calibre derivative refusal",
+  "run": {
+    "id": 46163139557,
+    "attempt": 1,
+    "event": "push",
+    "head_sha": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "head_branch": "carr/ci-canonical-selected-conversion-20261128-5a9e",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163139557",
+    "workflow": ".github/workflows/carr-canonical-selected-conversion.yml"
+  },
+  "source": {
+    "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+    "actual_checkout_lines": [
+      {
+        "line": 99,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5dd4e257bb67639da6fc178e66db3745bd609f97"
+      },
+      {
+        "line": 100,
+        "text": "From https://github.com/Oleksii-debug/AudioTacticalFPS"
+      },
+      {
+        "line": 101,
+        "text": " * branch            5dd4e257bb67639da6fc178e66db3745bd609f97 -> FETCH_HEAD"
+      },
+      {
+        "line": 102,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" rev-parse --verify --quiet 5dd4e257bb67639da6fc178e66db3745bd609f97^{object}"
+      },
+      {
+        "line": 103,
+        "text": "5dd4e257bb67639da6fc178e66db3745bd609f97"
+      },
+      {
+        "line": 104,
+        "text": "##[endgroup]"
+      },
+      {
+        "line": 105,
+        "text": "##[group]Determining the checkout info"
+      },
+      {
+        "line": 106,
+        "text": "##[endgroup]"
+      },
+      {
+        "line": 107,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" sparse-checkout disable"
+      },
+      {
+        "line": 108,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --unset-all extensions.worktreeConfig"
+      },
+      {
+        "line": 109,
+        "text": "##[group]Checking out the ref"
+      },
+      {
+        "line": 110,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" checkout --progress --force 5dd4e257bb67639da6fc178e66db3745bd609f97"
+      },
+      {
+        "line": 111,
+        "text": "Note: switching to '5dd4e257bb67639da6fc178e66db3745bd609f97'."
+      },
+      {
+        "line": 112,
+        "text": ""
+      },
+      {
+        "line": 113,
+        "text": "You are in 'detached HEAD' state. You can look around, make experimental"
+      },
+      {
+        "line": 114,
+        "text": "changes and commit them, and you can discard any commits you make in this"
+      },
+      {
+        "line": 115,
+        "text": "state without impacting any branches by switching back to a branch."
+      },
+      {
+        "line": 116,
+        "text": ""
+      },
+      {
+        "line": 117,
+        "text": "If you want to create a new branch to retain commits you create, you may"
+      },
+      {
+        "line": 118,
+        "text": "do so (now or later) by using -c with the switch command. Example:"
+      },
+      {
+        "line": 119,
+        "text": ""
+      },
+      {
+        "line": 120,
+        "text": "  git switch -c <new-branch-name>"
+      },
+      {
+        "line": 121,
+        "text": ""
+      },
+      {
+        "line": 122,
+        "text": "Or undo this operation with:"
+      },
+      {
+        "line": 123,
+        "text": ""
+      },
+      {
+        "line": 124,
+        "text": "  git switch -"
+      },
+      {
+        "line": 125,
+        "text": ""
+      },
+      {
+        "line": 126,
+        "text": "Turn off this advice by setting config variable advice.detachedHead to false"
+      },
+      {
+        "line": 127,
+        "text": ""
+      },
+      {
+        "line": 128,
+        "text": "HEAD is now at 5dd4e25 feat(carr): finish resumable scoped search with current native and model acceptance"
+      },
+      {
+        "line": 129,
+        "text": "##[endgroup]"
+      },
+      {
+        "line": 130,
+        "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H"
+      },
+      {
+        "line": 131,
+        "text": "5dd4e257bb67639da6fc178e66db3745bd609f97"
+      }
+    ],
+    "preflight": {
+      "declared_python_count": 399,
+      "packaged_source": {
+        "bootstrap/__init__.py": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930",
+        "bootstrap/bootstrap_smoke.py": "ca20ce7d776252a5aeab0e908881cce975a93644f7d1d9b5eaad26471b880441",
+        "bootstrap/external_reuse.py": "5141a0fd59d449d8de00eef51fc5248ec164152dd3480afe7c7dc099260837bc",
+        "bootstrap/test_external_reuse.py": "cb9aa81bda3902c15b2aec4bf7365002316f5004618340547aa8fea6aaca750d",
+        "bootstrap/test_universal_library.py": "0339fbec875b01cb37357754469a20ed1a204222776d2dd661be6b2154f426ea",
+        "bootstrap/universal_library.py": "005b2944d8e3a61cc49a7c770a9faef0fbb4cc33399ec544a3b1b782c108acfd",
+        "bootstrap/vendor/__init__.py": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858",
+        "bootstrap/vendor/cairn_extractors/__init__.py": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f",
+        "bootstrap/vendor/cairn_extractors/base.py": "0f6ef7a28810c7d8aa6437bb1fa1abad772f4edddafa6bd18b6868be0ef0966c",
+        "bootstrap/vendor/cairn_extractors/csv_extractor.py": "07d47f05b5d8228552b3a8742a9a22138dbe9fd85a8fad98a10a00da032b3b1e",
+        "bootstrap/vendor/cairn_extractors/docx_extractor.py": "d36070f248144e0ebdb7d66db051b54efa614ff29134496d5648db7a7bb585fe",
+        "bootstrap/vendor/cairn_extractors/hasher.py": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b",
+        "bootstrap/vendor/cairn_extractors/html_extractor.py": "b449836a481d934d54b687e8a0ace6bb8bb2488e3598707febf0d4adb13a7bdd",
+        "bootstrap/vendor/cairn_extractors/txt_extractor.py": "3f87cbf27a699fbd0296b8b8a639d85ae48f81d4baa2a1d10fb87ac755a312f9",
+        "bootstrap/vendor/cairn_extractors/xlsx_extractor.py": "cac1353703319879e88c84b4d01f1e8d054f0bd0eac51d433deea409d97bd07f",
+        "src/carr_library/__init__.py": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+        "src/carr_library/__main__.py": "1c1ab3cc4042d1dde10f8d78fbb4e7f7037e3aa7ee9b68aeaa19b0f2b4454d33",
+        "src/carr_library/acquisition/__init__.py": "0e9f4679b7c45f3f76cf86ce7adb0b91fa28cf5cf2d3c6b774942e38d5c47977",
+        "src/carr_library/acquisition/cli.py": "675aa97e6da1ee2f726abb230705e15ca2303c44565499e834a3d85f9aebf3cf",
+        "src/carr_library/acquisition/models.py": "61cb4137f8122a6a5585e93b546ceb5ff806d863543301279769e0dbf9cdaaae",
+        "src/carr_library/acquisition/network_worker.py": "80e0c8c4dd5b3c3afa375cea68fc7abeeee2f31be63bbda3f4dd4477c099cac4",
+        "src/carr_library/acquisition/providers.py": "a00f087d90cf2d3d5dd35611486bdf61c72498c8768261ff38f48447e8745f7c",
+        "src/carr_library/acquisition/service.py": "32c44ddfbc6d0187c702e611b31d3599ce338cd133d3eced0a35c029ec20156a",
+        "src/carr_library/acquisition/transport.py": "3b6f46ae128c8e5fd93b6451f4e879cfe628a40f1135846c4fe4077741ad4105",
+        "src/carr_library/application.py": "d8781b89a9dad3b485423334e340924145bbdb9224cf1faf637c2408e969fd00",
+        "src/carr_library/assistant/__init__.py": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f",
+        "src/carr_library/assistant/backup_receipt.py": "fe31fde43d6c35d5d38314bd02fdfbc1a2734c8855b045f0205408960adb7ac5",
+        "src/carr_library/assistant/cli.py": "7e9de9e055932ba5ec25515d2361a0e106a85ee4a7810596b8222a47053e0d5b",
+        "src/carr_library/assistant/llm.py": "bb4702c04fed94a0adafdecbd1a1f237d4de7c4da73a36fc2eec47d4e86bda77",
+        "src/carr_library/assistant/local_tools.py": "081def5dfd763d7919a683a19a9780188aded96aa7d237b418e2a2040b3f3790",
+        "src/carr_library/assistant/models.py": "d89d45d2b8575663878903ce36f6fb3f72356d635445106365f075c4e8aa18ca",
+        "src/carr_library/assistant/planner.py": "f991d20856804d893edd3c45d9f4dc25bcba2aaabf860a73429a6439e890ebdc",
+        "src/carr_library/assistant/production.py": "846c9949840afba3c30578a3bf4cae90e717720afea2965f3c6f605b5cf1ba7e",
+        "src/carr_library/assistant/schedule_cli.py": "081ba42360249ddcdbb85c43f07ca64de72d342911b981cba523d6fa9c38e4bf",
+        "src/carr_library/assistant/schedule_model.py": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e",
+        "src/carr_library/assistant/scheduling.py": "76c7c59d591901f9aa694f476bcd80dab56b30d7515e0e5d9e7366d070a93c84",
+        "src/carr_library/assistant/service.py": "08ac5c001a87729ddee514520a2bc5dfe781ee96c45aee28a32050a9eb62be3a",
+        "src/carr_library/assistant/snapshots.py": "805f75addfbff8b7844dbaec34538329fba8b4fb33009148b80f1806a308eb77",
+        "src/carr_library/assistant/state.py": "bf9ae5d4769752bbf61f92f1335a7ad8ead77cdcaf9c4095c8509b4274e1e306",
+        "src/carr_library/assistant/templates.py": "c2454beafaa5b6be65a9e8e56778a6571950740d60db71d4730eef1d48972b7a",
+        "src/carr_library/assistant/transcription.py": "a092c540a5a5af697d9c5e427272e634be416d60e4561d80d76acb1c434c3033",
+        "src/carr_library/assistant/transcription_model.py": "a8007e1f5732e728c8a9e217ce382435d1431e68162b9c17cb0f6bd50ce9520b",
+        "src/carr_library/assistant/translation.py": "f3af4e7bac0b834bb12cba1a542d68766e598b2a6b5519040d027354b4959ad5",
+        "src/carr_library/assistant/translation_local.py": "336d1e65f0fd2e273d8c6ba7ca42798c21a400b9e51bc048dcc2d7580a5d725d",
+        "src/carr_library/assistant/translation_state.py": "51224ed95bbd57a6cf9268fdc4a86694ca8796ed706bce3c9723eca0a13669a6",
+        "src/carr_library/assistant/translation_structure.py": "f738f1bd4eeb8d2a92f614ec612b145f7a36251b26ded2a989d642e23fc151d8",
+        "src/carr_library/assistant/validation.py": "e59a25ad46890e3e2dabe70b832645b244f5386ec0528bb99bde7a488f693118",
+        "src/carr_library/audio/__init__.py": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f",
+        "src/carr_library/audio/backup.py": "281bc712e1995377534cdb31c4b3907245f88a3081916413a2c38cddc5a97891",
+        "src/carr_library/audio/book_audio.py": "916fbe9446cd51027b4ce4ecc5987faf4389b0d02e17b9151ea7a9ffa591b716",
+        "src/carr_library/audio/book_batch.py": "8f610dc497cb58b7d4661fa81591c326faf13796f87b4a52f268206f8b7483b5",
+        "src/carr_library/audio/book_cli.py": "63b2baeb06b6c7a3372426b28b4292901aba7f7fb02de6073277c5467263467b",
+        "src/carr_library/audio/book_export.py": "32a78614084cb87e928763cf4a4f902b5eb5fc7ce3760f664c6e77583f20f3c8",
+        "src/carr_library/audio/book_landmarks.py": "39bef731b7bf963ba4f8f17c53b60705334b3a0cb3d74b67d645eea708e69312",
+        "src/carr_library/audio/book_plan.py": "bc234a9322de412b3be62c12557d7226a2c7dd5f8c256d7983489822cb59c444",
+        "src/carr_library/audio/book_store.py": "a4f8d6a2f6eac1024731781a5b943494306441020e1c9de8e103e6e675eb25b5",
+        "src/carr_library/audio/capture_process.py": "cd1376f3159ac4ec255c1e1d3a6a589d1df944458cc4d35c3c37eed7ca62469b",
+        "src/carr_library/audio/capture_types.py": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+        "src/carr_library/audio/cleanup.py": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+        "src/carr_library/audio/clip_audio.py": "56d1166b5da79be137f04b98c7176056826cbe7b9cfa7cd4ed4c8e6e30d044c0",
+        "src/carr_library/audio/clip_consolidation.py": "4976dec529cf1923604b420621627de19503570f391742dac1f9d7caf38a0e1c",
+        "src/carr_library/audio/clips.py": "7e8a1f7bd5d593986d00fb2251afc25535c9cd3242f50da35a1bf8c106aedd89",
+        "src/carr_library/audio/daisy.py": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+        "src/carr_library/audio/dordiai_discovery.py": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759",
+        "src/carr_library/audio/effect_editing.py": "3a3f7cd735744a99bc7f255b96708a3e8bb0029e9813395bc19c5d5379e874b2",
+        "src/carr_library/audio/engines.py": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19",
+        "src/carr_library/audio/ffmpeg.py": "6166c7891961bd0355188220726e588df83159b16041ce261c662295ad39c16a",
+        "src/carr_library/audio/jobs.py": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+        "src/carr_library/audio/legacy_playlist.py": "bf46f3c9b00f8e457f1db4b14a3625c49bc649e0d0a72938f22313fc183188d7",
+        "src/carr_library/audio/legacy_playlist_state.py": "a90e4f6bf2545dc806566de1aecc44aae8cbbe03684e922931ecbfc7a593a286",
+        "src/carr_library/audio/legacy_project.py": "8d44fc15b42b66e9035f9f11c544614cd869113ce7575b97670be9c606632034",
+        "src/carr_library/audio/managed.py": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045",
+        "src/carr_library/audio/markers.py": "32715f343dabbe25e56297277be0eeca1a35cb3be378037703eedb6d5d355756",
+        "src/carr_library/audio/mastering.py": "cfe4a4fd972969c7367c629ee65a96a9b5f57761ddef7a6397362da0d3b35e99",
+        "src/carr_library/audio/measured_audio.py": "31e029823ff9dc13c1eb9807d61e191786f82bff991c1b870c51d3a8a2768373",
+        "src/carr_library/audio/media_backup.py": "96c5fba9c452fa99bbae83b78b5d40329f57a36c59dff20c1b63c2475f334e57",
+        "src/carr_library/audio/media_conversion.py": "7dd96a2024d250c97e3496ea18db0a3e707f1e862ac1c09972414e318b78f75f",
+        "src/carr_library/audio/media_types.py": "cf6f243ba10cc6fce1a4d1b95b49630b2cd8e5316d7f7c25cd36c10001617de8",
+        "src/carr_library/audio/media_worker.py": "bb78764ec3d041888a50eea7df9cfa43d6c0e8cdab080fba51c6ad09349632d3",
+        "src/carr_library/audio/model_manifest.py": "a71e0a29f2b2fa9e6a5adc0cee9799068c615227b34b1f3731726fdbfd3138bb",
+        "src/carr_library/audio/models.py": "0daa88617198faf31834623f253f20b98287342a7f62962d90e82f2fdeda4dcd",
+        "src/carr_library/audio/music.py": "422bf17ef019b5dc2c6981e4a6ad0f9151bd7ecfd244cf7bc0cfa6f262b290e1",
+        "src/carr_library/audio/paths.py": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308",
+        "src/carr_library/audio/playback.py": "74da8ab33acaeea72c60b6f916da9ca8d0080cf80a0b519ca7fba80824e354ea",
+        "src/carr_library/audio/playback_devices.py": "2dac705ad1632bcb4fa0d601c17be4cc7c37587b0dcaab03b6a4eda32bfc04e6",
+        "src/carr_library/audio/playback_processing.py": "3e88ec68db3e9d0a28b125e6af00b5cb07c4ab346ec92bec803807e9f2374bbf",
+        "src/carr_library/audio/player.py": "6ceeb8285644d17805590b8b703691f4e8b03e00d3c91ed9e808f874e73b40bf",
+        "src/carr_library/audio/playlist.py": "663bb22133ab1c608969c6828fe60fc9ffa50e40e201e4adaa6cd9e8ccde6ab9",
+        "src/carr_library/audio/production.py": "0362a2dc08e88c73965b2277ca95cbab1a0cf8087bb0cac7422aaebf25463ac8",
+        "src/carr_library/audio/publishing.py": "f5228941081378707dcec3367e4d61bccd89e1f72f5dabbe36d2468ed9a48332",
+        "src/carr_library/audio/recording.py": "8b1cd0b0be4536a44d11612073c6a63f24d5e8dbd8025d66510e0053dc8d73b3",
+        "src/carr_library/audio/recording_backup.py": "8d7375c87a5bc9bad5fd296033e5dc723079b79ed462f7d07b6d4353f6a68915",
+        "src/carr_library/audio/recording_monitor.py": "80724ce247e29c0c4ced8514f2cadd91f3fc3caa00d31241c571bc4de5672147",
+        "src/carr_library/audio/runtime.py": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9",
+        "src/carr_library/audio/windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+        "src/carr_library/audio_cli.py": "cc336c96c3cbf914000dda66b6286ae171972f9ed8fb2b8afe0353450e35ed76",
+        "src/carr_library/backup_capacity.py": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+        "src/carr_library/backup_files.py": "9f6c35c983bd98e563e8e3daaee1d2675bad1d678c7897129dba9169b9e4f879",
+        "src/carr_library/backup_historical.py": "9ac373fa2c85787f9aef5df9c2fd143b5414da1567a44ef86d2bb8bb1f19d93f",
+        "src/carr_library/backup_legacy_state.py": "66eecc53d1ae7b2f94000292c51ad1bf427f4a9cfe24583a0b90cc24b0b68219",
+        "src/carr_library/bibliography_cli.py": "52186890028f7e1a9bcb5936603067372cc7b7c454314946dabe99841912066e",
+        "src/carr_library/catalog/_filetype/archive.py": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3",
+        "src/carr_library/catalog/_filetype/base.py": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f",
+        "src/carr_library/catalog/_rispy_parser.py": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d",
+        "src/carr_library/catalog/bibliography.py": "00117c0ef176a139cd2021b4c20aa3969b4232d55ae685903f968a6ed49f149b",
+        "src/carr_library/catalog/catalog_reports.py": "bbfcbdde5e0d57ca3f8ec1bd1cdbad877c92ad8f8f7fbfc827db1219b27ec719",
+        "src/carr_library/catalog/epub_metadata.py": "7a319e15e7f6419a8d3739408318c95075bdb65d3286fcd3fa673e756cc099c3",
+        "src/carr_library/catalog/insights.py": "a03f1a122319b479ccb0287963652fe120b4e811d8a80de5883cb377a049ff66",
+        "src/carr_library/catalog/intake.py": "124595859531783b2b52ba8153e373ced876abe960809024beb8bd748080e671",
+        "src/carr_library/catalog/membership.py": "1616e05e3433b22b47dc7e96e5893f777f9c0ca06a9bd63a113b2955616ed937",
+        "src/carr_library/catalog/metadata_preview.py": "9f5cecb398dad739dc2f48f214915ff0dc053a1df1e065fbfae09758fe3987ad",
+        "src/carr_library/catalog/office_archive.py": "8d5ff6431bead9d7e8b854e7421d0f268d91a59abc3fc37408b4983c19b11d19",
+        "src/carr_library/catalog/quality.py": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab",
+        "src/carr_library/catalog/read_views.py": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746",
+        "src/carr_library/catalog/reference_exchange.py": "864d6bce6928a8a217a019ea64f863ff588c6f553279deb2f6e71f015aef10c0",
+        "src/carr_library/catalog/registration.py": "602b78bbffd8220b8de22208efe777b41786379c7603f1d5a5aea7d2930432ef",
+        "src/carr_library/catalog/ris_apply.py": "cdf763c022f2efec6838bba49fd137f677e8d48cd1835c53f4ecebeeb0a87760",
+        "src/carr_library/catalog/ris_preview.py": "b9ba89dc5674d9fa015ccb879f42e442a9f4634262820a8f1b3d7d7c4139d05a",
+        "src/carr_library/citations/anchors.py": "ed1bdc2e64d8fa4574cde60baf2a38cea0669d6f229ef8caed202f587332f14a",
+        "src/carr_library/citations/authorized_action.py": "0edec0ad6cb9c550b088af4e400e8d6300789350e4cb77f6df78dcbe332c18e3",
+        "src/carr_library/citations/bibliography_workbench.py": "910a1590945a7602e57957c70cbf887d14d3b4177b7ba08d3e580d03d9afda70",
+        "src/carr_library/citations/csl.py": "d5a7cff21c9b2cd44628ff2c66b3c2b6c79fba60cd2b4f6f8133a2e3ad604e95",
+        "src/carr_library/citations/documents.py": "def8cafe96ab54bc212418a7d37d6d23b04d46723f307e9a9686f2ea8e9d2d0a",
+        "src/carr_library/citations/file_pdf_attestation.py": "4566dd3ec5df73429f69deeda192bdc336018d05e55784eb443cbd2c9aec7037",
+        "src/carr_library/citations/historical.py": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e",
+        "src/carr_library/citations/pdf_review_attestation.py": "32cd284316b7b0edc531648b91d615f36115477c7f7546540b111c141477852a",
+        "src/carr_library/citations/printed_label_attestation.py": "8d7f6343c1e6f74e1737869975a8d59bf9f84c067ba39b87e02073303d98eae2",
+        "src/carr_library/citations/regeneration.py": "804cd60e3cfe1007cf5d0cb64d834e11c5cb97bab6fdc57424f46f2a04d4dd3d",
+        "src/carr_library/citations/streamed_text_attestation.py": "a4b5ea7fe158f90b2a06948a910f2e9fc4e75d8ea1d72c0a7238134906b218c2",
+        "src/carr_library/citations/text_attestation.py": "2f112b3dc33fc5394b1c4ca6d8bb130af1b5ad7d69a83bce87393182f92e880f",
+        "src/carr_library/citations/word_bridge.py": "583b3542ff260ff15e6c82a4b95847a9fa163a03cf23d9cc04ba96cb16b4ce3b",
+        "src/carr_library/citations/word_native.py": "6470dc553c631b4a30ab2156f5ccc60c1be6cfe82239034b5a7807bd7e7a3f47",
+        "src/carr_library/citations/word_records.py": "3424b496a3b89f5c3bde9902ddc2fdb7db058e22fd0289c641e25a3fc4a457cd",
+        "src/carr_library/citations/word_transport.py": "d8039b57fbcd601a8121a8bf3148dcc1f3d88312eae002cda3a376f7c8d8e6c7",
+        "src/carr_library/citations/word_worker.py": "0a2e7d20585c055a4de94d5cfa0cfcc526da16927f69cb448ce78a6eb063da46",
+        "src/carr_library/conversion/__init__.py": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f",
+        "src/carr_library/conversion/adapters.py": "5b9afbde48f43a2108a9f247405bf437d1e4b8b0240e9606e78eef353a7f74d9",
+        "src/carr_library/conversion/calibre.py": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703",
+        "src/carr_library/conversion/capabilities.py": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80",
+        "src/carr_library/conversion/models.py": "b59cc89a5363304c2490fc2e3cbad7eacc271b41b7bcc7b3134b4fe063c57384",
+        "src/carr_library/conversion/office.py": "cfd82350b39671738663f528c445ff22054edbda9a09b968d242e093c9c8a873",
+        "src/carr_library/conversion/service.py": "e9b61782dba777ac1d718e8a574d694b99bbc5c53bd4b94528ecee7a64c4d9ca",
+        "src/carr_library/conversion/worker.py": "d0af665cfb483870687f3d991f58cf027ed5a1389895bee125b01783c0178bc9",
+        "src/carr_library/data_paths.py": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1",
+        "src/carr_library/delivery_contract.py": "436b48ec584f7a9554d5fa7ce35fa4d4d48bc44a7ef5245a4b772137f275d4be",
+        "src/carr_library/evidence_drafts.py": "0e3e7dc501ae97b69bba7092f874458f9db4d784a831723e1cc276273c61361d",
+        "src/carr_library/extract/document_formats.py": "21d743af2e2e563c9fc06061e878f63f5143f21c47ec9ef98a6d00764b21efa8",
+        "src/carr_library/extract/document_formats_text.py": "0e81fa6b2c22e8ff1745fc474484cf879fdf6b1c3fcd69d804f1bf78d1e78d7f",
+        "src/carr_library/extract/document_formats_xml.py": "36ed47e6833dda0c7aa4ba432d3ba0f2069340828aae986a25f8637b39e6ca87",
+        "src/carr_library/extract/docx_ordered.py": "734deaec7bde042c756c2468924ab67b32ecd3b49a8aa2a699db851d3b9845f8",
+        "src/carr_library/extract/epub_ordered.py": "b02d6c487bdd8267c6808cf2f8c57a564e1739faf8975e466fada5373f290990",
+        "src/carr_library/extract/language_manager.py": "68ffaf486f26b3ca1f2c4f75c0a1566de4c3ee9be8232363f35e23ff56cc982c",
+        "src/carr_library/extract/managed_ocr.py": "ec19f288b36551a9e33808e1677b6e7533d5b8625a9ed605738d8260c63cb477",
+        "src/carr_library/extract/model_catalog.py": "7e22c785eb0517d80e22d00f1342f2531e160b1c0fe9639b32e4a3782158fb12",
+        "src/carr_library/extract/ocr_languages.py": "20b09d8ecd396bccb40eb5dbbaa4903d27bd229158efa370486365c5657c6bf7",
+        "src/carr_library/extract/ocr_model_catalog.py": "5b3c464080d6ff24e60eb2c7f54f0463c720d16823f69e7707466e3229ddf20d",
+        "src/carr_library/extract/ocr_model_store.py": "0902f074efff5c85023128bebd3502c98b041481adb465716c62c44f7b8597a6",
+        "src/carr_library/extract/ocr_orientation_bridge.py": "23d216fa38d65553c17521d3f562f5bff960b828ef9d72af2f19d6dfaf73bf61",
+        "src/carr_library/extract/ocr_process.py": "2dd0ee158f44e4cb80cbf7391e23d35a1062287b75dc20ffa65f48db8157dc3e",
+        "src/carr_library/extract/ocr_runtime.py": "d78a608e6aa7dc5b651c224c769bd8c5586b5ebe3e2f968dfadde832f9a09148",
+        "src/carr_library/extract/orientation.py": "37b06cc1f887d2086eb16a8463e50be8f178bac8effc75b0d8c49d8c4530a155",
+        "src/carr_library/extract/page_ocr.py": "b5624f7622b8576248bfc81f14c6606130403d8f38e983f8309affdcee151438",
+        "src/carr_library/extract/pinned_tessdata.py": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735",
+        "src/carr_library/extract/runtime_identity.py": "8c58c6857439ae2cd02ba63797310df95e6ff9ffd80e6d956c1fe060d72198ad",
+        "src/carr_library/file_publication.py": "84ec54a1fef89330e35479972fa3f4ac29dabdc5c4791d05cf35016353256ee0",
+        "src/carr_library/google_oauth.py": "2eb439e5ea18aea57d86e0e386250eb19e3fe5576a99218ea5ff0c31323dba1c",
+        "src/carr_library/incremental_backup.py": "6a31b7d6b64c34ca536459aa710d2f9dc26a56293c18c7fee1846da707756f8a",
+        "src/carr_library/incremental_backup_cli.py": "b745604d5ff22d295e6f211f83975afa0cbff87a0a24c5bebd1773ee60da4ad3",
+        "src/carr_library/ingest/asset_copy.py": "db1c5d742fa265feea81177f731c504b3e5eaba6c7c786c5e882ead7011daf96",
+        "src/carr_library/ingest/batch_scan.py": "0f8fb58f23f2a87fa3681fa1b76716fa968bdc2e958591287df79fd1bb94c7fb",
+        "src/carr_library/ingest/batches.py": "a28a081cb92412bf66487f32d540952d19fb18636e607607a11cc6fa935488c8",
+        "src/carr_library/ingest/bundle.py": "e1c60c67722ca9f2e36913faa8b8fa6e5c923315cdda2bfc407b3a12a0f8f6c5",
+        "src/carr_library/ingest/catalog_asset_copy.py": "ada58b978ac96971bd2c75ca306667cdc3c64e9ba70efdc5509650f404e06ac2",
+        "src/carr_library/ingest/file_pdf.py": "ef309a439d6478545acfd5aea2f65b7133aa3a31db41e9f49f0a3a6759546150",
+        "src/carr_library/ingest/file_pdf_ingest.py": "192d6f034895d47d5d6864970103a947d3508e0bda59b7377a21b5896d114714",
+        "src/carr_library/ingest/pipeline.py": "b204fda6728f95360afb433052ff7adb5d40d33a98c7371617b632012b819331",
+        "src/carr_library/ingest/publication_identity.py": "c35f695b44ec6585664f508e64703b78a5cdc1c001bc6a98943b89766ef52773",
+        "src/carr_library/ingest/restore.py": "597f6dd758df252004084ad3cdadcb028ee68a5796bf2c2919098a6dfbf33859",
+        "src/carr_library/ingest/retained_assets.py": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6",
+        "src/carr_library/ingest/scan_pages.py": "3dc9e48a394e88261fe3029bcdd20074b2cef52d9b60cf8094772401b44be842",
+        "src/carr_library/ingest/source_profiles.py": "00b6fe0022de60543c35bd45bf4b5469f8ff918c8232249b1edb4121e11fd148",
+        "src/carr_library/ingest/streamed_ingest.py": "0cc7c91a2bf47a98833f731437ec3b589d1ed4ac40d0144848b9c31ef1125360",
+        "src/carr_library/ingest/streamed_text.py": "cc76260921a224d422ca2b2252e556a1ba87ab4b63aeea922eb95ffeeae5c53f",
+        "src/carr_library/ingest/worker.py": "f22e915d83b15e403241c1323f2aef626170c5e9292233601d140d3afc9d8a0d",
+        "src/carr_library/ingest/writer_guard.py": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c",
+        "src/carr_library/installation_lease.py": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+        "src/carr_library/keybindings.py": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6",
+        "src/carr_library/keyboard_preferences.py": "60dae28c3b7e82ea5f96933c602b4318e408229b73f61cebe6d31e14abe165cd",
+        "src/carr_library/language_qualification/__init__.py": "1678bea4e6ee176d6aca9774cfe6bdc517ac7245dd8707858679701a76cebd14",
+        "src/carr_library/language_qualification/backup.py": "09477fa9ee178c4735693b5072b570e23049f505157194997299bd0b035a8ddc",
+        "src/carr_library/language_qualification/catalog.py": "135f6308565248e63d0ebf7f5c6f04e4ed46e3785b04568182cc00320120cc53",
+        "src/carr_library/language_qualification/evidence.py": "e3e584efab29a18fb7febcb71639429f06e55e3f65368b05c185a40608ce8e19",
+        "src/carr_library/large_import_cli.py": "8c86ee9a7b26a01fb3ab2653de323dc013ab74b69496edf654ff54c9cc30d75d",
+        "src/carr_library/legacy_transcription.py": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54",
+        "src/carr_library/legacy_transcription_schema.py": "a5d0f3b77144111d58f1fbe372994b40977d928575dd3ae2eec6128350fb1856",
+        "src/carr_library/legacy_transcription_values.py": "13d7a5117d1f62c696e1ea911a35fb9688a1a51f884d354a932f978494eaf2bf",
+        "src/carr_library/legacy_ui_preferences.py": "12a7c61ac3bcfe345126db04b2d58e3734c1a41cbc2d658cbe66eacf9f4ad495",
+        "src/carr_library/library_backup.py": "f0efbdda1eb4e945f099bf8b1a309dc3b5c6c4d4fd4cfe979abc5952d5ddb520",
+        "src/carr_library/managed_installation.py": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+        "src/carr_library/native_checks.py": "bf3fc8b584729714cbde60c880378d02d9af31408bbc05b698a661f897c5e54d",
+        "src/carr_library/native_file_metadata.py": "cabb32f0f8b5a6eb717fba829ffe1e4ab060be59cf12ca911208cf78a79fb4c9",
+        "src/carr_library/native_runtime.py": "5145a7f3164c53416bc63f501a37b68699516159d0a6b0ba71d3c91407a5deaf",
+        "src/carr_library/offline_policy.py": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0",
+        "src/carr_library/operations/__init__.py": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7",
+        "src/carr_library/operations/_locks.py": "f159448f93255efe08a02598a3f61b93be1e67178dc0738ff8519e6ac893d858",
+        "src/carr_library/operations/_state.py": "a183e6b88c0006fdde7097f7dff3e9185f2bc3c835a0c77d9f907869f65062d3",
+        "src/carr_library/operations/admission.py": "6fa954aa98f8e35e01d3459afd539d080d5ac53687fdcedf7f2b50543f29a8a9",
+        "src/carr_library/operations/broker.py": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+        "src/carr_library/operations/facade.py": "89fab9a236a39e2ccd196f6778a775e2bc5ee69fc3a7aa070a5455d146ca67d1",
+        "src/carr_library/operations/models.py": "cb711ae7bde38c77fe039678afe1b57b56bd85d653fb982284fbef43f62b2545",
+        "src/carr_library/operations/policy_backup.py": "4203842605b62ad4d65179aa0e6f4add0708ae6bf6dbb3ebef1f60ad53f507dc",
+        "src/carr_library/operations_cli.py": "296f4355c33a4a87db316e1c5390df8a25f347cc0bc513f7ad4eade4ad23385a",
+        "src/carr_library/pending_backup.py": "f2fa1d7c42a662bf1192df084827166159cec389b760f2e38882d75fae38b2c8",
+        "src/carr_library/preferences.py": "751ba9b4e8e052bb7cfe5e8786e4fc95d93f8869e1e18bb740dfe630b0829d66",
+        "src/carr_library/progress.py": "e04deb0746c3784819a0a3ea6d4368597b9efbb2e778d3c6e398c7c9f8665aba",
+        "src/carr_library/progress_audio.py": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f",
+        "src/carr_library/providers.py": "01dc1809bac86137dec518f1b6c73ed254078cd3468d177dd536809c9ffbab46",
+        "src/carr_library/reader/appearance.py": "bebf1d1ccbf085adae71e9e84c8ee5d3c63200c2b083ec65728494a2bb6c1b38",
+        "src/carr_library/reader/book_source.py": "2dc4c3a976cf6b9b6edd4ce70531804295c27991022ef85e38ce05e059c2fdac",
+        "src/carr_library/reader/context.py": "08839acab4d592c2cdd4e0f7a67e8b1dc8e6d874ad9e8652b21a0eae70dab60d",
+        "src/carr_library/reader/ebook.py": "84ee6c0a1cbf28124e87740b696baf37abe50740a0782bbc5ec9cceb5a5262a1",
+        "src/carr_library/reader/ebook_contents.py": "464206446d97327efced609a0509f56199b16764f0210b2975ef13c22149acfe",
+        "src/carr_library/reader/legacy_reading.py": "04b40977204072756a69db9fb7fc6f01f2cbfd5d7133a989495201e1caecad44",
+        "src/carr_library/reader/live_speech.py": "72a5dcbfc1cf43f6a6274276149b56a0358cc09f472f7ae4fc267cf793ae1f73",
+        "src/carr_library/reader/media_overlay.py": "03718efb09105cbe7b487aaf8bcd9684353f8dde8757bfd31d9b9f80754b0845",
+        "src/carr_library/reader/narration.py": "0dc59400eab0296b21a88dcd8a83f991f7704cf772c37ecf41b1e267e40df58e",
+        "src/carr_library/reader/narration_text.py": "603ffd27411c25db0974d9e43f8c317e13929962f4e31c08bf3666e226d0f793",
+        "src/carr_library/reader/pacing.py": "60895f4b39124ffa16fef995776af8e39f71b691862c3e4d84747d725a022774",
+        "src/carr_library/reader/pronunciation_worker.py": "3755197cc8010eca6dd7d26f813e60783fb6c6de5e48afa8116f8ef29ca49f78",
+        "src/carr_library/reader/publication_state.py": "7eaebbc691a3ecf038df0489c5251bd98f0921fef77919d20b49428efa6e91f3",
+        "src/carr_library/reader/reading_desk.py": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8",
+        "src/carr_library/reader/reading_state.py": "6cbbbee2df71f812289154a47a85b98c960d89fbc4fdfa94879be3647bdd3352",
+        "src/carr_library/reader/source_file.py": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79",
+        "src/carr_library/reader/speech_normalization.py": "1ac1843f3f68a7ea637e0f4127012af207dab79f0c1ff681d3747e37d8c6c50a",
+        "src/carr_library/reader/spell_worker.py": "9ed7a427665a72628ab59b1e999e2fc04479d5a8630bd73714bf2967c5d09f77",
+        "src/carr_library/reader/spellcheck.py": "d62d48f79252b203d0e27d671586c94424817404f56332914b29cd04fa155fd8",
+        "src/carr_library/research/_vendor_rispy/config.py": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73",
+        "src/carr_library/research/_vendor_rispy/utils.py": "230d4c707d18e514fbc804111aff51101ad75ace6b8337d6151225bc7e088300",
+        "src/carr_library/research/_vendor_rispy/writer.py": "e54aa7d5a048d8cc542e1835f4b54ddccaba1b56f4a90c3d0962d58225c30ee6",
+        "src/carr_library/research/academic_documents.py": "8660a0cb12bf5534c44b7c0c9105beef181f2fb9abc737c76c138601029e5059",
+        "src/carr_library/research/academic_library.py": "b661f32a12c21608981c80fb2f4f9970f62d3c08f23d2c1b35e2226139d75434",
+        "src/carr_library/research/anchored_export.py": "8f12653c5fca112bcbe57f97b3e0c7fd08b69871d49f7dd294528130724aba2c",
+        "src/carr_library/research/bibtex_import.py": "6f34dce2e1c32dbfb877d0367fc4035b25e2686c2e271c5884301243a051999a",
+        "src/carr_library/research/evidence_export.py": "c31c606f4c89d2682d3a159682fc4d75138fbaeed19f6e78df427e9adad32505",
+        "src/carr_library/research/export_file.py": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46",
+        "src/carr_library/research/literature_matrix.py": "a8a4686129ebfd9a023f8d3709e17586053d3cff5bd55a706548f480bff035d2",
+        "src/carr_library/research/notebook_search.py": "2ace48797ac06c78c7970ed53aff840f718b0dd04e5be8e2cbcb9eca9ed60371",
+        "src/carr_library/research/outline_export.py": "12531bf9208c4622ce31a91760c707d5c12036788d9a3b32b537a33671dd13fa",
+        "src/carr_library/research/query_manager.py": "8f384eb1b0df69ac01ac524d5f4eb3921998c0370b731dcf75435310855b0d35",
+        "src/carr_library/research/review_matrix.py": "6e2468d20e63186f95820451ac009f20bc9d0785cff0c01f9f28e160efe7de1b",
+        "src/carr_library/research/saved_evidence.py": "325f7ca48570c58d68b66a3a6018f6e02554e8d2298f01ca9fc12872452cb7c9",
+        "src/carr_library/research/saved_topic_query.py": "ae63ccaa49e19c1579b3b17350668f098e9cff7142d858f86df5799bc311e178",
+        "src/carr_library/research/span_snapshot.py": "cf6ea9b497b4c3ff5ed2481c658bd1d61a4068f4b57f8c6ad9e443095dacab5b",
+        "src/carr_library/research/topic_literature_matrix.py": "8ad3ff066d967d6e7df6dce5cd6a9e9c6d692fdb3caa849b078352226d14ed3c",
+        "src/carr_library/research/topic_search.py": "08d0e3cc72f8cc1606a4bd68d172d61ea4639b210cd2e8df0b9802b97ccd72cb",
+        "src/carr_library/research/topic_tree.py": "7c39de4820f769f1452e3b039ec3e9c138452d3c2cb78aaa49f6c1e4cea97e86",
+        "src/carr_library/runtime_settings.py": "0313159f3c6bb03db09b245a0683e650cbceb1783b3d779633d491b9a2d36bda",
+        "src/carr_library/search/_vendor/rifflux/rrf.py": "abb7dd0b3c2448e2efe27d8c55798011723aae540a68e4f5629b78e7140fb4c5",
+        "src/carr_library/search/advanced.py": "58d8133499b7dd95bcdb408f4109bb7d0c6bc9430a6fd317f5556055c353225a",
+        "src/carr_library/search/federated.py": "67ffd7e27bdf0a19dd23c188bc2065dce0f7666b1ca3070ddc37a37fda2f8e82",
+        "src/carr_library/search/federated_pages.py": "18478ce570ab40aaabd80db402752a7e1ea07c4dbbae8f26261fc509fb8215cd",
+        "src/carr_library/search/literal.py": "a6abd95a9be415a9e840ef2f596c65f96c503b57c439da2bef728367285f30c8",
+        "src/carr_library/search/pagination.py": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8",
+        "src/carr_library/search/presentation.py": "d326d134d98fd54cc936c35a81580791b355bff6587521619b2b82a488ea0546",
+        "src/carr_library/search/scope_index.py": "d580cff94074a583b7417f6bea6c9bafefb65c00915bc3c39d1434551a2b8b62",
+        "src/carr_library/search/semantic_windows.py": "8e69187f714b41ffd923bc3fb594d5bfef6648b7e1af4b5159fdc89f104e0b38",
+        "src/carr_library/search/thematic.py": "dd1aa58ff4b429e08f1d3e4742c4a1e4169f6b175a3792c0a1f3d5a6935688e5",
+        "src/carr_library/search/vector_index.py": "e60e3f70935a1a598fa37825a732d0b3627d0d52a3e26e5e79520a4c90c912eb",
+        "src/carr_library/search_index_cli.py": "fc7d7026dd18167f846c2850aa99e7459de7183c1ff0092c1ac895a1b8343679",
+        "src/carr_library/security/__init__.py": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f",
+        "src/carr_library/security/__main__.py": "b8dac9de3fa02b02aa7fd1e44064c334aa6df1a91c80d9e5103be20b2ccd8c96",
+        "src/carr_library/security/_files.py": "a2c774fd0f3d716da03ac7336358ba23e9fbb8a0d08e03def7de0a2db34a991b",
+        "src/carr_library/security/anchors.py": "56219a0e7b5a88897fc508e137a224d6e4a22601433ccad6f7502e72e7c322cd",
+        "src/carr_library/security/boundary.py": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec",
+        "src/carr_library/security/controller.py": "aa8a75ed2e1a0358b0e781095366c8c8311c52ab29826d0f054bbb8a136a7dbb",
+        "src/carr_library/security/credentials.py": "4c5961bb5e012ea13fe7e2cdd38c9e9a088f4610cde4140ce38f8ecf67b01ff9",
+        "src/carr_library/security/entitlements.py": "d94c111f60e5b82c5ac932dd5aced6f41ae534694a3c5028a60931c46e8fe95b",
+        "src/carr_library/security/installation.py": "f36b52d91b776857e5ab5c56dd08da5a9784a38dfd88dc4832b9a53047ae64c5",
+        "src/carr_library/security/managed_installation.py": "cb2fc44f7f601ba83e34d36780014a7ba94e823ce6c7d7d0f5d437ad04521024",
+        "src/carr_library/security/refresh.py": "f5e1888af66e3c9e4c8ddd34896dcbcefe8cd530066dc0f514f42668f3611a79",
+        "src/carr_library/security/update_handoff.py": "2a362899daa4a69aba2fe41310d3b628406e78043da5f1b7580345de177da970",
+        "src/carr_library/security/update_host.py": "99422419372fc207b731b57bb6d460edc0a57b0244ac0d3c00141ac3df1e013a",
+        "src/carr_library/security/update_runtime.py": "24b100a660a1a8f486d1d7b2e67d78ea2789062fdad4cc648b68852828befee4",
+        "src/carr_library/security/updates.py": "1214febd0e4b34450e57e9d0707cdc1db928aca3ed197749315ccf6d6ba48777",
+        "src/carr_library/security/windows_registration.py": "fb1b15d9fb031e4260e66205bd79109901bdd830f91477f129f89f29f3bba1c5",
+        "src/carr_library/semantic.py": "bcd916b1d9e836315447c1c4f5f402855730f2aec2d5f99398731821890e89a5",
+        "src/carr_library/semantic_cache.py": "f4510c465736a45bedb29d6a2dcb0d65d1aa76da38e77019bcd359aae317b7f9",
+        "src/carr_library/storage/academic_schema.py": "5778ff82886c7346c1a17581e31cba59329fd0e38891d815d6e4287df03475b2",
+        "src/carr_library/storage/research_schema.py": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90",
+        "src/carr_library/storage/revisions.py": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9",
+        "src/carr_library/storage/schema_identity.py": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0",
+        "src/carr_library/streamed_import_cli.py": "aa43281149feaa80428f4f3fd24530caa610d3cec920518abef966f4d15df9ba",
+        "src/carr_library/sync/__init__.py": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9",
+        "src/carr_library/sync/archive.py": "3b91bfc5af07bb8de68b4961b11660d408fcb448874c4f4b63223a20995ca6bc",
+        "src/carr_library/sync/cli.py": "33e885b22b095857adfe3e194eebb6bca898b41f9b908575b293e8f50e0ba1d7",
+        "src/carr_library/sync/crypto.py": "14a79e2dde8d518e15b2e9763ceca3b43571c959cb97b962914bd22d1d706958",
+        "src/carr_library/sync/service.py": "f9e72095aefdf22be5b0d16611106d873d1d0e21e6ba3b82318c03fdd82d605e",
+        "src/carr_library/sync/vault.py": "73e88ae882eac51cf1f50f3f49827369fc0dd4686dab393c97cd7ef45bae3529",
+        "src/carr_library/transcription_backup.py": "a56e3b361c0370217b1a5827d4f380a50671aca0b435f894999c3932866dbccb",
+        "src/carr_library/transcription_cli.py": "75287144e4019bd9712a052d8dc07f68f6c5189a53b28b09987a0277dc7c91ee",
+        "src/carr_library/transcription_exports.py": "0b3902efef6f921384bc5177c29d863d5292523b17871dd4062ff139d2a719e0",
+        "src/carr_library/transcription_receipt.py": "f4227dbf32608c9d482d96849f4fcf828422a8164223ce22ab2b998c60230757",
+        "src/carr_library/transcription_remote.py": "cdce464bda0234786a8e12388a64f9075c41bf645b832b423713fb8fa64050bf",
+        "src/carr_library/transcription_remote_worker.py": "ba76c0a7f050523739369fad7004b23ab90eef9d93184c96f6992656cc463289",
+        "src/carr_library/transcription_service.py": "7746ec4af542c0ecbdfd2eb9e83a1391c4c6f0bb266d0c2f47dab5975e1da147",
+        "src/carr_library/transcription_state.py": "43f075c80a98857e6b26f11d83d456a4981d29cba9036eef3e86b80a655fdfaa",
+        "src/carr_library/translation_cli.py": "afbf789168aa87f8bf5b6b3c8fd06f6a0f938e6ca7b3ef677b1da0f5162219b8",
+        "src/carr_library/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/carr_library/ui/_vendor/wx_grid/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "src/carr_library/ui/_vendor/wx_grid/grid.py": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff",
+        "src/carr_library/ui/_vendor/wx_grid/model.py": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace",
+        "src/carr_library/ui/academic_actions.py": "fa95c067f2425938286e6b0907fe5a0bb86d5ef3bf68b1237b8b99c868bee82b",
+        "src/carr_library/ui/academic_library_dialog.py": "2fec97026863324983c3b7462bc754820c99ecf05e020d250ddc46341241fe3a",
+        "src/carr_library/ui/academic_tools.py": "e8de21a8ec80bcf74ab9aea9e8b54ce85a2dfdf715938b1af32f651ab56dc0ec",
+        "src/carr_library/ui/acquisition_dialog.py": "94f1160b0b9bf66124767514657a8723e32969866ae6ca1dc148dba06cfff9e5",
+        "src/carr_library/ui/advanced_search.py": "ada882820cd043b4a05027e1835f722afdff283700c4110380d3339a21144894",
+        "src/carr_library/ui/api_connections.py": "e46a5a4a11f10b78cfe8a94ca5706bd60d1b31b78c9d9cbefc15dc7f1b4958c0",
+        "src/carr_library/ui/assistant_dialog.py": "e6f2698eb896a2345c6fe9cbe1cbe841a9c23b0edfdf73569511d55e47eba00c",
+        "src/carr_library/ui/assistant_schedule.py": "974457db5483b92bd1ab6d3979ddcd5e01beab3636c66d7d906bbafc7d1263cf",
+        "src/carr_library/ui/assistant_templates.py": "008408c2ac2c0e0d4b131c90cdffccd7db3b94f911010c3deaac71aced41d937",
+        "src/carr_library/ui/audio_clips.py": "55f2a91f42629ab456a669743b9819943fc251530099cb7dfb757f214536c9d8",
+        "src/carr_library/ui/audio_effects.py": "f19047bc11a3fb7d2cde11cca8860061bb3ae0a7397202598460e6efa75011e2",
+        "src/carr_library/ui/audio_markers.py": "9d812632d7bf6843c093d829487256b8feb577a4839b112b78dd675bc6563720",
+        "src/carr_library/ui/audio_publication.py": "557c0f76cf0d285e029d6527c9759eb64c7f6171af5b57b725330681d6db87cd",
+        "src/carr_library/ui/audio_studio.py": "d5ea7388deb8e634eb44cca8658d090938fd132c48d1e817c0a02e260b858f03",
+        "src/carr_library/ui/backup_capacity.py": "1fa9ab3d2ee77921e23cbc34cc7a443fcb073a8ec0f0de6259a8d039fdc01e0f",
+        "src/carr_library/ui/bibliography_import.py": "26f7c6a47310f61517869361245728918527aab7b023fc9e8b76a572ab7b059c",
+        "src/carr_library/ui/book_batch_dialog.py": "32e4325b1482369e01ce808e425d1500bec43f1c713d54532ad1a389da831699",
+        "src/carr_library/ui/builtin_keyboard_commands.py": "cefc1920c5e91e1c0470f12677f00145965e873cd1f65211402f9c7df1cc99d0",
+        "src/carr_library/ui/catalog_insights_actions.py": "2915f31d6b0a47ba2b38e14ac85a485c5cd538fa4d2003749b25b901f62e7fd9",
+        "src/carr_library/ui/catalog_metadata_dialog.py": "98a97dabbd2a975f99962f0adef407b63a4a0be71a50af40601f3cb9b8f00f4f",
+        "src/carr_library/ui/catalog_panel.py": "d3400e37e02bfa2be96d55dd49feff13f39a49812b3d127bb1b743ce754b5901",
+        "src/carr_library/ui/catalog_quality.py": "67d975dc06aa1234a8bed491b6772ed40eb61b643f5aa33ba5d4073adbd6548c",
+        "src/carr_library/ui/catalog_tools_dialog.py": "e2ac9c25ce124322de6fca248676bd91f767a1c218835e6e65daa53b2529f2d2",
+        "src/carr_library/ui/citation_styles_dialog.py": "2dd3dda36d10298d0c67d266dd0655527d6ae83e884e898bf7ac2e9b1cd17722",
+        "src/carr_library/ui/command_registry.py": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015",
+        "src/carr_library/ui/desktop_app.py": "a1f5ce90f60eaf974c288673c0f617c61b5da226f72fc329e1bf676c188835bb",
+        "src/carr_library/ui/desktop_evidence_panel.py": "625b36c885e78f780f84de5cd784b6c06744d22d77da1b8ae879589949ca1f54",
+        "src/carr_library/ui/document_conversion.py": "b71d824edc40307c12b8f8ce0e1f7cf59672d20155138c448afdd2aa84e33bbd",
+        "src/carr_library/ui/ebook_actions.py": "296790427dfb6bb13dc4bc0cfcf625a27c07c91eb54e1fe95c95716f3fe1a4d3",
+        "src/carr_library/ui/ebook_dialog.py": "be3bd51b6b3396c5885e81f09c4b7ea898ad5dae04ee7363e884fc4edfa57550",
+        "src/carr_library/ui/ebook_model.py": "16306388106519e2955d141c2aa560fdb6912a436f456724fd86f56d7a4bffd9",
+        "src/carr_library/ui/ebook_reader.py": "73cddc9098dd49cee15ba14ed18fd2b64880ffa4423722afa4081141f6c21836",
+        "src/carr_library/ui/engine_settings.py": "b447d6995febcca419b9ebe0009803ae63b4fd4ea20cbcb6a2b1aae8cb5cf6a6",
+        "src/carr_library/ui/evidence_panel.py": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28",
+        "src/carr_library/ui/export_destination.py": "4f209c8495d377ee07246d2263f40a4292edc612b07576de53ed70bbea34a747",
+        "src/carr_library/ui/federated_search.py": "19dece43bf7d2d92d1cb7a205b953bedd57c2f1268d2934ae850fbddebe7be7c",
+        "src/carr_library/ui/google_oauth.py": "606e9ee364ec74c075722d672c51074b030605cfdf90d39c1db2f380ab58bdf4",
+        "src/carr_library/ui/import_center.py": "5c6f9f2fc0233ca0b050bcec23812a21674d38fc7a5f22b91330317d2217e43b",
+        "src/carr_library/ui/incremental_backup_dialog.py": "863ba7f0fcaba00c458e61c70a0378858bfbd66bc395f979453024db656da53f",
+        "src/carr_library/ui/keyboard_settings.py": "f47e2061c932e5532db7d81ed5c5035c3fdce2d3505f92a287dfff5427da8a9c",
+        "src/carr_library/ui/language_matrix.py": "11c03b1d113d63392fd13077815bccfe6a1546ee4c6767fa90222b82abee79d8",
+        "src/carr_library/ui/legacy_playlist.py": "d52d4c475672233a91ab7bd14a311b3ca253d782068ff8880c72437d2991f148",
+        "src/carr_library/ui/legacy_studio_import.py": "e839d9242e552eec696e89a7708bc850caee8afb8e9cf7a4a51d3fad82cad65e",
+        "src/carr_library/ui/legacy_transcription.py": "de86c128778c653f369afa1de131d9b3b2045e481c688bfad2d10f046a77d09a",
+        "src/carr_library/ui/literature_matrix.py": "7846ed848b55a8e32e0e9bdccf4a332b5d7153c02028123a3ffddff5969fcdfd",
+        "src/carr_library/ui/live_reading.py": "77a56ae4fbf40a7d051a3b49a7711caa52de7bffb59b5641aaca06dd75281316",
+        "src/carr_library/ui/media_conversion.py": "94af19b3222d2b7138194838570a46bd4d3a190928d39552c062bbe4fc783e2d",
+        "src/carr_library/ui/media_overlay_dialog.py": "88b38c56d43fe53026ff44f2c35a19ba1c45c084dc17c7a6b0c5e84b780e4243",
+        "src/carr_library/ui/narration_editor.py": "befefd4cc1199dbddb0b1209d7bac108e64f41bce3cab671e992b504423b4650",
+        "src/carr_library/ui/notebook_search.py": "9e512ccff6b03f3ec72d8617c0f33807b423aac415d3af81cb568079289be0b1",
+        "src/carr_library/ui/ocr_language_dialog.py": "90538031af32674e9bf8744dca1a9f2fa9138be5195d811328440da9b52a8ad4",
+        "src/carr_library/ui/ocr_model_manager.py": "e374e1bc04814d8e89c42aeb7533de780bcdb30a2c42330c8858d8ce9f36b32b",
+        "src/carr_library/ui/ocr_options.py": "b5624e876a1d59d3a57580cede25111e2849bd7235f3d74b77252474734c5b06",
+        "src/carr_library/ui/ocr_selection.py": "4772b44d438dc0e89d871013220c6098acfb45d66a808a95493ad382c2fc3647",
+        "src/carr_library/ui/operation_progress.py": "d8ccad0389614f4211c97fa6b48b96bb67889823e393b53737ef86290576cf2c",
+        "src/carr_library/ui/operations_dialog.py": "fa5e800bca8d86cd123832a3cce4a1ca7a302cb4fff8080e1a60fd4132bcb3c0",
+        "src/carr_library/ui/paced_reading.py": "7197417db7c342662271aa9e8898e2f1cc6168e6c7aa223c321b11604ce46444",
+        "src/carr_library/ui/page_context_dialog.py": "0323e7dd51907d18af376b15fb98e6007dc2e36dbdd357bf300d855c3a8bb5fa",
+        "src/carr_library/ui/paged_search_panel.py": "b6edd6417e0f91400703b8e8f4dfd9604ea7fcf4c0a72ea4c0467452bcb5bd9d",
+        "src/carr_library/ui/playback_controls.py": "156558dd3fa27f41e789ae9f15e63797be92bffe362dcf0527dea13eebf6e66e",
+        "src/carr_library/ui/playback_queue.py": "6564e0bea58b6e15736e444aff6353ba0e6af399aee6cbbca21b2d97ae642248",
+        "src/carr_library/ui/portable_sync.py": "3c560106c555420ae07600ab7d147c9cbd9e3fe4eaa1afe01ba846587bee1eb8",
+        "src/carr_library/ui/productivity.py": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab",
+        "src/carr_library/ui/query_manager.py": "d794b330547511666b69e51c3ff65591181325476163f269bee3d49af1c8dac3",
+        "src/carr_library/ui/reader_appearance.py": "27e2c29e280768fbec11bb5be328940ec86a6c6a16a1deaa070e2e24feeb4579",
+        "src/carr_library/ui/reading_desk.py": "14535e3a327fa2f39f71ccde78103abecfb3d080d7fa058db097cc3a7a2812fd",
+        "src/carr_library/ui/reading_import.py": "e27d79bd5b88161ef6710f39acc02ed6b23f43b957b270c89cb472e56c4aea21",
+        "src/carr_library/ui/reading_shortcuts.py": "63f445b7cbb2800570536c3e40dfe4b0cc07c05209af1fab4550eb73cae3b8fe",
+        "src/carr_library/ui/recording_dialog.py": "46ee9f56be139e8687c9a3f7b64782c2526c3228ac7cf912f7e36e9ef4d32f7b",
+        "src/carr_library/ui/research_actions.py": "0ad0ca89ede28ea12501173caafdcf2136c11849065e6a7dcfaddaea1edc36de",
+        "src/carr_library/ui/save_all.py": "c155eca917e2e17095445e5e87e088704ab8cc9bd3b91f1c66286211ba9aabe0",
+        "src/carr_library/ui/scope_bindings.py": "01d131256be5660b355f73b61d3839a199a80af1d3bc76289edff5cae82eb57e",
+        "src/carr_library/ui/scope_labels.py": "ed7e531a39e6888517d8b87b8d0b031af64b9d20a8165e560297200204ba4bc9",
+        "src/carr_library/ui/search_model.py": "d1f319d205a367f78133a2d91a0f166f1433ff638be3e4e6ab50d4daa267ed35",
+        "src/carr_library/ui/search_paging.py": "584afdfd43ef864d783b2b2c89bf838a8934d5e9d1df76b864ef26dd7a4888ca",
+        "src/carr_library/ui/search_panel.py": "000cd61454f012ba033ca5b2ea737c884ddbb727b4cb2bbbba49c4612002c17b",
+        "src/carr_library/ui/source_launch.py": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d",
+        "src/carr_library/ui/source_review.py": "f383f47ce12a8cd2caab657f33494322d9242ec7ef10a0b9d0cda0384b664185",
+        "src/carr_library/ui/speech_preparation.py": "ead6172f1974e0251c9d2d2a153d512c1f24fd82d18cb26469362986add36529",
+        "src/carr_library/ui/spellcheck_dialog.py": "b0e1b0c82a510f631add4ec1b5dfbfca16ff81cff4ce1ee77f4fa1514d03c72a",
+        "src/carr_library/ui/topic_panel.py": "babc00b200f0ac56d5fb14102f6fcdbf24fd931fa02fd96410a628a2ea98c9b9",
+        "src/carr_library/ui/transcription_dialog.py": "667c6a0e264026e6d5df83c8976c19071eb1d23159a2322f4305747525f71574",
+        "src/carr_library/ui/transcription_remote.py": "d0d9ef316cf984dd0e891bdb031dbc53ca780d3484421982906ad11ee4f355b1",
+        "src/carr_library/ui/translation_dialog.py": "95d375a61c93abef2f95024befefaef8165313b9466f393cbf37dadaa9383312",
+        "src/carr_library/ui/translation_sources.py": "91c9da7212b8e4b0927595db3a3965115d50ab0bba15eb3529e09e331f53cdae",
+        "src/carr_library/ui/trust_status.py": "9fb9a1d75ac0c80b2579fbe1af7c86256bcf3f93d945c9e3de94598a9d4f20bf",
+        "src/carr_library/ui/word_citations_dialog.py": "53cd4a257e7878cbef234c08f43db4965a992a69522a34ccb639796dc9dc84e6",
+        "src/carr_library/ui/workspace_shell.py": "139425432665ef162fb9e3cd0734cc327994997a3a753cc523364c62f4bdd5bf"
+      },
+      "pins": {
+        "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+        "scripts/calibre_conversion_acceptance.py": "497549f2aead724fc42231594578a6476e69a180",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "scripts/current_calibre_acceptance.py": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+        "scripts/prepare_current_selected_runtime.py": "bfbb67a112036703d8a20502e8e19b35dcdc1d5c",
+        "src/carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+        "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+        "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/catalog/intake.py": "6e363c7501a9803551046a01cee0024bf117cdc1",
+        "src/carr_library/conversion/__init__.py": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+        "src/carr_library/conversion/adapters.py": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd",
+        "src/carr_library/conversion/calibre.py": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+        "src/carr_library/conversion/capabilities.py": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+        "src/carr_library/conversion/models.py": "eedd0780c167f101b7493f0186fc406739c95f0e",
+        "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+        "src/carr_library/conversion/service.py": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+        "src/carr_library/conversion/worker.py": "f095f56ad5352730a81471235362f1fcd3d535b8",
+        "src/carr_library/data_paths.py": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+        "src/carr_library/extract/document_formats.py": "3e788c31efd61c2a1fae06a0f2b6a8849649e346",
+        "src/carr_library/extract/document_formats_text.py": "4ced9b1b5813b27d6b74db90a3ec3be6e89dece2",
+        "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+        "src/carr_library/extract/page_ocr.py": "59898013025d896862dbb14e3931ad88500a9014",
+        "src/carr_library/ingest/pipeline.py": "26a89507b7ba4dcb61a986753b17bd07a3a8591e",
+        "src/carr_library/ingest/worker.py": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/operations/__init__.py": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+        "src/carr_library/operations/_locks.py": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+        "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+        "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+        "src/carr_library/operations/models.py": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+        "tests/conversion/test_calibre_process_ownership.py": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+        "tests/conversion/test_calibre_selection.py": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+        "tests/conversion/test_selected_adapters.py": "0d07412d22bc535a2e3348045e9d023969a14a2b",
+        "tests/conversion/test_selected_adapters_native.py": "7a36325add9bcf8c5bd29258846b83f33037ce4b"
+      },
+      "required_functions": {
+        "tests/conversion/test_calibre_process_ownership.py": [
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner",
+          "test_process_observation_race_does_not_hide_other_read_errors",
+          "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit"
+        ],
+        "tests/conversion/test_calibre_selection.py": [
+          "test_core_selection_and_snapshot_bind_real_files_without_executing",
+          "test_legacy_extension_never_activates_an_implicit_runtime",
+          "test_selected_calibre_does_not_implicitly_admit_other_tools",
+          "test_incomplete_or_unbound_installation_is_refused_before_launch",
+          "test_queued_converter_selection_cannot_change_before_the_owned_worker",
+          "test_worker_refuses_modified_selected_inventory",
+          "test_false_format_header_is_refused_before_native_admission",
+          "test_fixed_plain_text_arguments_and_source_lineage_for_every_enabled_family",
+          "test_invalid_or_empty_converter_text_is_not_accepted",
+          "test_private_environment_does_not_inherit_user_plugins_python_hooks_or_secrets",
+          "test_worker_and_parent_publish_existing_reading_pair_with_exact_provenance",
+          "test_actual_parent_readers_remain_held_through_the_outer_worker",
+          "test_early_cancellation_never_admits_native_code",
+          "test_native_invocation_inherits_existing_owner_and_uses_fixed_binary_streams",
+          "test_fast_finished_child_cannot_bypass_diagnostic_byte_limit",
+          "test_expired_adapter_never_starts_another_native_child",
+          "test_existing_complete_staging_bounds_are_retained",
+          "test_actual_upstream_entrypoint_version_names_are_accepted",
+          "test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb",
+          "test_exact_upstream_version_attribution_preserves_single_line_provenance",
+          "test_unrecognized_version_output_is_refused_before_actual_conversion"
+        ],
+        "tests/conversion/test_selected_adapters.py": [
+          "test_document_extension_never_activates_an_implicit_converter",
+          "test_ocr_flag_requires_an_explicit_typed_model_choice",
+          "test_inventory_requires_explicit_selection_for_optional_native_adapters",
+          "test_additional_budgets_are_typed_and_bounded",
+          "test_all_headers_are_bounded_before_ocr_runtime_discovery",
+          "test_raster_header_must_match_extension_before_engine_execution",
+          "test_rtf_selected_executable_hash_is_rechecked_before_start",
+          "test_worker_refuses_unapproved_image_adapter_payload",
+          "test_unselected_converter_path_cannot_come_from_source_metadata",
+          "test_queued_conversion_cannot_adopt_a_changed_selected_converter"
+        ],
+        "tests/conversion/test_selected_adapters_native.py": [
+          "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+          "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+          "test_real_pandoc_output_limit_publishes_no_partial_copy",
+          "test_real_existing_ocr_bridge_reads_every_selected_image_frame",
+          "test_cancel_settles_existing_ocr_family_before_removing_its_private_files"
+        ]
+      },
+      "status": "PASS"
+    }
+  },
+  "job": {
+    "id": 141034702948,
+    "name": "Windows selected Calibre eight formats and Pandoc three native controls",
+    "head_sha": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T18:16:57Z",
+    "completed_at": "2026-11-28T18:19:28Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:16:57Z",
+        "completed_at": "2026-11-28T18:16:58Z"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:16:58Z",
+        "completed_at": "2026-11-28T18:17:06Z"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:17:06Z",
+        "completed_at": "2026-11-28T18:17:06Z"
+      },
+      {
+        "number": 4,
+        "name": "Require exact current sources and unchanged whole-module contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:17:06Z",
+        "completed_at": "2026-11-28T18:17:08Z"
+      },
+      {
+        "number": 5,
+        "name": "Install the exact current application and its test dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:17:08Z",
+        "completed_at": "2026-11-28T18:17:50Z"
+      },
+      {
+        "number": 6,
+        "name": "Require all three source whole modules and 104 cases",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:17:50Z",
+        "completed_at": "2026-11-28T18:18:12Z"
+      },
+      {
+        "number": 7,
+        "name": "Require all three isolated installed whole modules and 104 cases",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:18:12Z",
+        "completed_at": "2026-11-28T18:18:32Z"
+      },
+      {
+        "number": 8,
+        "name": "Acquire the exact public Calibre and Pandoc archives and four fixture inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:18:32Z",
+        "completed_at": "2026-11-28T18:18:46Z"
+      },
+      {
+        "number": 9,
+        "name": "Block every actual selected executable and Python before native work",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:18:46Z",
+        "completed_at": "2026-11-28T18:18:53Z"
+      },
+      {
+        "number": 10,
+        "name": "Require the three actual selected Pandoc controls with current source",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:18:53Z",
+        "completed_at": "2026-11-28T18:18:58Z"
+      },
+      {
+        "number": 11,
+        "name": "Require the same three actual Pandoc controls with isolated installed code",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:18:58Z",
+        "completed_at": "2026-11-28T18:19:02Z"
+      },
+      {
+        "number": 12,
+        "name": "Require all eight actual Calibre formats through the unchanged installed helper",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-28T18:19:02Z",
+        "completed_at": "2026-11-28T18:19:13Z"
+      },
+      {
+        "number": 13,
+        "name": "Require both complete contracts and every actual native receipt",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-11-28T18:19:13Z",
+        "completed_at": "2026-11-28T18:19:13Z"
+      },
+      {
+        "number": 14,
+        "name": "Read back policy, remove owned rules and restore original profiles",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:19:13Z",
+        "completed_at": "2026-11-28T18:19:23Z"
+      },
+      {
+        "number": 15,
+        "name": "Retain only bounded named text and JSON evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:19:23Z",
+        "completed_at": "2026-11-28T18:19:23Z"
+      },
+      {
+        "number": 16,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:19:23Z",
+        "completed_at": "2026-11-28T18:19:24Z"
+      },
+      {
+        "number": 31,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-11-28T18:19:24Z",
+        "completed_at": "2026-11-28T18:19:24Z"
+      },
+      {
+        "number": 32,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:19:24Z",
+        "completed_at": "2026-11-28T18:19:26Z"
+      },
+      {
+        "number": 33,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:19:26Z",
+        "completed_at": "2026-11-28T18:19:26Z"
+      }
+    ]
+  },
+  "log": {
+    "decoded_utf8": {
+      "sha256": "ccee91919e3e4c3f4ec47e2f36f29ae63c0a403c9d3a75b3d8eb95426d128dc3",
+      "bytes": 244186
+    },
+    "lines": 1599,
+    "only_fetched_after_closed": true
+  },
+  "ordinary": {
+    "source": {
+      "whole_modules": 3,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 556,
+          "mode": "source",
+          "result": "PASS",
+          "suite": "tests/conversion/test_calibre_selection.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 18.08
+        },
+        {
+          "line": 585,
+          "mode": "source",
+          "result": "PASS",
+          "suite": "tests/conversion/test_calibre_process_ownership.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.5
+        },
+        {
+          "line": 625,
+          "mode": "source",
+          "result": "PASS",
+          "suite": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.22
+        }
+      ]
+    },
+    "installed": {
+      "whole_modules": 3,
+      "passed": 104,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 735,
+          "mode": "installed",
+          "result": "PASS",
+          "suite": "tests/conversion/test_calibre_selection.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 15.84
+        },
+        {
+          "line": 765,
+          "mode": "installed",
+          "result": "PASS",
+          "suite": "tests/conversion/test_calibre_process_ownership.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.36
+        },
+        {
+          "line": 806,
+          "mode": "installed",
+          "result": "PASS",
+          "suite": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.99
+        }
+      ]
+    },
+    "independent_installed_identity": [
+      {
+        "line": 647,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 399 declared Python files"
+      },
+      {
+        "line": 737,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 399 declared Python files"
+      },
+      {
+        "line": 767,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 399 declared Python files"
+      },
+      {
+        "line": 1220,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 399 declared Python files"
+      }
+    ]
+  },
+  "pandoc": {
+    "source_and_installed": [
+      {
+        "line": 1063,
+        "value": {
+          "cases": 3,
+          "declared_python_count": 399,
+          "exact_nodes": [
+            "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+            "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+            "test_real_pandoc_output_limit_publishes_no_partial_copy"
+          ],
+          "installed_package_unchanged": true,
+          "junit_sha256": "5bdc27144444ad9c2678e9d0a76086a3660f304f81b760d9977aebb7f0307645",
+          "mode": "source",
+          "ocr": "SEPARATE_REQUIRED_MAIN_GATE",
+          "origins_sha256": "922695eec4b0daf92ebac207ce8c7e930eecf6f4c8202139174afa19e997df8d",
+          "passed": 3,
+          "pytest_exit": 0,
+          "qualification": "Exact selected Pandoc RTF controls only; no layout, language-quality or quotation authority.",
+          "schema": "carr-current-pandoc-native/1",
+          "source_unchanged": true,
+          "status": "PASS",
+          "whole_module_claim": false
+        }
+      },
+      {
+        "line": 1240,
+        "value": {
+          "cases": 3,
+          "declared_python_count": 399,
+          "exact_nodes": [
+            "test_real_selected_pandoc_rtf_keeps_original_and_bound_receipt",
+            "test_real_rtf_external_field_cannot_supply_unselected_local_content",
+            "test_real_pandoc_output_limit_publishes_no_partial_copy"
+          ],
+          "installed_package_unchanged": true,
+          "junit_sha256": "83426f10e9a95d8e46e8c3754102e59797614abefcb93765d4883616c9cc26ed",
+          "mode": "installed",
+          "ocr": "SEPARATE_REQUIRED_MAIN_GATE",
+          "origins_sha256": "af12d34f1ac6bdd47f9b75e6b7f01a20a5e06174a3e04389c4103031b36f0a94",
+          "passed": 3,
+          "pytest_exit": 0,
+          "qualification": "Exact selected Pandoc RTF controls only; no layout, language-quality or quotation authority.",
+          "schema": "carr-current-pandoc-native/1",
+          "source_unchanged": true,
+          "status": "PASS",
+          "whole_module_claim": false
+        }
+      }
+    ],
+    "native_cases_per_mode": 3,
+    "whole_module_claim": false
+  },
+  "runtime_acquisition": {
+    "line": 839,
+    "value": {
+      "schema": "carr-current-selected-runtime/1",
+      "status": "PASS",
+      "scope": "Pinned public CI acquisition only; conversion acceptance remains NOT_RUN.",
+      "runtimes": [
+        {
+          "name": "calibre",
+          "version": "9.19.0",
+          "upstream_commit": "d69ad111794cf2032264d2b02b3f9b9adfb139a2",
+          "filename": "calibre-64bit-9.19.0.msi",
+          "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.19.0/calibre-64bit-9.19.0.msi",
+          "bytes": 291713024,
+          "maximum_bytes": 314572800,
+          "sha256": "241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480",
+          "hash_authority": "official GitHub release asset digest",
+          "source": {
+            "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.19.0/calibre-9.19.0.tar.xz",
+            "bytes": 50527240,
+            "sha256": "15e4e4e30e16fed0c2aae8a59dd536cb90648b37789f50011bab1d1897796fff"
+          },
+          "license": "GPL-3.0; separate bundled component notices remain authoritative"
+        },
+        {
+          "name": "pandoc",
+          "version": "3.14",
+          "upstream_commit": "3dde36a9ddd68b8677397d9c59c891d9b8763b89",
+          "filename": "pandoc-3.14-windows-x86_64.zip",
+          "url": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+          "bytes": 43614099,
+          "maximum_bytes": 50331648,
+          "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+          "hash_authority": "official GitHub release asset digest",
+          "source": {
+            "git": "https://github.com/jgm/pandoc",
+            "commit": "3dde36a9ddd68b8677397d9c59c891d9b8763b89",
+            "tag": "3.14"
+          },
+          "license": "GPL-2.0-or-later; complete package notices remain authoritative"
+        }
+      ],
+      "fixtures": [
+        {
+          "name": "putty.chm",
+          "url": "https://raw.githubusercontent.com/mlocati/chm-lib/9c338155440c40e5830f9ed0d4892d041f22827c/test/samples/putty.chm",
+          "bytes": 271652,
+          "git_blob_sha1": "50f61159d1be597ce07bd4243aaa72210d605677",
+          "contains": [
+            "PuTTY",
+            "SSH"
+          ],
+          "classification": "public upstream compiled-help fixture; not synthetic",
+          "license_file": "putty.chm.LICENCE",
+          "license": "MIT permission for PuTTY software and associated documentation"
+        },
+        {
+          "name": "putty.chm.LICENCE",
+          "url": "https://raw.githubusercontent.com/mlocati/chm-lib/9c338155440c40e5830f9ed0d4892d041f22827c/test/samples/putty.chm.LICENCE",
+          "bytes": 1338,
+          "git_blob_sha1": "4beb2a98bb1c9811dc9383a504a267c4b917bb72"
+        },
+        {
+          "name": "djvulibre-book-en.djvu",
+          "url": "https://raw.githubusercontent.com/DjVuLibre/djvulibre/5fb9bfc934cb153ff9babe34073d0683dcab5d9a/doc/djvulibre-book-en.djvu",
+          "bytes": 428566,
+          "git_blob_sha1": "f54b9b01d4fd6ff9c85b96ded091c9dfd238772c",
+          "contains": [
+            "DjVu"
+          ],
+          "classification": "public upstream real DjVu document with an existing text layer; not OCR/synthetic/quality evidence",
+          "license_file": "djvulibre-COPYING",
+          "license": "Upstream GPL-2.0-or-later distribution; CI input only, no application or report-artifact redistribution"
+        },
+        {
+          "name": "djvulibre-COPYING",
+          "url": "https://raw.githubusercontent.com/DjVuLibre/djvulibre/5fb9bfc934cb153ff9babe34073d0683dcab5d9a/COPYING",
+          "bytes": 18092,
+          "git_blob_sha1": "d159169d1050894d3ea3b98e1c965c4058208fe1"
+        }
+      ],
+      "donor_lock_git_blob": "c5822c7ff56d5139da911ea153a8fdcd626d70dd",
+      "cleanup_helper_git_blob": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "root": "D:\\a\\_temp\\carr-current-selected-46163139557-1",
+      "root_identity": [
+        183745571,
+        562949953424040
+      ],
+      "downloads": "D:\\a\\_temp\\carr-current-selected-46163139557-1\\downloads",
+      "selected": {
+        "calibre": "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-convert.exe",
+        "pandoc": "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\pandoc\\pandoc-3.14\\pandoc.exe"
+      },
+      "inputs": {
+        "calibre-64bit-9.19.0.msi": {
+          "bytes": 291713024,
+          "sha256": "241193d5045bdcbc3e7ec000c22ede0b5da1fd2e91e83fa0b17f0e1f67174480"
+        },
+        "pandoc-3.14-windows-x86_64.zip": {
+          "bytes": 43614099,
+          "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b"
+        },
+        "putty.chm": {
+          "bytes": 271652,
+          "sha256": "317147468e9876d0465b3f1457b948e43911f3e713011d574fd325fab304ef34"
+        },
+        "putty.chm.LICENCE": {
+          "bytes": 1338,
+          "sha256": "5d44b6a254a82b188d16ac3000d3d4600bd48fe52cd4f1e3365bdfde7a0537cf"
+        },
+        "djvulibre-book-en.djvu": {
+          "bytes": 428566,
+          "sha256": "64dfdc4e7dc75f0b1be50e25b21a1c725136fc144a5beb9003ea74b8c1495933"
+        },
+        "djvulibre-COPYING": {
+          "bytes": 18092,
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        }
+      },
+      "executable_inventory": [
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\calibre-eject.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\calibre-file-dialog.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\cjpeg-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\cwebp-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\jpegtran-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\JXRDecApp-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\optipng-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdfinfo.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftohtml.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftoppm.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\pdftotext.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\app\\bin\\QtWebEngineProcess.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-complete.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-customize.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-debug.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-parallel.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-server.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre-smtp.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\calibredb.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-convert.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-device.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-edit.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-meta.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-polish.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-viewer.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\fetch-ebook-metadata.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrf2lrs.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrfviewer.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\lrs2lrf.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\markdown-calibre.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\calibre\\PFiles64\\Calibre2\\web2disk.exe",
+        "D:\\a\\_temp\\carr-current-selected-46163139557-1\\expanded\\pandoc\\pandoc-3.14\\pandoc.exe"
+      ],
+      "expanded_entries": 2322,
+      "expanded_bytes": 1210060081
+    }
+  },
+  "calibre": {
+    "summary": {
+      "line": 1356,
+      "value": {
+        "checks": 21,
+        "formats": 0,
+        "mode": "installed",
+        "report_sha256": "59c721879b9a5a767b5d28c9a3ac2cf30bd1c815003dce083e171f0a0fdaf9c0",
+        "result": "FAIL"
+      }
+    },
+    "failure": {
+      "line": 1357,
+      "value": {
+        "schema": "carr-current-calibre-acceptance/1",
+        "result": "FAIL",
+        "mode": "installed",
+        "stage": "calibre_eight",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "runtime_inputs_before",
+          "selected_core_before",
+          "actual_calibre_version",
+          "actual_pandoc_version",
+          "fixture_prc",
+          "fixture_mobi",
+          "fixture_azw",
+          "fixture_azw3",
+          "fixture_lit",
+          "fixture_tcr",
+          "fixture_chm",
+          "fixture_djvu",
+          "fixture_manifest",
+          "temporary_files_removed",
+          "selected_core_after",
+          "pandoc_after",
+          "runtime_inputs_after",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "The existing document reader could not produce a complete derivative. ValueError: The project directory does not exist.",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 795, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 771, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 672, in qualify\n    result = acceptance.qualify(calibre, manifest)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\calibre_conversion_acceptance.py\", line 93, in qualify\n    result = converter.extract(source, f'{index:02d}-reading.txt', broker=broker)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 142, in extract\n    return self._extract(source, output, cancelled=lease.cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 229, in _extract\n    raise ConversionError('The existing document reader could not produce a complete derivative. ' +\ncarr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ValueError: The project directory does not exist.\n",
+          "type": "ConversionError"
+        },
+        "cleanup_errors": null,
+        "verification_errors": null,
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version_calibre",
+            "pid": 5732,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version_pandoc",
+            "pid": 2660,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_mobi",
+            "pid": 5276,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_azw3",
+            "pid": 1964,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_lit",
+            "pid": 2864,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_tcr",
+            "pid": 7628,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "calibre_eight",
+            "pid": 1080,
+            "request_directory_removed": true,
+            "returncode": 2
+          }
+        ],
+        "leases": [
+          {
+            "cleanup_pending": false,
+            "id": "508ba03ca9b04bb1a5fb9abb2cb8836d",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "f76b3488a97f43068473a51ffcf46b74",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "d332c0fa6a2a4735a3235376215400dc",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "db417ecbe43249e989facb3b81ae30cf",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "2f520cc370ef4fe5a799aef599af76fe",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "e123710e1c9b401cbb5fdd93c669463c",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "c92d5ee42c9a481588978990dffbff0b",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          }
+        ],
+        "version_observations": {
+          "calibre": {
+            "stderr_bytes": 0,
+            "stderr_prefix_hex": "",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_bytes": 84,
+            "stdout_prefix_hex": "65626f6f6b2d636f6e766572742e657865202863616c6962726520392e31392e30290d0a437265617465642062793a204b6f76696420476f79616c203c6b6f766964406b6f766964676f79616c2e6e65743e0d0a",
+            "stdout_sha256": "1a1736b6eb33982cb77068c3fdb81550fbb2e5c4f0eb03480df5c7534752e55b"
+          },
+          "pandoc": {
+            "stderr_bytes": 0,
+            "stderr_prefix_hex": "",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_bytes": 349,
+            "stdout_prefix_hex": "70616e646f6320332e31340d0a46656174757265733a202b736572766572202b6c75610d0a536372697074696e6720656e67696e653a204c756120352e340d0a557365722064617461206469726563746f72793a20433a5c55736572735c72756e6e657261646d696e5c417070446174615c526f616d696e675c70616e646f630d0a436f707972696768742028432920323030362d32303235204a6f686e204d61634661726c616e652e205765623a202068747470733a2f2f70616e646f632e6f72670d0a54686973206973206672656520736f6674776172653b207365652074686520736f7572636520666f7220636f7079696e6720636f6e646974696f6e732e205468657265206973206e6f0d0a77617272616e74792c206e6f74206576656e20666f72206d65726368616e746162696c697479206f72206669746e65737320666f72206120706172746963756c617220707572706f73652e0d0a",
+            "stdout_sha256": "ff9d04e9428cf0bb8ddf5359cefa6ca3210e9b0cb602b93fe4317e60f86d8211"
+          }
+        },
+        "chm_failure_diagnostic": null,
+        "child_exit": 1,
+        "report_sha256": "59c721879b9a5a767b5d28c9a3ac2cf30bd1c815003dce083e171f0a0fdaf9c0"
+      }
+    },
+    "complete_formats": 0,
+    "observed_owners": 7,
+    "all_observed_handles_and_diagnostics_closed": true,
+    "observed_leases": 7,
+    "all_observed_leases_released": true,
+    "failed_parent_worker": {
+      "actual_job_and_process_handles_closed": true,
+      "constructed": true,
+      "diagnostic_streams_closed": true,
+      "phase": "calibre_eight",
+      "pid": 1080,
+      "request_directory_removed": true,
+      "returncode": 2
+    },
+    "chm_diagnostic": null,
+    "format_inference": {
+      "format": ".azw",
+      "basis": "The exact helper orders FORMATS beginning with .azw, writes that order into fixtures.json, and the exact acceptance loops rows in that order. There is only one observed calibre_eight parent worker before failure, and the report has zero completed formats. The bounded native-owner projection does not print its source argument; this format attribution is an inference from those exact immutable callers.",
+      "source_refs": [
+        "scripts/current_calibre_acceptance.py@3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+        "scripts/calibre_conversion_acceptance.py@497549f2aead724fc42231594578a6476e69a180"
+      ]
+    }
+  },
+  "postconditions": {
+    "observed_source_runtime_checks": [
+      "temporary_files_removed",
+      "selected_core_after",
+      "pandoc_after",
+      "runtime_inputs_after",
+      "source_modules_after",
+      "loaded_modules_after"
+    ],
+    "cleanup_errors": null,
+    "verification_errors": null,
+    "firewall_restore_step": {
+      "name": "Read back policy, remove owned rules and restore original profiles",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14,
+      "started_at": "2026-11-28T18:19:13Z",
+      "completed_at": "2026-11-28T18:19:23Z"
+    },
+    "gate_remained_failed": true
+  },
+  "bounded_source_analysis": {
+    "source_bindings": {
+      "src/carr_library/conversion/calibre.py": {
+        "git_blob": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+        "digest": {
+          "sha256": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703",
+          "bytes": 17264
+        }
+      },
+      "src/carr_library/conversion/service.py": {
+        "git_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+        "digest": {
+          "sha256": "e9b61782dba777ac1d718e8a574d694b99bbc5c53bd4b94528ecee7a64c4d9ca",
+          "bytes": 19620
+        }
+      },
+      "src/carr_library/conversion/office.py": {
+        "git_blob": "789b362329970564229bc9dc669c57059953c28a",
+        "digest": {
+          "sha256": "cfd82350b39671738663f528c445ff22054edbda9a09b968d242e093c9c8a873",
+          "bytes": 22617
+        }
+      },
+      "src/carr_library/audio/capture_process.py": {
+        "git_blob": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "digest": {
+          "sha256": "cd1376f3159ac4ec255c1e1d3a6a589d1df944458cc4d35c3c37eed7ca62469b",
+          "bytes": 18311
+        }
+      },
+      "src/carr_library/audio/jobs.py": {
+        "git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "digest": {
+          "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+          "bytes": 29504
+        }
+      },
+      "scripts/calibre_conversion_acceptance.py": {
+        "git_blob": "497549f2aead724fc42231594578a6476e69a180",
+        "digest": {
+          "sha256": "9237cd796f496059812ab8d421054b3cec9f4c4094f1ff8b0f0b900fd83441cd",
+          "bytes": 7505
+        }
+      },
+      "scripts/current_calibre_acceptance.py": {
+        "git_blob": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+        "digest": {
+          "sha256": "0e7743b3068f922729ceb12a02934f42a95bdd0764accb3bee3db38728b1489a",
+          "bytes": 42273
+        }
+      }
+    },
+    "findings": [
+      "The exact installed service wraps the child's bounded message after _invoke; the actual traceback does not expose the inner failing line.",
+      "Exact S Calibre _stage_usage delegates the current Office traversal without live=True, and Calibre's live loop calls that wrapper. Office defaults live=False; its own live loop uses live=True and performs an ordinary strict audit after wait. This is a concrete caller mismatch; causal attribution of this S failure remains qualified pending a deterministic current-source control.",
+      "Current T contains a separate reviewed CHM private-input guard and is not identical to S. No T conversion failure or PASS is inferred from this S result."
+    ],
+    "excerpts": [
+      {
+        "path": "src/carr_library/conversion/calibre.py",
+        "sha": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+        "first_line": 246,
+        "last_line": 288,
+        "text": "def _stage_usage(stage, maximum, deadline):\n    # Reuse the complete bounded no-follow traversal already used by Office.\n    from .office import _stage_usage as check\n    try:\n        check(stage, maximum, deadline)\n    except ConversionError as error:\n        raise ConversionError(str(error).replace('LibreOffice', 'Calibre')) from error\n\n\ndef _run(args, stage, deadline, *, environment, output=None, output_limit=0, stage_limit=PRIVATE_BYTES):\n    \"\"\"Private adapter child; inherit the existing ingest session / native Job.\n\n    The parent ConversionService holds the selected core until _invoke stops\n    every descendant, including a leader that exits while a helper remains.\n    This function deliberately never creates a new POSIX session.\n    \"\"\"\n    from .adapters import _remaining\n    with TemporaryFile() as stdout, TemporaryFile() as stderr:\n        _remaining(deadline)\n        _stage_usage(stage, stage_limit, deadline)\n        process = subprocess.Popen([str(arg) for arg in args], cwd=stage, env=environment,\n            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, shell=False,\n            start_new_session=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))\n        try:\n            while True:\n                _remaining(deadline)\n                if any(os.fstat(stream.fileno()).st_size > MAX_LOG_BYTES for stream in (stdout, stderr)):\n                    raise ConversionError('Selected Calibre diagnostics exceeded their byte budget.')\n                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:\n                    raise ConversionError('Selected Calibre output exceeded its text budget.')\n                _stage_usage(stage, stage_limit, deadline)\n                if process.poll() is not None:\n                    break\n                time.sleep(.02)\n            if process.returncode:\n                raise ConversionUnavailable('Selected Calibre could not convert this unprotected document (exit '\n                                            + str(process.returncode) + ').')\n            stdout.seek(0)\n            return stdout.read(MAX_LOG_BYTES), os.fstat(stderr.fileno()).st_size > 0\n        finally:\n            if process.poll() is None:\n                process.kill()\n            process.wait()"
+      },
+      {
+        "path": "src/carr_library/conversion/office.py",
+        "sha": "789b362329970564229bc9dc669c57059953c28a",
+        "first_line": 220,
+        "last_line": 264,
+        "text": "def _stage_directory(path, *, live=False):\n    \"\"\"Keep strict path checks; normalize only a proven live disappearance.\"\"\"\n    try:\n        return checked_directory(path)\n    except ValueError as error:\n        if (not live or type(error) is not ValueError\n                or error.args != ('The project directory does not exist.',)):\n            raise\n        selected = Path(path).absolute()\n        try:\n            selected.lstat()\n        except FileNotFoundError as missing:\n            # A missing child is harmless only below a currently safe ancestor.\n            # Do not turn permissions, links, files or a reappeared name into\n            # absence, and do not modify the strict pre/post native audits.\n            vanished = []\n            for ancestor in selected.parents:\n                try:\n                    ancestor.lstat()\n                except FileNotFoundError:\n                    continue\n                try:\n                    checked_directory(ancestor)\n                except ValueError as ancestor_error:\n                    if (type(ancestor_error) is not ValueError\n                            or ancestor_error.args != ('The project directory does not exist.',)):\n                        raise\n                    try:\n                        ancestor.lstat()\n                    except FileNotFoundError:\n                        vanished.append((ancestor, ancestor_error))\n                        continue\n                    raise\n                for removed, refusal in vanished:\n                    try:\n                        removed.lstat()\n                    except FileNotFoundError:\n                        continue\n                    raise refusal\n                try:\n                    selected.lstat()\n                except FileNotFoundError:\n                    raise missing from error\n                break\n        raise"
+      },
+      {
+        "path": "src/carr_library/conversion/office.py",
+        "sha": "789b362329970564229bc9dc669c57059953c28a",
+        "first_line": 303,
+        "last_line": 341,
+        "text": "def _stage_usage(stage, maximum, deadline, *, live=False):\n    \"\"\"Bound profile, intermediates and transient files without following links.\"\"\"\n    from .adapters import _remaining\n    root = checked_directory(stage)\n    before = root.stat()\n    pending, count, size = [(root, 0)], 0, 0\n    while pending:\n        directory, depth = pending.pop()\n        _remaining(deadline)\n        try:\n            with os.scandir(directory) as entries:\n                for entry in entries:\n                    _remaining(deadline)\n                    count += 1\n                    if count > MAX_STAGE_ENTRIES or depth > 16:\n                        raise ConversionError('Selected LibreOffice staging exceeds its entry budget.')\n                    try:\n                        info = entry.stat(follow_symlinks=False)\n                        if stat.S_ISDIR(info.st_mode):\n                            if depth >= 16:\n                                raise ConversionError('Selected LibreOffice staging exceeds its depth budget.')\n                            pending.append((_stage_directory(entry.path, live=live), depth + 1))\n                        else:\n                            info = _stage_file(entry.path, live=live)\n                            if info.st_nlink != 1:\n                                raise ConversionError('Selected LibreOffice staging contains an aliased file.')\n                            size += info.st_size\n                            if size > maximum:\n                                raise ConversionError('Selected LibreOffice staging exceeds its byte budget.')\n                    except FileNotFoundError:\n                        # The owned native child can remove its transient files.\n                        # Permission, enumeration and unsafe-path failures stay errors.\n                        continue\n        except FileNotFoundError:\n            if directory == root:\n                raise\n    after = checked_directory(root).stat()\n    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):\n        raise ConversionError('Private LibreOffice staging was replaced.')"
+      },
+      {
+        "path": "src/carr_library/conversion/office.py",
+        "sha": "789b362329970564229bc9dc669c57059953c28a",
+        "first_line": 353,
+        "last_line": 380,
+        "text": "    with TemporaryFile() as stdout, TemporaryFile() as stderr:\n        _remaining(deadline)\n        _stage_usage(stage, stage_limit, deadline)\n        process = subprocess.Popen([str(arg) for arg in args], cwd=stage, env=environment,\n            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, shell=False,\n            start_new_session=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))\n        try:\n            while True:\n                _remaining(deadline)\n                if any(os.fstat(stream.fileno()).st_size > 256 * 1024 for stream in (stdout, stderr)):\n                    raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')\n                if output is not None:\n                    try:\n                        info = _stage_file(output, live=True)\n                    except FileNotFoundError:\n                        pass\n                    else:\n                        if info.st_size > output_limit:\n                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')\n                _stage_usage(stage, stage_limit, deadline, live=True)\n                if process.poll() is not None:\n                    break\n                time.sleep(.02)\n            process.wait()\n            # The native writer has exited: retain the ordinary fresh path audit.\n            _stage_usage(stage, stage_limit, deadline)\n            if process.returncode:\n                raise ConversionUnavailable('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').')"
+      },
+      {
+        "path": "src/carr_library/conversion/service.py",
+        "sha": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+        "first_line": 211,
+        "last_line": 230,
+        "text": "            elif suffix in OFFICE_SUFFIXES:\n                message['adapter'] = dict(kind='libreoffice', runtime=self.office.snapshot(cancelled=cancelled))\n            elif suffix in CALIBRE_SUFFIXES:\n                message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))\n            with ExitStack() as readers:\n                if suffix in CALIBRE_SUFFIXES:\n                    # The current outer process owner settles the entire family\n                    # before these immutable source/core leases can be released.\n                    readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))\n                    readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))\n                result = _invoke(message, timeout=self.budget.timeout, cancelled=cancelled)\n            _check(cancelled)\n            if not isinstance(result, dict) or result.get('state') != 'complete':\n                state = result.get('state') if isinstance(result, dict) else None\n                if state == 'cancelled':\n                    raise InterruptedError('Document conversion stopped before publication.')\n                if state == 'timed_out':\n                    raise TimeoutError('Document conversion exceeded the selected time limit.')\n                raise ConversionError('The existing document reader could not produce a complete derivative. ' +\n                                      str(result.get('message', '') if isinstance(result, dict) else '')[:2000])"
+      },
+      {
+        "path": "src/carr_library/audio/jobs.py",
+        "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "first_line": 34,
+        "last_line": 55,
+        "text": "def checked_directory(path, *, create=False):\n    if str(path).startswith(('\\\\\\\\', '//')):\n        raise ValueError('Audio projects must use local paths, without network shares.')\n    path = Path(path).absolute()\n    if str(path).startswith(('\\\\\\\\', '//')) or any(':' in part for part in path.parts[1:]):\n        raise ValueError('Audio projects must use local paths, without network shares or alternate streams.')\n    for name in path.parts[1:]:\n        filename_component(name)\n    if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:\n        raise ValueError('Audio projects must use local paths, without mapped network drives.')\n    for parent in (*reversed(path.parents), path):\n        if parent.is_symlink():\n            raise ValueError('Audio project paths cannot contain symbolic links.')\n        if parent.exists() and getattr(parent.lstat(), 'st_file_attributes', 0) & 0x400:\n            raise ValueError('Audio project paths cannot contain reparse points.')\n        if parent.exists() and not parent.is_dir():\n            raise ValueError('Expected a project directory.')\n    if create:\n        path.mkdir(parents=True, exist_ok=True)\n    if not path.is_dir():\n        raise ValueError('The project directory does not exist.')\n    return path.resolve()"
+      },
+      {
+        "path": "scripts/current_calibre_acceptance.py",
+        "sha": "3e6e4ba181a3dc0729fe6ea790389ff9ffb4495a",
+        "first_line": 472,
+        "last_line": 487,
+        "text": "    manifest_rows, descriptions = [], []\n    for suffix in FORMATS:\n        path, needles, classification = rows[suffix]\n        raw, found = read_file(path, MAX_SOURCE_BYTES)\n        manifest_rows.append(dict(format=suffix, path=path.relative_to(inputs_root).as_posix(),\n                                  sha256=found['sha256'], contains=needles))\n        descriptions.append(dict(format=suffix, bytes=found['bytes'], sha256=found['sha256'],\n                                 classification=classification))\n    manifest = inputs_root / 'fixtures.json'\n    raw = (json.dumps(dict(schema='carr-calibre-fixtures/1', files=manifest_rows),\n                      ensure_ascii=True, sort_keys=True) + '\\n').encode('ascii')\n    require(len(raw) <= 64 * 1024, 'Fixture inventory exceeds the existing finite bound.')\n    write_new(manifest, raw)\n    report['fixtures'] = descriptions\n    report['checks'].append('fixture_manifest')\n    return manifest"
+      },
+      {
+        "path": "scripts/calibre_conversion_acceptance.py",
+        "sha": "497549f2aead724fc42231594578a6476e69a180",
+        "first_line": 77,
+        "last_line": 111,
+        "text": "def qualify(executable, manifest):\n    chosen = CalibreSelection.capture(executable)\n    selected = chosen.snapshot()\n    rows, manifest_hash = fixtures(manifest)\n    results, versions = [], set()\n    with TemporaryDirectory(prefix='carr-calibre-qualified-') as temporary:\n        stage = Path(temporary)\n        output, library = stage / 'reading', stage / 'library'\n        output.mkdir()\n        library.mkdir()\n        broker = ResourceBroker.for_app(library, limits=ResourceLimits(\n            cpu_slots=2, memory_bytes=3 * 1024**3, disk_bytes=512 * 1024**2,\n            min_free_disk_bytes=32 * 1024**2))\n        converter = ConversionService(output, input_roots=tuple(path for _, path in rows),\n                                      calibre=executable)\n        for index, (row, source) in enumerate(rows, 1):\n            result = converter.extract(source, f'{index:02d}-reading.txt', broker=broker)\n            if (result.report['source_sha256'] != row['sha256']\n                    or digest_file(source, max_bytes=64 * 1024**2) != row['sha256']\n                    or result.report['source_format'] != row['format']\n                    or result.report['engine'] != 'selected-calibre-' + row['format'][1:]\n                    or result.report['original_modified'] is not False\n                    or result.report['verified_for_quotation'] is not False):\n                raise AssertionError('Native conversion lost the selected fixture identity.')\n            with verified_reader(result.path) as stream:\n                raw = stream.read(32 * 1024**2 + 1)\n            if len(raw) > 32 * 1024**2:\n                raise AssertionError('Native text exceeded its fixed allowance.')\n            text = raw.decode('utf-8', 'strict')\n            if not all(needle in text for needle in row['contains']):\n                raise AssertionError('Native converted text failed an exact fixture assertion.')\n            version = result.report['segments'][0]['logical_locator']['converter']\n            versions.add(version)\n            results.append(dict(format=row['format'], source_sha256=row['sha256'],\n                                text_sha256=sha256(raw).hexdigest(), status='PASS'))"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15275093204,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3NTA5MzIwNA==",
+    "name": "carr-current-selected-conversion-5dd4e257bb67639da6fc178e66db3745bd609f97-1",
+    "size_in_bytes": 56198,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275093204",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275093204/zip",
+    "expired": false,
+    "digest": "sha256:88e8ff5865814cb1c49cffd7e5be4ce0c7c6e9a169bc74f57bb99e083eee0fd8",
+    "created_at": "2026-11-28T18:19:24Z",
+    "updated_at": "2026-11-28T18:19:24Z",
+    "expires_at": "2026-12-05T18:19:24Z",
+    "workflow_run": {
+      "id": 46163139557,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-selected-conversion-20261128-5a9e",
+      "head_sha": "5dd4e257bb67639da6fc178e66db3745bd609f97"
+    },
+    "upload_log": [
+      {
+        "line": 1576,
+        "text": "Uploaded bytes 56198"
+      },
+      {
+        "line": 1578,
+        "text": "SHA256 digest of uploaded artifact is 88e8ff5865814cb1c49cffd7e5be4ce0c7c6e9a169bc74f57bb99e083eee0fd8"
+      },
+      {
+        "line": 1580,
+        "text": "Artifact carr-current-selected-conversion-5dd4e257bb67639da6fc178e66db3745bd609f97-1 successfully finalized. Artifact ID 15275093204"
+      },
+      {
+        "line": 1581,
+        "text": "Artifact carr-current-selected-conversion-5dd4e257bb67639da6fc178e66db3745bd609f97-1 has been successfully uploaded! Final size is 56198 bytes. Artifact ID is 15275093204"
+      }
+    ],
+    "digest_matches_upload": true,
+    "binary_contents_downloaded": false
+  },
+  "qualification": [
+    "Overall selected conversion remains FAIL; ordinary104+104 and native Pandoc3+3 do not satisfy the required eight-format Calibre gate.",
+    "The actual failed parent worker returned2 and the helper returned1; no timeout or blind retry is introduced.",
+    "All seven observed owners/leases settled; this does not imply the unattempted remaining formats completed.",
+    "No CHM-malformed-file conclusion is drawn. The original R2 CHM-open failure remains separate evidence.",
+    "No arbitrary-document fidelity, scanned DjVu OCR, quotation authority, DRM removal, GUI/NVDA or physical device claim is made.",
+    "No source/ref mutation was performed for this receipt; Canonical and root own any separately reviewed source correction."
+  ]
+}

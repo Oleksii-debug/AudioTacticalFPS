@@ -89,16 +89,26 @@ def main(argv=None):
     if arguments and arguments[0] == 'assistant':
         from .assistant.cli import main as assistant_main
         return assistant_main(arguments[1:])
+    if arguments and arguments[0] == 'search-index':
+        from .search_index_cli import main as search_index_main
+        return search_index_main(arguments[1:])
     if arguments and arguments[0] == 'import-large':
         from .large_import_cli import main as large_main
         return large_main(arguments[1:])
     if arguments and arguments[0] == 'import-text':
         from .streamed_import_cli import main as streamed_main
         return streamed_main(arguments[1:])
+    if arguments and arguments[0] == 'prepare-update-host':
+        from .security.update_runtime import main as prepare_update_host_main
+        return prepare_update_host_main(arguments[1:])
     from . import __version__
     parser = argparse.ArgumentParser(description='Resonance — offline libraries, reading and audio')
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('--data-dir', type=Path, help='Private persistent data directory')
+    parser.add_argument('--update-configuration', type=Path,
+                        help='Explicit owner offline-update configuration or host-preparation recipe')
+    parser.add_argument('--update-configuration-sha256',
+                        help='Independently supplied SHA256 of that exact owner configuration')
     parser.add_argument('--self-test', action='store_true', help='Check an isolated synthetic library and exit')
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
@@ -158,6 +168,8 @@ def main(argv=None):
     from .audio_cli import add_audio_arguments, audio_requested, validate_audio_arguments, run_audio
     add_audio_arguments(parser)
     args = parser.parse_args(arguments)
+    if (args.update_configuration is None) != (args.update_configuration_sha256 is None):
+        parser.error('Supply both --update-configuration and its independent --update-configuration-sha256.')
     if args.backup_capacity_profile is not None and args.backup is None:
         parser.error('--backup-capacity-profile requires --backup.')
     ocr_operation = (args.list_ocr_models or args.install_ocr_models is not None
@@ -306,8 +318,16 @@ def main(argv=None):
         from .preferences import remember_directory
         desktop = wx.App(False)
         frame = DesktopFrame(app, remember_data_dir=remember_directory)
-        frame.Show()
-        desktop.MainLoop()
+        if args.update_configuration is not None:
+            try:
+                from .security.controller import configured_update_controller
+                frame.trust_controller = configured_update_controller(args.update_configuration,
+                    args.update_configuration_sha256, app)
+            except (ValueError, RuntimeError, OSError, ImportError) as error:
+                frame.report('Updates are unavailable for this explicit configuration: ' + str(error)
+                             + '\nReading, saving, export, backup and recovery remain available.')
+        from .ui.trust_status import run_update_aware_desktop
+        run_update_aware_desktop(desktop, frame)
         return 0
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         print(f'Research Library: {exc}', file=sys.stderr)

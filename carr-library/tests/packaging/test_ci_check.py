@@ -34,13 +34,19 @@ class CIEntrypointTests(unittest.TestCase):
             fixture.write_text(source, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
-            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+            # The runner relays raw pytest bytes. Bind only this private child
+            # tree's diagnostics; the outer test host keeps its native locale.
+            env['PYTHONIOENCODING'] = 'utf-8'
+            return subprocess.run(
+                [sys.executable, '-X', 'utf8', str(root / 'scripts' / SCRIPT.name), *suites],
+                cwd=root, env=env, capture_output=True, text=True,
+                encoding='utf-8', errors='strict', timeout=60)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
+        self.assertIn('Дослідження', result.stdout)
 
     def test_offline_gate_blocks_connections_and_name_resolution(self):
         source = '''import socket
@@ -370,7 +376,7 @@ def test_parallel_barrier():
         result = self.run_fixture('def test_ok(): assert True\n',
                                   '--allow-loopback', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        self.assertIn('limited to the three explicit planning/translation/signed-update HTTP fixtures', result.stdout)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest
@@ -401,7 +407,8 @@ def test_local_only():
             denied()
 """
         for path in ('tests/loopback/test_local_planning.py',
-                     'tests/loopback/test_translation_local_adapter.py'):
+                     'tests/loopback/test_translation_local_adapter.py',
+                     'tests/security/test_update_https.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

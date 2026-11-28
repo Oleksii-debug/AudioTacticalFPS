@@ -1,0 +1,185 @@
+{
+  "schema": "carr-current-marker-focused-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "source_component": "dd179e57c2f5529ee9b044d7477e8218e7174327",
+  "base": {
+    "head": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "tree": "880f518e35bb6ba2634bd95c2cf8e65e08d16abf"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+      "preimage": null,
+      "git_blob": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "sha256": "10e0c026e79decc954fd0610aa09533debc68e6cc663f98cf8a9c8fa99bf73d8",
+      "bytes": 25704,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-markers.yml",
+      "preimage": null,
+      "git_blob": "838d00cd44fd4f56526934a801d9ea07ecaedb2f",
+      "sha256": "c1e55cf9dfad3d3dd0c3579a0168b91c34df8505ff109cd57711b6a8a9f77378",
+      "bytes": 35496,
+      "readback_exact": true
+    }
+  ],
+  "inverses": "f1c8e2598d3fbc4f923b377ea32334be36890b3a",
+  "source_pins": {
+    "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+    "src/carr_library/audio/production.py": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+    "src/carr_library/audio/publishing.py": "226e840c0fda1d2d614f82c6c9632a373af0d984",
+    "src/carr_library/audio/effect_editing.py": "1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f",
+    "src/carr_library/audio/markers.py": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+    "src/carr_library/operations/admission.py": "b51a9718262b6c9a4053cf56e4568c73ee9dd5aa",
+    "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+    "src/carr_library/ui/audio_markers.py": "7197106f54b1c9944821c48572f60d3192e98470",
+    "src/carr_library/audio/backup.py": "4737a8abe42f52c46de876912e4c141db811e66c",
+    "src/carr_library/audio/managed.py": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+    "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+    "src/carr_library/audio/mastering.py": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+    "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+    "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+    "src/carr_library/reader/narration_text.py": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+    "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+    "src/carr_library/research/export_file.py": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+    "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+    "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+    "tests/audio/test_markers.py": "41a64967f03193f272879398ff91ba43d90acb5a",
+    "tests/ui/test_audio_markers.py": "11e3c73f41ae92b0462c27a7352ed079b2a60b09",
+    "tests/audio/test_marker_consumers.py": "65e84c8d7584bb417281a9ec159d54ea55c16faa",
+    "scripts/windows_marker_editor_smoke.py": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062"
+  },
+  "portable": {
+    "os": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "source_cases": 98,
+    "installed_cases": 98,
+    "suites": [
+      "tests/audio/test_markers.py",
+      "tests/ui/test_audio_markers.py"
+    ],
+    "whole_timeout_seconds": 600,
+    "jobs": 1,
+    "phase_minutes": 35,
+    "job_minutes": 110
+  },
+  "native": {
+    "os": "windows-2022",
+    "source_ffmpeg_cases": 29,
+    "installed_ffmpeg_cases": 29,
+    "suites": [
+      "tests/audio/test_marker_consumers.py"
+    ],
+    "whole_timeout_seconds": 600,
+    "jobs": 1,
+    "phase_minutes": 25,
+    "job_minutes": 125,
+    "probe_parent_seconds": 180,
+    "per_modal_seconds": 15,
+    "settlement_seconds": 5,
+    "forms": [
+      "add",
+      "edit",
+      "no-op",
+      "cancel",
+      "remove-no",
+      "remove-yes",
+      "restored"
+    ],
+    "required_checks": [
+      "add: owned named controls",
+      "add: exact native result",
+      "add: modal Destroy acknowledged",
+      "edit: owned named controls",
+      "edit: exact native result",
+      "edit: modal Destroy acknowledged",
+      "no-op: owned named controls",
+      "no-op: exact native result",
+      "no-op: modal Destroy acknowledged",
+      "cancel: owned named controls",
+      "cancel: exact native result",
+      "cancel: modal Destroy acknowledged",
+      "remove-no: owned named controls",
+      "remove-no: exact native result",
+      "remove-no: modal Destroy acknowledged",
+      "remove-yes: owned named controls",
+      "remove-yes: exact native result",
+      "remove-yes: modal Destroy acknowledged",
+      "restored: owned named controls",
+      "restored: exact native result",
+      "restored: modal Destroy acknowledged",
+      "invalid marker position retains modal",
+      "marker numeric field keeps native focus",
+      "remove-no: native question defaults to No",
+      "remove-no: explicit native answer",
+      "remove-yes: native question defaults to No",
+      "remove-yes: explicit native answer",
+      "saved baseline has no marker metadata",
+      "native add uses one saved draft revision",
+      "native edit retains marker identity and one revision",
+      "native no-op keeps saved bytes and history",
+      "native cancel keeps saved bytes and history",
+      "native No keeps saved bytes and history",
+      "native Yes removes only marker metadata",
+      "normal undo restores the saved marker",
+      "read-only backup verification preserves source project",
+      "complete library restore preserves marker plan and history",
+      "restored native form preserves selected marker",
+      "restored current draft undo and redo remain valid",
+      "parent Destroy event and HWND closure acknowledged"
+    ],
+    "required_check_count": 40,
+    "source_native_not_run": true,
+    "installed_native_required": true,
+    "complete_package_identity": "Existing current ci a384 INSTALLED_IDENTITY before/after the actual installed runpy probe; dynamic declared-source count",
+    "selected_runtime": "Exact existing Windows lock and prepare_ffmpeg_runtime; manifest/digest checked before and after.",
+    "qualifiers": {
+      "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+      "native_file_picker": "NOT_RUN",
+      "desktop_worker_dispatch": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "playback_device_acceptance": "NOT_RUN"
+    }
+  },
+  "receipts": {
+    "portable_per_os": [
+      "tested-commit.txt",
+      "tested-tree.txt",
+      "before-source.json",
+      "installed-packages.json",
+      "source.txt",
+      "installed.txt",
+      "verdict.json"
+    ],
+    "native": [
+      "tested-commit.txt",
+      "tested-tree.txt",
+      "before-source.json",
+      "installed-packages.json",
+      "source.txt",
+      "installed.txt",
+      "verdict.json",
+      "runtime-native.txt",
+      "ffmpeg-before.json",
+      "native-wx.txt"
+    ],
+    "retention_days": 7
+  },
+  "peers": {
+    "native": "544b5e9c0e211b22fa56a3f70d24a4ad29ff6490",
+    "workflow": "Root accepted exact838d successor in the coordination record; the two native pins were the only delta from1a3ed."
+  },
+  "root_followup": "Root owns the already reviewed clip-preview compatibility and two additional real preview cases. This component freezes the reviewed29-case consumer/838d baseline; root will derive the31-case selected-pin/count successor without changing native40 or portable98.",
+  "qualification": "No actual native/pytest/PCM/YAML parser execution is claimed. No refs were changed."
+}

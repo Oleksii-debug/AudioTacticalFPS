@@ -1,0 +1,208 @@
+{
+  "schema": "carr.root.ci-fixture-encoding-correction.v1",
+  "status": "REVIEWED_SOURCE_ACTUAL_PENDING",
+  "parent": {
+    "commit": "2856de32a2e463dd3a78864191512787af6242b9",
+    "tree": "347ee4e363d4e9438b73869072129e0f8c21f0da"
+  },
+  "component": "7d9b1ed3056682cdbb7da85e979e772fc94df2fb",
+  "independent_peer": "96ef2ca469b531134212ffbb6a41832224158a9f",
+  "actual_failure": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+  "paths": [
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "05af91504ff88781e01e7a004b54ec0f4d121991",
+      "after": "51135e16096a851bcca7cdfe020064f845310396",
+      "operations": [
+        {
+          "before": "            env = dict(os.environ)\n            env.update(extra_env or {})\n            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],\n                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)\n",
+          "after": "            env = dict(os.environ)\n            env.update(extra_env or {})\n            # The runner relays raw pytest bytes. Bind only this private child\n            # tree's diagnostics; the outer test host keeps its native locale.\n            env['PYTHONIOENCODING'] = 'utf-8'\n            return subprocess.run(\n                [sys.executable, '-X', 'utf8', str(root / 'scripts' / SCRIPT.name), *suites],\n                cwd=root, env=env, capture_output=True, text=True,\n                encoding='utf-8', errors='strict', timeout=60)\n",
+          "occurrences": 1
+        },
+        {
+          "before": "        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)\n",
+          "after": "        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)\n        self.assertIn('Дослідження', result.stdout)\n",
+          "occurrences": 1
+        }
+      ],
+      "before_digest": {
+        "bytes": 37870,
+        "sha256": "c7f219004783991ade31a69c7a78df9935d0b77165d6a3fd26428b3096642599"
+      },
+      "after_digest": {
+        "bytes": 38201,
+        "sha256": "9195594d6039cc825a69df8738ba0ffb5a9d1e9478f6e936937dee2f1adfbc6e"
+      },
+      "full_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-update-https.yml",
+      "before": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+      "after": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+      "operations": [
+        {
+          "before": "05af91504ff88781e01e7a004b54ec0f4d121991",
+          "after": "51135e16096a851bcca7cdfe020064f845310396",
+          "occurrences": 1
+        }
+      ],
+      "before_digest": {
+        "bytes": 28545,
+        "sha256": "144b4f5484c6b19a26f65b342f2764e243a52956265a5ea87d06b0fa79801248"
+      },
+      "after_digest": {
+        "bytes": 28545,
+        "sha256": "3786920c0837c9d0a674799cd72827ec94f09c24d6e02d903b970a60454e411f"
+      },
+      "full_forward_inverse": true
+    }
+  ],
+  "findings": [
+    "Actual Windows subprocess stdout decoding used cp1252 and failed on byte0x81; the reader thread then left stdout=None and strict CI fixture assertions failed. This is retained as598PASS34FAIL across both modes, with all32 TLS executionsPASS.",
+    "The fixture's direct child explicitly uses UTF-8; its private PYTHONIOENCODING environment is inherited by the source pytest descendants whose raw bytes the existing ci_check runner relays. The outer test process keeps its actual native locale.",
+    "Captured output is decoded explicitly as UTF-8 with strict errors. The positive fixture additionally requires the actual Ukrainian directory name. All93 original assertions,40 test methods,60-second fixture limit, strict skip/xfail/failure behavior and all other subprocess controls are preserved.",
+    "Only one fixture and its exact HTTPS pin change. No packaged source, runtime helper, workflow selector, global locale or timeout is changed."
+  ],
+  "closure": {
+    "paths": 2,
+    "operations": 3,
+    "scanned": 105,
+    "pins": 824,
+    "origins": 58,
+    "ordered_maps": 115,
+    "ordered_functions": 1469,
+    "errors": [],
+    "missing": []
+  },
+  "product_equivalence": {
+    "declared_python_files": 409,
+    "all_packaged_python_and_every_other_live_file_identical_to_X_except_the_two_listed_paths": true,
+    "source_commit_with_identical_packaged_code": "2856de32a2e463dd3a78864191512787af6242b9"
+  },
+  "affected_whole_consumers": [
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+      "mentions": [
+        {
+          "line": 57,
+          "text": "          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test [bounded long line]"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+      "mentions": [
+        {
+          "line": 693,
+          "text": "            'tests/packaging/test_ci_check.py',"
+        },
+        {
+          "line": 1768,
+          "text": "            tests/packaging/test_ci_check.py \\"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-update-https.yml",
+      "sha": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+      "mentions": [
+        {
+          "line": 62,
+          "text": "          pins = json.loads(r'''{\"src/carr_library/security/update_handoff.py\":\"c4bdef33df4ee91b7d7d7a367aa57fd40247d269\",\"src/carr_library/ [bounded long line]"
+        },
+        {
+          "line": 63,
+          "text": "          names = json.loads(r'''{\"tests/security/test_update_handoff.py\":[\"test_offline_handoff_reverifies_actual_signed_metadata_and_compl [bounded long line]"
+        },
+        {
+          "line": 116,
+          "text": "          python -B scripts/ci_check.py --jobs 1 tests/security/test_update_handoff.py tests/security/test_update_runtime.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_trusted_profile.py tests/packaging/test_native_checks.py tests/security/test_update_https_configuration.py tests/packaging/test_ci_check.py 2>&1 | tee canonical-update-https-results/source.txt || ordinary_status=$?"
+        },
+        {
+          "line": 128,
+          "text": "          python -I -B scripts/ci_check.py --installed --jobs 1 tests/security/test_update_handoff.py tests/security/test_update_runtime.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py tests/packaging/test_trusted_profile.py tests/packaging/test_native_checks.py tests/security/test_update_https_configuration.py tests/packaging/test_ci_check.py 2>&1 | tee canonical-update-https-results/installed.txt || ordinary_status=$?"
+        },
+        {
+          "line": 142,
+          "text": "          expected = json.loads(r'''{\"tests/security/test_update_handoff.py\":53,\"tests/security/test_update_runtime.py\":40,\"tests/security/test_update_controller_actions.py\":15,\"tests/security/test_update_ui.py\":16,\"tests/packaging/test_trusted_profile.py\":26,\"tests/packaging/test_native_checks.py\":70,\"tests/security/test_update_https_configuration.py\":40,\"tests/packaging/test_ci_check.py\":40}''')"
+        }
+      ]
+    }
+  ],
+  "execution_plan": {
+    "advance_refs": [
+      {
+        "branch": "carr/canonical-fixes-20261128-5a9e",
+        "expected": "2856de32a2e463dd3a78864191512787af6242b9"
+      },
+      {
+        "branch": "carr/ci-canonical-update-https-20261128-5a9e",
+        "expected": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      },
+      {
+        "branch": "carr/v3-acceptance-current-20261128-5a9e",
+        "expected": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      }
+    ],
+    "focused": "HTTPS316 per source/installed mode on both OS; V3 complete source/installed/explicit-loopback contracts on both OS.",
+    "automatic_PR": "The unchanged seven PR workflows trigger. They retain their exact successor checkout and must finish their required actual acceptance.",
+    "retain_other_current_runs": "X voice/OAuth/STT/portableApply/nativeApply, W selected/interface, V OCR and unaffected T scopes continue. Their actual checkout remains explicit; identical packaged source does not relabel an execution.",
+    "current_409_source_map_identical_to_X": true
+  },
+  "primary_references": [
+    {
+      "url": "https://docs.python.org/3.11/library/subprocess.html",
+      "scope": "Explicit text encoding/errors and per-child env contract."
+    },
+    {
+      "url": "https://docs.python.org/3.11/using/cmdline.html",
+      "scope": "-X utf8; PYTHONIOENCODING applies to redirected files and pipes; isolated host -I ignores PYTHON environment controls."
+    }
+  ],
+  "evidence_branch": {
+    "commit": "34437aeaad09fe6ecb76f5b9a8749193b5a551ae",
+    "scope": "Closed post-X results are separately retained without changing the tested source branches."
+  },
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/y-encoding-component.json",
+      "sha": "b2c306443de92d8a3eda3b8aa4cf7ad8368db8ca",
+      "bytes": 13037,
+      "sha256": "ef190867f6995f9caea2ce86b48bb36c68e47b59d39a9501b2be2226804d920c",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/y-encoding-component-final.json",
+      "sha": "7d9b1ed3056682cdbb7da85e979e772fc94df2fb",
+      "bytes": 13336,
+      "sha256": "ad4b2591970c4afe0b76a019a53f03a43a4ec756c96a2b5bee4b16d460d1a951",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/y-encoding-peer.json",
+      "sha": "96ef2ca469b531134212ffbb6a41832224158a9f",
+      "bytes": 4678,
+      "sha256": "9f07cb68dde12e2948c03a772d1452caa4d5cbc24d2e33554140e7c13a0edc45",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-https-windows-closed-failure.json",
+      "sha": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+      "bytes": 34013,
+      "sha256": "c1eaa5911e6e3e04cc111fc02de43d0328b1d025ea0699111f1886ad7e201f0c",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-https-windows-failure-141078866194.txt",
+      "sha": "efc723ccf14e46c6c1c8c32e2e5cb1c888cbb970",
+      "bytes": 419807,
+      "sha256": "c9f274b63a1ea6600e37d1a7804f5edd6702c4e779b17b3fe657bfc523f0cb8e",
+      "kind": "reviewed_correction_or_closed_failure"
+    }
+  ],
+  "runtime": "NOT_RUN_FOR_THIS_CORRECTION",
+  "merge": false,
+  "release": false
+}

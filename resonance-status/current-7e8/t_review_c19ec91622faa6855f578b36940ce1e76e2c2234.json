@@ -1,0 +1,46 @@
+{
+  "schema": "carr.current-ocr-packaging-documentation-integration/1",
+  "status": "STATIC_REVIEWED_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/docs/TRUSTED_PROFILE_PACKAGING.md",
+      "operations": [
+        {
+          "before": "It binds the current core lock, trusted lock, dependency review, generic builder and offline verifier to their reviewed source identities. It requires the exact 17 core and six trusted dependencies with three compatible overlaps: 20 dependency wheels plus one original application wheel. The sealed install lock, SBOM, source receipt, Windows wheel hashes and retained license members must agree.",
+          "after": "It binds the current core lock, trusted lock, dependency review, generic builder and offline verifier to their reviewed source identities. The current target requires exactly 18 core and six trusted dependencies with three compatible overlaps: 21 dependency wheels plus one original application wheel. The additional core component is the reviewed `py3langid==0.4.0` OCR language detector. The sealed install lock, SBOM, source receipt, Windows wheel hashes and retained license members must agree. An immutable older baseline keeps its own 17-core/20-dependency inventory and its own source-bound adapter; the current target's counts are not imposed on that baseline."
+        }
+      ],
+      "before": "9e71b4d4ffb62912719fd02dd248957bc00be71a",
+      "after": "be165651fbe616261a40f12ec3a98af56cbf30b5",
+      "bytes": 3328,
+      "sha256": "0200e496a31dfb91c86e97a610071286a78533213ab5a9f5ae771b14171a44d1",
+      "full_forward_inverse": true
+    },
+    {
+      "path": "carr-library/packaging/CI_ENTRYPOINT.md",
+      "operations": [
+        {
+          "before": "The reconciled source uses `0.2.0.dev3` in pyproject, the package version,\nand the root associations of both runtime SBOMs. It succeeds the current dev1\nand parallel canonical dev2 identifiers without presenting the union as a\nreleased or signed product. CycloneDX document revisions advance from 3 to 4;\nthe existing serial numbers and original dependency-generation timestamps are\nretained. Dependency components, hashes, licenses and graph edges are unchanged\napart from the root-reference spelling. This is not a claim of a new uv export.",
+          "after": "The reconciled source uses `0.2.0.dev3` in pyproject, the package version,\nand the root associations of both runtime SBOMs. It succeeds the earlier dev1\nand parallel canonical dev2 identifiers without presenting the union as a\nreleased or signed product. That version-only reconciliation advanced the\nCycloneDX document revisions from 3 to 4 while preserving the dependency graph.\nThe subsequent reviewed automatic-OCR addition advances those revisions to 5\nand adds `py3langid==0.4.0`, its exact wheel/model provenance, its existing NumPy\ndependency edge and its application-root edge. The existing serial numbers and\noriginal dependency-generation timestamps remain. This is not a new uv export."
+        },
+        {
+          "before": "The 17- and 53-dependency locks and FULL FFmpeg 9.1 source lock remain byte-exact.\nRegression tests compare those complete input files and reconstruct the previous\nSBOM bytes after removing only the reviewed root/revision edits. Setup derives\nthe displayed version from its actual sealed wheel. Existing dev1/dev2 artifacts\nkeep their original receipts; no old result is relabelled as dev3 qualification.\nThe exact commit, tree, wheel, bundle and setup hashes still distinguish builds\nthat share a development version.",
+          "after": "The current 18- and 54-dependency locks include that single reviewed detector\naddition; the FULL FFmpeg 9.1 source lock remains byte-exact. Regression tests\nbind the complete current input files and preserve the historical SBOM proof\nby reversing the exact reviewed detector addition before the earlier\nroot/revision edits. Setup derives the displayed version from its actual sealed\nwheel. Existing dev1/dev2 artifacts keep their original receipts; no old result\nis relabelled as dev3 qualification. Exact commit, tree, wheel, bundle and setup\nhashes distinguish builds that share a development version."
+        },
+        {
+          "before": "The current base Windows profile contains 17 pinned dependencies; the semantic\nprofile contains 53. Their matching CycloneDX files retain the admitted\ndependency names, versions, hashes, licenses and dependency graph. Optional",
+          "after": "The current base Windows profile contains 18 pinned dependencies; the semantic\nprofile contains 54. Their matching CycloneDX files bind the admitted dependency\nnames, versions, hashes, licenses and dependency graph, including the reviewed\nOCR language detector. Optional"
+        }
+      ],
+      "before": "4f2fd8788a379a27588e1586110b483cb5c1409e",
+      "after": "231f22af86b6b4d7999d0d74bcb74ba0bfa81d8b",
+      "bytes": 9239,
+      "sha256": "0e19aeb7334c2320c8e8b5ba200f3ade524612857ce36750d3de999ccaf53897",
+      "full_forward_inverse": true
+    }
+  ],
+  "source_component": "2188fb32810649be7e326d9f03edaba9e11d1900",
+  "source_peer": "2026f207ce2a65bb750b19ac6ea7261f7fcd085f",
+  "basis": "Current exact18/54 lock+SBOM graph and21 trusted union; immutable historical baseline is unchanged. Existing source-wheel historical proof correction is being reviewed separately.",
+  "qualifications": "No current runtime execution or release asserted."
+}

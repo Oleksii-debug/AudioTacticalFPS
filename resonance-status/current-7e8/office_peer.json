@@ -1,0 +1,160 @@
+{
+  "schema": "carr-independent-canonical-office-api-peer/1",
+  "reviewer": "locate_project",
+  "reviewed_at_utc": "2026-11-28 11:30:34 UTC",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "scope": "Current canonical Office live-metadata source and appended regression fixture/API seam. No old selected-adapter, process, speech or runtime stack is restored.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/conversion/office.py",
+      "before": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+      "after": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d",
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_line": 220,
+          "new_line": 220,
+          "removed": [
+            "def _stage_usage(stage, maximum, deadline):"
+          ],
+          "added": [
+            "def _stage_file(path, *, live=False):",
+            "    \"\"\"Inspect owned staging without opening a live Windows writer for data.\"\"\"",
+            "    if not live or os.name != 'nt':",
+            "        return regular_file(path)",
+            "    from ..audio.jobs import _windows_descriptor",
+            "    from ..audio.paths import filename_component",
+            "",
+            "    result = Path(path).absolute()",
+            "    filename_component(result.name)",
+            "    parent = checked_directory(result.parent)",
+            "    before = parent.stat()",
+            "    text = str(result)",
+            "    if not text.startswith('\\\\\\\\?\\\\'):",
+            "        text = '\\\\\\\\?\\\\' + text",
+            "    # Reuse the existing noninheritable, OPEN_REPARSE_POINT descriptor owner.",
+            "    # Zero desired access observes metadata; it never reads or writes data.",
+            "    descriptor = _windows_descriptor(text, 0, share=0x7)",
+            "    try:",
+            "        info = os.fstat(descriptor)",
+            "    finally:",
+            "        os.close(descriptor)",
+            "    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1",
+            "            or getattr(info, 'st_file_attributes', 0) & 0x400):",
+            "        raise ValueError('The file must be regular and must not have links or reparse points.')",
+            "    after = checked_directory(result.parent).stat()",
+            "    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):",
+            "        raise ConversionError('Private LibreOffice staging parent was replaced.')",
+            "    return info",
+            "",
+            "",
+            "def _stage_usage(stage, maximum, deadline, *, live=False):"
+          ]
+        },
+        {
+          "old_line": 243,
+          "new_line": 273,
+          "removed": [
+            "                            info = regular_file(entry.path)"
+          ],
+          "added": [
+            "                            info = _stage_file(entry.path, live=live)"
+          ]
+        },
+        {
+          "old_line": 281,
+          "new_line": 311,
+          "removed": [
+            "                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:",
+            "                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+            "                _stage_usage(stage, stage_limit, deadline)"
+          ],
+          "added": [
+            "                if output is not None:",
+            "                    try:",
+            "                        info = _stage_file(output, live=True)",
+            "                    except FileNotFoundError:",
+            "                        pass",
+            "                    else:",
+            "                        if info.st_size > output_limit:",
+            "                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+            "                _stage_usage(stage, stage_limit, deadline, live=True)"
+          ]
+        },
+        {
+          "old_line": 287,
+          "new_line": 323,
+          "removed": [],
+          "added": [
+            "            process.wait()",
+            "            # The native writer has exited: retain the ordinary fresh path audit.",
+            "            _stage_usage(stage, stage_limit, deadline)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_selection.py",
+      "before": "9ce6ac8f01821fe315f39c4a99d3cc80f89e1812",
+      "after": "e25cb03ddbe31543b99e7af2baadb46dc31477c8",
+      "inverse_exact": true,
+      "old_file_is_exact_prefix": true,
+      "old_function_count": 9,
+      "new_function_count": 15,
+      "old_case_count": 22,
+      "new_case_count": 38,
+      "appended_function_cases": {
+        "test_live_office_staging_observes_actual_held_files_without_cached_size": 2,
+        "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals": 3,
+        "test_live_office_metadata_errors_propagate_once_and_close_owned_handles": 2,
+        "test_live_office_staging_rechecks_actual_root_and_parent_identity": 1,
+        "test_live_office_staging_keeps_existing_finite_budgets": 4,
+        "test_office_run_retains_strict_audit_after_actual_native_child_exit": 4
+      }
+    }
+  ],
+  "current_api_sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "read": "checked_directory, regular_file, _windows_descriptor, verified_reader ownership and noninheritability"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "sha": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "read": "filename_component local/device/stream/Unicode refusal"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "sha": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd",
+      "read": "current deadline and selected-adapter API"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "read": "existing shared stream_change_time only; no duplicate descriptor owner added"
+    }
+  ],
+  "findings": [
+    "Only four Office hunks: a live metadata helper through current audio.jobs._windows_descriptor; live staging and output metadata reads; real process.wait plus unchanged ordinary strict path audit before result delivery. Default/POSIX helper continues current regular_file route.",
+    "Current _windows_descriptor opens OPEN_EXISTING/OPEN_REPARSE_POINT with requested access zero/share seven, adopts one descriptor, sets it noninheritable, and owns error closure. _stage_file closes its actual descriptor in finally and checks ordinary type/link/reparse and parent identity; it never reads content.",
+    "The original 22-case/9-function test file is byte-identical prefix. Six appended functions expand to16 cases; total38/15. No skip/xfail, old assertion removal, companion, selector split or budget change.",
+    "Actual exclusive Windows writer uses share zero and requires a new data-read handle to fail; DELETE_ON_CLOSE uses read/write sharing. Both cases test fresh3-to8-byte metadata growth and exact quota refusal.",
+    "Current POSIX regular_file reports a hardlink's metadata rather than rejecting it; the adapted test truthfully observes nlink2 then requires the actual staging boundary to refuse it. Junction/symlink/type/parent controls remain real.",
+    "Adoption/fstat injected exceptions preserve the identical original object; real native handle closure is checked by GetHandleInformation/ERROR_INVALID_HANDLE, and the real owned fd is noninheritable at fstat.",
+    "Root/parent rename controls allow only the exact actual Windows WinError5 object from that rename, with unchanged original identity/bytes and absent destination; successful replacement still requires the precise current ConversionError. The metadata handle closes on either parent outcome.",
+    "Four actual-child controls use canonical DEVNULL and its two owned diagnostic streams. Both prelaunch and post-exit strict audits are observed, final alias/growth/lookup refusals remain, and actual child exit plus both closed streams are required. Existing final kill/wait behavior remains unchanged."
+  ],
+  "execution": {
+    "source_tests": "NOT_RUN",
+    "windows_native": "NOT_RUN",
+    "libreoffice_fidelity": "NOT_QUALIFIED",
+    "old_H_failure_repaired_on_current_canonical": "NOT_YET_ESTABLISHED"
+  },
+  "limits": "Static source/API review only. The observed H failure is a donor cause; current canonical exact-source/installed execution is still required. Broader reconciliation and release/merge acceptance remain separate."
+}

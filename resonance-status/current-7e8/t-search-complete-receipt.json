@@ -1,0 +1,184 @@
+{
+  "schema": "carr-canonical-search-complete-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-search.yml",
+    "workflow_git_blob": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+    "declared_python_files": 409
+  },
+  "run_id": 46177359572,
+  "ordinary": {
+    "linux": {
+      "job_id": 141078972439,
+      "source_passed": 187,
+      "installed_passed": 187,
+      "receipt": "938e8af21924ba209dd6401afe1c206473cd581a"
+    },
+    "windows": {
+      "job_id": 141078972672,
+      "source_passed": 187,
+      "installed_passed": 187,
+      "receipt": "906b69719a5ea1baab3932a4060b7a1f8bc5863e"
+    },
+    "failed": 0,
+    "skipped": 0,
+    "total_passed": 748
+  },
+  "approved_model": {
+    "job_id": 141078972739,
+    "source_passed": 1,
+    "installed_passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "receipt": "623189e0cec3520498a78dfaca497794abaec74e",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "total_passed": 2
+  },
+  "all_tests": {
+    "whole_children": 26,
+    "passed": 750,
+    "failed": 0,
+    "skipped": 0
+  },
+  "numeric": {
+    "cases_per_os": 4,
+    "total_cases": 8,
+    "all_recall_at_k": 1,
+    "linux_cases": [
+      {
+        "build_seconds": 0.023232876999998098,
+        "case": "normal-1024",
+        "case_process_peak_rss_bytes": 31973376,
+        "count": 1024,
+        "cutoff_tie": false,
+        "database_bytes": 1642496,
+        "max_distance_error": 3.034342810348534e-8,
+        "native_scan_peak_rss_bytes": 31887360,
+        "native_scan_seconds": 0.008302064999980985,
+        "owner_query_seconds": 0.06205588599999601,
+        "pool_sha256": "f9a47c94c078024542f99dc65be02c3715ec8a92d531e6aff447772b7ec649ce",
+        "recall_at_k": 1,
+        "reference_seconds": 0.031519320000001017
+      },
+      {
+        "build_seconds": 0.13697258999999917,
+        "case": "normal-8192",
+        "case_process_peak_rss_bytes": 45039616,
+        "count": 8192,
+        "cutoff_tie": false,
+        "database_bytes": 13008896,
+        "max_distance_error": 2.712534252768961e-8,
+        "native_scan_peak_rss_bytes": 45039616,
+        "native_scan_seconds": 0.015226556999976992,
+        "owner_query_seconds": 0.08274402800000757,
+        "pool_sha256": "96e178c23c50927f65b31f66e64bf768dfad3f9810ef558cd430a354eb6d3f89",
+        "recall_at_k": 1,
+        "reference_seconds": 0.255630090000011
+      },
+      {
+        "build_seconds": 0.5385025869999822,
+        "case": "normal-32768",
+        "case_process_peak_rss_bytes": 85573632,
+        "count": 32768,
+        "cutoff_tie": false,
+        "database_bytes": 52068352,
+        "max_distance_error": 2.4948060950436002e-8,
+        "native_scan_peak_rss_bytes": 85442560,
+        "native_scan_seconds": 0.03729589999997529,
+        "owner_query_seconds": 0.10307034599998133,
+        "pool_sha256": "c93caecf7d301dc398149341c207e6d16cbf5edb236917fce7be161246fe61d7",
+        "recall_at_k": 1,
+        "reference_seconds": 1.0265314239999839
+      },
+      {
+        "build_seconds": 0.07261480500000062,
+        "case": "ties-4097",
+        "case_process_peak_rss_bytes": 39026688,
+        "count": 4097,
+        "cutoff_tie": true,
+        "database_bytes": 8097792,
+        "max_distance_error": 6.730586865622001e-9,
+        "native_scan_peak_rss_bytes": 39026688,
+        "native_scan_seconds": 0.037552891999979465,
+        "owner_query_seconds": 0.10258731499999385,
+        "pool_sha256": "15068bbb36590629043b627ad33ced13cffb35efac9839c44d884409f72aa6c1",
+        "recall_at_k": 1,
+        "reference_seconds": 0.1264649709999901
+      }
+    ],
+    "windows_cases": [
+      {
+        "build_seconds": 0.17007540000008703,
+        "case": "normal-1024",
+        "case_process_peak_rss_bytes": 29786112,
+        "count": 1024,
+        "cutoff_tie": false,
+        "database_bytes": 1642496,
+        "max_distance_error": 3.034342810348534e-8,
+        "native_scan_peak_rss_bytes": 26824704,
+        "native_scan_seconds": 0.04823470000008001,
+        "owner_query_seconds": 0.17643490000000384,
+        "pool_sha256": "f9a47c94c078024542f99dc65be02c3715ec8a92d531e6aff447772b7ec649ce",
+        "recall_at_k": 1,
+        "reference_seconds": 0.061796799999910945
+      },
+      {
+        "build_seconds": 0.3756280999999717,
+        "case": "normal-8192",
+        "case_process_peak_rss_bytes": 42569728,
+        "count": 8192,
+        "cutoff_tie": false,
+        "database_bytes": 13008896,
+        "max_distance_error": 2.712534252768961e-8,
+        "native_scan_peak_rss_bytes": 27377664,
+        "native_scan_seconds": 0.06099229999995259,
+        "owner_query_seconds": 0.19728720000000521,
+        "pool_sha256": "96e178c23c50927f65b31f66e64bf768dfad3f9810ef558cd430a354eb6d3f89",
+        "recall_at_k": 1,
+        "reference_seconds": 0.4812537999999904
+      },
+      {
+        "build_seconds": 1.1562587000000804,
+        "case": "normal-32768",
+        "case_process_peak_rss_bytes": 82714624,
+        "count": 32768,
+        "cutoff_tie": false,
+        "database_bytes": 52068352,
+        "max_distance_error": 2.4948060950436002e-8,
+        "native_scan_peak_rss_bytes": 28590080,
+        "native_scan_seconds": 0.10067070000002332,
+        "owner_query_seconds": 0.2380891000000247,
+        "pool_sha256": "c93caecf7d301dc398149341c207e6d16cbf5edb236917fce7be161246fe61d7",
+        "recall_at_k": 1,
+        "reference_seconds": 1.9222347999999556
+      },
+      {
+        "build_seconds": 0.27697009999997135,
+        "case": "ties-4097",
+        "case_process_peak_rss_bytes": 36876288,
+        "count": 4097,
+        "cutoff_tie": true,
+        "database_bytes": 8097792,
+        "max_distance_error": 6.730586865622001e-9,
+        "native_scan_peak_rss_bytes": 29036544,
+        "native_scan_seconds": 0.09737710000001698,
+        "owner_query_seconds": 0.23832210000000487,
+        "pool_sha256": "15068bbb36590629043b627ad33ced13cffb35efac9839c44d884409f72aa6c1",
+        "recall_at_k": 1,
+        "reference_seconds": 0.25239429999999174
+      }
+    ],
+    "memory_scope": "Native child and enclosing numeric-case process are separately measured."
+  },
+  "qualification": {
+    "physical_language_quality": "NOT_RUN",
+    "relevance_benchmark": "NOT_RUN",
+    "whole_library_capacity": "NOT_ASSESSED",
+    "installer": "NOT_RUN",
+    "native_GUI_NVDA": "NOT_RUN"
+  },
+  "evidence": "Three closed exact-T jobs with independently verified head/tree/pins/409-file identities; all detailed runtime hashes, strict rows, artifacts and closed raw logs are bound by the component receipts. No S/U/V/W execution is inferred."
+}

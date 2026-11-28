@@ -1,0 +1,92 @@
+{
+  "schema": "carr-bounded-peer/1",
+  "reviewer": "locate_project",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current OAuth grant form, selected-profile store/CAS, native-parent failure delivery and portable current-API regressions",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/google_oauth.py",
+      "before": null,
+      "after": "a0b65e42cea231c0b76758198d1afb0d69398012"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "before": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "after": "8b400561898f971b127d292cc08aa1e4392c8952"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "after": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0",
+      "reviewed_seam": "ProfileStore.save_google_refresh and _save_locked before_commit integration only; transport/session/HTTP protocol is Canonical's separate review"
+    },
+    {
+      "path": "carr-library/tests/test_google_oauth_refresh.py",
+      "before": null,
+      "after": "6d0c54b22492b3fd8552f7d59aa3411d094cd2f6",
+      "reviewed_functions": [
+        "test_actual_profile_update_requires_explicit_same_account_to_retain_approvals",
+        "test_real_profile_cas_and_prepublication_guard_keep_prior_profile_and_key",
+        "test_ambiguous_same_account_vault_write_is_retained_without_rollback_or_retry"
+      ],
+      "reviewed_cases": 6
+    },
+    {
+      "path": "carr-library/tests/ui/test_google_oauth_refresh.py",
+      "before": null,
+      "after": "a3e0b4e7160c1419267463beeea216b25b4363bc",
+      "cases": 26,
+      "functions": [
+        "test_actual_form_defaults_no_masks_secrets_and_only_explicit_same_account_retains_identity",
+        "test_form_or_default_confirmation_refusal_never_reads_or_writes_any_credential",
+        "test_real_root_profile_and_close_changes_revoke_the_captured_form_without_vault_access",
+        "test_actual_before_commit_guard_removes_only_new_reference_after_a_late_scope_change",
+        "test_disconnected_profile_has_unchecked_disabled_same_account_and_cannot_forge_preservation",
+        "test_actual_api_connections_handler_forwards_exact_current_store_and_reports_committed_result",
+        "test_actual_handler_does_not_replace_scope_failure_with_a_destroyed_native_presentation_error",
+        "test_wrong_provider_or_library_store_is_refused_before_any_native_form",
+        "test_secret_cleanup_preserves_original_error_when_host_already_destroyed_the_form",
+        "test_confirmation_cannot_swap_captured_secret_fields_or_same_account_decision"
+      ],
+      "required_companion": "tests/test_google_oauth_refresh.py"
+    }
+  ],
+  "core_api_binding": "47b66031cccecdcbf31814afe071f2e31c6bf073",
+  "full_inverse_checks": [
+    {
+      "name": "connections",
+      "hunks": 3,
+      "full_inverse": true
+    },
+    {
+      "name": "providers",
+      "hunks": 28,
+      "full_inverse": true
+    }
+  ],
+  "findings": [
+    "The new configuration path is local: typed refresh_credential validation, one captured library object/root/dev-ino/store path and selected immutable profile are rechecked after each real modal boundary and again inside the current exclusive_writer.",
+    "Default replacement uses a fresh credential reference. The existing profile file is published only after the after-vault-write current/CAS guard. A failed guard discards only the newly allocated key, leaving the old profile/reference intact; the tests use actual filesystem profile writes and real store logic.",
+    "Explicit same-account renewal is unchecked initially, disabled without an existing credential reference, and requires a separate default-No confirmation. It deliberately retains the existing reference/approval identity and makes no unsupported claim to authenticate the opaque grant's account principal.",
+    "An ambiguous same-account vault write retains the original reference and possible committed credential; it is reported for review without rollback/delete/retry. The original manual-token renewal path remains byte-identical.",
+    "The native form captures field values and the account decision before the second confirmation; controls changing during that modal cannot replace what was reviewed. Two secret controls are masked and cleared; their native-destruction RuntimeError and form.Destroy RuntimeError cannot mask the original operation exception.",
+    "The final actual api_connections handler fixes the previously raised dead-parent reporting concern. It checks frame closing/native dialog truth and catches only RuntimeError from presentation; the AST-executed current handler fixture covers frame/dialog/status destruction without credential reads/writes or refresh/focus.",
+    "All26 portable UI cases and six store cases use the current form/ProfileStore APIs, real filesystem/CAS state and inert controls/vault/HTTP observations. The required companion must be copied and hashed in installed lanes; tests.* imports match the current installed package test layout.",
+    "No native wx, real Google account/provider, authentication quality, paid request or new runtime qualification is inferred. Canonical owns the distinct OAuth protocol/deadline/transport verdict."
+  ],
+  "inventory_scope": {
+    "new_core_whole_declared_cases": 71,
+    "new_core_functions": 21,
+    "new_ui_cases": 26,
+    "new_ui_functions": 10,
+    "combined_declared_cases": 97,
+    "combined_functions": 31,
+    "core_whole_verdict": "Only the six listed store cases and shared fixture were reviewed here; remainder is separately assigned."
+  },
+  "execution": "NOT_RUN",
+  "refs_mutated": false,
+  "metadata_correction": {
+    "supersedes": "41770104a4f959282e385fbbed47ab1d51dacb2a",
+    "reason": "Author and independent protocol reviewer corrected the initially supplied core whole multiplicity from81 to71; code and this bounded six-case store/UI26 verdict are unchanged. Full core counts remain a separate peer seam."
+  }
+}

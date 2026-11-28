@@ -1,0 +1,1525 @@
+{
+  "schema": "carr.source-bound-peer.v1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "reviewed_utc": "2026-11-28 21:36:06 UTC",
+  "scope": "One existing composed-menu fixture: actual current trust timer API, lifecycle observations, unchanged whole-suite inventory and current consumer closure.",
+  "base": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+    "test_equal_T": true
+  },
+  "path": "carr-library/tests/ui/test_desktop_handlers.py",
+  "predecessor": {
+    "sha": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+    "sha256": "a258c32a51cbfb584269845ff73dd0701df1ecb4eb6ea884c7d3d1bf9d023736",
+    "bytes": 52595
+  },
+  "successor": {
+    "sha": "10309073197506e11e2d1b6e4cd38135a00bad09",
+    "sha256": "49134e9b96fafdcad0ea6fbcbdb2e5d03fd99cc10541d41480b00f095bfb25ae",
+    "bytes": 54033,
+    "exact_fetched_readback": true
+  },
+  "actual_evidence": {
+    "trusted_both_os": "1cb6937b237367678b5884f31373b6a22928279f",
+    "T_run": 46177382182,
+    "jobs": [
+      141079046900,
+      141079047101
+    ],
+    "source_case_executions": {
+      "passed": 432,
+      "failed": 2,
+      "skipped": 0
+    },
+    "concrete_failure": "Real install_update_check_timer calls wx.Timer, absent from the test's inert wx namespace. The new fixture observes the real installer and callbacks rather than replacing them."
+  },
+  "owner_sources": [
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "sha": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "read": "Complete real install_trust_actions and install_update_check_timer. Timer owner, stable GetId, Start(60000), no-controller return, binding and owner-only Stop/Skip match the added fixture."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "sha": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "read": "Actual _menus uses the real installers in the test and adds portable/incremental actions after trust installation."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "sha": "f63d8880060e02cea91b043f1a21df52dad1104b",
+      "read": "Menu installer only constructs its actions owner and binds a menu action; native window destruction is bound when that window is actually opened, outside this fixture."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+      "sha": "1f572ddbec3342bd648ce47b2c68ff43bbd79aec",
+      "read": "Actual menu installer remains unchanged; no competing Timer or window-destroy binding."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "sha": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+      "read": "Current keyboard owner has no Timer or window-destroy binding competing with the asserted real timer callbacks."
+    }
+  ],
+  "findings": [
+    "The complete file is byte-identical outside the single existing composed-menu test.",
+    "The added inert timer implements only the actual owner/Start/Stop protocol; no installer or production callback is mocked out.",
+    "The explicit frame GetId supplies the real installer's captured identity and trust_controller=None represents the actual absent-client branch. It grants no default authority.",
+    "After the unchanged idempotent real reinstall, the test requires one owner-bound timer started exactly once with 60000.",
+    "Calling the real tick with no configured client must not submit any executor job or create update_check_future.",
+    "Calling the actual destroy callback for a child leaves the timer running and calls Skip; calling it for the captured owner stops the same timer and calls Skip.",
+    "The real menu, keyboard identity, uniqueness, import-cache cleanup and previous failure assertions remain intact.",
+    "There is no packaged product change, deadline change, installed selector change or new runtime claim."
+  ],
+  "inventory": {
+    "before": {
+      "count": 73,
+      "function_count": 46,
+      "functions": [
+        {
+          "name": "test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_repeated_enter_does_not_clear_an_active_search",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_actual_menu_installers_compose_before_keyboard_inventory",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_async_result_cannot_repopulate_changed_scope",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_job_disables_mutable_controls_and_restores_them_on_completion",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_submit_does_not_leave_application_disabled",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_running_job_vetoes_normal_close",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_forced_close_blocks_late_ui_callbacks",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[False,True]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_saved_query_results_use_human_readable_source_and_notes",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_pdf_review_delegates_to_the_source_review_controller",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_unverified_preview_keeps_the_bound_topic_authorization",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_keeps_the_bound_topic_authorization",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_distinguishes_same_name_topics_without_retargeting",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[False, True]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_save_quotation_cancel_does_not_save_or_start_job",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_rejects_missing_or_invalid_topic_choice",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[-1, 2]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_verified_context_loads_in_job_before_opening_page_dialog",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_late_verified_copy_cannot_write_clipboard_after_selection_changes",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "['scope','selection','epoch']",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_copy_clipboard_work_happens_only_in_ui_completion",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_cancelled_copy_does_not_publish_verified_text",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_copy_cancelled_after_verification_keeps_clipboard_unchanged",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_scanned_pdf_import_reuses_canonical_recognition_config",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "[('installed','eng'),('installed','ukr'),\n    ('fast','eng+script/Latin'),('best','ukr+slk')]",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "name": "test_cancelled_recognition_choice_imports_nothing",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_text_and_docx_import_reuse_helper_config_without_language_dialog",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_recognition_configuration_error_prevents_import_and_is_readable",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_pending_import_review_requires_explicit_approval_of_displayed_page",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[(False,'Person'),(True,None),(True,'Person')]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_changed_pending_page_cannot_resume_after_failed_review",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_no_pending_review_starts_no_approval",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_open_retains_current_library_and_draft",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_folder_switch_remembers_only_valid_opened_library",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_bound_services_recheck_topic_in_the_source_transaction",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_import_uses_the_chosen_recognition_configuration",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_cancelled_canonical_config_starts_no_import",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_duplicate_topic_labels_route_by_original_id",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_topic_dialog_cancel_or_invalid_selection_never_saves",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[(0, 0), (1, -1), (1, 2)]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_save_presentation_equivalent_topic_labels",
+          "count": 6,
+          "parametrizations": [
+            {
+              "value": "[\n    ('Café', 'Cafe\\u0301'),\n    ('Історія', 'Історія '),\n    ('Research  methods', 'Research methods'),\n]",
+              "count": 3
+            },
+            {
+              "value": "[0, 1]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_real_topic_save_labels_are_distinct_without_changing_names_or_routing",
+          "count": 6,
+          "parametrizations": [
+            {
+              "value": "[\n    ('Café', 'Cafe\\u0301'), ('Історія', 'Історія '),\n    ('Research  methods', 'Research methods'), ('Clinical\\u00a0study', 'Clinical study'),\n    ('Research', 'research'), ('Fußnote', 'FUSSNOTE'),\n]",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "name": "test_main_close_waits_for_save_all_and_only_retries_after_durable_success",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_save_all_cancels_main_close_without_shutting_down_workers",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_frame_progress_retains_durable_success_after_late_cancel",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_frame_progress_keeps_real_failure_after_cancel_request",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_old_library_job_callback_cannot_touch_new_window_state",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_progress_start_failure_does_not_cancel_actual_publication",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_progress_completion_observer_failure_preserves_actual_publication",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "['finish_result', 'tick']",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_progress_failure_observer_cannot_hide_actual_service_error",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    (OSError('Actual publication failed'), 'fail'),\n    (InterruptedError('Actual operation stopped'), 'cancel'),\n]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_progress_binding_failure_runs_operation_once_without_masking_result",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "['enter', 'exit']",
+              "count": 2
+            },
+            {
+              "value": "[False, True]",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "count": 73,
+      "function_count": 46,
+      "functions": [
+        {
+          "name": "test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_repeated_enter_does_not_clear_an_active_search",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_actual_menu_installers_compose_before_keyboard_inventory",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_async_result_cannot_repopulate_changed_scope",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_job_disables_mutable_controls_and_restores_them_on_completion",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_submit_does_not_leave_application_disabled",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_running_job_vetoes_normal_close",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_forced_close_blocks_late_ui_callbacks",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[False,True]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_saved_query_results_use_human_readable_source_and_notes",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_pdf_review_delegates_to_the_source_review_controller",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_unverified_preview_keeps_the_bound_topic_authorization",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_keeps_the_bound_topic_authorization",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_distinguishes_same_name_topics_without_retargeting",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[False, True]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_save_quotation_cancel_does_not_save_or_start_job",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_quotation_rejects_missing_or_invalid_topic_choice",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[-1, 2]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_verified_context_loads_in_job_before_opening_page_dialog",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_late_verified_copy_cannot_write_clipboard_after_selection_changes",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "['scope','selection','epoch']",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_copy_clipboard_work_happens_only_in_ui_completion",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_cancelled_copy_does_not_publish_verified_text",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_copy_cancelled_after_verification_keeps_clipboard_unchanged",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_scanned_pdf_import_reuses_canonical_recognition_config",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "[('installed','eng'),('installed','ukr'),\n    ('fast','eng+script/Latin'),('best','ukr+slk')]",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "name": "test_cancelled_recognition_choice_imports_nothing",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_text_and_docx_import_reuse_helper_config_without_language_dialog",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_recognition_configuration_error_prevents_import_and_is_readable",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_pending_import_review_requires_explicit_approval_of_displayed_page",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[(False,'Person'),(True,None),(True,'Person')]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_changed_pending_page_cannot_resume_after_failed_review",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_no_pending_review_starts_no_approval",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_open_retains_current_library_and_draft",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_folder_switch_remembers_only_valid_opened_library",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_bound_services_recheck_topic_in_the_source_transaction",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_import_uses_the_chosen_recognition_configuration",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_cancelled_canonical_config_starts_no_import",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_duplicate_topic_labels_route_by_original_id",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_save_topic_dialog_cancel_or_invalid_selection_never_saves",
+          "count": 3,
+          "parametrizations": [
+            {
+              "value": "[(0, 0), (1, -1), (1, 2)]",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "test_save_presentation_equivalent_topic_labels",
+          "count": 6,
+          "parametrizations": [
+            {
+              "value": "[\n    ('Café', 'Cafe\\u0301'),\n    ('Історія', 'Історія '),\n    ('Research  methods', 'Research methods'),\n]",
+              "count": 3
+            },
+            {
+              "value": "[0, 1]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_real_topic_save_labels_are_distinct_without_changing_names_or_routing",
+          "count": 6,
+          "parametrizations": [
+            {
+              "value": "[\n    ('Café', 'Cafe\\u0301'), ('Історія', 'Історія '),\n    ('Research  methods', 'Research methods'), ('Clinical\\u00a0study', 'Clinical study'),\n    ('Research', 'research'), ('Fußnote', 'FUSSNOTE'),\n]",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "name": "test_main_close_waits_for_save_all_and_only_retries_after_durable_success",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_failed_save_all_cancels_main_close_without_shutting_down_workers",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_frame_progress_retains_durable_success_after_late_cancel",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_frame_progress_keeps_real_failure_after_cancel_request",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_old_library_job_callback_cannot_touch_new_window_state",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_progress_start_failure_does_not_cancel_actual_publication",
+          "count": 1,
+          "parametrizations": []
+        },
+        {
+          "name": "test_progress_completion_observer_failure_preserves_actual_publication",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "['finish_result', 'tick']",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_progress_failure_observer_cannot_hide_actual_service_error",
+          "count": 2,
+          "parametrizations": [
+            {
+              "value": "[\n    (OSError('Actual publication failed'), 'fail'),\n    (InterruptedError('Actual operation stopped'), 'cancel'),\n]",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "name": "test_progress_binding_failure_runs_operation_once_without_masking_result",
+          "count": 4,
+          "parametrizations": [
+            {
+              "value": "['enter', 'exit']",
+              "count": 2
+            },
+            {
+              "value": "[False, True]",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    "function_and_parametrization_lines_identical": true,
+    "old_assertion_or_raises_lines": 137,
+    "after_assertion_or_raises_lines": 142,
+    "all_old_assertion_or_raises_lines_preserved_in_order": true
+  },
+  "independent_full_inverse": {
+    "hunks": [
+      {
+        "before": "            return next((i for i, (label, _) in enumerate(self.menus)\n                         if label.replace('&', '') == title), -1)\n\n    env, _ = classes\n    wx = env['wx']\n    wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())\n    wx.ID_ANY, wx.ALL, wx.EVT_MENU, wx.EVT_BUTTON = -1, 1, 'menu', 'button'\n    wx.NOT_FOUND = -1\n    monkeypatch.setitem(sys.modules, 'wx', wx)\n    existing_modules = set(sys.modules)\n    try:\n",
+        "after": "            return next((i for i, (label, _) in enumerate(self.menus)\n                         if label.replace('&', '') == title), -1)\n\n    timers = []\n    def make_timer(owner):\n        timer = SimpleNamespace(owner=owner, starts=[], stopped=False)\n        timer.Start = timer.starts.append\n        timer.Stop = lambda: setattr(timer, 'stopped', True)\n        timers.append(timer)\n        return timer\n\n    env, _ = classes\n    wx = env['wx']\n    wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())\n    wx.ID_ANY, wx.ALL, wx.EVT_MENU, wx.EVT_BUTTON = -1, 1, 'menu', 'button'\n    wx.NOT_FOUND = -1\n    wx.Timer, wx.EVT_TIMER, wx.EVT_WINDOW_DESTROY = make_timer, 'timer', 'destroy'\n    monkeypatch.setitem(sys.modules, 'wx', wx)\n    existing_modules = set(sys.modules)\n    try:\n"
+      },
+      {
+        "before": "        value.host, value.layout = Mock(), Mock()\n        value.Bind, value.Unbind, value.SetMenuBar = Mock(), Mock(), Mock()\n        value.GetMenuBar = lambda: value.menu_bar\n        value._menus()\n        keyboard = install_productivity_actions(value)\n        current = collect_commands(value.menu_bar)\n",
+        "after": "        value.host, value.layout = Mock(), Mock()\n        value.Bind, value.Unbind, value.SetMenuBar = Mock(), Mock(), Mock()\n        value.GetMenuBar = lambda: value.menu_bar\n        value.GetId = lambda: 437\n        value.trust_controller = None\n        value._menus()\n        keyboard = install_productivity_actions(value)\n        current = collect_commands(value.menu_bar)\n"
+      },
+      {
+        "before": "        assert sum(value.menu_bar.GetMenuLabel(i) == '&Options'\n                   for i in range(value.menu_bar.GetMenuCount())) == 1\n        assert not hasattr(value, 'keyboard_actions')\n    finally:\n        # Native modules imported under this temporary headless wx adapter must\n        # not remain cached for later genuine native probes or other tests.\n",
+        "after": "        assert sum(value.menu_bar.GetMenuLabel(i) == '&Options'\n                   for i in range(value.menu_bar.GetMenuCount())) == 1\n        assert not hasattr(value, 'keyboard_actions')\n        # Exercise the real installer callbacks through the bounded headless\n        # timer protocol; no configured client means no automatic contact.\n        assert len(timers) == 1 and timers[0].owner is value\n        assert timers[0].starts == [60000] and not timers[0].stopped\n        tick, = [call.args[1] for call in value.Bind.call_args_list\n                 if call.args[0] == wx.EVT_TIMER and call.args[2] is timers[0]]\n        tick()\n        value.executor.submit.assert_not_called()\n        assert not hasattr(value, 'update_check_future')\n        closed, = [call.args[1] for call in value.Bind.call_args_list\n                   if call.args[0] == wx.EVT_WINDOW_DESTROY]\n        child = SimpleNamespace(GetId=lambda: 438, Skip=Mock())\n        closed(child)\n        assert not timers[0].stopped\n        child.Skip.assert_called_once_with()\n        owner = SimpleNamespace(GetId=value.GetId, Skip=Mock())\n        closed(owner)\n        assert timers[0].stopped\n        owner.Skip.assert_called_once_with()\n    finally:\n        # Native modules imported under this temporary headless wx adapter must\n        # not remain cached for later genuine native probes or other tests.\n"
+      }
+    ],
+    "forward_exact": true,
+    "inverse_exact": true
+  },
+  "consumer_closure": {
+    "base": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "texts": 109,
+    "entries": [
+      {
+        "path": ".github/scripts/carr_prepare_test_font.py",
+        "sha": "a134a391fde47153d69dfed52da8df61965818de",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "sha": "bec478a3ea75693280f957012275ba92d16da9ae",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply-native.yml",
+        "sha": "2652e00e4b8c887d5f1688dafe5ef07122e0790e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-apply.yml",
+        "sha": "afc06daca7ca29b7c8d7f593692ef479ba537241",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+        "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "sha": "1085fea1903d96d45f8d3f1c56c8babfa1951779",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-interface.yml",
+        "sha": "ba3d1c9ba6ee3d547f4f3868ca5a6571baa45513",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-language.yml",
+        "sha": "c9ffc9da339c91c32de9b3f45a177dbe7788d300",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-markers.yml",
+        "sha": "57cbbee991204ae19180fcc1f47c3169d8e83a59",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "sha": "47ec7865f84efdaf7aa9c2d6898a75aa5873b5f7",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "sha": "70cb77a256931dddd276f4f5e0fd132bed477213",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-search.yml",
+        "sha": "a9ede3c5b90b7b8002adc740ccee67b9daef88dc",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "sha": "8fb341d8dc2d49040de5aa0939d14c08b99a3af3",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-studio.yml",
+        "sha": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+        "sha": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-canonical-word.yml",
+        "sha": "8872048f7ff085721521d3c144915a2934c5f2b5",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "sha": "558c06dd145b6356e2035d29792291360e4d8561",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "sha": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "612f4c43a7db8f751a87084f7008cabdc216deee",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "sha": "176ff0a3d820bf2082bce26979c1e6b4c834ed16",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 3,
+        "matches": [
+          {
+            "line": 54,
+            "text": "          python -m pytest -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib"
+          },
+          {
+            "line": 59,
+            "text": "          python scripts/ci_check.py --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py 2>&1 | Tee-Object sync-ci-results/strict-incremental.txt"
+          },
+          {
+            "line": 64,
+            "text": "          python -I -B scripts/ci_check.py --installed --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py 2>&1 | Tee-Object sync-ci-results/strict-installed-recovery.txt"
+          }
+        ]
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 1,
+        "matches": [
+          {
+            "line": 85,
+            "text": "            tests/ui/test_desktop_handlers.py \\"
+          }
+        ]
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 3,
+        "matches": [
+          {
+            "line": 233,
+            "text": "            'tests/ui/test_desktop_handlers.py'"
+          },
+          {
+            "line": 639,
+            "text": "            'tests/ui/test_desktop_handlers.py',"
+          },
+          {
+            "line": 1770,
+            "text": "            tests/ui/test_desktop_handlers.py \\"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/packaging/add_native_runtime.py",
+        "sha": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/add_trusted_client.py",
+        "sha": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "sha": "2c25df88854cc0645906349650976fab1304f0b8",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "sha": "6b105aee0643d3afcac8342a067960d4f30d25ef",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/install_windows.py",
+        "sha": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/model_bundle.py",
+        "sha": "5533046bd42cd10af74cd3ea028553c59ead832d",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/build_launcher.py",
+        "sha": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/build_msvc.ps1",
+        "sha": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+        "sha": "5f34976bad8376469decfc5cfc5a00c5f13eec9e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_pe.py",
+        "sha": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_windows.py",
+        "sha": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/windows_ci_steps.yml",
+        "sha": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/offline_pdf_smoke.py",
+        "sha": "58d007760e9ae99deea02ddd59efcb11ac74e8e6",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+        "sha": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/prepare_native_runtime.py",
+        "sha": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/prepare_windows_ocr.py",
+        "sha": "f663d828e8c17fcfe622bef53d9b1c579b2541b3",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/runtime_layout.py",
+        "sha": "0310bfcdb5d0ff29daad750887d285962b9a3469",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/setup_local_audio.py",
+        "sha": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "sha": "478de248451d59a44b35784eb808fb2974f0af67",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/uv_sbom_smoke.py",
+        "sha": "8077ada90c40d9cc4246eb3a293990f983c95e88",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/build_setup.py",
+        "sha": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/create_update_target.py",
+        "sha": "347846c571030fb30ee809562985ab643c644b6b",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "sha": "61ce446587afc47802c7a375f5623aad69def497",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+        "sha": "8222437089386c87599299d45bf4ea2ce84f2db9",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+        "sha": "8cea4156701529e227e8fb2d48189e4b3e648751",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/packaging/windows_wheelhouse.py",
+        "sha": "86a8ea2b4a4d533d6e454f4477b7c75665292985",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/benchmark_library_corpus.py",
+        "sha": "05a336c7eada7766b7aa500568818605b256d239",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/benchmark_search_scope_native.py",
+        "sha": "db5c94db95b4ed968035eb991b1741a026764ad0",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/benchmark_semantic_cache.py",
+        "sha": "898b05e37b5a50c018567e35c44ef71f1393535d",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+        "sha": "497549f2aead724fc42231594578a6476e69a180",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/ci_audio_check.py",
+        "sha": "3ef73f2932b3d4df0294117a09aae38e0584e04f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/current_calibre_acceptance.py",
+        "sha": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/current_office_acceptance.py",
+        "sha": "49b391b9c045a6dc95a808b05dd736b785c06086",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/daisy_schema_acceptance.py",
+        "sha": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/epubcheck_acceptance.py",
+        "sha": "b80af61269d6c4ca6229ce9ea7a13a8973717db0",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/installed_sync_probe.py",
+        "sha": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/large_source_acceptance.py",
+        "sha": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+        "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/long_audio_benchmark.py",
+        "sha": "46db08e036f089cb3727999249ab5375b5b99c8f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/ocr_catalog_smoke.py",
+        "sha": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/prepare_current_office_runtime.py",
+        "sha": "c8d14e0086509728f65e4ee64cda414cc7a3a62e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/prepare_current_selected_runtime.py",
+        "sha": "60a8559e7ce34f568d05806947fe64e01cc9ce76",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/prepare_supplied_asr.py",
+        "sha": "d22d172ee6904097b2ffc1cebeed03fc5bda580e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/repack_spellcheck.py",
+        "sha": "bef41d77b934540e37ad64624f69279d15a3c802",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/verify_offline.py",
+        "sha": "d84f633f904f80edd63650c3b692280487732bf6",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_academic_smoke.py",
+        "sha": "5c15a13059193578a785ab977918a90626d1b5e0",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+        "sha": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+        "sha": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+        "sha": "0213eb6fd0828f0fe92900264fe80f1ffc62a71f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_smoke.py",
+        "sha": "8e8756758341c3e01a8542fcbdf5535606a9411a",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+        "sha": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_book_batch_smoke.py",
+        "sha": "9b65f142caf509675fa3c8e858fa6f9770ddc92f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+        "sha": "68f5da607f059542ac020edc9cc6037491f10728",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+        "sha": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_current_apply_smoke.py",
+        "sha": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "sha": "608ee143c243eb3d129b3980678df1cead6ae041",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+        "sha": "c0b4706a6ad788580aa8f05c7658afb760144188",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+        "sha": "77a34d7b94386f6c262a917a648442adaaf94e41",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+        "sha": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+        "sha": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+        "sha": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "sha": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+        "sha": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "sha": "76f89c293248411365cfa468011db10d9822502f",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+        "sha": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+        "sha": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+        "sha": "3346863a11b1a2e0ebcef187021067892992fe44",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+        "sha": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+        "sha": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+        "sha": "e0939e2878aad22e30924020b37f610462f6db60",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_progress_smoke.py",
+        "sha": "3c232864ecec69e6777b0e746527c7a410b1d672",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_publication_smoke.py",
+        "sha": "d38cbe899a9556745d1c588999f699d65db7d2fd",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+        "sha": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_recording_smoke.py",
+        "sha": "f2e11d71e5b421711a96a53e4c21adcab5a36036",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "sha": "473d989a3af4a2c0fc81a44a49791355f05ebd11",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+        "sha": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_transcription_smoke.py",
+        "sha": "461bcdf06012abcd878fc1845de5dcf4dea65612",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_smoke.py",
+        "sha": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+        "sha": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+        "sha": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      },
+      {
+        "path": "carr-library/scripts/windows_voice_profiles_smoke.py",
+        "sha": "293285d0f4f02f051331b57f6458d74ef35515e9",
+        "raw_pin_occurrences": 0,
+        "whole_occurrences": 0,
+        "matches": []
+      }
+    ],
+    "errors": [],
+    "exact_current_tree_binding": {
+      "base": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+      "tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+      "paths": 109,
+      "mismatches": [],
+      "errors": []
+    },
+    "raw_preimage_hash_hits": 0,
+    "named_test_function_hits": 0,
+    "whole_module_occurrences": 7,
+    "workflow_paths": [
+      ".github/workflows/carr-sync.yml",
+      ".github/workflows/carr-trusted-client.yml",
+      ".github/workflows/carr-windows.yml"
+    ],
+    "conclusion": "No raw-pin successor, case-count update or function-name update is needed. The existing whole-module callers automatically retain the same 73 cases and 46 functions. No V3 consumer was found in this complete current text scope."
+  },
+  "runtime": "NOT_RUN. The original trusted failures are retained. The source/API review is not native wx or production endpoint acceptance."
+}

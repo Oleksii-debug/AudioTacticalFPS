@@ -39,3 +39,12 @@ A disabled or removed runtime prevents a new execution. Previously accepted tran
 Disabling and removing a registration never delete installed assets or library content. A changed manifest requires explicit review and a new registration identity; older registrations for that same path become disabled. Registration and enable operations are cancellable, use a nonblocking settings lock, and publish state atomically. Profile listing does not execute or hash external engines, so disconnected installations do not hide other saved registrations.
 
 The source tests cover schema and path boundaries, legacy preservation, offline admission, content changes with unchanged size/mtime, cancellation, concurrent writers, duplicate names, active-profile removal, voice identity mapping and portable backup exclusion. Native control execution and real optional-engine inference are separate acceptance gates; their results must be reported for the exact tested build.
+
+## Consented references and prepared voice versions
+
+Use **Tools → Consented voice references and profiles** for locally permitted
+reference audio, named immutable prepared versions, explicit review/activation,
+revocation and protected data transfer. This separate library-owned data store
+reuses the registered runtime; it does not copy or create an engine installation.
+See [Consented voice references and profiles](VOICE_PROFILES.md) for the exact
+WAV/NPY requirements, workflow, inactive restore behavior and verification scope.

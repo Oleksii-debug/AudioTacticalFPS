@@ -1,0 +1,107 @@
+{
+  "schema": "carr-current-transcription-native-access-keys/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "commit": "02492a699acde18be60b6b23f9b21ff175a2c966",
+    "tree": "2f8421be77cbd0dbc7ba323617d94eb805fb5b0e",
+    "parent": "24642b8d8a1bf3fbb7ccfbb3b6f706f12148f530",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1470,
+    "live_changes": 43,
+    "records": 28,
+    "changed_paths": 71,
+    "manifest": "ca4194aa6c216e086d7a1f567794e8422546a8d3",
+    "full_tree_equal": true,
+    "runtime": "NOT_RUN",
+    "readback": true
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "preimage": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "sha": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+      "operations": [
+        {
+          "before": "('remote', 'Reviewed remote &transcription...')",
+          "after": "('remote', 'Reviewed remote tr&anscription...')"
+        }
+      ],
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_remote.py",
+      "preimage": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "sha": "d148a9b2ac3d0ee771b7f902ab6bb5b8728781e7",
+      "operations": [
+        {
+          "before": "('load', '&Load selected job')",
+          "after": "('load', 'Loa&d selected job')"
+        },
+        {
+          "before": "('recover', 'Recover retained res&ponse')",
+          "after": "('recover', 'Recover retained resp&onse')"
+        }
+      ],
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "preimage": "bd60d200bd38dfd80d5c5ea7d232f47ebdac6b9b",
+      "sha": "461bcdf06012abcd878fc1845de5dcf4dea65612",
+      "operations": [
+        {
+          "before": "    from carr_library.ui import transcription_dialog as ui",
+          "after": "    from carr_library.ui import transcription_dialog as ui\n    from carr_library.ui import transcription_remote as remote_ui"
+        },
+        {
+          "before": "            self.calls = 0\n",
+          "after": "            self.calls = 0\n            self.remote_profile_calls = self.remote_job_calls = 0\n"
+        },
+        {
+          "before": "        def jobs(self, *, cancelled):\n            self.calls += 1",
+          "after": "        def remote_profiles(self):\n            self.remote_profile_calls += 1\n            return ()\n        def jobs(self, *, cancelled, remote=False):\n            if remote:\n                self.remote_job_calls += 1\n                check('empty remote inventory is an uncancelled synthetic observation', not cancelled())\n                return ()\n            self.calls += 1"
+        },
+        {
+          "before": "                    state['complete'] = True\n                    return\n            except Exception:",
+          "after": "                    state['complete'] = True\n                    return\n                if state['phase'] == 2:\n                    check('owned native remote transcription modal',\n                          view.dialog.GetParent() is frame and view.dialog.IsModal()\n                          and view.dialog.GetName() == 'Reviewed remote speech transcription workspace')\n                    accelerators = [button.GetLabel().split('&', 1)[1][0].casefold()\n                                    for button in view.buttons.values() if '&' in button.GetLabel()]\n                    check('all twelve native remote action mnemonics are distinct',\n                          len(view.buttons) == len(accelerators) == len(set(accelerators)) == 12)\n                    check('native remote controls have unique accessible names',\n                          all(isinstance(button, wx.Button) and bool(button.GetName())\n                              for button in view.buttons.values())\n                          and len({button.GetName() for button in view.buttons.values()}) == 12)\n                    check('native remote consent starts unchecked and cannot authorize sending',\n                          isinstance(view.consent, wx.CheckBox) and not view.consent.GetValue()\n                          and not view.consent.IsEnabled() and not view.buttons['send'].IsEnabled()\n                          and view.review is None)\n                    check('native remote budget is blank and retained data remains unselected',\n                          view.estimate.GetValue() == '' and view.current_job is None\n                          and view.source == '' and view.profiles == () and view.rows == ())\n                    check('native remote inventory performs only the two synthetic observations',\n                          service.remote_profile_calls == service.remote_job_calls == 1)\n                    check('native remote disclosure stays visible without upload approval',\n                          view.details.GetValue() == remote_ui.remote.RETENTION)\n                    press(view, 'close')\n                    state['remote_complete'] = True\n                    return\n            except Exception:"
+        },
+        {
+          "before": "            ui.show_transcription(frame, service=service, on_ready=ready)\n            check('native close completed after the synthetic operation acknowledged cancellation',\n                  state['complete'] and service.stopped.is_set())\n            if errors:\n                raise AssertionError('\\n'.join(errors))",
+          "after": "            ui.show_transcription(frame, service=service, on_ready=ready)\n            if errors:\n                raise AssertionError('\\n'.join(errors))\n            check('native close completed after the synthetic operation acknowledged cancellation',\n                  state['complete'] and service.stopped.is_set())\n            # Drain the actual retained executor before opening the second\n            # native workspace; Future.result alone does not drain callbacks.\n            executor.submit(lambda: None).result(timeout=5)\n            app.ProcessPendingEvents()\n            if errors:\n                raise AssertionError('\\n'.join(errors))\n            check('shared fixture executor settles before the remote workspace',\n                  not frame.working and state['view'].session.closed)\n            check('remote transcription UI loaded from installed package',\n                  'site-packages' in [part.casefold() for part in Path(remote_ui.__file__).parts])\n            state['phase'], state['remote_complete'] = 2, False\n            remote_ui.show_remote_transcription(frame, service=service, on_ready=ready)\n            if errors:\n                raise AssertionError('\\n'.join(errors))\n            check('native empty remote workspace closes without preparing or sending a job',\n                  state['remote_complete'] and state['view'].session.closed\n                  and service.remote_profile_calls == service.remote_job_calls == 1)"
+        },
+        {
+          "before": "scope='Actual Windows controls and lifecycle with a public synthetic presentation fixture.'",
+          "after": "scope='Actual local and empty remote Windows controls and lifecycle with a public synthetic presentation fixture; no provider or inference call.'"
+        }
+      ],
+      "inverse_exact": true
+    }
+  ],
+  "peer": "68cead7d5d5fdbf67ebd90e7a0749333c849544d",
+  "actual_failure": {
+    "run_id": 46148992618,
+    "job_id": 140991180979,
+    "log": {
+      "bytes": 162286,
+      "sha256": "ee6d9fb24b7819763bd4bb1c2f986208544aeda03398e985377a3ba4a54d4ff9"
+    },
+    "observed": "Only the first three native transcription checks were printed before a Close assertion failure. The old probe checked Close before rethrowing its recorded driver trace.",
+    "inference": "The next literal native check enforces unique action keys. The new local remote action duplicates Stop's T, so this code path fails independently of any later Close behavior; its exact original driver trace was masked in the closed log."
+  },
+  "behavior": [
+    "Visible text and accessible names are unchanged. One local and two remote ampersands produce19/12 distinct action keys.",
+    "The existing native probe now raises its recorded driver trace first, preserving every old check. A current same-executor barrier and pending wx dispatch drain the prior session before a real empty remote dialog.",
+    "The new native checks observe actual buttons, unique labels/names, unchecked disabled consent, disabled Send, blank estimate, unchanged retention disclosure, exactly two inert inventory observations and actual Close. No credential, provider, recording or inference route is supplied."
+  ],
+  "bounds": {
+    "flow_seconds": 20,
+    "watchdog_seconds": 45,
+    "changed": false
+  },
+  "qualification": {
+    "native_execution": "NOT_RUN",
+    "manual_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "paid_provider": "NOT_RUN"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "schema": "carr-current-office-acceptance-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "canonical_base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "change": {
+    "path": "carr-library/scripts/current_office_acceptance.py",
+    "preimage": null,
+    "git_blob": "60983f66821556b33aa0c09820bc290eea47ac39",
+    "bytes": 34234,
+    "sha256": "7a7ca68e85bdfe33797ee0e792405b2369284a7bcc05101c694eb45185decad0",
+    "inverse": "Remove this new script. No predecessor product, suite, gate or selector is changed by this component."
+  },
+  "required_overlay": {
+    "component": "fd8d1951b3b43337e845a0df7a70fa025534fb74",
+    "path": "carr-library/src/carr_library/conversion/office.py",
+    "git_blob": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d"
+  },
+  "architecture": {
+    "owners": [
+      "carr_library.conversion.ConversionService",
+      "carr_library.ingest.worker._invoke",
+      "carr_library.audio.capture_process",
+      "carr_library.audio.windows_job.JobProcess",
+      "carr_library.operations.ResourceBroker"
+    ],
+    "historical_reuse": {
+      "git_blob": "f91ee1bae7cb6584d3f7caa1788538d8038dfbf7",
+      "scope": [
+        "TEXT",
+        "flat_document",
+        "palmdoc",
+        "wordperfect"
+      ]
+    },
+    "no_obsolete_execution_stack": true
+  },
+  "cli": {
+    "isolated_python_required_both_modes": true,
+    "example": [
+      "python",
+      "-I",
+      "-B",
+      "scripts/current_office_acceptance.py",
+      "--office",
+      "ABSOLUTE_PREPARED_SOFFICE_COM",
+      "--source-root",
+      "ABSOLUTE_CHECKOUT/carr-library/src",
+      "--mode",
+      "source|installed",
+      "--report",
+      "NEW_ABSOLUTE_REPORT.json"
+    ],
+    "additional_arguments": []
+  },
+  "native_contract": {
+    "schema": "carr-current-office-acceptance/1",
+    "success_field": "result",
+    "success_value": "PASS",
+    "required_ordered_formats": [
+      ".doc",
+      ".ppt",
+      ".xls",
+      ".wpd",
+      ".pdb"
+    ],
+    "required_unique_checks": [
+      "source_modules_before",
+      "loaded_modules_before",
+      "selected_runtime_before",
+      "selected_runtime_version",
+      "actual_binary_fixture_doc",
+      "actual_binary_fixture_ppt",
+      "actual_binary_fixture_xls",
+      "synthetic_wpd_bytes",
+      "synthetic_pdb_bytes",
+      "conversion_doc",
+      "conversion_ppt",
+      "conversion_xls",
+      "conversion_wpd",
+      "conversion_pdb",
+      "native_owner_settlement",
+      "resource_leases_released",
+      "selected_runtime_after",
+      "source_modules_after",
+      "loaded_modules_after",
+      "temporary_files_removed"
+    ],
+    "source_modules": [
+      "carr_library",
+      "carr_library.audio.jobs",
+      "carr_library.audio.paths",
+      "carr_library.audio.capture_process",
+      "carr_library.audio.capture_types",
+      "carr_library.audio.windows_job",
+      "carr_library.audio.cleanup",
+      "carr_library.native_file_metadata",
+      "carr_library.conversion",
+      "carr_library.conversion.service",
+      "carr_library.conversion.office",
+      "carr_library.conversion.worker",
+      "carr_library.conversion.models",
+      "carr_library.conversion.capabilities",
+      "carr_library.conversion.adapters",
+      "carr_library.extract.document_formats",
+      "carr_library.extract.document_formats_xml",
+      "carr_library.extract.document_formats_text",
+      "carr_library.extract.page_ocr",
+      "carr_library.ingest.worker",
+      "carr_library.ingest.pipeline",
+      "carr_library.catalog.intake",
+      "carr_library.data_paths",
+      "carr_library.operations",
+      "carr_library.operations.broker",
+      "carr_library.operations.models",
+      "carr_library.operations._locks",
+      "carr_library.operations._state"
+    ],
+    "module_count": 28,
+    "observed_parent_owner_count": 9,
+    "observed_parent_phases": [
+      "version",
+      "fixture_doc",
+      "conversion_doc",
+      "fixture_ppt",
+      "conversion_ppt",
+      "fixture_xls",
+      "conversion_xls",
+      "conversion_wpd",
+      "conversion_pdb"
+    ],
+    "owner_boundary": "Nine is the number of directly observed real parent owners, not a fabricated count of all native descendants. Actual current Job handles/member registry and streams must settle before private files are removed; nested native conversion descendants remain under their current ingest owner.",
+    "report_max_bytes": 262144,
+    "required_limits": {
+      "parent_seconds": 900,
+      "native_export_seconds": 40,
+      "version_seconds": 30,
+      "conversion_seconds": 120
+    },
+    "qualification": {
+      "gui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "arbitrary_document_fidelity": "NOT_QUALIFIED",
+      "quotation": "NOT_QUALIFIED",
+      "operating_system_sandbox": "NOT_CLAIMED"
+    },
+    "failures": "First exception is retained; cleanup/verification failures remain separate. Partial format/check completion stays FAIL/nonzero and never qualifies as five-format acceptance."
+  },
+  "module_pins": {
+    "carr_library": {
+      "relative": "carr_library/__init__.py",
+      "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f"
+    },
+    "carr_library.audio.jobs": {
+      "relative": "carr_library/audio/jobs.py",
+      "git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    "carr_library.audio.paths": {
+      "relative": "carr_library/audio/paths.py",
+      "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+    },
+    "carr_library.audio.capture_process": {
+      "relative": "carr_library/audio/capture_process.py",
+      "git_blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a"
+    },
+    "carr_library.audio.capture_types": {
+      "relative": "carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    "carr_library.audio.windows_job": {
+      "relative": "carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "carr_library.audio.cleanup": {
+      "relative": "carr_library/audio/cleanup.py",
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+    },
+    "carr_library.native_file_metadata": {
+      "relative": "carr_library/native_file_metadata.py",
+      "git_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+    },
+    "carr_library.conversion": {
+      "relative": "carr_library/conversion/__init__.py",
+      "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6"
+    },
+    "carr_library.conversion.service": {
+      "relative": "carr_library/conversion/service.py",
+      "git_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be"
+    },
+    "carr_library.conversion.office": {
+      "relative": "carr_library/conversion/office.py",
+      "git_blob": "c015ad36daf0fdf8afa7d8e2dab72dd2ceb9fa9d"
+    },
+    "carr_library.conversion.worker": {
+      "relative": "carr_library/conversion/worker.py",
+      "git_blob": "f095f56ad5352730a81471235362f1fcd3d535b8"
+    },
+    "carr_library.conversion.models": {
+      "relative": "carr_library/conversion/models.py",
+      "git_blob": "eedd0780c167f101b7493f0186fc406739c95f0e"
+    },
+    "carr_library.conversion.capabilities": {
+      "relative": "carr_library/conversion/capabilities.py",
+      "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903"
+    },
+    "carr_library.conversion.adapters": {
+      "relative": "carr_library/conversion/adapters.py",
+      "git_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd"
+    },
+    "carr_library.extract.document_formats": {
+      "relative": "carr_library/extract/document_formats.py",
+      "git_blob": "3e788c31efd61c2a1fae06a0f2b6a8849649e346"
+    },
+    "carr_library.extract.document_formats_xml": {
+      "relative": "carr_library/extract/document_formats_xml.py",
+      "git_blob": "a09bc00a438e14ee631978498884961e8e396f00"
+    },
+    "carr_library.extract.document_formats_text": {
+      "relative": "carr_library/extract/document_formats_text.py",
+      "git_blob": "4ced9b1b5813b27d6b74db90a3ec3be6e89dece2"
+    },
+    "carr_library.extract.page_ocr": {
+      "relative": "carr_library/extract/page_ocr.py",
+      "git_blob": "59898013025d896862dbb14e3931ad88500a9014"
+    },
+    "carr_library.ingest.worker": {
+      "relative": "carr_library/ingest/worker.py",
+      "git_blob": "28936731768f4ee57e6e9568bf4fafc26d4eedaa"
+    },
+    "carr_library.ingest.pipeline": {
+      "relative": "carr_library/ingest/pipeline.py",
+      "git_blob": "26a89507b7ba4dcb61a986753b17bd07a3a8591e"
+    },
+    "carr_library.catalog.intake": {
+      "relative": "carr_library/catalog/intake.py",
+      "git_blob": "6e363c7501a9803551046a01cee0024bf117cdc1"
+    },
+    "carr_library.data_paths": {
+      "relative": "carr_library/data_paths.py",
+      "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600"
+    },
+    "carr_library.operations": {
+      "relative": "carr_library/operations/__init__.py",
+      "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7"
+    },
+    "carr_library.operations.broker": {
+      "relative": "carr_library/operations/broker.py",
+      "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+    },
+    "carr_library.operations.models": {
+      "relative": "carr_library/operations/models.py",
+      "git_blob": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af"
+    },
+    "carr_library.operations._locks": {
+      "relative": "carr_library/operations/_locks.py",
+      "git_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2"
+    },
+    "carr_library.operations._state": {
+      "relative": "carr_library/operations/_state.py",
+      "git_blob": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b"
+    }
+  },
+  "root_workflow_obligations": {
+    "runtime_preparer": "564ef966574c941058d995623a3fcc07f5e0f00f",
+    "runtime_receipt_schema": "carr-current-office-runtime/1",
+    "exact_version": "26.8.3.1",
+    "controls": [
+      "Acquire the reviewed exact runtime through its existing pinned lock before network rules.",
+      "Pass explicit selected runtime and source-root; use isolated Python in both source and installed mode.",
+      "Bind this exact script before/after both executions and compare strict result/mode/full native contract.",
+      "Use the current ci_check._run_test_process owner with finite900-second parent for each mode.",
+      "Keep exact Python and soffice.com/.exe/.bin outbound blocks active through both modes, then restore owned rules/profile state.",
+      "Independently verify the built/installed whole wheel and its actual origins before/after installed work.",
+      "Retain only bounded text/JSON reports; downloaded runtime, private fixture files and binaries are not artifact outputs."
+    ],
+    "runtime_execution": "NOT_RUN"
+  },
+  "peers": [
+    {
+      "scope": "current API/source-installed origin/ownership/error preservation",
+      "record": "4e4af32d3b9620164222347368e4e8ed7962e813",
+      "status": "ACCEPTED_STATIC_NOT_RUN"
+    },
+    {
+      "scope": "five fixed recipes/provenance/strict report",
+      "record": "1fb142060c7a9c92b8c5f586a28af53b8e9c89ec",
+      "status": "ACCEPTED_STATIC_NOT_RUN"
+    }
+  ],
+  "validation": {
+    "exact_blob_readback": true,
+    "pins_match_current_base_plus_required_overlay": true,
+    "python_parser": "NOT_RUN_NO_USABLE_EXECUTION_ENVIRONMENT",
+    "windows_libreoffice": "NOT_RUN",
+    "ordinary_suite_inventory_changes": 0,
+    "ref_mutations": 0
+  },
+  "limits_of_conclusion": "This source component is ready for root's current-canonical workflow composition. It does not transfer any donor head's source, installed, GUI or native result and does not close arbitrary document fidelity or the wider product convergence."
+}

@@ -1,0 +1,288 @@
+{
+  "schema": "carr-private-calibre-metadata-guard-contract/1",
+  "status": "STATIC_NOT_RUN_PENDING_INDEPENDENT_PEER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "manifest": "946d934675e034de774c6082c740370a080baa4b"
+  },
+  "reason": "Independent primary-document review found a concrete contradiction in the private Windows metadata-handle write/delete-exclusion claim. This is not an actual T failure receipt; all assigned T jobs remained queued at 2026-11-28 19:36:54 UTC.",
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/8c0e3f4f-0729-49f4-a14d-7f7add593819",
+      "section": "2.1.5.1.2.2",
+      "finding": "The stream-sharing algorithm compares an existing open only when its granted access includes data read/execute/write/append or DELETE. FILE_READ_ATTRIBUTES is outside that set, so this metadata-only open does not itself exclude a later data writer or delete open."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/82b364ce-6d7b-422f-8d88-4db32eea809a",
+      "section": "2.1.5.1.2.1",
+      "finding": "The additional primary-stream deletion sharing check also requires those data/execute/delete access rights on the existing open. A missing FILE_SHARE_DELETE bit on a metadata-only open is insufficient for the claimed exclusion."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilea",
+      "section": "dwShareMode",
+      "finding": "Attribute and extended-attribute access are exempt from the ordinary sharing flags; the concise sharing table must be read with that qualification."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-zwqueryinformationfile",
+      "section": "FileBasicInformation",
+      "finding": "The existing FILE_READ_ATTRIBUTES desired access remains appropriate for querying native basic metadata, including the ChangeTime used by the guard."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/open-osfhandle?view=msvc-170",
+      "section": "Remarks",
+      "finding": "The CRT call associates its descriptor with the existing OS handle. The current helper does not open another handle with data-read access."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/87f86c9b-6c2a-4803-84b7-131a74a434fa",
+      "section": "2.1.5.15.12",
+      "finding": "Classic replacement additionally refuses an existing target with an outstanding stream open when no eligible oplock can be broken. This namespace rule is distinct from the read/write/delete sharing algorithm. The test therefore preserves exact native access denial as one valid replacement outcome."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information",
+      "section": "Flags and special rules for open files",
+      "finding": "Open-target replacement requires different semantics from ordinary replace-if-exists; the Ex POSIX option explicitly admits existing target handles. No such new subsystem or explicit option is added here."
+    }
+  ],
+  "current_owner_inputs": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "finding": "_windows_descriptor passes 0x80 unchanged to CreateFileW; verified_reader independently uses actual GENERIC_READ when a payload lease is needed."
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "finding": "Existing actual Windows ChangeTime accessor remains unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "sha": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "finding": "Existing private-input guard finishes before normal result/provenance/publication processing. Original copying, runtime core leases and full-family _invoke ownership are unchanged."
+    }
+  ],
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "preimage": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "successor": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+      "bytes": 21138,
+      "sha256": "9881692251b8f3b393b0d0745b622073f5ed2476af79da3b9c64698a9e4c4ea1",
+      "operations": [
+        {
+          "old": "    CHMLib opens its Windows input for exclusive reading. A metadata-only\n    descriptor permits that open while denying writes and deletion. Actual\n    payload readers hash before and after the family, without overlapping it.\n    The original user-source copy and selected runtime readers are unchanged.",
+          "new": "    CHMLib opens its Windows input for exclusive reading. A metadata-only\n    descriptor permits that open and retains identity/ChangeTime observation;\n    it does not exclude other writers or deletion. Actual payload readers hash\n    before and after the settled family, with fresh held/named validation.\n    The original user-source copy and selected runtime readers are unchanged."
+        }
+      ],
+      "exact_readback": true,
+      "full_inverse": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "preimage": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "successor": "76c0364e1746edce551ae307276ee8cc5a33e403",
+      "bytes": 26624,
+      "sha256": "c451d872d46fbc3dc8f900737045b9eb2af95c806b61ad60ae39ebd4b225f614",
+      "operations": [
+        {
+          "old": "def _denied_native_access(path, access):\n    \"\"\"Observe exact Windows sharing denial, without changing the selected file.\"\"\"",
+          "new": "def _native_access(path, access, *, denied):\n    \"\"\"Observe actual Windows access without changing the selected file.\"\"\""
+        },
+        {
+          "old": "    if handle != ctypes.c_void_p(-1).value:\n        try:\n            pytest.fail('The private native input admitted write/delete access.')\n        finally:\n            assert close(handle)\n    assert ctypes.get_last_error() == 32  # ERROR_SHARING_VIOLATION, not a path/ACL guess.",
+          "new": "    if handle == ctypes.c_void_p(-1).value:\n        error = ctypes.get_last_error()\n        assert denied is True and error == 32, error\n    else:\n        try:\n            assert denied is False, 'A retained data-reader lease admitted write/delete access.'\n        finally:\n            assert close(handle)"
+        },
+        {
+          "old": "def test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete(tmp_path):",
+          "new": "def test_private_input_admits_actual_exclusive_native_read_and_rechecks_unchanged_bytes(tmp_path):"
+        },
+        {
+          "old": "            _denied_native_access(source, 0x40000000)  # GENERIC_WRITE\n            _denied_native_access(source, 0x00010000)  # DELETE, also required for rename.\n    assert source.read_bytes() == raw\n    with source.open('r+b') as stream:\n        assert stream.read() == raw  # Actual writer succeeds only after the native guard settles.",
+          "new": "            # Metadata-only access is outside Windows read/write/delete sharing checks.\n            _native_access(source, 0x40000000, denied=False)  # GENERIC_WRITE\n            _native_access(source, 0x00010000, denied=False)  # DELETE\n    assert source.read_bytes() == raw\n    with source.open('r+b') as stream:\n        assert stream.read() == raw  # No handle is retained after the guard closes."
+        },
+        {
+          "old": "def test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held(\n        tmp_path, mutation):",
+          "new": "def test_private_input_refuses_real_same_bytes_mutation_while_held(\n        tmp_path, mutation):"
+        },
+        {
+          "old": "    def change():\n        try:\n            if mutation == 'write-and-restore':\n                with source.open('r+b') as stream:\n                    stream.write(b'X' * len(raw))\n                    stream.flush()\n                    os.fsync(stream.fileno())\n                    stream.seek(0)\n                    stream.write(raw)\n                    stream.flush()\n                    os.fsync(stream.fileno())\n                os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))\n            else:\n                os.replace(replacement, source)\n        except PermissionError as denied:\n            assert os.name == 'nt' and denied.errno == errno.EACCES\n            assert getattr(denied, 'winerror', None) in (None, 5, 32)\n            attempts.append('native-denial')\n        else:\n            attempts.append('changed')\n\n    if os.name == 'nt':\n        with private_input_lease(source, **options):\n            change()\n        assert attempts == ['native-denial']\n    else:\n        with pytest.raises((ConversionError, RuntimeError)):\n            with private_input_lease(source, **options):\n                change()\n        assert attempts == ['changed']",
+          "new": "    def change():\n        if mutation == 'write-and-restore':\n            with source.open('r+b') as stream:\n                stream.write(b'X' * len(raw))\n                stream.flush()\n                os.fsync(stream.fileno())\n                stream.seek(0)\n                stream.write(raw)\n                stream.flush()\n                os.fsync(stream.fileno())\n            os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))\n        else:\n            os.replace(replacement, source)\n        attempts.append('changed')\n\n    with pytest.raises(ConversionError, match='private Calibre input changed'):\n        with private_input_lease(source, **options):\n            change()\n    assert attempts == ['changed']"
+        },
+        {
+          "old": "def test_actual_service_holds_private_native_guard_until_existing_owner_returns(tmp_path, monkeypatch):\n    from hashlib import sha256\n    from carr_library.conversion import ConversionError, ConversionService, service\n    from tests.conversion.test_calibre_selection import installed, header\n    executable = installed(tmp_path)\n    original = tmp_path / 'original.chm'\n    raw = header('.chm')\n    original.write_bytes(raw)\n    output = tmp_path / 'reading'\n    output.mkdir()\n    observations = []\n\n    def actual_native_probe(message, **kwargs):\n        private = Path(message['source'])\n        assert private != original and message['sha256'] == sha256(raw).hexdigest()\n        result, evidence = _exclusive_reader(private)\n        assert result.returncode == 0 and evidence['sha256'] == message['sha256']\n        if os.name == 'nt':\n            _denied_native_access(private, 0x40000000)\n            _denied_native_access(executable, 0x40000000)\n        observations.append((private, evidence['pid']))\n        # This controlled worker tests sharing/ownership only, never document fidelity.\n        return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}\n\n    monkeypatch.setattr(service, '_invoke', actual_native_probe)\n    with pytest.raises(ConversionError, match='Synthetic native sharing control finished'):\n        ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')\n    assert len(observations) == 1 and not observations[0][0].exists()\n    assert not _alive(observations[0][1])\n    assert original.read_bytes() == raw and list(output.iterdir()) == []\n    with executable.open('r+b') as stream:\n        assert stream.read()\n",
+          "new": "def test_actual_service_holds_private_native_guard_until_existing_owner_returns(tmp_path, monkeypatch):\n    from hashlib import sha256\n    from carr_library.audio.jobs import file_identity, regular_file\n    from carr_library.conversion import ConversionError, ConversionService, service\n    from tests.conversion.test_calibre_selection import installed, header\n    executable = installed(tmp_path)\n    original = tmp_path / 'original.chm'\n    raw = header('.chm')\n    original.write_bytes(raw)\n    output = tmp_path / 'reading'\n    output.mkdir()\n    observations = []\n    mode = ['worker-failure']\n\n    def actual_native_probe(message, **kwargs):\n        private = Path(message['source'])\n        assert private != original and message['sha256'] == sha256(raw).hexdigest()\n        result, evidence = _exclusive_reader(private)\n        assert result.returncode == 0 and evidence['sha256'] == message['sha256']\n        assert not _alive(evidence['pid'])\n        if os.name == 'nt':\n            _native_access(private, 0x40000000, denied=False)\n            _native_access(executable, 0x40000000, denied=True)\n            _native_access(executable, 0x00010000, denied=True)\n        observations.append((private, evidence['pid'], mode[0]))\n        # This controlled worker tests sharing/ownership only, never document fidelity.\n        if mode[0] == 'worker-failure':\n            return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}\n        before = file_identity(regular_file(private))\n        replacement = private.with_name('replacement.chm')\n        replacement.write_bytes(raw)\n        os.replace(replacement, private)\n        assert file_identity(regular_file(private)) != before\n        assert private.read_bytes() == raw\n        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling.\n\n    monkeypatch.setattr(service, '_invoke', actual_native_probe)\n    for selected, message in (\n            ('worker-failure', 'Synthetic native sharing control finished'),\n            ('private-replacement', 'private Calibre input changed')):\n        mode[0] = selected\n        with pytest.raises(ConversionError, match=message):\n            ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')\n        assert original.read_bytes() == raw and list(output.iterdir()) == []\n        with executable.open('r+b') as stream:\n            assert stream.read()\n    assert len(observations) == 2\n    assert [row[2] for row in observations] == ['worker-failure', 'private-replacement']\n    assert all(not private.exists() and not _alive(pid) for private, pid, _ in observations)\n"
+        },
+        {
+          "old": "def test_private_input_refuses_real_same_bytes_mutation_while_held(\n        tmp_path, mutation):\n    from carr_library.conversion.calibre import private_input_lease",
+          "new": "def test_private_input_refuses_real_same_bytes_mutation_while_held(\n        tmp_path, mutation):\n    from carr_library.audio.jobs import file_identity, regular_file\n    from carr_library.conversion.calibre import private_input_lease"
+        },
+        {
+          "old": "    replacement.write_bytes(raw)\n    attempts = []\n\n    def change():",
+          "new": "    replacement.write_bytes(raw)\n    attempts = []\n    native_denial = []\n\n    def change():"
+        },
+        {
+          "old": "        else:\n            os.replace(replacement, source)\n        attempts.append('changed')\n\n    with pytest.raises(ConversionError, match='private Calibre input changed'):\n        with private_input_lease(source, **options):\n            change()\n    assert attempts == ['changed']",
+          "new": "        else:\n            try:\n                os.replace(replacement, source)\n            except PermissionError as error:\n                # Classic Windows replacement may reject an open target independently\n                # of the read/write/delete sharing-access algorithm.\n                assert os.name == 'nt' and error.errno == errno.EACCES\n                assert getattr(error, 'winerror', None) == 5\n                native_denial.append(error)\n                raise\n        attempts.append('changed')\n\n    with pytest.raises((ConversionError, PermissionError)) as error:\n        with private_input_lease(source, **options):\n            change()\n    if native_denial:\n        assert mutation == 'same-bytes-replacement' and attempts == []\n        assert error.value is native_denial[0]\n        assert file_identity(regular_file(source)) == options['expected_identity']\n        assert replacement.read_bytes() == raw\n        with private_input_lease(source, **options):\n            assert source.read_bytes() == raw\n    else:\n        assert attempts == ['changed']\n        assert isinstance(error.value, ConversionError)\n        assert 'private Calibre input changed' in str(error.value)"
+        },
+        {
+          "old": "        before = file_identity(regular_file(private))\n        replacement = private.with_name('replacement.chm')\n        replacement.write_bytes(raw)\n        os.replace(replacement, private)\n        assert file_identity(regular_file(private)) != before\n        assert private.read_bytes() == raw\n        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling.",
+          "new": "        before = regular_file(private)\n        with private.open('r+b') as stream:\n            stream.write(b'X' * len(raw))\n            stream.flush()\n            os.fsync(stream.fileno())\n            stream.seek(0)\n            stream.write(raw)\n            stream.flush()\n            os.fsync(stream.fileno())\n        os.utime(private, ns=(before.st_atime_ns, before.st_mtime_ns))\n        assert private.read_bytes() == raw and private.stat().st_mtime_ns == before.st_mtime_ns\n        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling."
+        },
+        {
+          "old": "            ('private-replacement', 'private Calibre input changed')):",
+          "new": "            ('private-write-restore', 'private Calibre input changed')):"
+        },
+        {
+          "old": "    assert [row[2] for row in observations] == ['worker-failure', 'private-replacement']",
+          "new": "    assert [row[2] for row in observations] == ['worker-failure', 'private-write-restore']"
+        }
+      ],
+      "exact_readback": true,
+      "full_inverse": true,
+      "followup": {
+        "before": "034fbf2e4d4ad4fd40ae6c049b0f55525e843097",
+        "operations": [
+          {
+            "old": "def test_private_input_refuses_real_same_bytes_mutation_while_held(\n        tmp_path, mutation):\n    from carr_library.conversion.calibre import private_input_lease",
+            "new": "def test_private_input_refuses_real_same_bytes_mutation_while_held(\n        tmp_path, mutation):\n    from carr_library.audio.jobs import file_identity, regular_file\n    from carr_library.conversion.calibre import private_input_lease"
+          },
+          {
+            "old": "    replacement.write_bytes(raw)\n    attempts = []\n\n    def change():",
+            "new": "    replacement.write_bytes(raw)\n    attempts = []\n    native_denial = []\n\n    def change():"
+          },
+          {
+            "old": "        else:\n            os.replace(replacement, source)\n        attempts.append('changed')\n\n    with pytest.raises(ConversionError, match='private Calibre input changed'):\n        with private_input_lease(source, **options):\n            change()\n    assert attempts == ['changed']",
+            "new": "        else:\n            try:\n                os.replace(replacement, source)\n            except PermissionError as error:\n                # Classic Windows replacement may reject an open target independently\n                # of the read/write/delete sharing-access algorithm.\n                assert os.name == 'nt' and error.errno == errno.EACCES\n                assert getattr(error, 'winerror', None) == 5\n                native_denial.append(error)\n                raise\n        attempts.append('changed')\n\n    with pytest.raises((ConversionError, PermissionError)) as error:\n        with private_input_lease(source, **options):\n            change()\n    if native_denial:\n        assert mutation == 'same-bytes-replacement' and attempts == []\n        assert error.value is native_denial[0]\n        assert file_identity(regular_file(source)) == options['expected_identity']\n        assert replacement.read_bytes() == raw\n        with private_input_lease(source, **options):\n            assert source.read_bytes() == raw\n    else:\n        assert attempts == ['changed']\n        assert isinstance(error.value, ConversionError)\n        assert 'private Calibre input changed' in str(error.value)"
+          },
+          {
+            "old": "        before = file_identity(regular_file(private))\n        replacement = private.with_name('replacement.chm')\n        replacement.write_bytes(raw)\n        os.replace(replacement, private)\n        assert file_identity(regular_file(private)) != before\n        assert private.read_bytes() == raw\n        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling.",
+            "new": "        before = regular_file(private)\n        with private.open('r+b') as stream:\n            stream.write(b'X' * len(raw))\n            stream.flush()\n            os.fsync(stream.fileno())\n            stream.seek(0)\n            stream.write(raw)\n            stream.flush()\n            os.fsync(stream.fileno())\n        os.utime(private, ns=(before.st_atime_ns, before.st_mtime_ns))\n        assert private.read_bytes() == raw and private.stat().st_mtime_ns == before.st_mtime_ns\n        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling."
+          },
+          {
+            "old": "            ('private-replacement', 'private Calibre input changed')):",
+            "new": "            ('private-write-restore', 'private Calibre input changed')):"
+          },
+          {
+            "old": "    assert [row[2] for row in observations] == ['worker-failure', 'private-replacement']",
+            "new": "    assert [row[2] for row in observations] == ['worker-failure', 'private-write-restore']"
+          }
+        ]
+      }
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "preimage": "29929f2ce3176355318455bd015d540f823287c1",
+      "successor": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f",
+      "bytes": 42750,
+      "sha256": "c8af07423fa5ad39928a4ce851a2958dbaf7b745b0a309a18152b9ccac75d5d1",
+      "operations": [
+        {
+          "old": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+          "new": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a"
+        }
+      ],
+      "exact_readback": true,
+      "full_inverse": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "preimage": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+      "successor": "7448ebac590af9f642df07cb3cf19ee159763020",
+      "bytes": 54269,
+      "sha256": "288e0d05ecfb3163e9de5bb0d8603ea6fb75162066d82a8dd94fbc08dce438b7",
+      "operations": [
+        {
+          "old": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+          "new": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a"
+        },
+        {
+          "old": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+          "new": "76c0364e1746edce551ae307276ee8cc5a33e403"
+        },
+        {
+          "old": "29929f2ce3176355318455bd015d540f823287c1",
+          "new": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f"
+        },
+        {
+          "old": "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete",
+          "new": "test_private_input_admits_actual_exclusive_native_read_and_rechecks_unchanged_bytes"
+        },
+        {
+          "old": "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held",
+          "new": "test_private_input_refuses_real_same_bytes_mutation_while_held"
+        }
+      ],
+      "exact_readback": true,
+      "full_inverse": true,
+      "followup": {
+        "before": "39c6fbb77ac856d94696109d95e8fab5d215f684",
+        "operations": [
+          {
+            "old": "034fbf2e4d4ad4fd40ae6c049b0f55525e843097",
+            "new": "76c0364e1746edce551ae307276ee8cc5a33e403"
+          }
+        ]
+      }
+    }
+  ],
+  "executable_product_change": "NONE: the only product alteration is the Calibre guard docstring. Its 0x80 descriptor, current held/named identity, link/size, actual ChangeTime, pre/post full payload hashes, cancellation and cleanup code are byte-identical.",
+  "tests": {
+    "path": "tests/conversion/test_calibre_process_ownership.py",
+    "cases": 26,
+    "functions": 9,
+    "previous_cases": 26,
+    "previous_functions": 9,
+    "renamed_functions": [
+      {
+        "old": "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete",
+        "new": "test_private_input_admits_actual_exclusive_native_read_and_rechecks_unchanged_bytes"
+      },
+      {
+        "old": "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held",
+        "new": "test_private_input_refuses_real_same_bytes_mutation_while_held"
+      }
+    ],
+    "controls": [
+      "Actual selected native exclusive-read child still fails under the original data-reader lease and succeeds under the metadata-only guard.",
+      "Actual GENERIC_WRITE and DELETE opens of the private metadata-held file are observed without mutating it; the positive case still checks exact source bytes, child exit and later handle release.",
+      "The existing real same-byte write/restore case must execute and produce the specific ConversionError on both OS. Replacement either actually changes the file and receives that same guard refusal, or preserves exactly the observed Windows errno EACCES / WinError5 object with unchanged target identity, target bytes and replacement bytes; a fresh guard then admits only the unchanged file. Other exceptions cannot pass.",
+      "The service control preserves its original returned worker-failure check, then makes a separate actual child read, writes/fsyncs altered private bytes, restores raw bytes and mtime, returns normally and requires the specific private guard refusal before ordinary result/provenance/publication handling. It does not require the five stat fields to change on Windows; actual native ChangeTime is retained.",
+      "The actual selected executable's separate GENERIC_READ lease must deny both GENERIC_WRITE and DELETE with the exact sharing-violation code.",
+      "The four live-stage cases are an exact unchanged suffix; original cancellation-object and alias/admission cases remain unchanged."
+    ],
+    "native_boundary": "These controls exercise actual filesystem and process ownership with synthetic bytes. They make no document fidelity or acoustic/runtime qualification claim."
+  },
+  "gate": {
+    "whole_cases_per_mode": 119,
+    "whole_modules": 3,
+    "function_names": 40,
+    "ownership_cases": 26,
+    "ownership_functions": 9,
+    "changes": "Three exact source/test/helper hash updates and two ordered function-name updates only.",
+    "policy": "All prior whole600, operation budgets, step/job limits, jobs1, firewall rules, native eight-format obligations, output bounds, and zero-failure/zero-skip verdicts are unchanged."
+  },
+  "validation": {
+    "operations": 20,
+    "all_exact_readbacks": true,
+    "all_full_forward_inverses": true,
+    "parser": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN",
+    "source_or_refs_modified": false
+  },
+  "pending_peer": {
+    "independent": "/root/progress_completion",
+    "integration": "/root"
+  },
+  "supersedes": "9f3b6829ffb7d98c9d91ba76ca675516be964b8e",
+  "rename_refinement": {
+    "reason": "Independent root review identified classic Windows open-target replacement semantics; successful metadata-only write/delete OPEN is not a guarantee of successful namespace replacement.",
+    "test_before": "034fbf2e4d4ad4fd40ae6c049b0f55525e843097",
+    "test_after": "76c0364e1746edce551ae307276ee8cc5a33e403",
+    "workflow_before": "39c6fbb77ac856d94696109d95e8fab5d215f684",
+    "workflow_after": "7448ebac590af9f642df07cb3cf19ee159763020",
+    "cases_changed": 0,
+    "source_behavior_changed": false
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "carr.voice-lease-fixture-root-review.v1",
+  "status": "REVIEWED_SOURCE_ACTUAL_NOT_RUN",
+  "parent": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "parent_tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+  "branch": "carr/ci-canonical-voice-profiles-20261128-5a9e",
+  "component": "34614a29a1ac9b5972dfbc7e01c7628a02bf8836",
+  "peer": "226487caaf2ccf37b61cbd72bdae636f7913bcca",
+  "peer_status": "ACCEPTED_STATIC_NOT_RUN",
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "before": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "after": "acf471e32963dc62eb1332b16ec76749a6e2acbe",
+      "operations": 1,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "before": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "after": "a1931ccd71f29b6c055dd6bd5a10acd84f0e5cd1",
+      "operations": 1,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "actual_failure": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177340279,
+    "job": 141078911910,
+    "receipt": "108281826554b161702bb39e5c3252de3c781b8a",
+    "raw": "1261a17e0f0f2d6a902c1520edd7bfcd079860bd",
+    "bytes": 379841,
+    "sha256": "8cc4f32f232ca111a112e4c7876230a5ffd2131f7b62e98da4c0454293288bdd"
+  },
+  "rationale": "Full file-content snapshots must execute before or after the selected native version lease; the actual Windows locked-byte read failed before rename. The rename, precise Windows denial and publication guard stay inside that lease. Complete tree comparison remains after original context cleanup, with no lock exclusion or suppressed read error.",
+  "preserved": {
+    "assertion_and_raises_texts": 61,
+    "registry_functions": 11,
+    "registry_cases": 23,
+    "focused_wholes": 8,
+    "focused_cases_per_mode": 227,
+    "focused_test_functions": 116,
+    "focused_pins": 59,
+    "native_checks": 25,
+    "native_origins": 10,
+    "per_whole_seconds": 600,
+    "source_minutes": 85,
+    "installed_minutes": 85,
+    "job_minutes": 245,
+    "source_timeout_cause": "NOT_ESTABLISHED_NOT_CHANGED"
+  },
+  "source_equivalence": {
+    "packaged_python_members": 409,
+    "changed": 0,
+    "equals": "4f4730b5610fc3c06ba2584f4296a9cd19398417"
+  },
+  "global_scan": {
+    "texts": 105,
+    "pins": 824,
+    "origins": 58,
+    "ordered_test_maps": 115,
+    "errors": [],
+    "missing": []
+  },
+  "direct_consumer_scan": [
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "sha": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "lines": [
+        63,
+        64,
+        170,
+        177,
+        241
+      ]
+    }
+  ],
+  "publication_scope": "Focused voice branch only. This test correction is staged for final PR composition while required unchanged Y workflows continue.",
+  "current_pr_head": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "local_execution": "NOT_RUN",
+  "actual_execution": "NOT_RUN",
+  "merge": false,
+  "release": false
+}

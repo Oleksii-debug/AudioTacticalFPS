@@ -1,0 +1,46 @@
+{
+  "schema": "carr-bounded-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "scope": "Current ODF empty disabled page-variant exception and exact new real-ZIP controls",
+  "source": {
+    "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+    "before": "a09bc00a438e14ee631978498884961e8e396f00",
+    "after": "be54ae4320c72dc6579bef7f99a0bc9796762772",
+    "inverse_hunks": 2,
+    "inverse_exact": true
+  },
+  "tests": {
+    "path": "carr-library/tests/extract/test_odf_empty_page_variants.py",
+    "sha": "5494a0aad620ad0d7fb3fb8ab32acb7ff5881a51",
+    "cases": 55,
+    "functions": 8,
+    "expansion": [
+      12,
+      12,
+      12,
+      6,
+      6,
+      2,
+      3,
+      2
+    ],
+    "companions": []
+  },
+  "findings": [
+    "Only _check_odf_visibility changes. Four exact namespace-qualified first/left header/footer variants are eligible solely at document-styles/master-styles/master-page/direct child ancestry, with exactly style:display=false, zero children and whitespace-only text/tail.",
+    "The existing all-node active/tracked/hidden scan still traverses every node, including eligible variants; other visibility attributes and inherited spreadsheet scans remain unchanged. Body roots, wrong/nested ancestry, regular header/footer, populated nodes, additional attributes and nonwhitespace tails remain refused.",
+    "The prepass calls the existing budget/control method at every traversed level. Existing ZIP/XML bounds, source hashes, extraction records, body-only reading and headers_footers_styles_not_rendered warning remain exact.",
+    "New55 tests use actual ODF ZIPs for all three existing formats, exact Unicode/combining/raw-text hashes and source provenance. Negative population/attributes/ancestry/body/active/tail tests exercise the actual public extractor. Three style-prepass callbacks retain the original RuntimeError and permit a fresh ordinary retry.",
+    "Independently checked OASIS OpenDocument1.3 Part3 schema sections16.11/16.13/16.14/16.15 and19.475 through its official publication; these variants and display semantics exist. The implementation admits a deliberately narrower empty-only subset.",
+    "Actual L1 receipt0b41 establishes twelve matching style visibility nodes and none in content.xml, not their raw emptiness. No fix-success or native-format qualification follows from this static review. The source comment was suggested to say may emit, consistent with this observation limit."
+  ],
+  "primary_reference": "https://docs.oasis-open.org/office/OpenDocument/v1.3/os/part3-schema/OpenDocument-v1.3-os-part3-schema.pdf",
+  "actual_preimage_receipt": "0b41bdbc320b2d866363d1003200cd4959a33f88",
+  "limits": {
+    "parser": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "actual_five_format_conversion": "NOT_QUALIFIED",
+    "refs_changed": false
+  }
+}

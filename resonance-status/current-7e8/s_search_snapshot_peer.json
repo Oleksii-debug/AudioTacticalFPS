@@ -1,0 +1,32 @@
+{
+  "schema": "carr-current-search-final-observer-fixture-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": "carr-library/tests/test_search_scope_index.py",
+  "preimage": "09e97f33e508c4c5170d65e15cc0d2f2fe4f6cee",
+  "sha": "ff478475252bd144764fd7c95109952b94288740",
+  "utf8": {
+    "sha256": "cd3d4cdcc7eb1c990f1bbe60fb4c3ff5bb8f79a51826de33d7bc2b0022e53fa1",
+    "bytes": 60484
+  },
+  "prefix_exact": true,
+  "append": "\n\n@pytest.mark.parametrize(\"change\", [\"membership_revoked\", \"original_replaced\"])\ndef test_final_returning_observer_keeps_only_passive_snapshot_rows_and_fresh_actions(app, tmp_path, monkeypatch, change):\n    workspace = app.create_workspace(\"Passive snapshot final observer\")\n    collection = app.create_collection(workspace, \"Selected\")\n    records = seed(app, workspace, (\"Railway exact original.\",), collection=collection)\n    finish(app, workspace, collection=collection)\n    actual_search = scope_index.search\n    materialized = []\n\n    def observe_completed_search(*args, **kwargs):\n        # The complete real index/read/materialization contexts have returned.\n        # No invocation count or replacement ranking/result is used.\n        result = actual_search(*args, **kwargs)\n        materialized.append(result)\n        return result\n\n    monkeypatch.setattr(scope_index, \"search\", observe_completed_search)\n    previous = dict(app._selections)\n    original_error = RuntimeError(\"Original final observer failure\")\n    for action in (\"true\", \"exception\"):\n        materialized.clear()\n\n        def stopped():\n            if not materialized:\n                return False\n            if action == \"exception\":\n                raise original_error\n            return True\n\n        with pytest.raises(RuntimeError if action == \"exception\" else TimeoutError) as caught:\n            app.search_indexed_page(workspace, \"Railway\", collection=collection, cancelled=stopped)\n        if action == \"exception\":\n            assert caught.value is original_error\n        assert len(materialized) == 1 and app._selections == previous\n\n    materialized.clear()\n    changed = []\n\n    def returning_observer():\n        if materialized and not changed:\n            if change == \"membership_revoked\":\n                with app.catalog_transaction(workspace) as catalog:\n                    assert catalog.remove(collection, records[0][0])\n            else:\n                original = next(app.assets_dir.glob(\"*.txt\"))\n                replacement = tmp_path / \"changed-original.txt\"\n                replacement.write_bytes(b\"Changed exact original.\")\n                os.replace(replacement, original)\n            changed.append(True)\n        return False\n\n    page = app.search_indexed_page(workspace, \"Railway\", collection=collection,\n                                   cancelled=returning_observer)\n    assert changed == [True] and len(materialized) == 1\n    assert len(page.results) == 1 and page[0].quote == \"Railway exact original.\"\n    # Verification describes the completed read snapshot. It never authorizes\n    # a later action against revoked membership or changed retained bytes.\n    assert page[0].verified\n    with pytest.raises(ValueError):\n        app.copy(workspace, page[0].ref, page[0].revision, \"quote\")\n    with pytest.raises(ValueError):\n        app.context(workspace, page[0].ref, page[0].revision)\n",
+  "functions": {
+    "test_final_returning_observer_keeps_only_passive_snapshot_rows_and_fresh_actions": 2
+  },
+  "whole_cases": 76,
+  "whole_functions": 35,
+  "source": {
+    "scope_index": "c9de330893e0d8b11034bfd271c230222df586c2",
+    "application": "2473a3be26faec5f85e307d5920d396d0953db16"
+  },
+  "previous_peer": "3e15b2c24c782c87f0c2be22fb6064563b378539",
+  "findings": [
+    "The observer transparently calls the complete actual scope_index.search and marks completion only after its result/materialization/owner contexts returned; it does not infer the boundary from callback counts or substitute a ranking result.",
+    "At the application's final existing budget.check, True and the identical original RuntimeError both prevent selection publication; the test retains exact previous selections.",
+    "The returning callback performs either an actual catalog collection removal or actual replacement of the retained original. The materialized passive row still describes its completed read snapshot, as explicitly retained by the current contract.",
+    "Both fresh Copy and context independently resolve the current stored selection and retained source via the actual read/_anchor/_selected/_resolve_selection path and must refuse after either mutation.",
+    "The whole74-case predecessor is byte-identical; only this two-case function is appended. No product API, source authorization, timeout, or backup behavior is changed."
+  ],
+  "qualification": "Static source/fixture/API review only; no execution, native/model-quality or final-head claim."
+}

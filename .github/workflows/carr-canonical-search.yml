@@ -1,0 +1,668 @@
+name: CARR current selected-scope search regressions
+
+on:
+  push:
+    branches: ['carr/ci-canonical-search-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-search.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-search-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} selected-scope search source 187 and installed 187
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 190
+    # Six complete modules per mode retain their own 600-second child limits.
+    # 3 checkout + 5 Python + 2 binding + 20 installation + 65 source + 65 installed
+    # + 20 numeric measurement + 2 verification + 3 retention = 185 minutes.
+    # The job retains a further 5 minutes; no whole or native operation is enlarged.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and all six case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p canonical-search-results
+          git rev-parse HEAD > canonical-search-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-search-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-search-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/semantic_cache.py":"7fb913f53ae378d6b6527193e5d5fddba0a3a7a1","src/carr_library/search/pagination.py":"f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1","src/carr_library/search/thematic.py":"5a526259eb764b2f2a940d491802c4f903344487","src/carr_library/search/semantic_windows.py":"124d8132ad5a63d2b28c40400c03d0e08cc27488","src/carr_library/search/presentation.py":"215bec49315c8ef83254f3258f3deb8163bdbcda","src/carr_library/search/literal.py":"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c","src/carr_library/search/_vendor/rifflux/rrf.py":"61d9e6444a5e778120c92a7b9d9cb8394989fd20","src/carr_library/catalog/membership.py":"ddffa3b2bcd23fc23dbca5c8f1104031a4887908","src/carr_library/catalog/read_views.py":"ea78c56db8ad5ace49167e55789419e227b53943","src/carr_library/catalog/registration.py":"337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9","src/carr_library/storage/revisions.py":"a24851a456b9625ad6e36bce5580ed36c2a6e1ea","src/carr_library/citations/anchors.py":"4f98faed9fab652b12d0c6f0d7085ed7433a3057","src/carr_library/citations/text_attestation.py":"bcd966d4fdb0fc1eca4935e00559620cd3538a09","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/capture_process.py":"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/ingest/writer_guard.py":"2445a40f97cdb45bd590e64da415a18fae31ce54","src/carr_library/native_file_metadata.py":"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a","src/carr_library/library_backup.py":"d0d39a6ebeb1a75b847ebb4585b72767da58ece9","src/carr_library/incremental_backup.py":"e16835c93efb97776b82c58d89f17a724318a93a","src/carr_library/backup_files.py":"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972","src/carr_library/offline_policy.py":"8af7970729ebdbad82c2ebc6888b78efd140bbe5","scripts/ci_check.py":"4d083f01560f9a90d409a8d1d78e00a664b08751","tests/search/test_semantic_cache.py":"b06a86e2cf62dfd4c30f121811be5530a3e07aaf","tests/search/test_source_pagination.py":"8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8","src/carr_library/application.py":"2473a3be26faec5f85e307d5920d396d0953db16","src/carr_library/semantic.py":"7141b0df0173b61ceb4346e2fc65c8104a05f33b","src/carr_library/search/scope_index.py":"c9de330893e0d8b11034bfd271c230222df586c2","src/carr_library/search/vector_index.py":"3cda63489ae899625f00995d2e3d442ce5f62686","src/carr_library/ui/desktop_app.py":"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e","src/carr_library/__main__.py":"d8db83376901f82b05354124f8cd1f1d90adbf19","src/carr_library/search_index_cli.py":"dc3aecdba563e381dd0be59df36de03e49fe494c","pyproject.toml":"9fa2e14353e829e69ca6f68296fd935815966ec2","packaging/semantic-index-cp311.lock":"9bd8a081bc8066ed38327aa92366b7658f58fbb0","tests/test_search_scope_index.py":"ff478475252bd144764fd7c95109952b94288740","tests/test_search_scope_native.py":"37899f82e8b517142c7472a43b31e4c6e7089e1f","scripts/benchmark_search_scope_native.py":"db5c94db95b4ed968035eb991b1741a026764ad0","tests/e2e/test_search_scope_model.py":"452aac1d93a13b06c5c246e7767e314304602ecb","tests/ui/test_indexed_search.py":"1b943a5c951c2f0afa2dd1dba99aab9ffebae17e","tests/test_search_index_cli.py":"d9e24aef65919d0696952ce5d5e13cee4402de47"}''')
+          names = json.loads(r'''{"tests/search/test_semantic_cache.py":["test_exact_reopened_cache_avoids_all_repeated_inference","test_changed_source_identity_recomputes_only_changed_vector","test_new_query_reuses_only_current_authorized_candidates","test_complete_token_coverage_is_checked_even_for_cached_text","test_model_runtime_and_preprocessing_contracts_are_separate","test_corrupt_vector_is_recomputed_without_accepting_its_rank","test_bad_sqlite_file_degrades_to_real_inference_flow","test_cancellation_after_cache_read_does_not_start_inference","test_small_entry_budget_is_honored_without_dropping_search_candidates","test_byte_budget_evicts_and_keeps_cache_available","test_eviction_order_survives_coarse_or_backward_wall_clock","test_cache_batch_failure_never_publishes_partial_embeddings","test_library_automatically_binds_derived_cache_after_validating_storage","test_shared_model_keeps_two_live_libraries_caches_separate"],"tests/search/test_source_pagination.py":["test_real_601_edition_catalog_all_results_reachable_and_exact","test_one_source_more_than_one_hundred_matches_and_reopen","test_empty_candidate_windows_are_not_reported_as_exhaustion","test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions","test_cancelled_page_preserves_previous_selection_and_cursor_retry","test_changed_original_is_a_hard_integrity_error","test_character_budget_does_not_load_next_oversized_source","test_strict_cursor_shape_and_current_authorization","test_presentation_deduplicates_adjacent_page_boundary","test_mismatched_active_asset_is_not_silently_filtered_from_complete_search","test_catalog_only_edition_is_allowed_without_an_active_source_revision"],"tests/test_search_scope_index.py":["test_committed_progress_failure_resumes_in_new_app_without_replaying_sources","test_2097_matching_sources_have_global_rank_and_full_continuation","test_index_normalization_preserves_exact_quote_context_and_copy","test_bm25_statistics_and_completed_generation_exclude_other_scopes","test_fresh_revision_or_catalog_selects_new_generation_and_refuses_old_cursor","test_continuation_cannot_rebind_query_scope_or_ranking_contract","test_cancel_before_checkpoint_commit_rolls_back_real_rows_and_releases_writer","test_stop_after_durable_progress_preserves_committed_cursor_for_retry","test_status_callback_mutation_cannot_publish_stale_results","test_original_callback_exception_preserves_prior_selection_and_retry","test_character_budget_retains_partial_progress_then_explicitly_refuses_oversized_page","test_explicit_index_bounds_refuse_without_false_completion","test_replaced_current_database_cannot_resume_an_index_from_old_identity","test_completed_index_is_read_only_and_real_library_writers_are_released","test_no_query_embedding_uses_only_exact_source_cache_and_preserves_rank_parity","test_reused_embedding_cache_never_bypasses_current_locator_and_coverage","test_actual_checkpoint_damage_never_becomes_complete_or_repairs_its_own_seal","test_real_commit_before_seal_failure_recovers_exactly_one_valid_successor","test_resigned_unsealed_damage_cannot_bypass_old_prefix_or_current_original","test_missing_nonempty_seal_is_refused_without_adopting_or_rewriting_the_database","test_integrity_memo_rehashes_replaced_or_same_timestamp_changed_files","test_hardlink_alias_invalidates_index_admission_and_releases_real_handles","test_explicit_resume_generation_cannot_silently_follow_a_changed_scope","test_returning_progress_callback_cannot_grant_authority_to_changed_original","test_cancel_during_actual_full_digest_preserves_selections_and_allows_clean_retry","test_full_backup_restores_sources_and_explicitly_rebuilds_derived_index","test_explicit_reset_removes_only_derived_generations_and_preserves_source_copy","test_empty_reset_has_no_source_effect_and_does_not_create_an_absent_namespace","test_reset_preflights_every_generation_before_any_real_unlink","test_reset_requires_the_actual_namespace_writer_and_releases_it_after_refusal","test_reset_interruption_reports_actual_partial_removal_and_allows_explicit_retry","test_reset_confirmation_cannot_move_to_a_same_byte_replaced_library","test_returning_reset_callback_cannot_declare_new_namespace_content_cleared","test_reset_callback_cannot_delete_a_replaced_known_file","test_final_returning_observer_keeps_only_passive_snapshot_rows_and_fresh_actions"],"tests/test_search_scope_native.py":["test_real_extension_loads_with_both_sqlite_row_factories_then_disables_loading","test_actual_native_cosine_matches_independent_float32_oracle_and_reopens","test_cutoff_tie_across_native_chunks_uses_global_ascending_id","test_native_coverage_and_identity_failures_never_return_shorter_success","test_hardlinked_index_is_refused_before_creating_any_native_child","test_actual_owned_child_stop_retains_original_failure_and_releases_all_resources","test_resumed_semantic_index_uses_real_native_pool_and_declares_bounded_exhaustion","test_semantic_generation_binds_current_approved_model_and_native_runtime","test_native_vector_admission_rejects_nonfinite_nonunit_and_wrong_dimensions"],"tests/ui/test_indexed_search.py":["test_prepare_uses_shared_worker_captured_filters_and_bound_real_checkpoints","test_queued_prepare_revokes_before_any_real_index_admission","test_real_committed_checkpoint_survives_stop_and_displays_its_count","test_completed_worker_cannot_deliver_to_revoked_presentation","test_prepare_admission_refusals_submit_no_work","test_real_indexed_search_pages_and_back_navigation_keep_exact_quotes","test_all_six_existing_modes_keep_the_original_current_search_owner","test_indexed_semantic_without_model_reports_refusal_without_lexical_fallback","test_typed_candidate_pool_completion_is_not_presented_as_exhaustive_semantic_matching","test_reset_defaults_to_no_and_preserves_every_real_index_file","test_reset_rechecks_the_actual_reviewed_scope_after_the_modal","test_confirmed_reset_uses_real_worker_and_preserves_sources_catalog_and_cache","test_reset_unknown_content_is_preserved_and_not_reported_as_cleared","test_reset_cancel_after_confirmation_before_worker_preserves_real_generation"],"tests/test_search_index_cli.py":["test_actual_cli_checkpoints_reopen_and_query_every_selected_source","test_actual_cli_preserves_decoded_ukrainian_on_cp1252_redirected_stdout","test_actual_cli_cursor_refuses_rebound_contract_without_partial_output","test_actual_cli_generation_binding_preserves_old_checkpoint_after_catalog_edit","test_actual_cli_invalid_preparation_bounds_publish_no_index","test_cli_refusals_never_create_an_implicit_library","test_actual_cli_semantic_prepare_requires_explicit_model_without_lexical_substitution","test_cli_reset_requires_unambiguous_explicit_whole_folder_confirmation","test_actual_cli_reset_removes_only_known_derived_generations_then_rebuilds","test_actual_cli_reset_preserves_unknown_content_and_original_generation"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install the exact application and selected hash-locked native wheel
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          mkdir canonical-search-runtime
+          python -m pip download --no-deps --require-hashes -r packaging/semantic-index-cp311.lock --dest canonical-search-runtime
+          python -m pip install --no-index --no-deps --find-links canonical-search-runtime 'sqlite-vec==0.1.9'
+          python -m pip install '.[test,semantic-index]'
+          python -m pip check
+          python -m pip list --format=json > canonical-search-results/installed-packages.json
+          python -I -B - <<'PY' | tee canonical-search-results/vector-runtime.json
+          import hashlib, importlib.metadata, importlib.util, json, os, pathlib, stat, sysconfig, zipfile
+          expected = {
+              'nt': ('sqlite_vec-0.1.9-py3-none-win_amd64.whl',
+                     '4a28dc12fa4b53d7b1dced22da2488fade444e96b5d16fd2d698cd670675cf32'),
+              'posix': ('sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl',
+                        '1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786'),
+          }
+          name, digest = expected[os.name]
+          folder = pathlib.Path('canonical-search-runtime')
+          assert {item.name for item in folder.iterdir()} == {name}
+          wheel = folder / name
+          assert wheel.is_file() and not wheel.is_symlink() and wheel.stat().st_nlink == 1
+          assert 0 < wheel.stat().st_size <= 64 * 1024**2
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == digest
+          assert importlib.metadata.version('sqlite-vec') == '0.1.9'
+          spec = importlib.util.find_spec('sqlite_vec')
+          package = pathlib.Path(spec.origin).parent
+          purelib = pathlib.Path(sysconfig.get_path('purelib'))
+          assert package == purelib / 'sqlite_vec' and not package.is_symlink()
+          members = {}
+          with zipfile.ZipFile(wheel) as archive:
+              infos = archive.infolist()
+              assert 0 < len(infos) <= 256 and len({item.filename for item in infos}) == len(infos)
+              assert sum(item.file_size for item in infos) <= 64 * 1024**2
+              for item in infos:
+                  if item.is_dir() or not item.filename.startswith('sqlite_vec/'):
+                      continue
+                  relative = pathlib.PurePosixPath(item.filename)
+                  assert relative.as_posix() == item.filename and '..' not in relative.parts
+                  assert not relative.is_absolute() and '\\' not in item.filename and ':' not in item.filename
+                  assert not stat.S_ISLNK(item.external_attr >> 16) and 0 <= item.file_size <= 32 * 1024**2
+                  target = purelib.joinpath(*relative.parts)
+                  for parent in target.parents:
+                      if parent == purelib:
+                          break
+                      assert parent.is_dir() and not parent.is_symlink()
+                  info = target.lstat()
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not target.is_symlink()
+                  raw = archive.read(item)
+                  assert len(raw) == item.file_size and target.read_bytes() == raw
+                  members[item.filename] = hashlib.sha256(raw).hexdigest()
+          assert 1 < len(members) <= 32 and 'sqlite_vec/__init__.py' in members
+          assert any(name.endswith('.dll' if os.name == 'nt' else '.so') for name in members)
+          print(json.dumps({'schema':'carr-selected-vector-wheel-proof/1','status':'PASS',
+                            'version':'0.1.9','wheel':name,'wheel_sha256':digest,
+                            'installed_members':members}, sort_keys=True))
+          PY
+      - name: Require all six complete source suites and 187 cases
+        id: source
+        timeout-minutes: 65
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_cache.py tests/search/test_source_pagination.py tests/test_search_scope_index.py tests/test_search_scope_native.py tests/ui/test_indexed_search.py tests/test_search_index_cli.py 2>&1 | tee canonical-search-results/source.txt
+      - name: Require all six isolated installed suites and 187 cases
+        id: installed
+        timeout-minutes: 65
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/search/test_semantic_cache.py tests/search/test_source_pagination.py tests/test_search_scope_index.py tests/test_search_scope_native.py tests/ui/test_indexed_search.py tests/test_search_index_cli.py 2>&1 | tee canonical-search-results/installed.txt
+      - name: Measure actual installed native cosine with independent numeric oracle
+        id: numeric
+        timeout-minutes: 20
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/benchmark_search_scope_native.py --mode installed --output-dir canonical-search-results/measurements 2> canonical-search-results/native-error.txt | tee canonical-search-results/native.txt
+      - name: Require 187 cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-search-results/verdict.json
+          import hashlib, json, math, pathlib, re, sysconfig, tomllib
+          root = pathlib.Path('canonical-search-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/search/test_semantic_cache.py":18,"tests/search/test_source_pagination.py":20,"tests/test_search_scope_index.py":76,"tests/test_search_scope_native.py":19,"tests/ui/test_indexed_search.py":34,"tests/test_search_index_cli.py":20}''')
+          assert len(expected) == 6 and sum(expected.values()) == 187
+          results = {}
+          for mode in ('source', 'installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8', 'strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 6 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
+              assert text.count('Required suites complete: 6; passed=6; failed=0') == 1
+              if mode == 'installed':
+                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                  assert len(identity_rows) == 6 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]
+          runtime = json.loads((root / 'vector-runtime.json').read_text(encoding='utf-8'))
+          assert runtime['schema'] == 'carr-selected-vector-wheel-proof/1' and runtime['status'] == 'PASS'
+          assert runtime['version'] == '0.1.9'
+          purelib = pathlib.Path(sysconfig.get_path('purelib'))
+          for name, expected_hash in runtime['installed_members'].items():
+              relative = pathlib.PurePosixPath(name)
+              assert relative.parts[0] == 'sqlite_vec' and '..' not in relative.parts
+              target = purelib.joinpath(*relative.parts)
+              assert target.is_file() and not target.is_symlink() and target.stat().st_nlink == 1
+              assert hashlib.sha256(target.read_bytes()).hexdigest() == expected_hash, name
+          measurements = root / 'measurements'
+          case_specs = [('normal-1024',1024,False),('normal-8192',8192,False),
+                        ('normal-32768',32768,False),('ties-4097',4097,True)]
+          assert {path.name for path in measurements.iterdir()} == {
+              'summary.json', *(name + '.json' for name,_,_ in case_specs)}
+          def finite_number(value, positive=False):
+              return (type(value) in (int,float) and math.isfinite(value)
+                      and (value > 0 if positive else value >= 0))
+          summary_raw = (measurements / 'summary.json').read_bytes()
+          assert 0 < len(summary_raw) <= 256 * 1024
+          summary = json.loads(summary_raw)
+          assert summary['schema'] == 'carr-native-scope-measurement/1'
+          assert summary['status'] == 'PASS' and summary['mode'] == 'installed'
+          assert summary['script_sha256'] == hashlib.sha256(
+              pathlib.Path('scripts/benchmark_search_scope_native.py').read_bytes()).hexdigest()
+          assert summary['declared_python_count'] == before['declared_python_count']
+          assert summary['physical_language_quality'] == summary['model_inference'] == 'NOT_RUN'
+          assert summary['whole_library_capacity'] == 'NOT_ASSESSED'
+          assert list(summary['case_files']) == sorted(summary['case_files'])
+          assert set(summary['case_files']) == {name + '.json' for name,_,_ in case_specs}
+          measured = []
+          for name,count,ties in case_specs:
+              raw = (measurements / (name + '.json')).read_bytes()
+              assert 0 < len(raw) <= 256 * 1024
+              record = summary['case_files'][name + '.json']
+              assert record == {'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+              row = json.loads(raw)
+              assert (row['schema'],row['case'],row['count'],row['dimensions'],row['k']) == (
+                  'carr-native-scope-case/1',name,count,384,32)
+              assert row['cutoff_tie'] is ties and row['exact_order'] is True
+              assert row['recall_at_k'] == 1.0 and 0 <= row['max_distance_error'] <= 2e-6
+              assert row['database_unchanged'] is True
+              assert row['language_quality'] == row['model_inference'] == 'NOT_RUN'
+              assert row['origins'] == summary['origins']
+              assert type(row['database_bytes']) is int and 0 < row['database_bytes'] <= 256 * 1024**2
+              for field in ('build_seconds','reference_seconds','owner_query_seconds','native_scan_seconds'):
+                  assert finite_number(row[field]), (name,field)
+              for field in ('native_scan_peak_rss_bytes','case_process_peak_rss_bytes'):
+                  assert type(row[field]) is int and row[field] > 0, (name,field)
+              assert row['native']['version'] == '0.1.9'
+              assert row['native']['python_sha256'] == runtime['installed_members']['sqlite_vec/__init__.py']
+              native_digests = {value for key,value in runtime['installed_members'].items()
+                                if key.endswith('.dll') or key.endswith('.so')}
+              assert row['native']['binary_sha256'] in native_digests
+              measured.append({key:row[key] for key in summary['cases'][0]})
+          assert measured == summary['cases']
+          native_log = (root / 'native.txt').read_bytes()
+          assert 0 < len(native_log) <= 256 * 1024 and json.loads(native_log) == summary
+          native_errors = (root / 'native-error.txt').read_bytes()
+          assert len(native_errors) <= 256 * 1024
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'native_measurements': summary['cases'], 'vector_runtime': runtime,
+                            'model_inference': 'NOT_RUN', 'language_quality': 'NOT_RUN',
+                            'whole_library_capacity': 'NOT_ASSESSED',
+                            'native_ui': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-search-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-search-results/tested-commit.txt
+            carr-library/canonical-search-results/tested-tree.txt
+            carr-library/canonical-search-results/before-source.json
+            carr-library/canonical-search-results/installed-packages.json
+            carr-library/canonical-search-results/source.txt
+            carr-library/canonical-search-results/installed.txt
+            carr-library/canonical-search-results/verdict.json
+            carr-library/canonical-search-results/vector-runtime.json
+            carr-library/canonical-search-results/native.txt
+            carr-library/canonical-search-results/native-error.txt
+            carr-library/canonical-search-results/measurements/summary.json
+            carr-library/canonical-search-results/measurements/normal-1024.json
+            carr-library/canonical-search-results/measurements/normal-8192.json
+            carr-library/canonical-search-results/measurements/normal-32768.json
+            carr-library/canonical-search-results/measurements/ties-4097.json
+          if-no-files-found: error
+          retention-days: 7
+
+
+  approved_model:
+    name: Windows approved MiniLM indexed prepare, resume, native cosine and fresh Copy
+    runs-on: windows-2022
+    timeout-minutes: 90
+    # One whole per mode keeps its own 600-second child limit.
+    # 3 checkout + 5 Python + 2 binding + 20 runtime + 20 acquisition
+    # + 15 source + 15 installed + 2 verification + 3 retention = 85 minutes.
+    # This is unbundled runtime integration, not a Windows installer qualification.
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and the actual-model case inventory
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p canonical-search-results
+          git rev-parse HEAD > canonical-search-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-search-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-search-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/semantic_cache.py":"7fb913f53ae378d6b6527193e5d5fddba0a3a7a1","src/carr_library/search/pagination.py":"f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1","src/carr_library/search/thematic.py":"5a526259eb764b2f2a940d491802c4f903344487","src/carr_library/search/semantic_windows.py":"124d8132ad5a63d2b28c40400c03d0e08cc27488","src/carr_library/search/presentation.py":"215bec49315c8ef83254f3258f3deb8163bdbcda","src/carr_library/search/literal.py":"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c","src/carr_library/search/_vendor/rifflux/rrf.py":"61d9e6444a5e778120c92a7b9d9cb8394989fd20","src/carr_library/catalog/membership.py":"ddffa3b2bcd23fc23dbca5c8f1104031a4887908","src/carr_library/catalog/read_views.py":"ea78c56db8ad5ace49167e55789419e227b53943","src/carr_library/catalog/registration.py":"337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9","src/carr_library/storage/revisions.py":"a24851a456b9625ad6e36bce5580ed36c2a6e1ea","src/carr_library/citations/anchors.py":"4f98faed9fab652b12d0c6f0d7085ed7433a3057","src/carr_library/citations/text_attestation.py":"bcd966d4fdb0fc1eca4935e00559620cd3538a09","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/capture_process.py":"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/ingest/writer_guard.py":"2445a40f97cdb45bd590e64da415a18fae31ce54","src/carr_library/native_file_metadata.py":"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a","src/carr_library/library_backup.py":"d0d39a6ebeb1a75b847ebb4585b72767da58ece9","src/carr_library/incremental_backup.py":"e16835c93efb97776b82c58d89f17a724318a93a","src/carr_library/backup_files.py":"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972","src/carr_library/offline_policy.py":"8af7970729ebdbad82c2ebc6888b78efd140bbe5","scripts/ci_check.py":"4d083f01560f9a90d409a8d1d78e00a664b08751","tests/search/test_semantic_cache.py":"b06a86e2cf62dfd4c30f121811be5530a3e07aaf","tests/search/test_source_pagination.py":"8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8","src/carr_library/application.py":"2473a3be26faec5f85e307d5920d396d0953db16","src/carr_library/semantic.py":"7141b0df0173b61ceb4346e2fc65c8104a05f33b","src/carr_library/search/scope_index.py":"c9de330893e0d8b11034bfd271c230222df586c2","src/carr_library/search/vector_index.py":"3cda63489ae899625f00995d2e3d442ce5f62686","src/carr_library/ui/desktop_app.py":"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e","src/carr_library/__main__.py":"d8db83376901f82b05354124f8cd1f1d90adbf19","src/carr_library/search_index_cli.py":"dc3aecdba563e381dd0be59df36de03e49fe494c","pyproject.toml":"9fa2e14353e829e69ca6f68296fd935815966ec2","packaging/semantic-index-cp311.lock":"9bd8a081bc8066ed38327aa92366b7658f58fbb0","tests/test_search_scope_index.py":"ff478475252bd144764fd7c95109952b94288740","tests/test_search_scope_native.py":"37899f82e8b517142c7472a43b31e4c6e7089e1f","scripts/benchmark_search_scope_native.py":"db5c94db95b4ed968035eb991b1741a026764ad0","tests/e2e/test_search_scope_model.py":"452aac1d93a13b06c5c246e7767e314304602ecb","tests/ui/test_indexed_search.py":"1b943a5c951c2f0afa2dd1dba99aab9ffebae17e","tests/test_search_index_cli.py":"d9e24aef65919d0696952ce5d5e13cee4402de47","packaging/model_bundle.py":"5533046bd42cd10af74cd3ea028553c59ead832d","packaging/windows-semantic-cp311.lock":"3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea","packaging/prepare_native_runtime.py":"ecb65fdbadf8ef8528df4532a01afc3c9e970047","packaging/native-runtime/source-lock.json":"f6452ed7bd1c13da81b04835edf546038e4ee1b6","packaging/native-runtime/pe-compatibility.json":"62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32","packaging/native-runtime/README.txt":"3c1a278382b212452c98d6faf80b1eddaff15800","scripts/prepare_current_office_runtime.py":"c8d14e0086509728f65e4ee64cda414cc7a3a62e","src/carr_library/native_runtime.py":"50ca93914325753f7d9cb91f1bc4f48fc9ae230f"}''')
+          names = json.loads(r'''{"tests/e2e/test_search_scope_model.py":["test_actual_approved_model_resumes_native_index_and_keeps_fresh_copy_authority"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install the existing locked semantic runtime and selected native wheel
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          mkdir canonical-search-runtime
+          python -m pip download --no-deps --require-hashes -r packaging/semantic-index-cp311.lock --dest canonical-search-runtime
+          python -m pip install --no-index --no-deps --find-links canonical-search-runtime 'sqlite-vec==0.1.9'
+          python -m pip install '.[test,semantic-index]'
+          python -m pip check
+          python -m pip list --format=json > canonical-search-results/installed-packages.json
+          python -I -B - <<'PY' | tee canonical-search-results/vector-runtime.json
+          import hashlib, importlib.metadata, importlib.util, json, os, pathlib, stat, sysconfig, zipfile
+          expected = {
+              'nt': ('sqlite_vec-0.1.9-py3-none-win_amd64.whl',
+                     '4a28dc12fa4b53d7b1dced22da2488fade444e96b5d16fd2d698cd670675cf32'),
+              'posix': ('sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl',
+                        '1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786'),
+          }
+          name, digest = expected[os.name]
+          folder = pathlib.Path('canonical-search-runtime')
+          assert {item.name for item in folder.iterdir()} == {name}
+          wheel = folder / name
+          assert wheel.is_file() and not wheel.is_symlink() and wheel.stat().st_nlink == 1
+          assert 0 < wheel.stat().st_size <= 64 * 1024**2
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == digest
+          assert importlib.metadata.version('sqlite-vec') == '0.1.9'
+          spec = importlib.util.find_spec('sqlite_vec')
+          package = pathlib.Path(spec.origin).parent
+          purelib = pathlib.Path(sysconfig.get_path('purelib'))
+          assert package == purelib / 'sqlite_vec' and not package.is_symlink()
+          members = {}
+          with zipfile.ZipFile(wheel) as archive:
+              infos = archive.infolist()
+              assert 0 < len(infos) <= 256 and len({item.filename for item in infos}) == len(infos)
+              assert sum(item.file_size for item in infos) <= 64 * 1024**2
+              for item in infos:
+                  if item.is_dir() or not item.filename.startswith('sqlite_vec/'):
+                      continue
+                  relative = pathlib.PurePosixPath(item.filename)
+                  assert relative.as_posix() == item.filename and '..' not in relative.parts
+                  assert not relative.is_absolute() and '\\' not in item.filename and ':' not in item.filename
+                  assert not stat.S_ISLNK(item.external_attr >> 16) and 0 <= item.file_size <= 32 * 1024**2
+                  target = purelib.joinpath(*relative.parts)
+                  for parent in target.parents:
+                      if parent == purelib:
+                          break
+                      assert parent.is_dir() and not parent.is_symlink()
+                  info = target.lstat()
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not target.is_symlink()
+                  raw = archive.read(item)
+                  assert len(raw) == item.file_size and target.read_bytes() == raw
+                  members[item.filename] = hashlib.sha256(raw).hexdigest()
+          assert 1 < len(members) <= 32 and 'sqlite_vec/__init__.py' in members
+          assert any(name.endswith('.dll' if os.name == 'nt' else '.so') for name in members)
+          print(json.dumps({'schema':'carr-selected-vector-wheel-proof/1','status':'PASS',
+                            'version':'0.1.9','wheel':name,'wheel_sha256':digest,
+                            'installed_members':members}, sort_keys=True))
+          PY
+          python -I -B - <<'PY' | tee canonical-search-results/semantic-runtime.json
+          import importlib.metadata, json, pathlib, re
+          expected = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(encoding='utf-8'), re.M))
+          actual = {name:importlib.metadata.version(name) for name in expected}
+          assert len(expected) == 54 and actual == expected
+          print(json.dumps({'status':'PASS','versions':actual}, sort_keys=True))
+          PY
+      - name: Acquire and verify only the fixed approved model and private native supplement
+        id: model
+        timeout-minutes: 20
+        env:
+          HF_HUB_OFFLINE: '0'
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-search-results/model-acquisition.json
+          import importlib.util, json, os, pathlib, shutil, sys, time
+          from huggingface_hub import hf_hub_download
+          def module(name, path):
+              spec = importlib.util.spec_from_file_location(name, pathlib.Path(path).resolve())
+              value = importlib.util.module_from_spec(spec)
+              sys.modules[name] = value
+              spec.loader.exec_module(value)
+              return value
+          build = module('_search_model_bundle', 'packaging/model_bundle.py')
+          download = module('_search_public_runtime', 'scripts/prepare_current_office_runtime.py')
+          prepare = module('_search_native_prepare', 'packaging/prepare_native_runtime.py')
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          work = temporary / 'carr-search-model'
+          work.mkdir(exist_ok=False)
+          model = work / 'minilm'
+          model.mkdir()
+          for name in sorted(build.FILES):
+              source = hf_hub_download(build.REPO, name, revision=build.REVISION,
+                                       cache_dir=work / 'cache', token=False)
+              shutil.copyfile(source, model / name)
+          manifest = build.seal(model)
+          assert manifest['revision'] == 'faf4aa4225822f3bc6376869cb1164e8e3feedd0'
+          assert len(manifest['hashes']) == 9
+          results = pathlib.Path('canonical-search-results')
+          with (results / 'model-manifest.json').open('x', encoding='utf-8') as output:
+              json.dump(manifest, output, ensure_ascii=True, sort_keys=True)
+              output.write('\n')
+          lock = json.loads(pathlib.Path('packaging/native-runtime/source-lock.json').read_text(encoding='utf-8'))
+          item = dict(lock['package'])
+          item['bytes'] = item.pop('size')
+          item['filename'] = 'reviewed-msvcp.conda'
+          archive = work / item['filename']
+          admitted = download.download(item, archive, item['bytes'], time.monotonic() + 180)
+          assert download.snapshot(archive, item['bytes']) == admitted
+          os.environ['HF_HUB_OFFLINE'] = '1'
+          native = work / 'native-runtime'
+          native_proof = prepare.prepare(archive, native)
+          with (results / 'native-runtime-preparation.json').open('x', encoding='utf-8') as output:
+              json.dump(native_proof, output, ensure_ascii=True, sort_keys=True)
+              output.write('\n')
+          with pathlib.Path(os.environ['GITHUB_ENV']).open('a', encoding='utf-8') as output:
+              output.write('CARR_TEST_MODEL_DIR=' + str(model) + '\n')
+              output.write('CARR_SEARCH_NATIVE_DIR=' + str(native) + '\n')
+              output.write('CARR_SEARCH_NATIVE_SOURCE=' +
+                           str(pathlib.Path('src/carr_library/native_runtime.py').resolve()) + '\n')
+          print(json.dumps({'status':'PASS','model_repo':build.REPO,'model_revision':build.REVISION,
+                            'model_files':len(manifest['hashes']), 'native_archive':admitted,
+                            'native_runtime':native_proof,'model_inference':'NOT_RUN'}, sort_keys=True))
+          PY
+      - name: Require the actual approved-model source whole and private DLL cleanup
+        id: source
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python -I -B - source <<'PY' 2>&1 | tee canonical-search-results/source.txt
+          import hashlib, importlib.util, pathlib, sys
+          path = pathlib.Path('scripts/ci_check.py').resolve()
+          raw = path.read_bytes()
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == '4d083f01560f9a90d409a8d1d78e00a664b08751'
+          spec = importlib.util.spec_from_file_location('_search_actual_model_ci', path)
+          ci = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = ci
+          spec.loader.exec_module(ci)
+          assert ci.SUITE_TIMEOUT_SECONDS == 600 and ci.PYTEST_CHILD.startswith(ci.NETWORK_POLICY)
+          original_child = ci.PYTEST_CHILD
+          bootstrap = "\nimport ctypes, hashlib, importlib.util, json, os, pathlib\nfrom ctypes import wintypes\n_native_source = pathlib.Path(os.environ['CARR_SEARCH_NATIVE_SOURCE'])\n_native_raw = _native_source.read_bytes()\nassert hashlib.sha1(b'blob ' + str(len(_native_raw)).encode('ascii') + b'\\0' + _native_raw).hexdigest() == '50ca93914325753f7d9cb91f1bc4f48fc9ae230f'\n_native_spec = importlib.util.spec_from_file_location('_search_checked_native_runtime', _native_source)\n_native_helper = importlib.util.module_from_spec(_native_spec)\nsys.modules[_native_spec.name] = _native_helper\n_native_spec.loader.exec_module(_native_helper)\n_native_root = pathlib.Path(os.environ['CARR_SEARCH_NATIVE_DIR'])\n_native_before = _native_helper.verify_native_runtime(_native_root)\nassert os.name == 'nt' and hasattr(os, 'add_dll_directory')\n_native_directory_handle = os.add_dll_directory(str(_native_root / 'bin'))\n"
+          finalize = "\n    try:\n        _native_after = _native_helper.verify_native_runtime(_native_root)\n        assert _native_after == _native_before\n        _native_kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n        _native_kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]\n        _native_kernel.GetModuleHandleW.restype = wintypes.HMODULE\n        _native_kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]\n        _native_kernel.GetModuleFileNameW.restype = wintypes.DWORD\n        _native_loaded = []\n        for _native_name in sorted(_native_helper.DLLS):\n            _native_module = _native_kernel.GetModuleHandleW(_native_name)\n            if _native_module:\n                _native_path = ctypes.create_unicode_buffer(32768)\n                _native_length = _native_kernel.GetModuleFileNameW(\n                    _native_module, _native_path, len(_native_path))\n                assert 0 < _native_length < len(_native_path)\n                assert pathlib.Path(_native_path.value).samefile(_native_root / 'bin' / _native_name)\n                _native_loaded.append(_native_name)\n        assert 'msvcp140.dll' in _native_loaded\n    finally:\n        _native_directory_handle.close()\n    print('PASS: checked private semantic runtime directory handle closed; loaded='\n          + ','.join(_native_loaded), flush=True)\n"
+          # Preserve the exact canonical policy, installed/source identity proof, pytest
+          # flags, JUnit verdict and process owner. Only the private DLL directory lease
+          # surrounds the original child, before its first ONNX Runtime import.
+          body = original_child[len(ci.NETWORK_POLICY):]
+          ci.PYTEST_CHILD = (ci.NETWORK_POLICY + bootstrap + '\ntry:\n    exec('
+                            + repr(body) + ', globals())\nfinally:\n' + finalize)
+          mode = sys.argv[1]
+          assert mode in ('source','installed')
+          sys.argv = [str(path), '--jobs','1', *(['--installed'] if mode == 'installed' else []),
+                      'tests/e2e/test_search_scope_model.py']
+          raise SystemExit(ci.main())
+          PY
+      - name: Require the actual approved-model isolated installed whole and private DLL cleanup
+        id: installed
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.model.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - installed <<'PY' 2>&1 | tee canonical-search-results/installed.txt
+          import hashlib, importlib.util, pathlib, sys
+          path = pathlib.Path('scripts/ci_check.py').resolve()
+          raw = path.read_bytes()
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == '4d083f01560f9a90d409a8d1d78e00a664b08751'
+          spec = importlib.util.spec_from_file_location('_search_actual_model_ci', path)
+          ci = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = ci
+          spec.loader.exec_module(ci)
+          assert ci.SUITE_TIMEOUT_SECONDS == 600 and ci.PYTEST_CHILD.startswith(ci.NETWORK_POLICY)
+          original_child = ci.PYTEST_CHILD
+          bootstrap = "\nimport ctypes, hashlib, importlib.util, json, os, pathlib\nfrom ctypes import wintypes\n_native_source = pathlib.Path(os.environ['CARR_SEARCH_NATIVE_SOURCE'])\n_native_raw = _native_source.read_bytes()\nassert hashlib.sha1(b'blob ' + str(len(_native_raw)).encode('ascii') + b'\\0' + _native_raw).hexdigest() == '50ca93914325753f7d9cb91f1bc4f48fc9ae230f'\n_native_spec = importlib.util.spec_from_file_location('_search_checked_native_runtime', _native_source)\n_native_helper = importlib.util.module_from_spec(_native_spec)\nsys.modules[_native_spec.name] = _native_helper\n_native_spec.loader.exec_module(_native_helper)\n_native_root = pathlib.Path(os.environ['CARR_SEARCH_NATIVE_DIR'])\n_native_before = _native_helper.verify_native_runtime(_native_root)\nassert os.name == 'nt' and hasattr(os, 'add_dll_directory')\n_native_directory_handle = os.add_dll_directory(str(_native_root / 'bin'))\n"
+          finalize = "\n    try:\n        _native_after = _native_helper.verify_native_runtime(_native_root)\n        assert _native_after == _native_before\n        _native_kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n        _native_kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]\n        _native_kernel.GetModuleHandleW.restype = wintypes.HMODULE\n        _native_kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]\n        _native_kernel.GetModuleFileNameW.restype = wintypes.DWORD\n        _native_loaded = []\n        for _native_name in sorted(_native_helper.DLLS):\n            _native_module = _native_kernel.GetModuleHandleW(_native_name)\n            if _native_module:\n                _native_path = ctypes.create_unicode_buffer(32768)\n                _native_length = _native_kernel.GetModuleFileNameW(\n                    _native_module, _native_path, len(_native_path))\n                assert 0 < _native_length < len(_native_path)\n                assert pathlib.Path(_native_path.value).samefile(_native_root / 'bin' / _native_name)\n                _native_loaded.append(_native_name)\n        assert 'msvcp140.dll' in _native_loaded\n    finally:\n        _native_directory_handle.close()\n    print('PASS: checked private semantic runtime directory handle closed; loaded='\n          + ','.join(_native_loaded), flush=True)\n"
+          # Preserve the exact canonical policy, installed/source identity proof, pytest
+          # flags, JUnit verdict and process owner. Only the private DLL directory lease
+          # surrounds the original child, before its first ONNX Runtime import.
+          body = original_child[len(ci.NETWORK_POLICY):]
+          ci.PYTEST_CHILD = (ci.NETWORK_POLICY + bootstrap + '\ntry:\n    exec('
+                            + repr(body) + ', globals())\nfinally:\n' + finalize)
+          mode = sys.argv[1]
+          assert mode in ('source','installed')
+          sys.argv = [str(path), '--jobs','1', *(['--installed'] if mode == 'installed' else []),
+                      'tests/e2e/test_search_scope_model.py']
+          raise SystemExit(ci.main())
+          PY
+      - name: Require both actual model results, unchanged model and exact installed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.model.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-search-results/verdict.json
+          import hashlib, json, os, pathlib, re, sysconfig, tomllib
+          root = pathlib.Path('canonical-search-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = {'tests/e2e/test_search_scope_model.py':1}
+          results = {}
+          for mode in ('source','installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert 0 < len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8','strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 1 and {name:int(count) for name,count,_ in rows} == expected, (mode,rows)
+              assert text.count('Required suites complete: 1; passed=1; failed=0') == 1
+              assert len(re.findall(r'^PASS: checked private semantic runtime directory handle closed; loaded=msvcp140\.dll(?:,msvcp140_1\.dll)?\r?$', text, re.M)) == 1
+              if mode == 'installed':
+                  identities = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$',text,re.M)
+                  assert identities == [str(before['declared_python_count'])], identities
+              results[mode] = {'passed':1,'elapsed_seconds':float(rows[0][2])}
+          assert os.environ.get('CARR_TEST_MODEL_DIR')
+          from carr_library.semantic import APPROVED_MANIFEST, verify_model_bundle
+          model = pathlib.Path(os.environ['CARR_TEST_MODEL_DIR'])
+          manifest = json.loads((root / 'model-manifest.json').read_text(encoding='utf-8'))
+          assert manifest == APPROVED_MANIFEST and len(manifest['hashes']) == 9
+          assert verify_model_bundle(model, manifest) == model
+          acquired = json.loads((root / 'model-acquisition.json').read_text(encoding='utf-8'))
+          assert acquired['status'] == 'PASS' and acquired['model_files'] == 9
+          assert acquired['model_repo'] == APPROVED_MANIFEST['repo']
+          assert acquired['model_revision'] == APPROVED_MANIFEST['revision']
+          from carr_library.native_runtime import verify_native_runtime
+          assert verify_native_runtime(pathlib.Path(os.environ['CARR_SEARCH_NATIVE_DIR'])) == json.loads(
+              (root / 'native-runtime-preparation.json').read_text(encoding='utf-8'))
+          for name,expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob,name
+          runtime = json.loads((root / 'vector-runtime.json').read_text(encoding='utf-8'))
+          assert runtime['schema'] == 'carr-selected-vector-wheel-proof/1' and runtime['status'] == 'PASS'
+          assert runtime['version'] == '0.1.9'
+          purelib = pathlib.Path(sysconfig.get_path('purelib'))
+          for name, expected_hash in runtime['installed_members'].items():
+              relative = pathlib.PurePosixPath(name)
+              assert relative.parts[0] == 'sqlite_vec' and '..' not in relative.parts
+              target = purelib.joinpath(*relative.parts)
+              assert target.is_file() and not target.is_symlink() and target.stat().st_nlink == 1
+              assert hashlib.sha256(target.read_bytes()).hexdigest() == expected_hash, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source']
+          print(json.dumps({'status':'PASS','results':results,'source_unchanged':True,
+                            'declared_python_count':before['declared_python_count'],
+                            'approved_model_revision':APPROVED_MANIFEST['revision'],
+                            'model_index_native_oracle_and_fresh_copy':'PASS',
+                            'physical_language_quality':'NOT_RUN','relevance_benchmark':'NOT_RUN',
+                            'whole_library_capacity':'NOT_ASSESSED','bundle_installation':'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-search-model-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-search-results/tested-commit.txt
+            carr-library/canonical-search-results/tested-tree.txt
+            carr-library/canonical-search-results/before-source.json
+            carr-library/canonical-search-results/installed-packages.json
+            carr-library/canonical-search-results/vector-runtime.json
+            carr-library/canonical-search-results/semantic-runtime.json
+            carr-library/canonical-search-results/model-manifest.json
+            carr-library/canonical-search-results/model-acquisition.json
+            carr-library/canonical-search-results/native-runtime-preparation.json
+            carr-library/canonical-search-results/source.txt
+            carr-library/canonical-search-results/installed.txt
+            carr-library/canonical-search-results/verdict.json
+          if-no-files-found: error
+          retention-days: 7

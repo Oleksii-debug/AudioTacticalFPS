@@ -1,0 +1,1079 @@
+{
+  "schema": "carr-current-remote-stt-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "baseline": {
+    "commit": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "tree": "880f518e35bb6ba2634bd95c2cf8e65e08d16abf",
+    "files": 1419
+  },
+  "scope": "One explicit ElevenLabs scribe_v2 transcription route through the current ProviderGateway, ProfileStore, BudgetLedger, vault and TranscriptionService owners. No deleted donor execution, profile, state or backup owner is reinstated.",
+  "files": [
+    {
+      "key": "protocol",
+      "path": "carr-library/src/carr_library/transcription_remote.py",
+      "preimage": null,
+      "git_blob": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "bytes": 31963,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "provider",
+      "path": "carr-library/src/carr_library/providers.py",
+      "preimage": "d095586c56423b5ff272a381f5db8bc793277db5",
+      "git_blob": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "bytes": 65391,
+      "operations": [
+        {
+          "before": "CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}",
+          "after": "CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects', 'transcription'}"
+        },
+        {
+          "before": "        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:\n            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')",
+          "after": "        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects', 'transcription'}:\n            raise ProviderError('The ElevenLabs adapter does not provide the selected capability.')\n        if 'transcription' in self.capabilities and (\n                self.provider != 'elevenlabs' or self.capabilities != ('transcription',)\n                or self.model != 'scribe_v2'):\n            raise ProviderError('Transcription requires a dedicated ElevenLabs scribe_v2 profile.')"
+        },
+        {
+          "before": "        if self.capability not in CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():",
+          "after": "        if self.capability not in CAPABILITIES - {'transcription'} or not isinstance(self.text, str) or not self.text.strip():"
+        },
+        {
+          "before": "    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):\n        return self._send('POST', profile, route, payload, headers, cancelled=cancelled,\n                          credential_expires_at=credential_expires_at)",
+          "after": "    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None,\n             review_expires_at=None):\n        return self._send('POST', profile, route, payload, headers, cancelled=cancelled,\n                          credential_expires_at=credential_expires_at, review_expires_at=review_expires_at)"
+        },
+        {
+          "before": "    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):",
+          "after": "    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None,\n              review_expires_at=None):"
+        },
+        {
+          "before": "        advanced = profile.provider == 'google-translation-v3'\n        if advanced:",
+          "after": "        advanced = profile.provider == 'google-translation-v3'\n        transcription = profile.provider == 'elevenlabs' and profile.capabilities == ('transcription',)\n        if transcription:\n            from .transcription_remote import (MAX_INPUT_BYTES, MAX_RESPONSE_BYTES,\n                                                profile_for_transcription, review_current)\n            profile_for_transcription(profile)\n            review_current(review_expires_at)\n            if (method != 'POST' or route != '/speech-to-text?enable_logging=true'\n                    or type(payload) is not bytes or not 0 < len(payload) <= MAX_INPUT_BYTES + 16384\n                    or not re.fullmatch(r'multipart/form-data; boundary=----carr-stt-[0-9a-f]{64}',\n                                        headers.get('Content-Type', ''))):\n                raise ProviderError('Invalid bounded transcription multipart route.')\n        elif review_expires_at is not None:\n            raise ProviderError('An audio-upload review only applies to transcription.')\n        if advanced:"
+        },
+        {
+          "before": "        elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):\n            raise ProviderError('Invalid adapter route.')\n        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE",
+          "after": "        elif not transcription and (method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route)):\n            raise ProviderError('Invalid adapter route.')\n        maximum = (MAX_RESPONSE_BYTES if transcription else\n                   MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE)"
+        },
+        {
+          "before": "        def active(connection=None):\n            if advanced and not sent and time() >= credential_expires_at:",
+          "after": "        def active(connection=None):\n            if transcription and not sent:\n                review_current(review_expires_at)\n            if advanced and not sent and time() >= credential_expires_at:"
+        },
+        {
+          "before": "headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',",
+          "after": "headers={**headers, 'Host': host_header,\n                         'Content-Type': headers['Content-Type'] if transcription else 'application/json',"
+        },
+        {
+          "before": "'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',",
+          "after": "'Accept': 'application/json' if transcription or google or local_translation or route.endswith('/completions') else 'audio/mpeg',"
+        },
+        {
+          "before": "            if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':",
+          "after": "            if (transcription or advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':"
+        },
+        {
+          "before": "    def perform(self, profile, request, *, approval, operation_id, estimated_micros,\n                cancelled=lambda: False):\n        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):",
+          "after": "    def perform(self, profile, request, *, approval, operation_id, estimated_micros,\n                cancelled=lambda: False, upload=None, review_expires_at=None):\n        from .transcription_remote import (TranscriptionRequest, AudioUpload, multipart,\n            profile_for_transcription, review_current, decode_response, MAX_RESPONSE_BYTES)\n        transcription = type(request) is TranscriptionRequest\n        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest, TranscriptionRequest)) or not isinstance(approval, JobApproval):"
+        },
+        {
+          "before": "        if request.capability not in profile.capabilities:\n            raise ProviderError('This profile does not provide the requested capability.')",
+          "after": "        if request.capability not in profile.capabilities:\n            raise ProviderError('This profile does not provide the requested capability.')\n        if transcription:\n            profile_for_transcription(profile)\n            review_current(review_expires_at)\n            if (type(upload) is not AudioUpload or approval.mode != 'APPROVED_REMOTE'\n                    or approval.max_calls != 1 or approval.request_hashes != (request.fingerprint(profile),)):\n                raise ProviderError('Approve one exact retained audio upload before transcription.')\n        elif upload is not None or review_expires_at is not None:\n            raise ProviderError('Audio uploads and their review expiry only apply to typed transcription.')"
+        },
+        {
+          "before": "        if type(request) is LocalTranslationRequest:\n            route, body = _local_translation_wire(profile, request)",
+          "after": "        if transcription:\n            def reviewed():\n                review_current(review_expires_at)\n                return cancelled()\n            raw, content_type = multipart(request, upload, cancelled=reviewed)\n            review_current(review_expires_at)\n            route = '/speech-to-text?enable_logging=true'\n        elif type(request) is LocalTranslationRequest:\n            route, body = _local_translation_wire(profile, request)"
+        },
+        {
+          "before": "        raw = _json(body)\n        if len(raw) > MAX_REQUEST:\n            raise ProviderError('Request exceeds its resource budget.')\n        headers = {}",
+          "after": "        if not transcription:\n            raw = _json(body)\n            if len(raw) > MAX_REQUEST:\n                raise ProviderError('Request exceeds its resource budget.')\n        headers = {'Content-Type': content_type} if transcription else {}"
+        },
+        {
+          "before": "        submitted, secret, expires_at = False, None, None\n        try:\n            if profile.credential_ref:",
+          "after": "        submitted, secret, expires_at = False, None, None\n        try:\n            if transcription:\n                review_current(review_expires_at)\n                if cancelled():\n                    raise ProviderError('Provider operation cancelled before credential access.')\n            if profile.credential_ref:"
+        },
+        {
+          "before": "            transport_options = {'cancelled': cancelled}\n            if expires_at is not None:",
+          "after": "            transport_options = {'cancelled': cancelled}\n            if transcription:\n                review_current(review_expires_at)\n                transport_options['review_expires_at'] = review_expires_at\n            if expires_at is not None:"
+        },
+        {
+          "before": "            if not isinstance(output, bytes) or not 0 < len(output) <= MAX_RESPONSE:\n                raise ProviderError('Invalid or oversized provider result.')\n            if isinstance(request, GoogleTranslationRequest):",
+          "after": "            if not isinstance(output, bytes) or not 0 < len(output) <= (MAX_RESPONSE_BYTES if transcription else MAX_RESPONSE):\n                raise ProviderError('Invalid or oversized provider result.')\n            if transcription:\n                if secret and secret.encode('ascii') in output:\n                    raise ProviderError('The provider returned credential material instead of a safe transcript.')\n                decode_response(output)\n            elif isinstance(request, GoogleTranslationRequest):"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "state",
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "preimage": "99989c1b4b1b61f8a4b6762de4ef66425c7741e3",
+      "git_blob": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "bytes": 6900,
+      "operations": [
+        {
+          "before": "    keys = {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',\n            'model_sha256', 'inputs', 'source_provenance'}\n    if (type(value) is not dict or set(value) != keys or value['schema'] != SCHEMA",
+          "after": "    from .transcription_remote import JOB_SCHEMA, definition_binding\n    remote = type(value) is dict and value.get('schema') == JOB_SCHEMA\n    keys = ({'schema', 'id', 'title', 'created', 'profile', 'request', 'inputs', 'source_provenance'} if remote else\n            {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',\n             'model_sha256', 'inputs', 'source_provenance'})\n    if (type(value) is not dict or set(value) != keys or value['schema'] != (JOB_SCHEMA if remote else SCHEMA)"
+        },
+        {
+          "before": "    if validate_settings(value['settings']) != value['settings']:\n        raise ValueError('The transcription definition must capture every setting.')\n    content_hash(value['runtime_manifest_sha256'])\n    content_hash(value['model_sha256'])",
+          "after": "    if not remote:\n        if validate_settings(value['settings']) != value['settings']:\n            raise ValueError('The transcription definition must capture every setting.')\n        content_hash(value['runtime_manifest_sha256'])\n        content_hash(value['model_sha256'])"
+        },
+        {
+          "before": "    if total > MAX_JOB_BYTES:\n        raise ValueError('Transcription inputs exceed the retained byte budget.')\n    return value",
+          "after": "    if total > MAX_JOB_BYTES:\n        raise ValueError('Transcription inputs exceed the retained byte budget.')\n    if remote:\n        definition_binding(value)\n    return value"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "backup",
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "preimage": "661b2c96204afffb304c7d2ee09fa4896f82cf18",
+      "git_blob": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "bytes": 43738,
+      "operations": [
+        {
+          "before": "    _, tail = split\n    parts = tail.parts\n    if len(parts) == 1:",
+          "after": "    _, tail = split\n    from .transcription_remote import remote_state_path\n    if remote_state_path(tail):\n        return True\n    parts = tail.parts\n    if len(parts) == 1:"
+        },
+        {
+          "before": "    _, tail = split\n    result = _result_parts(tail)\n    if result is not None:\n        _, relative = result\n        return bool(_STAGE.fullmatch(relative.as_posix()))",
+          "after": "    _, tail = split\n    if tail.as_posix() in ('results/remote-v1/transcript.txt', 'results/remote-v1/transcript.srt'):\n        return True\n    result = _result_parts(tail)\n    if result is not None:\n        _, relative = result\n        return bool(_STAGE.fullmatch(relative.as_posix()))"
+        },
+        {
+          "before": "    definition = _definition(job)\n    files = _walk(job, cancelled=cancelled)\n    intents, stages, declared_outputs = {}, set(), set()",
+          "after": "    definition = _definition(job)\n    files = _walk(job, cancelled=cancelled)\n    from .transcription_remote import JOB_SCHEMA, remote_state_path, validate_retained\n    if definition['schema'] == JOB_SCHEMA:\n        selected, _ = validate_retained(job, definition, files, cancelled=cancelled)\n        return definition, selected, {}\n    if any(remote_state_path(PurePosixPath(name)) for name in files):\n        _error('Remote result data cannot be attached to a supplied-runtime job.')\n    intents, stages, declared_outputs = {}, set(), set()"
+        },
+        {
+          "before": "    job = checked_directory(job)\n    definition = validate_definition(definition, identity=job.name)\n    watched = {}",
+          "after": "    job = checked_directory(job)\n    definition = validate_definition(definition, identity=job.name)\n    from .transcription_remote import JOB_SCHEMA, saved_summary\n    if definition['schema'] == JOB_SCHEMA:\n        return saved_summary(job, definition, cancelled=cancelled)\n    watched = {}"
+        },
+        {
+          "before": "        if read_definition(job, cancelled=cancelled) != definition:\n            _error('The managed definition changed during validation.')\n        engines, inferences, owners, output_records = {}, {}, {}, {}",
+          "after": "        if read_definition(job, cancelled=cancelled) != definition:\n            _error('The managed definition changed during validation.')\n        from .transcription_remote import JOB_SCHEMA\n        if definition['schema'] == JOB_SCHEMA:\n            # _inventory already applied the complete passive remote record,\n            # response, output and unchanged-file checks. No credential is read.\n            continue\n        engines, inferences, owners, output_records = {}, {}, {}, {}"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "service",
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "preimage": "7669220955adcd4fa03c326af26f426f0f0e7908",
+      "git_blob": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "bytes": 50126,
+      "operations": [
+        {
+          "before": "\"\"\"Supervise the supplied local Whisper worker through its reviewed protocol.\n\nThere is no ASR implementation, model downloader, or remote fallback here.",
+          "after": "\"\"\"Supervise retained transcription through explicit local or remote routes.\n\nThere is no ASR implementation, model downloader, or automatic remote fallback."
+        },
+        {
+          "before": "            request = transcription_request(definition, job, broker.limits)",
+          "after": "            from .transcription_remote import JOB_SCHEMA, admission_request\n            request = (admission_request(definition, job) if definition['schema'] == JOB_SCHEMA\n                       else transcription_request(definition, job, broker.limits))"
+        },
+        {
+          "before": "    def jobs(self, *, cancelled=lambda: False):\n",
+          "after": "    def remote_profiles(self):\n        \"\"\"List existing explicit profiles without retrieving a key or sending data.\"\"\"\n        from .transcription_remote import current_profiles\n        return current_profiles(self.library_root)\n\n    def prepare_remote(self, source, profile, *, language='auto', title='Reviewed remote transcription',\n                       cancelled=lambda: False, job_id=None):\n        from . import transcription_remote as remote\n        remote.profile_for_transcription(profile)\n        current = remote.current_profile(self.library_root, profile.id)\n        if current.fingerprint != profile.fingerprint:\n            raise ValueError('The selected remote profile changed before input retention.')\n        if job_id is not None and (type(job_id) is not str or not JOB_ID.fullmatch(job_id)):\n            raise ValueError('A transcription job identity must be 32 lowercase hex characters.')\n        selected = selected_inputs((source,), cancelled=cancelled)\n        if len(selected) != 1 or not Path(source).is_file():\n            raise ValueError('Choose one explicit recording for each reviewed remote request.')\n        path, source_root, relative, size, snapshot = selected[0]\n        if path.suffix.lower() not in remote.SUFFIXES or size > remote.MAX_INPUT_BYTES:\n            raise ValueError('Choose one supported recording of at most 24 MiB.')\n        identity = uuid4().hex if job_id is None else job_id\n        library_identity = remote.directory_identity(self.library_root)\n        with exclusive_writer(self.library_root), project_lock(self.root):\n            from .backup_files import optional_present\n            if optional_present(self.root / identity):\n                raise FileExistsError('The selected transcription job identity already exists.')\n            for count, _ in enumerate(self.root.iterdir(), 1):\n                if count > MAX_INPUTS:\n                    raise ValueError('The retained transcription job-count budget is full.')\n            if shutil.disk_usage(self.root).free < size + 64 * 1024**2:\n                raise OSError('Not enough space to retain this recording and its bounded text results.')\n            namespace_identity = remote.directory_identity(self.root)\n            stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))\n            stage_identity = remote.directory_identity(stage)\n            def current_scope():\n                check_cancelled(cancelled)\n                if (remote.directory_identity(self.library_root) != library_identity\n                        or remote.directory_identity(self.root) != namespace_identity\n                        or remote.directory_identity(stage) != stage_identity\n                        or remote.current_profile(self.library_root, profile.id).fingerprint != profile.fingerprint):\n                    raise ValueError('The reviewed library, preparation stage or provider profile changed.')\n                return False\n            try:\n                owned = 'inputs/root-0/' + relative\n                target = stage.joinpath(*relative_path(owned).parts)\n                checked_directory(target.parent, create=True)\n                publish_new(path, target, cancelled=current_scope, expected_identity=snapshot)\n                checksum = digest_file(target, cancelled=current_scope, max_bytes=size)\n                request = remote.TranscriptionRequest(checksum, size, path.suffix.lower(), language)\n                value = dict(schema=remote.JOB_SCHEMA, id=identity, title=title, created=_now(),\n                    profile=remote.profile_snapshot(profile), request=request.payload(),\n                    inputs=[dict(path=owned, root='inputs/root-0', relative=relative, bytes=size, sha256=checksum)],\n                    source_provenance=[dict(path=str(path), root=str(source_root),\n                                            relative=relative, bytes=size, sha256=checksum)])\n                validate_definition(value)\n                atomic_json(stage / 'job.json', value)\n                current_scope()\n                publish_noreplace(stage, self.root / identity, cancelled=current_scope)\n            finally:\n                if os.path.lexists(stage):\n                    if (remote.directory_identity(self.root) != namespace_identity\n                            or remote.directory_identity(stage) != stage_identity):\n                        raise ValueError('The preparation scope changed; preserve its retained files for review.')\n                    shutil.rmtree(stage)\n        return identity\n\n    def review_remote(self, identity, *, estimated_micros, cancelled=lambda: False):\n        \"\"\"Return an ephemeral review of current retained bytes and profile.\"\"\"\n        from . import transcription_remote as remote\n        job = self._job(identity)\n        with project_lock(self.root), project_lock(job):\n            definition = read_definition(job, cancelled=cancelled)\n            if definition['schema'] != remote.JOB_SCHEMA:\n                raise ValueError('Select a prepared remote transcription job.')\n            if os.path.lexists(job / 'remote-attempt.json'):\n                raise ValueError('This job already has a recorded attempt. Recover retained text or review possible billing; do not resend it.')\n            captured, request = remote.definition_binding(definition)\n            profile = remote.current_profile(self.library_root, captured.id)\n            if profile.fingerprint != captured.fingerprint:\n                raise ValueError('The saved job differs from the current connected provider profile.')\n            check_cancelled(cancelled)\n            return remote.RemoteReview(identity, uuid4().hex, remote.fingerprint(definition),\n                profile.fingerprint, request.fingerprint(profile), estimated_micros,\n                time.time() + remote.MAX_REVIEW_SECONDS,\n                remote.directory_identity(self.library_root), remote.directory_identity(self.root),\n                remote.directory_identity(job))\n\n    def run_remote(self, identity, review, *, approved=False, cancelled=lambda: False):\n        \"\"\"One explicit upload through the current Gateway and native child owner.\"\"\"\n        import sys\n        from dataclasses import asdict\n        from . import transcription_remote as remote\n        from .audio.capture_process import run_process, wait_for_cleanup\n        from .audio.capture_types import AudioBudget, AudioCleanupPending\n        if type(review) is not remote.RemoteReview or approved is not True or review.job_id != identity:\n            raise ValueError('Explicit confirmation of this exact reviewed remote job is required.')\n        remote.review_current(review.expires_at)\n        job = self._job(identity)\n        with project_lock(self.root), project_lock(job), project_lock(\n                checked_directory(job / 'logs', create=True), lock_name='.worker-v5.lock'):\n            if os.path.lexists(job / 'remote-attempt.json'):\n                raise ValueError('A remote attempt is already recorded; automatic resubmission is refused.')\n            definition = read_definition(job, cancelled=cancelled)\n            if definition['schema'] != remote.JOB_SCHEMA:\n                raise ValueError('Select a prepared remote transcription job.')\n            captured, request = remote.definition_binding(definition)\n            with self._admission(identity, cancelled=cancelled) as lease:\n                def scope():\n                    check_cancelled(cancelled)\n                    lease.checkpoint()\n                    if (remote.directory_identity(self.library_root) != review.library_identity\n                            or remote.directory_identity(self.root) != review.namespace_identity\n                            or remote.directory_identity(job) != review.job_identity\n                            or remote.fingerprint(self.definition(identity, verify_inputs=False)) != review.definition_sha256\n                            or remote.current_profile(self.library_root, captured.id).fingerprint != review.profile_fingerprint\n                            or request.fingerprint(captured) != review.request_sha256):\n                        raise ValueError('The exact reviewed library, job, audio request or provider changed.')\n                    flag = job / 'stop.flag'\n                    if os.path.lexists(flag):\n                        if regular(flag).st_size != 0:\n                            raise ValueError('The remote stop control is malformed.')\n                        raise InterruptedError('The remote transcription stop was requested.')\n                    return False\n                scope()\n                remote.review_current(review.expires_at)\n                attempt = dict(schema=remote.ATTEMPT_SCHEMA, job_id=identity,\n                    operation_id=review.operation_id, definition_sha256=review.definition_sha256,\n                    profile_fingerprint=review.profile_fingerprint, request_sha256=review.request_sha256,\n                    estimate_micros=review.estimate_micros, currency='USD',\n                    approval_sha256=remote.fingerprint(asdict(review.approval())),\n                    approved_utc=_now(), review_expires_at=review.expires_at)\n                remote.validate_attempt(attempt, definition)\n                remote.write_new(job / 'remote-attempt.json', remote.canonical(attempt) + b'\\n', cancelled=scope)\n                # The attempt is permanent before launch. Its data cannot restart a\n                # request; the live review travels only in this private temporary.\n                work = Path(tempfile.mkdtemp(prefix='.remote-call-', dir=job))\n                work_identity = remote.directory_identity(work)\n                try:\n                    message = dict(schema='carr-remote-transcription-call/1', library_root=str(self.library_root),\n                        library_identity=list(review.library_identity), namespace_identity=list(review.namespace_identity),\n                        job_identity=list(review.job_identity), job_id=identity,\n                        definition_sha256=review.definition_sha256, attempt_sha256=remote.fingerprint(attempt),\n                        approval=asdict(review.approval()), review_expires_at=review.expires_at)\n                    path = work / 'request.json'\n                    raw = remote.canonical(message)\n                    remote.write_new(path, raw, cancelled=scope)\n                    package_root = Path(__file__).absolute().parent.parent\n                    command = [sys.executable, '-I', '-B', '-X', 'utf8', '-c',\n                        'import sys; sys.path.insert(0, ' + repr(str(package_root)) + '); '\n                        'from carr_library.transcription_remote_worker import cli; raise SystemExit(cli())',\n                        str(path), hashlib.sha256(raw).hexdigest()]\n                    environment = {key: value for key, value in os.environ.items()\n                                   if not key.upper().startswith(('PYTHON', 'PIP_'))\n                                   and key.upper() not in ('VIRTUAL_ENV', '__PYVENV_LAUNCHER__',\n                                       'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY',\n                                       'SSLKEYLOGFILE', 'FFREPORT')}\n                    scope()\n                    try:\n                        run_process(command, budget=AudioBudget(timeout=remote.MAX_CALL_SECONDS,\n                            max_output_bytes=16 * 1024**2, max_log_bytes=65536, max_staging_files=32),\n                            cancelled=scope, watch=(work, job / 'remote-call'), env=environment, cwd=work,\n                            owned_tree=True)\n                    except AudioCleanupPending as error:\n                        # Keep the job locks, broker lease and request alive through\n                        # actual native-family settlement before any temporary disposal.\n                        wait_for_cleanup(error)\n                        raise\n                finally:\n                    if os.path.lexists(work):\n                        if (remote.directory_identity(job) != review.job_identity\n                                or remote.directory_identity(work) != work_identity):\n                            raise ValueError('The remote child request scope changed; preserve it for review.')\n                        # Delete the short-lived approval after actual family settlement.\n                        # Preserve returned paid data if its final publication failed.\n                        request_path = work / 'request.json'\n                        if os.path.lexists(request_path):\n                            regular(request_path)\n                            request_path.unlink()\n                        if not os.path.lexists(work / 'call-data'):\n                            shutil.rmtree(work)\n                scope()\n                return self._publish_remote(identity, definition, cancelled=scope, verify_ledger=True)\n\n    def _publish_remote(self, identity, definition, *, cancelled, verify_ledger):\n        \"\"\"Local completion under existing namespace/job locks; never send a request.\"\"\"\n        from . import transcription_remote as remote\n        from .transcription_backup import _walk\n        from .providers import BudgetLedger\n        job = self._job(identity)\n        _, existing = remote.validate_retained(job, definition, _walk(job, cancelled=cancelled),\n                                               cancelled=cancelled)\n        if existing is not None:\n            return remote.saved_summary(job, definition, cancelled=cancelled)\n        attempt = remote.validate_attempt(remote.read_record(job / 'remote-attempt.json', maximum=65536), definition)\n        raw = remote.read_response(job / 'remote-call/response.json', cancelled=cancelled)\n        usage = remote.read_record(job / 'remote-call/usage.json', maximum=65536)\n        complete = remote.completion_value(definition, attempt, raw, usage)\n        if verify_ledger:\n            ledger = BudgetLedger(self.library_root / 'api-operations.sqlite')\n            rows = ledger.report(identity)\n            if rows != [usage['operation']]:\n                raise ValueError('The current provider ledger does not confirm this exact retained response.')\n        outputs = remote.rendered_outputs(raw)\n        results = checked_directory(job / 'results', create=True)\n        target = results / 'remote-v1'\n        if not os.path.lexists(target):\n            stage = Path(tempfile.mkdtemp(prefix='.remote-text-', dir=results))\n            stage_identity = remote.directory_identity(stage)\n            try:\n                for name, value in outputs.items():\n                    remote.write_new(stage / name, value, cancelled=cancelled)\n                publish_noreplace(stage, target, cancelled=cancelled)\n            finally:\n                if os.path.lexists(stage):\n                    if remote.directory_identity(stage) != stage_identity:\n                        raise ValueError('The remote text stage changed; preserve it for review.')\n                    shutil.rmtree(stage)\n        # Existing output directories are accepted only when every exact rendering\n        # and the complete retained source/response/usage inventory still agree.\n        remote.validate_retained(job, definition, _walk(job, cancelled=cancelled), cancelled=cancelled)\n        remote.write_new(job / 'remote-completion.json', remote.canonical(complete) + b'\\n', cancelled=cancelled)\n        return remote.saved_summary(job, definition, cancelled=cancelled)\n\n    def recover_remote(self, identity, *, cancelled=lambda: False):\n        \"\"\"Explicit local recovery of retained data, including passive moved history.\"\"\"\n        from . import transcription_remote as remote\n        job = self._job(identity)\n        with project_lock(self.root), project_lock(job), project_lock(\n                checked_directory(job / 'logs', create=True), lock_name='.worker-v5.lock'):\n            definition = read_definition(job, cancelled=cancelled)\n            if definition['schema'] != remote.JOB_SCHEMA:\n                raise ValueError('Select a retained remote transcription job.')\n            with self._admission(identity, cancelled=cancelled) as lease:\n                library_identity = remote.directory_identity(self.library_root)\n                job_identity = remote.directory_identity(job)\n                def current():\n                    check_cancelled(cancelled)\n                    lease.checkpoint()\n                    if (remote.directory_identity(self.library_root) != library_identity\n                            or remote.directory_identity(job) != job_identity):\n                        raise ValueError('The current remote recovery scope changed.')\n                    return False\n                return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)\n\n    def jobs(self, *, cancelled=lambda: False, remote=False):\n        if type(remote) is not bool:\n            raise ValueError('Choose the explicit local or remote job inventory.')\n        from .transcription_remote import JOB_SCHEMA\n"
+        },
+        {
+          "before": "                value = self.definition(path.name, verify_inputs=False)\n                result.append(dict(id=value['id'], title=value['title'], inputs=len(value['inputs'])))",
+          "after": "                value = self.definition(path.name, verify_inputs=False)\n                if (value['schema'] == JOB_SCHEMA) == remote:\n                    result.append(dict(id=value['id'], title=value['title'], inputs=len(value['inputs'])))"
+        },
+        {
+          "before": "        if action not in ('pause', 'resume', 'stop'):\n            raise ValueError('Unknown transcription control.')",
+          "after": "        if action not in ('pause', 'resume', 'stop'):\n            raise ValueError('Unknown transcription control.')\n        from .transcription_remote import JOB_SCHEMA\n        if self.definition(identity, verify_inputs=False)['schema'] == JOB_SCHEMA and action != 'stop':\n            raise ValueError('A single remote request supports Stop; it cannot be paused or automatically resumed.')"
+        },
+        {
+          "before": "                definition = read_definition(job, cancelled=cancelled)\n                if (expected_definition_sha256 is not None",
+          "after": "                definition = read_definition(job, cancelled=cancelled)\n                if definition['schema'] != SCHEMA:\n                    raise ValueError('Remote transcription needs its separately reviewed upload action.')\n                if (expected_definition_sha256 is not None"
+        },
+        {
+          "before": "    def recover_remote(self, identity, *, cancelled=lambda: False):",
+          "after": "    def _recover_private_remote_call(self, identity, definition, *, cancelled):\n        \"\"\"Adopt one settled private response using its actual current usage row.\n\n        This is local publication only. A private request or ambiguous stage is\n        never interpreted as authority to launch, and a passive backup cannot\n        invent the live ledger entry required for this interrupted handoff.\n        \"\"\"\n        from . import transcription_remote as remote\n        from .transcription_backup import _walk\n        from .providers import BudgetLedger\n        job = self._job(identity)\n        files = _walk(job, cancelled=cancelled)\n        candidates = [path for path in job.iterdir() if path.name.startswith('.remote-call-')]\n        if not candidates:\n            return\n        if len(candidates) != 1:\n            raise ValueError('Multiple private remote responses require explicit file review.')\n        work = checked_directory(candidates[0])\n        work_identity = remote.directory_identity(work)\n        target = job / 'remote-call'\n        if os.path.lexists(target):\n            # A directory-sync error can follow the actual atomic move. Only\n            # its now-empty private wrapper may be removed after full validation.\n            if tuple(work.iterdir()):\n                raise ValueError('A private remote response conflicts with an existing retained call.')\n            remote.validate_retained(job, definition, files, cancelled=cancelled)\n            check_cancelled(cancelled)\n            if remote.directory_identity(work) != work_identity:\n                raise ValueError('The private remote response wrapper changed.')\n            work.rmdir()\n            return\n        if {path.name for path in work.iterdir()} != {'call-data'}:\n            raise ValueError('A private response still has an approval or unknown data; preserve it for review.')\n        stage = checked_directory(work / 'call-data')\n        stage_identity = remote.directory_identity(stage)\n        names = {path.name for path in stage.iterdir()}\n        if names not in ({'response.json'}, {'response.json', 'usage.json'}):\n            raise ValueError('The private response must contain only its response and optional exact usage record.')\n        prefix = work.name + '/'\n        ordinary = {name: row for name, row in files.items() if not name.startswith(prefix)}\n        remote._validate_retained(job, definition, ordinary, cancelled=cancelled)\n        attempt = remote.validate_attempt(remote.read_record(job / 'remote-attempt.json', maximum=65536), definition)\n        raw = remote.read_response(stage / 'response.json', cancelled=cancelled)\n        ledger_path = self.library_root / 'api-operations.sqlite'\n        if not os.path.lexists(ledger_path):\n            raise ValueError('The actual usage ledger is unavailable; preserve the returned data for review.')\n        ledger_info = regular(ledger_path)\n        ledger_identity = ledger_info.st_dev, ledger_info.st_ino\n        ledger = BudgetLedger(ledger_path)\n        rows = ledger.report(identity)\n        if len(rows) != 1:\n            raise ValueError('Local recovery requires the one actual completed usage row; never retry the request.')\n        usage = dict(schema=remote.USAGE_SCHEMA, operation=rows[0], billing='actual provider charge unknown')\n        remote.validate_usage(usage, attempt, hashlib.sha256(raw).hexdigest())\n        remote.completion_value(definition, attempt, raw, usage)\n        if 'usage.json' in names:\n            if remote.read_record(stage / 'usage.json', maximum=65536) != usage:\n                raise ValueError('The private usage record differs from the actual current ledger.')\n        else:\n            check_cancelled(cancelled)\n            if (remote.directory_identity(work) != work_identity\n                    or remote.directory_identity(stage) != stage_identity):\n                raise ValueError('The private remote response directory changed.')\n            remote.write_new(stage / 'usage.json', remote.canonical(usage) + b'\\n', cancelled=cancelled)\n        admitted = _walk(job, cancelled=cancelled)\n        expected = set(ordinary) | {prefix + 'call-data/response.json', prefix + 'call-data/usage.json'}\n        if set(admitted) != expected:\n            raise ValueError('The private remote response inventory changed during recovery.')\n        stamps = {name: (*file_identity(info), info.st_mode, info.st_nlink)\n                  for name, (_, info) in admitted.items()}\n        directories = {job, *job.parents, work, stage}\n        for path, _ in admitted.values():\n            directories.update(parent for parent in path.parents if parent == job or parent.is_relative_to(job))\n        parents = {path: remote.directory_identity(path) for path in directories}\n\n        def current():\n            check_cancelled(cancelled)\n            if (read_definition(job, cancelled=cancelled) != definition\n                    or remote.read_record(job / 'remote-attempt.json', maximum=65536) != attempt\n                    or remote.read_response(stage / 'response.json', cancelled=cancelled) != raw\n                    or remote.read_record(stage / 'usage.json', maximum=65536) != usage\n                    or ledger.report(identity) != rows\n                    or {path.name for path in work.iterdir()} != {'call-data'}\n                    or {path.name for path in stage.iterdir()} != {'response.json', 'usage.json'}):\n                raise ValueError('The exact private response or current usage changed before publication.')\n            check_cancelled(cancelled)\n            # End with fresh identity checks after the last caller callback.\n            # This finite walk cannot call that callback and replace an earlier file.\n            fresh = _walk(job, cancelled=lambda: False)\n            if set(fresh) != set(stamps):\n                raise ValueError('The private remote recovery inventory changed.')\n            for name, (path, _) in fresh.items():\n                info = regular(path)\n                if (*file_identity(info), info.st_mode, info.st_nlink) != stamps[name]:\n                    raise ValueError('A private remote recovery file changed.')\n            info = regular(ledger_path)\n            if ((info.st_dev, info.st_ino) != ledger_identity\n                    or any(remote.directory_identity(path) != value for path, value in parents.items())):\n                raise ValueError('A private remote recovery directory or ledger changed.')\n            return False\n\n        current()\n        # Current no-replace publication checks current() immediately before its\n        # atomic move. A post-move error retains the call and empty wrapper for\n        # the explicit next recovery; it cannot trigger another provider request.\n        publish_noreplace(stage, target, cancelled=current)\n        check_cancelled(cancelled)\n        if remote.directory_identity(work) != work_identity or tuple(work.iterdir()):\n            raise ValueError('The published response wrapper changed; preserve it for review.')\n        work.rmdir()\n\n    def recover_remote(self, identity, *, cancelled=lambda: False):"
+        },
+        {
+          "before": "                library_identity = remote.directory_identity(self.library_root)\n                job_identity = remote.directory_identity(job)",
+          "after": "                library_identity = remote.directory_identity(self.library_root)\n                namespace_identity = remote.directory_identity(self.root)\n                job_identity = remote.directory_identity(job)"
+        },
+        {
+          "before": "                    if (remote.directory_identity(self.library_root) != library_identity\n                            or remote.directory_identity(job) != job_identity):",
+          "after": "                    if (remote.directory_identity(self.library_root) != library_identity\n                            or remote.directory_identity(self.root) != namespace_identity\n                            or remote.directory_identity(job) != job_identity):"
+        },
+        {
+          "before": "                return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)",
+          "after": "                self._recover_private_remote_call(identity, definition, cancelled=current)\n                return self._publish_remote(identity, definition, cancelled=current, verify_ledger=False)"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "worker",
+      "path": "carr-library/src/carr_library/transcription_remote_worker.py",
+      "preimage": null,
+      "git_blob": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "bytes": 8301,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "ui",
+      "path": "carr-library/src/carr_library/ui/transcription_remote.py",
+      "preimage": null,
+      "git_blob": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "bytes": 18598,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "local_ui",
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "preimage": "867485146bcb90a60fab3ee23163d6c8f5626e8e",
+      "git_blob": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "bytes": 35199,
+      "operations": [
+        {
+          "before": "                ('historical', 'Earlier transcription &history...'),",
+          "after": "                ('historical', 'Earlier transcription &history...'),\n                ('remote', 'Reviewed remote &transcription...'),"
+        },
+        {
+          "before": "            new=self.new, refresh=self.refresh, load=self.load, historical=self.historical,",
+          "after": "            new=self.new, refresh=self.refresh, load=self.load, historical=self.historical, remote=self.remote,"
+        },
+        {
+          "before": "        for name in ('new', 'refresh', 'historical'):",
+          "after": "        for name in ('new', 'refresh', 'historical', 'remote'):"
+        },
+        {
+          "before": "    def historical(self, event=None):",
+          "after": "    def remote(self, event=None):\n        if self.session.busy or getattr(self.frame, 'working', False):\n            self.report('Finish or stop the current operation before opening remote transcription.')\n            return\n        self.session.guard()\n        from .transcription_remote import show_remote_transcription\n        show_remote_transcription(self.frame, parent=self.dialog, service=self.service)\n        self.session.guard()\n        self.controls()\n\n    def historical(self, event=None):"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "connections_ui",
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "preimage": "13aa48dfa9d158fd249704c2236947b39e54399a",
+      "git_blob": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "bytes": 19532,
+      "operations": [
+        {
+          "before": "cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects'])",
+          "after": "cap = self.choose('Capability for this profile and model', ['Speech synthesis', 'Music generation', 'Sound effects',\n                    'Speech transcription (scribe_v2; separate exact audio upload review)'])"
+        },
+        {
+          "before": "                local, capabilities = False, (('tts', 'music', 'sound_effects')[cap],)",
+          "after": "                local, capabilities = False, (('tts', 'music', 'sound_effects', 'transcription')[cap],)\n                if cap == 3:\n                    fields['model'] = 'scribe_v2'"
+        },
+        {
+          "before": "                profile = self.selected()\n                if profile.provider in TRANSLATION_PROVIDERS:",
+          "after": "                profile = self.selected()\n                if profile.capabilities == ('transcription',):\n                    from .transcription_remote import show_remote_transcription\n                    self.EndModal(wx.ID_OK)\n                    wx.CallAfter(show_remote_transcription, frame)\n                    return\n                if profile.provider in TRANSLATION_PROVIDERS:"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "exports",
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "preimage": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70",
+      "git_blob": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "bytes": 9551,
+      "operations": [
+        {
+          "before": "            summary = service.completed(identity, cancelled=cancelled)\n            rows =",
+          "after": "            summary = service.completed(identity, cancelled=cancelled)\n            from .transcription_remote import PROTOCOL as REMOTE_PROTOCOL\n            is_remote = summary['protocol'] == REMOTE_PROTOCOL\n            rows ="
+        },
+        {
+          "before": "                    receipt = dict(schema=SCHEMA, job_id=identity, protocol=summary['protocol'],\n                        run_id=summary['run_id'], completion_sha256=summary['completion_sha256'],\n                        job_config_sha256=summary['job_config_sha256'],\n                        runtime_manifest_sha256=summary['runtime_manifest_sha256'],\n                        model_sha256=summary['model_sha256'], historical=True,\n                        runtime_current_verified=False, outputs=rows)\n",
+          "after": "                    if is_remote:\n                        receipt = dict(schema='carr-remote-transcription-export/1', job_id=identity,\n                            protocol=summary['protocol'], run_id=summary['run_id'],\n                            completion_sha256=summary['completion_sha256'],\n                            definition_sha256=summary['definition_sha256'],\n                            profile_fingerprint=summary['profile_fingerprint'],\n                            request_sha256=summary['request_sha256'], historical=True,\n                            provider_current_verified=False, quality='NOT_QUALIFIED',\n                            billing=summary['billing'], outputs=rows)\n                    else:\n                        receipt = dict(schema=SCHEMA, job_id=identity, protocol=summary['protocol'],\n                            run_id=summary['run_id'], completion_sha256=summary['completion_sha256'],\n                            job_config_sha256=summary['job_config_sha256'],\n                            runtime_manifest_sha256=summary['runtime_manifest_sha256'],\n                            model_sha256=summary['model_sha256'], historical=True,\n                            runtime_current_verified=False, outputs=rows)\n"
+        },
+        {
+          "before": "                    if any(after.get(key) != summary.get(key) for key in\n                           ('run_id', 'completion_sha256', 'job_config_sha256', 'outputs')):",
+          "after": "                    binding = 'definition_sha256' if is_remote else 'job_config_sha256'\n                    if any(after.get(key) != summary.get(key) for key in\n                           ('run_id', 'completion_sha256', binding, 'outputs')):"
+        },
+        {
+          "before": "                        historical=True, runtime_current_verified=False)\n",
+          "after": "                        historical=True, **({'provider_current_verified': False} if is_remote else\n                                            {'runtime_current_verified': False}))\n"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "provider_tests",
+      "path": "carr-library/tests/test_remote_transcription_provider.py",
+      "preimage": null,
+      "git_blob": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "bytes": 14061,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "service_tests",
+      "path": "carr-library/tests/test_remote_transcription_service.py",
+      "preimage": null,
+      "git_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "bytes": 27325,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "worker_tests",
+      "path": "carr-library/tests/test_remote_transcription_worker.py",
+      "preimage": null,
+      "git_blob": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "bytes": 17719,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "ui_tests",
+      "path": "carr-library/tests/ui/test_remote_transcription.py",
+      "preimage": null,
+      "git_blob": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "bytes": 17385,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "fixture",
+      "path": "carr-library/tests/remote_transcription_fixture.py",
+      "preimage": null,
+      "git_blob": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "bytes": 4907,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    },
+    {
+      "key": "local_ui_tests",
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "preimage": "d1768c20a857e8a52dea05ce6b6daa382805cf73",
+      "git_blob": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "bytes": 19412,
+      "operations": [
+        {
+          "before": "'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading', 'close')}",
+          "after": "'refresh', 'load', 'historical', 'remote', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading', 'close')}"
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "key": "docs",
+      "path": "carr-library/docs/REMOTE_TRANSCRIPTION.md",
+      "preimage": null,
+      "git_blob": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "bytes": 7810,
+      "operations": [],
+      "forward_inverse": "NEW_PATH"
+    }
+  ],
+  "reviewed_immutable_dependencies": {
+    "current_ci": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "current_library_backup": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+    "current_desktop": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+    "current_audio_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "current_capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a"
+  },
+  "contract": {
+    "endpoint": "https://api.elevenlabs.io/v1/speech-to-text?enable_logging=true",
+    "model": "scribe_v2",
+    "official_source": "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
+    "route": "Explicit selected retained audio, fixed multipart, one exact review and one recorded attempt; no retries or automatic remote fallback.",
+    "approval": "Default No; unchecked disclosure; explicit finite USD estimate; exact audio/profile/request/expiry bound before secret and send.",
+    "source_text": "Provider transcript text is retained exactly; SRT/VTT cue payload is escaped as passive text.",
+    "paid_result_recovery": "An explicit local recovery may adopt one private retained paid call only after exact attempt/response/complete current ledger validation. It cannot perform another provider or key call. Returned data, uncertain accounting and failed publication remain retained.",
+    "passive_backup": "Current transcription backup owner validates queued and completed remote jobs; restored historical approval cannot send. Permanent retained responses remain locally readable without live runtime/provider credentials.",
+    "limits": {
+      "input_bytes": 25165824,
+      "response_bytes": 8388608,
+      "total_provider_seconds": 120,
+      "socket_seconds": 30,
+      "review_seconds": 300,
+      "stage_bytes": 16777216,
+      "stage_entries": 32,
+      "text_characters": 100000,
+      "words": 10000
+    }
+  },
+  "tests": {
+    "new_wholes": 4,
+    "new_cases": 127,
+    "new_functions": 47,
+    "compatibility_wholes": 9,
+    "compatibility_cases": 154,
+    "total_wholes": 13,
+    "total_cases": 281,
+    "total_functions": 162,
+    "suites": {
+      "tests/test_remote_transcription_provider.py": {
+        "git_blob": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+        "count": 37,
+        "functions": [
+          "test_transcription_requires_a_dedicated_typed_audio_profile",
+          "test_exact_multipart_matches_reviewed_bytes_and_real_usage_ledger",
+          "test_invalid_review_is_refused_before_audio_secret_or_reservation",
+          "test_changed_or_aliased_recording_cannot_reach_the_provider",
+          "test_review_expiry_is_rechecked_after_audio_and_before_transmission",
+          "test_unaccepted_provider_output_remains_uncertain_and_is_never_retried",
+          "test_rendered_utf8_text_and_word_timestamps_remain_passive_data",
+          "test_direct_transport_rejects_redirects_and_unbounded_or_wrong_framing",
+          "test_review_expiring_during_connection_sends_no_http_request",
+          "test_cancellation_during_real_audio_read_reserves_no_charge",
+          "test_provider_text_is_retained_exactly_while_subtitle_cues_cannot_become_markup"
+        ],
+        "function_cases": {
+          "test_transcription_requires_a_dedicated_typed_audio_profile": 5,
+          "test_exact_multipart_matches_reviewed_bytes_and_real_usage_ledger": 1,
+          "test_invalid_review_is_refused_before_audio_secret_or_reservation": 8,
+          "test_changed_or_aliased_recording_cannot_reach_the_provider": 3,
+          "test_review_expiry_is_rechecked_after_audio_and_before_transmission": 2,
+          "test_unaccepted_provider_output_remains_uncertain_and_is_never_retried": 8,
+          "test_rendered_utf8_text_and_word_timestamps_remain_passive_data": 1,
+          "test_direct_transport_rejects_redirects_and_unbounded_or_wrong_framing": 4,
+          "test_review_expiring_during_connection_sends_no_http_request": 1,
+          "test_cancellation_during_real_audio_read_reserves_no_charge": 1,
+          "test_provider_text_is_retained_exactly_while_subtitle_cues_cannot_become_markup": 3
+        },
+        "kind": "new"
+      },
+      "tests/test_remote_transcription_service.py": {
+        "git_blob": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+        "count": 52,
+        "functions": [
+          "test_prepare_retains_one_exact_original_without_contact_key_or_launch",
+          "test_remote_definition_has_closed_portable_request_and_input_binding",
+          "test_preparation_cancellation_and_real_source_replacement_publish_no_job",
+          "test_profile_change_at_actual_no_replace_boundary_refuses_prepared_job",
+          "test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity",
+          "test_remote_job_cannot_use_local_runtime_or_pause_resume_authority",
+          "test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority",
+          "test_retained_completion_refuses_every_changed_binding_before_export",
+          "test_partial_remote_call_never_counts_as_completion_or_backup",
+          "test_actual_complete_library_backup_relocates_passive_remote_data_without_approval",
+          "test_interrupted_local_publication_recovers_exact_response_without_another_upload",
+          "test_new_only_text_publication_never_overwrites_an_independent_competitor",
+          "test_actual_existing_namespace_and_worker_locks_prevent_remote_recovery",
+          "test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child",
+          "test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch",
+          "test_private_recovery_rechecks_actual_payload_and_original_stop_at_publication_boundary",
+          "test_private_recovery_never_replaces_an_actual_competing_published_call",
+          "test_private_recovery_retains_real_committed_call_on_sync_error_and_finishes_locally_on_next_review"
+        ],
+        "function_cases": {
+          "test_prepare_retains_one_exact_original_without_contact_key_or_launch": 1,
+          "test_remote_definition_has_closed_portable_request_and_input_binding": 6,
+          "test_preparation_cancellation_and_real_source_replacement_publish_no_job": 2,
+          "test_profile_change_at_actual_no_replace_boundary_refuses_prepared_job": 1,
+          "test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity": 5,
+          "test_remote_job_cannot_use_local_runtime_or_pause_resume_authority": 3,
+          "test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority": 1,
+          "test_retained_completion_refuses_every_changed_binding_before_export": 8,
+          "test_partial_remote_call_never_counts_as_completion_or_backup": 2,
+          "test_actual_complete_library_backup_relocates_passive_remote_data_without_approval": 2,
+          "test_interrupted_local_publication_recovers_exact_response_without_another_upload": 2,
+          "test_new_only_text_publication_never_overwrites_an_independent_competitor": 1,
+          "test_actual_existing_namespace_and_worker_locks_prevent_remote_recovery": 2,
+          "test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child": 2,
+          "test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch": 10,
+          "test_private_recovery_rechecks_actual_payload_and_original_stop_at_publication_boundary": 2,
+          "test_private_recovery_never_replaces_an_actual_competing_published_call": 1,
+          "test_private_recovery_retains_real_committed_call_on_sync_error_and_finishes_locally_on_next_review": 1
+        },
+        "kind": "new"
+      },
+      "tests/test_remote_transcription_worker.py": {
+        "git_blob": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+        "count": 16,
+        "functions": [
+          "test_real_owned_gateway_child_publishes_one_exact_response_usage_and_text",
+          "test_only_a_current_explicit_review_can_launch_the_owned_child",
+          "test_original_prelaunch_control_objects_are_preserved_without_a_recorded_attempt",
+          "test_real_child_uncertain_request_is_retained_and_never_automatically_resent",
+          "test_actual_remote_child_is_reaped_before_stop_releases_job_and_admission",
+          "test_finite_parent_timeout_retains_actual_child_ownership_until_quiescent",
+          "test_changed_profile_after_actual_submission_stops_publication_and_releases_owned_child",
+          "test_failed_response_publication_retains_paid_data_but_erases_ephemeral_approval_after_real_cleanup",
+          "test_actual_child_refuses_changed_private_request_before_provider_or_ledger"
+        ],
+        "function_cases": {
+          "test_real_owned_gateway_child_publishes_one_exact_response_usage_and_text": 1,
+          "test_only_a_current_explicit_review_can_launch_the_owned_child": 3,
+          "test_original_prelaunch_control_objects_are_preserved_without_a_recorded_attempt": 2,
+          "test_real_child_uncertain_request_is_retained_and_never_automatically_resent": 2,
+          "test_actual_remote_child_is_reaped_before_stop_releases_job_and_admission": 2,
+          "test_finite_parent_timeout_retains_actual_child_ownership_until_quiescent": 1,
+          "test_changed_profile_after_actual_submission_stops_publication_and_releases_owned_child": 1,
+          "test_failed_response_publication_retains_paid_data_but_erases_ephemeral_approval_after_real_cleanup": 1,
+          "test_actual_child_refuses_changed_private_request_before_provider_or_ledger": 3
+        },
+        "kind": "new"
+      },
+      "tests/ui/test_remote_transcription.py": {
+        "git_blob": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+        "count": 22,
+        "functions": [
+          "test_prepare_review_and_new_job_use_real_retained_owner_without_implicit_upload",
+          "test_invalid_explicit_estimate_never_enqueues_a_review_or_uses_key",
+          "test_native_confirmation_defaults_to_no_and_refusal_never_launches",
+          "test_confirmation_rechecks_current_scope_and_exact_review_before_shared_worker",
+          "test_yes_delivers_one_actual_owned_gateway_child_through_current_desktop_worker",
+          "test_current_shared_worker_settlement_precedes_modal_close_even_if_result_delivery_is_suppressed",
+          "test_saved_job_load_and_review_invalidation_never_restore_upload_consent",
+          "test_verify_and_reading_copy_reuse_actual_saved_outputs_and_current_editor_guard",
+          "test_remote_entry_reuses_local_modal_service_and_refuses_shared_busy_or_changed_scope"
+        ],
+        "function_cases": {
+          "test_prepare_review_and_new_job_use_real_retained_owner_without_implicit_upload": 1,
+          "test_invalid_explicit_estimate_never_enqueues_a_review_or_uses_key": 5,
+          "test_native_confirmation_defaults_to_no_and_refusal_never_launches": 2,
+          "test_confirmation_rechecks_current_scope_and_exact_review_before_shared_worker": 7,
+          "test_yes_delivers_one_actual_owned_gateway_child_through_current_desktop_worker": 1,
+          "test_current_shared_worker_settlement_precedes_modal_close_even_if_result_delivery_is_suppressed": 2,
+          "test_saved_job_load_and_review_invalidation_never_restore_upload_consent": 1,
+          "test_verify_and_reading_copy_reuse_actual_saved_outputs_and_current_editor_guard": 2,
+          "test_remote_entry_reuses_local_modal_service_and_refuses_shared_busy_or_changed_scope": 1
+        },
+        "kind": "new"
+      },
+      "tests/e2e/test_provider_gateway.py": {
+        "git_blob": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+        "count": 18,
+        "functions": [
+          "test_local_only_never_resolves_secret_or_touches_transport",
+          "test_vault_exception_does_not_expose_credential_material",
+          "test_remote_task_binds_exact_data_and_profile",
+          "test_multiple_accounts_have_distinct_bound_credentials",
+          "test_profile_export_never_contains_keys_or_usable_references",
+          "test_endpoint_edit_cannot_reuse_credential",
+          "test_remove_deletes_vault_credential",
+          "test_uncertain_operation_survives_restart_and_cannot_rebill",
+          "test_budget_reservation_counts_uncertain_calls",
+          "test_budget_cannot_be_reset_by_recreating_approval",
+          "test_unknown_cost_requires_explicit_estimate",
+          "test_no_model_tool_calls_are_executed",
+          "test_local_service_needs_exact_loopback_authorization",
+          "test_remote_urls_and_vendor_host_confusion_rejected",
+          "test_music_and_sound_effects_use_typed_documented_requests",
+          "test_dns_scope_checked_before_opening_connection",
+          "test_redirects_are_not_followed_or_retried",
+          "test_ledger_contains_hashes_estimates_not_user_text_or_secrets"
+        ],
+        "function_cases": {
+          "test_local_only_never_resolves_secret_or_touches_transport": 1,
+          "test_vault_exception_does_not_expose_credential_material": 1,
+          "test_remote_task_binds_exact_data_and_profile": 1,
+          "test_multiple_accounts_have_distinct_bound_credentials": 1,
+          "test_profile_export_never_contains_keys_or_usable_references": 1,
+          "test_endpoint_edit_cannot_reuse_credential": 1,
+          "test_remove_deletes_vault_credential": 1,
+          "test_uncertain_operation_survives_restart_and_cannot_rebill": 1,
+          "test_budget_reservation_counts_uncertain_calls": 1,
+          "test_budget_cannot_be_reset_by_recreating_approval": 1,
+          "test_unknown_cost_requires_explicit_estimate": 1,
+          "test_no_model_tool_calls_are_executed": 1,
+          "test_local_service_needs_exact_loopback_authorization": 1,
+          "test_remote_urls_and_vendor_host_confusion_rejected": 1,
+          "test_music_and_sound_effects_use_typed_documented_requests": 1,
+          "test_dns_scope_checked_before_opening_connection": 1,
+          "test_redirects_are_not_followed_or_retried": 1,
+          "test_ledger_contains_hashes_estimates_not_user_text_or_secrets": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/e2e/test_provider_ledger_lifetime.py": {
+        "git_blob": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+        "count": 2,
+        "functions": [
+          "test_corrupt_budget_database_closes_connection_before_propagating_error",
+          "test_normal_report_and_rejected_reconciliation_close_connections"
+        ],
+        "function_cases": {
+          "test_corrupt_budget_database_closes_connection_before_propagating_error": 1,
+          "test_normal_report_and_rejected_reconciliation_close_connections": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/e2e/test_provider_transport_boundaries.py": {
+        "git_blob": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+        "count": 11,
+        "functions": [
+          "test_unknown_charge_blocks_different_operation_id_after_restart",
+          "test_budget_is_reserved_before_any_secret_is_opened",
+          "test_cancelled_during_vault_access_never_reaches_transport",
+          "test_failed_vault_access_releases_unsent_cost_but_retains_attempt",
+          "test_failed_profile_deletion_does_not_destroy_saved_key",
+          "test_unused_key_cleanup_failure_preserves_committed_profile_state",
+          "test_key_write_error_is_redacted_and_previous_profile_preserved",
+          "test_cancellation_during_connect_prevents_post_and_closes_connection",
+          "test_inherited_tls_key_logging_is_disabled_without_weakening_verification",
+          "test_streaming_response_cannot_extend_total_elapsed_time_forever",
+          "test_connection_cleanup_exception_cannot_expose_headers"
+        ],
+        "function_cases": {
+          "test_unknown_charge_blocks_different_operation_id_after_restart": 1,
+          "test_budget_is_reserved_before_any_secret_is_opened": 1,
+          "test_cancelled_during_vault_access_never_reaches_transport": 1,
+          "test_failed_vault_access_releases_unsent_cost_but_retains_attempt": 1,
+          "test_failed_profile_deletion_does_not_destroy_saved_key": 1,
+          "test_unused_key_cleanup_failure_preserves_committed_profile_state": 1,
+          "test_key_write_error_is_redacted_and_previous_profile_preserved": 1,
+          "test_cancellation_during_connect_prevents_post_and_closes_connection": 1,
+          "test_inherited_tls_key_logging_is_disabled_without_weakening_verification": 1,
+          "test_streaming_response_cannot_extend_total_elapsed_time_forever": 1,
+          "test_connection_cleanup_exception_cannot_expose_headers": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/e2e/test_provider_transport_contract.py": {
+        "git_blob": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+        "count": 2,
+        "functions": [
+          "test_cancel_during_connect_sends_no_request",
+          "test_tls_keylog_environment_is_ignored_without_disabling_verification"
+        ],
+        "function_cases": {
+          "test_cancel_during_connect_sends_no_request": 1,
+          "test_tls_keylog_environment_is_ignored_without_disabling_verification": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/test_transcription_service.py": {
+        "git_blob": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+        "count": 49,
+        "functions": [
+          "test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it",
+          "test_status_peer_retries_only_the_same_owned_stage",
+          "test_status_peer_never_retries_unbound_publication",
+          "test_complete_manifest_accepts_only_explicit_reviewed_local_assets",
+          "test_runtime_admission_fails_before_any_engine_launch",
+          "test_pending_job_owns_inputs_and_preserves_originals",
+          "test_explicit_folder_selection_does_not_adopt_later_files",
+          "test_invalid_selection_does_not_publish_a_job",
+          "test_copy_failure_removes_only_owned_preparation",
+          "test_post_move_sync_failure_retains_recoverable_published_job",
+          "test_actual_child_exit_and_complete_receipt_accept_all_selected_formats",
+          "test_exit_zero_alone_or_partial_outputs_never_complete",
+          "test_real_child_stop_is_acknowledged_and_retains_restart_inputs",
+          "test_observational_status_replacement_does_not_kill_healthy_worker",
+          "test_restart_archives_prior_bindings_and_live_settings",
+          "test_changed_input_fails_before_restart",
+          "test_existing_project_admission_prevents_second_supervisor",
+          "test_saved_config_must_remain_bound_to_immutable_settings",
+          "test_portable_definition_rejects_invalid_owned_bindings",
+          "test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript",
+          "test_restored_owned_inputs_support_fresh_execution_with_historical_bindings",
+          "test_preparation_reserves_worker_capture_space_before_copy",
+          "test_restored_completed_transcript_is_readable_without_old_runtime",
+          "test_progress_observer_failure_does_not_revoke_a_verified_execution",
+          "test_parallel_preparation_reserves_each_simultaneous_worker_capture",
+          "test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs",
+          "test_resources_are_released_after_success_or_worker_failure",
+          "test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission"
+        ],
+        "function_cases": {
+          "test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it": 1,
+          "test_status_peer_retries_only_the_same_owned_stage": 2,
+          "test_status_peer_never_retries_unbound_publication": 4,
+          "test_complete_manifest_accepts_only_explicit_reviewed_local_assets": 1,
+          "test_runtime_admission_fails_before_any_engine_launch": 7,
+          "test_pending_job_owns_inputs_and_preserves_originals": 1,
+          "test_explicit_folder_selection_does_not_adopt_later_files": 1,
+          "test_invalid_selection_does_not_publish_a_job": 4,
+          "test_copy_failure_removes_only_owned_preparation": 1,
+          "test_post_move_sync_failure_retains_recoverable_published_job": 1,
+          "test_actual_child_exit_and_complete_receipt_accept_all_selected_formats": 3,
+          "test_exit_zero_alone_or_partial_outputs_never_complete": 3,
+          "test_real_child_stop_is_acknowledged_and_retains_restart_inputs": 2,
+          "test_observational_status_replacement_does_not_kill_healthy_worker": 1,
+          "test_restart_archives_prior_bindings_and_live_settings": 1,
+          "test_changed_input_fails_before_restart": 1,
+          "test_existing_project_admission_prevents_second_supervisor": 1,
+          "test_saved_config_must_remain_bound_to_immutable_settings": 1,
+          "test_portable_definition_rejects_invalid_owned_bindings": 4,
+          "test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript": 1,
+          "test_restored_owned_inputs_support_fresh_execution_with_historical_bindings": 1,
+          "test_preparation_reserves_worker_capture_space_before_copy": 1,
+          "test_restored_completed_transcript_is_readable_without_old_runtime": 1,
+          "test_progress_observer_failure_does_not_revoke_a_verified_execution": 1,
+          "test_parallel_preparation_reserves_each_simultaneous_worker_capture": 1,
+          "test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs": 1,
+          "test_resources_are_released_after_success_or_worker_failure": 1,
+          "test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/storage/test_transcription_backup.py": {
+        "git_blob": "ea6d31433db5c207fa90925371781218cf8a6bee",
+        "count": 27,
+        "functions": [
+          "test_prepared_job_survives_lost_original_restore_and_rebackup",
+          "test_complete_output_is_readable_after_relocation_without_runtime_or_original",
+          "test_current_and_historical_execution_bytes_are_preserved_without_reactivation",
+          "test_only_valid_intent_staging_and_owned_link_pair_are_copied",
+          "test_external_hardlink_alias_cannot_enter_an_archive",
+          "test_missing_or_foreign_intent_stage_fails_before_publication",
+          "test_inference_content_and_engine_bindings_are_checked",
+          "test_saved_completion_rejects_changed_binding_or_data",
+          "test_saved_completion_cannot_follow_foreign_absolute_or_relative_output",
+          "test_unregistered_preparation_or_input_is_not_silently_omitted",
+          "test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup",
+          "test_native_lock_name_is_one_checked_local_basename",
+          "test_actual_independent_worker_lock_blocks_complete_backup",
+          "test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words",
+          "test_managed_inference_group_is_bound_to_historical_input_root",
+          "test_nested_owner_named_json_output_is_retained_as_data"
+        ],
+        "function_cases": {
+          "test_prepared_job_survives_lost_original_restore_and_rebackup": 1,
+          "test_complete_output_is_readable_after_relocation_without_runtime_or_original": 2,
+          "test_current_and_historical_execution_bytes_are_preserved_without_reactivation": 1,
+          "test_only_valid_intent_staging_and_owned_link_pair_are_copied": 2,
+          "test_external_hardlink_alias_cannot_enter_an_archive": 1,
+          "test_missing_or_foreign_intent_stage_fails_before_publication": 1,
+          "test_inference_content_and_engine_bindings_are_checked": 1,
+          "test_saved_completion_rejects_changed_binding_or_data": 7,
+          "test_saved_completion_cannot_follow_foreign_absolute_or_relative_output": 1,
+          "test_unregistered_preparation_or_input_is_not_silently_omitted": 1,
+          "test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup": 1,
+          "test_native_lock_name_is_one_checked_local_basename": 4,
+          "test_actual_independent_worker_lock_blocks_complete_backup": 1,
+          "test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words": 1,
+          "test_managed_inference_group_is_bound_to_historical_input_root": 1,
+          "test_nested_owner_named_json_output_is_retained_as_data": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/test_transcription_exports.py": {
+        "git_blob": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+        "count": 12,
+        "functions": [
+          "test_exact_saved_outputs_export_offline_as_independent_files",
+          "test_single_format_selection_and_missing_format_refusal",
+          "test_existing_destination_is_refused_before_verifying_or_reading_transcripts",
+          "test_changed_transcript_cannot_export_as_accepted",
+          "test_copy_cancel_removes_only_owned_stage",
+          "test_cancel_during_final_directory_flush_is_before_commit",
+          "test_post_move_sync_failure_is_explicit_and_retains_published_directory",
+          "test_stop_after_commit_does_not_relabel_completed_export",
+          "test_private_library_destination_is_refused",
+          "test_resource_cleanup_failure_does_not_hide_committed_export",
+          "test_parent_substitution_during_final_flush_cannot_redirect_publication",
+          "test_stage_substitution_during_final_flush_never_publishes_foreign_content"
+        ],
+        "function_cases": {
+          "test_exact_saved_outputs_export_offline_as_independent_files": 1,
+          "test_single_format_selection_and_missing_format_refusal": 1,
+          "test_existing_destination_is_refused_before_verifying_or_reading_transcripts": 1,
+          "test_changed_transcript_cannot_export_as_accepted": 1,
+          "test_copy_cancel_removes_only_owned_stage": 1,
+          "test_cancel_during_final_directory_flush_is_before_commit": 1,
+          "test_post_move_sync_failure_is_explicit_and_retains_published_directory": 1,
+          "test_stop_after_commit_does_not_relabel_completed_export": 1,
+          "test_private_library_destination_is_refused": 1,
+          "test_resource_cleanup_failure_does_not_hide_committed_export": 1,
+          "test_parent_substitution_during_final_flush_cannot_redirect_publication": 1,
+          "test_stage_substitution_during_final_flush_never_publishes_foreign_content": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/ui/test_transcription_dialog.py": {
+        "git_blob": "091506a9197de57bcd82a0f81426c4674e68801f",
+        "count": 28,
+        "functions": [
+          "test_all_seventeen_native_settings_remain_typed_and_language_is_explicit",
+          "test_native_value_boundary_reuses_the_service_contract",
+          "test_unselected_native_choice_never_borrows_a_previous_setting",
+          "test_modal_close_requests_stop_and_waits_for_its_operation",
+          "test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback",
+          "test_changed_library_cannot_start_an_operation",
+          "test_already_running_shared_operation_is_never_replaced",
+          "test_submission_failure_unlocks_controls_and_keeps_dialog_open",
+          "test_late_callbacks_cannot_publish_into_newer_operation",
+          "test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action",
+          "test_new_job_reenables_settings_without_modifying_prepared_job",
+          "test_pause_resume_and_stop_apply_only_to_the_current_running_job",
+          "test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser",
+          "test_stale_progress_after_completed_or_new_job_does_not_touch_status",
+          "test_native_error_summary_does_not_include_oserror_source_filename",
+          "test_installation_registers_one_shared_command_without_starting_work",
+          "test_reading_action_reuses_existing_editor_only_after_service_reverification",
+          "test_saved_runtime_profile_is_readmitted_before_prepare_and_start",
+          "test_changed_saved_profile_cannot_enter_supervisor",
+          "test_new_job_drops_machine_profile_selection_without_rebinding_outputs",
+          "test_saved_runtime_picker_shows_only_enabled_transcription_profiles"
+        ],
+        "function_cases": {
+          "test_all_seventeen_native_settings_remain_typed_and_language_is_explicit": 1,
+          "test_native_value_boundary_reuses_the_service_contract": 4,
+          "test_unselected_native_choice_never_borrows_a_previous_setting": 1,
+          "test_modal_close_requests_stop_and_waits_for_its_operation": 1,
+          "test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback": 1,
+          "test_changed_library_cannot_start_an_operation": 1,
+          "test_already_running_shared_operation_is_never_replaced": 1,
+          "test_submission_failure_unlocks_controls_and_keeps_dialog_open": 1,
+          "test_late_callbacks_cannot_publish_into_newer_operation": 1,
+          "test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action": 1,
+          "test_new_job_reenables_settings_without_modifying_prepared_job": 1,
+          "test_pause_resume_and_stop_apply_only_to_the_current_running_job": 1,
+          "test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser": 1,
+          "test_stale_progress_after_completed_or_new_job_does_not_touch_status": 1,
+          "test_native_error_summary_does_not_include_oserror_source_filename": 1,
+          "test_installation_registers_one_shared_command_without_starting_work": 2,
+          "test_reading_action_reuses_existing_editor_only_after_service_reverification": 2,
+          "test_saved_runtime_profile_is_readmitted_before_prepare_and_start": 1,
+          "test_changed_saved_profile_cannot_enter_supervisor": 3,
+          "test_new_job_drops_machine_profile_selection_without_rebinding_outputs": 1,
+          "test_saved_runtime_picker_shows_only_enabled_transcription_profiles": 1
+        },
+        "kind": "compatibility"
+      },
+      "tests/ui/test_api_connections.py": {
+        "git_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+        "count": 5,
+        "functions": [
+          "test_decimal_budget_is_exact",
+          "test_profile_does_not_enable_remote_calls_and_output_never_overwrites",
+          "test_output_is_checked_before_any_billable_request",
+          "test_post_generation_disk_failure_warns_against_rebilling",
+          "test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch"
+        ],
+        "function_cases": {
+          "test_decimal_budget_is_exact": 1,
+          "test_profile_does_not_enable_remote_calls_and_output_never_overwrites": 1,
+          "test_output_is_checked_before_any_billable_request": 1,
+          "test_post_generation_disk_failure_warns_against_rebilling": 1,
+          "test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch": 1
+        },
+        "kind": "compatibility"
+      }
+    },
+    "fixture_companions": {
+      "tests/remote_transcription_fixture.py": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046"
+    },
+    "installed_route": "All four new test modules import tests.remote_transcription_fixture; UI also imports the selected worker test module. The existing current installed child admits repository root to the test import path and verifies the separately installed package first.",
+    "existing_fixture_change": "Only the inert remote control dictionary member is added to the existing 28-case local UI fixture; all prior bodies/assertions/decorators are retained.",
+    "controls": "Actual retained JSON/files/SQLite/current backup routes, original cancellation objects, same-byte replacement/alias/root/ledger refusals, actual owned child/native family, streams/handles/lease cleanup and same-executor delivery are exercised. Only provider credentials/transport and UI controls are synthetic."
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-remote-stt.yml",
+    "preimage": null,
+    "git_blob": "1fde6331e885c225c422fc7a1036da31d86a080c",
+    "seed_git_blob": "babbcb313173163f078898431093afe08dcc7b65",
+    "seed_operations": [
+      {
+        "before": "name: CARR current configured Apply regressions",
+        "after": "name: CARR current remote transcription regressions",
+        "count": 1
+      },
+      {
+        "before": "carr-canonical-apply",
+        "after": "carr-canonical-remote-stt",
+        "count": 3
+      },
+      {
+        "before": "carr/ci-canonical-apply-*",
+        "after": "carr/ci-canonical-remote-stt-*",
+        "count": 1
+      },
+      {
+        "before": "current configured Apply source 124 and installed 124",
+        "after": "remote transcription source 281 and installed 281",
+        "count": 1
+      },
+      {
+        "before": "timeout-minutes: 130",
+        "after": "timeout-minutes: 310",
+        "count": 1
+      },
+      {
+        "before": "# Four complete modules per mode retain their own 600-second child limits.",
+        "after": "# Thirteen complete modules per mode retain their own 600-second child limits.",
+        "count": 1
+      },
+      {
+        "before": "# 3 + 5 + 2 + 20 + 45 + 45 + 2 + 3 = 125 minutes, with 5 minutes job reserve.",
+        "after": "# 3 + 5 + 2 + 20 + 135 + 135 + 2 + 3 = 305 minutes, with 5 minutes job reserve.\n    # Each serial mode funds 13 separate 600-second children plus five minutes cleanup.",
+        "count": 1
+      },
+      {
+        "before": "all four",
+        "after": "all thirteen",
+        "count": 3
+      },
+      {
+        "before": "canonical-apply-results",
+        "after": "canonical-remote-stt-results",
+        "count": 16
+      },
+      {
+        "before": "{\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"tests/security/test_update_handoff.py\":\"8debef39e3f9eb296eecf1dc24f302ae255540a4\",\"tests/security/test_update_runtime.py\":\"5bd75e89658c642759532a2e0fcf51dceae792cc\",\"tests/security/test_update_controller_actions.py\":\"03af4ddd2a58e1bceb1857ce1301ab9b314d3397\",\"tests/security/test_update_ui.py\":\"6581b133ce161372c7634cdd63a312f328074b81\",\"docs/MANAGED_UPDATES.md\":\"ff5dcdb62c32bab790498790c3ca3e840fdc4d43\",\"tests/security/__init__.py\":\"8b137891791fe96927ad78e64b0aad7bded08bdc\",\"tests/security/conftest.py\":\"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18\",\"tests/security/test_managed_installation.py\":\"d2286bdcfe80f82731ff1d1831adb4b876ea8443\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/setup.iss.in\":\"4b8ad93718e4e04e088478648247552ca1969ac8\",\"packaging/create_delivery.py\":\"6b105aee0643d3afcac8342a067960d4f30d25ef\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\"}",
+        "after": "{\"src/carr_library/transcription_remote.py\":\"8c30157ccc756b2a272d052170f31a9a17d2c063\",\"src/carr_library/providers.py\":\"3b3bf9119d36238370a2524abee75c16645c5ba5\",\"src/carr_library/transcription_state.py\":\"8166fc7684439afd9043cc1a6486fd66ecbb709a\",\"src/carr_library/transcription_backup.py\":\"d7a0c7044b93b80f4e41da852944fcf246f1f24f\",\"src/carr_library/transcription_service.py\":\"15a9d0e5bbcd31b2987de758f32ea45f08edfeac\",\"src/carr_library/transcription_remote_worker.py\":\"f799ba0d3c083826754ae5efdb7c75a57d1ba58e\",\"src/carr_library/ui/transcription_remote.py\":\"734173b2c1d18cb187df42deadd6dfe044981508\",\"src/carr_library/ui/transcription_dialog.py\":\"de6bf44bcaa05212baf31e7d7afc7c9996f661cf\",\"src/carr_library/ui/api_connections.py\":\"e4bc7bdb3f267b58b5d94e233608d84f04368c2c\",\"src/carr_library/transcription_exports.py\":\"b8a4447425ede17fd1bb5002f825cbfa7fab6434\",\"tests/test_remote_transcription_provider.py\":\"5b0cc3621cc4ff803efbcde156ceb7b5f0f54346\",\"tests/test_remote_transcription_service.py\":\"825310cb589a9d5ff3c31feb30fead12855e5ec9\",\"tests/test_remote_transcription_worker.py\":\"92eb6ae52e3288c55e8005ace082a207c7055dc6\",\"tests/ui/test_remote_transcription.py\":\"a0e1d017077100cf7d5134696bfec1a6c6379931\",\"tests/remote_transcription_fixture.py\":\"3d65ba3946aa0d5024a5932641098af0220cdac1\",\"tests/ui/test_transcription_dialog.py\":\"091506a9197de57bcd82a0f81426c4674e68801f\",\"docs/REMOTE_TRANSCRIPTION.md\":\"72c448a3eb74e405c42d142edda0df46b8fe566d\",\"tests/e2e/test_provider_gateway.py\":\"fa97e9d11f051c20ebea0b0c8fab3145f77ec31d\",\"tests/e2e/test_provider_ledger_lifetime.py\":\"5f57b6ddbb1f93255c60944e50beb455735bf5d9\",\"tests/e2e/test_provider_transport_boundaries.py\":\"1bb6498f33ef028a11b8063f596b7ef04343ee88\",\"tests/e2e/test_provider_transport_contract.py\":\"54a84a01318988a1cd4ae5acbe08079473daaa97\",\"tests/test_transcription_service.py\":\"42c62033ba8a807a8966de6a892fa6023e4ee7a5\",\"tests/storage/test_transcription_backup.py\":\"ea6d31433db5c207fa90925371781218cf8a6bee\",\"tests/test_transcription_exports.py\":\"90d934afce8c2b261a14b4598b051e826aa97c2b\",\"tests/ui/test_api_connections.py\":\"0b0872fd5871c0a671be2a8652d880ac3c5d6325\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"bcd0d90680c2bf42e7473541b3fd4915d0883378\",\"tests/__init__.py\":\"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331\",\"tests/storage/__init__.py\":\"41dd02329806846c03e3a6d52fe64197026bc046\",\"src/carr_library/transcription_receipt.py\":\"12ad267c7964bbc9751aea9b7c370ad971fb7914\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/audio/capture_process.py\":\"58befa85aab2ca65ef3ea3f2b0c471587ab2d93a\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/operations/broker.py\":\"7a472bcc07a8f0de289e0f278fd9f7747728a3da\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/ingest/worker.py\":\"28936731768f4ee57e6e9568bf4fafc26d4eedaa\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\"}",
+        "count": 1
+      },
+      {
+        "before": "{\"tests/security/test_update_handoff.py\":[\"test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target\",\"test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change\",\"test_same_byte_runtime_root_replacement_never_reuses_owner_configuration\",\"test_owner_configuration_changes_are_refused_before_launch\",\"test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it\",\"test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped\",\"test_only_actual_close_boolean_can_commit_the_exact_owned_handoff\",\"test_visible_commit_survives_postpublication_error_without_terminating_host\",\"test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation\",\"test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction\",\"test_external_host_failure_retains_exact_existing_rollback_and_backup\",\"test_external_host_recovery_finishes_already_committed_b_without_rollback\",\"test_real_application_child_excludes_host_until_its_own_lease_is_released\",\"test_runtime_manifest_survives_only_outside_every_managed_payload\",\"test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library\",\"test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides\",\"test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority\",\"test_sealed_venv_launch_rechecks_each_real_identity_after_review\",\"test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child\",\"test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership\",\"test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics\",\"test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner\"],\"tests/security/test_update_runtime.py\":[\"test_preparation_copies_only_exact_distribution_then_seals_new_offline_host\",\"test_wrong_independent_a_identity_is_refused_before_copy_or_child\",\"test_changed_exact_distribution_source_never_starts_offline_installer\",\"test_changed_fixed_helper_is_refused_before_import_or_copy\",\"test_explicit_external_destination_cannot_overlap_or_replace_owned_material\",\"test_cancellation_before_preparation_creates_no_runtime_or_receipts\",\"test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched\",\"test_real_competing_publication_is_never_overwritten\",\"test_visible_final_configuration_retains_truth_if_acknowledgment_fails\",\"test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code\",\"test_pip_code_exception_preserves_every_private_component_refusal\",\"test_pip_code_exception_is_closed_to_exact_observed_relative_files\",\"test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity\"],\"tests/security/test_update_controller_actions.py\":[\"test_unconfigured_status_never_creates_update_authority_or_contacts_a_site\",\"test_explicit_current_library_obtains_only_actual_tuf_package_capability\",\"test_wrong_library_is_refused_before_creating_update_cache\",\"test_stale_same_byte_directory_scope_refuses_before_client_or_handoff\",\"test_explicit_preparation_changes_only_this_controller_to_verified_apply_service\",\"test_update_check_outage_preserves_reading_permission_and_starts_no_apply\",\"test_local_apply_never_reinterprets_network_configuration\",\"test_controller_requires_the_real_current_handoff_or_preparation_service\",\"test_apply_cannot_change_the_independently_selected_download_policy\"],\"tests/security/test_update_ui.py\":[\"test_current_run_job_returns_its_real_future_and_preserves_delivery\",\"test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host\",\"test_close_refusal_reaps_real_prepared_host_without_commit\",\"test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner\",\"test_forced_close_drains_the_actual_current_worker_before_application_lease_exit\",\"test_cancellation_after_prepare_and_before_delivery_never_commits\",\"test_original_native_loop_error_survives_real_owned_cleanup\",\"test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge\",\"test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker\"]}",
+        "after": "{\"tests/test_remote_transcription_provider.py\":[\"test_transcription_requires_a_dedicated_typed_audio_profile\",\"test_exact_multipart_matches_reviewed_bytes_and_real_usage_ledger\",\"test_invalid_review_is_refused_before_audio_secret_or_reservation\",\"test_changed_or_aliased_recording_cannot_reach_the_provider\",\"test_review_expiry_is_rechecked_after_audio_and_before_transmission\",\"test_unaccepted_provider_output_remains_uncertain_and_is_never_retried\",\"test_rendered_utf8_text_and_word_timestamps_remain_passive_data\",\"test_direct_transport_rejects_redirects_and_unbounded_or_wrong_framing\",\"test_review_expiring_during_connection_sends_no_http_request\",\"test_cancellation_during_real_audio_read_reserves_no_charge\",\"test_provider_text_is_retained_exactly_while_subtitle_cues_cannot_become_markup\"],\"tests/test_remote_transcription_service.py\":[\"test_prepare_retains_one_exact_original_without_contact_key_or_launch\",\"test_remote_definition_has_closed_portable_request_and_input_binding\",\"test_preparation_cancellation_and_real_source_replacement_publish_no_job\",\"test_profile_change_at_actual_no_replace_boundary_refuses_prepared_job\",\"test_explicit_review_cannot_outlive_current_bytes_profile_or_directory_identity\",\"test_remote_job_cannot_use_local_runtime_or_pause_resume_authority\",\"test_complete_retained_text_export_and_reading_copy_never_reinterpret_provider_authority\",\"test_retained_completion_refuses_every_changed_binding_before_export\",\"test_partial_remote_call_never_counts_as_completion_or_backup\",\"test_actual_complete_library_backup_relocates_passive_remote_data_without_approval\",\"test_interrupted_local_publication_recovers_exact_response_without_another_upload\",\"test_new_only_text_publication_never_overwrites_an_independent_competitor\",\"test_actual_existing_namespace_and_worker_locks_prevent_remote_recovery\",\"test_explicit_private_paid_response_recovery_uses_real_ledger_without_key_profile_or_new_child\",\"test_private_recovery_refuses_ambiguous_or_unbacked_data_without_mutation_or_launch\",\"test_private_recovery_rechecks_actual_payload_and_original_stop_at_publication_boundary\",\"test_private_recovery_never_replaces_an_actual_competing_published_call\",\"test_private_recovery_retains_real_committed_call_on_sync_error_and_finishes_locally_on_next_review\"],\"tests/test_remote_transcription_worker.py\":[\"test_real_owned_gateway_child_publishes_one_exact_response_usage_and_text\",\"test_only_a_current_explicit_review_can_launch_the_owned_child\",\"test_original_prelaunch_control_objects_are_preserved_without_a_recorded_attempt\",\"test_real_child_uncertain_request_is_retained_and_never_automatically_resent\",\"test_actual_remote_child_is_reaped_before_stop_releases_job_and_admission\",\"test_finite_parent_timeout_retains_actual_child_ownership_until_quiescent\",\"test_changed_profile_after_actual_submission_stops_publication_and_releases_owned_child\",\"test_failed_response_publication_retains_paid_data_but_erases_ephemeral_approval_after_real_cleanup\",\"test_actual_child_refuses_changed_private_request_before_provider_or_ledger\"],\"tests/ui/test_remote_transcription.py\":[\"test_prepare_review_and_new_job_use_real_retained_owner_without_implicit_upload\",\"test_invalid_explicit_estimate_never_enqueues_a_review_or_uses_key\",\"test_native_confirmation_defaults_to_no_and_refusal_never_launches\",\"test_confirmation_rechecks_current_scope_and_exact_review_before_shared_worker\",\"test_yes_delivers_one_actual_owned_gateway_child_through_current_desktop_worker\",\"test_current_shared_worker_settlement_precedes_modal_close_even_if_result_delivery_is_suppressed\",\"test_saved_job_load_and_review_invalidation_never_restore_upload_consent\",\"test_verify_and_reading_copy_reuse_actual_saved_outputs_and_current_editor_guard\",\"test_remote_entry_reuses_local_modal_service_and_refuses_shared_busy_or_changed_scope\"],\"tests/e2e/test_provider_gateway.py\":[\"test_local_only_never_resolves_secret_or_touches_transport\",\"test_vault_exception_does_not_expose_credential_material\",\"test_remote_task_binds_exact_data_and_profile\",\"test_multiple_accounts_have_distinct_bound_credentials\",\"test_profile_export_never_contains_keys_or_usable_references\",\"test_endpoint_edit_cannot_reuse_credential\",\"test_remove_deletes_vault_credential\",\"test_uncertain_operation_survives_restart_and_cannot_rebill\",\"test_budget_reservation_counts_uncertain_calls\",\"test_budget_cannot_be_reset_by_recreating_approval\",\"test_unknown_cost_requires_explicit_estimate\",\"test_no_model_tool_calls_are_executed\",\"test_local_service_needs_exact_loopback_authorization\",\"test_remote_urls_and_vendor_host_confusion_rejected\",\"test_music_and_sound_effects_use_typed_documented_requests\",\"test_dns_scope_checked_before_opening_connection\",\"test_redirects_are_not_followed_or_retried\",\"test_ledger_contains_hashes_estimates_not_user_text_or_secrets\"],\"tests/e2e/test_provider_ledger_lifetime.py\":[\"test_corrupt_budget_database_closes_connection_before_propagating_error\",\"test_normal_report_and_rejected_reconciliation_close_connections\"],\"tests/e2e/test_provider_transport_boundaries.py\":[\"test_unknown_charge_blocks_different_operation_id_after_restart\",\"test_budget_is_reserved_before_any_secret_is_opened\",\"test_cancelled_during_vault_access_never_reaches_transport\",\"test_failed_vault_access_releases_unsent_cost_but_retains_attempt\",\"test_failed_profile_deletion_does_not_destroy_saved_key\",\"test_unused_key_cleanup_failure_preserves_committed_profile_state\",\"test_key_write_error_is_redacted_and_previous_profile_preserved\",\"test_cancellation_during_connect_prevents_post_and_closes_connection\",\"test_inherited_tls_key_logging_is_disabled_without_weakening_verification\",\"test_streaming_response_cannot_extend_total_elapsed_time_forever\",\"test_connection_cleanup_exception_cannot_expose_headers\"],\"tests/e2e/test_provider_transport_contract.py\":[\"test_cancel_during_connect_sends_no_request\",\"test_tls_keylog_environment_is_ignored_without_disabling_verification\"],\"tests/test_transcription_service.py\":[\"test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it\",\"test_status_peer_retries_only_the_same_owned_stage\",\"test_status_peer_never_retries_unbound_publication\",\"test_complete_manifest_accepts_only_explicit_reviewed_local_assets\",\"test_runtime_admission_fails_before_any_engine_launch\",\"test_pending_job_owns_inputs_and_preserves_originals\",\"test_explicit_folder_selection_does_not_adopt_later_files\",\"test_invalid_selection_does_not_publish_a_job\",\"test_copy_failure_removes_only_owned_preparation\",\"test_post_move_sync_failure_retains_recoverable_published_job\",\"test_actual_child_exit_and_complete_receipt_accept_all_selected_formats\",\"test_exit_zero_alone_or_partial_outputs_never_complete\",\"test_real_child_stop_is_acknowledged_and_retains_restart_inputs\",\"test_observational_status_replacement_does_not_kill_healthy_worker\",\"test_restart_archives_prior_bindings_and_live_settings\",\"test_changed_input_fails_before_restart\",\"test_existing_project_admission_prevents_second_supervisor\",\"test_saved_config_must_remain_bound_to_immutable_settings\",\"test_portable_definition_rejects_invalid_owned_bindings\",\"test_runtime_removed_after_accepted_execution_does_not_destroy_saved_transcript\",\"test_restored_owned_inputs_support_fresh_execution_with_historical_bindings\",\"test_preparation_reserves_worker_capture_space_before_copy\",\"test_restored_completed_transcript_is_readable_without_old_runtime\",\"test_progress_observer_failure_does_not_revoke_a_verified_execution\",\"test_parallel_preparation_reserves_each_simultaneous_worker_capture\",\"test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs\",\"test_resources_are_released_after_success_or_worker_failure\",\"test_standalone_worker_lock_preserves_live_controls_and_execution_before_admission\"],\"tests/storage/test_transcription_backup.py\":[\"test_prepared_job_survives_lost_original_restore_and_rebackup\",\"test_complete_output_is_readable_after_relocation_without_runtime_or_original\",\"test_current_and_historical_execution_bytes_are_preserved_without_reactivation\",\"test_only_valid_intent_staging_and_owned_link_pair_are_copied\",\"test_external_hardlink_alias_cannot_enter_an_archive\",\"test_missing_or_foreign_intent_stage_fails_before_publication\",\"test_inference_content_and_engine_bindings_are_checked\",\"test_saved_completion_rejects_changed_binding_or_data\",\"test_saved_completion_cannot_follow_foreign_absolute_or_relative_output\",\"test_unregistered_preparation_or_input_is_not_silently_omitted\",\"test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup\",\"test_native_lock_name_is_one_checked_local_basename\",\"test_actual_independent_worker_lock_blocks_complete_backup\",\"test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words\",\"test_managed_inference_group_is_bound_to_historical_input_root\",\"test_nested_owner_named_json_output_is_retained_as_data\"],\"tests/test_transcription_exports.py\":[\"test_exact_saved_outputs_export_offline_as_independent_files\",\"test_single_format_selection_and_missing_format_refusal\",\"test_existing_destination_is_refused_before_verifying_or_reading_transcripts\",\"test_changed_transcript_cannot_export_as_accepted\",\"test_copy_cancel_removes_only_owned_stage\",\"test_cancel_during_final_directory_flush_is_before_commit\",\"test_post_move_sync_failure_is_explicit_and_retains_published_directory\",\"test_stop_after_commit_does_not_relabel_completed_export\",\"test_private_library_destination_is_refused\",\"test_resource_cleanup_failure_does_not_hide_committed_export\",\"test_parent_substitution_during_final_flush_cannot_redirect_publication\",\"test_stage_substitution_during_final_flush_never_publishes_foreign_content\"],\"tests/ui/test_transcription_dialog.py\":[\"test_all_seventeen_native_settings_remain_typed_and_language_is_explicit\",\"test_native_value_boundary_reuses_the_service_contract\",\"test_unselected_native_choice_never_borrows_a_previous_setting\",\"test_modal_close_requests_stop_and_waits_for_its_operation\",\"test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback\",\"test_changed_library_cannot_start_an_operation\",\"test_already_running_shared_operation_is_never_replaced\",\"test_submission_failure_unlocks_controls_and_keeps_dialog_open\",\"test_late_callbacks_cannot_publish_into_newer_operation\",\"test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action\",\"test_new_job_reenables_settings_without_modifying_prepared_job\",\"test_pause_resume_and_stop_apply_only_to_the_current_running_job\",\"test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser\",\"test_stale_progress_after_completed_or_new_job_does_not_touch_status\",\"test_native_error_summary_does_not_include_oserror_source_filename\",\"test_installation_registers_one_shared_command_without_starting_work\",\"test_reading_action_reuses_existing_editor_only_after_service_reverification\",\"test_saved_runtime_profile_is_readmitted_before_prepare_and_start\",\"test_changed_saved_profile_cannot_enter_supervisor\",\"test_new_job_drops_machine_profile_selection_without_rebinding_outputs\",\"test_saved_runtime_picker_shows_only_enabled_transcription_profiles\"],\"tests/ui/test_api_connections.py\":[\"test_decimal_budget_is_exact\",\"test_profile_does_not_enable_remote_calls_and_output_never_overwrites\",\"test_output_is_checked_before_any_billable_request\",\"test_post_generation_disk_failure_warns_against_rebilling\",\"test_actual_settings_and_tools_keep_distinct_access_keys_and_dispatch\"]}",
+        "count": 1
+      },
+      {
+        "before": "          for name, expected in names.items():\n              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body\n                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]\n              assert actual == expected, (name, actual)",
+        "after": "          for name, expected in names.items():\n              actual = []\n              for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body:\n                  candidates = node.body if isinstance(node, ast.ClassDef) else [node]\n                  actual.extend(item.name for item in candidates\n                                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))\n                                and item.name.startswith('test_'))\n              assert actual == expected, (name, actual)",
+        "count": 1
+      },
+      {
+        "before": "'.[test,trusted-client]'",
+        "after": "'.[test]'",
+        "count": 1
+      },
+      {
+        "before": "source suites and 124 cases",
+        "after": "source suites and 281 cases",
+        "count": 1
+      },
+      {
+        "before": "installed suites and 124 cases",
+        "after": "installed suites and 281 cases",
+        "count": 1
+      },
+      {
+        "before": "Require 124 cases per mode",
+        "after": "Require 281 cases per mode",
+        "count": 1
+      },
+      {
+        "before": "timeout-minutes: 45",
+        "after": "timeout-minutes: 135",
+        "count": 2
+      },
+      {
+        "before": "tests/security/test_update_handoff.py tests/security/test_update_runtime.py tests/security/test_update_controller_actions.py tests/security/test_update_ui.py",
+        "after": "tests/test_remote_transcription_provider.py tests/test_remote_transcription_service.py tests/test_remote_transcription_worker.py tests/ui/test_remote_transcription.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/test_transcription_exports.py tests/ui/test_transcription_dialog.py tests/ui/test_api_connections.py",
+        "count": 2
+      },
+      {
+        "before": "{\"tests/security/test_update_handoff.py\":53,\"tests/security/test_update_runtime.py\":40,\"tests/security/test_update_controller_actions.py\":15,\"tests/security/test_update_ui.py\":16}",
+        "after": "{\"tests/test_remote_transcription_provider.py\":37,\"tests/test_remote_transcription_service.py\":52,\"tests/test_remote_transcription_worker.py\":16,\"tests/ui/test_remote_transcription.py\":22,\"tests/e2e/test_provider_gateway.py\":18,\"tests/e2e/test_provider_ledger_lifetime.py\":2,\"tests/e2e/test_provider_transport_boundaries.py\":11,\"tests/e2e/test_provider_transport_contract.py\":2,\"tests/test_transcription_service.py\":49,\"tests/storage/test_transcription_backup.py\":27,\"tests/test_transcription_exports.py\":12,\"tests/ui/test_transcription_dialog.py\":28,\"tests/ui/test_api_connections.py\":5}",
+        "count": 1
+      },
+      {
+        "before": "assert len(expected) == 4 and sum(expected.values()) == 124",
+        "after": "assert len(expected) == 13 and sum(expected.values()) == 281",
+        "count": 1
+      },
+      {
+        "before": "assert len(rows) == 4 and {name: int(count) for name, count, _ in rows} == expected",
+        "after": "assert len(rows) == 13 and {name: int(count) for name, count, _ in rows} == expected",
+        "count": 1
+      },
+      {
+        "before": "Required suites complete: 4; passed=4; failed=0",
+        "after": "Required suites complete: 13; passed=13; failed=0",
+        "count": 1
+      },
+      {
+        "before": "assert len(identity_rows) == 4 and all(",
+        "after": "assert len(identity_rows) == 13 and all(",
+        "count": 1
+      },
+      {
+        "before": "                            'configured_apply_native_cycle': 'SEPARATE_REQUIRED_GATE',\n                            'production_publisher': 'NOT_CONFIGURED', 'authenticode': 'NOT_CLAIMED',\n                            'native_ui': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))",
+        "after": "                            'paid_provider_call': 'NOT_RUN', 'production_tls': 'NOT_RUN',\n                            'speech_recognition_quality': 'NOT_RUN',\n                            'native_ui': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))",
+        "count": 1
+      }
+    ],
+    "pins": {
+      "src/carr_library/transcription_remote.py": "8c30157ccc756b2a272d052170f31a9a17d2c063",
+      "src/carr_library/providers.py": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "src/carr_library/transcription_state.py": "8166fc7684439afd9043cc1a6486fd66ecbb709a",
+      "src/carr_library/transcription_backup.py": "d7a0c7044b93b80f4e41da852944fcf246f1f24f",
+      "src/carr_library/transcription_service.py": "15a9d0e5bbcd31b2987de758f32ea45f08edfeac",
+      "src/carr_library/transcription_remote_worker.py": "f799ba0d3c083826754ae5efdb7c75a57d1ba58e",
+      "src/carr_library/ui/transcription_remote.py": "734173b2c1d18cb187df42deadd6dfe044981508",
+      "src/carr_library/ui/transcription_dialog.py": "de6bf44bcaa05212baf31e7d7afc7c9996f661cf",
+      "src/carr_library/ui/api_connections.py": "e4bc7bdb3f267b58b5d94e233608d84f04368c2c",
+      "src/carr_library/transcription_exports.py": "b8a4447425ede17fd1bb5002f825cbfa7fab6434",
+      "tests/test_remote_transcription_provider.py": "5b0cc3621cc4ff803efbcde156ceb7b5f0f54346",
+      "tests/test_remote_transcription_service.py": "825310cb589a9d5ff3c31feb30fead12855e5ec9",
+      "tests/test_remote_transcription_worker.py": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "tests/ui/test_remote_transcription.py": "a0e1d017077100cf7d5134696bfec1a6c6379931",
+      "tests/remote_transcription_fixture.py": "3d65ba3946aa0d5024a5932641098af0220cdac1",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "docs/REMOTE_TRANSCRIPTION.md": "72c448a3eb74e405c42d142edda0df46b8fe566d",
+      "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "tests/test_transcription_service.py": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+      "tests/storage/test_transcription_backup.py": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+      "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "pyproject.toml": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "src/carr_library/transcription_receipt.py": "12ad267c7964bbc9751aea9b7c370ad971fb7914",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/audio/capture_process.py": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/operations/broker.py": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ingest/worker.py": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785"
+    },
+    "source_wholes": 13,
+    "source_cases": 281,
+    "installed_wholes": 13,
+    "installed_cases": 281,
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "per_whole_seconds": 600,
+    "source_minutes": 135,
+    "installed_minutes": 135,
+    "job_minutes": 310,
+    "declared_stage_minutes": 305,
+    "exact_outputs": [
+      "tested-commit.txt",
+      "tested-tree.txt",
+      "before-source.json",
+      "installed-packages.json",
+      "source.txt",
+      "installed.txt",
+      "verdict.json"
+    ],
+    "existing_ci_body": "Unchanged a384 current runner, --jobs 1, installed -I, strict zero failure/skip and exact JUnit counts, CRLF-safe result parsing, full declared package proof before each installed child, before/after source pins and declared package bytes.",
+    "qualification": "Ordinary offline synthetic source/installed regressions only. Paid provider, production TLS, actual wx controls, NVDA and language/model quality are NOT_RUN."
+  },
+  "peers": {
+    "provider_child": "e326190c0d1df7d53c5e491748822479a64336f7",
+    "final_text_worker_followup": "76cdd3195a33f57152aeb978b4b64c032e475177",
+    "retained_service_backup_ui": "a033ecdd41c444ece6490a54c071df0296d1bcf9",
+    "whole_component": "a4a12e2172d949e4a01643777ac27c58135613bf",
+    "workflow": "448f8dc6809f8e7af33434b819b9375c5008885b"
+  },
+  "verification": {
+    "all_17_N_preimages": "EXACT",
+    "all_existing_forward_and_inverse_operations": "EXACT",
+    "all_50_pins": "N_PLUS_17_PATH_OVERLAY_EXACT",
+    "all_162_literal_test_names": "EXACT_IN_ORDER",
+    "blob_readbacks": "EXACT",
+    "python_or_yaml_execution": "NOT_RUN",
+    "runtime_or_live_calls": "NOT_RUN",
+    "refs_changed": false
+  },
+  "supersedes": {
+    "checkpoint": "77e690503b38e19c59ff5f5e686044bd3121ce30",
+    "change": "Metadata only: records completed independent source, workflow and whole-component reviews. All source, test, guide and workflow blobs are unchanged."
+  }
+}

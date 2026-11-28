@@ -365,4 +365,10 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
                         'reason': 'Legacy executable settings are preserved but inactive. Register reviewed manifests locally.'})
+    try:
+        from .audio.voice_profiles import managed_engines
+        engines.extend(managed_engines(library_root))
+    except (OSError, ValueError, RuntimeError):
+        notices.append({'engine': 'managed-voices', 'available': False,
+                        'reason': 'Managed voice admissions need current consent and review.'})
     return VoiceRegistry(engines, notices=notices)

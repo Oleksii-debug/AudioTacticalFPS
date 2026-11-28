@@ -1,0 +1,151 @@
+{
+  "schema": "carr.s-configured-apply-actual-failure/1",
+  "status": "ACTUAL_FAILED_BEFORE_APPLY",
+  "head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+  "run": 46163128314,
+  "job": {
+    "id": 141034665837,
+    "name": "Windows x64 / actual configured Apply and checked restart",
+    "started_at": "2026-11-28T17:24:34Z",
+    "completed_at": "2026-11-28T17:27:25Z",
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163128314/job/141034665837",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check out exact B source",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check out immutable reviewed A source",
+        "conclusion": "success"
+      },
+      {
+        "name": "Set up native x64 build host",
+        "conclusion": "success"
+      },
+      {
+        "name": "Pin the host profile and record both actual source identities",
+        "conclusion": "success"
+      },
+      {
+        "name": "Acquire the existing pinned compilers and original Python/native runtime",
+        "conclusion": "success"
+      },
+      {
+        "name": "Build two exact trusted-client distributions and actual standard setups",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Require real configured native Apply, full A retention and checked B restart",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Require unchanged exact source and installed host payload after native work",
+        "conclusion": "success"
+      },
+      {
+        "name": "Retain only the bounded public diagnostic contract",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preserve bounded configured-update text evidence",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Set up native x64 build host",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Check out immutable reviewed A source",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Check out exact B source",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_closed_log": {
+    "bytes": 135284,
+    "sha256": "936c4e041c5127dfa5909c9c457915b6c208f7500fd949a3e08e35ba462fac77",
+    "retrieval": "Only after job completed; shell Run blocks excluded from stdout evidence."
+  },
+  "checkout_evidence": [
+    "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "HEAD is now at 5dd4e25 feat(carr): finish resumable scoped search with current native and model acceptance",
+    "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "HEAD is now at 41feafd Fix selected converter compatibility and seal trusted desktop profiles",
+    "41feafd87b8fcb5325436c1914b8774efc47d471"
+  ],
+  "actual_stdout": {
+    "a_dependency_inventory": {
+      "dependency_count": 20,
+      "source_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+      "status": "PASS"
+    },
+    "failure": [
+      "{\"target\": \"Windows x64 / CPython 3.11\", \"wheels\": 21, \"output\": \"D:\\\\a\\\\_temp\\\\carr-configured-upgrade-private\\\\build-a\\\\trusted-base\", \"manifest_sha256\": \"a76187cb7aea6089e24c3dbda46e2561986c6b81d7b43e73b70acd8d515dcc7b\"}",
+      "Traceback (most recent call last):",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\packaging\\add_trusted_client.py\", line 214, in <module>",
+      "    main()",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\packaging\\add_trusted_client.py\", line 210, in main",
+      "    print(json.dumps(attach_trusted_client(args.bundle, args.output), sort_keys=True))",
+      "                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\source-b\\carr-library\\packaging\\add_trusted_client.py\", line 149, in attach_trusted_client",
+      "    raise ValueError(\"The trusted SBOM dependency graph is incomplete.\")",
+      "ValueError: The trusted SBOM dependency graph is incomplete.",
+      "##[error]Process completed with exit code 1."
+    ],
+    "retention": [
+      "Installed B admission was not reached; no installed or native verdict is inferred.",
+      "PASS: exact admitted source and any admitted installed payload remain unchanged.",
+      "{\"retained_files\": 14, \"status\": \"PASS\", \"total_bytes\": 1425871}",
+      "With the provided path, there will be 15 files uploaded",
+      "Artifact name is valid!",
+      "Root directory input is valid!",
+      "Uploading artifact: configured-update-5dd4e257bb67639da6fc178e66db3745bd609f97-1.zip",
+      "Beginning upload of artifact content to blob storage",
+      "Uploaded bytes 450189",
+      "Finished uploading artifact content to blob storage!",
+      "SHA256 digest of uploaded artifact is cbae7508da5785baa6b192474cfa29e2537fd69821b7c30c83a79bd9d56cab93",
+      "Finalizing artifact upload",
+      "Artifact configured-update-5dd4e257bb67639da6fc178e66db3745bd609f97-1 successfully finalized. Artifact ID 15273373305",
+      "Artifact configured-update-5dd4e257bb67639da6fc178e66db3745bd609f97-1 has been successfully uploaded! Final size is 450189 bytes. Artifact ID is 15273373305"
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 15273373305,
+      "name": "configured-update-5dd4e257bb67639da6fc178e66db3745bd609f97-1",
+      "size_in_bytes": 450189,
+      "digest": "sha256:cbae7508da5785baa6b192474cfa29e2537fd69821b7c30c83a79bd9d56cab93",
+      "expired": false
+    }
+  ],
+  "interpretation": "Actual immutable A41feafd generic trusted bundle built21wheels (20dependencies+app). Trusted reseal refused one surplus producer-added application-root SBOM dependency node. The actual configured Apply/restart step was skipped; no success is transferred from separate standard managed-wrapper acceptance.",
+  "static_correction": {
+    "component": "6d8188376c86e26c227b6c1e44022fcfaa12365e",
+    "workflow": "7b519c32848588171c86d6ef10774d8e7b4ca447",
+    "independent_peer": "de6a6c6a7b864f963e56a932c12bda7a53c82856",
+    "execution": "NOT_RUN; exact successor must rerun actual configured Windows cycle"
+  },
+  "source_preservation": "The existing post-native unchanged-source step succeeded despite build failure.",
+  "no_claims": [
+    "actual configured Apply",
+    "B installation",
+    "checked B restart",
+    "production TUF publisher",
+    "Authenticode",
+    "NVDA"
+  ]
+}

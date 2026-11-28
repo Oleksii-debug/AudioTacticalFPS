@@ -1,0 +1,51 @@
+{
+  "schema": "carr.main-ci-envelope-correction.v1",
+  "status": "REVIEWED_SOURCE_ACTUAL_PENDING",
+  "base_commit": "eaef3d2faa6e4b7e117f45e940ec6cf01aed85b6",
+  "failure_receipt": "01abb6bf0eadddc87b0c53f9f1e9877659019c8f",
+  "prior_actual_receipt": "1eb6ec394de566dafdb86500e69d6def399617b1",
+  "path": ".github/workflows/carr-windows.yml",
+  "before": "d3e20de41bdf8d155cb16c447a6298270426e512",
+  "after": "520813fd93876684285345eb1d01f85f15a76d71",
+  "operations": [
+    {
+      "before": "    # Preserve all source, optional-component and installed/native acceptance gates.\n    timeout-minutes: 150",
+      "after": "    # Keep the measured source phase, offline bundle phase and 20-minute setup gate bounded.\n    timeout-minutes: 165",
+      "occurrences": 1
+    },
+    {
+      "before": "      - name: Build, install and exercise the complete bundle with runtime egress blocked\n        timeout-minutes: 60",
+      "after": "      - name: Build, install and exercise the complete bundle with runtime egress blocked\n        # This aggregate phase previously passed in 58m43s; the next run reached\n        # 94% of the same 4949-case installed batch when its 60-minute limit elapsed.\n        # Preserve every test and operation limit while allowing bounded phase headroom.\n        timeout-minutes: 75",
+      "occurrences": 1
+    }
+  ],
+  "exact_forward_inverse": true,
+  "scope": {
+    "aggregate_bundle_minutes": {
+      "before": 60,
+      "after": 75
+    },
+    "integrated_job_minutes": {
+      "before": 150,
+      "after": 165
+    },
+    "standard_installer_minutes": 20,
+    "all_other_workflow_bytes_unchanged": true,
+    "all_command_testlist_assertion_firewall_child_and_product_limits_unchanged": true
+  },
+  "reasoning": {
+    "measured_prefix_seconds": 3243,
+    "proposed_offline_step_seconds": 4500,
+    "existing_installer_envelope_seconds": 1200,
+    "evidence_cleanup_allowance_seconds": 180,
+    "subtotal_seconds": 9123,
+    "job_envelope_seconds": 9900,
+    "remaining_headroom_seconds": 777,
+    "prior_success_headroom_under_old_step_seconds": 77
+  },
+  "limitations": [
+    "No completed run of this correction is yet claimed.",
+    "The existing source phase remains bounded by its unchanged 30-minute step.",
+    "The separate 60-second large-source reader failure is unrelated and unmodified."
+  ]
+}

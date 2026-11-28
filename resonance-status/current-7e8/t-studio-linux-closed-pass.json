@@ -1,0 +1,284 @@
+{
+  "schema": "carr.closed-source-scoped-gate.v1",
+  "title": "T studio linux: closed exact-source and installed acceptance",
+  "status": "PASS",
+  "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+  "run_id": 46177376420,
+  "job_id": 141079026885,
+  "job": {
+    "run_id": 46177376420,
+    "job_id": 141079026885,
+    "name": "ubuntu-24.04 current paired clips source 108 and installed 108",
+    "status": "completed",
+    "conclusion": "success",
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "started": "2026-11-28T20:09:59Z",
+    "completed": "2026-11-28T20:10:35Z",
+    "log_digest": {
+      "bytes": 159409,
+      "sha256": "48b9092a1cab73d7272ab62bcb6cb22d5e9a5c8fee86b8845eea4b1f56eda284"
+    },
+    "checkout_lines": [
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "HEAD is now at 656bca8 feat(carr): integrate HTTPS updates, voice profiles and automatic OCR",
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    ],
+    "strict_modules": 6,
+    "strict_passed": 216,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "strict_nonzero_exits": 0,
+    "complete_batches": 2,
+    "installed_identities": 3,
+    "structured_reports": 2,
+    "errors": [],
+    "artifact_lines": [
+      "SHA256 digest of uploaded artifact is 2eed2ef15668bffa61556bc81a0a483efa686be0f06cda982a476367e010f3cd",
+      "Artifact carr-canonical-studio-portable-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1 has been successfully uploaded! Final size is 27699 bytes. Artifact ID is 15279297654",
+      "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177376420/artifacts/15279297654"
+    ]
+  },
+  "validation": {
+    "status": "PASS",
+    "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "job_id": 141079026885,
+    "workflow_path": ".github/workflows/carr-canonical-studio.yml",
+    "workflow_blob": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+    "per_mode_cases": 108,
+    "total_cases": 216,
+    "strict_wholes": 6,
+    "pin_count": 24,
+    "function_count": 33,
+    "declared_python_count": 409,
+    "installed_identity_proofs": 3,
+    "full_packaged_sha256_map_independently_matches_git": true,
+    "source_unchanged": true,
+    "exact_whole_counts": {
+      "tests/audio/test_clips.py": 43,
+      "tests/ui/test_audio_clips.py": 9,
+      "tests/audio/test_clip_crossfade.py": 56
+    },
+    "verdict": {
+      "declared_python_count": 409,
+      "native_ffmpeg_and_wx": "SEPARATE_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.53,
+            "passed": 43,
+            "suite": "tests/audio/test_clips.py"
+          },
+          {
+            "elapsed_seconds": 0.55,
+            "passed": 9,
+            "suite": "tests/ui/test_audio_clips.py"
+          },
+          {
+            "elapsed_seconds": 0.67,
+            "passed": 56,
+            "suite": "tests/audio/test_clip_crossfade.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 0.95,
+            "passed": 43,
+            "suite": "tests/audio/test_clips.py"
+          },
+          {
+            "elapsed_seconds": 0.8,
+            "passed": 9,
+            "suite": "tests/ui/test_audio_clips.py"
+          },
+          {
+            "elapsed_seconds": 0.91,
+            "passed": 56,
+            "suite": "tests/audio/test_clip_crossfade.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "log": {
+    "path": "resonance-status/current-7e8/logs/t-studio-linux-141079026885.txt",
+    "sha": "4be61fcea6a42d6755e67edf6a84df0a1d685b9a",
+    "kind": "closed_actual_pass_log",
+    "bytes": 159409,
+    "sha256": "48b9092a1cab73d7272ab62bcb6cb22d5e9a5c8fee86b8845eea4b1f56eda284",
+    "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+  },
+  "strict_rows": [
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_clips.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.95
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.8
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_clip_crossfade.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_clips.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.53
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.55
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_clip_crossfade.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.67
+    }
+  ],
+  "complete_batches": [
+    "Required suites complete: 3; passed=3; failed=0",
+    "Required suites complete: 3; passed=3; failed=0"
+  ],
+  "installed_identity_lines": [
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+  ],
+  "preflight": {
+    "status": "PASS",
+    "declared_python_count": 409,
+    "pins": {
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_clip_editor_smoke.py": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/ui/audio_clips.py": "3e1bbae3c0550bf14035cc5a2b6b86a58b899f21",
+      "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "tests/audio/test_clip_crossfade_render.py": "3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880",
+      "tests/audio/test_clip_render.py": "9b59aee69df12d18aa80dd48547b982874a48a82",
+      "tests/audio/test_clips.py": "00da380019ccb9b6728ac4715ed1de2bb713131e",
+      "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399"
+    },
+    "required_functions": {
+      "tests/audio/test_clip_crossfade.py": [
+        "test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent",
+        "test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent",
+        "test_invalid_crossfade_cannot_change_script_or_actual_sources",
+        "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit",
+        "test_final_callback_preserves_original_control_exception_and_closes_real_readers",
+        "test_cancelled_crossfade_preserves_the_draft_and_actual_audio",
+        "test_current_controller_refuses_a_crossfade_delivered_to_changed_project_scope",
+        "test_crossfade_uses_existing_draft_undo_save_and_complete_backup_restore",
+        "test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values",
+        "test_crossfade_form_requires_an_explicit_numeric_duration"
+      ],
+      "tests/audio/test_clips.py": [
+        "test_version_one_serialization_remains_the_exact_existing_contract",
+        "test_version_two_roundtrip_keeps_clip_identity_and_literal_mode_never_parses_it",
+        "test_invalid_clip_controls_fail_before_processing",
+        "test_clip_count_and_sample_trim_bounds_are_not_silent_clamps",
+        "test_editor_retains_independent_pcm_and_preserves_unrelated_crlf_draft",
+        "test_cancel_and_alias_refusal_leave_source_and_script_unchanged",
+        "test_removing_last_clip_keeps_its_chapter_and_source_asset",
+        "test_controller_refuses_stale_edit_and_output_root_then_uses_existing_undo",
+        "test_retained_input_retries_post_move_directory_durability_before_acknowledging",
+        "test_copy_paste_preserves_retained_bytes_and_saved_controls",
+        "test_cut_paste_keeps_empty_chapter_and_original_asset",
+        "test_split_then_reverse_selected_join_keeps_exact_source_and_timeline_samples",
+        "test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades",
+        "test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade",
+        "test_paste_requires_the_unchanged_copied_asset_in_its_original_project",
+        "test_clipboard_and_split_cannot_bypass_the_existing_scene_limit",
+        "test_cancelled_cut_never_changes_the_draft_or_retained_source",
+        "test_controller_accepts_clipboard_only_after_stale_draft_guard_and_reuses_undo",
+        "test_opening_a_saved_project_clears_the_session_clipboard"
+      ],
+      "tests/ui/test_audio_clips.py": [
+        "test_parameter_form_keeps_explicit_zero_and_optional_duration",
+        "test_invalid_native_form_values_are_not_silently_clamped",
+        "test_clip_input_references_survive_complete_backup_restore_without_reparsing_narration",
+        "test_late_clip_result_cannot_change_replaced_script_or_project_folder"
+      ]
+    },
+    "packaged_source_map": {
+      "entries": 409,
+      "canonical_sorted_map_digest": {
+        "bytes": 44685,
+        "sha256": "1a0b9419acfea8e507ead2b13040f17f0bc19df35b6c19faf7e51cf33ec6057a"
+      },
+      "independently_compared_with_actual_git_blobs": true,
+      "full_map_location": "The exact committed raw log contains the full actual map."
+    }
+  },
+  "artifact": {
+    "id": 15279297654,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3OTI5NzY1NA==",
+    "name": "carr-canonical-studio-portable-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 27699,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279297654",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15279297654/zip",
+    "expired": false,
+    "digest": "sha256:2eed2ef15668bffa61556bc81a0a483efa686be0f06cda982a476367e010f3cd",
+    "created_at": "2026-11-28T20:10:32Z",
+    "updated_at": "2026-11-28T20:10:32Z",
+    "expires_at": "2026-12-05T20:10:30Z",
+    "workflow_run": {
+      "id": 46177376420,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-studio-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "binary_downloaded": false
+  },
+  "limitations": [
+    "This is the recorded T source execution; it is not relabeled as execution of a later commit.",
+    "Scope exclusions and native/human qualification status are retained exactly in the validated verdict."
+  ]
+}
