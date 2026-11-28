@@ -374,7 +374,8 @@ def extract_query_terms(query: str) -> list[str]:
 # SOFTWARE.
 
 
-def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None):
+def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, work_ids=None,
+                         max_results=100):
     """Fuse already-authorized locator keys; never construct or resolve quotes.
 
     Each key is (workspace, edition, revision, passage). The trusted caller
@@ -383,11 +384,14 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     backend is represented by an empty ranking, not synthetic vectors.
     Optional trusted work_ids diversify the entire fused ranking before the
     result cap: one per work, then one per unused edition, then repeats.
+    Existing callers retain the 100-result ceiling. Explicit corpus retrieval
+    supplies its validated resource budget; both locator lists remain bounded.
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
     if (not isinstance(workspace, str) or not workspace or len(workspace) > 256
-            or '\x00' in workspace or type(limit) is not int or not 1 <= limit <= 100):
+            or '\x00' in workspace or type(max_results) is not int or not 1 <= max_results <= 10_000
+            or type(limit) is not int or not 1 <= limit <= max_results):
         raise ValueError('explicit workspace and bounded fusion limit required')
 
     def validated(keys):
