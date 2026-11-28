@@ -1,0 +1,45 @@
+name: CARR exact common-base provenance
+
+on:
+  push:
+    branches: ['carr/merge-base-census-20261128-d3a']
+    paths: [.github/workflows/carr-merge-base-census.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-merge-base-census-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  common-bases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enumerate all exact best common ancestors
+        shell: python
+        run: |
+          import hashlib, json, subprocess
+          OURS="87d1ec6a05963531c5c1907f74884faddac2093e"
+          INCOMING="7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f"
+          def git(*args):
+              return subprocess.check_output(["git", *args], timeout=90).decode("utf-8").strip()
+          bases=git("merge-base","--all",OURS,INCOMING).splitlines()
+          assert bases and len(bases)<=32 and len(bases)==len(set(bases))
+          rows=[]
+          for commit in bases:
+              assert len(commit)==40 and all(c in "0123456789abcdef" for c in commit)
+              rows.append({"commit":commit,"tree":git("rev-parse",commit+"^{tree}"),
+                           "parents":git("show","-s","--format=%P",commit).split(),
+                           "storage_revisions":git("ls-tree",commit,"--","carr-library/src/carr_library/storage/revisions.py")})
+          report={"schema":"carr.actual-common-bases.v1","ours":OURS,"incoming":INCOMING,
+                  "git_version":git("--version"),"all_merge_bases":rows,"unique":len(rows)==1,
+                  "repository_code_executed":False,"branch_refs_changed":False,"runtime":"NOT_RUN"}
+          print(json.dumps(report,sort_keys=True))
+          
