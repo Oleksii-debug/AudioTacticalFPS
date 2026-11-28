@@ -84,6 +84,7 @@ jobs:
               "backup_historical.py",
               "ui/historical_imports.py",
               "citations/legacy_text_attestation.py",
+              "citations/printed_label_attestation.py",
               "ingest/batches.py",
               "ingest/scan_pages.py",
               "ingest/batch_scan.py",
@@ -292,7 +293,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-historical-adoption-components/check.py scripts/ci_check.py tests/citations/test_historical_text_attestation.py tests/ingest/test_historical_adoption.py tests/ui/test_historical_imports.py tests/storage/test_descriptor_index_migration.py tests/storage/backup_compat_fixture.py scripts/legacy_playlist_acceptance.py
+          python -I -B -m py_compile ci-historical-adoption-components/check.py scripts/ci_check.py tests/citations/test_historical_text_attestation.py tests/ingest/test_historical_adoption.py tests/ui/test_historical_imports.py tests/storage/test_descriptor_index_migration.py tests/storage/backup_compat_fixture.py scripts/legacy_playlist_acceptance.py tests/citations/test_printed_label_attestation.py tests/ingest/test_retained_assets_recovery_posix.py
       - name: Require current source historical import adoption and retained-source contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
@@ -303,6 +304,7 @@ jobs:
           result=0
           suites=(
             tests/citations/test_historical_text_attestation.py
+            tests/citations/test_printed_label_attestation.py
             tests/citations/test_text_attestation.py
             tests/citations/test_streamed_text_attestation.py
             tests/citations/test_historical.py
@@ -335,6 +337,9 @@ jobs:
             tests/storage/test_legacy_playlist_backup.py
             tests/reader/test_reading_desk.py
           )
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            suites+=(tests/ingest/test_retained_assets_recovery_posix.py)
+          fi
           python scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-historical-adoption-components/source-tests.txt || result=$?
           python ci-historical-adoption-components/check.py identity source after source
           exit "$result"
@@ -348,6 +353,7 @@ jobs:
           result=0
           suites=(
             tests/citations/test_historical_text_attestation.py
+            tests/citations/test_printed_label_attestation.py
             tests/citations/test_text_attestation.py
             tests/citations/test_streamed_text_attestation.py
             tests/citations/test_historical.py
@@ -380,6 +386,9 @@ jobs:
             tests/storage/test_legacy_playlist_backup.py
             tests/reader/test_reading_desk.py
           )
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            suites+=(tests/ingest/test_retained_assets_recovery_posix.py)
+          fi
           python -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-historical-adoption-components/installed-tests.txt || result=$?
           python -I -B ci-historical-adoption-components/check.py identity installed after installed
           exit "$result"
