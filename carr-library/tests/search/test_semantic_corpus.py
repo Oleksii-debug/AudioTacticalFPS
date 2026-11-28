@@ -487,3 +487,49 @@ def test_overlarge_coverage_batch_is_refused_before_any_model_work(corpus):
     assert ranker.engine.calls == []
     assert build(app, workspace, batch_windows=2).complete
     assert sum(map(len, ranker.engine.calls)) == 2
+
+
+@pytest.mark.parametrize('damage', ['checksum', 'shape', 'missing'])
+def test_explicit_build_repairs_recognized_invalid_manifest_only(corpus, damage):
+    app, ranker, workspace = corpus
+    seed(app, workspace, ['Railway exact original.'])
+    before = build(app, workspace)
+    index = index_for(app, workspace)
+    with sqlite3.connect(index.path) as db:
+        if damage == 'checksum':
+            db.execute("UPDATE manifest SET checksum=?", ('0' * 64,))
+        elif damage == 'shape':
+            payload = '{"unexpected":true}'
+            db.execute('UPDATE manifest SET record=?,checksum=?',
+                       (payload, sha256(payload.encode('ascii')).hexdigest()))
+        else:
+            db.execute('DELETE FROM manifest')
+    if damage == 'missing':
+        assert status(app, workspace).state == 'absent'
+    else:
+        with pytest.raises(ValueError):
+            status(app, workspace)
+    with pytest.raises(ValueError):
+        search(app, workspace)
+    assert app._selections == {}
+    ranker.engine.calls.clear()
+    repaired = build(app, workspace)
+    assert repaired.complete and repaired.generation != before.generation
+    assert repaired.indexed_sources == repaired.indexed_windows == 1
+    assert ranker.engine.calls == []
+    hit, = search(app, workspace)
+    assert app.copy(workspace, hit.ref, hit.revision, 'quote') == 'Railway exact original.'
+
+
+def test_explicit_smaller_entry_budget_trims_only_unbound_residency(corpus):
+    app, ranker, workspace = corpus
+    descriptor = dict(scope=dict(collection=None, title=None, author=None, language=None, edition=None),
+        binding='a' * 64, snapshot='b' * 64, scope_editions=0, expected_sources=0, missing_editions=0)
+    index = index_for(app, workspace)
+    original = index.prepare(descriptor)
+    assert index.put_many({format(number, '064x'): (1.0,) + (0.0,) * 383 for number in range(12)})
+    smaller = index_for(app, workspace, budget=replace(TEST_BUDGET, max_entries=4))
+    current = smaller.prepare(descriptor)
+    with smaller.open() as db:
+        assert db.execute('SELECT count(*) FROM vector').fetchone()[0] == 4
+    assert current == original and not current['complete'] and current['indexed_windows'] == 0

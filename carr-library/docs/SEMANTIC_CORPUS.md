@@ -6,6 +6,9 @@ coverage ledger is durable and separate from the opportunistic embedding LRU.
 A later build for a different collection or other filter replaces that scope's
 coverage, while exact unchanged model/source/window vectors can be reused.
 Status always reports both the requested scope and the scope actually indexed.
+When an index record exists, its scope_editions count describes that reported
+indexed scope, including when status is stale; it is not a count for newly
+selected filters. With no record, the count describes the requested scope.
 
 ## Existing owners and source authority
 
@@ -51,8 +54,10 @@ the configured entry budget. A query rechecks the exact schema, generation,
 source/window counts, contiguous spans, lexical text checksums, every covered
 vector checksum and the completed cursor. A complete-build publication also
 runs native FTS5 integrity-check. Damaged coverage refuses retrieval. An explicit
-build can reconstruct recognized damaged derivatives and recompute missing or
-corrupt vectors; it preserves unknown database schemas for review.
+build can reconstruct recognized damaged coverage/manifest records and recompute
+missing or corrupt vectors; it preserves unknown database schemas for review.
+A new explicit smaller entry budget trims only old unbound vector residency;
+current covered vectors and the current bounded inference batch remain protected.
 
 Each source page retains the existing 200,000-codepoint and 500-window bounds;
 each embedding batch has at most 512 windows and each native call at most 16
