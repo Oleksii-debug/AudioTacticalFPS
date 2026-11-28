@@ -31,6 +31,8 @@ class Control:
 def window(tmp_path):
     value = object.__new__(LiveReadingDialog)
     value.playback_tempo, value.playback_pitch = Control('1'), Control('0')
+    value.playback_volume, value.playback_pan = Control('1'), Control('0')
+    value.playback_mib, value.playback_timeout = Control('256'), Control('120')
     value.playback_reset = Control()
     value.playback_runtime = None
     value.future = value.session = value.operation = None
@@ -67,18 +69,29 @@ def test_playback_controls_require_verified_runtime_and_idle_request(window, ava
     value._playback_controls(idle)
     assert value.playback_tempo.enabled is enabled
     assert value.playback_pitch.enabled is enabled
+    for control in (value.playback_volume, value.playback_pan,
+                    value.playback_mib, value.playback_timeout):
+        assert control.enabled is enabled
     assert value.playback_reset.enabled is idle
 
 
 def test_unavailable_runtime_refuses_changed_playback_until_explicit_reset(window):
     value, _, errors, notices, prepared = window
     value.playback_tempo.ChangeValue('1.5')
+    value.playback_volume.ChangeValue('.5')
+    value.playback_pan.ChangeValue('-.25')
+    value.playback_mib.ChangeValue('64')
+    value.playback_timeout.ChangeValue('30')
     value.read(play=False)
     assert prepared == [] and value.operation is None
     assert 'verified local FFmpeg' in str(errors[-1])
     assert value.playback_tempo.GetValue() == '1.5'
+    assert value.playback_volume.GetValue() == '.5' and value.playback_pan.GetValue() == '-.25'
     value.reset_playback()
     assert value._playback_settings() == PlaybackSettings()
+    controls, budget = value._additional_playback_settings()
+    assert controls.original and controls.volume == 1 and controls.pan == 0
+    assert budget.max_output_bytes == 64 * 1024**2 and budget.timeout == 30
     assert 'voice-native synthesis settings are unchanged' in notices[-1]
     value.read(play=False)
     assert len(prepared) == 1 and prepared[0].playback == PlaybackSettings()
@@ -116,9 +129,12 @@ def test_explicit_read_snapshots_controls_before_background_work_or_later_ui_cha
 def test_reset_cannot_change_owned_or_prepared_request_settings(window, owner):
     value, _, _, notices, _ = window
     value.playback_tempo.ChangeValue('2')
+    value.playback_volume.ChangeValue('.5')
+    value.playback_pan.ChangeValue('-.25')
     if owner == 'worker':
         value.future = object()
     else:
         value.session = object()
     value.reset_playback()
     assert value.playback_tempo.GetValue() == '2' and notices == []
+    assert value.playback_volume.GetValue() == '.5' and value.playback_pan.GetValue() == '-.25'

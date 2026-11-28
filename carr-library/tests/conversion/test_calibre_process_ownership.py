@@ -60,7 +60,7 @@ def _alive(pid):
 
 
 @pytest.mark.parametrize('mode', ['completed-leader', 'diagnostic-cap', 'adapter-timeout'])
-def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode):
+def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, monkeypatch, mode):
     import carr_library
     package_root = str(Path(carr_library.__file__).resolve().parent.parent)
     ready = tmp_path / 'descendant.pid'
@@ -93,16 +93,110 @@ def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode
     )
     args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', outer,
             package_root, str(tmp_path), mode, child]
+    observation = {}
+    selected = {}
+    if os.name == 'nt':
+        from ctypes import wintypes
+        from carr_library.audio import recording_process
+
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        signatures = {
+            'OpenProcess': ((wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE),
+            'GetProcessId': ((wintypes.HANDLE,), wintypes.DWORD),
+            'GetProcessTimes': ((wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME),
+                                ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),
+                                ctypes.POINTER(wintypes.FILETIME)), wintypes.BOOL),
+            'IsProcessInJob': ((wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)),
+                              wintypes.BOOL),
+            'WaitForSingleObject': ((wintypes.HANDLE, wintypes.DWORD), wintypes.DWORD),
+            'TerminateProcess': ((wintypes.HANDLE, wintypes.UINT), wintypes.BOOL),
+            'CloseHandle': ((wintypes.HANDLE,), wintypes.BOOL),
+        }
+        for name, (arguments, result_type) in signatures.items():
+            function = getattr(kernel, name)
+            function.argtypes, function.restype = arguments, result_type
+        started = []
+        original_start = recording_process._start_process
+
+        def start(*arguments, **keywords):
+            process = original_start(*arguments, **keywords)
+            started.append(process)
+            return process
+
+        def identity(handle):
+            created, exited, system, user = (wintypes.FILETIME() for _ in range(4))
+            if not kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                          ctypes.byref(system), ctypes.byref(user)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            stamp = (created.dwHighDateTime << 32) | created.dwLowDateTime
+            pid = int(kernel.GetProcessId(handle))
+            assert pid > 0 and stamp > 0
+            return pid, stamp
+
+        def observe_before_cleanup():
+            if not started or started[0].poll() is None or selected:
+                return False
+            # The normal runner calls check() after the outer leader exits and
+            # before its finally settles the existing Job. No extra wait or
+            # delay is introduced, and the completed record is now closed.
+            assert len(started) == 1 and started[0].returncode == 0 and ready.is_file()
+            pid = int(ready.read_text())
+            handle = kernel.OpenProcess(0x00101001, False, pid)
+            if not handle:
+                raise ctypes.WinError(ctypes.get_last_error())
+            selected['handle'] = handle
+            selected['identity'] = identity(handle)
+            assert selected['identity'][0] == pid
+            job = started[0]._carr_job
+            assert job is not None and job.handle is not None
+            belongs = wintypes.BOOL()
+            if not kernel.IsProcessInJob(handle, job.handle, ctypes.byref(belongs)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            assert belongs.value, 'The recorded descendant is not in the exact existing Job.'
+            selected['verified'] = True
+            assert kernel.WaitForSingleObject(handle, 0) == 258, \
+                'The original descendant must be live before the owning operation settles it.'
+            return False
+
+        monkeypatch.setattr(recording_process, '_start_process', start)
+        observation['cancelled'] = observe_before_cleanup
     try:
-        result = run_process(args, owned_tree=True, cwd=tmp_path, watch=(tmp_path,),
-            budget=AudioBudget(timeout=15, max_log_bytes=1024 * 1024,
-                               max_output_bytes=2 * 1024 * 1024))
-    except AudioCleanupPending as error:
-        wait_for_cleanup(error)
-        raise
-    assert 'adapter settled' in result.stdout.decode('utf-8')
-    pid = int(ready.read_text())
-    assert not _alive(pid), 'An inner Calibre-style child escaped the existing native family.'
+        try:
+            result = run_process(args, owned_tree=True, cwd=tmp_path, watch=(tmp_path,),
+                budget=AudioBudget(timeout=15, max_log_bytes=1024 * 1024,
+                                   max_output_bytes=2 * 1024 * 1024), **observation)
+            returned_wait = (kernel.WaitForSingleObject(selected['handle'], 0)
+                             if os.name == 'nt' and 'handle' in selected else None)
+        except AudioCleanupPending as error:
+            wait_for_cleanup(error)
+            raise
+        assert 'adapter settled' in result.stdout.decode('utf-8')
+        pid = int(ready.read_text())
+        if os.name == 'nt':
+            assert selected.get('verified') and selected['identity'][0] == pid
+            assert returned_wait == 0, \
+                'An inner Calibre-style child escaped the existing native family.'
+            assert identity(selected['handle']) == selected['identity']
+        else:
+            assert not _alive(pid), 'An inner Calibre-style child escaped the existing native family.'
+    finally:
+        if os.name == 'nt' and 'handle' in selected:
+            handle = selected['handle']
+            try:
+                if selected.get('verified'):
+                    state = kernel.WaitForSingleObject(handle, 0)
+                    if state == 258:
+                        # Emergency teardown of this verified original handle
+                        # cannot turn the preceding immediate assertion into PASS.
+                        stopped = kernel.TerminateProcess(handle, 1)
+                        if not stopped and kernel.WaitForSingleObject(handle, 0) != 0:
+                            raise ctypes.WinError(ctypes.get_last_error())
+                        assert kernel.WaitForSingleObject(handle, 5000) == 0
+                    else:
+                        assert state == 0
+            finally:
+                if not kernel.CloseHandle(handle):
+                    raise ctypes.WinError(ctypes.get_last_error())
 
 
 @pytest.mark.parametrize('error_type, code, absent', [
