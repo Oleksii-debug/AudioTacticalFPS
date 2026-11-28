@@ -113,7 +113,7 @@ class ResourceBroker:
                 self.root.parent.parent / 'state' / 'operations' / 'resources.json'):
             raise ResourceConflict('Application resources require the canonical policy location.')
         binding = self.root / '.policy-location.json'
-        if self.policy_path in (binding, self.root / '.admission.lock') or self.policy_path.is_relative_to(self.leases_root):
+        if self.policy_path in (binding, self.root / '.admission.lock', self.root / '.maintenance.lock') or self.policy_path.is_relative_to(self.leases_root):
             raise ValueError('Resource policy must not replace coordinator or live-lease files.')
         self.policy_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with self._gate(time.monotonic() + 5, cancelled):

@@ -829,6 +829,19 @@ def test_maintenance_idle_owns_actual_cross_process_admission(tmp_path):
         queue.join_thread()
 
 
+@pytest.mark.parametrize('name', ('.policy-location.json', '.admission.lock', '.maintenance.lock'))
+def test_policy_cannot_replace_a_native_coordination_path(tmp_path, name):
+    root = tmp_path / 'reserved-policy'
+    root.mkdir()
+    selected = root / name
+    sentinel = b'Keep the existing coordinator bytes unchanged.'
+    selected.write_bytes(sentinel)
+    with pytest.raises(ValueError, match='must not replace coordinator'):
+        ResourceBroker(root, policy_path=selected)
+    assert selected.read_bytes() == sentinel
+    assert not (root / 'resources.json').exists()
+
+
 if __name__ == '__main__':
     if sys.argv[2] == 'crash':
         test_actual_spawned_process_crash_releases_without_pid_reaping(ResourceBroker(Path(sys.argv[3])))
