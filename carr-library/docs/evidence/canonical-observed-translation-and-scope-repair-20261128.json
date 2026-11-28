@@ -42,5 +42,10 @@
     "tests/assistant/test_typed_local_tools.py"
   ],
   "required_followup": "Actual finite collection of changed test blobs and exact runtime execution on the composed successor.",
-  "runtime_acceptance": "NOT_RUN"
+  "runtime_acceptance": "NOT_RUN",
+  "superseded_unlaunched_component": {
+    "commit": "5d11615afa5ea473a22dbc684afa24457c06523e",
+    "reason": "Independent peer review caught JS replacement-string suffix interpolation at the anchored regex. Rebuilt the exact single-line test edit from immutable efca using a callback. This component was never launched or moved onto a source ref.",
+    "repair": "Only the intended strict message regex differs; the complete inverse reconstructs the original test bytes, and every test definition is identical."
+  }
 }
