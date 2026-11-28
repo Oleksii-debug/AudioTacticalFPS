@@ -1,0 +1,76 @@
+{
+  "schema": "carr-source-component/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "dependencies": {
+    "supplied_service": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea",
+    "assistant_deadline": "23dbccefabd54939a64e3be461579408df10776a",
+    "shared_jobs": "current receipt-aware publisher; no edit"
+  },
+  "schemas": {
+    "legacy": "carr-assistant-transcription/1 exact original keys/behavior",
+    "new": "carr-assistant-transcription/2 adds only reserved_job_id",
+    "reservation": "sha256(ASCII('carr-assistant-transcription/2:' + operation_id)).hexdigest()[:32]"
+  },
+  "behavior": {
+    "initial_intent": "New submissions emit explicit v2; no AssistantService hook or argument change.",
+    "prepare": "Persist dispatch and exact reservation before current prepare(job_id=...). Only v2 may recover the exact reserved never-started definition, retained input, source provenance, settings, title and runtime/model hashes. A missing reserved job may be prepared; no different job ID is selected.",
+    "run": "v2 passes accepted definition_sha256 into the existing current service guard before archival/launch. Both versions refuse any dispatched inference without an accepted matching completion.",
+    "passive_backup": "Validates an extant unbound v2 reservation against only owned definition/input bytes and lexical old source metadata. No external source, profile, runtime, Scope, worker or authority is opened; no record is migrated.",
+    "scheduling": "is_unstarted_intent(step,intent,scope,*,operation_id=None) is pure and accepts only an exact initial v1/v2 record with no dispatch, prepared definition, completion or publication."
+  },
+  "retained": [
+    "Original v1 field contract, ambiguous preparation refusal and uncertain inference refusal.",
+    "Current settings/source/profile authority and consent; no plan-controlled executable/path authority.",
+    "Current receipts, publication stages, receipt SHA copy, no-overwrite destination and late-stop success.",
+    "All old recovery identities and their ten timing outcomes; the ten-case historical population now explicitly persists v1 before its crash."
+  ],
+  "inverse": {
+    "original_blob": "4cb274c0e99f781a2c56de88790ab60a8aa58b24",
+    "hunks": 15,
+    "exact_source_reconstruction": true
+  },
+  "tests": {
+    "legacy_module": "tests/assistant/test_transcription_recovery.py",
+    "legacy_cases_retained": 21,
+    "legacy_change": "Only explicit v1 fixture selection before the unchanged ten-case historical crash/assertion population.",
+    "new_module": "tests/assistant/test_transcription_preallocation.py",
+    "added_function_counter": {
+      "test_preallocated_actual_crash_recovers_only_its_exact_unstarted_job": 3,
+      "test_preallocated_unaccepted_inference_dispatch_still_refuses_replay": 1,
+      "test_preallocated_recovery_refuses_shape_valid_foreign_definition": 5,
+      "test_preallocated_recovery_refuses_started_or_foreign_job_inventory": 4,
+      "test_preallocated_run_passes_bound_definition_hash_into_current_launch_guard": 1,
+      "test_preallocated_unbound_checkpoint_verification_is_passive_without_original_or_runtime": 1,
+      "test_unstarted_schedule_check_is_pure_and_closed_for_both_intent_versions": 8,
+      "test_preallocated_schema_never_guesses_a_variant_from_fields": 6
+    },
+    "new_cases": 29,
+    "helpers": [
+      "tests/assistant/transcription_fixture.py",
+      "tests/assistant/test_transcription_recovery.py"
+    ],
+    "child_scope": "Real isolated public protocol fixture only; no audio decode, speech inference, weights or language quality.",
+    "runtime": "NOT_RUN"
+  },
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription_tools.py",
+      "sha256": "9e7f61ba9ece64c613787fc285d29abbdb466003588736569a2b30f477016e0b",
+      "utf8_bytes": 39456
+    },
+    {
+      "path": "carr-library/tests/assistant/test_transcription_recovery.py",
+      "sha256": "11f344c0eb93881a98cdba9a4e6c1b134535789d9dec4fe4a78b9ec0a2d2abb2",
+      "utf8_bytes": 13597
+    },
+    {
+      "path": "carr-library/tests/assistant/test_transcription_preallocation.py",
+      "sha256": "b22e517219551c3d0203881aed5b3c88e3eefdfe6636446ee54f9ecfadab6700",
+      "utf8_bytes": 9856
+    }
+  ]
+}

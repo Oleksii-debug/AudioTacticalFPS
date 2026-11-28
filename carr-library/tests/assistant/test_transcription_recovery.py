@@ -122,6 +122,12 @@ def test_actual_process_exit_resumes_only_bound_work_and_never_replays_uncertain
         environment, monkeypatch, phase, expected, prepared_count):
     e = environment
     identity = e.submit()
+    # This retained population specifies the historical v1 dispatch contract.
+    record = e.service.store.load(identity)
+    value = record['steps'][0]['intent']['transcription']
+    value['schema'] = tools.SCHEMA
+    value.pop('reserved_job_id', None)
+    e.service.store.save(record)
     intent = crash(e, identity, phase)
     domain_jobs = domain.TranscriptionService(e.app.root).jobs()
     assert len(domain_jobs) == prepared_count
