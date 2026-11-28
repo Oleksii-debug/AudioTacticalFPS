@@ -128,7 +128,7 @@ def test_real_free_disk_and_same_volume_commitments(tmp_path):
         with pytest.raises(ResourceTimeout, match='actual free disk'):
             with broker.reserve(replace(request, disk_path=other), operation_id='disk-two', timeout=0):
                 pytest.fail('Two paths on one volume overcommitted free space.')
-    broker.configure(replace(broker.limits, min_free_disk_bytes=shutil.disk_usage(tmp_path).free + 1024 * 1024))
+    broker.configure(replace(broker.limits, min_free_disk_bytes=shutil.disk_usage(tmp_path).total + 1))
     with pytest.raises(ResourceTimeout, match='actual free disk'):
         with broker.reserve(ResourceRequest(disk_bytes=1, disk_path=tmp_path), operation_id='low-disk', timeout=0):
             pytest.fail('The required free space floor was ignored.')

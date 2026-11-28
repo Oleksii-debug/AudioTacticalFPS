@@ -2,7 +2,8 @@
 
 Use an isolated Python environment with this exact checkout installed, outside
 the program, research and recovery directories. This is an operator maintenance
-entry, not a new app launcher or an in-application activation command.
+entry. An explicitly configured installed Update view may transfer one reviewed
+activation here; the host waits for the actual app and launcher to exit.
 """
 import argparse
 from hashlib import sha256
@@ -145,16 +146,59 @@ def _host(owners):
     return package, helpers, {'package': expected, 'helpers': identity}
 
 
+
+def _loaded_origins(package, inventory):
+    """Bind real namespace portions as well as regular loaded package files."""
+    from importlib.machinery import NamespaceLoader
+
+    for name, module in tuple(sys.modules.items()):
+        if name != 'carr_library' and not name.startswith('carr_library.'):
+            continue
+        origin = getattr(module, '__file__', None)
+        if origin is not None:
+            if not Path(origin).resolve(strict=True).is_relative_to(package):
+                raise RuntimeError('A loaded maintenance module belongs to another package root: ' + name)
+            continue
+        # Several canonical subpackages intentionally have no __init__.py.
+        # Only their one exact, inventoried installed namespace is admitted.
+        parts = name.split('.')
+        spec = getattr(module, '__spec__', None)
+        expected = package.joinpath(*parts[1:])
+        locations = getattr(spec, 'submodule_search_locations', None)
+        module_locations = getattr(module, '__path__', None)
+        prefix = '/'.join(parts[1:]) + '/'
+        if (name == 'carr_library' or any(not part.isidentifier() for part in parts)
+                or spec is None or spec.name != name or spec.origin is not None
+                or not isinstance(spec.loader, NamespaceLoader)
+                or locations is None or module_locations is None
+                or tuple(Path(value).absolute() for value in locations) != (expected,)
+                or tuple(Path(value).absolute() for value in module_locations) != (expected,)
+                or prefix + '__init__.py' in inventory
+                or not any(relative.startswith(prefix) for relative in inventory)):
+            raise RuntimeError('A loaded maintenance namespace differs from its exact installed package: ' + name)
+        _plain(expected, folder=True)
+        if expected.resolve(strict=True) != expected:
+            raise RuntimeError('A loaded maintenance namespace changed its local directory: ' + name)
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv == ['--help'] or argv == ['-h']:
         print(__doc__)
         print('apply|recover --program PATH --data PATH --recovery PATH --configuration FILE '
               '--configuration-sha256 SHA256 --anchor-profile PROFILE --anchor-reference REFERENCE '
-              '[--package-sha256 SHA256]')
+              '[--package-sha256 SHA256] [--describe-host]')
         return 0
     if os.name != 'nt' or not sys.flags.isolated:
         raise RuntimeError('Use a separate isolated Windows Python host for standard managed maintenance.')
+    handoff_parser = argparse.ArgumentParser(add_help=False)
+    handoff_parser.add_argument('--application-handoff')
+    handoff_parser.add_argument('--handoff-sha256')
+    handoff_parser.add_argument('--describe-host', action='store_true')
+    transfer, argv = handoff_parser.parse_known_args(argv)
+    if bool(transfer.application_handoff) != bool(transfer.handoff_sha256):
+        raise RuntimeError('The application handoff requires its exact independently carried digest.')
+    if transfer.describe_host and transfer.application_handoff:
+        raise RuntimeError('Host identity review cannot activate a package.')
     roots = argparse.ArgumentParser(add_help=False)
     for name in ('program', 'data', 'recovery'):
         roots.add_argument('--' + name, required=True)
@@ -162,29 +206,91 @@ def main(argv=None):
     owners = (_owner(selected.program), _owner(selected.data),
               _owner(selected.recovery, allow_absent=True))
     package, paths, before = _host(owners)
+    host_digest = sha256(json.dumps(before, sort_keys=True,
+                                   separators=(',', ':')).encode('utf-8')).hexdigest()
+    if transfer.describe_host:
+        # Operator provisioning only: identity is data, never a new authority.
+        if argv != ['--program', selected.program, '--data', selected.data, '--recovery', selected.recovery]:
+            raise RuntimeError('Host identity review accepts only the three changed directory bindings.')
+        print(json.dumps({'schema': 'carr-maintenance-host-identity/1', 'host_sha256': host_digest,
+                          'wrapper_sha256': _file(Path(__file__))[1],
+                          'python_sha256': _file(Path(sys.executable))[1],
+                          'package_files': len(before['package'])}, sort_keys=True), flush=True)
+        return 0
     spec = importlib.util.spec_from_file_location('_resonance_reviewed_external_maintenance',
                                                   paths['maintenance.py'])
     maintenance = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(maintenance)
     if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
         raise RuntimeError('The current maintenance owner loaded another helper closure.')
+    handoff_root = None
+    actual_result = None
     try:
-        from carr_library.security.maintenance import main as execute
-        result = execute(argv, maintenance=maintenance)
-    finally:
-        after_package, _, after = _host(owners)
-        if after_package != package or after != before:
-            raise RuntimeError('The independent maintenance host changed during the operation.')
-        for name, module in tuple(sys.modules.items()):
-            if name == 'carr_library' or name.startswith('carr_library.'):
-                origin = getattr(module, '__file__', None)
-                if origin is None or not Path(origin).resolve(strict=True).is_relative_to(package):
-                    raise RuntimeError('A loaded maintenance module belongs to another package root.')
+        try:
+            if transfer.application_handoff is None:
+                from carr_library.security.maintenance import main as execute
+                result = execute(argv, maintenance=maintenance)
+            else:
+                from carr_library.security.activation import await_application_exit
+                from carr_library.security.maintenance import argument_parser, run_maintenance
+                options = vars(argument_parser().parse_args(argv))
+                handoff_root = await_application_exit(transfer.application_handoff,
+                    transfer.handoff_sha256, options=options, host_sha256=host_digest)
+                # Revalidate the whole independently installed host after waiting,
+                # before the first existing maintenance operation is admitted.
+                fresh_package, _, fresh = _host(owners)
+                if fresh_package != package or fresh != before:
+                    raise RuntimeError('The reviewed external host changed while awaiting the application.')
+                actual_result = run_maintenance(**options, maintenance=maintenance)
+                result = 0
+        finally:
+            after_package, _, after = _host(owners)
+            if after_package != package or after != before:
+                raise RuntimeError('The independent maintenance host changed during the operation.')
+            _loaded_origins(package, before['package'])
+
+    except Exception:
+        if handoff_root is not None:
+            from carr_library.security.activation import show_handoff_outcome
+            try:
+                show_handoff_outcome(complete=False,
+                    log=Path(transfer.application_handoff).parent / 'host.log')
+            except BaseException as observer_error:
+                try:
+                    print('The failed activation outcome could not be displayed: ' +
+                          type(observer_error).__name__, file=sys.stderr, flush=True)
+                except BaseException:
+                    pass  # Preserve the original maintenance exception.
+        raise
+    if handoff_root is not None:
+        from carr_library.security.activation import _fresh
+        report_saved = True
+        try:
+            _fresh(handoff_root / 'result.json', {'schema': 'carr-activation-result/1',
+                'request_sha256': transfer.handoff_sha256, 'host_sha256': host_digest,
+                'application_and_launcher_exited': True, 'result': actual_result})
+        except (OSError, ValueError):
+            # The existing transaction already returned. A report observer must
+            # not label a committed activation as failed or replay it.
+            report_saved = False
+            print('Activation returned; the optional handoff report could not be saved.', flush=True)
+        print(json.dumps({'schema': 'carr-managed-maintenance/1', **actual_result},
+                         sort_keys=True), flush=True)
     print(json.dumps({'schema': 'carr-maintenance-host-proof/1',
                       'package_files': len(before['package']),
                       'host_sha256': sha256(json.dumps(before, sort_keys=True,
                             separators=(',', ':')).encode('utf-8')).hexdigest(),
                       'source_and_installed_unchanged': True}, sort_keys=True), flush=True)
+    if handoff_root is not None:
+        from carr_library.security.activation import show_handoff_outcome
+        try:
+            show_handoff_outcome(complete=True, log=handoff_root / 'host.log', report_saved=report_saved)
+        except BaseException as observer_error:
+            try:
+                print('Activation completed; its outcome dialog could not be displayed: ' +
+                      type(observer_error).__name__, file=sys.stderr, flush=True)
+            except BaseException:
+                pass  # The completed transaction and its actual result remain authoritative.
     return result
 
 

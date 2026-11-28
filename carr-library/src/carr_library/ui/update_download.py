@@ -22,6 +22,7 @@ class DownloadSession:
         self.epoch = 0
         self.observer_notice = False
         self.retained = self.package = None
+        self.activation = None
         self.message = release_text(release)
 
     def current(self):
@@ -203,6 +204,8 @@ class DownloadSession:
         self.closed = True
         self.epoch += 1
         self.cancelled.set()
+        if self.activation is not None:
+            self.activation.close()
 
 
 def create_download_dialog(frame, controller, repository, release):
@@ -213,8 +216,11 @@ def create_download_dialog(frame, controller, repository, release):
             super().__init__(frame, title='Review signed update download', size=(820, 620),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self._native_id = self.GetId()
+            self._native_destroyed = threading.Event()
             self._destroy_requested = False
             self.session = DownloadSession(frame, controller, repository, release, changed=self.update_state)
+            from .update_activation import ActivationAction
+            self.session.activation = ActivationAction(self, self.session)
             layout = wx.BoxSizer(wx.VERTICAL)
             self.status = wx.TextCtrl(self, value=self.session.message,
                                       style=wx.TE_MULTILINE | wx.TE_READONLY)
@@ -227,7 +233,8 @@ def create_download_dialog(frame, controller, repository, release):
                     ('download', '&Download reviewed package', self.session.download),
                     ('pause', '&Pause download', self.session.pause),
                     ('resume', '&Resume retained download', lambda: self.session.download(resume=True)),
-                    ('cancel', 'Cancel or &discard unfinished download', self.session.cancel)):
+                    ('cancel', 'Cancel or &discard unfinished download', self.session.cancel),
+                    ('activate', 'Review &activation and close', self.session.activation.review)):
                 button = wx.Button(self, label=label)
                 button.SetName(label.replace('&', ''))
                 button.Bind(wx.EVT_BUTTON, lambda event, callback=action: callback())
@@ -253,7 +260,8 @@ def create_download_dialog(frame, controller, repository, release):
             enabled = dict(inspect=idle, download=idle and session.retained is None and session.package is None,
                            pause=session.downloading and not session.paused.is_set() and not session.cancelled.is_set(),
                            resume=idle and session.retained is not None,
-                           cancel=session.busy or session.retained is not None)
+                           cancel=session.busy or session.retained is not None,
+                           activate=idle and session.package is not None)
             for name, button in self.controls.items():
                 button.Enable(bool(enabled[name]))
 
@@ -266,6 +274,7 @@ def create_download_dialog(frame, controller, repository, release):
 
         def on_destroy(self, event):
             if event.GetId() == self._native_id:
+                self._native_destroyed.set()
                 self.session.close()
             event.Skip()
 
@@ -286,11 +295,27 @@ def show_download(frame, controller, repository, release, *, download_if_absent=
     if frame.working:
         frame.report('Finish or cancel the current operation before opening update download review.')
         return
+    library, root = frame.library, frame.library.root
     dialog = create_download_dialog(frame, controller, repository, release)
+    handoff = None
     try:
         wx.CallAfter(lambda: dialog.session.inspect(download_if_absent=download_if_absent))
-        dialog.ShowModal()
+        answer = dialog.ShowModal()
+        if answer == wx.ID_OK and dialog:
+            handoff = dialog.session.activation.take()
     finally:
-        dialog.session.close()
-        if dialog:
-            dialog.Destroy()
+        try:
+            dialog.session.close()
+            if dialog:
+                dialog.Destroy()
+        except BaseException:
+            if handoff is not None:
+                handoff.abort()
+            raise
+    if handoff is not None:
+        try:
+            from .update_activation import after_download_closed
+            after_download_closed(frame, library, root, handoff, dialog, dialog._native_destroyed)
+        except BaseException:
+            handoff.abort()
+            raise
