@@ -1,0 +1,220 @@
+{
+  "schema": "carr-current-desktop-timer-fixture-component/1",
+  "status": "CANDIDATE_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-11-28",
+  "base": {
+    "commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "tree": "349dd469454cc579fc66490972b6c40c87c52b54",
+    "applicability": "The fixture/product preimages are byte-identical to observed T. Apply only if the named test preimage remains exact at the publisher's later composition base."
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "preimage": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "successor": "10309073197506e11e2d1b6e4cd38135a00bad09",
+      "digest": {
+        "bytes": 54033,
+        "sha256": "49134e9b96fafdcad0ea6fbcbdb2e5d03fd99cc10541d41480b00f095bfb25ae"
+      },
+      "operations": [
+        {
+          "before": "    env, _ = classes\n    wx = env['wx']\n    wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())\n",
+          "after": "    timers = []\n    def make_timer(owner):\n        timer = SimpleNamespace(owner=owner, starts=[], stopped=False)\n        timer.Start = timer.starts.append\n        timer.Stop = lambda: setattr(timer, 'stopped', True)\n        timers.append(timer)\n        return timer\n\n    env, _ = classes\n    wx = env['wx']\n    wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())\n"
+        },
+        {
+          "before": "    wx.NOT_FOUND = -1\n    monkeypatch.setitem(sys.modules, 'wx', wx)\n",
+          "after": "    wx.NOT_FOUND = -1\n    wx.Timer, wx.EVT_TIMER, wx.EVT_WINDOW_DESTROY = make_timer, 'timer', 'destroy'\n    monkeypatch.setitem(sys.modules, 'wx', wx)\n"
+        },
+        {
+          "before": "        value.GetMenuBar = lambda: value.menu_bar\n        value._menus()\n",
+          "after": "        value.GetMenuBar = lambda: value.menu_bar\n        value.GetId = lambda: 437\n        value.trust_controller = None\n        value._menus()\n"
+        },
+        {
+          "before": "        assert not hasattr(value, 'keyboard_actions')\n    finally:\n",
+          "after": "        assert not hasattr(value, 'keyboard_actions')\n        # Exercise the real installer callbacks through the bounded headless\n        # timer protocol; no configured client means no automatic contact.\n        assert len(timers) == 1 and timers[0].owner is value\n        assert timers[0].starts == [60000] and not timers[0].stopped\n        tick, = [call.args[1] for call in value.Bind.call_args_list\n                 if call.args[0] == wx.EVT_TIMER and call.args[2] is timers[0]]\n        tick()\n        value.executor.submit.assert_not_called()\n        assert not hasattr(value, 'update_check_future')\n        closed, = [call.args[1] for call in value.Bind.call_args_list\n                   if call.args[0] == wx.EVT_WINDOW_DESTROY]\n        child = SimpleNamespace(GetId=lambda: 438, Skip=Mock())\n        closed(child)\n        assert not timers[0].stopped\n        child.Skip.assert_called_once_with()\n        owner = SimpleNamespace(GetId=value.GetId, Skip=Mock())\n        closed(owner)\n        assert timers[0].stopped\n        owner.Skip.assert_called_once_with()\n    finally:\n"
+        }
+      ]
+    }
+  ],
+  "actual": {
+    "sync_receipt": "08c0a5dd62faf634cd145de43ee4923bb8b4af84",
+    "sync_raw": "3383c0d468b1065f8a2e14135584ee8d71e6bc07",
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run_id": 46177382230,
+    "job_id": 141079047731,
+    "source_result": "401 passed /1 failed; all later strict, installed and native steps skipped.",
+    "case": "test_actual_menu_installers_compose_before_keyboard_inventory",
+    "exception": "AttributeError: 'types.SimpleNamespace' object has no attribute 'Timer'",
+    "boundary": "The actual _menus→install_trust_actions→install_update_check_timer path reaches wx.Timer(frame) before remaining menu assertions.",
+    "related_root_main_receipt": "67826cc51780935314ec3dc77eab9db855d7f4d3",
+    "related_trusted_client": "Progress independently reports the same fixture failure on both T jobs141079046900/141079047101; its separate actual receipt is retained by that owner."
+  },
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "git_blob": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "lines": [
+        257,
+        274,
+        527,
+        589
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "git_blob": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "lines": [
+        751,
+        757,
+        866
+      ]
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https_configuration.py",
+      "git_blob": "974a0b7248b4dc8640c329c58ae116c251504226",
+      "lines": [
+        146,
+        151,
+        462,
+        518
+      ],
+      "role": "Existing independently reviewed Timer observer protocol and actual installer callback controls, reused in the composed-menu fixture."
+    }
+  ],
+  "change": [
+    "Supply only the bounded headless Timer API used by the real installer: owner, Start(milliseconds), Stop, and recorded start/stop state.",
+    "Give the composed fake host a stable GetId and actual default trust_controller=None, matching DesktopFrame's default constructor semantics.",
+    "Retain every actual menu installer including install_update_check_timer and the original idempotent trust-menu reinstall. Require one timer owned by the frame and exactly one60000ms start.",
+    "Invoke the actual timer callback with the unconfigured default host and require no executor submission or update future.",
+    "Invoke the actual destroy callback for another child identity, then the owner identity; require child filtering, Stop only for the owner, and Skip for both events."
+  ],
+  "preserved": {
+    "test_cases": 73,
+    "test_functions": 46,
+    "function_case_map": {
+      "test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision": 1,
+      "test_repeated_enter_does_not_clear_an_active_search": 1,
+      "test_actual_menu_installers_compose_before_keyboard_inventory": 1,
+      "test_async_result_cannot_repopulate_changed_scope": 1,
+      "test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope": 1,
+      "test_job_disables_mutable_controls_and_restores_them_on_completion": 1,
+      "test_failed_submit_does_not_leave_application_disabled": 1,
+      "test_running_job_vetoes_normal_close": 1,
+      "test_forced_close_blocks_late_ui_callbacks": 2,
+      "test_saved_query_results_use_human_readable_source_and_notes": 1,
+      "test_pdf_review_delegates_to_the_source_review_controller": 1,
+      "test_unverified_preview_keeps_the_bound_topic_authorization": 1,
+      "test_save_quotation_keeps_the_bound_topic_authorization": 1,
+      "test_save_quotation_distinguishes_same_name_topics_without_retargeting": 2,
+      "test_save_quotation_cancel_does_not_save_or_start_job": 1,
+      "test_save_quotation_rejects_missing_or_invalid_topic_choice": 2,
+      "test_verified_context_loads_in_job_before_opening_page_dialog": 1,
+      "test_late_verified_copy_cannot_write_clipboard_after_selection_changes": 3,
+      "test_copy_clipboard_work_happens_only_in_ui_completion": 1,
+      "test_cancelled_copy_does_not_publish_verified_text": 1,
+      "test_copy_cancelled_after_verification_keeps_clipboard_unchanged": 1,
+      "test_scanned_pdf_import_reuses_canonical_recognition_config": 4,
+      "test_cancelled_recognition_choice_imports_nothing": 1,
+      "test_text_and_docx_import_reuse_helper_config_without_language_dialog": 1,
+      "test_recognition_configuration_error_prevents_import_and_is_readable": 1,
+      "test_pending_import_review_requires_explicit_approval_of_displayed_page": 3,
+      "test_changed_pending_page_cannot_resume_after_failed_review": 1,
+      "test_no_pending_review_starts_no_approval": 1,
+      "test_failed_open_retains_current_library_and_draft": 1,
+      "test_folder_switch_remembers_only_valid_opened_library": 1,
+      "test_bound_services_recheck_topic_in_the_source_transaction": 1,
+      "test_import_uses_the_chosen_recognition_configuration": 1,
+      "test_cancelled_canonical_config_starts_no_import": 1,
+      "test_save_duplicate_topic_labels_route_by_original_id": 1,
+      "test_save_topic_dialog_cancel_or_invalid_selection_never_saves": 3,
+      "test_save_presentation_equivalent_topic_labels": 6,
+      "test_real_topic_save_labels_are_distinct_without_changing_names_or_routing": 6,
+      "test_main_close_waits_for_save_all_and_only_retries_after_durable_success": 1,
+      "test_failed_save_all_cancels_main_close_without_shutting_down_workers": 1,
+      "test_frame_progress_retains_durable_success_after_late_cancel": 1,
+      "test_frame_progress_keeps_real_failure_after_cancel_request": 1,
+      "test_old_library_job_callback_cannot_touch_new_window_state": 1,
+      "test_progress_start_failure_does_not_cancel_actual_publication": 1,
+      "test_progress_completion_observer_failure_preserves_actual_publication": 2,
+      "test_progress_failure_observer_cannot_hide_actual_service_error": 2,
+      "test_progress_binding_failure_runs_operation_once_without_masking_result": 4
+    },
+    "all_original_137_assertion_or_raises_lines_in_original_order": true,
+    "old_decorators_and_function_names_exact": true,
+    "changed_existing_cases": 1,
+    "new_cases": 0,
+    "product_modules_changed": 0,
+    "shared_test_helpers_changed": 0,
+    "whole600_and_every_workflow_budget": "UNCHANGED",
+    "native_wx_claim": "NONE; this remains an explicitly headless protocol test.",
+    "source_installed_selection": "The same complete73-case module remains selected by current sync, trusted-client and main workflows."
+  },
+  "consumer_closure": {
+    "independently_read": [
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "git_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "selector_lines": [
+          {
+            "line": 54,
+            "text": "python -m pytest -q -rs --junitxml=sync-ci-results/source.xml tests/sync tests/ui/test_portable_sync.py tests/ui/test_desktop_handlers.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py --import-mode=importlib"
+          },
+          {
+            "line": 59,
+            "text": "python scripts/ci_check.py --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py 2>&1 | Tee-Object sync-ci-results/strict-incremental.txt"
+          },
+          {
+            "line": 64,
+            "text": "python -I -B scripts/ci_check.py --installed --jobs 3 tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/ui/test_incremental_backup_dialog.py tests/sync/test_service_commit_boundaries.py tests/sync/test_service.py tests/sync/test_vault.py tests/ui/test_desktop_handlers.py 2>&1 | Tee-Object sync-ci-results/strict-installed-recovery.txt"
+          }
+        ],
+        "raw_preimage_pin": false
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "selector_lines": [
+          {
+            "line": 85,
+            "text": "tests/ui/test_desktop_handlers.py \\"
+          }
+        ],
+        "raw_preimage_pin": false
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "git_blob": "520813fd93876684285345eb1d01f85f15a76d71",
+        "selector_lines": [
+          {
+            "line": 233,
+            "text": "'tests/ui/test_desktop_handlers.py'"
+          },
+          {
+            "line": 639,
+            "text": "'tests/ui/test_desktop_handlers.py',"
+          },
+          {
+            "line": 1770,
+            "text": "tests/ui/test_desktop_handlers.py \\"
+          }
+        ],
+        "raw_preimage_pin": false
+      }
+    ],
+    "additional_scan": "Root105-text and Progress109-text scans independently report no raw e25b pin or named-function consumer and exactly these three whole-module consumers.",
+    "workflow_edits_required": false,
+    "expected_count_changes": 0
+  },
+  "verification": {
+    "four_unique_forward_and_full_inverse_operations": true,
+    "git_blob_exact_readback": true,
+    "unchanged_product_source": true,
+    "executed_runtime": "NOT_RUN",
+    "refs_mutated": false
+  },
+  "peer": {
+    "progress_completion": "PENDING independent actual timer/API and consumer closure peer"
+  },
+  "qualification": "The candidate repairs a proven missing fixture protocol without stubbing out the current product timer. It does not convert predecessor failures into PASS, establish native wx behavior, grant update consent, or replace current exact-source reruns."
+}

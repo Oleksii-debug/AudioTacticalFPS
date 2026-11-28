@@ -1,0 +1,138 @@
+{
+  "schema": "carr.menu-timer-fixture-root-review.v1",
+  "status": "REVIEWED_SOURCE_ACTUAL_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "20a922fddbd86871d7c2674130aae2017c0385f3",
+  "parent_tree": "ad13d16e4c790d2d6e23701d9564b3106fe778f1",
+  "previous_pr_head": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "live_change": {
+    "path": "carr-library/tests/ui/test_desktop_handlers.py",
+    "before": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+    "after": "10309073197506e11e2d1b6e4cd38135a00bad09"
+  },
+  "rationale": "The existing headless menu fixture lacks the native timer protocol newly reached through the real trust-action installer. Supply only the missing finite wx/host test protocol, retaining the real installer and callbacks.",
+  "review": [
+    "The timer records its exact owner, starts and Stop; no real periodic thread or wx.App is manufactured.",
+    "Stable GetId represents the real host identity. Unconfigured trust_controller=None exercises the actual no-authority tick branch; executor.submit remains untouched.",
+    "Repeated real menu installation must retain one existing timer and one60000ms start.",
+    "A child destroy event is forwarded without stopping the owner timer. The owner destroy event stops its timer and is forwarded.",
+    "All existing assertions, imports cleanup, command/menu composition, keyboard identities and item bindings remain."
+  ],
+  "assertions": {
+    "before": 137,
+    "retained": 137,
+    "after": 142,
+    "additional_mock_callback_assertions": true
+  },
+  "inventory": {
+    "cases": 73,
+    "functions": 46,
+    "unchanged": true
+  },
+  "consumers": [
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "sha": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+      "lines": [
+        54,
+        59,
+        64
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "sha": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+      "lines": [
+        85
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+      "lines": [
+        233,
+        639,
+        1770
+      ]
+    }
+  ],
+  "source_evidence": {
+    "menu_test": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+    "timer": "9e6b540500888590122f19b6c2820e3b02f453e7"
+  },
+  "closed_failures": {
+    "main": "67826cc51780935314ec3dc77eab9db855d7f4d3",
+    "trusted": "1cb6937b237367678b5884f31373b6a22928279f",
+    "sync": "08c0a5dd62faf634cd145de43ee4923bb8b4af84",
+    "audio_known_corrections": "f2c95122628a17ff4db555bd9ea5f7ab889ed2bb"
+  },
+  "packaged_python": {
+    "members": 409,
+    "changed": 0,
+    "equals_X_Y_VF": true
+  },
+  "independent_scan": {
+    "texts": 105,
+    "pins": 824,
+    "origins": 58,
+    "ordered_test_maps": 115,
+    "errors": [],
+    "missing": []
+  },
+  "staged_voice_integration": {
+    "commit": "20a922fddbd86871d7c2674130aae2017c0385f3",
+    "manifest": "0be73278b3e9696b4ea724e1845a71440c0e9bd1",
+    "fixture": "acf471e32963dc62eb1332b16ec76749a6e2acbe",
+    "workflow": "a1931ccd71f29b6c055dd6bd5a10acd84f0e5cd1",
+    "prior_assertions_retained": 61,
+    "focused_run": 46191584003,
+    "focus_source_stays_VF": true
+  },
+  "actual_scope": "The seven existing PR workflows will run the resulting head; focused HTTPS/V3 stay Y and voice stays VF because neither changed fixture alters their selected source except the already focused voice correction.",
+  "local_execution": "NOT_RUN",
+  "actual_execution": "NOT_RUN",
+  "merge": false,
+  "release": false,
+  "component": "17f23c8b6fdf918dc79517fc48faec6fca675f66",
+  "peer": {
+    "sha": "efd3766bbf555dde6b2f50ba165c617f92236afe",
+    "status": "ACCEPTED_STATIC_NOT_RUN"
+  },
+  "operations": [
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "after": "10309073197506e11e2d1b6e4cd38135a00bad09",
+      "operations": 4,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "observed_at_utc": "2026-11-28 21:38:16 UTC",
+  "cumulative_from_Y": [
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "before": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "after": "acf471e32963dc62eb1332b16ec76749a6e2acbe",
+      "operations": 1,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "before": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "after": "a1931ccd71f29b6c055dd6bd5a10acd84f0e5cd1",
+      "operations": 1,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "after": "10309073197506e11e2d1b6e4cd38135a00bad09",
+      "operations": 4,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ]
+}
