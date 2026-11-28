@@ -6,7 +6,7 @@ unchanged existing calibre_conversion_acceptance.qualify performs all eight
 real reading conversions. The calling gate supplies the fixed acquired
 runtime and read-back outbound rules; this script downloads nothing.
 """
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from hashlib import sha1, sha256
 import argparse
 import importlib
@@ -158,6 +158,108 @@ REQUIRED_CHECKS = ["source_modules_before","loaded_modules_before","runtime_inpu
 WORKER_BOOTSTRAP = ("import sys,runpy; sys.path[:0]=sys.argv[1:]; "
                     "runpy.run_module('carr_library.ingest.worker',run_name='__main__')")
 
+# CI observation only: execute the same isolated installed worker through its
+# current owner. For these fixed public/synthetic CI inputs only, retain at most
+# 16 KiB from each existing native diagnostic stream before its normal close.
+# Read positions are restored; no native command, result, timeout or budget is
+# replaced. Also retain the bounded ordinary worker exception and exact observed
+# bootstrap identity. Final qualification still requires an uninstrumented run.
+WORKER_TRACE_PREFIX = 'CARR_CALIBRE_WORKER_TRACE '
+WORKER_TRACE_BOOTSTRAP = r"""import sys,runpy,os,json,pathlib,hashlib
+sys.path[:0]=sys.argv[1:]
+_worker=os.path.normcase(os.path.abspath(os.path.join(sys.argv[1],'carr_library','ingest','worker.py')))
+_calibre=os.path.normcase(os.path.abspath(os.path.join(sys.argv[1],'carr_library','conversion','calibre.py')))
+_prefix='CARR_CALIBRE_WORKER_TRACE '
+_emitted=False
+_native_emitted=False
+def _emit(value):
+    try:
+        bound=98304 if value.get('kind')=='native_failure' else 16384
+        raw=json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(',',':'))
+        while len(raw.encode('ascii'))>bound and value.get('frames'):
+            value['frames'].pop(0)
+            value['frames_omitted']=value.get('frames_omitted',0)+1
+            raw=json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(',',':'))
+        if len(raw.encode('ascii'))>bound:
+            raw=json.dumps(dict(schema='carr-calibre-worker-observation/1',
+                kind='observation_error',message='The CI observation exceeded its fixed event bound.'))
+        sys.stderr.write(_prefix+raw+'\n')
+        sys.stderr.flush()
+    except Exception:
+        # Observation must not replace the current product result or exception.
+        pass
+def _stream(stream):
+    size=os.fstat(stream.fileno()).st_size
+    position=stream.tell()
+    try:
+        stream.seek(0)
+        raw=stream.read(16384)
+    finally:
+        stream.seek(position)
+    return dict(bytes=size,retained_bytes=len(raw),complete=len(raw)==size,
+        encoding='hex',raw_hex=raw.hex(),retained_sha256=hashlib.sha256(raw).hexdigest())
+def _observe(frame,event,arg):
+    global _emitted,_native_emitted
+    if frame.f_code.co_name not in ('main','_run'):
+        return None
+    location=os.path.normcase(os.path.abspath(frame.f_code.co_filename))
+    native=frame.f_code.co_name=='_run' and location==_calibre
+    worker=frame.f_code.co_name=='main' and location==_worker
+    if not (native or worker):
+        return None
+    frame.f_trace_lines=False
+    try:
+        if native and event=='exception' and not _native_emitted:
+            process=frame.f_locals.get('process')
+            code=getattr(process,'returncode',None)
+            if type(code) is int and code!=0:
+                _native_emitted=True
+                args=getattr(process,'args',())
+                if type(args) not in (list,tuple) or any(type(item) is not str for item in args):
+                    raise TypeError('The observed native command is not an explicit string argument list.')
+                _emit(dict(schema='carr-calibre-worker-observation/1',
+                    kind='native_failure',adapter=_calibre,line=frame.f_lineno,
+                    returncode=code,arguments=[item[:512] for item in args[:16]],
+                    arguments_complete=len(args)<=16 and all(len(item)<=512 for item in args),
+                    cwd=str(frame.f_locals.get('stage'))[:512],
+                    stdout=_stream(frame.f_locals['stdout']),
+                    stderr=_stream(frame.f_locals['stderr'])))
+        if worker and event=='exception' and not _emitted:
+            _emitted=True
+            kind,error,current=arg
+            frames=[]
+            omitted=0
+            scanned=0
+            while current is not None and scanned<128:
+                selected=current.tb_frame
+                local={}
+                for key in ('path','stage','root','directory','selected','ancestor','live','output'):
+                    value=selected.f_locals.get(key)
+                    if type(value) in (str,int,bool) or isinstance(value,pathlib.Path):
+                        local[key]=str(value)[:512] if isinstance(value,(str,pathlib.Path)) else value
+                if len(frames)==24:
+                    frames.pop(0)
+                    omitted+=1
+                frames.append(dict(file=selected.f_code.co_filename[-1024:],
+                    function=selected.f_code.co_name[:128],line=current.tb_lineno,locals=local))
+                current=current.tb_next
+                scanned+=1
+            _emit(dict(schema='carr-calibre-worker-observation/1',kind='exception',
+                error_type=kind.__name__[:128],message=str(error)[:2000],
+                frames=frames,frames_omitted=omitted,trace_truncated=current is not None))
+    except Exception as error:
+        _emit(dict(schema='carr-calibre-worker-observation/1',kind='observation_error',
+            error_type=type(error).__name__[:128],message=str(error)[:2000]))
+    return _observe
+_emit(dict(schema='carr-calibre-worker-observation/1',kind='ready',
+    worker=_worker,native_adapter=_calibre))
+sys.settrace(_observe)
+try:
+    runpy.run_module('carr_library.ingest.worker',run_name='__main__')
+finally:
+    sys.settrace(None)
+"""
+
 def require(value, message):
     if not value:
         raise AssertionError(message)
@@ -267,22 +369,79 @@ class ObservedJobs:
             external = [keywords.get(name) for name in ('stdin_file', 'stdout', 'stderr')]
             source = keywords.get('stdin_file')
             request = getattr(source, 'name', None)
-            row = dict(process=process, phase=observer.phase, args=tuple(args),
+            requested = tuple(args)
+            executed = requested
+            if observer.phase == 'calibre_eight':
+                require(len(requested) in (8, 9)
+                        and requested[:7] == (sys.executable, '-I', '-B', '-X', 'utf8',
+                                             '-c', WORKER_BOOTSTRAP),
+                        'The observed conversion did not request the current fixed bootstrap.')
+                executed = (*requested[:6], WORKER_TRACE_BOOTSTRAP, *requested[7:])
+            row = dict(process=process, phase=observer.phase, args=executed,
+                       requested_args=requested, error_stream=keywords.get('stderr'),
+                       worker_trace=None,
                        streams=[stream for stream in external if hasattr(stream, 'closed')],
                        request_parent=Path(request).parent if type(request) is str else None,
                        constructed=False)
             observer.rows.append(row)
-            observer.original(process, args, *positional, **keywords)
+            observer.original(process, executed, *positional, **keywords)
             row['constructed'] = True
             row['streams'] += [stream for stream in
                                (process.stdin, process.stdout, process.stderr)
                                if hasattr(stream, 'closed')]
-        self.patch = patch.object(self.job_class, '__init__', initialize)
-        self.patch.__enter__()
+        from carr_library.ingest import worker
+        original_stop = worker._stop
+        def stop(process):
+            result = original_stop(process)
+            # The real owner has settled, while _invoke still owns its streams.
+            # Read only its existing bounded diagnostics; restore the position.
+            for row in observer.rows:
+                if (row['process'] is process and row['phase'] == 'calibre_eight'
+                        and row['worker_trace'] is None):
+                    try:
+                        observer.capture_worker_trace(row)
+                    except Exception as error:
+                        row['worker_trace'] = dict(observation_error=type(error).__name__,
+                            message=str(error)[:2000])
+            return result
+        self.patch = ExitStack()
+        self.patch.enter_context(patch.object(self.job_class, '__init__', initialize))
+        self.patch.enter_context(patch.object(worker, '_stop', stop))
         return self
 
     def __exit__(self, *exc):
         return self.patch.__exit__(*exc)
+
+    @staticmethod
+    def capture_worker_trace(row):
+        stream = row['error_stream']
+        require(stream is not None and not stream.closed,
+                'The current worker diagnostic stream closed before observation.')
+        size = os.fstat(stream.fileno()).st_size
+        position = stream.tell()
+        try:
+            stream.seek(max(0, size - 128 * 1024))
+            raw = stream.read(128 * 1024)
+        finally:
+            stream.seek(position)
+        events = []
+        prefix = WORKER_TRACE_PREFIX.encode('ascii')
+        for line in raw.splitlines():
+            if line.startswith(prefix):
+                require(len(line) <= len(prefix) + 98304,
+                        'The child observation exceeds its declared event bound.')
+                value = json.loads(line[len(prefix):])
+                require(type(value) is dict
+                        and value.get('schema') == 'carr-calibre-worker-observation/1'
+                        and value.get('kind') in ('ready', 'native_failure', 'exception', 'observation_error')
+                        and len(events) < 4,
+                        'The child emitted an invalid or excessive observation.')
+                events.append(value)
+        row['worker_trace'] = dict(
+            bootstrap_sha256=sha256(WORKER_TRACE_BOOTSTRAP.encode('utf-8')).hexdigest(),
+            requested_bootstrap_sha256=sha256(WORKER_BOOTSTRAP.encode('utf-8')).hexdigest(),
+            stderr_bytes=size, retained_bytes=len(raw), tail_truncated=size > len(raw),
+            events=events)
 
     @staticmethod
     def settled(row):
@@ -314,7 +473,8 @@ class ObservedJobs:
                      actual_job_and_process_handles_closed=self.settled(row),
                      diagnostic_streams_closed=all(stream.closed for stream in row['streams']),
                      request_directory_removed=(not os.path.lexists(row['request_parent'])
-                         if row['request_parent'] is not None else None))
+                         if row['request_parent'] is not None else None),
+                     worker_trace=row['worker_trace'])
                 for row in self.rows]
 
 
@@ -570,8 +730,15 @@ def qualify(args, report):
                 if (package_root.parent / 'bootstrap/vendor/cairn_extractors/hasher.py').is_file():
                     roots.append(str(package_root.parent))
                 for row in observer.rows[previous:]:
-                    require(row['args'] == (sys.executable, '-I', '-B', '-X', 'utf8',
+                    require(row['requested_args'] == (sys.executable, '-I', '-B', '-X', 'utf8',
                             '-c', WORKER_BOOTSTRAP, *roots)
+                            and row['args'] == (sys.executable, '-I', '-B', '-X', 'utf8',
+                            '-c', WORKER_TRACE_BOOTSTRAP, *roots)
+                            and row['worker_trace'] is not None
+                            and row['worker_trace']['events'] == [dict(
+                                schema='carr-calibre-worker-observation/1', kind='ready',
+                                worker=os.path.normcase(str(package_root / 'carr_library/ingest/worker.py')),
+                                native_adapter=os.path.normcase(str(package_root / 'carr_library/conversion/calibre.py')))]
                             and row['request_parent'] is not None
                             and not os.path.lexists(row['request_parent']),
                             'An actual conversion owner or removed request directory differs.')
