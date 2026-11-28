@@ -261,3 +261,95 @@ def test_invalid_source_tree_is_rejected_before_native_loading(tmp_path, monkeyp
     assert report['status'] == 'FAIL'
     assert report['failed_component'] == 'installation manifest'
     assert not events
+
+
+def word_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'][native_checks.WORD_WHEEL] = native_checks.WORD_SHA256
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def test_full_word_client_import_uses_sealed_pin_without_querying_word(tmp_path, monkeypatch):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Installation queried or started Microsoft Word.')
+
+    def load(name):
+        if name == 'comtypes':
+            events.append(name)
+            return SimpleNamespace(__version__='1.5.0')
+        if name == 'comtypes.client':
+            events.append(name)
+            return SimpleNamespace(GetActiveObject=forbidden, CreateObject=forbidden)
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-2:] == ['comtypes', 'comtypes.client']
+    assert report['word'] == {'status': 'PASS', 'version': '1.5.0',
+                               'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}
+    assert report['checks'][-1] == 'Word COM client import'
+
+
+@pytest.mark.parametrize('kind', ['changed-hash', 'foreign-version', 'case-alias', 'duplicate-wheel'])
+def test_unreviewed_word_wheel_refuses_before_com_import(tmp_path, monkeypatch, kind):
+    manifest = word_bundle(tmp_path)
+    if kind == 'changed-hash':
+        manifest['files'][native_checks.WORD_WHEEL] = 'f' * 64
+    elif kind == 'foreign-version':
+        del manifest['files'][native_checks.WORD_WHEEL]
+        manifest['files']['wheelhouse/comtypes-9.0-py3-none-any.whl'] = native_checks.WORD_SHA256
+    elif kind == 'case-alias':
+        del manifest['files'][native_checks.WORD_WHEEL]
+        manifest['files'][native_checks.WORD_WHEEL.replace('comtypes', 'COMTYPES')] = native_checks.WORD_SHA256
+    else:
+        manifest['files']['wheelhouse/comtypes-1.4.0-py3-none-any.whl'] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['word']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Word COM client import'
+    assert not any(name in events for name in ('comtypes', 'comtypes.client'))
+    assert report['word']['application'] == report['word']['user_document'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('kind', ['missing-runtime', 'wrong-version', 'missing-client'])
+def test_full_word_import_failure_never_becomes_installation_ready(tmp_path, monkeypatch, kind):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+
+    def load(name):
+        if name == 'comtypes':
+            events.append(name)
+            if kind == 'missing-runtime':
+                raise ImportError('The admitted COM client is absent.')
+            return SimpleNamespace(__version__='9.0' if kind == 'wrong-version' else '1.5.0')
+        if name == 'comtypes.client':
+            events.append(name)
+            raise ImportError('The admitted COM client entrypoint is absent.')
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['word']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Word COM client import'
+    assert ('comtypes.client' in events) is (kind == 'missing-client')
+    assert report['word']['application'] == report['word']['user_document'] == 'NOT_RUN'
+
+
+def test_included_word_remains_unexecuted_if_an_earlier_native_dependency_fails(tmp_path, monkeypatch):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['word']['status'] == 'NOT_RUN'
+    assert 'comtypes' not in events and 'comtypes.client' not in events

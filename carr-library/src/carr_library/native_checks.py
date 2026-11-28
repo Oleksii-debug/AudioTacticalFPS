@@ -19,6 +19,8 @@ import sys
 
 MAX_MANIFEST = 8 * 1024 * 1024
 MAX_FILES = 50000
+WORD_WHEEL = 'wheelhouse/comtypes-1.5.0-py3-none-any.whl'
+WORD_SHA256 = 'c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5'
 TARGET = 'Windows x64 / CPython 3.11'
 NATIVE_MODULES = (
     ('wx desktop extension', 'wx._core'),
@@ -88,13 +90,18 @@ def check_native_dependencies(bundle_root):
     report = {'status': 'FAIL', 'platform': sys.platform, 'machine': platform.machine(),
               'python': platform.python_version(), 'windows_execution': 'NOT_RUN',
               'native_gui': 'NOT_RUN', 'windows_nvda': 'NOT_RUN', 'checks': [],
-              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'}}
+              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},
+              'word': {'status': 'NOT_INCLUDED', 'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}}
     component = 'installation manifest'
     _runtime_handle = None
     try:
         root = Path(bundle_root).absolute()
         manifest = _manifest(root)
         report['bundle_target'] = manifest['target']
+        word_wheels = [name for name in manifest['files']
+                       if name.casefold().startswith('wheelhouse/comtypes-')]
+        if word_wheels:
+            report['word']['status'] = 'NOT_RUN'
         for name, flag in (('semantic', 'bundled_model'), ('ocr', 'bundled_ocr')):
             if manifest[flag]:
                 report[name]['status'] = 'NOT_RUN'
@@ -106,6 +113,19 @@ def check_native_dependencies(bundle_root):
         for component, module in NATIVE_MODULES:
             import_module(module)
             report['checks'].append(component)
+        if word_wheels:
+            report['word']['status'] = 'FAIL'
+            component = 'Word COM client import'
+            if word_wheels != [WORD_WHEEL] or manifest['files'][WORD_WHEEL] != WORD_SHA256:
+                raise ValueError('The Word client differs from its sealed reviewed wheel.')
+            client = import_module('comtypes')
+            if getattr(client, '__version__', None) != '1.5.0':
+                raise ValueError('The installed Word client version differs from its sealed wheel.')
+            # Import only. Bootstrap never queries, starts or attaches to Word.
+            import_module('comtypes.client')
+            report['checks'].append(component)
+            report['word'] = {'status': 'PASS', 'version': '1.5.0',
+                              'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}
         if manifest['bundled_model']:
             report['semantic']['status'] = 'FAIL'
             component = 'ONNX Runtime offline initialization'

@@ -469,11 +469,30 @@ For the complete private installation, attach the verified native runtime with
 The application verifies and activates that separate DLL directory before
 loading wxPython or ONNX Runtime, preserving the original Python runtime files.
 
-To include semantic search, resolve/download `windows-semantic-cp311.lock`
-instead and pass `--model-dir` and `--model-manifest` to the bundler. It applies
-the application's pinned model verifier both before and after copying the
-model; the model's nine original files remain unchanged. Its Apache 2.0 license
-is included beside the model directory.
+The FULL Windows profile uses `packaging/windows-semantic-cp311.lock` and
+`packaging/windows-semantic-sbom.cdx.json`. Its 54 dependency pins include
+`comtypes==1.5.0` for the live Word bridge. Download all 54 wheels into a fresh
+wheelhouse with the same target and `--require-hashes` options shown above,
+then pass that complete lock and `--sbom` to the existing bundler. The reviewed
+Word wheel and its original MIT notice are sealed with the other dependencies.
+The existing bootstrap installs the complete `install.lock` once into its new
+private environment; do not add packages to an already installed environment.
+
+Selecting the separately verified spelling wheel adds one component: the FULL
+acceptance package has 55 runtime SBOM components and 56 wheel files, including
+the application wheel. The core lock still contains 17 dependencies, and the
+trusted maintenance profile still contains 20. Neither profile implicitly adds
+the Word client.
+
+For semantic search, also pass `--model-dir` and `--model-manifest` to the
+bundler. It applies the application's pinned model verifier both before and
+after copying the model; the model's nine original files remain unchanged.
+Its Apache 2.0 license is included beside the model directory.
+
+Installation checks import the Word COM client without querying or starting
+Word or opening a document. Microsoft Word and its licence remain external.
+See [WORD_BRIDGE.md](WORD_BRIDGE.md) for the held-document approval boundary and
+the difference between packaging checks and actual Office qualification.
 To include portable OCR, pass `--ocr-dir prepared/ocr` and
 `--ocr-source-archive prepared/ocr-corresponding-source.tar`. The runtime has
 its own `ocr-manifest.json`; the bundler verifies every runtime file before and
