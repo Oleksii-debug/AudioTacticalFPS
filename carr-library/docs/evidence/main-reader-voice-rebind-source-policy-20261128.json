@@ -1,0 +1,876 @@
+{
+  "schema": "carr.main-reader-voice-rebind-source-policy/1",
+  "status": "SOURCE_PREPARED_ACTUAL_HOST_COLLECTION_NOT_YET_AVAILABLE",
+  "base": {
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+    "retained_leaf_blobs": 2206
+  },
+  "scope": {
+    "added_paths": [
+      "carr-library/docs/validation/main_reader_voice_rebind_transform_20261128.js",
+      "carr-library/docs/evidence/main-reader-voice-rebind-source-policy-20261128.json"
+    ],
+    "modified_paths": [],
+    "application_changes": false,
+    "test_changes": false,
+    "census_changes": false,
+    "main_or_other_workflow_changes": false,
+    "refs_changed": false,
+    "runs_launched": false
+  },
+  "helper": {
+    "path": "carr-library/docs/validation/main_reader_voice_rebind_transform_20261128.js",
+    "git_blob": "0bdd24604933d845f85c9017b0ba00b6b2364f06",
+    "bytes": 83053,
+    "sha256": "f4594f7ea23ef1f0bc49bbe6cefc81b0e96de37e572d3fab54403c2737bed7a2",
+    "entrypoints": [
+      "inspectBaseline",
+      "checkHistoricalProjection",
+      "rebindReader",
+      "describe"
+    ],
+    "execution_model": "Pure JavaScript expression returning functions; no imports, I/O, process, network or tool calls."
+  },
+  "immutable_input_origins": [
+    {
+      "path": "carr-library/scripts/main_artifact_reader.py",
+      "blob": "ab4a1dccb0b23e143598997cd28cdb072144b9ea",
+      "sha256": "fb792af3ac55e88b0e41864cf73c68e04ecf518a1eac63c2a208b16551ae40cc",
+      "origin_commit": "3647a4f275f6d55a0d9e65c47e8b15583c0f3cbd"
+    },
+    {
+      "path": "carr-library/scripts/main_artifact_reader.canonical.json",
+      "blob": "2e4479057f073ea1ff8457b5fa9fa692128318a1",
+      "sha256": "4615cb089f7131110c545b00fa8ce9f893f7dfdc06d481b7ff13ac8967829c9e",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/scripts/main_artifact_reader.precanonical.json",
+      "blob": "6194de9dd6c0a388d95ac0cf66458e0022b4d58b",
+      "sha256": "239fd3b8eea67a3b6a8fa6057b0a091088771340ed55ef69399e918f3e75abb6",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_CANONICAL_20261128.json",
+      "blob": "4f4b6505bc627df48f8061b4a87f082201113814",
+      "sha256": "ae917e65c721afa363dcdb951b9f3ebb476fb2ae9e41526e6ee8cf0c35d8b718",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_PUBLIC_WHEEL_READ_CANONICAL_20261128.json",
+      "blob": "f5cb714a7b743e68001b05861d7040b3ac65cd1c",
+      "sha256": "6c55230b26fd522a1c4dd9f25c85ec73ec94e7053ca911a1ab10efbe6dfa00db",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/CANONICAL_MAIN_READER_DESIGN_20261128.json",
+      "blob": "3cb8171817d0a1b6495d63763654a50d956b4d01",
+      "sha256": "59fc73d7a72f7b4f5bcb3e30b7495ddec1e028e768a0dd715b3a69b7ddbf1d35",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_014B_20261128.json",
+      "blob": "b7331b436522c93d103560f27722f3e356338ea3",
+      "sha256": "3dc33e35b53426626df1960c2faaf64565e7c7f6e67b6ea16aa54ff54c1e58b0",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_C31_20261128.json",
+      "blob": "3169b604ccb218eff67423bdb5e79d97daf04c86",
+      "sha256": "ad84a68828a80f5079dd16a2b21088cd4786ef72fa40c75499aaa6386af403e2",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_F77_20261128.json",
+      "blob": "fb893a801f6f008b64136c021bb6ceee779a87f2",
+      "sha256": "742ca4f1cb1c2bcd72a660370ba1c2ac10a3297d57fb588e3cbe91e335cf6ae2",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/validation/FINAL_MAIN_PUBLIC_WHEEL_READ_POST_C31_20261128.json",
+      "blob": "721e7c8485677b79fbbed23f40bc3b66046b2027",
+      "sha256": "1a52cd6a017356da35f5de7f580704d05b9d7ed97c31de7372884edc09a62b53",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/scripts/main_artifact_reader.014b.json",
+      "blob": "c7862ffc86b82dd544b0574375ae22c350cb790e",
+      "sha256": "a70ca7b50d82a14cf4616fa3b73ea4d589fdb8e5eb96441d87cae226a4e97492",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/scripts/main_artifact_reader.c31.json",
+      "blob": "85388ec1f08a4e475bc15030df24ef23588c4117",
+      "sha256": "a2190e4875a54de2547836a9b58cdb5dba920c1b94c9579f06660d0dc5a5ebfb",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/scripts/main_artifact_reader.f77.json",
+      "blob": "27ca2bc6233a6c222f4ff1cc49cde9753e4b95eb",
+      "sha256": "8be43729889e67c6805eb8cdcf548e630d09052a2f4c329d8782d16f40751029",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": ".github/workflows/carr-main-reader-self-check.yml",
+      "blob": "cc21d54e5fe9ce8f7aef9c3c3a41d63f45f53ab6",
+      "sha256": "58d0ba8f47e3bdb6f4e9fd654dabbb0cdab4fde4e6c64086fa9f7339bc8e0356",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": ".github/workflows/carr-main-artifact-reader.yml",
+      "blob": "d6979b46575c977d7fb8d79bc01970100b1a8b2a",
+      "sha256": "9395baa99e66157c576a0f8e2352654e507f541e19457218187b816bab93bc83",
+      "origin_commit": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-final-selected-census-20261128.json",
+      "blob": "c5b731bcfefcba4ad00e93492284867fec59e9d5",
+      "sha256": "bceb5b1d38e91aaeece09e5b4c5f73181c34073e66d252ecc7e420b8b84004f0",
+      "origin_commit": "4442517145c6752d275f3efc319ad56c351309e3"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-module-functions-20261128.json",
+      "blob": "ed4a567ec3abfbc0ea2d18da96d4f569fa63597b",
+      "sha256": "3e60a5e550edcc03430b4f1676cb0a040cd64f00dd33e4c308faf3e4d32cd76e",
+      "origin_commit": "4442517145c6752d275f3efc319ad56c351309e3"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-qualified-functions-20261128.json",
+      "blob": "f5ee12da30c11784be7299e256f37e97edc39b90",
+      "sha256": "63512c873fc574b8a0ad31470f08cedf552cda8c7fd3f0ac7c049a8ccd604232",
+      "origin_commit": "4442517145c6752d275f3efc319ad56c351309e3"
+    },
+    {
+      "path": "carr-library/docs/evidence/canonical-complete-collection-reconciliation-20261128.json",
+      "blob": "a6fb1ff1919377da845188f93f5a25be215e97be",
+      "sha256": "3f6c77d65946ba7b77ea3da19174b621b3b1c5ef9a443023d930abf5df08d5bc",
+      "origin_commit": "4442517145c6752d275f3efc319ad56c351309e3"
+    },
+    {
+      "path": "carr-library/scripts/v3_acceptance_oracles.json",
+      "blob": "9c5fa99a716803ecf7925b3a2df30a3d26f7087d",
+      "sha256": "cf0a82a024ce03195fbe7d70182e9419001b39ad2f70e0ad4a5d22b07192cc11",
+      "origin_commit": "4442517145c6752d275f3efc319ad56c351309e3"
+    }
+  ],
+  "predecessor_helper": {
+    "commit": "8d8b0becaf00b9b3fab3824a33be8a9e2ad498a7",
+    "path": "carr-library/docs/validation/main_reader_rebind_transform_20261128.js",
+    "git_blob": "62fd2719146a707b9632c87fa6fcfb9976a67498",
+    "retained_unchanged": true,
+    "utility_bodies_reused_byte_exact": true
+  },
+  "reader_source": {
+    "commit": "3647a4f275f6d55a0d9e65c47e8b15583c0f3cbd",
+    "reader_blob": "ab4a1dccb0b23e143598997cd28cdb072144b9ea",
+    "reader_sha256": "fb792af3ac55e88b0e41864cf73c68e04ecf518a1eac63c2a208b16551ae40cc",
+    "proof_path": "carr-library/docs/validation/MAIN_READER_NATIVE_VOICE_EXTENSION_20261128.json",
+    "proof_blob": "c4af08d3f3ca3e0d4f657c162e1ba313bb2d4ae4",
+    "proof_sha256": "40fd6377b7344bcee126f9e84fda47454fc306086b045a0543f3401341a1546c",
+    "controls": {
+      "retained_negative": 76,
+      "retained_positive": 15,
+      "new_negative": 27,
+      "new_positive": 2,
+      "total_negative": 103,
+      "total_positive": 17
+    }
+  },
+  "current_source_policy": {
+    "reviewed_workflow_component": "2f11edbd5501980647fcb934d792938da621a98c",
+    "closed_source_binding_count": 32,
+    "retained_current_bindings": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "2122f7a0d126e22bd420966968e01c3279476406",
+        "sha256": "60f08a02d03651c757f16677c56c2ec13347c39173795d2e25d80c59e70a51b7"
+      },
+      {
+        "path": "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_20261127.json",
+        "blob": "955081bda0d4a47d8eff6200a010943da7bd0cf2",
+        "sha256": "3bc923d20fe3848c0615313dac6ff20b25062b0fa3b8f0010f11c35f7646e188"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "blob": "b08ff89f27de3406aa1a54999fb555f0d3d6206d",
+        "sha256": "54abb433e9462a361afbda02d1a630bfee211130cfc9d9c618d71808749de56e"
+      },
+      {
+        "path": "carr-library/packaging/probe_standard_update_windows.py",
+        "blob": "3ac3401e48e937c78142e8d296cb408f32df0429",
+        "sha256": "103c1eff3fa1e6d18dedf0dd588c3024eaef4e79f320a1cf9d9a16c9995cb44e"
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "blob": "bba3d0cda29b475d51347434d832af9187840547",
+        "sha256": "fbac5259cba4dc89269d114482f2f0af8ae464ecac84e2505860263f64375d85"
+      },
+      {
+        "path": "carr-library/packaging/spellcheck-sbom.json",
+        "blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+        "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016"
+      },
+      {
+        "path": "carr-library/packaging/spellcheck.lock",
+        "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+        "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da"
+      },
+      {
+        "path": "carr-library/packaging/windows-integrated-cp311.lock",
+        "blob": "d2ced1652d80b33680a7247ca1afa47fd271d8f4",
+        "sha256": "12d587307f4ca4ebfadc881726ee9f0710b2f58af797fdebd5d4a732cc803edd"
+      },
+      {
+        "path": "carr-library/packaging/windows-integrated-sbom.cdx.json",
+        "blob": "6b6b40dfa5689d3b9a9f2229a36adee29c0ead5a",
+        "sha256": "a8e0dd50c3eeb598c6b33f00057aea9fed4749367b434796be57813eac9e6a79"
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "blob": "fbd760b50129533fc3a42e9a0ad88d34c662c68c",
+        "sha256": "c0c05f0eddb51964c9346b1eaa8457f684c1350ac5a1f5c18f314d6a5058fbc4"
+      },
+      {
+        "path": "carr-library/scripts/assistant_interactive_acceptance_oracle.json",
+        "blob": "5dd9328ec9cac5b2d00de3ea38328ddc36b87617",
+        "sha256": "4f416bb58d7931a9c2d2d9042a40fea5c35867c8418cc93eed5925f5cb7fe261"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "05c0b40b54085965ed8cae8741138a6631e1d659",
+        "sha256": "5347df4870f859e33a5d0d6938d493b4e19d53613926fc302d9992026fc003cc"
+      },
+      {
+        "path": "carr-library/scripts/ci_standard_installer.ps1",
+        "blob": "f1c00bcdb02b520316d2d9832f0ce4ce61bd2905",
+        "sha256": "4f3a33aee06fd2d471f710ee6ed6db57623a2db6fcd644c2c25a4a643e4304d1"
+      },
+      {
+        "path": "carr-library/scripts/ci_standard_update.ps1",
+        "blob": "0c949fa71eb4e3ebc9e542a42f7f4334347f9e5b",
+        "sha256": "0fd46978c914302545533b9d6faa708475f4830b77b9112fa15f6d9ab224fa7a"
+      },
+      {
+        "path": "carr-library/scripts/ci_watchdog.py",
+        "blob": "10482b73dca31ab90796f4c2c2dcc105c20c9969",
+        "sha256": "e02be6a6c3406bdf1d9d4c24673363894d03a1ee7948b3b77d6b20fcc2bfc057"
+      },
+      {
+        "path": "carr-library/scripts/current_source_binding.json",
+        "blob": "18d33e57f6a8916f62ac7cbfd93ec4ea045ce612",
+        "sha256": "2a9262c87131f8a14d39bb5620b0d9a589480b28d7e2187260d1e3326441c4ae"
+      },
+      {
+        "path": "carr-library/scripts/current_source_binding.py",
+        "blob": "88f7f89a900c4f317e85e64fcc3e8ada8255d1cb",
+        "sha256": "1ee4eb2f0620625a41cbb92d2e8ab9607dc1c7f8865db1cacda3aafc96806f91"
+      },
+      {
+        "path": "carr-library/scripts/local_translation_acceptance.py",
+        "blob": "a8b9da58abd0692b4c2d6cfcb93639fe63a7eee9",
+        "sha256": "7c40cb00b44c1c7d9e4bb2abc09ace5eaeebef3f5c355675a0fcb5a8de3b9a96"
+      },
+      {
+        "path": "carr-library/scripts/local_translation_oracles.json",
+        "blob": "1a47e740f1e02a76bc0b92751ccf597d67adfbe7",
+        "sha256": "7f593b89512bb298c145bbfc92da83e5d58272120907b4adaab586850b6a1ec8"
+      },
+      {
+        "path": "carr-library/scripts/qualify_reader_appearance.py",
+        "blob": "ddb136cfe174c4a92b381c14e1d3ce28b93fd0e9",
+        "sha256": "e4a50794feea26348efccc0ef59ce1bc5cd818eff005236f005571a4d680c042"
+      },
+      {
+        "path": "carr-library/scripts/qualify_standard_library.py",
+        "blob": "47e868ebfd69cab27a395cda436a4eece1c60643",
+        "sha256": "2d27dfb2266e8ddccc530066be985e61d267695f48ff32acdae8a87ed9b219a0"
+      },
+      {
+        "path": "carr-library/scripts/r7_native_gate.py",
+        "blob": "29e75a6415eb914894e9aec62b87b315ccb97f16",
+        "sha256": "45fc302646b0c6c4e6fa0783fabe6fafcecf43477360da137286c81af6353a5e"
+      },
+      {
+        "path": "carr-library/scripts/r7_native_oracles.json",
+        "blob": "41ef518188776ad2624b0945f339f50a43bf44a3",
+        "sha256": "0810b01b5b6952a59c634f38fce9c00997fadbbcacc6455bd8e00a7a32fee6ba"
+      },
+      {
+        "path": "carr-library/scripts/reader_appearance_acceptance_oracle.json",
+        "blob": "a63625ec4911c9258927fff5dd8f32e7efe9f665",
+        "sha256": "b9fa9c2723147856c443e46471af52a66541baf549419ec997503017a7bb302f"
+      },
+      {
+        "path": "carr-library/scripts/reader_interactive_native_gate.py",
+        "blob": "7e415972d50ae4851934e60e585b739add6242e4",
+        "sha256": "4d2a23ea94e0fb5c14c3ddf987eaf258cc77e8f4a6f8d913fa485f115dfdac2b"
+      },
+      {
+        "path": "carr-library/scripts/repack_spellcheck.py",
+        "blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+        "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d"
+      },
+      {
+        "path": "carr-library/scripts/standard_qualification_shell_acceptance.py",
+        "blob": "ec240ce21e39f261a09bf4403179be894c548e8d",
+        "sha256": "102db305ff704b743f696aad77df7b4d23ba8328dc310b710dff9b443b083d54"
+      },
+      {
+        "path": "carr-library/scripts/translation_scope_acceptance.py",
+        "blob": "60d841da5b74fde0ee8491899c12aa516b461851",
+        "sha256": "a27bcea6d5570cab5764828c861c033e75e8906d397b3daed1794add82aa3f82"
+      },
+      {
+        "path": "carr-library/scripts/translation_scope_oracles.json",
+        "blob": "2f2f032e4e3b8d3263e1a7bec1e5fe731bfab9d2",
+        "sha256": "d3a99994e83ccf97eb0dd7228fbfd189a8b98b2be29bafda915acb0abb10b046"
+      },
+      {
+        "path": "carr-library/scripts/v3_acceptance_oracles.json",
+        "blob": "9c5fa99a716803ecf7925b3a2df30a3d26f7087d",
+        "sha256": "cf0a82a024ce03195fbe7d70182e9419001b39ad2f70e0ad4a5d22b07192cc11"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+        "blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+        "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_local_planning.py",
+        "blob": "052f67e286ad8fd6eef5ca3274575dd6c177e9ab",
+        "sha256": "b4bacd663fc19e945db6b6f1fddff758b1993f7310e673357755ab84482dace7"
+      }
+    ],
+    "additional_reviewed_changes": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+        "sha256": "2e64fd9c4dcf12b7e81488208cbc8e1b6518281be20c9fc748a26f67b99e74e8"
+      },
+      {
+        "path": "carr-library/scripts/current_source_binding.json",
+        "blob": "6c7ea56dd5b8728d7bd0edffe78501531d4cee62",
+        "sha256": "d1d61616fc14b66169aa064ed9850a5346b6f3a85fb2b125657eb7c8adfdfaba"
+      }
+    ],
+    "voice_producer": {
+      "producer_path": "carr-library/scripts/voice_profiles_native.py",
+      "producer_blob": "02bb6cec713221f2dc372a98310c1c0294d81954",
+      "producer_sha256": "7eaca388582c82298e4b3e3e581a779cff4b19e12750e2cf9ae8bef41f63124b",
+      "step_name": "Exercise installed native voice-reference consent and package controls",
+      "raw_member": "voice-profiles-native.txt",
+      "proof_member": "voice-profiles-native-proof.json",
+      "max_raw_bytes": 4194304,
+      "checks": [
+        "installed exact source: carr_library.ui.voice_profiles",
+        "installed exact source: carr_library.audio.voice_references",
+        "canonical desktop opens",
+        "voice-profile menu uses the canonical desktop",
+        "native voice dialog finishes its background reference list",
+        "native notebook exposes both complete workflows",
+        "opening has no reference or package side effects",
+        "consent and protected-input choices start unasserted",
+        "native editable controls and actions have accessible names",
+        "unreviewed actions remain disabled",
+        "reference name receives native focus",
+        "OS injects native Tab",
+        "Tab reaches the speaker field",
+        "package workflow action receives native focus",
+        "readmission remains a separate disabled native action",
+        "idle close settles the owned dialog session"
+      ],
+      "report": {
+        "schema": "carr.voice-profiles-native/1",
+        "status": "PASS",
+        "check_count": 16,
+        "named_editable_controls": 17,
+        "named_actions": 21,
+        "installed_package": true,
+        "actual_native_focus": true,
+        "actual_tab_key": true,
+        "nvda": "NOT_RUN",
+        "recording": "NOT_RUN",
+        "playback": "NOT_RUN",
+        "inference": "NOT_RUN",
+        "cloning_quality": "NOT_QUALIFIED"
+      }
+    },
+    "source_candidate_targets": "ALL_NULL"
+  },
+  "collection_policy": {
+    "allowed_source_snapshots": [
+      {
+        "commit": "0b99f4e72b7e352757cdeaffecc49e431f0f336e",
+        "tree": "1c36b54a23f07baf1db17f738a8fb70a1b97e228"
+      },
+      {
+        "commit": "07a2d947ce6bea8c845da998b7561a0c84cc6b24",
+        "tree": "b80032b3b5e13da25e3269170e218f45f65693b8"
+      }
+    ],
+    "plan": {
+      "path": "carr-library/scripts/integration_collection_plan.json",
+      "blob": "fb89351723589f8932e8bce2e8f2fa6ffa8d047a",
+      "sha256": "755170bc6347672ff20c79bf3d1350521e520cc4dc2aae089fcba500954347e0",
+      "bytes": 61813
+    },
+    "required_selectors": [
+      "tests/audio/test_voice_references.py",
+      "tests/storage/test_voice_reference_backup.py",
+      "tests/audio/test_voice_package_maintenance.py",
+      "tests/ui/test_voice_profiles.py",
+      "tests/e2e/test_voice_profiles_cli.py",
+      "tests/audio/test_dordiai_discovery.py",
+      "tests/audio/test_engine_profiles.py",
+      "tests/ui/test_engine_settings.py",
+      "tests/audio/test_engines.py",
+      "tests/storage/test_library_backup.py",
+      "tests/storage/test_backup_boundary.py",
+      "tests/storage/test_backup_content_revalidation.py",
+      "tests/storage/test_backup_recovery_and_verify.py",
+      "tests/storage/test_optional_backup_roots.py",
+      "tests/storage/test_recording_backup.py"
+    ],
+    "unchanged_dependents": [
+      "tests/audio/test_engine_profiles.py",
+      "tests/ui/test_engine_settings.py",
+      "tests/audio/test_engines.py",
+      "tests/storage/test_library_backup.py",
+      "tests/storage/test_backup_boundary.py",
+      "tests/storage/test_backup_content_revalidation.py",
+      "tests/storage/test_backup_recovery_and_verify.py",
+      "tests/storage/test_optional_backup_roots.py",
+      "tests/storage/test_recording_backup.py"
+    ],
+    "tracked_pytest_files": 667,
+    "retained_collected_modules": 662,
+    "exact_new_modules": [
+      {
+        "module": "tests.audio.test_voice_references",
+        "path": "tests/audio/test_voice_references.py",
+        "blob": "a84cdc3b82c23b0fdebf6c93a80f95c9471bd2fb",
+        "functions": {
+          "test_reference_preparation_copies_and_measures_actual_pcm_without_running_an_engine": 2,
+          "test_reference_preparation_requires_explicit_current_closed_consent": 11,
+          "test_reference_preparation_refuses_invalid_or_unbounded_pcm": 4,
+          "test_reference_preparation_refuses_cancelled_or_changed_source_before_publication": 2,
+          "test_existing_recording_receipt_is_verified_and_bound_by_its_actual_raw_hash": 1,
+          "test_reference_remeasurement_is_read_only_and_reports_selected_criteria": 1,
+          "test_missing_selected_use_denies_package_use_without_falling_back": 2,
+          "test_expiry_is_inclusive_and_the_held_authorization_stops_at_the_exact_boundary": 1,
+          "test_renewal_invalidates_the_old_snapshot_and_does_not_mint_runtime_admission": 1,
+          "test_bound_mutation_denies_old_machine_admission_before_publishing_portable_json": 3,
+          "test_failure_to_invalidate_machine_admission_prevents_portable_consent_rewrite": 1,
+          "test_explicit_same_package_version_switch_updates_only_the_reviewed_host_binding": 1,
+          "test_bound_revocation_is_pending_and_requires_the_exact_confirmed_owner_receipt": 2,
+          "test_unbound_reference_can_revoke_and_delete_only_its_owned_copy_and_statement": 1,
+          "test_failed_pcm_deletion_retains_pending_state_and_retries_without_reviving_consent": 1,
+          "test_outer_lock_release_failure_preserves_the_last_durable_reference_result": 4,
+          "test_binding_context_preserves_the_committed_document_if_later_owner_or_release_fails": 2,
+          "test_post_publication_verification_failure_preserves_the_saved_consent_receipt": 1,
+          "test_a_held_consent_refuses_concurrent_revocation_until_its_existing_use_finishes": 1,
+          "test_grouped_read_authorizations_share_one_lock_but_validate_each_exact_snapshot": 1,
+          "test_group_does_not_hide_corrupt_pcm_metadata_or_cancellation_as_a_denied_voice": 3,
+          "test_hardlinked_retained_reference_data_is_refused": 2,
+          "test_preparation_checks_existing_typed_inventory_before_another_copy": 2,
+          "test_namespace_enumeration_stops_at_the_finite_limit_before_sorting": 1,
+          "test_reference_child_enumeration_refuses_the_third_entry_without_full_materialization": 1,
+          "test_foreign_root_identity_and_unissued_authorization_are_refused": 1,
+          "test_failed_authorization_entry_cannot_be_reused_as_an_active_token": 1,
+          "test_explicit_preview_uses_the_current_player_and_closes_before_releasing_owned_pcm": 4,
+          "test_preview_cancel_is_observed_and_closes_the_same_player": 1,
+          "test_preview_refuses_changed_private_copy_before_any_player_can_start": 1,
+          "test_preview_pending_cleanup_retains_the_exact_input_and_consent_lock_until_owner_settles": 1,
+          "test_recording_receipt_teardown_preserves_a_prepared_result_on_control_signal": 2,
+          "test_reference_publication_receipt_requires_the_same_owned_stage_directory": 3,
+          "test_authorization_teardown_preserves_the_original_signal_and_committed_binding": 2
+        },
+        "qualified_functions": {
+          "tests.audio.test_voice_references": {
+            "test_reference_preparation_copies_and_measures_actual_pcm_without_running_an_engine": 2,
+            "test_reference_preparation_requires_explicit_current_closed_consent": 11,
+            "test_reference_preparation_refuses_invalid_or_unbounded_pcm": 4,
+            "test_reference_preparation_refuses_cancelled_or_changed_source_before_publication": 2,
+            "test_existing_recording_receipt_is_verified_and_bound_by_its_actual_raw_hash": 1,
+            "test_reference_remeasurement_is_read_only_and_reports_selected_criteria": 1,
+            "test_missing_selected_use_denies_package_use_without_falling_back": 2,
+            "test_expiry_is_inclusive_and_the_held_authorization_stops_at_the_exact_boundary": 1,
+            "test_renewal_invalidates_the_old_snapshot_and_does_not_mint_runtime_admission": 1,
+            "test_bound_mutation_denies_old_machine_admission_before_publishing_portable_json": 3,
+            "test_failure_to_invalidate_machine_admission_prevents_portable_consent_rewrite": 1,
+            "test_explicit_same_package_version_switch_updates_only_the_reviewed_host_binding": 1,
+            "test_bound_revocation_is_pending_and_requires_the_exact_confirmed_owner_receipt": 2,
+            "test_unbound_reference_can_revoke_and_delete_only_its_owned_copy_and_statement": 1,
+            "test_failed_pcm_deletion_retains_pending_state_and_retries_without_reviving_consent": 1,
+            "test_outer_lock_release_failure_preserves_the_last_durable_reference_result": 4,
+            "test_binding_context_preserves_the_committed_document_if_later_owner_or_release_fails": 2,
+            "test_post_publication_verification_failure_preserves_the_saved_consent_receipt": 1,
+            "test_a_held_consent_refuses_concurrent_revocation_until_its_existing_use_finishes": 1,
+            "test_grouped_read_authorizations_share_one_lock_but_validate_each_exact_snapshot": 1,
+            "test_group_does_not_hide_corrupt_pcm_metadata_or_cancellation_as_a_denied_voice": 3,
+            "test_hardlinked_retained_reference_data_is_refused": 2,
+            "test_preparation_checks_existing_typed_inventory_before_another_copy": 2,
+            "test_namespace_enumeration_stops_at_the_finite_limit_before_sorting": 1,
+            "test_reference_child_enumeration_refuses_the_third_entry_without_full_materialization": 1,
+            "test_foreign_root_identity_and_unissued_authorization_are_refused": 1,
+            "test_failed_authorization_entry_cannot_be_reused_as_an_active_token": 1,
+            "test_explicit_preview_uses_the_current_player_and_closes_before_releasing_owned_pcm": 4,
+            "test_preview_cancel_is_observed_and_closes_the_same_player": 1,
+            "test_preview_refuses_changed_private_copy_before_any_player_can_start": 1,
+            "test_preview_pending_cleanup_retains_the_exact_input_and_consent_lock_until_owner_settles": 1,
+            "test_recording_receipt_teardown_preserves_a_prepared_result_on_control_signal": 2,
+            "test_reference_publication_receipt_requires_the_same_owned_stage_directory": 3,
+            "test_authorization_teardown_preserves_the_original_signal_and_committed_binding": 2
+          }
+        }
+      },
+      {
+        "module": "tests.storage.test_voice_reference_backup",
+        "path": "tests/storage/test_voice_reference_backup.py",
+        "blob": "60380135287cf4ef3417886db7caff443b63511a",
+        "functions": {
+          "test_actual_backup_restore_and_rebackup_preserve_only_passive_reference_state": 4,
+          "test_old_backup_cannot_overwrite_the_same_existing_revoked_library": 1,
+          "test_current_authorization_lock_refuses_snapshot_until_the_same_use_has_ended": 1,
+          "test_unknown_or_damaged_reference_state_is_refused_by_complete_backup": 6,
+          "test_rehashed_outer_archive_does_not_authorize_pcm_that_breaks_its_retained_reference_receipt": 1,
+          "test_reference_changes_after_copy_abort_before_snapshot_publication": 1,
+          "test_unreadable_reference_namespace_is_not_silently_omitted": 1,
+          "test_interrupted_reference_stage_requires_explicit_review_before_backup": 1,
+          "test_typed_backup_path_admits_neither_runtime_authority_nor_foreign_paths": 5
+        },
+        "qualified_functions": {
+          "tests.storage.test_voice_reference_backup": {
+            "test_actual_backup_restore_and_rebackup_preserve_only_passive_reference_state": 4,
+            "test_old_backup_cannot_overwrite_the_same_existing_revoked_library": 1,
+            "test_current_authorization_lock_refuses_snapshot_until_the_same_use_has_ended": 1,
+            "test_unknown_or_damaged_reference_state_is_refused_by_complete_backup": 6,
+            "test_rehashed_outer_archive_does_not_authorize_pcm_that_breaks_its_retained_reference_receipt": 1,
+            "test_reference_changes_after_copy_abort_before_snapshot_publication": 1,
+            "test_unreadable_reference_namespace_is_not_silently_omitted": 1,
+            "test_interrupted_reference_stage_requires_explicit_review_before_backup": 1,
+            "test_typed_backup_path_admits_neither_runtime_authority_nor_foreign_paths": 5
+          }
+        }
+      },
+      {
+        "module": "tests.audio.test_voice_package_maintenance",
+        "path": "tests/audio/test_voice_package_maintenance.py",
+        "blob": "6fbeda92db1fd64a7dee999cbbb5622ab73faf91",
+        "functions": {
+          "test_inspection_verifies_selected_archive_without_minting_admission": 1,
+          "test_install_disables_every_direct_route_until_explicit_complete_readmission": 1,
+          "test_readmission_requires_both_exact_reviewed_identities": 2,
+          "test_nonpackage_change_blocks_retry_and_manifest_proposal": 1,
+          "test_failed_owner_response_retains_disabled_state_and_actual_observed_files": 1,
+          "test_original_manifest_and_same_profile_survive_publication_then_registry_failure": 1,
+          "test_registry_commit_before_final_admission_remains_pending_and_retryable": 1,
+          "test_version_switch_reuses_exact_owner_id_and_explicit_current_consent": 1,
+          "test_one_runtime_package_id_cannot_be_taken_by_another_reference": 1,
+          "test_managed_voice_is_filtered_without_legacy_fallback_but_other_voice_remains": 5,
+          "test_old_granted_document_replay_does_not_restore_invalidated_local_epoch": 1,
+          "test_another_library_registration_and_direct_manifest_share_current_consent_guard": 1,
+          "test_corrupt_consent_is_not_silently_filtered_as_a_denial": 1,
+          "test_pending_native_cleanup_keeps_runtime_and_consent_scopes_owned": 1,
+          "test_same_thread_nested_runtime_calls_do_not_release_the_outer_lock": 1,
+          "test_revocation_completes_only_after_real_owner_deactivation_and_quiescence": 1,
+          "test_incomplete_delete_keeps_retry_identity_and_cannot_complete_revocation": 1,
+          "test_deleted_owner_index_response_can_be_reconciled_without_deleting_foreign_files": 1,
+          "test_fabricated_or_mutated_deactivation_receipts_cannot_revoke": 1,
+          "test_protected_transfer_uses_existing_authenticated_envelope_and_no_plaintext_fallback": 1,
+          "test_export_cannot_modify_runtime_or_managed_reference_state": 2,
+          "test_exact_source_digest_is_required_before_installation": 1,
+          "test_non_holos_package_identity_cannot_be_substituted_by_shape": 1,
+          "test_owner_code_pin_refuses_unreviewed_installed_implementation": 1,
+          "test_worker_rejects_unknown_requests_before_importing_an_owner": 1,
+          "test_exact_owner_api_install_activation_cleanup_and_export_dispatch": 1,
+          "test_cancellation_precedes_runtime_state_or_owner_execution": 1,
+          "test_confirmed_mutation_survives_outer_scope_cleanup_failure": 2,
+          "test_published_protected_export_retains_its_receipt_after_late_verification_failure": 1,
+          "test_committed_ready_state_survives_late_runtime_guard_release_failure": 1,
+          "test_busy_runtime_refuses_mutation_without_disabling_or_binding": 1,
+          "test_deleted_package_tombstone_prevents_legacy_fallback_even_without_machine_index": 1,
+          "test_cleanup_after_interrupted_readmission_retains_prior_proposal_and_can_be_reviewed": 1,
+          "test_pending_journal_cannot_substitute_another_same_directory_baseline": 1,
+          "test_pending_registry_cannot_select_an_unrecorded_manifest": 1,
+          "test_ready_publication_control_signal_retains_exact_committed_readmission": 2,
+          "test_reused_registry_rechecks_managed_consent_without_spawning_discovery": 2
+        },
+        "qualified_functions": {
+          "tests.audio.test_voice_package_maintenance": {
+            "test_inspection_verifies_selected_archive_without_minting_admission": 1,
+            "test_install_disables_every_direct_route_until_explicit_complete_readmission": 1,
+            "test_readmission_requires_both_exact_reviewed_identities": 2,
+            "test_nonpackage_change_blocks_retry_and_manifest_proposal": 1,
+            "test_failed_owner_response_retains_disabled_state_and_actual_observed_files": 1,
+            "test_original_manifest_and_same_profile_survive_publication_then_registry_failure": 1,
+            "test_registry_commit_before_final_admission_remains_pending_and_retryable": 1,
+            "test_version_switch_reuses_exact_owner_id_and_explicit_current_consent": 1,
+            "test_one_runtime_package_id_cannot_be_taken_by_another_reference": 1,
+            "test_managed_voice_is_filtered_without_legacy_fallback_but_other_voice_remains": 5,
+            "test_old_granted_document_replay_does_not_restore_invalidated_local_epoch": 1,
+            "test_another_library_registration_and_direct_manifest_share_current_consent_guard": 1,
+            "test_corrupt_consent_is_not_silently_filtered_as_a_denial": 1,
+            "test_pending_native_cleanup_keeps_runtime_and_consent_scopes_owned": 1,
+            "test_same_thread_nested_runtime_calls_do_not_release_the_outer_lock": 1,
+            "test_revocation_completes_only_after_real_owner_deactivation_and_quiescence": 1,
+            "test_incomplete_delete_keeps_retry_identity_and_cannot_complete_revocation": 1,
+            "test_deleted_owner_index_response_can_be_reconciled_without_deleting_foreign_files": 1,
+            "test_fabricated_or_mutated_deactivation_receipts_cannot_revoke": 1,
+            "test_protected_transfer_uses_existing_authenticated_envelope_and_no_plaintext_fallback": 1,
+            "test_export_cannot_modify_runtime_or_managed_reference_state": 2,
+            "test_exact_source_digest_is_required_before_installation": 1,
+            "test_non_holos_package_identity_cannot_be_substituted_by_shape": 1,
+            "test_owner_code_pin_refuses_unreviewed_installed_implementation": 1,
+            "test_worker_rejects_unknown_requests_before_importing_an_owner": 1,
+            "test_exact_owner_api_install_activation_cleanup_and_export_dispatch": 1,
+            "test_cancellation_precedes_runtime_state_or_owner_execution": 1,
+            "test_confirmed_mutation_survives_outer_scope_cleanup_failure": 2,
+            "test_published_protected_export_retains_its_receipt_after_late_verification_failure": 1,
+            "test_committed_ready_state_survives_late_runtime_guard_release_failure": 1,
+            "test_busy_runtime_refuses_mutation_without_disabling_or_binding": 1,
+            "test_deleted_package_tombstone_prevents_legacy_fallback_even_without_machine_index": 1,
+            "test_cleanup_after_interrupted_readmission_retains_prior_proposal_and_can_be_reviewed": 1,
+            "test_pending_journal_cannot_substitute_another_same_directory_baseline": 1,
+            "test_pending_registry_cannot_select_an_unrecorded_manifest": 1,
+            "test_ready_publication_control_signal_retains_exact_committed_readmission": 2,
+            "test_reused_registry_rechecks_managed_consent_without_spawning_discovery": 2
+          }
+        }
+      },
+      {
+        "module": "tests.ui.test_voice_profiles",
+        "path": "tests/ui/test_voice_profiles.py",
+        "blob": "45765f142c2a70329ae7fb4394a070b7653025f5",
+        "functions": {
+          "test_reference_change_clears_previous_consent_attestation_and_package_approvals": 1,
+          "test_profile_change_drops_old_package_inventory_and_readmission_authority": 1,
+          "test_missing_explicit_consent_choice_cannot_start_preparation": 4,
+          "test_recording_preparation_passes_verified_id_and_current_consent_to_owned_worker": 1,
+          "test_reference_preview_uses_held_service_identity_and_reports_unavailable_truthfully": 1,
+          "test_reference_recheck_binds_the_saved_document_and_keeps_measurement_only_status": 1,
+          "test_close_waits_for_reference_playback_and_cancellation_to_settle": 1,
+          "test_library_change_before_worker_refuses_old_reference_service": 1,
+          "test_install_uses_exact_inspected_source_and_reference_without_automatic_readmission": 1,
+          "test_inspection_for_a_different_runtime_cannot_install": 1,
+          "test_protected_install_prompts_again_and_never_puts_secret_in_status": 1,
+          "test_pending_revocation_routes_to_owner_deactivation_with_current_reference_revision": 1,
+          "test_readmission_is_separate_explicit_approval_of_both_exact_proposal_hashes": 2,
+          "test_missing_runtime_proposal_cannot_readmit": 1,
+          "test_delete_reference_needs_explicit_approval_and_does_not_delete_original_input": 1,
+          "test_package_deletion_confirmation_describes_all_owner_versions": 1,
+          "test_failed_mutation_does_not_report_readmission_or_delete_reference": 1,
+          "test_voice_profile_menu_is_semantic_idempotent_and_never_starts_runtime_on_install": 1,
+          "test_busy_application_cannot_open_another_voice_profile_worker": 1,
+          "test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms": 1,
+          "test_committed_reference_result_updates_current_revision_with_review_warning": 2,
+          "test_typed_committed_package_receipt_is_preserved_without_automatic_readmission": 1,
+          "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1,
+          "test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion": 2
+        },
+        "qualified_functions": {
+          "tests.ui.test_voice_profiles": {
+            "test_reference_change_clears_previous_consent_attestation_and_package_approvals": 1,
+            "test_profile_change_drops_old_package_inventory_and_readmission_authority": 1,
+            "test_missing_explicit_consent_choice_cannot_start_preparation": 4,
+            "test_recording_preparation_passes_verified_id_and_current_consent_to_owned_worker": 1,
+            "test_reference_preview_uses_held_service_identity_and_reports_unavailable_truthfully": 1,
+            "test_reference_recheck_binds_the_saved_document_and_keeps_measurement_only_status": 1,
+            "test_close_waits_for_reference_playback_and_cancellation_to_settle": 1,
+            "test_library_change_before_worker_refuses_old_reference_service": 1,
+            "test_install_uses_exact_inspected_source_and_reference_without_automatic_readmission": 1,
+            "test_inspection_for_a_different_runtime_cannot_install": 1,
+            "test_protected_install_prompts_again_and_never_puts_secret_in_status": 1,
+            "test_pending_revocation_routes_to_owner_deactivation_with_current_reference_revision": 1,
+            "test_readmission_is_separate_explicit_approval_of_both_exact_proposal_hashes": 2,
+            "test_missing_runtime_proposal_cannot_readmit": 1,
+            "test_delete_reference_needs_explicit_approval_and_does_not_delete_original_input": 1,
+            "test_package_deletion_confirmation_describes_all_owner_versions": 1,
+            "test_failed_mutation_does_not_report_readmission_or_delete_reference": 1,
+            "test_voice_profile_menu_is_semantic_idempotent_and_never_starts_runtime_on_install": 1,
+            "test_busy_application_cannot_open_another_voice_profile_worker": 1,
+            "test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms": 1,
+            "test_committed_reference_result_updates_current_revision_with_review_warning": 2,
+            "test_typed_committed_package_receipt_is_preserved_without_automatic_readmission": 1,
+            "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1,
+            "test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion": 2
+          }
+        }
+      },
+      {
+        "module": "tests.e2e.test_voice_profiles_cli",
+        "path": "tests/e2e/test_voice_profiles_cli.py",
+        "blob": "7fa8ec5de665385caef6cc8c9270b5c316c024ff",
+        "functions": {
+          "test_main_entrypoint_routes_voice_profiles_with_the_existing_trust_context": 1,
+          "test_reference_commands_route_current_identity_and_close_native_lifetime": 3,
+          "test_prepare_requires_current_attestation_and_explicit_measurements": 2,
+          "test_missing_attestation_fails_argument_parsing_before_native_or_service": 1,
+          "test_renewal_carries_new_assertion_and_exact_prior_document_hash": 1,
+          "test_revocation_records_explicit_reason_without_claiming_completion": 1,
+          "test_existing_version_commands_accept_one_exact_listed_identity": 3,
+          "test_install_requires_source_inspection_in_addition_to_package_identity": 1,
+          "test_protected_install_uses_reviewed_source_hash_and_private_prompt": 1,
+          "test_export_is_always_protected_and_confirms_the_private_secret": 1,
+          "test_mismatched_export_secret_never_reaches_package_store": 1,
+          "test_readmission_routes_both_exact_hashes_and_requires_approval_flag": 1,
+          "test_failed_or_cancelled_work_closes_native_and_does_not_expose_diagnostics": 3,
+          "test_committed_reference_receipt_survives_later_cleanup_failure": 1,
+          "test_real_cli_reference_roundtrip_preserves_original_and_requires_completed_revocation": 1,
+          "test_retained_cleanup_settles_before_cli_native_scope_closes": 1,
+          "test_interruption_preserves_observed_committed_dict_or_typed_receipt": 2,
+          "test_native_scope_close_failure_keeps_the_observed_mutation_receipt": 1,
+          "test_complete_runtime_review_above_old_four_mib_limit_round_trips_through_cli": 1
+        },
+        "qualified_functions": {
+          "tests.e2e.test_voice_profiles_cli": {
+            "test_main_entrypoint_routes_voice_profiles_with_the_existing_trust_context": 1,
+            "test_reference_commands_route_current_identity_and_close_native_lifetime": 3,
+            "test_prepare_requires_current_attestation_and_explicit_measurements": 2,
+            "test_missing_attestation_fails_argument_parsing_before_native_or_service": 1,
+            "test_renewal_carries_new_assertion_and_exact_prior_document_hash": 1,
+            "test_revocation_records_explicit_reason_without_claiming_completion": 1,
+            "test_existing_version_commands_accept_one_exact_listed_identity": 3,
+            "test_install_requires_source_inspection_in_addition_to_package_identity": 1,
+            "test_protected_install_uses_reviewed_source_hash_and_private_prompt": 1,
+            "test_export_is_always_protected_and_confirms_the_private_secret": 1,
+            "test_mismatched_export_secret_never_reaches_package_store": 1,
+            "test_readmission_routes_both_exact_hashes_and_requires_approval_flag": 1,
+            "test_failed_or_cancelled_work_closes_native_and_does_not_expose_diagnostics": 3,
+            "test_committed_reference_receipt_survives_later_cleanup_failure": 1,
+            "test_real_cli_reference_roundtrip_preserves_original_and_requires_completed_revocation": 1,
+            "test_retained_cleanup_settles_before_cli_native_scope_closes": 1,
+            "test_interruption_preserves_observed_committed_dict_or_typed_receipt": 2,
+            "test_native_scope_close_failure_keeps_the_observed_mutation_receipt": 1,
+            "test_complete_runtime_review_above_old_four_mib_limit_round_trips_through_cli": 1
+          }
+        }
+      }
+    ],
+    "unchanged_counter_test_changes": {
+      "tests/audio/test_dordiai_discovery.py": {
+        "before": "c3fcdf5cdf9e86f6e68cc1617168a7a3e1c6d95b",
+        "after": "2925f39b75d2d21f4339d9f9f7b8896eb9ed5855"
+      }
+    },
+    "declared_focused_population": {
+      "modules": 15,
+      "cases": 436,
+      "function_keys": 246,
+      "qualified_owners": 15
+    },
+    "declared_new_cases": 192,
+    "declared_new_function_keys": 123,
+    "actual_host_collection": "NOT_RUN_OR_READ",
+    "receipt_rule": "The six actual 444251 receipts remain verbatim. Append exactly one complete fifteen-row collection receipt with original raw-log and payload identities, completed job metadata, actual artifact API identities, and the real success/failure conclusion. Successful collection is independent of later body/native success.",
+    "required_evidence": "All fifteen collection rows must be successful, required, complete and inert. Exact function and qualified Counters, required count/summary, 667 test-file plan and provenance must agree. The original emitted JSONL strings are reconstructed and hashed from the full raw job log.",
+    "historical_outside_tracked_probes": [
+      "tests/ui/probe_advanced_query_builder.py",
+      "tests/ui/probe_catalog_insights_actions.py",
+      "tests/ui/probe_workspace_shell.py"
+    ],
+    "historical_corrections_and_advisories": "Retained verbatim; the equality of tracked and collected cardinalities does not erase their different path sets.",
+    "no_runtime_transfer": true
+  },
+  "input_contract": {
+    "schema": "carr.main-reader-voice-observed-rebind-input/1",
+    "reviewed_source": {
+      "commit": "ACTUAL_RETRIEVED_CURRENT_SOURCE_COMMIT",
+      "tree": "ACTUAL_RETRIEVED_CURRENT_SOURCE_TREE"
+    },
+    "tree_blobs": "Complete actual source Git leaf path-to-blob map, independently fetched by caller. Every tracked pytest path and every selected probe is checked against the fixed plan/history.",
+    "files": "Exactly 38 raw UTF-8 bodies: 32 current source bindings, four independently materialized actual census documents, the reviewed native producer and exact focused collection plan.",
+    "collections": "Exactly one object with receipt, rows, summary, raw_log and completed_job. Parsed rows/summary must equal the original strings in the full log. The receipt must already be retained in both actual census documents.",
+    "independently_retrieved_api_metadata": true,
+    "no_self_authentication_claim": "The pure helper checks closed identities and supplied actual bytes; it does not replace repository/API retrieval or independent review."
+  },
+  "output_contract": {
+    "paths": [
+      "carr-library/scripts/main_artifact_reader.py",
+      "carr-library/scripts/main_artifact_reader.canonical.json",
+      "carr-library/scripts/main_artifact_reader.precanonical.json",
+      "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_CANONICAL_20261128.json",
+      "carr-library/docs/validation/FINAL_MAIN_PUBLIC_WHEEL_READ_CANONICAL_20261128.json",
+      "carr-library/docs/validation/CANONICAL_MAIN_READER_DESIGN_20261128.json",
+      "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_014B_20261128.json",
+      "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_C31_20261128.json",
+      "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_POST_F77_20261128.json",
+      "carr-library/docs/validation/FINAL_MAIN_PUBLIC_WHEEL_READ_POST_C31_20261128.json",
+      "carr-library/scripts/main_artifact_reader.014b.json",
+      "carr-library/scripts/main_artifact_reader.c31.json",
+      "carr-library/scripts/main_artifact_reader.f77.json",
+      ".github/workflows/carr-main-reader-self-check.yml",
+      ".github/workflows/carr-main-artifact-reader.yml",
+      "carr-library/scripts/main_artifact_reader.json"
+    ],
+    "path_count": 16,
+    "mutable_paths": [
+      "carr-library/scripts/main_artifact_reader.py",
+      "carr-library/scripts/main_artifact_reader.canonical.json",
+      "carr-library/scripts/main_artifact_reader.json",
+      "carr-library/docs/validation/FINAL_MAIN_ARTIFACT_READ_PLAN_CANONICAL_20261128.json",
+      "carr-library/docs/validation/CANONICAL_MAIN_READER_DESIGN_20261128.json"
+    ],
+    "reader_literal_changes": [
+      "CANONICAL_REVIEWED_BINDINGS",
+      "CANONICAL_POPULATIONS",
+      "CANONICAL_CENSUS_SHA256",
+      "CANONICAL_COLLECTION_RECEIPTS",
+      "VOICE_PROFILES_MAIN_BINDING"
+    ],
+    "full_inverse": "Restore the exact null voice-workflow literal, then restore four original JSON literals: full 3647 reader bytes must reconstruct exactly.",
+    "outside_four_value_ranges_after_voice_literal_restoration_sha256": "aceee27bc741cb761b49d44c9c086e938f9b1bc97524927e0331236438b6dad4",
+    "config_activation": "voice_profiles_native=true is required for the exact new main pin. The 3647 parser refuses it for the historical 2122 main.",
+    "retained_parser_controls": {
+      "negative": 103,
+      "positive": 17,
+      "executed_for_rebound_reader": false
+    },
+    "retained_native_families": 21,
+    "new_native_members": [
+      "voice-profiles-native.txt",
+      "voice-profiles-native-proof.json"
+    ],
+    "native_scope": "Exact sixteen UI checks, seventeen named editable controls and twenty-one named actions; NVDA, recording, playback and inference NOT_RUN; cloning quality NOT_QUALIFIED.",
+    "bounds_unchanged": {
+      "archive_bytes": 8388608,
+      "members": 10000,
+      "expanded_bytes": 536870912,
+      "member_bytes": 4194304
+    },
+    "all_main_and_artifact_targets_null": true,
+    "no_census_written": true,
+    "immutable_historical_workflow_wheel_files_byte_exact": true
+  },
+  "verification": {
+    "performed": {
+      "projection": {
+        "status": "HISTORICAL_DATA_JS_CONSISTENCY_ONLY",
+        "source_unique": 13227,
+        "source_weighted": 14113,
+        "installed": 10327,
+        "source_selectors": 550,
+        "installed_selectors": 425,
+        "current_census_created": false,
+        "reader_or_application_executed": false
+      },
+      "missingActualRefused": true,
+      "sourceSyntax": "JavaScript evaluation only",
+      "pythonExecuted": false,
+      "actualHostCensusCreated": false,
+      "readerMaterializationCreated": false
+    },
+    "exact_plan_json_roundtrip": true,
+    "final_source_and_tree_pins_fetched": true,
+    "base_and_extended_census_transform_source_review": "The actual 444251 five-document input is independently pinned. Capacity's db089685 finite census helper is a separate reviewed producer; this helper only verifies and consumes its future actual output.",
+    "actual_host_input": "NOT_AVAILABLE",
+    "positive_rebind_materialization": "NOT_RUN",
+    "python_reader_execution": "NOT_RUN",
+    "parser_workflow": "Separate frozen 3647 run 46192104258 is queued; no result is inferred or imported.",
+    "archive_read": "NOT_RUN",
+    "application_execution": "NOT_RUN",
+    "full_platform": "NOT_QUALIFIED",
+    "source_peer_review": "PENDING"
+  }
+}
