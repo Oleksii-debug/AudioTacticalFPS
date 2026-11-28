@@ -1,6 +1,6 @@
 """Exact passive canonical queue data, without another playback runtime.
 
-Only published carr-playback-queue/1 fields are interpreted. Device identities,
+Only published carr-playback-queue/1 and /2 fields are interpreted. Device identities,
 controls and saved coordinates remain historical data until explicit migration.
 """
 from hashlib import sha256
@@ -17,6 +17,7 @@ from .jobs import file_identity, regular_file, verified_reader
 
 NAME = 'state/speech/playback-queue.json'
 SCHEMA = 'carr-playback-queue/1'
+SCHEMA_V2 = 'carr-playback-queue/2'
 ASSET = re.compile(r'state/studio/inputs/([0-9a-f]{64})\.audio\Z')
 MAX_ITEMS = 256
 MAX_FILE_BYTES = 4 * 1024**3
@@ -55,7 +56,7 @@ def validate_queue(value):
     """Pure bounded legacy schema check; never enumerate or open a device."""
     fields = {'schema', 'items', 'index', 'frame', 'volume', 'muted',
               'balance', 'skips', 'output'}
-    if (type(value) is not dict or set(value) != fields or value['schema'] != SCHEMA
+    if (type(value) is not dict or set(value) != fields or value['schema'] not in (SCHEMA, SCHEMA_V2)
             or type(value['items']) is not list or len(value['items']) > MAX_ITEMS
             or type(value['skips']) is not list or len(value['skips']) != 2):
         raise ValueError('Unsupported historical playback queue.')
@@ -91,10 +92,28 @@ def validate_queue(value):
     _number(value['balance'], -1, 1)
     if type(value['muted']) is not bool:
         raise ValueError('Invalid historical mute setting.')
+    limits = (.1, 600) if value['schema'] == SCHEMA else (1, 3600)
     for amount in value['skips']:
-        _number(amount, .1, 600)
+        _number(amount, *limits)
     output = value['output']
-    if output is not None:
+    if output is not None and value['schema'] == SCHEMA_V2:
+        if type(output) is not dict or set(output) != {
+                'index', 'endpoint_id', 'name', 'channels', 'manufacturer', 'product',
+                'driver_version', 'formats', 'support'}:
+            raise ValueError('Invalid version 2 historical output declaration.')
+        if (type(output['index']) is not int or not 0 <= output['index'] < 256
+                or type(output['endpoint_id']) is not str or not output['endpoint_id']
+                or '\x00' in output['endpoint_id']
+                or len(output['endpoint_id'].encode('utf-16-le')) > 8190
+                or type(output['name']) is not str or not output['name'].strip()
+                or len(output['name']) > 256 or '\x00' in output['name']
+                or type(output['channels']) is not int or not 1 <= output['channels'] <= 65535):
+            raise ValueError('Invalid passive version 2 endpoint identity.')
+        for key in ('manufacturer', 'product', 'driver_version', 'formats', 'support'):
+            if type(output[key]) is not int or not 0 <= output[key] <= 0xffffffff:
+                raise ValueError('Invalid passive version 2 endpoint capability.')
+        output = dict(output)
+    elif output is not None:
         if type(output) is not dict or set(output) != {
                 'index', 'name', 'interface', 'manufacturer', 'product', 'driver', 'channels'}:
             raise ValueError('Invalid historical output declaration.')
@@ -105,7 +124,7 @@ def validate_queue(value):
         _text(output['name'], 32)
         _text(output['interface'], 32768)
         output = dict(output)
-    return dict(schema=SCHEMA, items=rows, index=index, frame=frame,
+    return dict(schema=value['schema'], items=rows, index=index, frame=frame,
                 volume=value['volume'], muted=value['muted'], balance=value['balance'],
                 skips=list(value['skips']), output=output)
 

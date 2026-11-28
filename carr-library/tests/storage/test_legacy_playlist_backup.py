@@ -7,6 +7,8 @@ import wave
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp
 from carr_library.audio.legacy_playlist_state import (
     NAME, MAX_STATE_BYTES, decode_queue, validate_queue, validate_historical)
@@ -38,6 +40,7 @@ def _archive(tmp_path, *, width=2):
     create_backup(app, folder)
     metadata = json.loads((folder / 'manifest.json').read_bytes())
     assert metadata['version'] == 2
+    released_v5_snapshot(folder, metadata)
     selected = tmp_path / 'source.wav'
     with wave.open(str(selected), 'wb') as out:
         out.setnchannels(1)
@@ -269,3 +272,79 @@ def test_standalone_pcm_second_content_pass_remains_cancellable(tmp_path, monkey
         schema.verify_pcm(path, row, cancelled=cancelled)
     assert len(entries) == 3 and not active
     assert path.read_bytes() == before
+
+
+def _version2(value):
+    value = deepcopy(value)
+    value['schema'] = 'carr-playback-queue/2'
+    value['skips'] = [1, 3600]
+    value['output'] = dict(index=255, endpoint_id='released-passive-endpoint', name='Пристрій 😀',
+        channels=2, manufacturer=3, product=4, driver_version=5, formats=6, support=7)
+    return value
+
+
+def test_released_v2_queue_survives_real_full_restore_and_rebackup_passively(tmp_path, monkeypatch):
+    _app, source, manifest, queue, _ = _archive(tmp_path)
+    queue = _version2(queue)
+    saved = _raw(queue)
+    (source / NAME).write_bytes(saved)
+    entry = next(row for row in manifest['sidecars'] if row['filename'] == NAME)
+    entry.update(size_bytes=len(saved), sha256=sha256(saved).hexdigest())
+    pin = _seal(source, manifest)
+    original_pcm = (source / queue['items'][0]['filename']).read_bytes()
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Restoring historical queue data activated audio.')
+    with monkeypatch.context() as scoped:
+        scoped.setattr('carr_library.audio.player.WavePlayer', forbidden)
+        verify_backup(source, pin)
+        restored = restore_backup(source, tmp_path / 'restored-v2', pin)
+        archive = restored / DIRECTORY / pin
+        retained = archive / 'files' / sha256(NAME.encode()).hexdigest()
+        assert retained.read_bytes() == saved
+        assert not (restored / NAME).exists()
+        again = tmp_path / 'again-v2'
+        second_pin = create_backup(LibraryApp(restored), again)
+        verify_backup(again, second_pin)
+        final = restore_backup(again, tmp_path / 'final-v2', second_pin)
+    original_name = sha256(queue['items'][0]['filename'].encode()).hexdigest()
+    assert (final / DIRECTORY / pin / 'files' / original_name).read_bytes() == original_pcm
+    assert (final / DIRECTORY / pin / 'files' / retained.name).read_bytes() == saved
+    assert decode_queue(saved) == queue
+
+
+@pytest.mark.parametrize('damage', [
+    'old-fields', 'extra-endpoint', 'bool-index', 'large-index', 'empty-endpoint',
+    'large-endpoint', 'channels-zero', 'negative-capability', 'large-capability',
+    'old-small-skip', 'large-skip', 'bool-skip',
+])
+def test_released_v2_shape_cannot_be_confused_with_old_or_current_device_authority(tmp_path, damage):
+    _, _, _, old, _ = _archive(tmp_path)
+    value = _version2(old)
+    output = value['output']
+    if damage == 'old-fields':
+        value['output'] = old['output']
+    elif damage == 'extra-endpoint':
+        output['executable'] = 'must-not-run'
+    elif damage == 'bool-index':
+        output['index'] = True
+    elif damage == 'large-index':
+        output['index'] = 256
+    elif damage == 'empty-endpoint':
+        output['endpoint_id'] = ''
+    elif damage == 'large-endpoint':
+        output['endpoint_id'] = 'x' * 4096
+    elif damage == 'channels-zero':
+        output['channels'] = 0
+    elif damage == 'negative-capability':
+        output['support'] = -1
+    elif damage == 'large-capability':
+        output['formats'] = 2**32
+    elif damage == 'old-small-skip':
+        value['skips'] = [.1, 30]
+    elif damage == 'large-skip':
+        value['skips'] = [1, 3601]
+    else:
+        value['skips'] = [True, 30]
+    with pytest.raises(ValueError):
+        validate_queue(value)
+    assert validate_queue(old) == old
