@@ -28,7 +28,8 @@ def choices(fields, selected):
     parent = fields['parent'].GetValue().strip()
     if not source or not parent:
         raise ValueError('Choose the original audio and an existing export parent folder.')
-    name = _filename(fields['folder'].GetValue())
+    name = fields['folder'].GetValue()
+    _filename(name)
     try:
         mib = int(fields['work_mib'].GetValue())
         seconds = float(fields['timeout'].GetValue())

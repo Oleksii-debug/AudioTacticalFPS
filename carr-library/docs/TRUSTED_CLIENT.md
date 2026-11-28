@@ -25,7 +25,7 @@ only when trusted host code supplies configured clients.
 | Update | Real python-tuf verification of roles, signatures, version chains, expiry, target lengths/hashes | Independent bootstrap root/digest and product/channel/build policy |
 | Offline repository | Bounded local metadata/target fetcher without network or redirect fallback | Owner-produced signed repository and application bundle |
 | Installation | Bounded ZIP staging, existing installer verifier, full-library backup, program activation, health check and rollback recovery | External restart supervisor and real idle lease preventing new jobs |
-| Native UI | Named status/terms controls, explicit acceptance before import, background offline check/download | Actual production authority and activation supervisor remain unconfigured |
+| Native UI | Named status/terms controls, explicit permission acceptance, background signed check/download and reviewed Activate-and-close handoff | Owner-configured publisher, independent maintenance host and existing protected anchor |
 
 ## Permission format
 
@@ -180,9 +180,13 @@ of signed lengths: root 512 KB, timestamp 16 KiB, snapshot 2 MB, targets 5 MB.
 Root rotation is limited to 32 steps; this adapter does not enable delegations.
 
 Signed target custom fields are schema 1, kind `carr-application`, product,
-channel, version, increasing build, exact source commit, unchanged data schema
-and bounded notes. Wrong product/channel, rollback, unsupported migration and
-target changes after review are refused. Source commit is a publisher-signed
+channel, version, increasing build, exact source commit, a data schema matching
+the trusted client's policy, and bounded notes. Wrong product/channel,
+rollback, unsupported migration and target changes after review are refused.
+The specifically reviewed V6 external managed-maintenance host can separately
+accept an exact V5 library through its fixed descriptor migration plan; this
+does not loosen an old client's signed-target policy. See
+[the explicit managed transition](MANAGED_UPDATES.md#explicit-v5-to-v6-descriptor-migration). Source commit is a publisher-signed
 provenance assertion, not proof of reproducible compilation. Only the TUF
 download path produces `VerifiedPackage`; a bare path/checksum cannot
 accidentally construct verified approval. The receipt is bound to its exact
@@ -199,7 +203,10 @@ Extraction rejects links, traversal, Windows special/alternate-stream names,
 duplicate/case-aliased paths, file/directory collisions, encryption and injected
 virtual environments. Target bytes, entries, unpacked bytes, free disk and
 cancellation are bounded. Failed staging never becomes current. Verified
-downloads are reusable; partial byte-range download resume is not claimed.
+downloads are reusable. Explicit pause and resume retain bounded inert
+fragments bound to the reviewed source and release. Resuming rechecks that
+binding and the signed target; only a complete length/hash-verified target
+becomes `VerifiedPackage`. An incomplete fragment never authorizes activation.
 
 ## Installation transaction
 
@@ -234,11 +241,15 @@ lease until quiescence, before any rollback. The program-only adapter rejects a
 standard managed installation: its setup/repair ownership receipts must be
 updated by a reviewed managed-upgrade protocol, never by swapping just `app`.
 
-A production restart/idle supervisor is not implemented by this adoption.
-Independent root material, a real signed Windows bundle and its qualification
-are also still required before managed activation can be exposed. UI exposes
-working check/download, without an unimplemented activation button. Update
-server polling is absent; manual local checks are the implemented route.
+The normal installed Help flow includes explicit activation review and an
+ordinary application-close handoff to an independently configured maintenance
+host. It retains the actual application and launcher process identities and
+rechecks the complete host before the existing managed transaction starts.
+[Managed updates](MANAGED_UPDATES.md#installed-help-activation) documents the
+configuration and operator recovery path. The application does not provision
+that host, the protected anchor, independent root material or a publisher.
+Actual installed GUI acceptance is a separate native gate. Update-server
+polling is absent; configured local or HTTPS checks remain explicit.
 
 This transaction delegates backup and restoration to the current canonical
 complete-library backup. It does not introduce a competing journal, media

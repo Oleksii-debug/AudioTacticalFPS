@@ -186,7 +186,8 @@ def main(argv=None):
         print(__doc__)
         print('apply|recover --program PATH --data PATH --recovery PATH --configuration FILE '
               '--configuration-sha256 SHA256 --anchor-profile PROFILE --anchor-reference REFERENCE '
-              '[--package-sha256 SHA256] [--describe-host]')
+              '[--package-sha256 SHA256] [--describe-host] '
+              '[--data-migration v5-to-v6-page-descriptor]')
         return 0
     if os.name != 'nt' or not sys.flags.isolated:
         raise RuntimeError('Use a separate isolated Windows Python host for standard managed maintenance.')

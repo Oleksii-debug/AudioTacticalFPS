@@ -126,3 +126,19 @@ def test_logical_segment_and_scope(source):
     guard = printed_label_guard(identity.workspace, lambda *_: True, lambda *_: pytest.fail('not paginated'))
     assert guard(identity, Locator('logical_segment',1), digest(raw))
     assert not guard(replace(identity,workspace='workspace-b'), Locator('logical_segment',1), digest(raw))
+
+
+@pytest.mark.parametrize('boundary', ['label', 'text'])
+def test_cancellation_propagates_through_the_actual_historical_reader(source, tmp_path, boundary):
+    identity, _, raw, approval, text = source
+    cancellation = InterruptedError('Attestation cancelled.')
+    calls = []
+    def cancel(*_):
+        calls.append(boundary)
+        raise cancellation
+    guard = printed_label_guard(identity.workspace,
+        cancel if boundary == 'text' else text,
+        cancel if boundary == 'label' else lambda *_: approval)
+    with pytest.raises(InterruptedError) as caught:
+        read_citation(tmp_path, identity, approval.replacement, raw, guard)
+    assert caught.value is cancellation and calls == [boundary]

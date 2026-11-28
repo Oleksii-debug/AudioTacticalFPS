@@ -104,7 +104,7 @@ def git(*args):
 def source_inventory(expected):
     if not re.fullmatch('[0-9a-f]{40}', expected) or git('rev-parse', 'HEAD').decode().strip() != expected:
         raise RuntimeError('The native host checkout is not the exact selected caller commit.')
-    entries = git('ls-tree', '-r', '-z', expected).split(b'\0')
+    entries = git('ls-tree', '-r', '-z', '--full-tree', expected).split(b'\0')
     result = {}
     for record in entries:
         if not record:

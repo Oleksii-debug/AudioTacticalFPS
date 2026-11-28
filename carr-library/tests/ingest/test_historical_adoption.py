@@ -92,13 +92,25 @@ def fixture_backup(tmp_path, *, batch=False, current_receipt=False, large_field=
     manifest = json.loads((backup / "manifest.json").read_bytes())
     released_v5_snapshot(backup, manifest)
     pending = manifest["pending"]
-    assert pending["version"] == 1 and manifest["sidecars"] == []
-    # Current complete backups place their (empty here) sidecar tree under a
-    # dedicated directory. The released common-v4 envelope placed sidecars at
-    # its root, so remove only that actually empty authored fixture directory.
+    assert pending["version"] == 1
+    # Retain every genuine sidecar while converting the current dedicated tree
+    # to the released root-relative envelope. The actual committed worker also
+    # saves its current resource policy; its bytes remain passive evidence.
     sidecar_root = backup / "sidecars"
-    assert sidecar_root.is_dir() and not tuple(sidecar_root.iterdir())
-    sidecar_root.rmdir()
+    sidecar_bytes = bytes_map(sidecar_root)
+    assert set(sidecar_bytes) == ({"state/operations/resources.json"} if current_receipt else set())
+    assert set(sidecar_bytes) == {entry["path"] for entry in manifest["sidecars"]}
+    historical_sidecars = []
+    for entry in manifest["sidecars"]:
+        raw = sidecar_bytes[entry["path"]]
+        assert len(raw) == entry["size_bytes"] and sha256(raw).hexdigest() == entry["sha256"]
+        destination = backup / entry["path"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        (sidecar_root / entry["path"]).rename(destination)
+        historical_sidecars.append(dict(filename=entry["path"],
+            size_bytes=entry["size_bytes"], sha256=entry["sha256"]))
+    assert not bytes_map(sidecar_root)
+    shutil.rmtree(sidecar_root)
     request = dict(version=2, request_id=request_id, data_dir=str(app.root),
         workspace=workspace, source=str(path), metadata=metadata, config=asdict(Config()),
         state="pending", asset_sha256=asset.digest, job=job,
@@ -139,14 +151,15 @@ def fixture_backup(tmp_path, *, batch=False, current_receipt=False, large_field=
     # authored here; every declared hash below binds real bytes.
     historical_manifest = {key: manifest[key] for key in (
         "kind", "schema_version", "schema_fingerprint", "database", "assets")}
-    historical_manifest.update(version=4, sidecars=[], generated_audio_included=False, pending=pending)
+    historical_manifest.update(version=4, sidecars=historical_sidecars,
+                               generated_audio_included=False, pending=pending)
     checksum = digest_manifest(backup, historical_manifest)
     assert app.close_search()
     return SimpleNamespace(app=app, workspace=workspace, path=path, backup=backup, checksum=checksum,
         manifest=historical_manifest, old_request=request, record=record, name=name,
         row_id=row_identity, request_id=request_id, job=job, asset=asset.digest,
         metadata=metadata, fields=tuple(fields),
-        external=(path, other) if current_receipt else (path,))
+        external=(path, other) if current_receipt else (path,), sidecar_bytes=sidecar_bytes)
 
 
 def restored_fixture(tmp_path, **options):
@@ -160,6 +173,8 @@ def restored_fixture(tmp_path, **options):
     archive = root / DIRECTORY / value.checksum
     assert (archive / "manifest.json").read_bytes() == (value.backup / "manifest.json").read_bytes()
     assert {name: (archive / "pending" / _file_key(name)).read_bytes() for name in expected} == expected
+    assert {name: (archive / "files" / _file_key(name)).read_bytes()
+            for name in value.sidecar_bytes} == value.sidecar_bytes
     assert app.import_requests(value.workspace) == ()
     assert not (root / "imports.sqlite").exists()
     value.app, value.archive, value.expected = app, archive, expected
@@ -541,3 +556,72 @@ def test_source_link_is_enforced_by_current_prepare_load_receipt_and_backup_code
                 source_profile=OriginalTextProfile(MIB), historical_origin=origin)
     finally:
         assert app.close_search()
+
+
+def test_final_adoption_proof_streams_every_declared_payload_after_real_retention(tmp_path, monkeypatch):
+    value = restored_fixture(tmp_path)
+    actual_retain, actual_read = value.app.assets.retain_file, historical._read_file
+    retained, reads = [], []
+    original = bytes_map(value.archive)
+    try:
+        owner, preview = review(value)
+        def retain(*args, **kwargs):
+            result = actual_retain(*args, **kwargs)
+            retained.append(result)
+            return result
+        def read(path, entry, cancelled, **kwargs):
+            result = actual_read(path, entry, cancelled, **kwargs)
+            if retained:
+                reads.append((Path(path).name, entry["sha256"], kwargs))
+            return result
+        monkeypatch.setattr(value.app.assets, "retain_file", retain)
+        monkeypatch.setattr(historical, "_read_file", read)
+        prepared = owner.adopt(preview, acknowledge_new_request=True)
+        expected = [(_file_key(entry["filename"]), entry["sha256"], {})
+                    for entry in value.manifest["pending"]["files"]]
+        assert reads == expected
+        assert len(retained) == 1 and prepared.state == "pending"
+        assert worker.load_request(value.app.root, prepared.request_id)["historical_origin"] == json.loads(prepared.origin)
+        assert bytes_map(value.archive) == original
+        assert not (value.app.root / "imports.sqlite").exists()
+    finally:
+        assert value.app.close_search()
+
+
+@pytest.mark.parametrize("payload", ["original", "journal"])
+def test_final_adoption_refuses_actual_payload_changes_after_retention(tmp_path, monkeypatch, payload):
+    import sqlite3
+    value = restored_fixture(tmp_path)
+    try:
+        owner, preview = review(value)
+        name = ("imports.sqlite" if payload == "journal" else
+                next(name for name in value.expected if name.startswith("originals/")))
+        path = value.archive / "pending" / _file_key(name)
+        before, raw = path.stat(), path.read_bytes()
+        actual = value.app.assets.retain_file
+        changed = []
+        def retain(*args, **kwargs):
+            result = actual(*args, **kwargs)
+            if payload == "journal":
+                with closing(sqlite3.connect(path)) as db:
+                    assert db.execute("UPDATE job SET error=? WHERE id=?",
+                                      ("Changed after retention", value.job)).rowcount == 1
+                    db.commit()
+            else:
+                altered = raw.replace(b"First original field", b"Other original field")
+                assert altered != raw and len(altered) == len(raw)
+                path.write_bytes(altered)
+            assert path.read_bytes() != raw and path.stat().st_size == before.st_size
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            changed.append(result)
+            return result
+        def forbidden(*args, **kwargs):
+            pytest.fail("Changed archived evidence must not prepare a current request.")
+        monkeypatch.setattr(value.app.assets, "retain_file", retain)
+        monkeypatch.setattr(adopting, "prepare_request", forbidden)
+        with pytest.raises(ValueError, match="changed after review"):
+            owner.adopt(preview, acknowledge_new_request=True)
+        assert changed and value.app.import_requests(value.workspace) == ()
+        assert not (value.app.root / "imports.sqlite").exists()
+    finally:
+        assert value.app.close_search()

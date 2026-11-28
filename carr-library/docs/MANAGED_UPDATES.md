@@ -8,10 +8,11 @@ Replacing only `app` cannot update or recover that complete installation.
 `security.managed_installation.ManagedUpdateTransaction` uses the existing
 offline TUF client, complete-library backup, protected Windows vault anchor and
 shared owned-process runner. It does not configure a publisher, trust root,
-endpoint, renewal policy or signing key. The normal client review dialog still
-prepares a verified package; applying it requires an external idle maintenance
-host outside the program directory. That host must be supplied by the explicit
-installation integration and must not stop an unrelated application or job.
+endpoint, renewal policy or signing key. The normal client review dialog prepares a verified package and can hand it
+to an independently configured maintenance host after explicit review and an
+ordinary application close. The host stays outside the program directory and
+must be supplied by the installation owner. It does not stop unrelated
+applications or jobs.
 
 ## Explicit external apply and recover
 
@@ -23,10 +24,11 @@ maintenance helpers must all be outside the program, research and recovery
 directories. Parent aliases, junctions, overlapping roots, changed helper files,
 a source-shadowed package or a different installed package are refused.
 
-The normal installed launcher does not yet dispatch this external command.
-The Help download flow ends with a verified package. This external operator
-entry provides apply and recover; it does not establish an integrated,
-single-launcher activation experience.
+The installed Help download flow uses this same external owner through the
+explicit activation handoff described below. The operator command remains
+available for apply, recovery and the specifically supported schema transition.
+The application does not create a publisher, protected anchor or maintenance
+host as a side effect of downloading a package.
 
 Prepare the explicit owner update-source configuration used by the current
 download controller. It contains the product/channel/build floor, target,
@@ -70,8 +72,58 @@ Successful commands emit `carr-managed-maintenance/1` followed by
 `carr-maintenance-host-proof/1`. The latter binds unchanged complete
 source/installed package and helper inventories across the operation. Review
 the command exit status and both records; a printed partial record followed by
-an error is not success. These records do not establish publisher production
-readiness, signing, physical accessibility or automatic activation from the GUI.
+an error is not success. These records bind the exact external operation. Publisher production
+readiness, signing and physical accessibility require their own evidence; the
+normal GUI handoff requires successful execution of its separate installed
+activation gate.
+
+## Installed Help activation
+
+In the normal installed application, open **Help → License and signed updates**
+and complete the existing signed check/download review. Choose **Review
+activation and close**, select the owner-supplied activation configuration, and
+read the exact package, program, research directory, independent host and
+recovery identities. Explicitly check **I reviewed this host and package and
+want to activate after closing**, then choose **Activate and close**.
+
+The existing desktop worker prepares the independent host and waits for its
+acknowledgement of this exact request. The ordinary application Close path
+handles unsaved or active work. The host retains native handles for the actual
+application, any interpreter redirector and the installed launcher; every
+retained process must finish normally before maintenance can begin. Closing
+the download dialog alone is not consent. A refused close, failed process,
+withdrawn owner, changed configuration or unavailable host cannot authorize an
+update. After the transaction, the independent host reports its outcome and
+keeps the handoff log and result for review.
+
+The activation configuration is a bounded JSON document with exactly these
+fields:
+
+| Field | Required value |
+| --- | --- |
+| `schema` | `carr-installed-activation/1` |
+| `python` | Object containing the independent interpreter's absolute `path` and reviewed `sha256` |
+| `wrapper` | Object containing the current external `packaging/windows_installer/managed_update.py` absolute `path` and reviewed `sha256` |
+| `source` | Object containing the already reviewed update-source configuration's absolute `path` and `sha256` |
+| `host_sha256` | Reviewed complete independent-host identity from `--describe-host` |
+| `program` | Exact existing standard installation directory |
+| `recovery` | Separate update recovery directory |
+| `handoff_directory` | Existing private parent for new request, acknowledgement and outcome records |
+| `anchor_profile`, `anchor_reference` | Existing protected anchor identities provisioned for this installation |
+
+Use the independent wrapper's `--describe-host` mode with its explicit
+`--program`, `--data` and `--recovery` paths to inspect the complete source,
+installed-package and helper identity before recording `host_sha256`.
+This mode reports an identity; it does not install, create a protected anchor
+or approve a publisher. The interpreter, source checkout, handoff state,
+research, program, recovery and transfer-cache roots must satisfy the same
+separation and plain-path checks as the actual handoff.
+
+The configured publisher, signed package, transfer cache and current research
+directory must match the review already open in Help. There is no new trust
+root or arbitrary executable callback in the activation document. This GUI
+handoff uses the normal same-schema transaction. The explicit V5-to-V6
+transition below is an operator action through the reviewed V6 host.
 
 ## Captured transaction
 
@@ -111,6 +163,73 @@ lowers the protected build or pretends that returning to older code preserved
 the accepted authority. A and the research backup remain available for reviewed
 recovery. The transaction never restores, retargets or deletes the live research
 directory as a side effect of replacing program files.
+
+## Explicit V5-to-V6 descriptor migration
+
+This source implementation remains a candidate until its common crash tests
+and actual native V5-to-V6 gate complete successfully on the selected commit.
+The exact-commit CI record carries that qualification; this guide and a source
+review alone do not establish a successful migration.
+
+The reviewed V6 external host supports one fixed transition:
+`--data-migration v5-to-v6-page-descriptor`. Add this option to the explicit
+`apply` command above only after reviewing the V6 host, signed target and
+existing schema-V5 library. Supply the same option for its `recover`
+command, and continue to omit `--package-sha256` during recovery.
+
+This selector is limited to the exact released V5 schema and the exact V6
+addition of the derived `page_descriptor` index. It does not accept V3/V4,
+an altered V5/V6 definition, an unknown future schema or a user-supplied
+migration function. Ordinary library opening and normal backup retain their
+current-schema behavior.
+
+The old released client still requires its signed target's data schema to
+match its own policy. This transition therefore starts from an independently
+reviewed V6 external host with the old application closed. It does not claim
+that an unmodified V5 client can download or authorize a V6 target, and the
+normal GUI handoff cannot silently add this migration option.
+
+The transaction holds the current library admission, writer and installation
+owners throughout the handoff:
+
+1. Bind the existing program, library root and database identities without
+   creating or upgrading a library. Validate the exact old schema under the
+   retained owners.
+2. Create and independently verify a complete **schema-V5** backup before any
+   schema migration. The snapshot retains the actual old database fingerprint,
+   sources, sidecars and pending work; it is not first upgraded to V6.
+3. Bind the fixed transition, old logical data identity, verified backup,
+   program proof, signed release and prior protected anchor in the versioned
+   managed transaction journal.
+4. Install B while its marker remains `updating`, run the existing Storage
+   transaction that adds the descriptor index, and require exact V6 schema,
+   unchanged logical data and complete program health.
+5. Recheck cancellation, then verify the logical catalogue, retained originals,
+   typed sidecars, pending-import payloads and native identities under the same
+   held owners before advancing the protected anchor. No caller callback runs
+   after this final proof. Only a committed, healthy B becomes available through
+   the normal launcher.
+
+Before the protected anchor advances, failure or explicit recovery verifies
+the retained V5 snapshot and live identities again. It reverses only the
+derived descriptor index and schema version in one checked SQLite transaction,
+then restores A's program and ready state. If reversal or its proof fails,
+the installation remains pending for reviewed recovery; A is not exposed to
+incompatible V6 data. Recovery also handles a genuine interrupted SQLite
+transaction under the same retained owners before interpreting its schema.
+
+After the protected anchor advances, recovery requires V6 and completes B.
+It never reverses the schema or lowers the protected build, including a lost
+reply from an otherwise successful protected write. While the migration remains
+pending, a changed logical catalogue, retained original, typed sidecar, pending
+payload, backup, journal or native root/database identity causes a refusal.
+
+A completed transaction receipt permits legitimate later research edits. Its
+recovery still requires the matching schema, protected anchor, installed program
+and original native library identities, together with its verified old snapshot;
+it does not require the current research content to equal that old snapshot.
+The research directory is not replaced or retargeted. The verified old snapshot
+and retained old program remain available for explicit reviewed recovery.
 
 ## Source-bound transfer target
 
@@ -173,6 +292,11 @@ python -I scripts/windows_managed_update_smoke.py `
 ```
 
 The probe must actually finish on Windows before `managed-update.json` can say
-PASS. Native setup/update, Authenticode, production publisher configuration and
-NVDA are separate evidence. The source implementation and Linux regression
+PASS. The supported V5-to-V6 path additionally requires actual old-schema
+creation through A, a verified V5 snapshot, checked rollback and committed V6
+recovery. Its common suite exercises real subprocess crashes and refusal
+boundaries. The separate `windows_installed_activation_smoke.py` gate covers
+normal installed Help review, explicit consent, ordinary process exit and the
+same-schema external handoff. Native setup/update, Authenticode, production
+publisher configuration and NVDA are separate evidence. The source implementation and Linux regression
 results do not turn those pending acceptance requirements into success.

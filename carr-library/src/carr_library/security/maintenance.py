@@ -49,7 +49,8 @@ def _idle_library(app, cancelled):
 
 def run_maintenance(action, *, program, data, recovery, configuration,
                     configuration_sha256, anchor_profile, anchor_reference,
-                    maintenance, package_sha256=None, cancelled=lambda: False):
+                    maintenance, package_sha256=None, data_migration=None,
+                    cancelled=lambda: False):
     """Apply or recover using only the existing signed client and setup owner.
 
     The maintenance module is selected from the fixed adjacent external host,
@@ -60,6 +61,9 @@ def run_maintenance(action, *, program, data, recovery, configuration,
         raise TrustError('Choose the explicit apply or recover maintenance operation.')
     if not callable(cancelled):
         raise TypeError('Maintenance cancellation must be callable.')
+    from .descriptor_migration import NAME as DESCRIPTOR_MIGRATION
+    if data_migration is not None and data_migration != DESCRIPTOR_MIGRATION:
+        raise TrustError('Choose the explicit supported V5-to-V6 data migration.')
     expected_configuration = digest(configuration_sha256)
     if action == 'apply':
         reviewed_package = digest(package_sha256)
@@ -89,16 +93,20 @@ def run_maintenance(action, *, program, data, recovery, configuration,
     anchor = WindowsVaultAnchor(anchor_reference, sha256(str(program).encode('utf-8')).hexdigest(),
                                 product=selected.policy.product, profile_id=anchor_profile)
     anchor.load()
-    app = open_existing_library(data, cancelled=cancelled)
+    app = open_existing_library(data, cancelled=cancelled,
+        **({'_maintenance_schema': 5} if data_migration is not None else {}))
     adapter = WindowsManagedSetupAdapter(maintenance)
     transaction = ManagedUpdateTransaction(app, program, recovery, selected.policy, anchor, adapter,
-                                           idle_lease=lambda: _idle_library(app, cancelled))
+        idle_lease=lambda: _idle_library(app, cancelled), data_migration=data_migration)
     try:
         if action == 'recover':
             _cancel(cancelled)
             status = transaction.recover()
-            return {'status': status, 'operation': 'recover', 'layout': 'standard-setup',
-                    'configuration_sha256': expected_configuration, 'data_retargeted': False}
+            result = {'status': status, 'operation': 'recover', 'layout': 'standard-setup',
+                      'configuration_sha256': expected_configuration, 'data_retargeted': False}
+            if data_migration is not None:
+                result['data_migration'] = data_migration
+            return result
         controller = selected.controller()
         # A new TUF verification issues the actual receipt in this process.
         # The independently reviewed digest is checked again by download().
@@ -107,6 +115,8 @@ def run_maintenance(action, *, program, data, recovery, configuration,
                                               cancelled=cancelled)
         _cancel(cancelled)
         result = transaction.apply(package, cancelled=cancelled)
+        if data_migration is not None:
+            result = dict(result, data_migration=data_migration)
         return dict(result, operation='apply', configuration_sha256=expected_configuration,
                     reviewed_package_sha256=reviewed_package)
     finally:
@@ -126,6 +136,10 @@ def argument_parser():
     parser.add_argument('--anchor-profile', required=True)
     parser.add_argument('--anchor-reference', required=True)
     parser.add_argument('--package-sha256')
+    # Normal installed-GUI handoff binds an exact argument set. This selector
+    # belongs only to an explicitly reviewed external-host migration.
+    parser.add_argument('--data-migration', choices=('v5-to-v6-page-descriptor',),
+                        default=argparse.SUPPRESS)
     return parser
 
 

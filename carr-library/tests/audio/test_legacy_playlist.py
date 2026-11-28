@@ -8,6 +8,8 @@ import wave
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp, open_existing_library
 from carr_library.audio import legacy_playlist as migration
 from carr_library.audio.legacy_playlist_state import NAME, PROVENANCE_NAME, provenance_assets
@@ -192,6 +194,7 @@ def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tm
     archive = tmp_path / 'canonical backup'
     create_backup(app, archive)
     metadata = json.loads((archive / 'manifest.json').read_bytes())
+    released_v5_snapshot(archive, metadata)
     entries = []
     for name in (NAME, old['items'][0]['filename']):
         path = archive / name
