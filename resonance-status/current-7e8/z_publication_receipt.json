@@ -1,0 +1,136 @@
+{
+  "schema": "carr.actual-source-publication.v1",
+  "status": "PUBLISHED_ACTUAL_PENDING",
+  "branch": "carr/canonical-fixes-20261128-5a9e",
+  "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+  "tree": "bb9d3315a01d03d3ea43fdd4adea10c07e2ccb3a",
+  "parent": "20a922fddbd86871d7c2674130aae2017c0385f3",
+  "previous_pr_head": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "root_review": "d4eee5d8143c884b51dd509466c1f524d8fecb1f",
+  "manifest": "a524cf9852bc2d692d8fb75821440608029943c1",
+  "records": 15,
+  "total_blobs": 1875,
+  "product_changes": 0,
+  "voice_fixture_integrated": true,
+  "publication_readback": "The first immediate PR read lagged its ref; a fresh read confirms both exact new head without retrying mutation.",
+  "required_generic_runs": [
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "run": 46192613084,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618820,
+          "name": "Windows x64 / CPython 3.11 / installed bibliography",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "run": 46192613092,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618757,
+          "name": "Windows x64 / real standard setup A-to-B and rollback",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "run": 46192613074,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618685,
+          "name": "Windows / installed wheel / EPUBCheck 5.3 / offline DAISY DTD",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "run": 46192613099,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618883,
+          "name": "Windows / actual SAPI / FFmpeg / native Studio",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "run": 46192613096,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618940,
+          "name": "Windows / encrypted snapshot and native transfer",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "run": 46192613101,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618916,
+          "name": "Linux / portable shared state and process boundaries",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 141126619253,
+          "name": "Windows x64 / native commands and draft recovery",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 141126619362,
+          "name": "Windows x64 / CPython 3.11 / integrated desktop",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "run": 46192613149,
+      "head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+      "jobs": [
+        {
+          "id": 141126618847,
+          "name": "Signed client / ubuntu-24.04 / CPython 3.11",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 141126619087,
+          "name": "Signed client / windows-2022 / CPython 3.11",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "observed_at_utc": "2026-11-28 21:42:40 UTC",
+  "current_required_scopes": 25,
+  "source_changes_from_Y": 3,
+  "packaged_python_changes": 0,
+  "previous_staged_voice_now_integrated": true,
+  "other_focused_heads_retained": true,
+  "closed_logs_only": true,
+  "merge": false,
+  "release": false
+}
