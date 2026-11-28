@@ -107,6 +107,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     env, _ = classes
     value = frame(classes)
     value.host, value.layout, value.Bind, value.SetMenuBar = Mock(), Mock(), Mock(), Mock()
+    value.GetMenuBar = lambda: value.menu_bar
     menus = {}
 
     class Menu:
@@ -119,7 +120,11 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
             return item
 
     env['wx'].Menu = Menu
-    env['wx'].MenuBar = lambda: SimpleNamespace(Append=lambda menu, label: menus.update({label: menu}))
+    env['wx'].MenuBar = lambda: SimpleNamespace(
+        Append=lambda menu, label: menus.update({label: menu}),
+        FindMenu=lambda title: next((index for index, label in enumerate(menus)
+                                    if label.replace('&', '') == title), -1),
+        GetMenu=lambda index: tuple(menus.values())[index])
     env['wx'].Button = Mock(return_value=Mock())
     env['wx'].ID_ANY, env['wx'].ALL = -1, 1
     env['wx'].EVT_MENU, env['wx'].EVT_BUTTON = 'menu', 'button'
@@ -142,6 +147,9 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     ebook = Mock()
     monkeypatch.setitem(sys.modules, 'carr_library.ui.ebook_reader',
                         SimpleNamespace(install_ebook_reader=ebook))
+    from carr_library.ui import word_citations
+    review_word = Mock()
+    monkeypatch.setattr(word_citations, 'show_word_citations', review_word)
     value._menus()
 
     labels = [item.title for menu in menus.values() for item in menu.items]
@@ -152,6 +160,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     assert 'Open Audio Studio...\tCtrl+Alt+A' in labels
     assert 'AI and API &connections...' in labels
     assert 'Academic library...\tCtrl+Shift+B' in labels
+    assert [item.title for item in menus['&Academic'].items].count('Review citations in open Word...') == 1
     assert 'DOI lookup and open-access sources...' in labels
     assert 'Document formats' in labels
     assert 'Import Center: files, folders and queues' in labels
@@ -162,6 +171,9 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     env['show_acquisition_dialog'].assert_not_called()
     handlers = {call.args[2].title: call.args[1] for call in value.Bind.call_args_list
                 if call.args[0] == env['wx'].EVT_MENU}
+    review_word.assert_not_called()
+    handlers['Review citations in open Word...'](None)
+    review_word.assert_called_once_with(value)
     handlers['Document formats'](None)
     assert env['show_text'].call_args.args == (value, 'Document formats', supported_formats_text())
     env['show_acquisition_dialog'].assert_not_called()
@@ -309,6 +321,7 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
             'Research/Research Search Center': 'Ctrl+Alt+F',
             'Academic/Compare sources in active topic': 'Ctrl+Alt+M',
             'Academic/Academic library': 'Ctrl+Shift+B',
+            'Academic/Review citations in open Word': '',
             'Reading/Read selected book': 'Ctrl+R',
             'Library/Read EPUB book': 'Ctrl+Shift+R',
         }

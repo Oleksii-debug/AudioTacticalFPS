@@ -1,0 +1,43 @@
+{
+  "schema": "carr-independent-source-fixture-peer/1",
+  "reviewer": "/root/audio_render",
+  "verdict": "CLEAR",
+  "execution": "NOT_RUN",
+  "component_tree": "f1edd579d4a33404bb14926c197d0da7edb0b11d",
+  "path": "carr-library/tests/ui/test_desktop_handlers.py",
+  "before_blob": "7207eaaa474c2c59efdaa439765af45f989805a1",
+  "after_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+  "before_sha256": "c1d639f1345dc849d716b1ae24b51fd5b27afb1bd1b8d21214f78f45f90455cd",
+  "after_sha256": "0abbd579ee4a15e7634c462c4708e852a35bd53d7dcac15e14d77aed01e5a483",
+  "production_inputs": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "b82148f75d5a2f2336d200c98364e349696a0a8e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd"
+    }
+  ],
+  "checks": {
+    "inverseExact": true,
+    "oldPredicates": 151,
+    "allOldInOrder": true,
+    "functions": 53,
+    "allOldNamesExact": true,
+    "hunks": 6,
+    "verdict": "CLEAR",
+    "execution": "NOT_RUN"
+  },
+  "findings": [
+    "The first existing frame fake now implements the current native menu lookup API required by the real Word installer; no production hook is bypassed.",
+    "The existing Academic menu must contain exactly one explicit Word action.",
+    "The test invokes the actual bound menu callback and verifies its selected frame reaches the dialog-opening leaf; only that leaf is modeled.",
+    "The second existing real-installer inventory requires the current Word command identity with no shortcut, preserving all prior shortcut checks.",
+    "All six literal inverse hunks recover the full original file, all151 old assertion/raises lines remain in order and all53 test function names remain unchanged."
+  ],
+  "limits": [
+    "This is source/fixture compatibility review, not actual native menu or Office execution.",
+    "No production module, selector, timeout, old assertion or parameterization is changed."
+  ]
+}

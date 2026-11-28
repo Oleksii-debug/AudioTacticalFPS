@@ -1,0 +1,77 @@
+{
+  "schema": "carr-fixture-correction-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_head": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "base_tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "path": "carr-library/tests/ui/test_desktop_handlers.py",
+  "preimage": {
+    "git_blob": "7207eaaa474c2c59efdaa439765af45f989805a1",
+    "sha256": "c1d639f1345dc849d716b1ae24b51fd5b27afb1bd1b8d21214f78f45f90455cd",
+    "bytes": 59785
+  },
+  "successor": {
+    "git_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+    "sha256": "0abbd579ee4a15e7634c462c4708e852a35bd53d7dcac15e14d77aed01e5a483",
+    "bytes": 60510
+  },
+  "actual_failure": {
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "run_id": 46155821017,
+    "job_id": 141012137667,
+    "raw_git_blob": "9d41905672d5059bb24abb8b7da46ae933861991",
+    "raw": {
+      "sha256": "50e6bad2c5e5402b2d8fc3eb50f816e2919550bf1647369f8f2c73a62bb8bd49",
+      "bytes": 787546
+    },
+    "node": "tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision",
+    "module_result": {
+      "passed": 83,
+      "failed": 1,
+      "skipped": 0
+    },
+    "error": "AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "basis": "Independently read the parent's complete terminal raw log and exact trace, not inferred from job status."
+  },
+  "diagnosis": "The headless first menu fixture supplies Append only and its extracted base frame lacks the native GetMenuBar API. The current real Word installer correctly reads the existing Academic menu through GetMenuBar/FindMenu/GetMenu. The related full-installer fixture already models these APIs.",
+  "changes": [
+    "Add the same faithful frame GetMenuBar route used by the neighboring full-installer fixture.",
+    "Extend the first ordered menu-bar model with FindMenu and GetMenu; the real Word installer remains active.",
+    "Require exactly one Word item in the existing Academic menu, prove installation does not open it, and deliver the actual bound menu handler to the modeled dialog-opening leaf.",
+    "Require the exact Word action with its empty default shortcut in the neighboring real-installer keyboard inventory."
+  ],
+  "preservation": {
+    "old_assert_and_raises_lines": 151,
+    "all_old_lines_ordered": true,
+    "new_assert_and_raises_lines": 152,
+    "test_functions_before": 53,
+    "test_functions_after": 53,
+    "parameterizations_unchanged": true,
+    "actual_prior_module_cases": 84,
+    "planned_successor_cases": 84,
+    "inverse_exact": true,
+    "product_changed": false,
+    "workflows_changed": false,
+    "deadlines_changed": false
+  },
+  "inspected_product": [
+    {
+      "path": "src/carr_library/ui/desktop_app.py",
+      "git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e"
+    },
+    {
+      "path": "src/carr_library/ui/word_citations.py",
+      "git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd"
+    }
+  ],
+  "independent_peer": {
+    "agent": "/root/audio_render",
+    "status": "CLEAR",
+    "scope": "Six exact hunks, real current menu APIs/callback binding, exact inverse, original assertion and function preservation.",
+    "durable_peer": "Separate peer artifact supplied by the reviewer; no runtime execution claimed."
+  },
+  "limits": [
+    "This is a fixture-only correction. No guarded product installer is bypassed or weakened.",
+    "Successor tests have not executed here; the actual historical83/1 result remains attached to4201.",
+    "The headless menu callback test is not a native Word, Office, physical keyboard or NVDA qualification."
+  ]
+}

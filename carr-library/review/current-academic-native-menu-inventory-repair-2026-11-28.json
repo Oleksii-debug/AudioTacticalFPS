@@ -1,0 +1,69 @@
+{
+  "schema": "carr-source-reviewed-native-menu-fixture/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_head": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+  "before_blob": "f5859d555829e8186487811a16b26a020a1b79b8",
+  "after_blob": "a3f53569d1616313652fcc5470ae18a6b38b3da4",
+  "before_sha256": "2a487d4306dbb6483d18812065463cb4a9fd9784b76274030bcf8101f4700549",
+  "after_sha256": "8b6bfabb34b145c10cf86a2a6a385a44fb298fb8585b8cd752991346b4ab3992",
+  "before_bytes": 22366,
+  "after_bytes": 22425,
+  "full_readback_exact": true,
+  "inverse_recovers_full_preimage": true,
+  "observed": {
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "job_id": 141012137609,
+    "evidence_tree": "3e627b6dc2c904675f9f61feccc98fa3226e575c",
+    "raw_blob": "6ecf055217d185af49d34cf67be3d90d16d99bda",
+    "raw_bytes": 55474,
+    "raw_sha256": "9d525f29be36c87e70331a445c1c1ea8780100bf1daf740a2d4898bb9ea86b99",
+    "failed_label": "Academic menu contains all four integrated actions",
+    "actual_prior_checks": 4,
+    "actual_prior_checks_scope": "Two actual TXT imports, native main-window shortcut uniqueness and main-menu access-key uniqueness.",
+    "actual_menu_count_printed": false
+  },
+  "correction": {
+    "old_expected_names": 7,
+    "old_label_count_wording": "four",
+    "new_expected_names": 8,
+    "new_label_count_wording": "eight",
+    "added_exact_name": "Review citations in open Word...",
+    "all_old_seven_names_retained": true,
+    "comparison": "The original exact sorted-list equality remains; unexpected, missing or duplicate menu entries still fail.",
+    "product_menu_changes": false
+  },
+  "current_menu_authority": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "fact": "The current menu construction calls the real install_word_actions before comparison menu capture."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+      "fact": "The installer appends the exact named Word action to the existing Academic menu, once."
+    }
+  ],
+  "preserved": {
+    "check_call_sites": 44,
+    "all_other_check_labels_unchanged": true,
+    "all_other_predicates_and_source_bytes_unchanged": true,
+    "wait_seconds": 12,
+    "watchdog_seconds": 60,
+    "native_menu_events_and_flow": true
+  },
+  "independent_review": {
+    "reviewer": "/root/voice_reading",
+    "verdict": "CLEAR",
+    "scope": "Complete before/after files, exact inverse, current native menu producer and unchanged flow/bounds.",
+    "execution": "NOT_RUN"
+  },
+  "limits": [
+    "The old failed label said four, while its literal expected list had seven. This record does not misrepresent the failed run as having observed either count.",
+    "No new Office automation, document access or product menu suppression is introduced.",
+    "The corrected native workflow must still execute on an integrated successor; historical failure remains separate."
+  ]
+}

@@ -170,9 +170,10 @@ def main():
             index = frame.menu_bar.FindMenu('Academic')
             academic_labels = ([] if index < 0 else [item.GetItemLabelText()
                 for item in frame.menu_bar.GetMenu(index).GetMenuItems()])
-            check('Academic menu contains all four integrated actions',
+            check('Academic menu contains all eight integrated actions',
                   sorted(academic_labels) == sorted([
                       'Academic library...',
+                      'Review citations in open Word...',
                       'DOI lookup and open-access sources...',
                       'Add selected book to academic library',
                       'Compare sources in active topic',
