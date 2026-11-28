@@ -1,0 +1,58 @@
+{
+  "schema": "carr.metadata-evidence-commit.v1",
+  "status": "RECORDED_CLOSED_RESULTS_CURRENT_CI_PENDING",
+  "parent": "c26eeac88dbc427238d10920c82432ee88b28dc6",
+  "implementation_head": "e8219c277b45b7ddd9924c062921f5def4c7c241",
+  "branch": "carr/evidence-current-20261128-5a9e",
+  "records": [
+    {
+      "kind": "closed_actual_receipt",
+      "path": "resonance-status/current-7e8/v_automatic_ocr_windows_persistence_141098948120.json",
+      "sha": "70b132c85577633772c786bcd199118fa16240f2",
+      "bytes": 214396,
+      "sha256": "d12f729e639e0371bd5b00d329ad483f3dd90fe6d00d6205072c4ccb90345528"
+    },
+    {
+      "kind": "closed_actual_log",
+      "path": "resonance-status/current-7e8/logs/v-automatic-ocr-windows-persistence-141098948120.txt",
+      "sha": "2f1be5575b17e8b0876ab3cdeee41eb3e7eb7c58",
+      "bytes": 317648,
+      "sha256": "35fc620465e8c2f6aba208628467fd7f5f3a8b58dfa6ae332cba9fba5724109a"
+    },
+    {
+      "kind": "combined_actual_receipt",
+      "path": "resonance-status/current-7e8/x_apply_portable_combined_actual.json",
+      "sha": "cd08c1e673966dfdf66bfdcfe6a21e83b651f2b5",
+      "bytes": 213306,
+      "sha256": "b2d8cf316738b0fda80a6bf39985828551aabec3d5ee456fb2ce9cde63995bd4"
+    },
+    {
+      "kind": "closed_actual_log",
+      "path": "resonance-status/current-7e8/logs/x-apply-141109884923.txt",
+      "sha": "a45907c6d9ad4c9252937292204512eed00b2616",
+      "bytes": 225006,
+      "sha256": "d631d15f3b7666f967e438d972fd638829edbc5ee5546a445aca44bb63adeee4"
+    },
+    {
+      "kind": "closed_actual_log",
+      "path": "resonance-status/current-7e8/logs/x-apply-141109885091.txt",
+      "sha": "27992fceb9a1209afa58ec360f92ae93f0a7f063",
+      "bytes": 226556,
+      "sha256": "a627da652bf1e4002cbebbf06ba5103fd4c6e1f2e23e493f8ee177ef66b0d5c6"
+    },
+    {
+      "path": "resonance-status/current-7e8/e10_current_required_gate_snapshot.json",
+      "sha": "0afa137fe71674303d5eb7ff22afe3ac8c07e0a5",
+      "kind": "required_gate_snapshot",
+      "bytes": 18832,
+      "sha256": "7fc8cbe738f13b6594b9427469dbf5e4a055b2d1015fa0814fa90f727c8b02a8",
+      "schema": "carr.current-required-executions.v1",
+      "status": "ACTUAL_PENDING",
+      "source_commit": "e8219c277b45b7ddd9924c062921f5def4c7c241"
+    }
+  ],
+  "source_test_workflow_changes": 0,
+  "summary": "Exact-X portable configured Apply passed both OS880 cases with409-file identity; compiled native A-to-X remains separate and pending. Exact-V Windows OCR persistence passed255+255 cases and its actual Windows font preparation; native OCR forms were not selected in this bucket, and Windows extraction/Linux persistence remain required. Reviewed218-message localization source candidates remain separate from current Z and unexecuted.",
+  "merge": false,
+  "release": false
+}
