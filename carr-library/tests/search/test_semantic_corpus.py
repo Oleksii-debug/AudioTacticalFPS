@@ -455,3 +455,35 @@ def test_empty_raw_pages_are_covered_without_invented_vectors(corpus):
     assert observed.complete and observed.indexed_sources == 2 and observed.indexed_windows == 0
     assert ranker.engine.calls == []
     assert len(search(app, workspace)) == 0
+
+
+def test_old_unbound_vector_pruning_protects_every_native_subbatch(corpus):
+    app, ranker, workspace = corpus
+    # Actual cache transactions with controlled valid numeric vectors. Low
+    # new keys make the old implementation deterministically evict its first
+    # native sub-batch while inserting the second one.
+    index = index_for(app, workspace, budget=replace(TEST_BUDGET, max_entries=32))
+    descriptor = dict(scope=dict(collection=None, title=None, author=None, language=None, edition=None),
+        binding='a' * 64, snapshot='b' * 64, scope_editions=0, expected_sources=0, missing_editions=0)
+    index.prepare(descriptor)
+    old = ['ff' + format(i, '062x') for i in range(32)]
+    new = ['00' + format(i, '062x') for i in range(32)]
+    vector = (1.0,) + (0.0,) * 383
+    assert index.put_many({key: vector for key in old})
+    assert index.get_many(new) == {}
+    assert index.put_many({key: vector for key in new[:16]})
+    assert index.put_many({key: vector for key in new[16:]})
+    assert set(index.get_many(new)) == set(new)
+    record = index.manifest()
+    assert record['indexed_windows'] == 0 and record['position'] is None and not record['complete']
+
+
+def test_overlarge_coverage_batch_is_refused_before_any_model_work(corpus):
+    app, ranker, workspace = corpus
+    seed(app, workspace, ['Railway first.', 'Railway second.'])
+    small = replace(TEST_BUDGET, max_entries=1)
+    observed = app.index_semantic(workspace, budget=small, batch_windows=2)
+    assert observed.state == 'blocked' and observed.indexed_windows == 0 and observed.next_position is None
+    assert ranker.engine.calls == []
+    assert build(app, workspace, batch_windows=2).complete
+    assert sum(map(len, ranker.engine.calls)) == 2

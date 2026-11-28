@@ -145,6 +145,7 @@ class CorpusIndex:
         self.path = self.directory / (
             'corpus-v1-' + sha256(workspace.encode('utf-8')).hexdigest() + '-' + self.model + '.sqlite')
         self.available = True
+        self._pending = frozenset()
 
     def _path_check(self, identity=None):
         _local_directory(self.directory.parent)
@@ -322,6 +323,7 @@ class CorpusIndex:
         keys = tuple(dict.fromkeys(_digest(key) for key in islice(identities, MAX_BATCH + 1)))
         if len(keys) > MAX_BATCH:
             raise ValueError('Corpus-vector lookup batch exceeds its bound.')
+        self._pending = frozenset(keys)
         if not keys:
             return {}
         result = {}
@@ -354,6 +356,9 @@ class CorpusIndex:
         with self.open(write=True) as db:
             db.execute('BEGIN IMMEDIATE')
             keys = tuple(row[0] for row in rows)
+            if self._pending and not set(keys) <= self._pending:
+                raise ValueError('Corpus vector writes must belong to the current bounded lookup batch.')
+            protected = tuple(sorted(self._pending or keys))
             present = db.execute('SELECT count(*) FROM vector WHERE identity IN ('
                                  + ','.join('?' for _ in keys) + ')', keys).fetchone()[0]
             count = db.execute('SELECT count(*) FROM vector').fetchone()[0]
@@ -361,8 +366,8 @@ class CorpusIndex:
             if remove:
                 db.execute('DELETE FROM vector WHERE identity IN (SELECT v.identity FROM vector v '
                     'WHERE NOT EXISTS(SELECT 1 FROM window w WHERE w.vector=v.identity) '
-                    'AND v.identity NOT IN (' + ','.join('?' for _ in keys) + ') ORDER BY v.identity LIMIT ?)',
-                    (*keys, remove))
+                    'AND v.identity NOT IN (' + ','.join('?' for _ in protected) + ') ORDER BY v.identity LIMIT ?)',
+                    (*protected, remove))
             if db.execute('SELECT count(*) FROM vector').fetchone()[0] + len(rows) - present > self.budget.max_entries:
                 raise ValueError('The selected corpus exceeds its configured vector-entry budget.')
             db.executemany('INSERT INTO vector VALUES(?,?,?) ON CONFLICT(identity) DO UPDATE SET '

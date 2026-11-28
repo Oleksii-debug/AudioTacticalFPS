@@ -271,6 +271,9 @@ def build(app, workspace, *, filters, batch_windows, max_batches, timeout, cance
             check()
             pages, texts, position, exhausted, blocked = _batch(
                 app, workspace, filters, model, record, app.semantic_ranker, batch_windows, control, check)
+            if record['indexed_windows'] + len(texts) > limits.max_entries:
+                blocked = 'The selected corpus exceeds its configured covered-vector budget.'
+                pages, texts, position, exhausted = [], [], record['position'], False
             if texts:
                 try:
                     app.semantic_ranker.embed_many(texts, cancelled=control.stopped,
