@@ -466,3 +466,97 @@ def test_ordinary_diagnostic_exception_remains_invalid_without_changing_real_sql
     assert timestamps == [True] and sys.getprofile() is None
     assert record["status"] == "INVALID"
     assert record["errors"] == ["observer-callback-RuntimeError"]
+
+
+def multiline_chained_value(connection, value):
+    return connection.execute(
+        "SELECT ?",
+        (value,),
+    ).fetchone()
+
+
+def multiline_split_receiver(connection, value):
+    return (
+        connection
+        .execute("SELECT ?", (value,))
+        .fetchone()
+    )
+
+
+@pytest.mark.parametrize("function", [multiline_chained_value, multiline_split_receiver],
+                         ids=["multiline-chained-fetch", "split-receiver-method"])
+def test_multiline_native_calls_keep_full_source_identity_and_actual_method_positions(function):
+    import ast
+    import dis
+    source = Path(__file__).read_text(encoding="utf-8")
+    definition = next(node for node in ast.walk(ast.parse(source))
+                      if isinstance(node, ast.FunctionDef)
+                      and node.name == function.__name__
+                      and node.lineno == function.__code__.co_firstlineno)
+    nodes = [node for node in ast.walk(definition)
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+             and node.func.attr in ("execute", "fetchone")]
+    by_span = {(node.lineno, node.end_lineno, node.col_offset, node.end_col_offset): node
+               for node in nodes}
+    instructions = {item.offset: item for item in
+                    dis.get_instructions(function, show_caches=True, adaptive=False)}
+    value = observe(function)
+    with closing(sqlite3.connect(":memory:")) as connection:
+        assert type(connection) is sqlite3.Connection
+        assert value.run(function, connection, "real retained parameter") == ("real retained parameter",)
+        assert connection.execute("SELECT 41").fetchone() == (41,)
+    record = value.record()
+    assert record["status"] == "COMPLETE" and record["errors"] == []
+    assert record["selected_native_events"] == 4 and len(record["sites"]) == 2
+    assert sum(row["calls"] for row in rows_for(record, "execute")) == 1
+    assert sum(row["calls"] for row in rows_for(record, "fetchone")) == 1
+    sites = {site["site_id"]: site for site in record["sites"]}
+    shifted = []
+    for row in record["rows"]:
+        site = sites[row["site_id"]]
+        span = site["span"]
+        node = by_span[(span["line"], span["end_line"], span["column"], span["end_column"])]
+        expression = ast.get_source_segment(source, node)
+        assert expression is not None
+        assert site["expression_sha256"] == sha256(expression.encode("utf-8")).hexdigest()
+        assert row["calls"] == row["returns"] == 1 and row["exceptions"] == 0
+        assert row["start_offsets"] and row["end_offsets"]
+        for offset in set(row["start_offsets"] + row["end_offsets"]):
+            assert offset in site["allowed_instruction_offsets"]
+            actual = instructions[offset].positions
+            assert actual.end_lineno == node.end_lineno
+            assert actual.end_col_offset == node.end_col_offset
+            if actual.lineno != node.lineno:
+                assert actual.lineno == node.func.end_lineno
+                shifted.append((site["operation"], offset))
+    assert shifted
+    assert sys.getprofile() is None
+
+
+@pytest.mark.parametrize("coordinate", ["line", "column"])
+def test_nearby_instruction_positions_are_refused_before_any_sqlite_operation(monkeypatch, coordinate):
+    import dis
+    original = dis.get_instructions
+    changed = []
+    def nearby(code, **options):
+        for instruction in original(code, **options):
+            position = instruction.positions
+            if code is multiline_chained_value.__code__ and position.lineno is not None:
+                if coordinate == "line":
+                    position = position._replace(lineno=position.lineno + 1,
+                                                 end_lineno=position.end_lineno + 1)
+                else:
+                    position = position._replace(col_offset=position.col_offset + 1,
+                                                 end_col_offset=position.end_col_offset + 1)
+                instruction = instruction._replace(positions=position)
+                changed.append(instruction.offset)
+            yield instruction
+    monkeypatch.setattr(observer_module.dis, "get_instructions", nearby)
+    with closing(sqlite3.connect(":memory:")) as connection:
+        queries = []
+        connection.set_trace_callback(queries.append)
+        with pytest.raises(ValueError, match="exact CPython instruction position"):
+            observe(multiline_chained_value)
+        assert changed and queries == [] and sys.getprofile() is None
+        assert multiline_chained_value(connection, 43) == (43,)
+        assert queries
