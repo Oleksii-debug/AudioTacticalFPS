@@ -1,8 +1,9 @@
 """Reviewed assistant transcription over the existing supplied-worker service.
 
 The selected machine profile is constructor authority, never a plan argument.
-Checkpoints contain inert identities and receipts. A prepare/run dispatch with
-no accepted binding is never replayed automatically after a crash. Exports use
+Checkpoints contain inert identities and receipts. Legacy unbound preparation
+and every unaccepted inference dispatch remain non-replayable. New versioned
+intents reserve one exact job identity before preparation. Exports use
 one complete, exclusively renamed directory; retained ASR results stay separate.
 """
 from dataclasses import asdict
@@ -15,6 +16,7 @@ from .models import canonical, text
 
 TOOL = 'audio.transcribe'
 SCHEMA = 'carr-assistant-transcription/1'
+PREALLOCATED_SCHEMA = 'carr-assistant-transcription/2'
 RECEIPT = 'carr-assistant-transcription-receipt/1'
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 _ID = re.compile(r'[0-9a-f]{32}\Z')
@@ -44,6 +46,10 @@ def _id(value):
 
 def _hash(value):
     return sha256(canonical(value).encode('utf-8')).hexdigest()
+
+
+def _reserved_job_id(operation_id):
+    return sha256(('carr-assistant-transcription/2:' + _id(operation_id)).encode('ascii')).hexdigest()[:32]
 
 
 def _settings(args):
@@ -148,11 +154,19 @@ def validate_intent(step, intent, scope, *, operation_id=None):
     if type(intent) is not dict or set(intent) != {'transcription'}:
         raise ValueError('The transcription step has no exact reviewed intent.')
     value = intent['transcription']
-    if (type(value) is not dict or set(value) != {'schema', 'operation_id', 'review',
-            'prepare_dispatched', 'prepared', 'run_dispatched', 'completion', 'publication'}
-            or value['schema'] != SCHEMA):
+    fields = {'schema', 'operation_id', 'review', 'prepare_dispatched', 'prepared',
+              'run_dispatched', 'completion', 'publication'}
+    if type(value) is not dict or value.get('schema') not in (SCHEMA, PREALLOCATED_SCHEMA):
+        raise ValueError('Invalid transcription intent fields.')
+    if value['schema'] == PREALLOCATED_SCHEMA:
+        fields.add('reserved_job_id')
+    if set(value) != fields:
         raise ValueError('Invalid transcription intent fields.')
     _id(value['operation_id'])
+    if value['schema'] == PREALLOCATED_SCHEMA:
+        _id(value['reserved_job_id'])
+        if value['reserved_job_id'] != _reserved_job_id(value['operation_id']):
+            raise ValueError('The preallocated transcription job differs from its exact operation.')
     if operation_id is not None and value['operation_id'] != operation_id:
         raise ValueError('The transcription intent belongs to another approved step.')
     review = value['review']
@@ -175,6 +189,9 @@ def validate_intent(step, intent, scope, *, operation_id=None):
             raise ValueError('Invalid retained transcription definition binding.')
         _id(prepared['job_id'])
         _digest(prepared['definition_sha256'])
+        if (value['schema'] == PREALLOCATED_SCHEMA
+                and prepared['job_id'] != value['reserved_job_id']):
+            raise ValueError('The prepared transcription job differs from its reserved identity.')
     if value['run_dispatched'] and prepared is None:
         raise ValueError('Inference cannot precede a bound retained definition.')
     complete = value['completion']
@@ -219,6 +236,14 @@ def validate_intent(step, intent, scope, *, operation_id=None):
         _identity(publication['parent_identity'])
         _identity(publication['stage_identity'])
     return value
+
+
+def is_unstarted_intent(step, intent, scope, *, operation_id=None):
+    """Pure scheduling check; reviewed values never grant runtime authority."""
+    value = validate_intent(step, intent, scope, operation_id=operation_id)
+    return (not value['prepare_dispatched'] and not value['run_dispatched']
+            and value['prepared'] is None and value['completion'] is None
+            and value['publication'] is None)
 
 
 def _receipt(step, value):
@@ -351,15 +376,16 @@ class SelectedTranscription:
         return runtime.manifest.path
 
 
-def review_step(app, step, scope, adapter):
+def review_step(app, step, scope, adapter, *, cancelled=lambda: False):
     if not isinstance(adapter, SelectedTranscription) or adapter.app is not app:
         raise PermissionError('Explicitly select a current local transcription profile in this library before Preview.')
-    return adapter.review(step, scope)
+    return adapter.review(step, scope, cancelled=cancelled)
 
 
-def initial_intent(app, step, scope, adapter, operation_id):
-    value = {'schema': SCHEMA, 'operation_id': _id(operation_id),
-        'review': review_step(app, step, scope, adapter), 'prepare_dispatched': False,
+def initial_intent(app, step, scope, adapter, operation_id, *, cancelled=lambda: False):
+    value = {'schema': PREALLOCATED_SCHEMA, 'operation_id': _id(operation_id),
+        'reserved_job_id': _reserved_job_id(operation_id),
+        'review': review_step(app, step, scope, adapter, cancelled=cancelled), 'prepare_dispatched': False,
         'prepared': None, 'run_dispatched': False, 'completion': None, 'publication': None}
     intent = {'transcription': value}
     validate_intent(step, intent, scope.to_dict(), operation_id=operation_id)
@@ -374,6 +400,9 @@ def _domain(app):
 def _definition_binding(definition, step, value, source):
     from .validation import _path
     review = value['review']
+    if (value['schema'] == PREALLOCATED_SCHEMA and
+            (definition['id'] != value['reserved_job_id'] or definition['title'] != 'Assistant transcription')):
+        raise PermissionError('The retained transcription job differs from its reserved assistant identity.')
     origins = definition['source_provenance']
     if (len(origins) != 1 or len(definition['inputs']) != 1
             or definition['settings'] != review['settings']
@@ -397,6 +426,49 @@ def _definition(domain, step, scope, value, cancelled):
     return _definition_binding(definition, step, value, source)
 
 
+def _preallocated_binding(job, step, value, source, cancelled):
+    """Read only the exact reserved, never-started definition and owned inputs."""
+    from ..audio.jobs import checked_directory
+    from ..transcription_state import read_definition, regular
+    job = checked_directory(job)
+    if value['schema'] != PREALLOCATED_SCHEMA or job.name != value['reserved_job_id']:
+        raise PermissionError('Only an explicitly reserved transcription job can be recovered.')
+    # A foreground/manual run must never be mistaken for an interrupted prepare.
+    # The only permitted marker is the existing project_lock's passive file.
+    allowed = {'job.json', 'inputs', '.render.lock'}
+    with os.scandir(job) as entries:
+        for count, entry in enumerate(entries, 1):
+            _cancel(cancelled)
+            if count > len(allowed) or entry.name not in allowed:
+                raise PermissionError('The reserved transcription job is not an unstarted preparation.')
+            if entry.name == 'inputs':
+                checked_directory(Path(entry.path))
+            elif regular(Path(entry.path)).st_size > (1 if entry.name == '.render.lock' else 16 * 1024**2):
+                raise PermissionError('The reserved transcription preparation has invalid metadata.')
+    definition = read_definition(job, cancelled=cancelled)
+    row = definition['inputs'][0]
+    if (len(definition['inputs']) != 1 or row['root'] != 'inputs/root-0'
+            or row['relative'] != source.name or row['path'] != 'inputs/root-0/' + source.name):
+        raise PermissionError('The reserved transcription inputs differ from the reviewed single original.')
+    # An interrupted preparation may contain only the one exact retained input.
+    for directory, expected in ((job / 'inputs', {'root-0'}),
+                                (job / 'inputs/root-0', {source.name})):
+        checked_directory(directory)
+        with os.scandir(directory) as entries:
+            names = set()
+            for entry in entries:
+                _cancel(cancelled)
+                if entry.name not in expected or entry.name in names:
+                    raise PermissionError('The reserved transcription preparation contains unreviewed inputs.')
+                names.add(entry.name)
+        if names != expected:
+            raise PermissionError('The reserved transcription preparation is incomplete.')
+    prepared = {'job_id': value['reserved_job_id'], 'definition_sha256': _hash(definition)}
+    candidate = {**value, 'prepared': prepared}
+    _definition_binding(definition, step, candidate, source)
+    return prepared
+
+
 def validate_retained_checkpoint(root, step, scope, intent, *, cancelled=lambda: False):
     """Bind a passive assistant checkpoint only to its existing retained ASR job.
 
@@ -410,6 +482,10 @@ def validate_retained_checkpoint(root, step, scope, intent, *, cancelled=lambda:
     from ..supplied_transcription_backup import verify_saved_completion
     value = validate_intent(step, intent, scope)
     if value['prepared'] is None:
+        if value['schema'] == PREALLOCATED_SCHEMA and value['prepare_dispatched']:
+            job = checked_directory(root) / DIRECTORY / value['reserved_job_id']
+            if _present(job):
+                _preallocated_binding(job, step, value, _path(step.arguments['path']), cancelled)
         return
     job = checked_directory(root) / DIRECTORY / value['prepared']['job_id']
     definition = read_definition(job, cancelled=cancelled)
@@ -564,7 +640,8 @@ def execute(app, adapter, step, scope, intent, persist, *, operation_id,
         raise PermissionError('The transcription input changed; review its current bytes in a new plan.')
     domain = _domain(app)
     if value['prepared'] is None:
-        if value['prepare_dispatched']:
+        preallocated = value['schema'] == PREALLOCATED_SCHEMA
+        if value['prepare_dispatched'] and not preallocated:
             raise PermissionError('Preparation may already have published a retained job. Review saved ASR jobs and submit a new plan; no unbound job will be adopted.')
         if adapter is None:
             raise PermissionError('Explicitly select the reviewed transcription profile before Run.')
@@ -573,13 +650,26 @@ def execute(app, adapter, step, scope, intent, persist, *, operation_id,
         _directory(destination.parent)
         if _present(destination):
             raise FileExistsError('Choose a new transcription output directory.')
+        dispatched = value['prepare_dispatched']
         value['prepare_dispatched'] = True
         persist()
-        identity = domain.prepare([source], manifest, value['review']['settings'],
-            title='Assistant transcription', expected_manifest_sha256=value['review']['runtime_manifest_sha256'],
-            cancelled=cancelled)
-        definition = domain.definition(identity, cancelled=cancelled)
-        value['prepared'] = {'job_id': identity, 'definition_sha256': _hash(definition)}
+        reserved = value['reserved_job_id'] if preallocated else None
+        recovered = None
+        if preallocated and dispatched and _present(domain.root / reserved):
+            from ..audio.jobs import project_lock
+            with project_lock(domain.root), project_lock(domain.root / reserved):
+                recovered = _preallocated_binding(domain.root / reserved, step, value, source, cancelled)
+        if recovered is None:
+            options = {'job_id': reserved} if preallocated else {}
+            identity = domain.prepare([source], manifest, value['review']['settings'],
+                title='Assistant transcription', expected_manifest_sha256=value['review']['runtime_manifest_sha256'],
+                cancelled=cancelled, **options)
+            definition = domain.definition(identity, cancelled=cancelled)
+            recovered = {'job_id': identity, 'definition_sha256': _hash(definition)}
+            candidate = {**value, 'prepared': recovered}
+            _definition_binding(definition, step, candidate, source)
+            validate_intent(step, {'transcription': candidate}, scope.to_dict(), operation_id=operation_id)
+        value['prepared'] = recovered
         _definition(domain, step, scope, value, cancelled)
         persist()
     _definition(domain, step, scope, value, cancelled)
@@ -600,8 +690,10 @@ def execute(app, adapter, step, scope, intent, persist, *, operation_id,
         def observed(done, total, phase):
             if progress is not None:
                 progress(str(done) + '/' + str(total) + ' local transcription: ' + str(phase))
+        options = ({'expected_definition_sha256': value['prepared']['definition_sha256']}
+                   if value['schema'] == PREALLOCATED_SCHEMA else {})
         domain.run(value['prepared']['job_id'], manifest, cancelled=cancelled,
-                   progress=observed, timeout=min(7 * 24 * 3600, max(1, scope.max_seconds)))
+                   progress=observed, timeout=min(7 * 24 * 3600, max(1, scope.max_seconds)), **options)
         complete, results = _completion(domain, app, step, scope, value, cancelled)
     if value['completion'] is None:
         value['completion'] = complete
