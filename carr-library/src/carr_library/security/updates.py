@@ -231,7 +231,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
             if not existed:
                 flags |= os.O_CREAT | os.O_EXCL
             descriptor = os.open(path, flags, 0o600)
-            keep, appended = False, False
+            keep = False
             try:
                 with os.fdopen(descriptor, 'r+b', buffering=0) as stream:
                     opened = os.fstat(stream.fileno())
@@ -245,6 +245,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                         os.fsync(stream.fileno())
                         sync_directory(path.parent)
                     prefix, offset = opened.st_size, 0
+                    copied = hashlib.sha256()
                     chunks = self.fetch(url)
                     try:
                         for block in chunks:
@@ -257,7 +258,6 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                                 raise TrustError('The retained update prefix no longer matches the selected source.')
                             if retained < len(block):
                                 addition = block[retained:]
-                                appended = True
                                 if stream.write(addition) != len(addition):
                                     raise OSError('The update prefix could not be written completely.')
                                 stream.flush()
@@ -268,11 +268,29 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                                     raise TrustError('The retained update prefix changed while copying.')
                                 resume['stamp'] = _download_stamp(after)
                                 _partial_unchanged(resume, stream)
+                            copied.update(block)
                             offset += len(block)
                         if offset != max_length:
                             raise TrustError('The source is shorter than the current signed target length.')
                         _partial_unchanged(resume, stream)
+                        # Windows can retain old timestamps while a write handle is
+                        # open. Compare actual copied bytes too; this detects local
+                        # mutation and never substitutes for signed TUF verification.
+                        stream.seek(0)
+                        observed, remaining = hashlib.sha256(), max_length
+                        while remaining:
+                            _cancel(cancelled)
+                            block = stream.read(min(65536, remaining))
+                            if not block:
+                                keep = True
+                                raise TrustError('The retained update prefix changed while copying.')
+                            observed.update(block)
+                            remaining -= len(block)
                         _cancel(cancelled)
+                        if stream.read(1) or observed.digest() != copied.digest():
+                            keep = True
+                            raise TrustError('The retained update prefix changed while copying.')
+                        _partial_unchanged(resume, stream)
                         stream.seek(0)
                         # Updater.download_target still verifies all signed lengths
                         # and hashes before copying this inert file to its candidate.
@@ -284,9 +302,10 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                 keep = True
                 raise
             except BaseException:
-                # An unchanged pre-existing prefix is evidence for explicit review.
-                # A newly copied invalid target must not look like resumable success.
-                keep = existed and not appended
+                # Keep every pre-existing checkpoint for explicit review, including
+                # changes while TUF reads it: open Windows handles can delay times.
+                # A newly copied invalid target still follows the original cleanup.
+                keep = keep or existed
                 raise
             finally:
                 if not keep and resume.get('stamp') is not None:
