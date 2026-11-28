@@ -419,3 +419,113 @@ def test_cli_scoped_local_preview_queue_run_export_uses_current_catalog(local, t
     code, exported = invoke('export', '--scoped', '--job', queued['id'],
                             '--destination', str(tmp_path / 'scoped-cli-export'))
     assert code == 0 and exported['documents'] == 1
+
+# Explicit structured-local v4 coverage supplements the unchanged plain-local
+# v1 and scoped owners above. It never silently changes their saved formats.
+from carr_library.assistant.translation_structure import capture_text, capture_library, source_text
+
+
+def structured_submit(local, text='First exact paragraph.\n\nSecond exact paragraph.', *, source='en', document=None):
+    document = capture_text(text) if document is None else document
+    value = source_text(document)
+    permit = translation_approval(local.profile, value, source, 'uk', 0, structure=document)
+    return local.service.submit(local.profile, value, source, 'uk', approval=permit, structure=document)
+
+
+def test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation_structured_v4(local, tmp_path):
+    service, selected, state = local.service, local.profile, local.state
+    assert len(state.calls) == 1 and state.calls[0][:3] == ('GET', '/languages', None)
+    identity = structured_submit(local, 'Exact original <literal> &amp; 🙂', source='auto')
+    assert len(state.calls) == 1
+    before = service.jobs.load(identity)
+    assert before['schema'] == 'carr-translation-job/4'
+    assert before['approval']['mode'] == 'LOCAL_ONLY'
+    assert before['approval']['allow_loopback'] is True
+    assert before['approval']['budget_micros'] == 0
+    assert service.resume(identity)['status'] == 'complete'
+    saved = service.jobs.load(identity)
+    assert saved['receipts'][0]['text'].endswith('&amp;')
+    assert saved['receipts'][0]['detected_source'] == 'en'
+    _, route, body, headers = state.calls[-1]
+    assert route == '/translate' and set(body) == {'q', 'source', 'target', 'format'}
+    assert body['format'] == 'text'
+    assert not {'authorization', 'x-goog-api-key', 'xi-api-key'}.intersection(k.lower() for k in headers)
+    assert all(row['estimate_micros'] == 0 for row in service.gateway.ledger.report(identity))
+    output = tmp_path / 'export'
+    assert service.export(identity, output)['status'] == 'complete'
+    provenance = json.loads((output / 'translation-provenance.json').read_text(encoding='utf-8'))
+    assert provenance['schema'] == 'carr-translation-export/4'
+    assert provenance['local_runtime_identity'] == 'not attested by the local API'
+    assert not provenance['quotation_authority']
+    assert service.resume(identity)['status'] == 'complete' and len(state.calls) == 2
+
+
+def test_local_structured_job_cannot_drop_its_immutable_source_context_structured_v4(local):
+    workspace = local.app.create_workspace('Current source')
+    book = local.app.add_text(workspace, 'Original title', 'Exact source.')
+    document = capture_library(local.app, [{'workspace': workspace, 'edition': book['edition'],
+        'kind': 'document', 'first': 1, 'last': None}])
+    identity = structured_submit(local, source_text(document), document=document)
+    changed = deepcopy(local.service.jobs.load(identity))
+    changed['structure'] = None
+    with pytest.raises(ValueError):
+        validate_translation_job(changed)
+    local.app.archive_workspace(workspace)
+    with pytest.raises(ValueError):
+        local.service.resume(identity)
+    assert len(local.state.calls) == 1
+
+
+def test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority_structured_v4(local, tmp_path):
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    workspace = local.app.create_workspace('Local translation source')
+    book = local.app.add_text(workspace, 'Original', '# Exact heading\n\nSource text.')
+    document = capture_library(local.app, [{'workspace': workspace, 'edition': book['edition'],
+        'kind': 'document', 'first': 1, 'last': None}], markdown=True)
+    value = source_text(document)
+    completed = structured_submit(local, value, document=document)
+    assert local.service.resume(completed)['status'] == 'complete'
+    queued = structured_submit(local, value, document=document)
+    before = {identity: local.service.jobs.path(identity).read_bytes() for identity in (completed, queued)}
+    backup = tmp_path / 'snapshot'
+    pin = create_backup(local.app, backup)
+    verify_backup(backup, pin)
+    restored_root = tmp_path / 'restored'
+    restore_backup(backup, restored_root, pin)
+    for identity, raw in before.items():
+        assert (restored_root / 'state/translation' / (identity + '.json')).read_bytes() == raw
+    assert not (restored_root / 'api-connections.json').exists()
+    assert not (restored_root / 'api-operations.sqlite').exists()
+    restored = TranslationService(restored_root)
+    calls = len(local.state.calls)
+    output = tmp_path / 'restored-export'
+    assert restored.export(completed, output)['status'] == 'complete'
+    with pytest.raises(PermissionError, match='moved/restored'):
+        restored.resume(queued)
+    assert len(local.state.calls) == calls
+    repacked = tmp_path / 'rebackup'
+    verify_backup(repacked, create_backup(LibraryApp(restored_root), repacked))
+
+
+def test_actual_cli_local_review_queue_run_and_offline_export_structured_v4(local, tmp_path, capsys):
+    from carr_library import translation_cli
+    source = tmp_path / 'source.md'
+    source.write_text('# Title\n\nSource paragraph.', encoding='utf-8')
+    common = ['--profile', local.profile.id, '--input', str(source), '--markdown',
+              '--source', 'en', '--target', 'uk', '--budget-micros', '0']
+    def invoke(*args):
+        code = translation_cli.main(['--data-dir', str(local.app.root), *args],
+                                    service_factory=lambda root: local.service)
+        return code, json.loads(capsys.readouterr().out)
+    code, preview = invoke('preview', *common)
+    assert code == 0 and preview['estimated_cost'] == '0' and not preview['network_performed']
+    code, queued = invoke('queue', *common, '--approve-profile', local.profile.fingerprint,
+                         '--approve-preview', preview['review_sha256'], '--approve-transfer')
+    assert code == 0 and len(local.state.calls) == 1
+    code, completed = invoke('run', '--job', queued['id'], '--allow-network',
+                             '--approve-job-sha256', queued['job_sha256'])
+    assert code == 0 and completed['status'] == 'complete'
+    code, exported = invoke('export', '--job', queued['id'], '--destination', str(tmp_path / 'cli-export'))
+    assert code == 0 and exported['status'] == 'complete'
+
+

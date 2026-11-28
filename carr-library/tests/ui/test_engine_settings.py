@@ -143,3 +143,40 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     monkeypatch.setattr(production, 'render_project', render)
     controller.render(cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+def test_studio_default_pipeline_resolves_music_only_through_local_profiles_exact_broker_binding(tmp_path, monkeypatch):
+    from carr_library.audio import production
+    from carr_library import runtime_settings
+    from carr_library.operations import ResourceBroker
+    from carr_library.ui.audio_studio import StudioController
+    library = tmp_path / 'library'
+    library.mkdir()
+    output = tmp_path / 'audio'
+    output.mkdir()
+    ffmpeg = tmp_path / 'ffmpeg-placeholder'
+    ffmpeg.write_text('Never executed in this handler test.', encoding='utf-8')
+    expected = object()
+    resolver = Mock(return_value=expected)
+    monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
+                        lambda root: SimpleNamespace(music_manifest=resolver))
+    registry = SimpleNamespace(voices=lambda: (), capabilities=lambda: ())
+    controller = StudioController(private_root=library, registry=registry, ffmpeg=ffmpeg)
+    controller.new('Retained source text.')
+    controller.configure(output_dir=output)
+    cancelled = lambda: False
+    admitted = object()
+    admission = Mock(return_value=admitted)
+    monkeypatch.setattr(ResourceBroker, 'for_app', admission)
+    def render(plan, folder, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver,
+               broker, operation_id):
+        assert broker is admitted and operation_id == 'studio:' + controller.project_id
+        assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
+                                       cancelled=cancelled) is expected
+        target = folder / 'complete.wav'
+        target.write_bytes(b'Owned synthetic handler output; no quality assertion.')
+        return {'status': 'complete', 'output': str(target)}
+    monkeypatch.setattr(production, 'render_project', render)
+    controller.render(cancelled=cancelled)
+    admission.assert_called_once_with(library, cancelled=cancelled)
+    resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
