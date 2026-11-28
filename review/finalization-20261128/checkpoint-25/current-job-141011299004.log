@@ -1,0 +1,939 @@
+﻿2026-11-28T15:09:44.9172178Z Current runner version: '2.338.2'
+2026-11-28T15:09:44.9193949Z ##[group]Runner Image Provisioner
+2026-11-28T15:09:44.9194690Z Hosted Compute Agent
+2026-11-28T15:09:44.9195258Z Version: 20261111.635
+2026-11-28T15:09:44.9195966Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T15:09:44.9196574Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T15:09:44.9197258Z Worker ID: {de5305f8-51f5-4967-ae70-59abab179224}
+2026-11-28T15:09:44.9197873Z Region: westus3
+2026-11-28T15:09:44.9198373Z Cloud: Azure
+2026-11-28T15:09:44.9198830Z ##[endgroup]
+2026-11-28T15:09:44.9199893Z ##[group]Operating System
+2026-11-28T15:09:44.9200473Z Ubuntu
+2026-11-28T15:09:44.9200950Z 24.04.5
+2026-11-28T15:09:44.9201404Z LTS
+2026-11-28T15:09:44.9201860Z ##[endgroup]
+2026-11-28T15:09:44.9202324Z ##[group]Runner Image
+2026-11-28T15:09:44.9202900Z Image: ubuntu-24.04
+2026-11-28T15:09:44.9203408Z Version: 20261122.23.1
+2026-11-28T15:09:44.9204501Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-28T15:09:44.9205884Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-28T15:09:44.9206903Z ##[endgroup]
+2026-11-28T15:09:44.9207820Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T15:09:44.9209410Z Contents: read
+2026-11-28T15:09:44.9209952Z Metadata: read
+2026-11-28T15:09:44.9210476Z ##[endgroup]
+2026-11-28T15:09:44.9212584Z Secret source: Actions
+2026-11-28T15:09:44.9213444Z Cache mode: write
+2026-11-28T15:09:44.9214069Z Prepare workflow directory
+2026-11-28T15:09:44.9544460Z Prepare all required actions
+2026-11-28T15:09:44.9587927Z Getting action download info
+2026-11-28T15:09:45.2508991Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T15:09:45.3726324Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T15:09:45.4753695Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T15:09:45.6676388Z Complete job name: Signed client / ubuntu-24.04 / CPython 3.11
+2026-11-28T15:09:45.7361768Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T15:09:45.7362574Z with:
+2026-11-28T15:09:45.7362951Z   ref: 716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:09:45.7363432Z   persist-credentials: false
+2026-11-28T15:09:45.7363858Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:09:45.7367039Z   token: ***
+2026-11-28T15:09:45.7367412Z   ssh-strict: true
+2026-11-28T15:09:45.7367772Z   ssh-user: git
+2026-11-28T15:09:45.7368108Z   clean: true
+2026-11-28T15:09:45.7368461Z   sparse-checkout-cone-mode: true
+2026-11-28T15:09:45.7368870Z   fetch-depth: 1
+2026-11-28T15:09:45.7369207Z   fetch-tags: false
+2026-11-28T15:09:45.7369556Z   show-progress: true
+2026-11-28T15:09:45.7369905Z   lfs: false
+2026-11-28T15:09:45.7370241Z   submodules: false
+2026-11-28T15:09:45.7370622Z   set-safe-directory: true
+2026-11-28T15:09:45.7371023Z   allow-unsafe-pr-checkout: false
+2026-11-28T15:09:45.7371586Z env:
+2026-11-28T15:09:45.7371912Z   PYTHONUTF8: 1
+2026-11-28T15:09:45.7372294Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:09:45.7372692Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:09:45.7373115Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:45.7373488Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:09:45.7373843Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:45.7374237Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:09:45.7374602Z   DO_NOT_TRACK: 1
+2026-11-28T15:09:45.7374937Z ##[endgroup]
+2026-11-28T15:09:45.9313229Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:09:45.9315233Z ##[group]Getting Git version info
+2026-11-28T15:09:45.9316117Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T15:09:45.9317484Z [command]/usr/bin/git version
+2026-11-28T15:09:45.9395586Z git version 2.56.1
+2026-11-28T15:09:45.9412068Z ##[endgroup]
+2026-11-28T15:09:45.9431366Z Temporarily overriding HOME='/home/runner/work/_temp/d21f67b4-8a7a-4bea-a4a0-efa7e9edc264' before making global git config changes
+2026-11-28T15:09:45.9433151Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:09:45.9437319Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:09:45.9480981Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T15:09:45.9483830Z ##[group]Determining repository object format
+2026-11-28T15:09:45.9484984Z ##[endgroup]
+2026-11-28T15:09:45.9485974Z ##[group]Initializing the repository
+2026-11-28T15:09:45.9488925Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:09:45.9567718Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-28T15:09:45.9569134Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-28T15:09:45.9570471Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-28T15:09:45.9571504Z hint: call:
+2026-11-28T15:09:45.9572135Z hint:
+2026-11-28T15:09:45.9572934Z hint: 	git config --global init.defaultBranch <name>
+2026-11-28T15:09:45.9573829Z hint:
+2026-11-28T15:09:45.9574670Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-28T15:09:45.9576149Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-28T15:09:45.9577254Z hint:
+2026-11-28T15:09:45.9578010Z hint: 	git branch -m <name>
+2026-11-28T15:09:45.9578744Z hint:
+2026-11-28T15:09:45.9579741Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-28T15:09:45.9589769Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T15:09:45.9627983Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:09:45.9679712Z ##[endgroup]
+2026-11-28T15:09:45.9680857Z ##[group]Disabling automatic garbage collection
+2026-11-28T15:09:45.9683678Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-28T15:09:45.9727200Z ##[endgroup]
+2026-11-28T15:09:45.9728572Z ##[group]Setting up auth
+2026-11-28T15:09:45.9729536Z Removing SSH command configuration
+2026-11-28T15:09:45.9730497Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:09:45.9769624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:09:46.0431566Z Removing HTTP extra header
+2026-11-28T15:09:46.0436791Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:09:46.0477938Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:09:46.0684163Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:09:46.0689568Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:09:46.0735404Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:09:46.0943405Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-28T15:09:46.1061426Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:46.1103795Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:46.1143365Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:46.1181060Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:46.1217436Z ##[endgroup]
+2026-11-28T15:09:46.1218076Z ##[group]Fetching the repository
+2026-11-28T15:09:46.1223157Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:09:47.5534191Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:09:47.5536173Z  * branch            716d2972d162a833deafb88beb2941968abb44a4 -> FETCH_HEAD
+2026-11-28T15:09:47.5542423Z [command]/usr/bin/git rev-parse --verify --quiet 716d2972d162a833deafb88beb2941968abb44a4^{object}
+2026-11-28T15:09:47.5581438Z 716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:09:47.5585455Z ##[endgroup]
+2026-11-28T15:09:47.5586623Z ##[group]Determining the checkout info
+2026-11-28T15:09:47.5587647Z ##[endgroup]
+2026-11-28T15:09:47.5589572Z [command]/usr/bin/git sparse-checkout disable
+2026-11-28T15:09:47.5649899Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-28T15:09:47.5687816Z ##[group]Checking out the ref
+2026-11-28T15:09:47.5690994Z [command]/usr/bin/git checkout --progress --force 716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:09:47.6734211Z Note: switching to '716d2972d162a833deafb88beb2941968abb44a4'.
+2026-11-28T15:09:47.6735395Z 
+2026-11-28T15:09:47.6736353Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T15:09:47.6738202Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T15:09:47.6740063Z state without impacting any branches by switching back to a branch.
+2026-11-28T15:09:47.6741178Z 
+2026-11-28T15:09:47.6741913Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T15:09:47.6743806Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T15:09:47.6744884Z 
+2026-11-28T15:09:47.6745486Z   git switch -c <new-branch-name>
+2026-11-28T15:09:47.6746503Z 
+2026-11-28T15:09:47.6746970Z Or undo this operation with:
+2026-11-28T15:09:47.6747647Z 
+2026-11-28T15:09:47.6748085Z   git switch -
+2026-11-28T15:09:47.6748606Z 
+2026-11-28T15:09:47.6749485Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T15:09:47.6750713Z 
+2026-11-28T15:09:47.6751680Z HEAD is now at 716d297 Qualify the reviewed current desktop composition with all maintained gates
+2026-11-28T15:09:47.6755546Z ##[endgroup]
+2026-11-28T15:09:47.6797490Z [command]/usr/bin/git log -1 --format=%H
+2026-11-28T15:09:47.6830684Z 716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:09:47.6839244Z ##[group]Removing auth
+2026-11-28T15:09:47.6840451Z Removing SSH command configuration
+2026-11-28T15:09:47.6842393Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:09:47.6881001Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:09:47.7090201Z Removing HTTP extra header
+2026-11-28T15:09:47.7092664Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:09:47.7132719Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:09:47.7340333Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:09:47.7342563Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:09:47.7377330Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:09:47.7379873Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:09:47.7381859Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:09:47.7383177Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:09:47.7387529Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:09:47.7421947Z /home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:47.7432055Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-cecef817\-5b6c\-4f50\-a5ca\-bdda219cd4c7\.config
+2026-11-28T15:09:47.7473308Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:09:47.7505079Z /home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:47.7512709Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-cecef817\-5b6c\-4f50\-a5ca\-bdda219cd4c7\.config
+2026-11-28T15:09:47.7550638Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:09:47.7580239Z /github/runner_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:47.7587100Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-cecef817\-5b6c\-4f50\-a5ca\-bdda219cd4c7\.config
+2026-11-28T15:09:47.7628257Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:09:47.7657115Z /github/runner_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config
+2026-11-28T15:09:47.7664114Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-cecef817\-5b6c\-4f50\-a5ca\-bdda219cd4c7\.config
+2026-11-28T15:09:47.7774023Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:09:47.7919268Z Removing credentials config '/home/runner/work/_temp/git-credentials-cecef817-5b6c-4f50-a5ca-bdda219cd4c7.config'
+2026-11-28T15:09:47.7928111Z ##[endgroup]
+2026-11-28T15:09:47.8242426Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T15:09:47.8243769Z with:
+2026-11-28T15:09:47.8244500Z   python-version: 3.11
+2026-11-28T15:09:47.8245317Z   architecture: x64
+2026-11-28T15:09:47.8246309Z   check-latest: false
+2026-11-28T15:09:47.8253453Z   token: ***
+2026-11-28T15:09:47.8254574Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T15:09:47.8256063Z   update-environment: true
+2026-11-28T15:09:47.8256945Z   allow-prereleases: false
+2026-11-28T15:09:47.8257800Z   freethreaded: false
+2026-11-28T15:09:47.8258576Z env:
+2026-11-28T15:09:47.8259264Z   PYTHONUTF8: 1
+2026-11-28T15:09:47.8260024Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:09:47.8260854Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:09:47.8261787Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:47.8262625Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:09:47.8263413Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:47.8264290Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:09:47.8265160Z   DO_NOT_TRACK: 1
+2026-11-28T15:09:47.8265968Z ##[endgroup]
+2026-11-28T15:09:47.9225654Z ##[group]Installed versions
+2026-11-28T15:09:47.9287316Z Successfully set up CPython (3.11.18)
+2026-11-28T15:09:47.9288895Z ##[endgroup]
+2026-11-28T15:09:47.9481668Z ##[group]Run set -euo pipefail
+2026-11-28T15:09:47.9483149Z [36;1mset -euo pipefail[0m
+2026-11-28T15:09:47.9484692Z [36;1mmkdir -p trusted-results[0m
+2026-11-28T15:09:47.9486616Z [36;1mgit rev-parse HEAD > trusted-results/tested-commit.txt[0m
+2026-11-28T15:09:47.9488472Z [36;1mpython -m pip install '.[test]'[0m
+2026-11-28T15:09:47.9490742Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock[0m
+2026-11-28T15:09:47.9492898Z [36;1mpython -m pip check[0m
+2026-11-28T15:09:47.9494761Z [36;1mpython -m compileall -q src tests/security tests/ui/native_trust_status_smoke.py[0m
+2026-11-28T15:09:47.9497720Z [36;1mpython -I -m carr_library.security status > trusted-results/installed-private-status.txt[0m
+2026-11-28T15:09:47.9504427Z [36;1mpython -I -c "import carr_library.security.anchors,carr_library.security.installation; import importlib.metadata as m; expected={'cryptography':'50.0.2','tuf':'7.0.1','securesystemslib':'1.6.0','urllib3':'2.8.0','cffi':'2.1.1','pycparser':'3.12'}; actual={k:m.version(k) for k in expected}; assert actual==expected; print(actual)" > trusted-results/installed-trust-profile.txt[0m
+2026-11-28T15:09:47.9511084Z [36;1mpython -m pip list --format=json > trusted-results/installed-packages.json[0m
+2026-11-28T15:09:47.9600723Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T15:09:47.9602404Z env:
+2026-11-28T15:09:47.9603322Z   PYTHONUTF8: 1
+2026-11-28T15:09:47.9604310Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:09:47.9605400Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:09:47.9606843Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:47.9608029Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:09:47.9609295Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:09:47.9610456Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:09:47.9611542Z   DO_NOT_TRACK: 1
+2026-11-28T15:09:47.9612880Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:09:47.9615024Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T15:09:47.9617398Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:09:47.9619098Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:09:47.9620974Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:09:47.9622797Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T15:09:47.9624552Z ##[endgroup]
+2026-11-28T15:09:48.5192869Z Processing ./.
+2026-11-28T15:09:48.5210039Z   Installing build dependencies: started
+2026-11-28T15:09:49.2165535Z   Installing build dependencies: finished with status 'done'
+2026-11-28T15:09:49.2171358Z   Getting requirements to build wheel: started
+2026-11-28T15:09:49.7303281Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T15:09:49.7310641Z   Preparing metadata (pyproject.toml): started
+2026-11-28T15:09:49.9223047Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T15:09:49.9828756Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.0521649Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T15:09:50.1343766Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.1451698Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-11-28T15:09:50.1722439Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.1827869Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T15:09:50.1997221Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.2104637Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-11-28T15:09:50.2286145Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.2408114Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T15:09:50.3530849Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.3637254Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-11-28T15:09:50.4088656Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.4192342Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-11-28T15:09:50.4311423Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.4418932Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-11-28T15:09:50.4529790Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.4639543Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-11-28T15:09:50.4796715Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.4904181Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-11-28T15:09:50.5004693Z Collecting py3langid==0.4.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.5122413Z   Downloading py3langid-0.4.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T15:09:50.5314776Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.5420064Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T15:09:50.5546188Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.5652307Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-11-28T15:09:50.5768976Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.5873417Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T15:09:50.5946932Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.5957940Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T15:09:50.6228348Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.6336093Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-11-28T15:09:50.7259885Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.7380980Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-28T15:09:50.7476441Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:50.7580339Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-11-28T15:09:51.0996479Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.1103127Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-11-28T15:09:51.1323908Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.1430840Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-11-28T15:09:51.1903502Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.2009798Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-11-28T15:09:51.2192047Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.2295654Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-11-28T15:09:51.2714193Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.2820343Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-11-28T15:09:51.2960882Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.3065588Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T15:09:51.3344239Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.3449188Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-11-28T15:09:51.3639692Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.3744090Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-11-28T15:09:51.3935375Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.4039427Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-11-28T15:09:51.4162658Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.4269207Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-28T15:09:51.4406224Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.4509900Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T15:09:51.4652593Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.4757670Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-11-28T15:09:51.7895640Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.8006961Z   Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-11-28T15:09:51.9708812Z Collecting numpy>=2.0.0 (from py3langid==0.4.0->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:51.9822440Z   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-11-28T15:09:51.9944174Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.0053038Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T15:09:52.0160028Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.0269451Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T15:09:52.0405466Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.0513416Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T15:09:52.2303039Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.2410413Z   Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+2026-11-28T15:09:52.3774923Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.3883711Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-28T15:09:52.4050940Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.4156723Z   Downloading soupsieve-4.1.3-py3-none-any.whl.metadata (4.4 kB)
+2026-11-28T15:09:52.4317371Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.4421821Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-28T15:09:52.4569832Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.4675534Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T15:09:52.4797171Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.4902491Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-28T15:09:52.5032269Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.5138634Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-28T15:09:52.5283238Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.5387188Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-28T15:09:52.5475128Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.5578001Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-11-28T15:09:52.6322553Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.6430068Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-11-28T15:09:52.6656089Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.6758621Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T15:09:52.6953356Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.7059193Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-11-28T15:09:52.7154022Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.7260955Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-11-28T15:09:52.7356745Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:52.7459415Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-11-28T15:09:53.3356679Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:53.3466754Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-11-28T15:09:53.3606828Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:53.3713558Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T15:09:53.3841381Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:53.3948308Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-28T15:09:53.4065082Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:53.4171396Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-11-28T15:09:53.4334159Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T15:09:53.4440424Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T15:09:53.4587132Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-11-28T15:09:53.5429808Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 96.9 MB/s  0:00:00
+2026-11-28T15:09:53.5550138Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T15:09:53.5676324Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T15:09:53.5800383Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T15:09:53.5922881Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T15:09:53.6046114Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-11-28T15:09:53.6108375Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 96.7 MB/s  0:00:00
+2026-11-28T15:09:53.6220416Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-11-28T15:09:53.6328400Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 139.7 MB/s  0:00:00
+2026-11-28T15:09:53.6433477Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T15:09:53.6559173Z Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T15:09:53.6956933Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 116.0 MB/s  0:00:00
+2026-11-28T15:09:53.7065185Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T15:09:53.7223004Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-11-28T15:09:53.7527066Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 129.8 MB/s  0:00:00
+2026-11-28T15:09:53.7617734Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-11-28T15:09:53.7739662Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T15:09:53.7881126Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T15:09:53.8014485Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-11-28T15:09:53.8212044Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 128.1 MB/s  0:00:00
+2026-11-28T15:09:53.8319827Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-11-28T15:09:53.8589319Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 118.6 MB/s  0:00:00
+2026-11-28T15:09:53.8697747Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-28T15:09:53.8866061Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 116.4 MB/s  0:00:00
+2026-11-28T15:09:53.8972524Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-11-28T15:09:53.9353949Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 147.4 MB/s  0:00:00
+2026-11-28T15:09:53.9461165Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-11-28T15:09:53.9585939Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-11-28T15:09:53.9911558Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 131.7 MB/s  0:00:00
+2026-11-28T15:09:54.0020463Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-11-28T15:09:54.0172482Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-28T15:09:54.0297705Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-11-28T15:09:54.0328801Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T15:09:54.0436623Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T15:09:54.0560411Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-11-28T15:09:54.0684822Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-28T15:09:54.0807345Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T15:09:54.0927418Z Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-11-28T15:09:54.1313763Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 136.7 MB/s  0:00:00
+2026-11-28T15:09:54.1419980Z Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+2026-11-28T15:09:54.2713718Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 130.8 MB/s  0:00:00
+2026-11-28T15:09:54.2820787Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T15:09:54.2908698Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 145.7 MB/s  0:00:00
+2026-11-28T15:09:54.3013933Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-11-28T15:09:54.3086142Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 104.1 MB/s  0:00:00
+2026-11-28T15:09:54.3191249Z Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (812 kB)
+2026-11-28T15:09:54.3299381Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.0/813.0 kB 61.3 MB/s  0:00:00
+2026-11-28T15:09:54.3404996Z Downloading soupsieve-4.1.3-py3-none-any.whl (59 kB)
+2026-11-28T15:09:54.3527756Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-11-28T15:09:54.3651893Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-11-28T15:09:54.3773123Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-11-28T15:09:54.3890440Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-11-28T15:09:54.4020985Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-11-28T15:09:54.4188384Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 134.1 MB/s  0:00:00
+2026-11-28T15:09:54.4294607Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-11-28T15:09:54.4534917Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-11-28T15:09:54.4678447Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-11-28T15:09:54.4799283Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-11-28T15:09:54.4917852Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-11-28T15:09:54.5040449Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T15:09:54.5160793Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-11-28T15:09:54.5281474Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-28T15:09:54.5404004Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-28T15:09:54.5524136Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-28T15:09:54.5648986Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-11-28T15:09:54.5775197Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-11-28T15:09:54.5898243Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-11-28T15:09:54.6020131Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-11-28T15:09:54.6148662Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-11-28T15:09:54.7550451Z Building wheels for collected packages: universal-research-library
+2026-11-28T15:09:54.7557730Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T15:09:55.3137270Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T15:09:55.3157348Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2237816 sha256=710ac3b2271eba1ca5bfd1dcc5c6b83365200b99924107b1cdf7fe9a8306ad7b
+2026-11-28T15:09:55.3158714Z   Stored in directory: /tmp/pip-ephem-wheel-cache-nfe9age5/wheels/8c/4a/13/69c77a7a70caad6cbb87efa216817814a8429d6f623984ab19
+2026-11-28T15:09:55.3202292Z Successfully built universal-research-library
+2026-11-28T15:09:55.3988210Z Installing collected packages: pylatexenc, zstandard, typing-extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pluggy, platformdirs, Pillow, packaging, numpy, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, py3langid, openpyxl, markdown-it-py, joblib, httpcore, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, typer, huggingface-hub
+2026-11-28T15:10:02.7209162Z 
+2026-11-28T15:10:02.7230710Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.0 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 numpy-2.4.6 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 py3langid-0.4.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.11.25 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 zstandard-0.25.0
+2026-11-28T15:10:03.3787494Z Collecting cffi==2.1.1 (from -r packaging/trusted-client.lock (line 4))
+2026-11-28T15:10:03.4384219Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-11-28T15:10:03.5859809Z Collecting cryptography==50.0.2 (from -r packaging/trusted-client.lock (line 104))
+2026-11-28T15:10:03.5969267Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-11-28T15:10:03.8578130Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 19.0 MB/s  0:00:00
+2026-11-28T15:10:03.8706811Z Collecting pycparser==3.12 (from -r packaging/trusted-client.lock (line 163))
+2026-11-28T15:10:03.8812058Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T15:10:03.8942854Z Collecting securesystemslib==1.6.0 (from -r packaging/trusted-client.lock (line 165))
+2026-11-28T15:10:03.9049490Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-11-28T15:10:03.9330423Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 28.0 MB/s  0:00:00
+2026-11-28T15:10:03.9441012Z Collecting tuf==7.0.1 (from -r packaging/trusted-client.lock (line 167))
+2026-11-28T15:10:03.9544786Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-11-28T15:10:03.9680881Z Collecting urllib3==2.8.0 (from -r packaging/trusted-client.lock (line 169))
+2026-11-28T15:10:03.9786583Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-28T15:10:04.0306082Z Installing collected packages: urllib3, securesystemslib, pycparser, tuf, cffi, cryptography
+2026-11-28T15:10:04.3563192Z 
+2026-11-28T15:10:04.3583314Z Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12 securesystemslib-1.6.0 tuf-7.0.1 urllib3-2.8.0
+2026-11-28T15:10:04.5920099Z No broken requirements found.
+2026-11-28T15:10:05.9241990Z ##[group]Run set -euo pipefail
+2026-11-28T15:10:05.9242266Z [36;1mset -euo pipefail[0m
+2026-11-28T15:10:05.9242491Z [36;1mpython scripts/ci_check.py --jobs 3 \[0m
+2026-11-28T15:10:05.9242768Z [36;1m  tests/security/test_anchor_locking.py \[0m
+2026-11-28T15:10:05.9243043Z [36;1m  tests/security/test_canonical_boundary.py \[0m
+2026-11-28T15:10:05.9243299Z [36;1m  tests/security/test_controller.py \[0m
+2026-11-28T15:10:05.9243563Z [36;1m  tests/security/test_entitlements.py \[0m
+2026-11-28T15:10:05.9243810Z [36;1m  tests/security/test_idle_renewal.py \[0m
+2026-11-28T15:10:05.9244095Z [36;1m  tests/security/test_independent_review_boundaries.py \[0m
+2026-11-28T15:10:05.9244391Z [36;1m  tests/security/test_installation.py \[0m
+2026-11-28T15:10:05.9244657Z [36;1m  tests/security/test_publication_integrity.py \[0m
+2026-11-28T15:10:05.9244920Z [36;1m  tests/security/test_refresh.py \[0m
+2026-11-28T15:10:05.9245150Z [36;1m  tests/security/test_updates.py \[0m
+2026-11-28T15:10:05.9245420Z [36;1m  tests/ui/test_desktop_handlers.py \[0m
+2026-11-28T15:10:05.9245687Z [36;1m  2>&1 | tee trusted-results/strict-contracts.txt[0m
+2026-11-28T15:10:05.9285958Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T15:10:05.9286318Z env:
+2026-11-28T15:10:05.9286481Z   PYTHONUTF8: 1
+2026-11-28T15:10:05.9286656Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:10:05.9286850Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:10:05.9287220Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T15:10:05.9287409Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:10:05.9287576Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:10:05.9287772Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:10:05.9287949Z   DO_NOT_TRACK: 1
+2026-11-28T15:10:05.9288173Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:05.9288512Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T15:10:05.9288838Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:05.9289137Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:05.9289430Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:05.9289734Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T15:10:05.9289984Z ##[endgroup]
+2026-11-28T15:10:06.0619110Z RUN: required suite: tests/security/test_anchor_locking.py
+2026-11-28T15:10:06.0621436Z RUN: required suite: tests/security/test_canonical_boundary.py
+2026-11-28T15:10:06.0623060Z RUN: required suite: tests/security/test_controller.py
+2026-11-28T15:10:06.7056007Z ============================= test session starts ==============================
+2026-11-28T15:10:06.7056887Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:06.7057518Z cachedir: .pytest_cache
+2026-11-28T15:10:06.7057976Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:06.7058537Z configfile: pyproject.toml
+2026-11-28T15:10:06.7058906Z collecting ... collected 1 item
+2026-11-28T15:10:06.7059119Z 
+2026-11-28T15:10:06.7059813Z tests/security/test_anchor_locking.py::test_other_process_holding_client_lock_cannot_race_anchor_advance PASSED [100%]
+2026-11-28T15:10:06.7060464Z 
+2026-11-28T15:10:06.7060748Z ------------- generated xml file: /tmp/carr-ci-ij5zpufv/junit.xml --------------
+2026-11-28T15:10:06.7061353Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:06.7062289Z 0.09s call     tests/security/test_anchor_locking.py::test_other_process_holding_client_lock_cannot_race_anchor_advance
+2026-11-28T15:10:06.7063282Z 0.00s setup    tests/security/test_anchor_locking.py::test_other_process_holding_client_lock_cannot_race_anchor_advance
+2026-11-28T15:10:06.7064253Z 0.00s teardown tests/security/test_anchor_locking.py::test_other_process_holding_client_lock_cannot_race_anchor_advance
+2026-11-28T15:10:06.7071504Z ============================== 1 passed in 0.12s ===============================
+2026-11-28T15:10:06.7075397Z PASS: tests/security/test_anchor_locking.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.65
+2026-11-28T15:10:06.7078321Z RUN: required suite: tests/security/test_entitlements.py
+2026-11-28T15:10:06.8238712Z ============================= test session starts ==============================
+2026-11-28T15:10:06.8239557Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:06.8264855Z cachedir: .pytest_cache
+2026-11-28T15:10:06.8265345Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:06.8266693Z configfile: pyproject.toml
+2026-11-28T15:10:06.8267030Z collecting ... collected 27 items
+2026-11-28T15:10:06.8267230Z 
+2026-11-28T15:10:06.8267782Z tests/security/test_canonical_boundary.py::test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state PASSED [  3%]
+2026-11-28T15:10:06.8269075Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[product-other-product] PASSED [  7%]
+2026-11-28T15:10:06.8270469Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[profile_id-other-profile] PASSED [ 11%]
+2026-11-28T15:10:06.8272097Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[binding-2222222222222222222222222222222222222222222222222222222222222222] PASSED [ 14%]
+2026-11-28T15:10:06.8274015Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[kind-provider-key] PASSED [ 18%]
+2026-11-28T15:10:06.8275339Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[version-True] PASSED [ 22%]
+2026-11-28T15:10:06.8276838Z tests/security/test_canonical_boundary.py::test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting[anchor-value5] PASSED [ 25%]
+2026-11-28T15:10:06.8278095Z tests/security/test_canonical_boundary.py::test_wrong_profile_reference_and_missing_anchor_never_provision_or_read_another_identity PASSED [ 29%]
+2026-11-28T15:10:06.8279360Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.backup] PASSED [ 33%]
+2026-11-28T15:10:06.8280571Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.export] PASSED [ 37%]
+2026-11-28T15:10:06.8281809Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.open] PASSED [ 40%]
+2026-11-28T15:10:06.8283004Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.read] PASSED [ 44%]
+2026-11-28T15:10:06.8284180Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.recover] PASSED [ 48%]
+2026-11-28T15:10:06.8285392Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.restore] PASSED [ 51%]
+2026-11-28T15:10:06.8286736Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.save] PASSED [ 55%]
+2026-11-28T15:10:06.8288139Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[job.finish_active] PASSED [ 59%]
+2026-11-28T15:10:06.8289414Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[settings.read] PASSED [ 62%]
+2026-11-28T15:10:06.8290667Z tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[settings.write] PASSED [ 66%]
+2026-11-28T15:10:06.8292133Z tests/security/test_canonical_boundary.py::test_entitlement_provider_rejects_other_installation_context[product_id] PASSED [ 70%]
+2026-11-28T15:10:06.8293262Z tests/security/test_canonical_boundary.py::test_entitlement_provider_rejects_other_installation_context[build_id] PASSED [ 74%]
+2026-11-28T15:10:06.8294353Z tests/security/test_canonical_boundary.py::test_entitlement_provider_rejects_other_installation_context[channel] PASSED [ 77%]
+2026-11-28T15:10:06.8295554Z tests/security/test_canonical_boundary.py::test_controller_requires_explicit_context_and_never_treats_declaration_as_qualification PASSED [ 81%]
+2026-11-28T15:10:06.8297258Z tests/security/test_canonical_boundary.py::test_real_tuf_offer_uses_canonical_protocol_but_is_not_install_authority PASSED [ 85%]
+2026-11-28T15:10:06.8298426Z tests/security/test_canonical_boundary.py::test_anchor_domain_binding_cannot_read_another_trust_identity[product] PASSED [ 88%]
+2026-11-28T15:10:06.8299534Z tests/security/test_canonical_boundary.py::test_anchor_domain_binding_cannot_read_another_trust_identity[profile] PASSED [ 92%]
+2026-11-28T15:10:06.8300700Z tests/security/test_canonical_boundary.py::test_anchor_domain_binding_cannot_read_another_trust_identity[installation] PASSED [ 96%]
+2026-11-28T15:10:06.8301896Z tests/security/test_canonical_boundary.py::test_anchor_uses_existing_vault_backend_without_creating_a_second_secret_store PASSED [100%]
+2026-11-28T15:10:06.8302577Z 
+2026-11-28T15:10:06.8302869Z ------------- generated xml file: /tmp/carr-ci-o8wqsq_k/junit.xml --------------
+2026-11-28T15:10:06.8303445Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:06.8304462Z 0.04s call     tests/security/test_canonical_boundary.py::test_real_tuf_offer_uses_canonical_protocol_but_is_not_install_authority
+2026-11-28T15:10:06.8305604Z 0.04s call     tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.save]
+2026-11-28T15:10:06.8306961Z 0.02s call     tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.open]
+2026-11-28T15:10:06.8308157Z 0.01s call     tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[job.finish_active]
+2026-11-28T15:10:06.8309413Z 0.01s call     tests/security/test_canonical_boundary.py::test_expired_signed_grant_preserves_every_canonical_user_data_action[data.backup]
+2026-11-28T15:10:06.8310264Z ============================== 27 passed in 0.26s ==============================
+2026-11-28T15:10:06.8311081Z PASS: tests/security/test_canonical_boundary.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+2026-11-28T15:10:06.8311868Z RUN: required suite: tests/security/test_idle_renewal.py
+2026-11-28T15:10:06.9748707Z ============================= test session starts ==============================
+2026-11-28T15:10:06.9749483Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:06.9749902Z cachedir: .pytest_cache
+2026-11-28T15:10:06.9750223Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:06.9750548Z configfile: pyproject.toml
+2026-11-28T15:10:06.9750757Z collecting ... collected 10 items
+2026-11-28T15:10:06.9750899Z 
+2026-11-28T15:10:06.9751178Z tests/security/test_controller.py::test_private_status_has_no_import_or_update_configuration PASSED [ 10%]
+2026-11-28T15:10:06.9751735Z tests/security/test_controller.py::test_owner_terms_are_reviewed_as_actual_text_before_import PASSED [ 20%]
+2026-11-28T15:10:06.9752310Z tests/security/test_controller.py::test_cli_checks_and_downloads_an_actual_signed_local_repository PASSED [ 30%]
+2026-11-28T15:10:06.9752860Z tests/security/test_controller.py::test_cli_verifies_without_installing_or_claiming_authority PASSED [ 40%]
+2026-11-28T15:10:06.9753350Z tests/security/test_controller.py::test_desktop_installs_help_hook PASSED [ 50%]
+2026-11-28T15:10:06.9754012Z tests/security/test_controller.py::test_cancelled_explicit_import_does_not_advance_protected_state PASSED [ 60%]
+2026-11-28T15:10:06.9754583Z tests/security/test_controller.py::test_schedule_observer_failure_keeps_successful_signed_import PASSED [ 70%]
+2026-11-28T15:10:06.9755209Z tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[cancel] PASSED [ 80%]
+2026-11-28T15:10:06.9756049Z tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[deadline] PASSED [ 90%]
+2026-11-28T15:10:06.9756672Z tests/security/test_controller.py::test_manual_budget_expired_in_local_vault_read_never_starts_transport PASSED [100%]
+2026-11-28T15:10:06.9756998Z 
+2026-11-28T15:10:06.9757172Z ------------- generated xml file: /tmp/carr-ci-z2oo9vll/junit.xml --------------
+2026-11-28T15:10:06.9757514Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:06.9757941Z 0.12s call     tests/security/test_controller.py::test_cli_checks_and_downloads_an_actual_signed_local_repository
+2026-11-28T15:10:06.9758501Z 0.08s call     tests/security/test_controller.py::test_manual_budget_expired_in_local_vault_read_never_starts_transport
+2026-11-28T15:10:06.9759130Z 0.07s call     tests/security/test_controller.py::test_manual_job_rejects_late_transport_reply_without_advancing_grant[deadline]
+2026-11-28T15:10:06.9759636Z 0.02s call     tests/security/test_controller.py::test_desktop_installs_help_hook
+2026-11-28T15:10:06.9760085Z 0.01s call     tests/security/test_controller.py::test_owner_terms_are_reviewed_as_actual_text_before_import
+2026-11-28T15:10:06.9760637Z ============================== 10 passed in 0.39s ==============================
+2026-11-28T15:10:06.9791556Z PASS: tests/security/test_controller.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+2026-11-28T15:10:06.9795025Z RUN: required suite: tests/security/test_independent_review_boundaries.py
+2026-11-28T15:10:07.1915307Z ============================= test session starts ==============================
+2026-11-28T15:10:07.1916415Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:07.1917052Z cachedir: .pytest_cache
+2026-11-28T15:10:07.1917487Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:07.1917839Z configfile: pyproject.toml
+2026-11-28T15:10:07.1918048Z collecting ... collected 30 items
+2026-11-28T15:10:07.1918193Z 
+2026-11-28T15:10:07.1918517Z tests/security/test_entitlements.py::test_private_default_and_protected_operations_need_no_key_or_connection PASSED [  3%]
+2026-11-28T15:10:07.1919174Z tests/security/test_entitlements.py::test_signed_import_requires_exact_review_and_terms_then_survives_restart PASSED [  6%]
+2026-11-28T15:10:07.1919796Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change0] PASSED [ 10%]
+2026-11-28T15:10:07.1920390Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change1] PASSED [ 13%]
+2026-11-28T15:10:07.1920966Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change2] PASSED [ 16%]
+2026-11-28T15:10:07.1921539Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change3] PASSED [ 20%]
+2026-11-28T15:10:07.1922124Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change4] PASSED [ 23%]
+2026-11-28T15:10:07.1922702Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change5] PASSED [ 26%]
+2026-11-28T15:10:07.1923275Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change6] PASSED [ 30%]
+2026-11-28T15:10:07.1923877Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change7] PASSED [ 33%]
+2026-11-28T15:10:07.1924651Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change8] PASSED [ 36%]
+2026-11-28T15:10:07.1925253Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change9] PASSED [ 40%]
+2026-11-28T15:10:07.1926009Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change10] PASSED [ 43%]
+2026-11-28T15:10:07.1926612Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change11] PASSED [ 46%]
+2026-11-28T15:10:07.1927445Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change12] PASSED [ 50%]
+2026-11-28T15:10:07.1928380Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change13] PASSED [ 53%]
+2026-11-28T15:10:07.1929297Z tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant[change14] PASSED [ 56%]
+2026-11-28T15:10:07.1930166Z tests/security/test_entitlements.py::test_structural_and_crypto_rejection[signature] PASSED [ 60%]
+2026-11-28T15:10:07.1930952Z tests/security/test_entitlements.py::test_structural_and_crypto_rejection[unknown-key] PASSED [ 63%]
+2026-11-28T15:10:07.1931813Z tests/security/test_entitlements.py::test_structural_and_crypto_rejection[duplicate-json] PASSED [ 66%]
+2026-11-28T15:10:07.1932630Z tests/security/test_entitlements.py::test_structural_and_crypto_rejection[oversize] PASSED [ 70%]
+2026-11-28T15:10:07.1933404Z tests/security/test_entitlements.py::test_structural_and_crypto_rejection[bad-base64] PASSED [ 73%]
+2026-11-28T15:10:07.1934473Z tests/security/test_entitlements.py::test_replay_nonce_and_terms_change_require_review PASSED [ 76%]
+2026-11-28T15:10:07.1935387Z tests/security/test_entitlements.py::test_key_rotation_uses_independently_pinned_overlap_and_rejects_backslide PASSED [ 80%]
+2026-11-28T15:10:07.1936754Z tests/security/test_entitlements.py::test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease PASSED [ 83%]
+2026-11-28T15:10:07.1937756Z tests/security/test_entitlements.py::test_crash_safe_last_valid_publication[before-anchor] PASSED [ 86%]
+2026-11-28T15:10:07.1938635Z tests/security/test_entitlements.py::test_crash_safe_last_valid_publication[after-anchor] PASSED [ 90%]
+2026-11-28T15:10:07.1939504Z tests/security/test_entitlements.py::test_replacing_saved_state_with_old_signed_token_is_detected PASSED [ 93%]
+2026-11-28T15:10:07.1940279Z tests/security/test_entitlements.py::test_private_state_rejects_links PASSED [ 96%]
+2026-11-28T15:10:07.1940889Z tests/security/test_entitlements.py::test_vault_errors_are_fixed_and_never_leak_credentials PASSED [100%]
+2026-11-28T15:10:07.1941196Z 
+2026-11-28T15:10:07.1941367Z ------------- generated xml file: /tmp/carr-ci-4bkor_sh/junit.xml --------------
+2026-11-28T15:10:07.1941735Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:07.1942172Z 0.01s call     tests/security/test_entitlements.py::test_replay_nonce_and_terms_change_require_review
+2026-11-28T15:10:07.1942768Z 0.01s call     tests/security/test_entitlements.py::test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease
+2026-11-28T15:10:07.1943353Z 0.01s call     tests/security/test_entitlements.py::test_crash_safe_last_valid_publication[after-anchor]
+2026-11-28T15:10:07.1943878Z 0.01s call     tests/security/test_entitlements.py::test_replacing_saved_state_with_old_signed_token_is_detected
+2026-11-28T15:10:07.1944448Z 0.01s call     tests/security/test_entitlements.py::test_signed_import_requires_exact_review_and_terms_then_survives_restart
+2026-11-28T15:10:07.1944896Z ============================== 30 passed in 0.22s ==============================
+2026-11-28T15:10:07.1991539Z PASS: tests/security/test_entitlements.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.49
+2026-11-28T15:10:07.2001028Z RUN: required suite: tests/security/test_installation.py
+2026-11-28T15:10:07.4831299Z ============================= test session starts ==============================
+2026-11-28T15:10:07.4832370Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:07.4832801Z cachedir: .pytest_cache
+2026-11-28T15:10:07.4833088Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:07.4833406Z configfile: pyproject.toml
+2026-11-28T15:10:07.4833617Z collecting ... collected 5 items
+2026-11-28T15:10:07.4833746Z 
+2026-11-28T15:10:07.4834113Z tests/security/test_independent_review_boundaries.py::test_arbitrary_path_and_checksum_cannot_enter_unpack_without_tuf_proof PASSED [ 20%]
+2026-11-28T15:10:07.4834829Z tests/security/test_independent_review_boundaries.py::test_replacement_after_package_verification_cannot_supply_extracted_bytes PASSED [ 40%]
+2026-11-28T15:10:07.4835545Z tests/security/test_independent_review_boundaries.py::test_verified_package_proof_cannot_be_copied_to_different_release_bytes PASSED [ 60%]
+2026-11-28T15:10:07.4836725Z tests/security/test_independent_review_boundaries.py::test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance[close] PASSED [ 80%]
+2026-11-28T15:10:07.4837957Z tests/security/test_independent_review_boundaries.py::test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance[deadline] PASSED [100%]
+2026-11-28T15:10:07.4838545Z 
+2026-11-28T15:10:07.4838738Z ------------- generated xml file: /tmp/carr-ci-pz8qvjn8/junit.xml --------------
+2026-11-28T15:10:07.4839089Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:07.4840219Z 0.08s call     tests/security/test_independent_review_boundaries.py::test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance[deadline]
+2026-11-28T15:10:07.4840943Z 0.05s call     tests/security/test_independent_review_boundaries.py::test_replacement_after_package_verification_cannot_supply_extracted_bytes
+2026-11-28T15:10:07.4841864Z 0.01s call     tests/security/test_independent_review_boundaries.py::test_verified_package_proof_cannot_be_copied_to_different_release_bytes
+2026-11-28T15:10:07.4842560Z 0.01s call     tests/security/test_independent_review_boundaries.py::test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance[close]
+2026-11-28T15:10:07.4843495Z 0.00s setup    tests/security/test_independent_review_boundaries.py::test_arbitrary_path_and_checksum_cannot_enter_unpack_without_tuf_proof
+2026-11-28T15:10:07.4843988Z ============================== 5 passed in 0.20s ===============================
+2026-11-28T15:10:07.4873212Z PASS: tests/security/test_independent_review_boundaries.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51
+2026-11-28T15:10:07.4880856Z RUN: required suite: tests/security/test_publication_integrity.py
+2026-11-28T15:10:07.5348788Z ============================= test session starts ==============================
+2026-11-28T15:10:07.5350162Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:07.5351016Z cachedir: .pytest_cache
+2026-11-28T15:10:07.5351610Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:07.5352285Z configfile: pyproject.toml
+2026-11-28T15:10:07.5352736Z collecting ... collected 4 items
+2026-11-28T15:10:07.5353093Z 
+2026-11-28T15:10:07.5353771Z tests/security/test_idle_renewal.py::test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt_in PASSED [ 25%]
+2026-11-28T15:10:07.5355106Z tests/security/test_idle_renewal.py::test_blocked_vault_check_does_not_block_data_save_or_shutdown_and_cannot_launch_late PASSED [ 50%]
+2026-11-28T15:10:07.5356780Z tests/security/test_idle_renewal.py::test_missing_or_withdrawn_canonical_renewal_capability_never_calls_transport PASSED [ 75%]
+2026-11-28T15:10:07.5358033Z tests/security/test_idle_renewal.py::test_late_signed_reply_after_time_budget_cannot_advance_protected_state PASSED [100%]
+2026-11-28T15:10:07.5358883Z 
+2026-11-28T15:10:07.5359546Z ------------- generated xml file: /tmp/carr-ci-pgnn2s3t/junit.xml --------------
+2026-11-28T15:10:07.5360291Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:07.5361268Z 0.14s call     tests/security/test_idle_renewal.py::test_blocked_vault_check_does_not_block_data_save_or_shutdown_and_cannot_launch_late
+2026-11-28T15:10:07.5362540Z 0.11s call     tests/security/test_idle_renewal.py::test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt_in
+2026-11-28T15:10:07.5363776Z 0.04s call     tests/security/test_idle_renewal.py::test_late_signed_reply_after_time_budget_cannot_advance_protected_state
+2026-11-28T15:10:07.5364995Z 0.00s call     tests/security/test_idle_renewal.py::test_missing_or_withdrawn_canonical_renewal_capability_never_calls_transport
+2026-11-28T15:10:07.5366465Z 0.00s setup    tests/security/test_idle_renewal.py::test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt_in
+2026-11-28T15:10:07.5367454Z ============================== 4 passed in 0.38s ===============================
+2026-11-28T15:10:07.5377452Z PASS: tests/security/test_idle_renewal.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+2026-11-28T15:10:07.5380805Z RUN: required suite: tests/security/test_refresh.py
+2026-11-28T15:10:07.9950637Z ============================= test session starts ==============================
+2026-11-28T15:10:07.9951796Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:07.9952842Z cachedir: .pytest_cache
+2026-11-28T15:10:07.9953402Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:07.9954017Z configfile: pyproject.toml
+2026-11-28T15:10:07.9954438Z collecting ... collected 5 items
+2026-11-28T15:10:07.9954742Z 
+2026-11-28T15:10:07.9955335Z tests/security/test_refresh.py::test_unattended_refresh_cadence_is_separate_from_expiry_and_retains_terms[7] PASSED [ 20%]
+2026-11-28T15:10:07.9956601Z tests/security/test_refresh.py::test_unattended_refresh_cadence_is_separate_from_expiry_and_retains_terms[14] PASSED [ 40%]
+2026-11-28T15:10:07.9957659Z tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets PASSED [ 60%]
+2026-11-28T15:10:07.9958607Z tests/security/test_refresh.py::test_terms_change_stops_automatic_retries_until_review PASSED [ 80%]
+2026-11-28T15:10:07.9959604Z tests/security/test_refresh.py::test_hung_adapter_does_not_block_ui_or_spawn_retries_and_late_response_is_ignored PASSED [100%]
+2026-11-28T15:10:07.9960269Z 
+2026-11-28T15:10:07.9960634Z ------------- generated xml file: /tmp/carr-ci-811wlglf/junit.xml --------------
+2026-11-28T15:10:07.9961260Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:07.9962054Z 0.02s call     tests/security/test_refresh.py::test_unattended_refresh_cadence_is_separate_from_expiry_and_retains_terms[7]
+2026-11-28T15:10:07.9963105Z 0.02s call     tests/security/test_refresh.py::test_unattended_refresh_cadence_is_separate_from_expiry_and_retains_terms[14]
+2026-11-28T15:10:07.9964046Z 0.02s call     tests/security/test_refresh.py::test_terms_change_stops_automatic_retries_until_review
+2026-11-28T15:10:07.9964954Z 0.01s call     tests/security/test_refresh.py::test_failed_refresh_backoff_survives_restart_and_never_logs_secrets
+2026-11-28T15:10:07.9966059Z 0.01s call     tests/security/test_refresh.py::test_hung_adapter_does_not_block_ui_or_spawn_retries_and_late_response_is_ignored
+2026-11-28T15:10:07.9966866Z ============================== 5 passed in 0.12s ===============================
+2026-11-28T15:10:07.9985247Z PASS: tests/security/test_refresh.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+2026-11-28T15:10:07.9993913Z RUN: required suite: tests/security/test_updates.py
+2026-11-28T15:10:08.0732556Z ============================= test session starts ==============================
+2026-11-28T15:10:08.0733614Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:08.0734160Z cachedir: .pytest_cache
+2026-11-28T15:10:08.0734437Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:08.0734758Z configfile: pyproject.toml
+2026-11-28T15:10:08.0734960Z collecting ... collected 18 items
+2026-11-28T15:10:08.0735103Z 
+2026-11-28T15:10:08.0735610Z tests/security/test_publication_integrity.py::test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes PASSED [  5%]
+2026-11-28T15:10:08.0736680Z tests/security/test_publication_integrity.py::test_consuming_a_verified_package_still_applies_current_package_budget PASSED [ 11%]
+2026-11-28T15:10:08.0737372Z tests/security/test_publication_integrity.py::test_real_bundle_verifier_and_signed_release_share_exact_source_identity[False] PASSED [ 16%]
+2026-11-28T15:10:08.0738158Z tests/security/test_publication_integrity.py::test_real_bundle_verifier_and_signed_release_share_exact_source_identity[True] PASSED [ 22%]
+2026-11-28T15:10:08.0739174Z tests/security/test_publication_integrity.py::test_inventoried_source_receipt_cannot_disagree_with_signed_release[source_commit-9999999999999999999999999999999999999999] PASSED [ 27%]
+2026-11-28T15:10:08.0740254Z tests/security/test_publication_integrity.py::test_inventoried_source_receipt_cannot_disagree_with_signed_release[project_version-0.1.0] PASSED [ 33%]
+2026-11-28T15:10:08.0741035Z tests/security/test_publication_integrity.py::test_inventoried_source_receipt_cannot_disagree_with_signed_release[project_name-other-product] PASSED [ 38%]
+2026-11-28T15:10:08.0742932Z tests/security/test_publication_integrity.py::test_inventoried_source_receipt_cannot_disagree_with_signed_release[wheel_sha256-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 44%]
+2026-11-28T15:10:08.0744280Z tests/security/test_publication_integrity.py::test_health_refuses_another_source_commit_before_starting_installed_python PASSED [ 50%]
+2026-11-28T15:10:08.0745208Z tests/security/test_publication_integrity.py::test_source_receipt_cannot_be_added_outside_verified_inventory PASSED [ 55%]
+2026-11-28T15:10:08.0746049Z tests/security/test_publication_integrity.py::test_stop_during_final_canonical_vault_compare_prevents_protected_put[close] PASSED [ 61%]
+2026-11-28T15:10:08.0746864Z tests/security/test_publication_integrity.py::test_stop_during_final_canonical_vault_compare_prevents_protected_put[deadline] PASSED [ 66%]
+2026-11-28T15:10:08.0747639Z tests/security/test_publication_integrity.py::test_close_after_protected_advance_finishes_committed_grant_publication PASSED [ 72%]
+2026-11-28T15:10:08.0748366Z tests/security/test_publication_integrity.py::test_program_only_updater_refuses_managed_installer_ownership_before_verifying_or_launching PASSED [ 77%]
+2026-11-28T15:10:08.0749180Z tests/security/test_publication_integrity.py::test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget PASSED [ 83%]
+2026-11-28T15:10:08.0749877Z tests/security/test_publication_integrity.py::test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed PASSED [ 88%]
+2026-11-28T15:10:08.0750609Z tests/security/test_publication_integrity.py::test_native_cleanup_defers_interrupt_and_retries_without_background_thread[KeyboardInterrupt] PASSED [ 94%]
+2026-11-28T15:10:08.0751429Z tests/security/test_publication_integrity.py::test_native_cleanup_defers_interrupt_and_retries_without_background_thread[SystemExit] PASSED [100%]
+2026-11-28T15:10:08.0751836Z 
+2026-11-28T15:10:08.0752016Z ------------- generated xml file: /tmp/carr-ci-0335tcgq/junit.xml --------------
+2026-11-28T15:10:08.0752434Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:08.0753027Z 0.04s call     tests/security/test_publication_integrity.py::test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes
+2026-11-28T15:10:08.0753973Z 0.03s call     tests/security/test_publication_integrity.py::test_native_cleanup_defers_interrupt_and_retries_without_background_thread[KeyboardInterrupt]
+2026-11-28T15:10:08.0754946Z 0.02s setup    tests/security/test_publication_integrity.py::test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes
+2026-11-28T15:10:08.0756094Z 0.01s call     tests/security/test_publication_integrity.py::test_consuming_a_verified_package_still_applies_current_package_budget
+2026-11-28T15:10:08.0757343Z 0.01s call     tests/security/test_publication_integrity.py::test_native_cleanup_defers_interrupt_and_retries_without_background_thread[SystemExit]
+2026-11-28T15:10:08.0757951Z ============================== 18 passed in 0.28s ==============================
+2026-11-28T15:10:08.0851577Z PASS: tests/security/test_publication_integrity.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+2026-11-28T15:10:08.0853364Z RUN: required suite: tests/ui/test_desktop_handlers.py
+2026-11-28T15:10:08.7057450Z ============================= test session starts ==============================
+2026-11-28T15:10:08.7058003Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:08.7058404Z cachedir: .pytest_cache
+2026-11-28T15:10:08.7058690Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:08.7059017Z configfile: pyproject.toml
+2026-11-28T15:10:08.7059224Z collecting ... collected 23 items
+2026-11-28T15:10:08.7059366Z 
+2026-11-28T15:10:08.7059685Z tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review PASSED [  4%]
+2026-11-28T15:10:08.7060519Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom0] PASSED [  8%]
+2026-11-28T15:10:08.7061114Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom1] PASSED [ 13%]
+2026-11-28T15:10:08.7061701Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom2] PASSED [ 17%]
+2026-11-28T15:10:08.7062285Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom3] PASSED [ 21%]
+2026-11-28T15:10:08.7062884Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom4] PASSED [ 26%]
+2026-11-28T15:10:08.7063474Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom5] PASSED [ 30%]
+2026-11-28T15:10:08.7064055Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom6] PASSED [ 34%]
+2026-11-28T15:10:08.7064634Z tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom7] PASSED [ 39%]
+2026-11-28T15:10:08.7065477Z tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name PASSED [ 43%]
+2026-11-28T15:10:08.7066536Z tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp PASSED [ 47%]
+2026-11-28T15:10:08.7067343Z tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target PASSED [ 52%]
+2026-11-28T15:10:08.7068202Z tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[True] PASSED [ 56%]
+2026-11-28T15:10:08.7069123Z tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[False] PASSED [ 60%]
+2026-11-28T15:10:08.7070224Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[https://example.invalid/targets/release.zip] PASSED [ 65%]
+2026-11-28T15:10:08.7071396Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file://host/metadata/root.json] PASSED [ 69%]
+2026-11-28T15:10:08.7072477Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/../../outside] PASSED [ 73%]
+2026-11-28T15:10:08.7073543Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/%2e%2e/outside] PASSED [ 78%]
+2026-11-28T15:10:08.7074902Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip?redirect=http://invalid] PASSED [ 82%]
+2026-11-28T15:10:08.7076215Z tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip#fragment] PASSED [ 86%]
+2026-11-28T15:10:08.7076803Z tests/security/test_updates.py::test_cancelled_download_leaves_no_published_package PASSED [ 91%]
+2026-11-28T15:10:08.7077400Z tests/security/test_updates.py::test_linked_repository_target_rejected PASSED [ 95%]
+2026-11-28T15:10:08.7078187Z tests/security/test_updates.py::test_fetcher_resource_cap_is_independent_of_signed_length PASSED [100%]
+2026-11-28T15:10:08.7078678Z 
+2026-11-28T15:10:08.7078853Z ------------- generated xml file: /tmp/carr-ci-e7cc3wul/junit.xml --------------
+2026-11-28T15:10:08.7079203Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:08.7079780Z 0.06s call     tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review
+2026-11-28T15:10:08.7080789Z 0.04s setup    tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom2]
+2026-11-28T15:10:08.7081652Z 0.02s call     tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp
+2026-11-28T15:10:08.7082415Z 0.02s call     tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target
+2026-11-28T15:10:08.7083524Z 0.01s call     tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name
+2026-11-28T15:10:08.7084245Z ============================== 23 passed in 0.34s ==============================
+2026-11-28T15:10:08.7207835Z PASS: tests/security/test_updates.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+2026-11-28T15:10:09.5060648Z ============================= test session starts ==============================
+2026-11-28T15:10:09.5061206Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:09.5061622Z cachedir: .pytest_cache
+2026-11-28T15:10:09.5061908Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:09.5062230Z configfile: pyproject.toml
+2026-11-28T15:10:09.5062438Z collecting ... collected 21 items
+2026-11-28T15:10:09.5062582Z 
+2026-11-28T15:10:09.5062951Z tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library PASSED [  4%]
+2026-11-28T15:10:09.5063572Z tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup PASSED [  9%]
+2026-11-28T15:10:09.5064172Z tests/security/test_installation.py::test_process_death_between_renames_recovers_a_without_touching_data[old-moved] PASSED [ 14%]
+2026-11-28T15:10:09.5064825Z tests/security/test_installation.py::test_process_death_between_renames_recovers_a_without_touching_data[new-active] PASSED [ 19%]
+2026-11-28T15:10:09.5065459Z tests/security/test_installation.py::test_crash_after_protected_commit_finalizes_b_instead_of_rolling_back PASSED [ 23%]
+2026-11-28T15:10:09.5066233Z tests/security/test_installation.py::test_protected_store_failure_rolls_back_without_losing_data PASSED [ 28%]
+2026-11-28T15:10:09.5066794Z tests/security/test_installation.py::test_active_work_refuses_update_before_any_stage_or_backup PASSED [ 33%]
+2026-11-28T15:10:09.5067369Z tests/security/test_installation.py::test_changed_package_and_redirected_recovery_paths_are_rejected PASSED [ 38%]
+2026-11-28T15:10:09.5067925Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[../outside] PASSED [ 42%]
+2026-11-28T15:10:09.5068461Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[/absolute] PASSED [ 47%]
+2026-11-28T15:10:09.5069181Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[C:/alternate] PASSED [ 52%]
+2026-11-28T15:10:09.5069744Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[safe/../outside] PASSED [ 57%]
+2026-11-28T15:10:09.5070290Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[CON.txt] PASSED [ 61%]
+2026-11-28T15:10:09.5070811Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[a//b] PASSED [ 66%]
+2026-11-28T15:10:09.5071328Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[a/./b] PASSED [ 71%]
+2026-11-28T15:10:09.5071879Z tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[trailing.] PASSED [ 76%]
+2026-11-28T15:10:09.5072370Z tests/security/test_installation.py::test_budget_and_link_members_rejected PASSED [ 80%]
+2026-11-28T15:10:09.5072887Z tests/security/test_installation.py::test_plain_checksum_cannot_masquerade_as_a_tuf_verified_package PASSED [ 85%]
+2026-11-28T15:10:09.5073476Z tests/security/test_installation.py::test_forged_zip_directory_count_is_bounded_before_zipinfo_allocation PASSED [ 90%]
+2026-11-28T15:10:09.5074064Z tests/security/test_installation.py::test_aliased_parent_directories_are_refused_even_when_signed PASSED [ 95%]
+2026-11-28T15:10:09.5074627Z tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate PASSED [100%]
+2026-11-28T15:10:09.5074925Z 
+2026-11-28T15:10:09.5075096Z ------------- generated xml file: /tmp/carr-ci-xx9783va/junit.xml --------------
+2026-11-28T15:10:09.5075581Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:09.5076387Z 0.15s call     tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library
+2026-11-28T15:10:09.5076992Z 0.15s call     tests/security/test_installation.py::test_protected_store_failure_rolls_back_without_losing_data
+2026-11-28T15:10:09.5077557Z 0.14s call     tests/security/test_installation.py::test_crash_after_protected_commit_finalizes_b_instead_of_rolling_back
+2026-11-28T15:10:09.5078171Z 0.13s call     tests/security/test_installation.py::test_process_death_between_renames_recovers_a_without_touching_data[new-active]
+2026-11-28T15:10:09.5078815Z 0.12s setup    tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library
+2026-11-28T15:10:09.5079285Z ============================== 21 passed in 1.95s ==============================
+2026-11-28T15:10:09.5635316Z PASS: tests/security/test_installation.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.36
+2026-11-28T15:10:11.5117620Z ============================= test session starts ==============================
+2026-11-28T15:10:11.5118408Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T15:10:11.5119028Z cachedir: .pytest_cache
+2026-11-28T15:10:11.5119496Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T15:10:11.5119994Z configfile: pyproject.toml
+2026-11-28T15:10:11.5120295Z collecting ... collected 76 items
+2026-11-28T15:10:11.5120511Z 
+2026-11-28T15:10:11.5120843Z tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision PASSED [  1%]
+2026-11-28T15:10:11.5121439Z tests/ui/test_desktop_handlers.py::test_repeated_enter_does_not_clear_an_active_search PASSED [  2%]
+2026-11-28T15:10:11.5121982Z tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory PASSED [  3%]
+2026-11-28T15:10:11.5122526Z tests/ui/test_desktop_handlers.py::test_async_result_cannot_repopulate_changed_scope PASSED [  5%]
+2026-11-28T15:10:11.5123075Z tests/ui/test_desktop_handlers.py::test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope PASSED [  6%]
+2026-11-28T15:10:11.5123663Z tests/ui/test_desktop_handlers.py::test_job_disables_mutable_controls_and_restores_them_on_completion PASSED [  7%]
+2026-11-28T15:10:11.5124465Z tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  9%]
+2026-11-28T15:10:11.5124937Z tests/ui/test_desktop_handlers.py::test_running_job_vetoes_normal_close PASSED [ 10%]
+2026-11-28T15:10:11.5125388Z tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[False] PASSED [ 11%]
+2026-11-28T15:10:11.5126084Z tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[True] PASSED [ 13%]
+2026-11-28T15:10:11.5126609Z tests/ui/test_desktop_handlers.py::test_saved_query_results_use_human_readable_source_and_notes PASSED [ 14%]
+2026-11-28T15:10:11.5127140Z tests/ui/test_desktop_handlers.py::test_pdf_review_delegates_to_the_source_review_controller PASSED [ 15%]
+2026-11-28T15:10:11.5127678Z tests/ui/test_desktop_handlers.py::test_unverified_preview_keeps_the_bound_topic_authorization PASSED [ 17%]
+2026-11-28T15:10:11.5128208Z tests/ui/test_desktop_handlers.py::test_save_quotation_keeps_the_bound_topic_authorization PASSED [ 18%]
+2026-11-28T15:10:11.5128779Z tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[False] PASSED [ 19%]
+2026-11-28T15:10:11.5129393Z tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[True] PASSED [ 21%]
+2026-11-28T15:10:11.5129948Z tests/ui/test_desktop_handlers.py::test_save_quotation_cancel_does_not_save_or_start_job PASSED [ 22%]
+2026-11-28T15:10:11.5130663Z tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[-1] PASSED [ 23%]
+2026-11-28T15:10:11.5131217Z tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[2] PASSED [ 25%]
+2026-11-28T15:10:11.5131832Z tests/ui/test_desktop_handlers.py::test_verified_context_loads_in_job_before_opening_page_dialog PASSED [ 26%]
+2026-11-28T15:10:11.5132447Z tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[scope] PASSED [ 27%]
+2026-11-28T15:10:11.5133088Z tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[selection] PASSED [ 28%]
+2026-11-28T15:10:11.5133739Z tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[epoch] PASSED [ 30%]
+2026-11-28T15:10:11.5134312Z tests/ui/test_desktop_handlers.py::test_copy_clipboard_work_happens_only_in_ui_completion PASSED [ 31%]
+2026-11-28T15:10:11.5134820Z tests/ui/test_desktop_handlers.py::test_cancelled_copy_does_not_publish_verified_text PASSED [ 32%]
+2026-11-28T15:10:11.5135343Z tests/ui/test_desktop_handlers.py::test_copy_cancelled_after_verification_keeps_clipboard_unchanged PASSED [ 34%]
+2026-11-28T15:10:11.5136210Z tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-eng] PASSED [ 35%]
+2026-11-28T15:10:11.5136824Z tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-ukr] PASSED [ 36%]
+2026-11-28T15:10:11.5137443Z tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[fast-eng+script/Latin] PASSED [ 38%]
+2026-11-28T15:10:11.5138073Z tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[best-ukr+slk] PASSED [ 39%]
+2026-11-28T15:10:11.5138614Z tests/ui/test_desktop_handlers.py::test_cancelled_recognition_choice_imports_nothing PASSED [ 40%]
+2026-11-28T15:10:11.5139148Z tests/ui/test_desktop_handlers.py::test_text_and_docx_import_reuse_helper_config_without_language_dialog PASSED [ 42%]
+2026-11-28T15:10:11.5139722Z tests/ui/test_desktop_handlers.py::test_recognition_configuration_error_prevents_import_and_is_readable PASSED [ 43%]
+2026-11-28T15:10:11.5140374Z tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[False-Person] PASSED [ 44%]
+2026-11-28T15:10:11.5141151Z tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-None] PASSED [ 46%]
+2026-11-28T15:10:11.5141822Z tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-Person] PASSED [ 47%]
+2026-11-28T15:10:11.5142414Z tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 48%]
+2026-11-28T15:10:11.5142906Z tests/ui/test_desktop_handlers.py::test_no_pending_review_starts_no_approval PASSED [ 50%]
+2026-11-28T15:10:11.5143381Z tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 51%]
+2026-11-28T15:10:11.5143885Z tests/ui/test_desktop_handlers.py::test_folder_switch_remembers_only_valid_opened_library PASSED [ 52%]
+2026-11-28T15:10:11.5144405Z tests/ui/test_desktop_handlers.py::test_bound_services_recheck_topic_in_the_source_transaction PASSED [ 53%]
+2026-11-28T15:10:11.5144923Z tests/ui/test_desktop_handlers.py::test_import_uses_the_chosen_recognition_configuration PASSED [ 55%]
+2026-11-28T15:10:11.5145412Z tests/ui/test_desktop_handlers.py::test_cancelled_canonical_config_starts_no_import PASSED [ 56%]
+2026-11-28T15:10:11.5146068Z tests/ui/test_desktop_handlers.py::test_save_duplicate_topic_labels_route_by_original_id PASSED [ 57%]
+2026-11-28T15:10:11.5146620Z tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[0-0] PASSED [ 59%]
+2026-11-28T15:10:11.5147192Z tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1--1] PASSED [ 60%]
+2026-11-28T15:10:11.5147876Z tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1-2] PASSED [ 61%]
+2026-11-28T15:10:11.5148452Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names0] PASSED [ 63%]
+2026-11-28T15:10:11.5148981Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names1] PASSED [ 64%]
+2026-11-28T15:10:11.5149488Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names2] PASSED [ 65%]
+2026-11-28T15:10:11.5149991Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names0] PASSED [ 67%]
+2026-11-28T15:10:11.5150500Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names1] PASSED [ 68%]
+2026-11-28T15:10:11.5150998Z tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names2] PASSED [ 69%]
+2026-11-28T15:10:11.5151573Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names0] PASSED [ 71%]
+2026-11-28T15:10:11.5152219Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names1] PASSED [ 72%]
+2026-11-28T15:10:11.5152844Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names2] PASSED [ 73%]
+2026-11-28T15:10:11.5153470Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names3] PASSED [ 75%]
+2026-11-28T15:10:11.5154095Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names4] PASSED [ 76%]
+2026-11-28T15:10:11.5154713Z tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names5] PASSED [ 77%]
+2026-11-28T15:10:11.5155321Z tests/ui/test_desktop_handlers.py::test_main_close_waits_for_save_all_and_only_retries_after_durable_success PASSED [ 78%]
+2026-11-28T15:10:11.5156050Z tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 80%]
+2026-11-28T15:10:11.5156650Z tests/ui/test_desktop_handlers.py::test_frame_progress_retains_durable_success_after_late_cancel PASSED [ 81%]
+2026-11-28T15:10:11.5157184Z tests/ui/test_desktop_handlers.py::test_frame_progress_keeps_real_failure_after_cancel_request PASSED [ 82%]
+2026-11-28T15:10:11.5157888Z tests/ui/test_desktop_handlers.py::test_old_library_job_callback_cannot_touch_new_window_state PASSED [ 84%]
+2026-11-28T15:10:11.5158439Z tests/ui/test_desktop_handlers.py::test_progress_start_failure_does_not_cancel_actual_publication PASSED [ 85%]
+2026-11-28T15:10:11.5159058Z tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[finish_result] PASSED [ 86%]
+2026-11-28T15:10:11.5159714Z tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[tick] PASSED [ 88%]
+2026-11-28T15:10:11.5160359Z tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[service-error] PASSED [ 89%]
+2026-11-28T15:10:11.5161022Z tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[acknowledged-cancellation] PASSED [ 90%]
+2026-11-28T15:10:11.5161714Z tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-enter] PASSED [ 92%]
+2026-11-28T15:10:11.5162382Z tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-exit] PASSED [ 93%]
+2026-11-28T15:10:11.5163043Z tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-enter] PASSED [ 94%]
+2026-11-28T15:10:11.5163706Z tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-exit] PASSED [ 96%]
+2026-11-28T15:10:11.5164439Z tests/ui/test_desktop_handlers.py::test_native_close_waits_for_actual_search_release_then_retries[pending] PASSED [ 97%]
+2026-11-28T15:10:11.5165022Z tests/ui/test_desktop_handlers.py::test_native_close_waits_for_actual_search_release_then_retries[failure] PASSED [ 98%]
+2026-11-28T15:10:11.5165585Z tests/ui/test_desktop_handlers.py::test_folder_switch_refuses_until_the_current_search_has_released PASSED [100%]
+2026-11-28T15:10:11.5166087Z 
+2026-11-28T15:10:11.5166263Z ------------- generated xml file: /tmp/carr-ci-owyfcvc6/junit.xml --------------
+2026-11-28T15:10:11.5166605Z ============================= slowest 5 durations ==============================
+2026-11-28T15:10:11.5167029Z 0.22s call     tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory
+2026-11-28T15:10:11.5167557Z 0.06s call     tests/ui/test_desktop_handlers.py::test_bound_services_recheck_topic_in_the_source_transaction
+2026-11-28T15:10:11.5168134Z 0.06s setup    tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names0]
+2026-11-28T15:10:11.5168696Z 0.05s setup    tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names2]
+2026-11-28T15:10:11.5169204Z 0.05s setup    tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory
+2026-11-28T15:10:11.5169608Z ============================== 76 passed in 3.14s ==============================
+2026-11-28T15:10:11.5182838Z PASS: tests/ui/test_desktop_handlers.py: junit_passed=76, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.43
+2026-11-28T15:10:11.5185670Z Required suites complete: 11; passed=11; failed=0
+2026-11-28T15:10:11.5370367Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T15:10:11.5370693Z with:
+2026-11-28T15:10:11.5370963Z   name: trusted-client-ubuntu-24.04-716d2972d162a833deafb88beb2941968abb44a4
+2026-11-28T15:10:11.5371313Z   path: carr-library/trusted-results/
+2026-11-28T15:10:11.5371536Z   if-no-files-found: error
+2026-11-28T15:10:11.5371726Z   retention-days: 7
+2026-11-28T15:10:11.5371903Z   compression-level: 6
+2026-11-28T15:10:11.5372079Z   overwrite: false
+2026-11-28T15:10:11.5372253Z   include-hidden-files: false
+2026-11-28T15:10:11.5372455Z   archive: true
+2026-11-28T15:10:11.5372614Z env:
+2026-11-28T15:10:11.5372765Z   PYTHONUTF8: 1
+2026-11-28T15:10:11.5372927Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:10:11.5373111Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:10:11.5373317Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T15:10:11.5373495Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:10:11.5373672Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:10:11.5373911Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:10:11.5374092Z   DO_NOT_TRACK: 1
+2026-11-28T15:10:11.5374305Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:11.5374639Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T15:10:11.5374969Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:11.5375265Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:11.5375555Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:10:11.5376088Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T15:10:11.5376377Z ##[endgroup]
+2026-11-28T15:10:11.6620774Z With the provided path, there will be 5 files uploaded
+2026-11-28T15:10:11.6625326Z Artifact name is valid!
+2026-11-28T15:10:11.6625728Z Root directory input is valid!
+2026-11-28T15:10:12.0015681Z Uploading artifact: trusted-client-ubuntu-24.04-716d2972d162a833deafb88beb2941968abb44a4.zip
+2026-11-28T15:10:12.0045289Z Beginning upload of artifact content to blob storage
+2026-11-28T15:10:12.2458539Z Uploaded bytes 7937
+2026-11-28T15:10:12.3000447Z Finished uploading artifact content to blob storage!
+2026-11-28T15:10:12.3001222Z SHA256 digest of uploaded artifact is 5c505429135749b1788267ff562bec0af7cdd6d126c32484190b3b6341cb9069
+2026-11-28T15:10:12.3002309Z Finalizing artifact upload
+2026-11-28T15:10:12.7757172Z Artifact trusted-client-ubuntu-24.04-716d2972d162a833deafb88beb2941968abb44a4 successfully finalized. Artifact ID 15268861423
+2026-11-28T15:10:12.7758530Z Artifact trusted-client-ubuntu-24.04-716d2972d162a833deafb88beb2941968abb44a4 has been successfully uploaded! Final size is 7937 bytes. Artifact ID is 15268861423
+2026-11-28T15:10:12.7761538Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46155555676/artifacts/15268861423
+2026-11-28T15:10:12.7941004Z Post job cleanup.
+2026-11-28T15:10:12.9064348Z Post job cleanup.
+2026-11-28T15:10:12.9850405Z [command]/usr/bin/git version
+2026-11-28T15:10:12.9894540Z git version 2.56.1
+2026-11-28T15:10:12.9931263Z Temporarily overriding HOME='/home/runner/work/_temp/4a7cf679-88b1-4474-87d0-dfe740faaae5' before making global git config changes
+2026-11-28T15:10:12.9932486Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:10:12.9939325Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:10:12.9993643Z Removing SSH command configuration
+2026-11-28T15:10:12.9994370Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:10:13.0057697Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:10:13.0413745Z Removing HTTP extra header
+2026-11-28T15:10:13.0414759Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:10:13.0451970Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:10:13.0773267Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:10:13.0781131Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:10:13.0847681Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:10:13.1262734Z Cleaning up orphan processes

@@ -1,0 +1,70 @@
+{
+  "schema": "carr-current-comtypes-packaging-source-review/1",
+  "manifest": "74a7755c72b6720ef64a5fdfee7da99d68b602ab",
+  "verdict": "SOURCE_APPROVED",
+  "reviewed_paths": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "sha": "cd5c1a3edba5da00ca5da8c0d353366be23cca1c",
+      "preimage": "6d868167cd95cebc8d4a57a5890ab8bcd2638324"
+    },
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "sha": "4335fe016ddace57426a1dd363ace3b6c976abe0",
+      "preimage": "14586ed37f3efe6b7921d03fabcd238d49d6cee0"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "sha": "2337475f04779ef026792ca43f3d605ec4987455",
+      "preimage": "bbe78200129e1f9405494846efab7ff2a574d5d4"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "sha": "c37ac0b44cc312357103b515ae7ed794d0456e82",
+      "preimage": "696b58fd2838926ca471e7ddca8b621ac86626b3"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "sha": "8b613f3cfd6a26dc3fcdaede4e8299bcd4a67d9a",
+      "preimage": "760ca987b6a52ab8c1eae61b186ccf4e5b89d350"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "sha": "5f654a0a60a2f2d5dc681437f7d409ef8deacf4a",
+      "preimage": "4603dc187eef9077532d047d5e49a90be2c9edff"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "sha": "3de6579d685ce6632b1a1a43d8f63c89e4d16f85",
+      "preimage": "6bc04dba2650d80ae5e26559e85ce928bb13653e"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "d6316be7417771c6a85811f703b87eebaa06a090",
+      "preimage": "7fa23896a9adfc0121efee75ebee3ca881c2d8f5"
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "sha": "9664fc3796fc9b03a7c9885e761ce6f9687895ae",
+      "preimage": "c1b82f2eefb1b5f713cc807d9cd1a569cd1ae0c0"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "sha": "e06326e6ab6419a17372a0e48e548ba3c1783298",
+      "preimage": "e869741e013cf257564ecb49e3ec3a96b3d7c07c"
+    }
+  ],
+  "mechanical_checks": [
+    "Both prior BOMs recovered exactly as JSON after removal of only comtypes metadata/node/root edge/leaf.",
+    "Both exact prior lock byte strings preserved with one reviewed comtypes1.5.0 wheel pin added.",
+    "Existing Windows roots and desktop extra preserved; comtypes marker is Windows-only.",
+    "Main and publication strict actual inventory guards retained with19/55pip,20/56BOM,57withspelling.",
+    "Spelling test body unchanged; only expected current parameter counts changed."
+  ],
+  "runtime": "NOT_RUN",
+  "follow_up": {
+    "path": ".github/workflows/carr-managed-update.yml",
+    "preimage": "c5499e124767eaf58edd6c32bbfb598314a6a969",
+    "finding": "B uses exact event head, so its current core count18 and semantic label54 must advance to19/55 when this overlay composes. A is immutable17 and remains17."
+  }
+}

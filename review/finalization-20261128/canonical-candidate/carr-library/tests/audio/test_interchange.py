@@ -71,7 +71,7 @@ def test_pure_cue_splits_after_99_tracks_without_losing_global_origin():
 
 
 def test_cue_marks_unrepresentable_clock_and_title_without_rewriting_source():
-    plan = parse_script('[output sample_rate=8000 stems=false]\n# A\n[pause 0.000125]\n# B\n[pause 0.000125]')
+    plan = parse_script('[output sample_rate=8000 stems=false]\n# A\n[pause 0.001]\n# B\n[pause 0.001]')
     artifacts, report = interchange.chapter_cues(plan, authored_timeline(plan))
     assert artifacts == () and report['status'] == 'unavailable'
     assert '75 Hz' in report['reason']

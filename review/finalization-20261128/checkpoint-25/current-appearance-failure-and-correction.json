@@ -1,0 +1,22 @@
+{
+  "schema": "carr-current-appearance-native-failure/1",
+  "head": "716d2972d162a833deafb88beb2941968abb44a4",
+  "run": 46155555695,
+  "job": 141011298915,
+  "raw_log_blob": "a8e581ea53995164e9859a086d4f01c9279caef4",
+  "raw_characters": 130513,
+  "observed_failure": "existing playback controls unchanged",
+  "final_assertion": "native appearance flow settled",
+  "observed_excerpt": "2026-11-28T14:44:39.6156152Z PASS: pacing never changes saved or pending text\r\n2026-11-28T14:44:39.6156594Z PASS: enabled named button Close\r\n2026-11-28T14:44:39.6158198Z PASS: native handler Close\r\n2026-11-28T14:44:39.6158340Z PASS: native handler button\r\n2026-11-28T14:44:39.6296789Z PASS: enabled named button button\r\n2026-11-28T14:44:39.6326470Z PASS: native handler button\r\n2026-11-28T14:44:39.6326839Z PASS: editable reader completed native appearance flow\r\n2026-11-28T14:44:39.6381599Z PASS: saved reader and source remain identical\r\n2026-11-28T14:44:39.7078004Z FAIL: existing playback controls unchanged\r\n2026-11-28T14:44:39.7135205Z PASS: live reader closed through its current owner\r\n2026-11-28T14:44:39.7977889Z \u001b[31;1mTraceback (most recent call last):\u001b[0m\r\n2026-11-28T14:44:39.8000698Z \u001b[31;1m  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_reader_appearance_smoke.py\", line 318, in main\u001b[0m\r\n2026-11-28T14:44:39.8011083Z \u001b[31;1m    return run_native()\u001b[0m\r\n2026-11-28T14:44:39.8013441Z \u001b[31;1m           ^^^^^^^^^^^^\u001b[0m\r\n2026-11-28T14:44:39.8015660Z \u001b[31;1m  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_reader_appearance_smoke.py\", line 292, in run_native\u001b[0m\r\n2026-11-28T14:44:39.8017445Z \u001b[31;1m    check('native appearance flow settled', state['phase'] == 'done' and not failures)\u001b[0m\r\n2026-11-28T14:44:39.8019299Z \u001b[31;1m  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_reader_appearance_smoke.py\", line 39, in check\u001b[0m\r\n2026-11-28T14:44:39.8021447Z \u001b[31;1m    raise AssertionError(name)\u001b[0m\r\n2026-11-28T14:44:39.8023389Z \u001b[31;1mAssertionError: native appearance flow settled\u001b[0m\r\n2026-11-28T14:44:39.8224317Z ##[error]Process completed with exit code 1.\r\n2026-11-28T14:44:39.8340508Z ##[group]Run $probeFailures = 0\r\n2026-11-28T14:44:39.8340760Z \u001b[36;1m$probeFailures = 0\u001b[0m\r\n2026-11-28T14:44:39.8341206Z \u001b[36;1mpython -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-book-batch.txt\u001b[0m\r\n2026-11-28T14:44:39.8341548Z \u001b[36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }\u001b[0m\r\n2026-11-28T14:44:39.8341965Z \u001b[36;1mpython -I -B scripts/windows_assistant_schedule_smoke.py --output audio-ci-results/native-schedule.json 2>&1 | Tee-Object audio-ci-results/native-schedule.txt\u001b[0m\r",
+  "source": {
+    "probe": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+    "live": "15f536cbddad533972d933f7e3b0779687474e33"
+  },
+  "finite_correction": {
+    "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+    "blob": "c798a29f426b56fecc8aedbf4a17570c85a66762",
+    "change": "Only the obsolete ten-control oracle and its label become the actual fourteen-current-control oracle; no product or other scenario changes.",
+    "runtime": "NOT_RUN"
+  },
+  "scope": "Concrete maintained appearance fixture failure only; no whole native sequence PASS."
+}

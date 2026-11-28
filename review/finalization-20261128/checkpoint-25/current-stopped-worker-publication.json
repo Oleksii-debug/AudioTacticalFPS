@@ -1,0 +1,44 @@
+{
+  "schema": "carr-canonical-stopped-import-review/1",
+  "base": "7c9b36c51921d31754a0e25085e8afb5e97c9bf2",
+  "branch": "carr/canonical-stopped-import-review-20261128",
+  "head": "32897dd279f60c80af95ec107d4f5ddb6cfe2acf",
+  "tree": "f5f3ef18ef09731068c7ba0dac4efdb3b05a3434",
+  "files": 1397,
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "sha": "04fa75a9e4f8a960c9cf7e3b75bf0d672be31b74",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_stopped_worker_catalog_recovery.py",
+      "sha": "ea204162d12dfdc565688b2a98df169b847e3b3b",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-stopped-import-review.yml",
+      "sha": "45d2232319762663776087060e45d41a1b0747cd",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "source_checkpoint": "f61eb6716f42b06b3de9ae9acbf6855974944498",
+  "evidence": {
+    "failed_composed_head": "716d2972d162a833deafb88beb2941968abb44a4",
+    "run": 46155555720,
+    "job": 141011299884,
+    "raw": "a671c32ef58de1aeabcacea46e1bc4e42c7dc60c",
+    "source_passed": 726,
+    "installed_passed": 725,
+    "installed_failed": 1
+  },
+  "source_reviews": [
+    "Release auditor approved worker04fa and actual3-case testea204; actual started/native-finished/request-identity and unchanged receipt checks verified.",
+    "Release auditor approved focused45d: nine identical common suites, full32-origin source/installed proof, independent contexts/no skips/35m-12m unchanged."
+  ],
+  "publication": "Fresh absent branch, full recursive tree and single parent verified, created exact commit and fresh ref readback matched.",
+  "runtime": "NOT_RUN at publication; strict actual gate pending. Original failed fixture and prior research gate retained."
+}

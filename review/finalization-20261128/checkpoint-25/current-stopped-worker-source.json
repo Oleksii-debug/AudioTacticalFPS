@@ -1,0 +1,37 @@
+{
+  "schema": "stopped-import-catalog-recovery-review/1",
+  "head": "716d2972d162a833deafb88beb2941968abb44a4",
+  "run": 46155555720,
+  "job": 141011299884,
+  "raw": "a671c32ef58de1aeabcacea46e1bc4e42c7dc60c",
+  "actual": [
+    {
+      "suites": 38,
+      "passed": 726,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suites": 38,
+      "passed": 725,
+      "failed": 1,
+      "skipped": 0
+    }
+  ],
+  "observation": "Installed actual cancelled import followed by mode=ro PRAGMA user_version failed with 'attempt to write a readonly database'; the original log did not expose an extended SQLite result or journal listing.",
+  "diagnosis": "Current receipt reconciliation returns before its existing guarded LibraryApp/Storage recovery if no publication candidate exists. A native stop before candidate recording can therefore leave a hot rollback journal. New tests explicitly require real SQLITE_READONLY_ROLLBACK after the actual owned child exits.",
+  "source": {
+    "path": "carr-library/src/carr_library/ingest/worker.py",
+    "preimage": "c744700384c5959504f4b7199e378f1d246f2ca1",
+    "sha": "04fa75a9e4f8a960c9cf7e3b75bf0d672be31b74"
+  },
+  "test": {
+    "path": "carr-library/tests/ingest/test_stopped_worker_catalog_recovery.py",
+    "sha": "ea204162d12dfdc565688b2a98df169b847e3b3b"
+  },
+  "runtime": "NOT_RUN",
+  "primary_sources": [
+    "https://www.sqlite.org/lockingv3.html#dealing_with_hot_journals",
+    "https://www.sqlite.org/rescode.html#readonly_rollback"
+  ]
+}

@@ -222,9 +222,13 @@ def test_sleep_interrupts_actual_owned_child_and_releases_its_family_before_retu
                     value.set_sleep(.05)
                     armed = True
                 return False
+            # Publish readiness only after the real child has closed its PID
+            # bytes. Existence of write_text's still-empty destination is not
+            # evidence that the child has finished writing its identity.
             code = ('import os,pathlib,sys,time; '
-                    'pathlib.Path(sys.argv[1]).write_text(str(os.getpid()),encoding="ascii"); '
-                    'time.sleep(30)')
+                    'target=pathlib.Path(sys.argv[1]); pending=target.with_suffix(".pending"); '
+                    'pending.write_text(str(os.getpid()),encoding="ascii"); '
+                    'pending.replace(target); time.sleep(30)')
             capture_process.run_process([str(Path(sys.executable).resolve()), '-I', '-B', '-c',
                 code, str(marker)], budget=AudioBudget(timeout=5, reserve_disk_bytes=0),
                 cancelled=check, watch=(output.parent,), owned_tree=True)

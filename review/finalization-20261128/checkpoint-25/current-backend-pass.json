@@ -1,0 +1,816 @@
+{
+  "schema": "carr.component-evidence/1",
+  "component": "canonical streamed original fields, automatic OCR, storage validation and bounded current owners",
+  "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+  "tree": "509458534321f9fe74ac8613b51d361b2317cbc2",
+  "run": 46152155778,
+  "conclusion": "SUCCESS",
+  "source_manifest": "6c3038ac5aa58e7ce1437fc94aab9df57d2b0a7a",
+  "prior_failure_evidence": "046f1ed86f33623b7ca429d28d5d3594391f6f90",
+  "contexts": [
+    {
+      "os": "linux",
+      "job": 141000923566,
+      "raw": "0413bfcd47dc4612a6fb1c875b67680d6ca54d8e",
+      "counts": {
+        "source": {
+          "passed": 726,
+          "failed": 0,
+          "skipped": 0,
+          "suites": [
+            "tests/audio/test_job_integrity.py",
+            "tests/storage/test_state_json_reader.py",
+            "tests/audio/test_model_snapshot.py",
+            "tests/storage/test_canonical_index_streaming.py",
+            "tests/storage/test_revisions.py",
+            "tests/operations/test_resource_cleanup.py",
+            "tests/operations/test_resources.py",
+            "tests/operations/test_state.py",
+            "tests/audio/test_model_manifest.py",
+            "tests/operations/test_heavy_admission.py",
+            "tests/storage/test_pending_record_bounds.py",
+            "tests/storage/test_complete_pending_backup.py",
+            "tests/storage/test_backup_pending_integration.py",
+            "tests/storage/test_pending_backup.py",
+            "tests/ingest/test_original_text_profile.py",
+            "tests/storage/test_pending_backup_ocr.py",
+            "tests/ingest/test_streamed_ingest.py",
+            "tests/ingest/test_streamed_text.py",
+            "tests/ingest/test_large_source_profiles.py",
+            "tests/e2e/test_streamed_source_import.py",
+            "tests/citations/test_streamed_text_attestation.py",
+            "tests/extract/test_language_detection.py",
+            "tests/storage/test_streamed_source_backup.py",
+            "tests/extract/test_automatic_ocr_native.py",
+            "tests/extract/test_automatic_ocr_configuration.py",
+            "tests/extract/test_page_ocr.py",
+            "tests/extract/test_ocr_evidence_fidelity.py",
+            "tests/extract/test_ocr_profile_union.py",
+            "tests/extract/test_ocr_languages.py",
+            "tests/extract/test_ocr_packs.py",
+            "tests/extract/test_ocr_model_ids.py",
+            "tests/ui/test_ocr_language_dialog.py",
+            "tests/ui/test_ocr_selection.py",
+            "tests/ui/test_ocr_options.py",
+            "tests/ui/test_ocr_profile_options.py",
+            "tests/extract/test_language_detection_posix.py",
+            "tests/storage/test_state_json_reader_posix.py",
+            "tests/extract/test_ocr_runtime.py"
+          ]
+        },
+        "installed": {
+          "passed": 726,
+          "failed": 0,
+          "skipped": 0,
+          "suites": [
+            "tests/audio/test_job_integrity.py",
+            "tests/storage/test_state_json_reader.py",
+            "tests/audio/test_model_snapshot.py",
+            "tests/storage/test_canonical_index_streaming.py",
+            "tests/storage/test_revisions.py",
+            "tests/operations/test_resource_cleanup.py",
+            "tests/operations/test_resources.py",
+            "tests/operations/test_state.py",
+            "tests/operations/test_heavy_admission.py",
+            "tests/audio/test_model_manifest.py",
+            "tests/storage/test_pending_record_bounds.py",
+            "tests/storage/test_complete_pending_backup.py",
+            "tests/storage/test_backup_pending_integration.py",
+            "tests/storage/test_pending_backup.py",
+            "tests/storage/test_pending_backup_ocr.py",
+            "tests/ingest/test_original_text_profile.py",
+            "tests/ingest/test_streamed_text.py",
+            "tests/ingest/test_streamed_ingest.py",
+            "tests/ingest/test_large_source_profiles.py",
+            "tests/e2e/test_streamed_source_import.py",
+            "tests/citations/test_streamed_text_attestation.py",
+            "tests/extract/test_language_detection.py",
+            "tests/storage/test_streamed_source_backup.py",
+            "tests/extract/test_automatic_ocr_configuration.py",
+            "tests/extract/test_automatic_ocr_native.py",
+            "tests/extract/test_page_ocr.py",
+            "tests/extract/test_ocr_evidence_fidelity.py",
+            "tests/extract/test_ocr_languages.py",
+            "tests/extract/test_ocr_profile_union.py",
+            "tests/extract/test_ocr_packs.py",
+            "tests/extract/test_ocr_model_ids.py",
+            "tests/ui/test_ocr_language_dialog.py",
+            "tests/ui/test_ocr_selection.py",
+            "tests/ui/test_ocr_options.py",
+            "tests/ui/test_ocr_profile_options.py",
+            "tests/extract/test_language_detection_posix.py",
+            "tests/storage/test_state_json_reader_posix.py",
+            "tests/extract/test_ocr_runtime.py"
+          ]
+        }
+      },
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        }
+      ]
+    },
+    {
+      "os": "windows",
+      "job": 141000923808,
+      "raw": "18f9827cb1195dc6f1544fda281db7fd53c28cc6",
+      "counts": [
+        {
+          "mode": "source",
+          "suites": 36,
+          "passed": 721,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 497.12999999999994,
+          "cases": [
+            {
+              "path": "tests/audio/test_job_integrity.py",
+              "passed": 25,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.24
+            },
+            {
+              "path": "tests/storage/test_state_json_reader.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.49
+            },
+            {
+              "path": "tests/audio/test_model_snapshot.py",
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.55
+            },
+            {
+              "path": "tests/storage/test_canonical_index_streaming.py",
+              "passed": 28,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 11.67
+            },
+            {
+              "path": "tests/storage/test_revisions.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.8
+            },
+            {
+              "path": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.99
+            },
+            {
+              "path": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 10.31
+            },
+            {
+              "path": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.88
+            },
+            {
+              "path": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.26
+            },
+            {
+              "path": "tests/storage/test_pending_record_bounds.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 3.31
+            },
+            {
+              "path": "tests/audio/test_model_manifest.py",
+              "passed": 23,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 61.94
+            },
+            {
+              "path": "tests/storage/test_complete_pending_backup.py",
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.52
+            },
+            {
+              "path": "tests/storage/test_pending_backup.py",
+              "passed": 45,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 41.86
+            },
+            {
+              "path": "tests/storage/test_backup_pending_integration.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 20.84
+            },
+            {
+              "path": "tests/storage/test_pending_backup_ocr.py",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 9.53
+            },
+            {
+              "path": "tests/ingest/test_streamed_text.py",
+              "passed": 28,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.51
+            },
+            {
+              "path": "tests/ingest/test_streamed_ingest.py",
+              "passed": 10,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 3.59
+            },
+            {
+              "path": "tests/ingest/test_original_text_profile.py",
+              "passed": 19,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 7.33
+            },
+            {
+              "path": "tests/ingest/test_large_source_profiles.py",
+              "passed": 29,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 10.91
+            },
+            {
+              "path": "tests/e2e/test_streamed_source_import.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 95.38
+            },
+            {
+              "path": "tests/citations/test_streamed_text_attestation.py",
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.58
+            },
+            {
+              "path": "tests/extract/test_language_detection.py",
+              "passed": 23,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.26
+            },
+            {
+              "path": "tests/storage/test_streamed_source_backup.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 97.52
+            },
+            {
+              "path": "tests/extract/test_automatic_ocr_native.py",
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 12.59
+            },
+            {
+              "path": "tests/extract/test_automatic_ocr_configuration.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 5.7
+            },
+            {
+              "path": "tests/extract/test_page_ocr.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 3.56
+            },
+            {
+              "path": "tests/extract/test_ocr_languages.py",
+              "passed": 97,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 2.61
+            },
+            {
+              "path": "tests/extract/test_ocr_evidence_fidelity.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.45
+            },
+            {
+              "path": "tests/extract/test_ocr_profile_union.py",
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.69
+            },
+            {
+              "path": "tests/extract/test_ocr_packs.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 23.22
+            },
+            {
+              "path": "tests/extract/test_ocr_model_ids.py",
+              "passed": 40,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.67
+            },
+            {
+              "path": "tests/ui/test_ocr_language_dialog.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.11
+            },
+            {
+              "path": "tests/ui/test_ocr_selection.py",
+              "passed": 31,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.25
+            },
+            {
+              "path": "tests/ui/test_ocr_options.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.51
+            },
+            {
+              "path": "tests/ui/test_ocr_profile_options.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.67
+            },
+            {
+              "path": "tests/extract/test_ocr_runtime.py",
+              "passed": 46,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 40.83
+            }
+          ]
+        },
+        {
+          "mode": "installed",
+          "suites": 36,
+          "passed": 721,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 481.13,
+          "cases": [
+            {
+              "path": "tests/audio/test_job_integrity.py",
+              "passed": 25,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.25
+            },
+            {
+              "path": "tests/storage/test_state_json_reader.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.47
+            },
+            {
+              "path": "tests/audio/test_model_snapshot.py",
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.61
+            },
+            {
+              "path": "tests/storage/test_canonical_index_streaming.py",
+              "passed": 28,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 8.58
+            },
+            {
+              "path": "tests/storage/test_revisions.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.14
+            },
+            {
+              "path": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.72
+            },
+            {
+              "path": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 9.83
+            },
+            {
+              "path": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.84
+            },
+            {
+              "path": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.11
+            },
+            {
+              "path": "tests/storage/test_pending_record_bounds.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 3.38
+            },
+            {
+              "path": "tests/audio/test_model_manifest.py",
+              "passed": 23,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 53
+            },
+            {
+              "path": "tests/storage/test_complete_pending_backup.py",
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.48
+            },
+            {
+              "path": "tests/storage/test_pending_backup.py",
+              "passed": 45,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 41.31
+            },
+            {
+              "path": "tests/storage/test_backup_pending_integration.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 21.39
+            },
+            {
+              "path": "tests/storage/test_pending_backup_ocr.py",
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 8.89
+            },
+            {
+              "path": "tests/ingest/test_streamed_text.py",
+              "passed": 28,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.56
+            },
+            {
+              "path": "tests/ingest/test_original_text_profile.py",
+              "passed": 19,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 6.51
+            },
+            {
+              "path": "tests/ingest/test_streamed_ingest.py",
+              "passed": 10,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 3.66
+            },
+            {
+              "path": "tests/ingest/test_large_source_profiles.py",
+              "passed": 29,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 10.28
+            },
+            {
+              "path": "tests/e2e/test_streamed_source_import.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 94.83
+            },
+            {
+              "path": "tests/citations/test_streamed_text_attestation.py",
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.83
+            },
+            {
+              "path": "tests/extract/test_language_detection.py",
+              "passed": 23,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.42
+            },
+            {
+              "path": "tests/storage/test_streamed_source_backup.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 95.74
+            },
+            {
+              "path": "tests/extract/test_automatic_ocr_configuration.py",
+              "passed": 16,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 5.38
+            },
+            {
+              "path": "tests/extract/test_automatic_ocr_native.py",
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 12.62
+            },
+            {
+              "path": "tests/extract/test_page_ocr.py",
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.16
+            },
+            {
+              "path": "tests/extract/test_ocr_languages.py",
+              "passed": 97,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 2.42
+            },
+            {
+              "path": "tests/extract/test_ocr_evidence_fidelity.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 4.58
+            },
+            {
+              "path": "tests/extract/test_ocr_profile_union.py",
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.76
+            },
+            {
+              "path": "tests/extract/test_ocr_packs.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 22.69
+            },
+            {
+              "path": "tests/extract/test_ocr_model_ids.py",
+              "passed": 40,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.8
+            },
+            {
+              "path": "tests/ui/test_ocr_language_dialog.py",
+              "passed": 34,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.05
+            },
+            {
+              "path": "tests/ui/test_ocr_selection.py",
+              "passed": 31,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 1.31
+            },
+            {
+              "path": "tests/ui/test_ocr_options.py",
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.75
+            },
+            {
+              "path": "tests/ui/test_ocr_profile_options.py",
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 0.81
+            },
+            {
+              "path": "tests/extract/test_ocr_runtime.py",
+              "passed": 46,
+              "failed": 0,
+              "skipped": 0,
+              "exit": 0,
+              "seconds": 41.97
+            }
+          ]
+        }
+      ],
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "b2286c1c2637aa9af2b89e20bb2ab7b6d2a20b96",
+          "package_python_files": 380,
+          "package_entries": 450,
+          "selected_files": 39,
+          "source_files": 1087,
+          "dist_info_files": 19,
+          "inventory_sha256": "61797cb0c00196ee44ec7a6ab73b11671dbf1324666b62ac9701e2057d5095b1"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Linux includes two existing POSIX/FIFO suites, accounting for five additional cases per context.",
+    "Automatic OCR qualification uses actual pinned detector/Tesseract fixtures; no broad language/model-quality or large-source throughput claim."
+  ]
+}

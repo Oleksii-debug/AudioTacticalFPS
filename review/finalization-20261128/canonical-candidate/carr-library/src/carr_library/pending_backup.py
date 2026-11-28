@@ -30,7 +30,7 @@ from .ingest.pipeline import canonical, digest
 from .ingest.retained_assets import SUFFIXES
 from .ingest.source_profiles import (profile_from_value, profile_from_config,
                                     inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
-from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
+from .backup_capacity import capacity, pending_capacity
 from .audio.jobs import verified_reader, file_identity
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
@@ -452,7 +452,7 @@ def _journal(path, catalog, cancelled, *, limits=None):
         db.execute('PRAGMA query_only=ON')
         db.execute('BEGIN')
         _journal_schema(db)
-        if (db.execute('SELECT count(*) FROM job').fetchone()[0] > MAX_JOBS
+        if (db.execute('SELECT count(*) FROM job').fetchone()[0] > limits.get('jobs', MAX_JOBS)
                 or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > limits['checkpoints']):
             raise ValueError('Pending import journal exceeds its row budget.')
         if db.execute('SELECT 1 FROM job WHERE length(CAST(config AS BLOB)) > ? '
@@ -566,8 +566,9 @@ def _checkpoint(checkpoint, job, ordinal, kind):
         raise ValueError('Pending checkpoint source or locator identity mismatch.')
 
 
-def _inventory(root):
+def _inventory(root, *, limits=None, cancelled=lambda: False):
     """Recognize canonical committed sidecars; ignore only known transient names."""
+    maximum = (limits or capacity()).get('pending_files', MAX_FILES)
     found = {}
     for name in ('import-requests', 'import-batches'):
         directory = root / name
@@ -576,16 +577,18 @@ def _inventory(root):
         local_path(directory, exists=True)
         regular(directory, directory=True)
         for path in directory.iterdir():
+            _check(cancelled)
             if path.name == 'reviews' and name == 'import-requests':
                 regular(path, directory=True)
                 for review in path.iterdir():
+                    _check(cancelled)
                     info = regular(review)
                     if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
                         continue
                     if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
                         raise ValueError('Unrecognized pending review journal file.')
                     found[review.relative_to(root).as_posix()] = _stamp(info)
-                    if len(found) > MAX_FILES:
+                    if len(found) > maximum:
                         raise ValueError('Too many pending import sidecars.')
                 continue
             info = regular(path)
@@ -594,7 +597,7 @@ def _inventory(root):
             if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
                 raise ValueError('Unrecognized pending import journal file.')
             found[path.relative_to(root).as_posix()] = _stamp(info)
-            if len(found) > MAX_FILES:
+            if len(found) > maximum:
                 raise ValueError('Too many pending import sidecars.')
     return found
 
@@ -687,6 +690,15 @@ def _references(requests, batches):
                        row['manifest'], None, profile)
 
 
+def _jobs_by_asset(jobs, cancelled):
+    """Group the already validated jobs once; retain every original row."""
+    result = {}
+    for identity, job in jobs.items():
+        _check(cancelled)
+        result.setdefault(job['asset'], {})[identity] = job
+    return result
+
+
 def _source_checkpoints(asset, original, jobs, journal, cancelled):
     """A TXT checkpoint is verifiable against original bytes without parsing."""
     for job in jobs.values():
@@ -723,46 +735,63 @@ def _source_checkpoints(asset, original, jobs, journal, cancelled):
 
 
 @contextmanager
-def _pending_guards(app, cancelled):
-    """Borrow no lock: acquire the actual existing batch/request guards.
+def _pending_guards(app, cancelled, *, limits=None):
+    """Hold current admission while probing each actual individual native guard.
 
-    The caller already owns the application writer. All acquisitions are
-    nonblocking; a running import that owns its request lock causes a clear
-    retry, not a root/request lock-order wait. New records are detected by the
-    inventory recheck, while existing committed records cannot be replaced.
+    The caller already holds the application writer. Every preexisting active
+    batch/request still refuses this nonblocking snapshot. The short admission
+    barrier prevents another cooperating owner from acquiring any individual
+    guard after an idle probe closes. Only the explicitly selected research
+    profile closes idle probes immediately; existing profiles retain all their
+    individual guards as before. The research protocol coordinates current
+    cooperating owners, not an older/uncooperative executable. No running
+    owner is borrowed, expired or revoked.
     """
-    from filelock import FileLock, Timeout
-    from .ingest.worker import request_lock
+    from .ingest.batches import ImportBatchStore
+    from .ingest.worker import _request_file_lock
+    from .ingest.snapshot_guard import import_admission
     root = local_path(app.root, exists=True)
-    before = _inventory(root)
-    batches = sorted(Path(name).stem for name in before if name.startswith('import-batches/'))
-    requests = sorted({Path(name).stem for name in before if name.startswith('import-requests/')})
-    with ExitStack() as stack:
+    bounded_descriptors = (limits or capacity()).get('pending_files', MAX_FILES) > MAX_FILES
+    with import_admission(root) as check_owner, ExitStack() as held:
+        before = _inventory(root, limits=limits, cancelled=cancelled)
+        batches = sorted(Path(name).stem for name in before if name.startswith('import-batches/'))
+        requests = sorted({Path(name).stem for name in before if name.startswith('import-requests/')})
+        store = ImportBatchStore(app)
         for identity in batches:
             _check(cancelled)
-            path = root / 'import-batches' / (identity + '.lock')
-            if optional_present(path):
-                local_path(path, exists=True)
-                regular(path)
+            check_owner()
             try:
-                stack.enter_context(FileLock(path, mode=0o600).acquire(timeout=0))
-            except Timeout as exc:
+                guard = store._file_lock(identity)
+                if bounded_descriptors:
+                    with guard:
+                        check_owner()
+                else:
+                    held.enter_context(guard)
+            except ValueError as exc:
                 raise ValueError('An import batch is running; pause it before a complete backup.') from exc
         for identity in requests:
             _check(cancelled)
+            check_owner()
             try:
-                stack.enter_context(request_lock(root, identity))
+                guard = _request_file_lock(root, identity)
+                if bounded_descriptors:
+                    with guard:
+                        check_owner()
+                else:
+                    held.enter_context(guard)
             except ValueError as exc:
                 raise ValueError('An import request is running; pause it before a complete backup.') from exc
-        if _inventory(root) != before:
+        if _inventory(root, limits=limits, cancelled=cancelled) != before:
             raise ValueError('Pending import state changed before snapshot; retry with imports idle.')
+        check_owner()
         yield
+        check_owner()
 
 
 def snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: False):
     """Snapshot under the caller's root guard and the existing import guards."""
     _check(cancelled)
-    with _pending_guards(app, cancelled):
+    with _pending_guards(app, cancelled, limits=capacity(capacity_profile)):
         return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)
 
 
@@ -773,7 +802,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
     root = local_path(app.root, exists=True)
     target = local_path(target)
     target.mkdir(mode=0o700)
-    before = _inventory(root)
+    before = _inventory(root, limits=limits, cancelled=cancelled)
     catalog_path = target.parent / 'library.sqlite'
     if not catalog_path.exists():
         catalog_path = app.database
@@ -811,8 +840,11 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 files.append(entry)
             requests, batches, reviews = _records(target, str(root), catalog, before)
             _relations(requests, batches, reviews, jobs, journal)
+            source_jobs = _jobs_by_asset(jobs, cancelled)
+            retained_bytes = sum(item['size_bytes'] for item in files)
 
             def retain(expected=None, known=None, source=None, profile=None):
+                nonlocal retained_bytes
                 wanted = known or (expected['sha256'] if expected else None)
                 if wanted in assets:
                     entry = assets[wanted]
@@ -841,7 +873,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 if wanted is not None and incoming.digest != wanted or expected is not None and incoming.manifest() != expected:
                     raise ValueError('Pending import source changed after planning; original pinned bytes are required.')
                 name = incoming.digest + SUFFIXES[incoming.mime]
-                if sum(item['size_bytes'] for item in files) + incoming.size > limits['pending']:
+                if retained_bytes + incoming.size > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
                 if profile is not None:
                     entry = dict(filename=name, size_bytes=incoming.size, sha256=incoming.digest)
@@ -853,7 +885,8 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 entry['mime'] = incoming.mime
                 assets[incoming.digest] = entry
                 files.append({key: value for key, value in dict(entry, filename='originals/' + name).items() if key != 'mime'})
-                if sum(item['size_bytes'] for item in files) > limits['pending']:
+                retained_bytes += entry['size_bytes']
+                if retained_bytes > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
                 return incoming.digest
 
@@ -865,8 +898,9 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 bindings.append(dict(filename=name, row_id=row_id, source=source, asset_sha256=asset_hash))
             for asset in assets.values():
                 _check(cancelled)
-                _source_checkpoints(asset, target / 'originals' / asset['filename'], jobs, journal, cancelled)
-        if _inventory(root) != before:
+                _source_checkpoints(asset, target / 'originals' / asset['filename'],
+                                    source_jobs.get(asset['sha256'], {}), journal, cancelled)
+        if _inventory(root, limits=limits, cancelled=cancelled) != before:
             raise ValueError('Pending import state changed during backup; retry after pausing imports.')
         # Windows creation time does not identify content changes, and a writer
         # can restore the last-write timestamp after a same-sized edit. Check
@@ -923,7 +957,8 @@ def _profile_manifest(profiles):
 
 def _manifest_profiles(metadata):
     rows = metadata.get('source_profiles', [])
-    if not isinstance(rows, list) or len(rows) > MAX_FILES:
+    maximum = pending_capacity(metadata).get('pending_files', MAX_FILES)
+    if not isinstance(rows, list) or len(rows) > maximum:
         raise ValueError('Invalid streamed pending-source profile inventory.')
     profiles = {}
     for row in rows:
@@ -944,11 +979,13 @@ def validate_pending(metadata):
             or set(metadata) != (base_keys if metadata['version'] == 1 else base_keys | {'scan_pages'}
                                 if metadata['version'] == 2 else base_keys | {'scan_pages', 'source_profiles'}
                                 if metadata['version'] == 3 else base_keys | {'scan_pages', 'source_profiles', 'capacity_profile'})
-            or any(not isinstance(metadata[key], list) for key in ('files', 'assets', 'sources'))
-            or any(len(metadata[key]) > MAX_FILES for key in ('files', 'assets', 'sources'))):
+            or any(not isinstance(metadata[key], list) for key in ('files', 'assets', 'sources'))):
         raise ValueError('Invalid pending import backup manifest.')
     _source(metadata['data_dir'])
     limits = pending_capacity(metadata)
+    if any(len(metadata[key]) > limits.get('pending_files', MAX_FILES)
+           for key in ('files', 'assets', 'sources')):
+        raise ValueError('Invalid pending import backup manifest.')
     profiles = _manifest_profiles(metadata)
     if ((metadata['version'] != 4 and bool(profiles) != (metadata['version'] == 3))
             or any(is_large(profile) for profile in profiles.values()) and metadata['version'] != 4):
@@ -1020,14 +1057,16 @@ def validate_pending(metadata):
         _source(item['source'])
 
 
-def _component_inventory(source):
+def _component_inventory(source, *, limits=None, cancelled=lambda: False):
+    maximum = (limits or capacity()).get('pending_files', MAX_FILES)
     names, pending, count = {}, [source], 0
     while pending:
         directory = pending.pop()
         with os.scandir(directory) as children:
             for entry in children:
+                _check(cancelled)
                 count += 1
-                if count > MAX_FILES + 4:
+                if count > maximum + 4:
                     raise ValueError('Too many pending import backup files.')
                 path = Path(entry.path)
                 relative = path.relative_to(source).as_posix()
@@ -1089,6 +1128,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 raise ValueError('Pending backup contains missing or unreferenced original bytes.')
             if metadata.get('source_profiles', []) != _profile_manifest(required_profiles):
                 raise ValueError('Streamed source profiles differ from their saved job/request authorities.')
+            source_jobs = _jobs_by_asset(jobs, cancelled)
             for asset in assets.values():
                 _check(cancelled)
                 path = source / 'originals' / asset['filename']
@@ -1101,7 +1141,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                     if (classify(raw, Path(asset['filename']).suffix) != asset['mime']
                             or sha256(raw).hexdigest() != asset['sha256']):
                         raise ValueError('Pending original MIME or checksum mismatch.')
-                _source_checkpoints(asset, path, jobs, journal, cancelled)
+                _source_checkpoints(asset, path, source_jobs.get(asset['sha256'], {}), journal, cancelled)
             return requests, batches, assets, bindings
     finally:
         if journal is not None:
@@ -1123,7 +1163,7 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
     regular(source, directory=True)
     stage = local_path(stage, exists=True)
     regular(stage, directory=True)
-    before = _component_inventory(source)
+    before = _component_inventory(source, limits=pending_capacity(metadata), cancelled=cancelled)
     if set(before) != {entry['filename'] for entry in metadata['files']}:
         raise ValueError('Pending import backup has missing or unlisted files.')
     verified = stage / '.pending-import-verify'
@@ -1138,7 +1178,7 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
                 raise ValueError('Pending import backup checksum mismatch.')
         _validated_contents(source, stage / 'library.sqlite', metadata,
                             journal_path=verified / 'imports.sqlite', cancelled=cancelled)
-        if _component_inventory(source) != before:
+        if _component_inventory(source, limits=pending_capacity(metadata), cancelled=cancelled) != before:
             raise ValueError('Pending import backup changed during verification.')
     finally:
         import shutil
@@ -1159,7 +1199,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     stage = local_path(stage, exists=True)
     regular(stage, directory=True)
     new_root = local_path(new_root)
-    before = _component_inventory(source)
+    before = _component_inventory(source, limits=pending_capacity(metadata), cancelled=cancelled)
     if set(before) != {entry['filename'] for entry in metadata['files']}:
         raise ValueError('Pending import backup has missing or unlisted files.')
     verified = stage / '.pending-import-restore'
@@ -1169,7 +1209,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     requests, batches, assets, bindings = _validated_contents(
         verified, stage / 'library.sqlite', metadata,
         journal_path=verified / 'imports.sqlite', cancelled=cancelled)
-    if _component_inventory(source) != before:
+    if _component_inventory(source, limits=pending_capacity(metadata), cancelled=cancelled) != before:
         raise ValueError('Pending import backup changed during restore.')
 
     for request_id, request in requests.items():

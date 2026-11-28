@@ -6,9 +6,10 @@ on:
     paths:
       - carr-library/**
       - .github/workflows/carr-v3-contracts.yml
+      - .github/workflows/carr-component-*.yml
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
-    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]
+    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml, '.github/workflows/carr-component-*.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ permissions:
 
 concurrency:
   group: carr-v3-contracts-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   source-and-installed:
@@ -77,3 +78,45 @@ jobs:
           path: carr-library/v3-contract-results/
           if-no-files-found: error
           retention-days: 7
+
+  # Each local reusable gate checks this same event commit and its own fresh
+  # installed package. Earlier component PASS records do not satisfy these jobs.
+  current-help:
+    name: Current help composition
+    uses: ./.github/workflows/carr-component-help.yml
+  current-https:
+    name: Current https composition
+    uses: ./.github/workflows/carr-component-https.yml
+  current-vendor:
+    name: Current vendor composition
+    uses: ./.github/workflows/carr-component-vendor.yml
+  current-preparation:
+    name: Current preparation composition
+    uses: ./.github/workflows/carr-component-preparation.yml
+  current-live:
+    name: Current live composition
+    uses: ./.github/workflows/carr-component-live.yml
+  current-update:
+    name: Current update composition
+    uses: ./.github/workflows/carr-component-update.yml
+  current-backend:
+    name: Current backend composition
+    uses: ./.github/workflows/carr-component-backend.yml
+  current-search:
+    name: Current search composition
+    uses: ./.github/workflows/carr-component-search.yml
+  current-dictionary:
+    name: Current dictionary composition
+    uses: ./.github/workflows/carr-component-dictionary.yml
+  current-maintenance:
+    name: Current maintenance composition
+    uses: ./.github/workflows/carr-component-maintenance.yml
+  current-reader-session:
+    name: Current reader-session composition
+    uses: ./.github/workflows/carr-component-reader-session.yml
+  current-audio-interchange:
+    name: Current audio-interchange composition
+    uses: ./.github/workflows/carr-component-audio-interchange.yml
+  current-profiled-batch:
+    name: Current profiled-batch composition
+    uses: ./.github/workflows/carr-component-profiled-batch.yml

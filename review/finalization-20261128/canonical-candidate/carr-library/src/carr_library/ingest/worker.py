@@ -247,6 +247,11 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
+    from ..application import LibraryApp
+    # The stopped child may have left a hot catalog rollback journal before it
+    # recorded any publication candidate. Recover through the existing guarded
+    # writer while the family is quiescent, before callers resume read-only use.
+    app = LibraryApp(root)
     candidate = record.get('publication_candidate')
     if candidate is None:
         return None
@@ -260,10 +265,8 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
             or type(candidate.get('completed')) is not int or candidate['completed'] < 1
             or not isinstance(candidate.get('manifest'), dict)):
         raise ValueError('Import publication candidate changed.')
-    from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()
@@ -366,7 +369,7 @@ class RuntimeBoundIngest(Ingest):
 
 
 @contextmanager
-def request_lock(root, request_id):
+def _request_file_lock(root, request_id):
     from filelock import FileLock, Timeout
     lock_path = _path(root, request_id).with_suffix('.lock')
     if os.path.lexists(lock_path):
@@ -379,6 +382,17 @@ def request_lock(root, request_id):
             yield
     except Timeout as exc:
         raise ValueError('This import request is already running.') from exc
+
+
+@contextmanager
+def request_lock(root, request_id):
+    # The barrier ends after the actual individual lock is held. It does not
+    # serialize active parsers or replace the request's native ownership.
+    from .snapshot_guard import import_admission
+    with ExitStack() as owned:
+        with import_admission(root):
+            owned.enter_context(_request_file_lock(root, request_id))
+        yield
 
 
 def _review_path(root, request_id):

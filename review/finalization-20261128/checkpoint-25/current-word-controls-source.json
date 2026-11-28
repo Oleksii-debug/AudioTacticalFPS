@@ -1,0 +1,73 @@
+{
+  "schema": "carr-current-word-controls-review/1",
+  "supersedes": "a8689e49f8547138a2a39afaf09bd951a3a8e41b",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/citations/word_com.py",
+      "sha": "26a249541788652ba2a5f4442ed09038fcbd5d28",
+      "preimage": null,
+      "donor": "fb5e47091019f167b716efec280a85226ccabf5d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+      "sha": "d849882015829fd87c37c8b989cdfae1b2589ca9",
+      "preimage": null,
+      "donor": "cdafa50bf9bcc7e33314b9feebd73d4d4d9e6638"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "sha": "b57a0bd7f4f86c1af49492cbf5fa0c2320c74c2c",
+      "preimage": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+      "donor": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "sha": "16aee599108091a3ba39984236e093802e99f500",
+      "preimage": "c64b4abdc9fcc758e2678af576b22823346cebce",
+      "donor": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "sha": "007aa1fb98b0d6f4e519347130f2ca49e31d805d",
+      "preimage": null,
+      "donor": "eb1514bf4bffa0e7dd7dc59a4bc3bcf9725be8c9"
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations_dialog.py",
+      "sha": "90cd61f54a520f8b79bd2667274d97200526d64c",
+      "preimage": null,
+      "donor": "e68b5a0b43ba4454da4a6c566fa5f4f58cca433b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_citation_styles_jobs.py",
+      "sha": "ab4eafcd608709d68ed0d3aeababc53ca0af904e",
+      "preimage": "8dc471df58255378d2edb5be1d677c034c2255db",
+      "donor": null
+    },
+    {
+      "path": "carr-library/scripts/windows_word_controls_smoke.py",
+      "sha": "bdb905ee8d3ff9b95642822aa1cdbb2317d87445",
+      "preimage": null,
+      "donor": "4a1a71a388723eeb5027f40529796b951f716c04"
+    }
+  ],
+  "unchanged_approved": [
+    {
+      "path": "carr-library/src/carr_library/citations/documents.py",
+      "sha": "128b87629fb9935535899d416d02e8ddbb2399e6"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+      "sha": "c6485ae95766d6361a6cc99287ce13682e9038ae"
+    }
+  ],
+  "notes": [
+    "Core changes only ce5→current backup_files import; complete COM and STA bodies remain donor byte-exact.",
+    "Current style-preview button returns its modal; AcademicDialog waits both actual native EVT_WINDOW_DESTROY and handler return before scheduling Word controls. No synchronous Destroy assumption.",
+    "WordUI borrows current Desktop.run_job, captured library/workspace/cancel owner and retains pending worker after native death. Fresh typed locator checkbox resets on three edit events.",
+    "Current original DOCX tests preserved; same donor protocol/actual STA-thread/native-lifetime scenarios ported to current schema and public current renderer.",
+    "Native probe real wx/keys/Desktop/currentdata/currentDOCX. Disclosed controlled external Word and picker answers; Office, actual COM host and NVDA remain NOT_RUN."
+  ],
+  "runtime": "NOT_RUN; strict current source and installed plus Windows probe pending",
+  "source_review": "Reader approved documents128b. Importer reviewing domain; missing durable_state corrected to backup_files."
+}

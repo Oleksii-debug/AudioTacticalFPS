@@ -1,0 +1,273 @@
+{
+  "schema": "carr-current-audio-component-evidence/1",
+  "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+  "tree": "b3566e236bad1985689ffc4c9df2e4f6729b8e4a",
+  "run_id": 46156931878,
+  "status": "FAILURE",
+  "jobs": [
+    {
+      "id": 141015538055,
+      "name": "ubuntu-24.04 source and isolated installed audio interchange and silence",
+      "status": "completed",
+      "conclusion": "failure",
+      "raw_blob": "22f0b3d1d12d0c5fbb74ea25246279da6157ef58"
+    },
+    {
+      "id": 141015538240,
+      "name": "Windows current Studio silence and interchange",
+      "status": "completed",
+      "conclusion": "failure",
+      "raw_blob": "966c103a616929606d42143bb035c6be1b67b08a"
+    },
+    {
+      "id": 141015538251,
+      "name": "windows-2022 source and isolated installed audio interchange and silence",
+      "status": "completed",
+      "conclusion": "failure",
+      "raw_blob": "37a7ee9f319f24a89f79735f20602dd1ded7f742"
+    }
+  ],
+  "results": {
+    "linux": {
+      "prerequisite": "FAILED at helper138 aggregate unpacked-byte bound",
+      "tests": "NOT_RUN",
+      "independent_libcue": "NOT_RUN"
+    },
+    "windows": {
+      "source": {
+        "passed": 256,
+        "failed": 0,
+        "subtests": 7,
+        "suites": 13
+      },
+      "installed": {
+        "passed": 255,
+        "failed": 1,
+        "subtests": 7,
+        "suites": 13
+      },
+      "failure": "tests/operations/test_resources.py::test_real_free_disk_and_same_volume_commitments low-disk floor; actual reserve admitted after .free+1MiB selection",
+      "audio_silence_cases": "PASS in both contexts"
+    },
+    "native": {
+      "status": "FAILED",
+      "observed": "Actual Audio menu and saved-project chooser reached; exact installed source/after proof PASS; timeout waiting for numeric refusal message",
+      "source_diagnosis": "nan becomes float NaN; current silence_options raises outside inspection range, whereas probe waited finite number. Failed displayed status was not printed.",
+      "correction_blob": "52c8f6c2087f5c259a72f74bd84217392e916339",
+      "criteria_not_claimed": true
+    }
+  },
+  "before_after": {
+    "141015538055": [],
+    "141015538240": [
+      {
+        "status": "PASS",
+        "proof": "native-audio-interchange",
+        "phase": "before",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      },
+      {
+        "status": "PASS",
+        "proof": "native-audio-interchange",
+        "phase": "after",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      }
+    ],
+    "141015538251": [
+      {
+        "status": "PASS",
+        "proof": "source",
+        "phase": "before",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      },
+      {
+        "status": "PASS",
+        "proof": "source",
+        "phase": "after",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      },
+      {
+        "status": "PASS",
+        "proof": "installed",
+        "phase": "before",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      },
+      {
+        "status": "PASS",
+        "proof": "installed",
+        "phase": "after",
+        "head": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+        "package_python_files": 387,
+        "package_entries": 458,
+        "selected_files": 23,
+        "source_files": 1097,
+        "dist_info_files": 20,
+        "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"
+      }
+    ]
+  },
+  "suite_records": [
+    {
+      "line": "2026-11-28T15:25:51.9095265Z PASS: tests/audio/test_interchange.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.66\r",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:26:31.3708155Z PASS: tests/audio/test_production.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=39.45\r",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:26:31.6164662Z PASS: tests/audio/test_silence.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=55.36\r",
+      "passed": 36,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:26:41.3573447Z PASS: tests/audio/test_production_integrity.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.00\r",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:26:41.8125770Z PASS: tests/audio/test_audio_publication.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45\r",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:26:41.9839555Z PASS: tests/audio/test_audio_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.38\r",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:27:43.1001083Z PASS: tests/audio/test_publication.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=61.28\r",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:27:44.7423321Z PASS: tests/audio/test_job_integrity.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.64\r",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:27:47.7295939Z PASS: tests/ui/test_audio_studio.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.00\r",
+      "passed": 43,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:27:48.6701573Z PASS: tests/ui/test_audio_publication.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94\r",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:27:59.3219609Z PASS: tests/ui/test_silence_inspection.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.66\r",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:28:01.4640369Z PASS: tests/audio/test_publication_cleanup.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=79.48\r",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:28:08.9079987Z PASS: tests/operations/test_resources.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.58\r",
+      "passed": 48,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:28:35.3399857Z PASS: tests/audio/test_interchange.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=15.22\r",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:29:13.7862888Z PASS: tests/audio/test_production.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=38.42\r",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:29:13.9113661Z PASS: tests/audio/test_silence.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=53.78\r",
+      "passed": 36,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:29:23.9054763Z PASS: tests/audio/test_production_integrity.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.12\r",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:29:24.2969438Z PASS: tests/audio/test_audio_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.39\r",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:29:24.4237550Z PASS: tests/audio/test_audio_publication.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51\r",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:24.4487502Z PASS: tests/audio/test_publication.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=60.16\r",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:26.2175186Z PASS: tests/audio/test_job_integrity.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.76\r",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:29.0782928Z PASS: tests/ui/test_audio_studio.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.86\r",
+      "passed": 43,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:29.8911362Z PASS: tests/ui/test_audio_publication.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81\r",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:40.5175662Z PASS: tests/ui/test_silence_inspection.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.62\r",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:42.9898478Z PASS: tests/audio/test_publication_cleanup.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=78.56\r",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "line": "2026-11-28T15:30:50.2011881Z FAIL: tests/operations/test_resources.py: junit_passed=47, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=9.69\r",
+      "passed": 47,
+      "failed": 1
+    }
+  ],
+  "prior_failure": "7d1ef4783429d5e874e80bcac7dbee6b55b8585a",
+  "scope": "Exact failed component, no final or physical/editor/NVDA claim; all original failures retained."
+}

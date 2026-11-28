@@ -1,0 +1,158 @@
+{
+  "schema": "carr-current-maintenance-common-acceptance/1",
+  "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+  "tree": "55e7481a8e800ff215b67f5ec136ddcace02bac6",
+  "run": 46155250628,
+  "conclusion": "SUCCESS",
+  "records": [
+    {
+      "os": "linux",
+      "job": 141010374549,
+      "raw_log_blob": "d04eeb775674ec3179fe3640c5801e67f3977465",
+      "contexts": [
+        {
+          "mode": "source",
+          "passed": 279,
+          "suite_count": 16,
+          "negative_outcomes": 0,
+          "before": {
+            "status": "PASS",
+            "proof": "source",
+            "phase": "before",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          },
+          "after": {
+            "status": "PASS",
+            "proof": "source",
+            "phase": "after",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          }
+        },
+        {
+          "mode": "installed",
+          "passed": 279,
+          "suite_count": 16,
+          "negative_outcomes": 0,
+          "before": {
+            "status": "PASS",
+            "proof": "installed",
+            "phase": "before",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          },
+          "after": {
+            "status": "PASS",
+            "proof": "installed",
+            "phase": "after",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          }
+        }
+      ]
+    },
+    {
+      "os": "windows",
+      "job": 141010374769,
+      "raw_log_blob": "53d8c1ccd002bd58a0614656299bdebf30093677",
+      "contexts": [
+        {
+          "mode": "source",
+          "passed": 279,
+          "suite_count": 16,
+          "negative_outcomes": 0,
+          "before": {
+            "status": "PASS",
+            "proof": "source",
+            "phase": "before",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          },
+          "after": {
+            "status": "PASS",
+            "proof": "source",
+            "phase": "after",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          }
+        },
+        {
+          "mode": "installed",
+          "passed": 279,
+          "suite_count": 16,
+          "negative_outcomes": 0,
+          "before": {
+            "status": "PASS",
+            "proof": "installed",
+            "phase": "before",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          },
+          "after": {
+            "status": "PASS",
+            "proof": "installed",
+            "phase": "after",
+            "head": "493cb15d8e74340e2433fba1852f342edd43b14a",
+            "package_python_files": 389,
+            "package_entries": 461,
+            "selected_files": 27,
+            "source_files": 1136,
+            "dist_info_files": 20,
+            "inventory_sha256": "56ebcaf6037d6c04fe5852c15fe6edc555e438e38d9379b0c022ada49e70c5c9"
+          }
+        }
+      ]
+    }
+  ],
+  "qualification": "Both OS, ordinary source and isolated installed, 279 passed per context over 16 nonempty suites. All exact source/package/bootstrap/dist-info identities unchanged.",
+  "native": {
+    "run": 46155250542,
+    "job": 141010374435,
+    "conclusion": "FAILURE",
+    "raw_log_blob": "300d15174e7bd92f201eb04a7e145b986df75722",
+    "boundary": "Actual external recover after rollback returned nonzero. Inner cause not yet decoded.",
+    "failure_reader_run": 46158398560,
+    "failure_reader_manifest": "f147a7f1717705a52c1b252bda3b968f54aeef5a"
+  },
+  "limits": [
+    "No native Windows A/B qualification is inferred from common tests.",
+    "No final/current composition PASS transfer.",
+    "Normal installed UI activation remains NOT_EXPOSED."
+  ]
+}
