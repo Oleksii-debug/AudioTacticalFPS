@@ -1,8 +1,8 @@
 {
   "schema": "carr-integrated-diagnostic-history/1",
-  "prepared_for_source": "663fa78859b31b51012d222ae809e2954ca2e76f",
-  "prepared_for_tree": "52d385bfd36fa86797191b8046b28f26a731da51",
-  "recorded_at_utc": "2026-11-28 16:40:51 UTC",
+  "prepared_for_source": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+  "prepared_for_tree": "7523f1e0eca89ee951b3c8c9de6d6b730611df3c",
+  "recorded_at_utc": "2026-11-28 17:02:16 UTC",
   "rules": [
     "Every row binds only its exact recorded source and invocation.",
     "Strict totals are case occurrences across complete runner invocations; repeated source, installed or packaging suites must not be added into a unique-test claim.",
@@ -904,6 +904,644 @@
       "source_transfer_allowed": false,
       "scope_note": "83 strict suite invocations,1707 passed,0 failed/skipped. Separate actual Windows controls, SAPI PCM and FFmpeg receipts are retained. Physical playback was UNAVAILABLE because the runner reports no output device. Microphone, listening, NVDA, neural-quality and real Google/account qualifications remain NOT_RUN.",
       "durable_detail_file": "20261128-bc541-audio-publication-actual.json"
+    },
+    {
+      "scope": "scene markers Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325075,
+      "job_id": 141029071688,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075/job/141029071688",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 154526,
+        "sha256_of_decoded_utf8": "1e8bb74c7c24383762546f5d2a5b6ba6e780fbb2d7e2cb3e69e04d323ef4686f"
+      },
+      "strict_invocation_totals": {
+        "suites": 4,
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "106 source and 106 installed cases; no later-head or manual NVDA claim."
+    },
+    {
+      "scope": "scene markers Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325075,
+      "job_id": 141029072051,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075/job/141029072051",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 153862,
+        "sha256_of_decoded_utf8": "5eda667899216dc7badb13ee540eece6b7f9f61cf59028c7cbc43f265bc07732"
+      },
+      "strict_invocation_totals": {
+        "suites": 4,
+        "passed": 212,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "106 source and 106 installed cases; no later-head or manual NVDA claim."
+    },
+    {
+      "scope": "scene marker native consumers Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325075,
+      "job_id": 141029071844,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325075/job/141029071844",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 142017,
+        "sha256_of_decoded_utf8": "15f6adad98c2aa5f9d99d263b35bb4e4ee8e6e382737a275584af2e18231edd7"
+      },
+      "strict_invocation_totals": {
+        "suites": 2,
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "31 source and 31 installed actual FFmpeg consumers; separately seven native marker dialogs and 40 checks. Physical keyboard, NVDA and complete desktop worker dispatch remain NOT_RUN."
+    },
+    {
+      "scope": "Google OAuth Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325152,
+      "job_id": 141029071648,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325152",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325152/job/141029071648",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 295269,
+        "sha256_of_decoded_utf8": "6d3a199abdd1495f4bbe5d4b1f80c5d2fee912b1852a8a78feedfe9dde4f3f1f"
+      },
+      "strict_invocation_totals": {
+        "suites": 26,
+        "passed": 632,
+        "failed": 2,
+        "skipped": 0
+      },
+      "strict_failures": [
+        {
+          "line": 762,
+          "timestamp": "2026-11-28T16:38:25.3496149Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 56,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 3.11
+        },
+        {
+          "line": 1366,
+          "timestamp": "2026-11-28T16:39:21.0839791Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 56,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 3
+        }
+      ],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "316 pass and one failure per mode. Only ordinal-based expiry-after-vault-read fixture fails; corrected event-bound fixture is in 663 and c7, with no pass inferred."
+    },
+    {
+      "scope": "Google OAuth Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325152,
+      "job_id": 141029071953,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325152",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325152/job/141029071953",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 294968,
+        "sha256_of_decoded_utf8": "f98a60f3947f7b3da06d700cebb844fa7c360a9459aa2f8c71525d406ce0c49e"
+      },
+      "strict_invocation_totals": {
+        "suites": 26,
+        "passed": 632,
+        "failed": 2,
+        "skipped": 0
+      },
+      "strict_failures": [
+        {
+          "line": 779,
+          "timestamp": "2026-11-28T16:44:19.9172767Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 56,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "line": 1384,
+          "timestamp": "2026-11-28T16:44:30.3976206Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/e2e/test_google_translation_v3.py",
+          "passed": 56,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 0.47
+        }
+      ],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "316 pass and one failure per mode. Only ordinal-based expiry-after-vault-read fixture fails; corrected event-bound fixture is in 663 and c7, with no pass inferred."
+    },
+    {
+      "scope": "managed recovery Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325062,
+      "job_id": 141029081954,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325062",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325062/job/141029081954",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 151459,
+        "sha256_of_decoded_utf8": "514e030a36229c8fa4ff04f92c23d2cdf066c57c0c8016f314d10e9432be3c6a"
+      },
+      "strict_invocation_totals": {
+        "suites": 6,
+        "passed": 305,
+        "failed": 2,
+        "skipped": 0
+      },
+      "strict_failures": [
+        {
+          "line": 895,
+          "timestamp": "2026-11-28T16:40:18.7390590Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/packaging/test_source_wheel.py",
+          "passed": 56,
+          "failed": 2,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 62.5
+        }
+      ],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "305 pass and two failures in the 307-case cohort. Both failures are stale historical FULL53 assertions; exact 382 installed package Python files were verified. Current FULL56 correction c7 retains historical hashes and requires its own actual 307-case result."
+    },
+    {
+      "scope": "managed recovery Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325062,
+      "job_id": 141029082142,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325062",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325062/job/141029082142",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 163317,
+        "sha256_of_decoded_utf8": "fe53fbe66fa925f02de501de61a07c67ebb9b8b944216d0b7d79099d2eb31a91"
+      },
+      "strict_invocation_totals": {
+        "suites": 6,
+        "passed": 305,
+        "failed": 2,
+        "skipped": 0
+      },
+      "strict_failures": [
+        {
+          "line": 1011,
+          "timestamp": "2026-11-28T16:13:23.2621455Z",
+          "phase": null,
+          "status": "FAIL",
+          "suite": "tests/packaging/test_source_wheel.py",
+          "passed": 56,
+          "failed": 2,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 5.6
+        }
+      ],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "305 pass and two failures in the 307-case cohort. Both failures are stale historical FULL53 assertions; exact 382 installed package Python files were verified. Current FULL56 correction c7 retains historical hashes and requires its own actual 307-case result."
+    },
+    {
+      "scope": "trusted client Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325157,
+      "job_id": 141029071582,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325157",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325157/job/141029071582",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 210906,
+        "sha256_of_decoded_utf8": "3fc86e17240a65c7ee99d927b7dacf4a19bde03061925d3c39d6cd2c447fe282"
+      },
+      "strict_invocation_totals": {
+        "suites": 22,
+        "passed": 668,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "453 source, 214 installed and one actual vault case pass; separate 13 native status checks. Fresh test environment with six trusted pins and later core17, not FULL56. Production authority NOT_CONFIGURED, native upgrade/NVDA NOT_RUN.",
+      "durable_detail_file": "20261128-bc541-trusted-client-actual.json"
+    },
+    {
+      "scope": "trusted client Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325157,
+      "job_id": 141029071909,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325157",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325157/job/141029071909",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 198301,
+        "sha256_of_decoded_utf8": "a6d12db7e8dd1d4a6a6d36dd93e51ca4f44a266fec86d7e83c2de8e8291932f3"
+      },
+      "strict_invocation_totals": {
+        "suites": 21,
+        "passed": 667,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "453 source and 214 installed pass; five independent 397-file installed origin receipts. Fresh test environment with six trusted pins, not FULL56. Production authority NOT_CONFIGURED.",
+      "durable_detail_file": "20261128-bc541-trusted-client-actual.json"
+    },
+    {
+      "scope": "Word fixture Windows",
+      "head_sha": "888164aa59f2bdbbe3280a27434db9952659a265",
+      "run_id": 46162293460,
+      "job_id": 141032064918,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162293460",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162293460/job/141032064918",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 244850,
+        "sha256_of_decoded_utf8": "f7bc215b3b98250267ce8413bcfc9e52c47639a33b8bcea7601afaecfa6c45c6"
+      },
+      "strict_invocation_totals": {
+        "suites": 16,
+        "passed": 510,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "255 source and 255 installed pass, with eight 397-file installed origin proofs and source unchanged. Actual Microsoft Word, native UI, physical keyboard, NVDA, publication layout and version compatibility NOT_RUN."
+    },
+    {
+      "scope": "Word fixture Linux",
+      "head_sha": "888164aa59f2bdbbe3280a27434db9952659a265",
+      "run_id": 46162293460,
+      "job_id": 141032065095,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162293460",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162293460/job/141032065095",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 244883,
+        "sha256_of_decoded_utf8": "1b8aabd8118c447a7da3c5b0182b1637c78b3b9c7b3b8e2d7f074cc02a7430ed"
+      },
+      "strict_invocation_totals": {
+        "suites": 16,
+        "passed": 510,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "255 source and 255 installed pass, with eight 397-file installed origin proofs and source unchanged. Actual Microsoft Word, native UI, physical keyboard, NVDA, publication layout and version compatibility NOT_RUN."
+    },
+    {
+      "scope": "Office regression Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325046,
+      "job_id": 141029071184,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046/job/141029071184",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 198259,
+        "sha256_of_decoded_utf8": "1e1da5f7d42ee7b79a2d7ad71136db23b937642b4713e915724e1498ad99bddf"
+      },
+      "strict_invocation_totals": {
+        "suites": 8,
+        "passed": 390,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "195 source and 195 installed pass at the pre-ancestor correction scope. Four 397-file installed origin proofs. Current 207 gate and manual NVDA remain separate."
+    },
+    {
+      "scope": "Office regression Linux",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325046,
+      "job_id": 141029071210,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046/job/141029071210",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 198431,
+        "sha256_of_decoded_utf8": "fc971b07b249225d11670923760ef044955dd7d94c49054a69b3c69c18fd3eb8"
+      },
+      "strict_invocation_totals": {
+        "suites": 8,
+        "passed": 390,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "195 source and 195 installed pass at the pre-ancestor correction scope. Four 397-file installed origin proofs. Current 207 gate and manual NVDA remain separate."
+    },
+    {
+      "scope": "Office actual LibreOffice Windows",
+      "head_sha": "bc541e6c47bbf06aa30682fede47a715f6fc6fac",
+      "run_id": 46161325046,
+      "job_id": 141029070889,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161325046/job/141029070889",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 89702,
+        "sha256_of_decoded_utf8": "082feae4b5e68b12147bf00db11a8ec66a3bad0fa262a0f8bed3a0fe8ee4d11e"
+      },
+      "strict_invocation_totals": {
+        "suites": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "Actual LibreOffice 26.8.3.1 doc/ppt/xls/wpd/pdb conversion passes in source and installed modes, 20 checks per mode; source unchanged and native owners quiet. Arbitrary document fidelity, physical GUI and NVDA NOT_RUN."
+    },
+    {
+      "scope": "Calibre uninstrumented ancestor Windows",
+      "head_sha": "f4580b0e06d6c9c913426986ae6e21111b34b7bc",
+      "run_id": 46162963709,
+      "job_id": 141034157903,
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162963709",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162963709/job/141034157903",
+      "evidence": {
+        "kind": "complete_terminal_job_stdout",
+        "decoded_characters": 246024,
+        "sha256_of_decoded_utf8": "6f6a5b3c75055354156a6354badafb6859a46496bfd7e9e69bc94a923528ed3d"
+      },
+      "strict_invocation_totals": {
+        "suites": 6,
+        "passed": 222,
+        "failed": 0,
+        "skipped": 0
+      },
+      "strict_failures": [],
+      "qualification": "HISTORICAL_DIAGNOSTIC_ONLY",
+      "source_transfer_allowed": false,
+      "scope_note": "111 source and 111 installed portable cases, plus 3+3 selected Pandoc cases pass. Actual AZW/AZW3 workers exit 0, then CHM converter exits 1 and worker exits 2. All 9 native owners quiet, handles/diagnostics closed and leases released; source/runtime checks unchanged. Eight-format native acceptance FAIL; no speculative cause or later-head pass.",
+      "actual_failure_receipt": {
+        "schema": "carr-current-calibre-acceptance/1",
+        "result": "FAIL",
+        "mode": "installed",
+        "stage": "calibre_eight",
+        "checks": [
+          "source_modules_before",
+          "loaded_modules_before",
+          "runtime_inputs_before",
+          "selected_core_before",
+          "actual_calibre_version",
+          "actual_pandoc_version",
+          "fixture_prc",
+          "fixture_mobi",
+          "fixture_azw",
+          "fixture_azw3",
+          "fixture_lit",
+          "fixture_tcr",
+          "fixture_chm",
+          "fixture_djvu",
+          "fixture_manifest",
+          "temporary_files_removed",
+          "selected_core_after",
+          "pandoc_after",
+          "runtime_inputs_after",
+          "source_modules_after",
+          "loaded_modules_after"
+        ],
+        "error": {
+          "message": "The existing document reader could not produce a complete derivative. ConversionUnavailable: Selected Calibre could not convert this unprotected document (exit 1).",
+          "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 674, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 650, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 560, in qualify\n    result = acceptance.qualify(calibre, manifest)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\calibre_conversion_acceptance.py\", line 93, in qualify\n    result = converter.extract(source, f'{index:02d}-reading.txt', broker=broker)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 142, in extract\n    return self._extract(source, output, cancelled=lease.cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 229, in _extract\n    raise ConversionError('The existing document reader could not produce a complete derivative. ' +\ncarr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ConversionUnavailable: Selected Calibre could not convert this unprotected document (exit 1).\n",
+          "type": "ConversionError"
+        },
+        "cleanup_errors": null,
+        "verification_errors": null,
+        "native_owners": [
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version_calibre",
+            "pid": 3708,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "version_pandoc",
+            "pid": 2928,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_mobi",
+            "pid": 7696,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_azw3",
+            "pid": 1312,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_lit",
+            "pid": 4932,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "fixture_tcr",
+            "pid": 1536,
+            "request_directory_removed": null,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "calibre_eight",
+            "pid": 6420,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "calibre_eight",
+            "pid": 4136,
+            "request_directory_removed": true,
+            "returncode": 0
+          },
+          {
+            "actual_job_and_process_handles_closed": true,
+            "constructed": true,
+            "diagnostic_streams_closed": true,
+            "phase": "calibre_eight",
+            "pid": 6228,
+            "request_directory_removed": true,
+            "returncode": 2
+          }
+        ],
+        "leases": [
+          {
+            "cleanup_pending": false,
+            "id": "40a453b761c743629363b1f4fb466262",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "e0bca78b40924ec988f425711bd34190",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "177466df21544849bb682cb8312516bb",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "02736853bd66422ea5db9314d14c566a",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "8911e703353f42d5b1e7eceeca66c24c",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "e4240ed86e9f4144ba331e3b04adfa6a",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "ed4b3eb75958425f85db71faab980362",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "a35b4153869f4746a321e57b52e95d51",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          },
+          {
+            "cleanup_pending": false,
+            "id": "dbfd5833c92446a4abd57d77ab434b6f",
+            "lock_held": false,
+            "native_family_quiet_before_release": true,
+            "record_remaining": false,
+            "released": true
+          }
+        ],
+        "version_bytes": {
+          "calibre": {
+            "complete": true,
+            "encoding": "hex",
+            "raw_hex": "65626f6f6b2d636f6e766572742e657865202863616c6962726520392e31392e30290d0a437265617465642062793a204b6f76696420476f79616c203c6b6f766964406b6f766964676f79616c2e6e65743e0d0a",
+            "retained_bytes": 84,
+            "sha256": "1a1736b6eb33982cb77068c3fdb81550fbb2e5c4f0eb03480df5c7534752e55b",
+            "stderr_bytes": 0,
+            "stdout_bytes": 84
+          },
+          "pandoc": {
+            "complete": true,
+            "encoding": "hex",
+            "raw_hex": "70616e646f6320332e31340d0a46656174757265733a202b736572766572202b6c75610d0a536372697074696e6720656e67696e653a204c756120352e340d0a557365722064617461206469726563746f72793a20433a5c55736572735c72756e6e657261646d696e5c417070446174615c526f616d696e675c70616e646f630d0a436f707972696768742028432920323030362d32303235204a6f686e204d61634661726c616e652e205765623a202068747470733a2f2f70616e646f632e6f72670d0a54686973206973206672656520736f6674776172653b207365652074686520736f7572636520666f7220636f7079696e6720636f6e646974696f6e732e205468657265206973206e6f0d0a77617272616e74792c206e6f74206576656e20666f72206d65726368616e746162696c697479206f72206669746e65737320666f72206120706172746963756c617220707572706f73652e0d0a",
+            "retained_bytes": 349,
+            "sha256": "ff9d04e9428cf0bb8ddf5359cefa6ca3210e9b0cb602b93fe4317e60f86d8211",
+            "stderr_bytes": 0,
+            "stdout_bytes": 349
+          }
+        },
+        "child_exit": 1,
+        "report_sha256": "cfbf64b0981c32ed148af99b67ff0a09b7266a498bd287bafe16f12a721502af"
+      }
     }
   ]
 }
