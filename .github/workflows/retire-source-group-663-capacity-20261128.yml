@@ -1,0 +1,28 @@
+# Temporary maintenance only; never merge into a product or release branch.
+# Exact obsolete source group; cancellation is service-side and is not an atomic queued-only operation.
+name: Retirement only - 663 capacity
+run-name: Retirement only - 663 capacity
+
+on:
+  push:
+    branches:
+      - maintenance/retire-source-groups-20261128
+    paths:
+      - .github/workflows/retire-source-group-663-capacity-20261128.yml
+
+permissions: {}
+
+concurrency:
+  group: 'carr-capacity-663fa78859b31b51012d222ae809e2954ca2e76f'
+  cancel-in-progress: true
+
+jobs:
+  retirement_notice:
+    name: Retirement notice only - 663 capacity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Record maintenance-only scheduling scope
+        shell: bash
+        run: |
+          printf '%s\n' '{"schema":"carr-source-group-retirement-notice/1","target_head":"663fa78859b31b51012d222ae809e2954ca2e76f","target_group":"carr-capacity-663fa78859b31b51012d222ae809e2954ca2e76f","scope":"Maintenance scheduling only. This job neither executes nor qualifies product checks.","cancellation":"Observe original run metadata separately; this notice does not prove cancellation."}'
