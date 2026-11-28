@@ -1,0 +1,48 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "70755413df569550ceb751543714e82b26ae4a5d",
+  "source_tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160084948,
+  "job_id": 141025263302,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T15:45:55Z",
+  "completed_at": "2026-11-28T15:54:31Z",
+  "raw": {
+    "sha256": "2da51af04ec5950cc0f298d1fa6cfdef7ae7f257012b6b49bb936f5e77951f2f",
+    "bytes": 788869
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 121,
+    "passed_cases": 2959,
+    "failed_cases": 1,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [
+    "Required suites complete: 8; passed=8; failed=0",
+    "Required suites complete: 113; passed=112; failed=1"
+  ],
+  "actual_failure_lines": [
+    "E       AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "FAILED tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision - AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "FAIL: tests/ui/test_desktop_handlers.py: junit_passed=83, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=10.69",
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

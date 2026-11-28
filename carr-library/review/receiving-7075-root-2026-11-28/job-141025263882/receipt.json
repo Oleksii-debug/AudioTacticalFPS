@@ -1,0 +1,47 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "70755413df569550ceb751543714e82b26ae4a5d",
+  "source_tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160084915,
+  "job_id": 141025263882,
+  "job_name": "Signed client / ubuntu-24.04 / CPython 3.11",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T15:56:09Z",
+  "completed_at": "2026-11-28T15:56:45Z",
+  "raw": {
+    "sha256": "d0b66e0af78a1d6215997017fbe1fe13f8d5aa035473911855b6b7e921289d11",
+    "bytes": 111507
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 11,
+    "passed_cases": 227,
+    "failed_cases": 1,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [
+    "Required suites complete: 11; passed=10; failed=1"
+  ],
+  "actual_failure_lines": [
+    "E       AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "FAILED tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision - AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "FAIL: tests/ui/test_desktop_handlers.py: junit_passed=83, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=3.87",
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "schema": "carr-supplied-asr-boundary-audit/1",
+  "recorded_at_utc": "2026-11-28 15:57:52 UTC",
+  "source_commit": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "source_tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "status": "SOURCE_REVIEWED_NO_NEW_PUBLIC_GLUE_GAP_ESTABLISHED",
+  "execution": "NOT_RUN_BY_THIS_AUDIT",
+  "authority": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "sections": [
+      {
+        "section": "5. Audio, cloning and transcription integration",
+        "lines": [
+          58,
+          64
+        ],
+        "requirement": "Reuse the supplied worker and protocol after provenance/dependency/privacy/correctness/Windows checks; preserve offline files, timestamps, formats, batches, cancellation/restart and editing. Source review is not engine qualification."
+      },
+      {
+        "section": "V3-20",
+        "lines": [
+          131,
+          137
+        ],
+        "requirement": "Same supplied ASR engine for transcription; diarization/extra models and later dictation or ASR-based QA require separate actual capability evidence."
+      }
+    ]
+  },
+  "documents": [
+    {
+      "path": "carr-library/docs/SUPPLIED_TRANSCRIPTION_INTEGRATION.md",
+      "git_blob": "89228220861ce26638395e5c58b5d189d61cf84c"
+    },
+    {
+      "path": "carr-library/docs/TRANSCRIPTION_INTEGRATION_REVIEW.md",
+      "git_blob": "ff2c9e2708698c4979e26fd686adc908f3733401"
+    },
+    {
+      "path": "carr-library/docs/SUPPLIED_ASR_PREPARATION.md",
+      "git_blob": "fa2ef60053b18505db87176d8ead350fdc4ef1d8"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    },
+    {
+      "path": "carr-library/docs/TRANSCRIPTION_CLI.md",
+      "git_blob": "7ea2a1feba3f676603f9fc33c5d489a100437898"
+    },
+    {
+      "path": "carr-library/docs/ASSISTANT_TRANSCRIPTION.md",
+      "git_blob": "6b69a3452d939667fa5b67c678cd3bc99466ddf2"
+    }
+  ],
+  "source_and_fixture_bindings": [
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "git_blob": "7669220955adcd4fa03c326af26f426f0f0e7908"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_receipt.py",
+      "git_blob": "12ad267c7964bbc9751aea9b7c370ad971fb7914"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_state.py",
+      "git_blob": "99989c1b4b1b61f8a4b6762de4ef66425c7741e3"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "git_blob": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_cli.py",
+      "git_blob": "a843f893155c589b6252a7085086bc211f3f0aa6"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "git_blob": "661b2c96204afffb304c7d2ee09fa4896f82cf18"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "git_blob": "867485146bcb90a60fab3ee23163d6c8f5626e8e"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription.py",
+      "git_blob": "e19db2e76a8012811c05f33c3ab4f2b695e936b3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "git_blob": "9e2cb3346ff5439e35427bb1ba46236d093fe53d"
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "git_blob": "d22d172ee6904097b2ffc1cebeed03fc5bda580e"
+    },
+    {
+      "path": "carr-library/tests/test_supplied_asr_preparer.py",
+      "git_blob": "1452c10b8e45cce4681db3ac2885bbd808ff4f27"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "git_blob": "42c62033ba8a807a8966de6a892fa6023e4ee7a5"
+    }
+  ],
+  "existing_public_boundary": [
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "lines": [
+        52,
+        82
+      ],
+      "finding": "Review the exact supplied-whisper manifest, require the hardened protocol/model, declared language/device/precision/task support, complete inventory, selected model.bin/config.json/tokenizer.json and actual file hashes."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "lines": [
+        282,
+        316
+      ],
+      "finding": "Existing manifest verifier requires accepted license and trusted supplied-worker weights before execution. These flags record explicit admission, not a new grant of rights."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "lines": [
+        138,
+        172
+      ],
+      "finding": "Use the existing library-scoped ResourceBroker and cancellation-aware reservation, with the exact saved definition."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "lines": [
+        187,
+        230
+      ],
+      "finding": "Explicit selected input retention and immutable settings/runtime/model bindings already exist."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "lines": [
+        278,
+        387
+      ],
+      "finding": "Run the admitted interpreter with -B -I and --job-dir, owned process family, current project/native worker locks, typed pause/stop controls, a finite selected time/log budget, and strict post-exit verification."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_receipt.py",
+      "lines": [
+        239,
+        443
+      ],
+      "finding": "Require supplied-whisper-v43-hardened-1 status, run/config/runtime/model identities and logs/completion-v1.json, exact requested TXT/SRT/VTT/JSON source coverage, independent output hashes and final freshness checks."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "lines": [
+        539,
+        648
+      ],
+      "finding": "Native preparation/start are distinct; the selected service handles progress, pause/resume/stop, verification and a separate reading copy. Current command registration is transcription.local."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_cli.py",
+      "lines": [
+        144,
+        197
+      ],
+      "finding": "Existing CLI covers inspect/register runtime, submit/reprepare, run/resume, status/verify/output, pause/continue/cancel, saved reading, save-edit and independent new-only export."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_backup.py",
+      "lines": [
+        418,
+        448,
+        679,
+        769
+      ],
+      "finding": "Typed snapshot namespace, exact standalone worker lock and saved-completion validation already exist; restore does not admit archived runtime paths."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription.py",
+      "lines": [
+        180,
+        265
+      ],
+      "finding": "Existing assistant audio.transcribe route uses the same service and durable intent/completion/export boundaries."
+    }
+  ],
+  "private_source_identity": {
+    "bytes": 37974,
+    "sha256": "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9"
+  },
+  "preparation_scope": {
+    "script_git_blob": "d22d172ee6904097b2ffc1cebeed03fc5bda580e",
+    "lines": [
+      26,
+      74,
+      144,
+      170
+    ],
+    "finding": "Only the two reviewed recognition fallback regions are transformed, compiled and optionally checked against synthetic models; output is exclusively published in a caller-selected authorized private directory. No runtime installer, model acquisition, broad worker rewrite or recognition qualification is provided."
+  },
+  "accessible_input_finding": {
+    "status": "NO_RETRIEVABLE_PRIVATE_INPUT_LOCATOR_IN_CURRENT_HANDOFF",
+    "finding": "The current handoff and reviewed public documents do not provide a retrievable authorized private worker/runtime/model/audio resource locator. This does not dispute the earlier supplied source review or assert that the owner never supplied it. No private source was searched into or copied to public Git by this audit."
+  },
+  "historical_evidence": {
+    "review_commit": "e3cf74c243d4ef930b526b5648ca9003c0900057",
+    "source": "TRANSCRIPTION_INTEGRATION_REVIEW.md lines 10–18",
+    "scope": "Documented historical Linux run with an isolated synthetic SDK; successful Ukrainian exports and explicit failure controls. Not actual inference, Windows/model quality or this-head execution proof."
+  },
+  "current_fixture_limits": {
+    "path": "carr-library/tests/test_transcription_service.py",
+    "git_blob": "42c62033ba8a807a8966de6a892fa6023e4ee7a5",
+    "lines": [
+      1,
+      5,
+      185,
+      232
+    ],
+    "finding": "The real child is explicitly a harmless synthetic protocol peer. Inventory interpreter is nonexecutable fixture bytes; model.bin states SYNTHETIC MODEL BYTES, NOT WEIGHTS; input is not decoded audio. A test-only substitution selects the test interpreter."
+  },
+  "remaining_dependencies": [
+    "The actual owner-controlled worker candidate implementing the declared hardened protocol and completion records, reviewed in its authorized private location.",
+    "A complete isolated interpreter/dependency/model inventory with immutable revisions/hashes and explicitly accepted provenance/rights.",
+    "Authorized real audio and independently checked expected language/transcript/timestamp/export behavior.",
+    "Actual cold offline Windows/runtime/hardware execution, native egress assessment, long-input cancellation/restart, language quality and manual accessibility/NVDA qualification."
+  ],
+  "conclusion": "No additional concrete public adapter/API/UI gap was established beyond the already recorded preparer/private-runtime boundary. The intake ASR findings are historical observations; later public supervisor/receipt/CLI/assistant/backup code is present. That code and synthetic protocol acceptance do not establish a qualified actual supplied ASR engine.",
+  "changes": "No source, workflow, private asset, reference or approval state changed."
+}

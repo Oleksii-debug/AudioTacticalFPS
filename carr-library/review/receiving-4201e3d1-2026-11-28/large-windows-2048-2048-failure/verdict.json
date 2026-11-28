@@ -1,0 +1,131 @@
+{
+  "schema": "carr-receiving-large-source-terminal/1",
+  "received_at_utc": "2026-11-28 16:05:07 UTC",
+  "qualification": "ACTUAL_TERMINAL_FAILURE",
+  "source_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "source_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "run_id": 46155817577,
+  "job_id": 141012124868,
+  "job_name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+  "status": "completed",
+  "conclusion": "failure",
+  "job_started_at": "2026-11-28T15:23:18Z",
+  "job_completed_at": "2026-11-28T15:53:54Z",
+  "selectors": [
+    {
+      "path": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.59
+    },
+    {
+      "path": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.08
+    },
+    {
+      "path": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 24.66
+    },
+    {
+      "path": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 53.38
+    }
+  ],
+  "strict_totals": {
+    "modules": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installed_origin_proofs": [
+    {
+      "line": 411,
+      "text": "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files"
+    },
+    {
+      "line": 459,
+      "text": "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files"
+    },
+    {
+      "line": 482,
+      "text": "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files"
+    },
+    {
+      "line": 517,
+      "text": "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files"
+    }
+  ],
+  "requested_scenario": {
+    "txt_mib": 2048,
+    "pdf_mib": 2048,
+    "scenario_timeout_seconds": 7200,
+    "reader_timeout_seconds": 60
+  },
+  "actual_scenario": {
+    "status": "FAILED",
+    "stage": "Reopened restored TXT ReadingDesk descriptor inventory",
+    "failure": "sqlite3.OperationalError: interrupted at ReadingDesk.__init__ descriptor SELECT fetchall, translated by LibraryApp._search_read to TimeoutError: Search cancelled or timed out.",
+    "source_file": "scripts/large_source_acceptance.py",
+    "source_call": "text_case line 200 final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)",
+    "final_json": "NOT_RECEIVED",
+    "actual_input_byte_metrics": "NOT_RECEIVED",
+    "pdf_scenario": "NOT_REACHED"
+  },
+  "source_bindings": {
+    "reading_desk": "7b4c490e28567cc15a135aafb434d655345f2292",
+    "application": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+    "revisions": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+    "scenario": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+  },
+  "decoded_log": {
+    "bytes": 72445,
+    "sha256": "02dbf5ce5c22c0fd1d92fb44f5864cb222abb7f46f30213cbbe7f63ba012aac0",
+    "complete": true,
+    "provenance": "GitHub MCP decoded terminal job log; not original ZIP bytes"
+  },
+  "trace": {
+    "original_decoded_log_lines": [
+      601,
+      628
+    ],
+    "timestamps_retained": true,
+    "bytes": 2760,
+    "sha256": "e69481262874bcf56e1ddd9ba02a79451dea9d37542433dc8aad037444663188"
+  },
+  "artifact": {
+    "id": 15269662566,
+    "name": "carr-large-windows-2022-2048-2048-4201e3d1111d3992e27f178d9a5146b9d55683f1-1",
+    "size_in_bytes": 5259,
+    "digest": "sha256:f3bc449cd19fd913a65582658d3da15bf88146f962ca2ce55de13d93d2b38a0c",
+    "workflow_run": {
+      "id": 46155817577,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "4201e3d1111d3992e27f178d9a5146b9d55683f1"
+    },
+    "metadata_and_upload_log_match": true,
+    "raw_archive_bytes": "NOT_RECEIVED",
+    "members": "NOT_RECEIVED"
+  },
+  "scope": [
+    "The strict 96-case installed gate passed on this exact head before the independent scenario failure.",
+    "The complete 2 GiB TXT/PDF scenario did not pass; no final JSON or numeric actual-size result is invented.",
+    "The failure location is observed. Exclusive storage/I/O cause is not established by this log.",
+    "Historical or newer-head results are not transferred. No NVDA, language/model quality, physical capture or network trace qualification."
+  ]
+}

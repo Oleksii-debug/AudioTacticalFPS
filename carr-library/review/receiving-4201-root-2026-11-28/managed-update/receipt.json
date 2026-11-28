@@ -1,0 +1,65 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "source_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "run_id": 46155821064,
+  "job_id": 141012137190,
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T15:10:17Z",
+  "completed_at": "2026-11-28T15:21:35Z",
+  "actual_checkout_line_received": true,
+  "raw": {
+    "sha256": "ac8ccf046b07fcdfe47d9dd4d170d3b72e36bbb597626942d1827b3549104071",
+    "bytes": 166272
+  },
+  "strict": {
+    "suite_count": 8,
+    "passed_cases": 256,
+    "failed_cases": 0,
+    "skipped_cases": 0
+  },
+  "observations": {
+    "result": "PASS",
+    "source_suites": 8,
+    "source_cases": 256,
+    "native_record": {
+      "actual_backup_restore": "PASS",
+      "actual_inno": "PASS",
+      "actual_windows_registration": "PASS",
+      "actual_windows_vault": "PASS",
+      "authenticode": "NOT_CLAIMED",
+      "full_wrapper_rollback": "PASS",
+      "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+      "live_app_exclusion": "PASS",
+      "nvda": "NOT_RUN",
+      "production_publisher": "NOT_CONFIGURED",
+      "repair": "PASS",
+      "schema": 1,
+      "setup_a_sha256": "1fc543732bda5c42e8153661c96d78cdf8222305548b06bc07beb6df4f21a762",
+      "setup_b_sha256": "850a0a1e227b65c1b6fc60dfd2882f2ce08f06f8c60ae571f06da47805a85498",
+      "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "source_b": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+      "status": "PASS",
+      "target_sha256": "740044db22a242d782c68f498f8e3597de21ba8e23a5937b53b787ffb64be719",
+      "uninstall": "PASS",
+      "update": "PASS",
+      "user_source_preserved": "PASS"
+    },
+    "scope": "Actual native Inno setup A-to-B, wrapper rollback, Windows registration/vault, Repair, Uninstall, backup restoration, live-app exclusion and preserved user source. Public publisher configuration, Authenticode and NVDA remain explicitly unqualified."
+  },
+  "evidence": {
+    "complete_raw": "raw.log",
+    "job_metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json_records": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results apply only to the recorded4201 source head.",
+    "Artifact metadata is retained; ZIP archive members were NOT_RECEIVED.",
+    "No historical result is transferred to534,707,b4ba or a future successor.",
+    "Where downstream work was blocked by a failing step it is not described as passed."
+  ]
+}

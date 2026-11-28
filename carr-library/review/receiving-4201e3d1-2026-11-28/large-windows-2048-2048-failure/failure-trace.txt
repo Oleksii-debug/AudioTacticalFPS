@@ -1,0 +1,28 @@
+2026-11-28T15:53:49.1854271Z Traceback (most recent call last):
+2026-11-28T15:53:49.2028838Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 239, in _search_read
+2026-11-28T15:53:49.2030141Z     yield db, budget
+2026-11-28T15:53:49.2034938Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 131, in __init__
+2026-11-28T15:53:49.2036190Z     (identity.revision, maximum_pages + 1)).fetchall()
+2026-11-28T15:53:49.2036774Z                                             ^^^^^^^^^^
+2026-11-28T15:53:49.2044372Z sqlite3.OperationalError: interrupted
+2026-11-28T15:53:49.2046548Z 
+2026-11-28T15:53:49.2046849Z The above exception was the direct cause of the following exception:
+2026-11-28T15:53:49.2047198Z 
+2026-11-28T15:53:49.2047317Z Traceback (most recent call last):
+2026-11-28T15:53:49.2050525Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 308, in <module>
+2026-11-28T15:53:49.2051202Z     raise SystemExit(main())
+2026-11-28T15:53:49.2053864Z                      ^^^^^^
+2026-11-28T15:53:49.2054503Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 293, in main
+2026-11-28T15:53:49.2055204Z     report['txt'] = text_case(Path(temporary), args.txt_mib, args.timeout)
+2026-11-28T15:53:49.2059200Z                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T15:53:49.2060426Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 200, in text_case
+2026-11-28T15:53:49.2064422Z     final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)
+2026-11-28T15:53:49.2065243Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T15:53:49.2066378Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 119, in __init__
+2026-11-28T15:53:49.2071692Z     with library._search_read(workspace, timeout, cancelled) as (db, budget):
+2026-11-28T15:53:49.2072772Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py", line 158, in __exit__
+2026-11-28T15:53:49.2076419Z     self.gen.throw(typ, value, traceback)
+2026-11-28T15:53:49.2104485Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 250, in _search_read
+2026-11-28T15:53:49.2105880Z     raise TimeoutError('Search cancelled or timed out.') from exc
+2026-11-28T15:53:49.2108686Z TimeoutError: Search cancelled or timed out.
+2026-11-28T15:53:49.3974223Z ##[error]Process completed with exit code 1.

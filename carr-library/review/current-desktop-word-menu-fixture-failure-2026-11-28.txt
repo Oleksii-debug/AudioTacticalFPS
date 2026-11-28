@@ -1,0 +1,79 @@
+2026-11-28T15:30:01.4621281Z 
+2026-11-28T15:30:01.4621491Z ================================== FAILURES ===================================
+2026-11-28T15:30:01.4622050Z _ test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision _
+2026-11-28T15:30:01.4622468Z 
+2026-11-28T15:30:01.4623422Z classes = ({'DesktopFrame': <class 'carr_library.ui._handler_probe.DesktopFrame'>, 'DesktopSearchPanel': <class 'carr_library.ui...topSearchPanel'>, 'Hit': <class 'carr_library.ui.search_model.Hit'>, 'LibraryApp': <Mock id='1973972318736'>, ...}, [])
+2026-11-28T15:30:01.4625305Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001CB99E99AD0>
+2026-11-28T15:30:01.4625737Z 
+2026-11-28T15:30:01.4626330Z     def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision(classes, monkeypatch):
+2026-11-28T15:30:01.4626946Z         env, _ = classes
+2026-11-28T15:30:01.4627214Z         value = frame(classes)
+2026-11-28T15:30:01.4627939Z         value.host, value.layout, value.Bind, value.SetMenuBar = Mock(), Mock(), Mock(), Mock()
+2026-11-28T15:30:01.4628320Z         menus = {}
+2026-11-28T15:30:01.4628516Z     
+2026-11-28T15:30:01.4628739Z         class Menu:
+2026-11-28T15:30:01.4628891Z             def __init__(self):
+2026-11-28T15:30:01.4629161Z                 self.items = []
+2026-11-28T15:30:01.4629377Z     
+2026-11-28T15:30:01.4629580Z             def Append(self, identity, title):
+2026-11-28T15:30:01.4629862Z                 item = SimpleNamespace(title=title)
+2026-11-28T15:30:01.4630200Z                 self.items.append(item)
+2026-11-28T15:30:01.4630725Z                 return item
+2026-11-28T15:30:01.4630958Z     
+2026-11-28T15:30:01.4631123Z         env['wx'].Menu = Menu
+2026-11-28T15:30:01.4631628Z         env['wx'].MenuBar = lambda: SimpleNamespace(Append=lambda menu, label: menus.update({label: menu}))
+2026-11-28T15:30:01.4632157Z         env['wx'].Button = Mock(return_value=Mock())
+2026-11-28T15:30:01.4632518Z         env['wx'].ID_ANY, env['wx'].ALL = -1, 1
+2026-11-28T15:30:01.4632887Z         env['wx'].EVT_MENU, env['wx'].EVT_BUTTON = 'menu', 'button'
+2026-11-28T15:30:01.4633238Z         installers = {name: Mock() for name in (
+2026-11-28T15:30:01.4633754Z             'install_research_actions', 'install_source_review_actions', 'install_academic_actions',
+2026-11-28T15:30:01.4634559Z             'install_reading_desk_actions', 'install_ebook_actions', 'install_catalog_insights_actions',
+2026-11-28T15:30:01.4635317Z             'install_federated_search_actions', 'install_query_manager_actions',
+2026-11-28T15:30:01.4635669Z             'install_academic_comparison_actions', 'install_assistant_actions',
+2026-11-28T15:30:01.4636144Z             'install_portable_sync_actions', 'install_incremental_backup', 'install_language_actions', 'install_translation_actions',
+2026-11-28T15:30:01.4636597Z             'install_conversion_actions', 'install_transcription_actions',
+2026-11-28T15:30:01.4636994Z             'install_engine_settings_actions', 'install_operations_actions', 'install_reading_import_actions',
+2026-11-28T15:30:01.4637434Z             'install_trust_actions', 'install_recording_actions', 'install_book_batch_actions',
+2026-11-28T15:30:01.4637787Z             'install_media_overlay_actions', 'install_media_actions')}
+2026-11-28T15:30:01.4638038Z         env.update(installers)
+2026-11-28T15:30:01.4638290Z         from carr_library.ui.audio_studio import install_audio_studio_actions
+2026-11-28T15:30:01.4638662Z         from carr_library.ui.api_connections import install_api_connection_actions
+2026-11-28T15:30:01.4639011Z         env.update(install_audio_studio_actions=install_audio_studio_actions,
+2026-11-28T15:30:01.4639339Z                    install_api_connection_actions=install_api_connection_actions)
+2026-11-28T15:30:01.4639763Z         monkeypatch.setitem(sys.modules, 'wx', env['wx'])
+2026-11-28T15:30:01.4639996Z         ebook = Mock()
+2026-11-28T15:30:01.4640220Z         monkeypatch.setitem(sys.modules, 'carr_library.ui.ebook_reader',
+2026-11-28T15:30:01.4640520Z                             SimpleNamespace(install_ebook_reader=ebook))
+2026-11-28T15:30:01.4640740Z >       value._menus()
+2026-11-28T15:30:01.4640828Z 
+2026-11-28T15:30:01.4640913Z tests\ui\test_desktop_handlers.py:145: 
+2026-11-28T15:30:01.4641148Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T15:30:01.4641411Z src\carr_library\ui\desktop_app.py:647: in _menus
+2026-11-28T15:30:01.4641635Z     install_word_actions(self)
+2026-11-28T15:30:01.4641840Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T15:30:01.4642006Z 
+2026-11-28T15:30:01.4642168Z frame = <carr_library.ui._handler_probe.DesktopFrame object at 0x000001CB99E98450>
+2026-11-28T15:30:01.4642395Z 
+2026-11-28T15:30:01.4642475Z     def install_word_actions(frame):
+2026-11-28T15:30:01.4642726Z         """Call once before the existing KeyboardActions menu capture."""
+2026-11-28T15:30:01.4643025Z         if getattr(frame, "_carr_word_actions_installed", False):
+2026-11-28T15:30:01.4643254Z             return
+2026-11-28T15:30:01.4643391Z         import wx
+2026-11-28T15:30:01.4643543Z >       bar = frame.GetMenuBar()
+2026-11-28T15:30:01.4643713Z               ^^^^^^^^^^^^^^^^
+2026-11-28T15:30:01.4643960Z E       AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'
+2026-11-28T15:30:01.4644164Z 
+2026-11-28T15:30:01.4644278Z src\carr_library\ui\word_citations.py:575: AttributeError
+2026-11-28T15:30:01.4644627Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3i6xtogo\junit.xml -
+2026-11-28T15:30:01.4644978Z ============================= slowest 5 durations =============================
+2026-11-28T15:30:01.4645430Z 1.13s call     tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names4]
+2026-11-28T15:30:01.4646026Z 0.97s call     tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names2]
+2026-11-28T15:30:01.4646558Z 0.93s call     tests/ui/test_desktop_handlers.py::test_bound_services_recheck_topic_in_the_source_transaction
+2026-11-28T15:30:01.4647102Z 0.91s call     tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names5]
+2026-11-28T15:30:01.4647780Z 0.90s call     tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names0]
+2026-11-28T15:30:01.4648209Z =========================== short test summary info ===========================
+2026-11-28T15:30:01.4648831Z FAILED tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision - AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'
+2026-11-28T15:30:01.4649432Z ======================== 1 failed, 83 passed in 9.73s =========================
+2026-11-28T15:30:01.4671693Z FAIL: tests/ui/test_desktop_handlers.py: junit_passed=83, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=10.16
+2026-11-28T15:30:10.9648482Z ============================= test session starts =============================
+2026-11-28T15:30:10.9649169Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-windows-python\Scripts\python.exe

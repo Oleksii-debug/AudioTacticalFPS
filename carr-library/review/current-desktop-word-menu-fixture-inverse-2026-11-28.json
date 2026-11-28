@@ -1,0 +1,76 @@
+{
+  "schema": "carr-exact-fixture-inverse/1",
+  "path": "carr-library/tests/ui/test_desktop_handlers.py",
+  "preimage": {
+    "git_blob": "7207eaaa474c2c59efdaa439765af45f989805a1",
+    "sha256": "c1d639f1345dc849d716b1ae24b51fd5b27afb1bd1b8d21214f78f45f90455cd",
+    "bytes": 59785
+  },
+  "successor": {
+    "git_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+    "sha256": "0abbd579ee4a15e7634c462c4708e852a35bd53d7dcac15e14d77aed01e5a483",
+    "bytes": 60510
+  },
+  "hunks": [
+    {
+      "before_start": 109,
+      "after_start": 109,
+      "deleted": [],
+      "added": [
+        "    value.GetMenuBar = lambda: value.menu_bar"
+      ]
+    },
+    {
+      "before_start": 121,
+      "after_start": 122,
+      "deleted": [
+        "    env['wx'].MenuBar = lambda: SimpleNamespace(Append=lambda menu, label: menus.update({label: menu}))"
+      ],
+      "added": [
+        "    env['wx'].MenuBar = lambda: SimpleNamespace(",
+        "        Append=lambda menu, label: menus.update({label: menu}),",
+        "        FindMenu=lambda title: next((index for index, label in enumerate(menus)",
+        "                                    if label.replace('&', '') == title), -1),",
+        "        GetMenu=lambda index: tuple(menus.values())[index])"
+      ]
+    },
+    {
+      "before_start": 144,
+      "after_start": 149,
+      "deleted": [],
+      "added": [
+        "    from carr_library.ui import word_citations",
+        "    review_word = Mock()",
+        "    monkeypatch.setattr(word_citations, 'show_word_citations', review_word)"
+      ]
+    },
+    {
+      "before_start": 154,
+      "after_start": 162,
+      "deleted": [],
+      "added": [
+        "    assert [item.title for item in menus['&Academic'].items].count('Review citations in open Word...') == 1"
+      ]
+    },
+    {
+      "before_start": 164,
+      "after_start": 173,
+      "deleted": [],
+      "added": [
+        "    review_word.assert_not_called()",
+        "    handlers['Review citations in open Word...'](None)",
+        "    review_word.assert_called_once_with(value)"
+      ]
+    },
+    {
+      "before_start": 311,
+      "after_start": 323,
+      "deleted": [],
+      "added": [
+        "            'Academic/Review citations in open Word': '',"
+      ]
+    }
+  ],
+  "coordinates": "zero-based line starts",
+  "inverse_verified_exact": true
+}

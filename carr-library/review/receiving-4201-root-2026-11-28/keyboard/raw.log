@@ -1,0 +1,506 @@
+﻿2026-11-28T15:18:06.8625279Z Current runner version: '2.338.2'
+2026-11-28T15:18:06.8648570Z ##[group]Runner Image Provisioner
+2026-11-28T15:18:06.8649309Z Hosted Compute Agent
+2026-11-28T15:18:06.8649728Z Version: 20261111.635
+2026-11-28T15:18:06.8650189Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T15:18:06.8650768Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T15:18:06.8651284Z Worker ID: {98761ef1-5c47-412b-8b41-92f4943b432f}
+2026-11-28T15:18:06.8651854Z Region: eastus2
+2026-11-28T15:18:06.8652290Z Cloud: Azure
+2026-11-28T15:18:06.8652669Z ##[endgroup]
+2026-11-28T15:18:06.8653745Z ##[group]Operating System
+2026-11-28T15:18:06.8654221Z Microsoft Windows Server 2022
+2026-11-28T15:18:06.8654681Z 10.0.20348
+2026-11-28T15:18:06.8655043Z Datacenter
+2026-11-28T15:18:06.8655402Z ##[endgroup]
+2026-11-28T15:18:06.8655842Z ##[group]Runner Image
+2026-11-28T15:18:06.8656247Z Image: windows-2022
+2026-11-28T15:18:06.8656685Z Version: 20261123.376.1
+2026-11-28T15:18:06.8657876Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T15:18:06.8659110Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T15:18:06.8659837Z ##[endgroup]
+2026-11-28T15:18:06.8660649Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T15:18:06.8662221Z Contents: read
+2026-11-28T15:18:06.8662666Z Metadata: read
+2026-11-28T15:18:06.8663114Z ##[endgroup]
+2026-11-28T15:18:06.8664904Z Secret source: Actions
+2026-11-28T15:18:06.8665594Z Cache mode: write
+2026-11-28T15:18:06.8666125Z Prepare workflow directory
+2026-11-28T15:18:06.9066264Z Prepare all required actions
+2026-11-28T15:18:06.9110475Z Getting action download info
+2026-11-28T15:18:07.0879878Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T15:18:07.1838724Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T15:18:07.2904448Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T15:18:07.5102850Z Complete job name: Windows x64 / native commands and draft recovery
+2026-11-28T15:18:07.6599963Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T15:18:07.6601174Z with:
+2026-11-28T15:18:07.6601513Z   ref: 4201e3d1111d3992e27f178d9a5146b9d55683f1
+2026-11-28T15:18:07.6601959Z   persist-credentials: false
+2026-11-28T15:18:07.6602357Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:18:07.6606182Z   token: ***
+2026-11-28T15:18:07.6606496Z   ssh-strict: true
+2026-11-28T15:18:07.6606802Z   ssh-user: git
+2026-11-28T15:18:07.6607093Z   clean: true
+2026-11-28T15:18:07.6607405Z   sparse-checkout-cone-mode: true
+2026-11-28T15:18:07.6607787Z   fetch-depth: 1
+2026-11-28T15:18:07.6608081Z   fetch-tags: false
+2026-11-28T15:18:07.6608396Z   show-progress: true
+2026-11-28T15:18:07.6608739Z   lfs: false
+2026-11-28T15:18:07.6609022Z   submodules: false
+2026-11-28T15:18:07.6609327Z   set-safe-directory: true
+2026-11-28T15:18:07.6609690Z   allow-unsafe-pr-checkout: false
+2026-11-28T15:18:07.6610267Z env:
+2026-11-28T15:18:07.6610589Z   PYTHONUTF8: 1
+2026-11-28T15:18:07.6610887Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:07.6611224Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:07.6611589Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:07.6611895Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:07.6612243Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:07.6612529Z ##[endgroup]
+2026-11-28T15:18:07.7899372Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:18:07.7901582Z ##[group]Getting Git version info
+2026-11-28T15:18:07.7902344Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T15:18:07.8774358Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T15:18:08.2408125Z git version 2.56.1.windows.1
+2026-11-28T15:18:08.2445346Z ##[endgroup]
+2026-11-28T15:18:08.2458174Z Temporarily overriding HOME='D:\a\_temp\585588c6-89b2-458c-8b5a-6bc2426b3eb5' before making global git config changes
+2026-11-28T15:18:08.2460698Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:18:08.2469645Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:18:08.3025431Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T15:18:08.3029066Z ##[group]Determining repository object format
+2026-11-28T15:18:08.3030844Z ##[endgroup]
+2026-11-28T15:18:08.3031497Z ##[group]Initializing the repository
+2026-11-28T15:18:08.3041715Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:18:08.3648270Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T15:18:08.3691080Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:18:08.4234084Z ##[endgroup]
+2026-11-28T15:18:08.4234958Z ##[group]Disabling automatic garbage collection
+2026-11-28T15:18:08.4242082Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T15:18:08.4509296Z ##[endgroup]
+2026-11-28T15:18:08.4510116Z ##[group]Setting up auth
+2026-11-28T15:18:08.4510767Z Removing SSH command configuration
+2026-11-28T15:18:08.4518481Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:18:08.4816980Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:18:09.9258744Z Removing HTTP extra header
+2026-11-28T15:18:09.9266953Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:18:09.9525659Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:18:10.3759239Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:18:10.3765032Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:18:10.4025380Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:18:10.8459971Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T15:18:10.8769981Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:10.9033399Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:10.9345613Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:10.9604202Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:10.9868926Z ##[endgroup]
+2026-11-28T15:18:10.9869409Z ##[group]Fetching the repository
+2026-11-28T15:18:10.9880004Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4201e3d1111d3992e27f178d9a5146b9d55683f1
+2026-11-28T15:18:12.7077826Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:18:12.7078543Z  * branch            4201e3d1111d3992e27f178d9a5146b9d55683f1 -> FETCH_HEAD
+2026-11-28T15:18:12.7111950Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4201e3d1111d3992e27f178d9a5146b9d55683f1^{object}
+2026-11-28T15:18:12.7405861Z 4201e3d1111d3992e27f178d9a5146b9d55683f1
+2026-11-28T15:18:12.7434594Z ##[endgroup]
+2026-11-28T15:18:12.7434941Z ##[group]Determining the checkout info
+2026-11-28T15:18:12.7435274Z ##[endgroup]
+2026-11-28T15:18:12.7441816Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T15:18:12.7745781Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T15:18:12.8009915Z ##[group]Checking out the ref
+2026-11-28T15:18:12.8017401Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4201e3d1111d3992e27f178d9a5146b9d55683f1
+2026-11-28T15:18:13.1826189Z Note: switching to '4201e3d1111d3992e27f178d9a5146b9d55683f1'.
+2026-11-28T15:18:13.1826564Z 
+2026-11-28T15:18:13.1826898Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T15:18:13.1827665Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T15:18:13.1828087Z state without impacting any branches by switching back to a branch.
+2026-11-28T15:18:13.1828314Z 
+2026-11-28T15:18:13.1828461Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T15:18:13.1828796Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T15:18:13.1828982Z 
+2026-11-28T15:18:13.1829143Z   git switch -c <new-branch-name>
+2026-11-28T15:18:13.1829311Z 
+2026-11-28T15:18:13.1829393Z Or undo this operation with:
+2026-11-28T15:18:13.1829532Z 
+2026-11-28T15:18:13.1829604Z   git switch -
+2026-11-28T15:18:13.1829718Z 
+2026-11-28T15:18:13.1829912Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T15:18:13.1830143Z 
+2026-11-28T15:18:13.1830382Z HEAD is now at 4201e3d Complete updated CARR project through current Word, reading and audio owners
+2026-11-28T15:18:13.1942407Z ##[endgroup]
+2026-11-28T15:18:13.2303846Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T15:18:13.2540822Z 4201e3d1111d3992e27f178d9a5146b9d55683f1
+2026-11-28T15:18:13.2570017Z ##[group]Removing auth
+2026-11-28T15:18:13.2570629Z Removing SSH command configuration
+2026-11-28T15:18:13.2578546Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:18:13.2833416Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:18:13.7025414Z Removing HTTP extra header
+2026-11-28T15:18:13.7033809Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:18:13.7291470Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:18:14.1479073Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:18:14.1486555Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:18:14.1714519Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:18:14.1715349Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:18:14.1715805Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:18:14.1716169Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:18:14.1748794Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:18:14.1967634Z D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:14.2001561Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-41846f33\-e4e2\-4113\-a9a6\-c381b035862e\.config
+2026-11-28T15:18:14.2264865Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:18:14.2481206Z D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:14.2513339Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-41846f33\-e4e2\-4113\-a9a6\-c381b035862e\.config
+2026-11-28T15:18:14.2769664Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:18:14.2996428Z /github/runner_temp/git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:14.3026839Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-41846f33\-e4e2\-4113\-a9a6\-c381b035862e\.config
+2026-11-28T15:18:14.3287414Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:18:14.3504386Z /github/runner_temp/git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config
+2026-11-28T15:18:14.3532562Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-41846f33\-e4e2\-4113\-a9a6\-c381b035862e\.config
+2026-11-28T15:18:14.3796577Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:18:14.8205911Z Removing credentials config 'D:\a\_temp\git-credentials-41846f33-e4e2-4113-a9a6-c381b035862e.config'
+2026-11-28T15:18:14.8215018Z ##[endgroup]
+2026-11-28T15:18:14.8526947Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T15:18:14.8527295Z with:
+2026-11-28T15:18:14.8527450Z   python-version: 3.11
+2026-11-28T15:18:14.8527616Z   architecture: x64
+2026-11-28T15:18:14.8527770Z   check-latest: false
+2026-11-28T15:18:14.8529807Z   token: ***
+2026-11-28T15:18:14.8530061Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T15:18:14.8530357Z   update-environment: true
+2026-11-28T15:18:14.8530530Z   allow-prereleases: false
+2026-11-28T15:18:14.8530688Z   freethreaded: false
+2026-11-28T15:18:14.8530842Z env:
+2026-11-28T15:18:14.8530972Z   PYTHONUTF8: 1
+2026-11-28T15:18:14.8531132Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:14.8531291Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:14.8531468Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:14.8531616Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:14.8531780Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:14.8531912Z ##[endgroup]
+2026-11-28T15:18:14.9709947Z ##[group]Installed versions
+2026-11-28T15:18:14.9815988Z Successfully set up CPython (3.11.9)
+2026-11-28T15:18:14.9816486Z ##[endgroup]
+2026-11-28T15:18:15.0035842Z ##[group]Run $environment = Join-Path $env:RUNNER_TEMP 'carr-keyboard-python'
+2026-11-28T15:18:15.0036409Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'carr-keyboard-python'[0m
+2026-11-28T15:18:15.0036746Z [36;1mpython -m venv $environment[0m
+2026-11-28T15:18:15.0037008Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0037310Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-11-28T15:18:15.0037680Z [36;1m"CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T15:18:15.0038269Z [36;1mNew-Item -ItemType Directory -Force 'keyboard-results' | Out-Null[0m
+2026-11-28T15:18:15.0038640Z [36;1mgit rev-parse HEAD | Set-Content 'keyboard-results/tested-commit.txt'[0m
+2026-11-28T15:18:15.0038962Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0039397Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T15:18:15.0039767Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0040072Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9[0m
+2026-11-28T15:18:15.0040389Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0040632Z [36;1m& $python -m pip install --no-deps .[0m
+2026-11-28T15:18:15.0040872Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0041096Z [36;1m& $python -m pip check[0m
+2026-11-28T15:18:15.0041306Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:15.0238127Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:18:15.0238426Z env:
+2026-11-28T15:18:15.0238585Z   PYTHONUTF8: 1
+2026-11-28T15:18:15.0238742Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:15.0238911Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:15.0239094Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:15.0239269Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:15.0239435Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:15.0239639Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:15.0240013Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:18:15.0240347Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:15.0240642Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:15.0240934Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:15.0241269Z ##[endgroup]
+2026-11-28T15:18:24.1821323Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T15:18:24.3413390Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T15:18:24.5892942Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T15:18:24.5977216Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T15:18:25.0396481Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 6))
+2026-11-28T15:18:25.0534126Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T15:18:25.3200533Z      ---------------------------------------- 4.0/4.0 MB 15.2 MB/s eta 0:00:00
+2026-11-28T15:18:25.6936443Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 183))
+2026-11-28T15:18:25.7025589Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T15:18:25.9130209Z      --------------------------------------- 12.6/12.6 MB 59.4 MB/s eta 0:00:00
+2026-11-28T15:18:26.1054697Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 256))
+2026-11-28T15:18:26.1156588Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T15:18:26.5053863Z      ---------------------------------------- 7.3/7.3 MB 18.6 MB/s eta 0:00:00
+2026-11-28T15:18:26.5544131Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 340))
+2026-11-28T15:18:26.5635390Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T15:18:26.6188511Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 343))
+2026-11-28T15:18:26.6282028Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T15:18:26.6497545Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-11-28T15:18:26.7523581Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 346))
+2026-11-28T15:18:26.7658203Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T15:18:26.8450311Z      ---------------------------------------- 3.9/3.9 MB 62.5 MB/s eta 0:00:00
+2026-11-28T15:18:26.9161771Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 369))
+2026-11-28T15:18:26.9252181Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T15:18:26.9446979Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-11-28T15:18:27.1096546Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 372))
+2026-11-28T15:18:27.1188695Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T15:18:27.1413938Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-11-28T15:18:27.1879522Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 375))
+2026-11-28T15:18:27.1979780Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T15:18:27.4016779Z      --------------------------------------- 16.5/16.5 MB 65.1 MB/s eta 0:00:00
+2026-11-28T15:18:27.6357502Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 405))
+2026-11-28T15:18:27.6447332Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T15:18:27.8661981Z      -------------------------------------- 50.1/50.1 kB 183.0 kB/s eta 0:00:00
+2026-11-28T15:18:27.9033712Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T15:18:27.9123698Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T15:18:28.0132502Z      -------------------------------------- 137.5/137.5 kB 1.4 MB/s eta 0:00:00
+2026-11-28T15:18:28.0496897Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T15:18:28.0592385Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T15:18:28.0975829Z      ------------------------------------- 401.4/401.4 kB 12.6 MB/s eta 0:00:00
+2026-11-28T15:18:28.4642903Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-11-28T15:18:28.4743603Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T15:18:28.6023043Z      ---------------------------------------- 3.8/3.8 MB 30.5 MB/s eta 0:00:00
+2026-11-28T15:18:28.8844993Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T15:18:28.8952151Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T15:18:28.9131543Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-11-28T15:18:28.9991646Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T15:18:29.0072791Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T15:18:29.0269089Z      ---------------------------------------- 62.6/62.6 kB 3.5 MB/s eta 0:00:00
+2026-11-28T15:18:29.0552873Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 421))
+2026-11-28T15:18:29.0648215Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T15:18:29.2794322Z      ---------------------------------------- 4.6/4.6 MB 21.0 MB/s eta 0:00:00
+2026-11-28T15:18:29.5156757Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 425))
+2026-11-28T15:18:29.5370788Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-11-28T15:18:29.6887553Z      -------------------------------------- 325.6/325.6 kB 2.2 MB/s eta 0:00:00
+2026-11-28T15:18:29.9736544Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, py3langid, cffi, cryptography
+2026-11-28T15:18:35.2316827Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T15:18:36.8508505Z Collecting pytest==9.0.2
+2026-11-28T15:18:36.9978603Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T15:18:37.1559054Z Collecting reportlab==4.4.9
+2026-11-28T15:18:37.1654639Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-28T15:18:37.2147101Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-11-28T15:18:37.2230494Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-28T15:18:37.2975744Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-11-28T15:18:37.3062957Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T15:18:37.3623954Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-11-28T15:18:37.3711388Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T15:18:37.4117413Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-11-28T15:18:37.4206756Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T15:18:37.4692014Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-11-28T15:18:37.4781853Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T15:18:37.5003197Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\carr-keyboard-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-11-28T15:18:37.6577750Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-11-28T15:18:37.6681282Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-11-28T15:18:37.6895505Z      ---------------------------------------- 44.2/44.2 kB 2.1 MB/s eta 0:00:00
+2026-11-28T15:18:37.7606287Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T15:18:37.8102233Z    --------------------------------------- 374.8/374.8 kB 11.8 MB/s eta 0:00:00
+2026-11-28T15:18:37.8191577Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-28T15:18:37.9295795Z    ---------------------------------------- 2.0/2.0 MB 17.7 MB/s eta 0:00:00
+2026-11-28T15:18:37.9372378Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-28T15:18:37.9635098Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T15:18:37.9940745Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T15:18:38.1506235Z    -------------------------------------- 140.0/140.0 kB 920.6 kB/s eta 0:00:00
+2026-11-28T15:18:38.1595291Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T15:18:38.1857088Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T15:18:38.3929314Z    ---------------------------------------- 1.3/1.3 MB 5.7 MB/s eta 0:00:00
+2026-11-28T15:18:38.4010488Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-11-28T15:18:38.4632212Z    ---------------------------------------- 212.9/212.9 kB 3.2 MB/s eta 0:00:00
+2026-11-28T15:18:38.5950159Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, charset-normalizer, reportlab, pytest
+2026-11-28T15:18:40.4083478Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9
+2026-11-28T15:18:41.4358233Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-11-28T15:18:41.4394654Z   Installing build dependencies: started
+2026-11-28T15:18:44.7238087Z   Installing build dependencies: finished with status 'done'
+2026-11-28T15:18:44.7251645Z   Getting requirements to build wheel: started
+2026-11-28T15:18:45.1857997Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T15:18:45.1881876Z   Preparing metadata (pyproject.toml): started
+2026-11-28T15:18:45.6383230Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T15:18:45.6432819Z Building wheels for collected packages: universal-research-library
+2026-11-28T15:18:45.6456157Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T15:18:46.8902573Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T15:18:46.8936475Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2195177 sha256=136e02f9e547dc469d7f368b07da09ac2978d745c13dcb6efca24ed091e90e23
+2026-11-28T15:18:46.8937678Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T15:18:46.9021935Z Successfully built universal-research-library
+2026-11-28T15:18:46.9023792Z Installing collected packages: universal-research-library
+2026-11-28T15:18:48.1804251Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T15:18:48.7434860Z No broken requirements found.
+2026-11-28T15:18:48.8318578Z ##[group]Run & $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-import-center.txt'
+2026-11-28T15:18:48.8319377Z [36;1m& $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-import-center.txt'[0m
+2026-11-28T15:18:48.8319854Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:48.8352292Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:18:48.8352563Z env:
+2026-11-28T15:18:48.8352721Z   PYTHONUTF8: 1
+2026-11-28T15:18:48.8352879Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:48.8353053Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:48.8353242Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:48.8353395Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:48.8353569Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:48.8353781Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:48.8354183Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:18:48.8354513Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:48.8354815Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:48.8355124Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:48.8355431Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-11-28T15:18:48.8355696Z ##[endgroup]
+2026-11-28T15:18:50.7146239Z Import Center geometry: {"phase": "initial layout", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}
+2026-11-28T15:18:50.7187863Z Import Center geometry: {"phase": "resized to existing minimum", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 0]}
+2026-11-28T15:18:51.3937510Z Import Center geometry: {"phase": "lower action reached by native Tab after resize", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 31]}
+2026-11-28T15:18:52.6202414Z Import Center geometry: {"phase": "saved batch focused after reopening", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}
+2026-11-28T15:18:52.6280773Z {"status": "PASS", "native_controls": "PASS", "planned_import_search_reopen": "PASS", "native_tab_scroll_after_resize": "PASS", "saved_batch_focus_visible_on_reopen": "PASS", "fixed_status_cancel_close": "PASS", "geometry": [{"phase": "initial layout", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}, {"phase": "resized to existing minimum", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 0]}, {"phase": "lower action reached by native Tab after resize", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 31]}, {"phase": "saved batch focused after reopening", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}], "nvda": "NOT_RUN"}
+2026-11-28T15:18:52.7563831Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'
+2026-11-28T15:18:52.7564599Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'[0m
+2026-11-28T15:18:52.7565056Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:52.7595580Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:18:52.7595861Z env:
+2026-11-28T15:18:52.7596011Z   PYTHONUTF8: 1
+2026-11-28T15:18:52.7596174Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:52.7596348Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:52.7596533Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:52.7596695Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:52.7596888Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:52.7597092Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:52.7597504Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:18:52.7597843Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:52.7598137Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:52.7598434Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:52.7598732Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-11-28T15:18:52.7598975Z   CARR_UI_SOURCE_OVERRIDE: 1
+2026-11-28T15:18:52.7599149Z ##[endgroup]
+2026-11-28T15:18:53.3832456Z PASS: productivity and editor load from the explicit source checkout
+2026-11-28T15:18:53.3834090Z PASS: real Windows wx runtime
+2026-11-28T15:18:54.0596874Z PASS: File is the first Alt menu
+2026-11-28T15:18:54.0598119Z PASS: Options and Reading remain accessible
+2026-11-28T15:18:54.0604143Z PASS: native academic, search, reader and save menus compose
+2026-11-28T15:18:54.0604851Z PASS: complete native command inventory has unique shortcuts
+2026-11-28T15:18:54.0623932Z {"menu_inventory": {"Academic/Academic library": "Ctrl+Shift+B", "Academic/Add selected book to academic library": "", "Academic/Check catalog quality": "", "Academic/Compare sources in active topic": "Ctrl+Alt+M", "Academic/DOI lookup and open-access sources": "", "Academic/Export research outline with subtopics": "", "Academic/Import bibliographic metadata from RIS": "", "Academic/Review citations in open Word": "", "Audio/Languages and capability evidence": "", "Audio/Open Audio Studio": "Ctrl+Alt+A", "Audio/Prepare selected book for narration": "", "Audio/Record microphone and manage saved inputs": "", "Audio/Review multiple books for audio": "", "Bibliography/Export library or collection bibliography": "", "Bibliography/Review reference metadata for selected book": "", "File/Import text as a reading copy": "", "File/New reading copy": "", "File/Open saved reading copy": "", "File/Save all changes": "Ctrl+Shift+S", "File/Save current changes": "Ctrl+S", "Help/Check this installation": "", "Help/Current operation progress": "Ctrl+Alt+P", "Help/Document formats": "", "Help/Keyboard guide": "F1", "Help/License and signed updates": "", "Help/Progress feedback settings": "", "Library/Add original text": "Ctrl+Shift+N", "Library/Archive library": "", "Library/Back up all libraries": "", "Library/Edit selected book metadata": "Ctrl+Shift+M", "Library/Exit": "Alt+F4", "Library/Import Center: files, folders and queues": "", "Library/Import books": "Ctrl+I", "Library/Incremental backup repository": "", "Library/Library tools": "Ctrl+Shift+L", "Library/New library": "Ctrl+N", "Library/OCR language models: Fast and Best": "", "Library/Open existing library folder": "", "Library/Portable snapshots and transfer�": "", "Library/Read EPUB book": "Ctrl+Shift+R", "Library/Read electronic book contents": "Ctrl+Shift+O", "Library/Read synchronized EPUB or DAISY": "", "Library/Rename or describe library": "", "Library/Restore archived library": "", "Library/Restore backup to a new folder": "", "Library/Resume interrupted import": "Ctrl+Shift+I", "Library/Review pending imported page": "", "Options/Find a command": "Ctrl+Shift+P", "Options/Keyboard shortcuts": "Ctrl+Alt+K", "Reading/Export reading positions and bookmarks": "", "Reading/Import reading positions and bookmarks": "", "Reading/Manual or clipboard text": "", "Reading/New editable reading copy": "", "Reading/Open saved reading copy": "", "Reading/Read selected book": "Ctrl+R", "Research/Build advanced query": "Ctrl+Alt+Q", "Research/Edit tags for selected evidence": "Ctrl+Shift+T", "Research/Export active topic": "Ctrl+E", "Research/Export source comparison matrix": "", "Research/Export topic and subtopics": "Ctrl+Shift+E", "Research/Find evidence by tag": "Ctrl+Alt+T", "Research/Library overview": "", "Research/Manage saved topic searches�": "", "Research/Refresh libraries and topics": "F5", "Research/Research Search Center": "Ctrl+Alt+F", "Research/Run a saved topic search": "", "Research/Save a topic search": "", "Research/Search saved research": "Ctrl+Shift+F", "Research/Source metadata and indexing checklist": "", "Research/View tags for selected evidence": "", "Settings/AI and API connections": "", "Source/Review selected PDF page": "", "Source/Revoke selected PDF page review": "", "Tools/Audio and video conversion": "", "Tools/Convert documents to reading text": "", "Tools/Import earlier reading-copy history": "", "Tools/Local assistant": "Ctrl+Alt+J", "Tools/Local engine profiles": "", "Tools/Local speech transcription": "", "Tools/Open retained reading-copy history": "", "Tools/Reading conversion formats and limits": "", "Tools/Tasks and resources": "", "Tools/Translate selected text": ""}}
+2026-11-28T15:18:54.0633589Z PASS: main Save exposes Ctrl+S
+2026-11-28T15:18:54.1299109Z PASS: native File Save dispatches
+2026-11-28T15:18:54.3750251Z PASS: File Save commits the selected evidence note
+2026-11-28T15:18:54.3847450Z PASS: shortcut change updates native menu
+2026-11-28T15:18:54.3856545Z PASS: shortcut persists after reopening preferences
+2026-11-28T15:18:54.3858885Z PASS: conflicting key leaves native menu unchanged
+2026-11-28T15:18:54.6521150Z PASS: original text is a native read-only multiline control
+2026-11-28T15:18:54.6521944Z PASS: editor permits Tab navigation
+2026-11-28T15:18:54.6522942Z PASS: provenance distinguishes a reading copy from quotation evidence
+2026-11-28T15:18:54.6636387Z PASS: native button event: &Save project (Ctrl+S)
+2026-11-28T15:18:54.6692266Z PASS: native Save persists edits but retains exact original
+2026-11-28T15:18:56.4862227Z PASS: native timer publishes a recoverable draft
+2026-11-28T15:18:56.4915290Z PASS: autosave does not silently replace saved version
+2026-11-28T15:18:56.6537919Z PASS: native button event: &Save project (Ctrl+S)
+2026-11-28T15:18:56.6560938Z PASS: native button event: C&lose
+2026-11-28T15:18:56.6723661Z PASS: reading copy survives closing and reopening the store
+2026-11-28T15:18:56.6765927Z PASS: source bytes and authenticated citation remain unchanged
+2026-11-28T15:18:57.1297015Z PASS: complete backup restores saved reading-copy revisions
+2026-11-28T15:18:57.1329952Z PASS: complete backup restores page resume and bookmark
+2026-11-28T15:18:57.1352907Z PASS: complete backup restores keyboard preferences
+2026-11-28T15:18:57.1621668Z {"status": "PASS", "checks": ["productivity and editor load from the explicit source checkout", "real Windows wx runtime", "File is the first Alt menu", "Options and Reading remain accessible", "native academic, search, reader and save menus compose", "complete native command inventory has unique shortcuts", "main Save exposes Ctrl+S", "native File Save dispatches", "File Save commits the selected evidence note", "shortcut change updates native menu", "shortcut persists after reopening preferences", "conflicting key leaves native menu unchanged", "original text is a native read-only multiline control", "editor permits Tab navigation", "provenance distinguishes a reading copy from quotation evidence", "native button event: &Save project (Ctrl+S)", "native Save persists edits but retains exact original", "native timer publishes a recoverable draft", "autosave does not silently replace saved version", "native button event: &Save project (Ctrl+S)", "native button event: C&lose", "reading copy survives closing and reopening the store", "source bytes and authenticated citation remain unchanged", "complete backup restores saved reading-copy revisions", "complete backup restores page resume and bookmark", "complete backup restores keyboard preferences"], "count": 26, "package_mode": "source", "origins": {"carr_library.ui.productivity": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\productivity.py", "carr_library.ui.narration_editor": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\narration_editor.py", "carr_library.ui.keyboard_settings": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\keyboard_settings.py", "carr_library.application": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\application.py", "carr_library.keyboard_preferences": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\keyboard_preferences.py"}, "nvda": "NOT_RUN"}
+2026-11-28T15:18:57.2820540Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_document_formats_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-document-formats.txt'
+2026-11-28T15:18:57.2821429Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_document_formats_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-document-formats.txt'[0m
+2026-11-28T15:18:57.2821935Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:57.2852404Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:18:57.2852689Z env:
+2026-11-28T15:18:57.2852856Z   PYTHONUTF8: 1
+2026-11-28T15:18:57.2853015Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:57.2853189Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:57.2853372Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:57.2853523Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:57.2853692Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:57.2853899Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:57.2854292Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:18:57.2854625Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:57.2854926Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:57.2855224Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:57.2855528Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-11-28T15:18:57.2855775Z ##[endgroup]
+2026-11-28T15:18:57.8869793Z PASS: native document modules are loaded from the installed distribution
+2026-11-28T15:18:58.1156327Z PASS: native file selector includes all additional formats
+2026-11-28T15:18:58.1158327Z PASS: document support help is reachable from the native menu
+2026-11-28T15:18:58.1330992Z PASS: format help has a named read-only multiline text control
+2026-11-28T15:18:58.1332156Z PASS: format help describes unverified text and unsupported conversions
+2026-11-28T15:18:58.1450800Z PASS: format help can receive native keyboard focus
+2026-11-28T15:18:58.1494734Z PASS: native document help menu event is handled
+2026-11-28T15:18:58.1857504Z PASS: native import controls expose their spoken names
+2026-11-28T15:18:58.2095669Z PASS: document preflight runs asynchronously with cancellation enabled
+2026-11-28T15:18:58.2912510Z PASS: native queue recognizes HTML and Markdown as two documents
+2026-11-28T15:18:58.3119634Z PASS: native Start queued files button event launches work
+2026-11-28T15:18:59.4016341Z PASS: native queue completes both actual document imports
+2026-11-28T15:18:59.4017458Z PASS: queue does not approve additional format text
+2026-11-28T15:18:59.4018009Z PASS: native selected-file event is handled
+2026-11-28T15:18:59.4019895Z PASS: selected file details explain unverified logical segments
+2026-11-28T15:18:59.4051451Z PASS: actual result details control can receive keyboard focus
+2026-11-28T15:18:59.4096438Z PASS: native document import workflow completed
+2026-11-28T15:18:59.4114974Z PASS: native import retains source bytes and digest exactly
+2026-11-28T15:18:59.4142744Z PASS: script text is not searchable after real HTML parsing
+2026-11-28T15:18:59.4760308Z PASS: native document reader loads asynchronously
+2026-11-28T15:18:59.4760795Z PASS: native reader shows actual imported Unicode text
+2026-11-28T15:18:59.4762637Z PASS: native reader exposes named read-only source text
+2026-11-28T15:18:59.4764459Z PASS: native reader exposes the unverified logical source location
+2026-11-28T15:18:59.4765719Z PASS: native imported text receives keyboard focus
+2026-11-28T15:18:59.4785164Z PASS: native next-document-segment button event is handled
+2026-11-28T15:18:59.5099485Z PASS: native next-segment reads second source paragraph
+2026-11-28T15:18:59.5100214Z PASS: reading never converts imported text into approved quotation
+2026-11-28T15:18:59.5421488Z {"checks": 27, "input_selection": "synthetic paths supplied to actual Import Center", "native_file_picker_operation": "NOT_RUN", "nvda": "NOT_RUN", "origins": {"carr_library.extract.document_formats": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\extract\\document_formats.py", "carr_library.ui.desktop_app": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "carr_library.ui.import_center": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\import_center.py"}, "platform": "Windows", "source_override": null, "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-11-28T15:18:59.6615598Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'keyboard-results/native-academic-comparison.txt'
+2026-11-28T15:18:59.6617159Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'keyboard-results/native-academic-comparison.txt'[0m
+2026-11-28T15:18:59.6618103Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:18:59.6663969Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:18:59.6664418Z env:
+2026-11-28T15:18:59.6664632Z   PYTHONUTF8: 1
+2026-11-28T15:18:59.6664875Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:18:59.6665151Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:18:59.6665436Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:18:59.6665673Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:18:59.6665925Z   DO_NOT_TRACK: 1
+2026-11-28T15:18:59.6666367Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:59.6667046Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:18:59.6667619Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:59.6668094Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:59.6668571Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:18:59.6669046Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-11-28T15:18:59.6669434Z ##[endgroup]
+2026-11-28T15:19:00.5150304Z PASS: actual TXT import completed: edition-first
+2026-11-28T15:19:00.6289169Z PASS: actual TXT import completed: edition-revised
+2026-11-28T15:19:00.9832386Z PASS: main window shortcuts have no conflicting actions
+2026-11-28T15:19:00.9833529Z PASS: main menu access keys are distinct
+2026-11-28T15:19:00.9931040Z {"check_count": 4, "checks": ["actual TXT import completed: edition-first", "actual TXT import completed: edition-revised", "main window shortcuts have no conflicting actions", "main menu access keys are distinct"], "errors": ["Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 59, in guarded\n    callback()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 173, in begin\n    check('Academic menu contains all four integrated actions',\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 44, in check\n    raise AssertionError(name)\nAssertionError: Academic menu contains all four integrated actions\n"], "isolated_imports": true, "module_sha256": {"carr_library.ui.academic_tools": "e8de21a8ec80bcf74ab9aea9e8b54ce85a2dfdf715938b1af32f651ab56dc0ec", "carr_library.ui.bibliography_import": "26f7c6a47310f61517869361245728918527aab7b023fc9e8b76a572ab7b059c", "carr_library.ui.catalog_quality": "67d975dc06aa1234a8bed491b6772ed40eb61b643f5aa33ba5d4073adbd6548c", "carr_library.ui.literature_matrix": "7846ed848b55a8e32e0e9bdccf4a332b5d7153c02028123a3ffddff5969fcdfd"}, "nvda": "NOT_RUN", "os_file_picker": "NOT_EXERCISED", "platform": "Windows", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "status": "FAIL", "user_corpus": "NOT_USED", "windows_native": "NOT_RUN", "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-11-28T15:19:01.1046882Z ##[error]Process completed with exit code 1.
+2026-11-28T15:19:01.1255744Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T15:19:01.1256112Z with:
+2026-11-28T15:19:01.1256329Z   name: carr-keyboard-4201e3d1111d3992e27f178d9a5146b9d55683f1-1
+2026-11-28T15:19:01.1256610Z   path: carr-library/keyboard-results/
+2026-11-28T15:19:01.1256805Z   if-no-files-found: warn
+2026-11-28T15:19:01.1256983Z   retention-days: 7
+2026-11-28T15:19:01.1257136Z   compression-level: 6
+2026-11-28T15:19:01.1257298Z   overwrite: false
+2026-11-28T15:19:01.1257449Z   include-hidden-files: false
+2026-11-28T15:19:01.1257635Z   archive: true
+2026-11-28T15:19:01.1257770Z env:
+2026-11-28T15:19:01.1257897Z   PYTHONUTF8: 1
+2026-11-28T15:19:01.1258045Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:19:01.1258207Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T15:19:01.1258384Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:19:01.1258530Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T15:19:01.1258690Z   DO_NOT_TRACK: 1
+2026-11-28T15:19:01.1258933Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:19:01.1259268Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:19:01.1259588Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:19:01.1259874Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:19:01.1260158Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:19:01.1260456Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-11-28T15:19:01.1260702Z ##[endgroup]
+2026-11-28T15:19:01.2652455Z With the provided path, there will be 5 files uploaded
+2026-11-28T15:19:01.2656557Z Artifact name is valid!
+2026-11-28T15:19:01.2657668Z Root directory input is valid!
+2026-11-28T15:19:01.4775009Z Uploading artifact: carr-keyboard-4201e3d1111d3992e27f178d9a5146b9d55683f1-1.zip
+2026-11-28T15:19:01.4804995Z Beginning upload of artifact content to blob storage
+2026-11-28T15:19:01.5372231Z Uploaded bytes 4958
+2026-11-28T15:19:01.5472508Z Finished uploading artifact content to blob storage!
+2026-11-28T15:19:01.5473689Z SHA256 digest of uploaded artifact is 4fe0fd56a0cdb0eac223b7fb025fd5ad1fcd086aeb3acfb4a4c4546d4f7af3a6
+2026-11-28T15:19:01.5474273Z Finalizing artifact upload
+2026-11-28T15:19:01.9646644Z Artifact carr-keyboard-4201e3d1111d3992e27f178d9a5146b9d55683f1-1 successfully finalized. Artifact ID 15268428227
+2026-11-28T15:19:01.9647727Z Artifact carr-keyboard-4201e3d1111d3992e27f178d9a5146b9d55683f1-1 has been successfully uploaded! Final size is 4958 bytes. Artifact ID is 15268428227
+2026-11-28T15:19:01.9653703Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46155821017/artifacts/15268428227
+2026-11-28T15:19:01.9913059Z Post job cleanup.
+2026-11-28T15:19:02.1294955Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T15:19:02.1519446Z git version 2.56.1.windows.1
+2026-11-28T15:19:02.1566780Z Temporarily overriding HOME='D:\a\_temp\fd388a09-3f3b-4f5c-b9c0-c459b022927f' before making global git config changes
+2026-11-28T15:19:02.1567681Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:19:02.1575829Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:19:02.1826246Z Removing SSH command configuration
+2026-11-28T15:19:02.1835588Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:19:02.2087727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:19:02.6762283Z Removing HTTP extra header
+2026-11-28T15:19:02.6771056Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:19:02.7022944Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:19:03.1302032Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:19:03.1311303Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:19:03.1561240Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:19:03.6161547Z Cleaning up orphan processes

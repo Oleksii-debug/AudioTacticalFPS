@@ -1,0 +1,150 @@
+{
+  "schema": "carr-bounded-focused-wait-audit/1",
+  "status": "SOURCE_AUDIT_NO_DETERMINISTIC_STALL_FOUND",
+  "recorded_at_utc": "2026-11-28 15:52 UTC",
+  "head": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "scope": "Seven newly selected Word, temporary-reading and productivity fixture modules; their directly relevant worker, COM-model, clipboard and formatter ownership paths.",
+  "tests": [
+    {
+      "path": "carr-library/tests/citations/test_word_fields.py",
+      "git_blob": "240c1cb61654d52cfec999d4b71466b07a44254a",
+      "sha256": "2776c8516d693a2be7c33c44caed05af821322c5dbd92f2898290811c39ba6dd",
+      "bytes": 14595
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "git_blob": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+      "sha256": "7c09328502137e6bb8d167b7b3ff8267ea7d1bd69c0c0bc20e655e108001016f",
+      "bytes": 26239
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "sha256": "9c6a07d54b684c6b79dc5e1e2956542c0b0384bbce1ef23ecd934386f8899046",
+      "bytes": 16208
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_lifetime.py",
+      "git_blob": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+      "sha256": "f2a2cb357dbdbf3dc0dfc087edd8b585558d48de4935d5d65b5ba459d259b160",
+      "bytes": 7900
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "git_blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "sha256": "8bc547473df899aef8f6c85dc75a043d73be025a68354b0d2adccb419d6c2b06",
+      "bytes": 10270
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "git_blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "sha256": "8d9763126fff20d1a6e6294cff077cba46dc94780c02a0f1ca7aac97fb21dc36",
+      "bytes": 10399
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "git_blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "sha256": "88d0d9693e0bd8879044f74b562499618a0a8c138c642c90ff1b7ce6a5654207",
+      "bytes": 10330
+    }
+  ],
+  "called_sources": [
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "git_blob": "79dd7644b1b666480888f8565417cab620900466",
+      "sha256": "80188e33f0c96992834ef7f3fd2c81060703095087b299df8411595825711298",
+      "bytes": 6152
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+      "sha256": "9df48942d2a0c3e9c637a59815f0ef6041d15d2be20eb9275ef83611b87bbeb4",
+      "bytes": 28736
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_input.py",
+      "git_blob": "dc2291dfe41ede5409f27bc10da3c44973d8a19a",
+      "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0",
+      "bytes": 14837
+    },
+    {
+      "path": "carr-library/tests/fixtures/word_model.py",
+      "git_blob": "3c5632ddf10f20f876649e31b6ffa2229da84a7f",
+      "sha256": "823f18fafcb720aca9db1f5fa68850d2cc31af3cb72bff58667df4bfcab90ada",
+      "bytes": 13541
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_com.py",
+      "git_blob": "576642b2557bc18113c0c44fda370c9cef22121b",
+      "sha256": "bf1c5e6f5a5d42b4beb5d226208450e802900fd9c6fee4cb34e64b4de4f26bc4",
+      "bytes": 40920
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_fields.py",
+      "git_blob": "c7bef13cd77e6b5135c8af9b4c8fc103c543de10",
+      "sha256": "b33397965580532ca8a7caa439d925c969e4e96d602724dcc13da6aedaa29b3a",
+      "bytes": 30851
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/csl.py",
+      "git_blob": "7145d04ef689a5b5d12955ceb1482c29c0d14de6",
+      "sha256": "d5a7cff21c9b2cd44628ff2c66b3c2b6c79fba60cd2b4f6f8133a2e3ad604e95",
+      "bytes": 48327
+    }
+  ],
+  "findings": [
+    {
+      "module": "tests/citations/test_word_fields.py",
+      "finding": "Synchronous protocol model, real local SQLite and bounded current CSL formatter. No explicit thread wait, GUI loop, or real Office attachment in these tests. Fixture closes its injected bridge."
+    },
+    {
+      "module": "tests/citations/test_word_com.py",
+      "finding": "The modeled active calls use 3-second release waits, 2-second readiness/deadline observation and bounded thread joins; release events are set in finally. Optional binding tests inject comtypes or refuse import before attachment. No actual Office automation is admitted by these unit fixtures."
+    },
+    {
+      "module": "tests/ui/test_word_citations.py",
+      "finding": "The real DesktopExecutor is used. Delivery waits for an actual completion event at 10 seconds before Future.result. Modeled in-flight writes release in finally; refusal controls are finite or explicitly allowed and retried before teardown. No missing release was identified in the reviewed paths."
+    },
+    {
+      "module": "tests/ui/test_worker_lifetime.py",
+      "finding": "Deliberate retained-owner tests use explicit allow/retry and terminal release-Future checks. The queued GUI callback pump reads with a 5-second queue timeout; its reviewed producers are the bounded pending notice and completion callback, with no recursive success-path producer found."
+    },
+    {
+      "module": "tests/ui/test_reading_input.py",
+      "finding": "Native clipboard calls are modeled; real executor requests have one completion producer. The blocked reader waits at most 5 seconds and its release event is set in finally before ThreadPoolExecutor context exit. Completed callback queues are finite in these fixtures."
+    },
+    {
+      "module": "tests/ui/test_live_desktop_controls.py",
+      "finding": "Headless finite wx/Win32 protocol model. No background worker, actual global registration, modal event loop or waiting thread is created."
+    },
+    {
+      "module": "tests/ui/test_productivity.py",
+      "finding": "The four added temporary-reader handoff cases model the input and reader entry leaves. They create no reader worker, modal loop or native clipboard owner."
+    }
+  ],
+  "explicit_indefinite_cleanup_seams": [
+    {
+      "path": "src/carr_library/ui/worker_lifetime.py",
+      "symbols": [
+        "DesktopExecutor.shutdown",
+        "DesktopExecutor._release_on_worker"
+      ],
+      "fact": "shutdown(wait=True) waits without a new timeout for the release Future; a deliberately refused owner waits for explicit retry on the same worker.",
+      "limit": "This is retained-owner policy, not evidence that the historical CI run reached this state. Reviewed fixtures arrange successful release or explicit allow/retry. No speculative timeout or abandonment change was made."
+    },
+    {
+      "path": "src/carr_library/citations/word_com.py",
+      "symbol": "_Calls.__exit__",
+      "fact": "Sets the observer done event, then joins its observer thread without a new timeout.",
+      "limit": "The reviewed unit fixtures use finite cancellation callbacks and modeled native request callbacks; no blocked callback was found. This does not qualify arbitrary real Office/server behavior."
+    }
+  ],
+  "historical_evidence_limits": [
+    "No runtime execution was performed for this audit.",
+    "The historical roughly 75-minute focused cancellations had no received raw suite logs; this source review does not identify their cause or a failing test.",
+    "Active or queued focused jobs are not classified as failed from elapsed time.",
+    "Indefinite owner-retention cleanup can make teardown depend on actual release; the presence of that policy alone is not a proved deadlock.",
+    "No product, test, workflow, deadline, assertion or process-ownership policy was edited for this audit."
+  ]
+}
