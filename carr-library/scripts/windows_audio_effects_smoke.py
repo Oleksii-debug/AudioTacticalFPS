@@ -7,6 +7,7 @@ screen-reader speech have their separate acceptance checks.
 from argparse import ArgumentParser
 import json
 import os
+import sys
 from pathlib import Path
 from threading import Event, Thread
 from time import monotonic
@@ -201,6 +202,25 @@ def drive_chain(wx, show_editor, frame, editor, *, private_root, check, cancel=F
             timer.Stop()
 
 
+
+def installed_identity(names):
+    """Bind the actual isolated installed modules used by this native probe."""
+    import hashlib
+    import importlib
+    from pathlib import Path
+    if not sys.flags.isolated:
+        raise RuntimeError('Run the native installed probe with Python -I.')
+    prefix = Path(sys.prefix).resolve(strict=True)
+    result = {}
+    for name in names:
+        module = importlib.import_module(name)
+        path = Path(module.__file__).resolve(strict=True)
+        if not path.is_relative_to(prefix) or 'site-packages' not in {part.casefold() for part in path.parts}:
+            raise RuntimeError('Native probe resolved outside the selected installed package: ' + name)
+        result[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    return result
+
+
 def run_native():
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
@@ -213,6 +233,8 @@ def run_native():
     from carr_library.research.export_file import capture_export_destination
     from tempfile import TemporaryDirectory
 
+    identity = installed_identity(['carr_library.audio.models', 'carr_library.audio.effect_editing',
+        'carr_library.audio.production', 'carr_library.ui.audio_effects'])
     checks, errors = [], []
 
     def check(label, condition):
@@ -401,6 +423,7 @@ def run_native():
         check('no native callback failed', not errors)
         print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
                               native_controls='PASS', typed_parameters='PASS', cancellation='PASS',
+                              installed_mode=True, isolated=True, module_origins=identity,
                               role_chain='PASS', master_chain='PASS', master_mix='PASS',
                               preset_file_roundtrip='PASS', preset_native_picker='NOT_RUN',
                               nvda='NOT_RUN', signal_rendering='NOT_RUN'), sort_keys=True), flush=True)

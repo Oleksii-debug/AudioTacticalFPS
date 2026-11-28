@@ -1,5 +1,7 @@
 # Independent playback controls
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The local preparation API changes the playback derivative, leaving the selected recording and saved synthesis settings unchanged. It accepts speed (0.25–4), pitch (−12–12 semitones), volume (0–1, including mute), and stereo balance (−1–1). Mono recordings use equal-power placement; stereo recordings retain separate left/right channels and attenuate the opposite channel when balanced.
 
 `audio.playback_processing.prepare_playback(source, PlaybackControls(...), library_root=..., budget=AudioBudget(...), ffmpeg=..., cancelled=...)` uses the existing reviewed FFmpeg admission, resource coordinator, owned process family, bounded diagnostics, output-byte allowance and deadline. It returns a private PCM derivative, already byte-verified and pinned. It never opens a playback device. The declared memory reservation is cooperative admission, not a measured process-memory sandbox.

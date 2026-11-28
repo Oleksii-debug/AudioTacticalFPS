@@ -25,6 +25,8 @@ def module(name):
 
 builder = module("build_windows_bundle")
 installer = module("install_windows")
+capture = module("native_launcher")
+pe_probe = module("native-launcher/probe_pe")
 
 
 def synthetic_pe():
@@ -56,12 +58,16 @@ def native_build(tmp_path):
     (root / "ResearchLibrary.exe").write_bytes(binary)
     commit = subprocess.check_output(["git", "-C", str(ROOT.parent), "rev-parse", "HEAD"], text=True).strip()
     source = {}
-    for name in ("launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest"):
+    for name in sorted(capture.SOURCE_SETS["Windows x64 / MSVC"]):
         raw = subprocess.check_output(["git", "-C", str(ROOT.parent), "show",
                                        f"{commit}:carr-library/packaging/native-launcher/{name}"])
         source[name] = hashlib.sha256(raw).hexdigest()
     report = {"schema": 1, "release_status": "unsigned-private-candidate",
-              "source_sha256": source, "pe": {"sha256": hashlib.sha256(binary).hexdigest()}}
+              "target": "Windows x64 / MSVC",
+              "toolchain": {name: {"sha256": "a" * 64, "version": "synthetic-unexecuted"}
+                            for name in ("cl.exe", "link.exe", "rc.exe")},
+              "source_sha256": source,
+              "pe": pe_probe.inspect_pe_bytes(binary, "ResearchLibrary.exe")}
     (root / "build-evidence.json").write_text(json.dumps(report), encoding="utf-8-sig")
     return root, commit, report, binary
 
@@ -98,7 +104,7 @@ def test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher(native_b
 def test_binary_changed_after_build_receipt_is_rejected(native_build):
     root, commit, _report, binary = native_build
     (root / "ResearchLibrary.exe").write_bytes(binary + b"changed")
-    with pytest.raises(ValueError, match="build receipt"):
+    with pytest.raises(ValueError, match="build evidence"):
         builder.verify_native_launcher(root, commit)
 
 
@@ -112,8 +118,10 @@ def test_unbound_source_is_not_a_releasable_native_input(native_build, commit):
 def test_native_bundle_preflight_requires_bundled_python_before_any_publication(native_build, tmp_path):
     root, commit, _report, _binary = native_build
     output = tmp_path / "Unpublished bundle"
+    wheelhouse = tmp_path / "empty wheelhouse"
+    wheelhouse.mkdir()
     with pytest.raises(ValueError, match="complete bundled Python"):
-        builder.build_bundle(tmp_path / "missing.whl", tmp_path / "missing wheelhouse",
+        builder.build_bundle(tmp_path / "missing.whl", wheelhouse,
                              tmp_path / "missing.lock", output, source_commit=commit, launcher_dir=root)
     assert not output.exists()
 
@@ -124,7 +132,14 @@ def test_installer_rejects_incomplete_or_unannounced_native_payload(tmp_path, fl
     root.mkdir()
     required = ["install.lock", "install_windows.py", "Install.cmd", "ResearchLibrary.cmd",
                 "CheckInstallation.cmd", "README.txt", "wheelhouse/fake.whl"]
-    manifest = {"schema": 1, "files": {name: "0" * 64 for name in required}, "bundled_launcher": flag}
+    files = {}
+    for name in required:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"Inert unchanged preflight fixture")
+        files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    manifest = {"schema": 1, "files": files, "bundled_launcher": flag,
+                "source_commit": "a" * 40}
     (root / "ResearchLibrary.exe").write_bytes(b"Unannounced native file")
     (root / "bundle-manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="launcher"):

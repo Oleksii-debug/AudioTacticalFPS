@@ -15,19 +15,15 @@ def batch_summary(batch):
               ('duplicate', 'exact duplicates'), ('rejected', 'not accepted'),
               ('failed', 'failed'), ('quarantined', 'need page review'), ('excluded', 'excluded')]
     detail = ', '.join(f'{counts.get(key, 0)} {label}' for key, label in labels if counts.get(key, 0))
-    summary = f'{batch.get("total", len(batch.get("rows", ())))} files: {detail or "none"}.'
+    result = f'{batch.get("total", len(batch.get("rows", ())))} files: {detail or "none"}.'
     scan = batch.get('scan')
-    if isinstance(scan, dict):
-        summary += (f' Scan page {scan["page"]}: {scan["scanned_entries"]} directory entries checked; '
-                    f'{scan["examined_files"]} supported files examined. ')
-        if scan['next_cursor'] is None:
-            summary += 'Selected folder scan complete.'
-        elif not scan['resumable']:
-            summary += ('Archived folder continuation is inactive. Saved next pages can be opened; '
-                        'select roots again before scanning new external files.')
-        else:
-            summary += 'More entries may remain. Choose Continue folder scan to save the next page.'
-    return summary
+    if scan and scan['cursor'] is not None:
+        result += (' Unscanned external folders require a new selection after restore.'
+                   if scan['review_required'] else
+                   ' More selected sources remain. Use Continue scan for the next bounded page.')
+    elif scan:
+        result += ' Selected folder scan complete.'
+    return result
 
 
 def row_details(row):
@@ -166,10 +162,21 @@ class ImportCenterActions:
         control = getattr(self, 'continue_folder', None)
         if control is not None:
             scan = (self.batch or {}).get('scan') or {}
-            if not self.busy and scan.get('next_cursor') is not None:
-                control.Enable()
-            else:
-                control.Disable()
+            available = (scan.get('cursor') is not None
+                         and (not scan.get('review_required') or scan.get('next_batch_id') is not None))
+            control.Enable() if available and not self.busy else control.Disable()
+
+    def _scan_limits(self):
+        files = self.scan_files.GetValue()
+        entries = self.scan_entries.GetValue()
+        timeout = self.scan_timeout.GetValue()
+        if type(files) is not int or not 1 <= files <= 5000:
+            raise ValueError('Choose between 1 and 5000 supported files per scan page.')
+        if type(entries) is not int or not 1 <= entries <= 20000:
+            raise ValueError('Choose between 1 and 20000 directory entries per scan page.')
+        if type(timeout) is not int or not 1 <= timeout <= 600:
+            raise ValueError('Choose between 1 and 600 seconds per scan page.')
+        return dict(file_budget=files, entry_budget=entries, timeout=timeout)
 
     def select_row(self, event=None):
         index = self.rows.GetSelection()
@@ -232,21 +239,42 @@ class ImportCenterActions:
 
         self._paged_planning = bool(paged)
         if paged:
-            file_budget = self.scan_files.GetValue()
-            timeout = self.scan_timeout.GetValue()
-            if type(file_budget) is not int or not 1 <= file_budget <= 5000:
-                raise ValueError('Choose between 1 and 5000 supported files per scan page.')
-            if type(timeout) is not int or not 1 <= timeout <= 3600:
-                raise ValueError('Choose between 1 and 3600 seconds per scan page.')
+            limits = self._scan_limits()
             self._job('Checking the first folder scan page',
                 lambda: self.library.plan_import_batch_page(self.workspace, paths,
                     collections=collections, recursive=recursive, config=config,
-                    file_budget=file_budget, timeout=timeout,
-                    cancelled=self.frame.cancel_event.is_set), done, planning=True)
+                    cancelled=self.frame.cancel_event.is_set, **limits), done, planning=True)
         else:
             self._job('Checking files and duplicates', lambda: self.library.plan_import_batch(
                 self.workspace, paths, collections=collections, recursive=recursive, config=config,
-                cancelled=self.frame.cancel_event.is_set), done, planning=True)
+                cancelled=self.frame.cancel_event.is_set, paged=True), done, planning=True)
+
+    def continue_scan(self, event=None):
+        try:
+            self._bound()
+            batch = self.batch
+            if batch is None:
+                raise ValueError('Select a saved import batch first.')
+            scan = batch.get('scan')
+            if scan is None or scan['cursor'] is None:
+                raise ValueError('This scan is complete. Choose Add files or Add folder for new sources.')
+            if scan['review_required'] and scan.get('next_batch_id') is None:
+                raise ValueError('Unscanned external folders were not backed up. '
+                                 'Review and select those folders again; saved files remain available.')
+            batch_id = batch['batch_id']
+            limits = self._scan_limits() if hasattr(self, 'scan_files') else {}
+            self._paged_planning = True
+
+            def done(following):
+                self.refresh(selected=following['batch_id'])
+                self.report('Next scan page saved. ' + batch_summary(following) +
+                            ' Review its files before starting queued imports.')
+
+            self._job('Continuing the selected import scan',
+                lambda: self.library.continue_import_scan(self.workspace, batch_id,
+                    cancelled=self.frame.cancel_event.is_set, **limits), done, planning=True)
+        except Exception as exc:
+            self.report(str(exc))
 
     def choose_languages(self, event=None):
         from .ocr_options import choose_model_config, config_summary
@@ -334,6 +362,19 @@ class ImportCenterActions:
         except Exception as exc:
             self.report(str(exc))
 
+    def add_folder(self, event=None):
+        import wx
+        dialog = wx.DirDialog(self, 'Select a folder of books', style=wx.DD_DIR_MUST_EXIST)
+        try:
+            path = dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+        if path:
+            try:
+                self.plan((path,))
+            except Exception as exc:
+                self.report(str(exc))
+
     def import_large_source(self, path):
         """Freeze one explicit large TXT/PDF profile before queueing its worker."""
         from dataclasses import replace
@@ -394,19 +435,6 @@ class ImportCenterActions:
         except Exception as exc:
             self.report(str(exc))
 
-    def add_folder(self, event=None):
-        import wx
-        dialog = wx.DirDialog(self, 'Select a folder of books', style=wx.DD_DIR_MUST_EXIST)
-        try:
-            path = dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
-        finally:
-            dialog.Destroy()
-        if path:
-            try:
-                self.plan((path,))
-            except Exception as exc:
-                self.report(str(exc))
-
     def add_folder_page(self, event=None):
         import wx
         dialog = wx.DirDialog(self, 'Select roots for a first bounded folder scan page',
@@ -420,33 +448,6 @@ class ImportCenterActions:
                 self.plan((path,), paged=True)
             except Exception as exc:
                 self.report(str(exc))
-
-    def continue_scan(self, event=None):
-        try:
-            self._bound()
-            if self.batch is None or self.batch.get('version') != 2:
-                raise ValueError('Choose a saved bounded folder scan page first.')
-            scan = self.batch['scan']
-            if scan['next_cursor'] is None:
-                raise ValueError('The selected folder scan is complete.')
-            batch_id = self.batch['batch_id']
-            file_budget = self.scan_files.GetValue()
-            timeout = self.scan_timeout.GetValue()
-            if type(file_budget) is not int or not 1 <= file_budget <= 5000:
-                raise ValueError('Choose between 1 and 5000 supported files per scan page.')
-            if type(timeout) is not int or not 1 <= timeout <= 3600:
-                raise ValueError('Choose between 1 and 3600 seconds per scan page.')
-            self._paged_planning = True
-            def done(batch):
-                self.refresh(selected=batch['batch_id'])
-                self.report('Scan page saved or reopened. ' + batch_summary(batch) +
-                            ' Review this page, then start its queued files when ready.')
-            self._job('Opening or checking the next folder scan page',
-                lambda: self.library.continue_import_scan(self.workspace, batch_id,
-                    file_budget=file_budget, timeout=timeout, cancelled=self.frame.cancel_event.is_set),
-                done, planning=True)
-        except Exception as exc:
-            self.report(str(exc))
 
     def run(self, event=None, *, retry=False):
         try:
@@ -519,7 +520,6 @@ class ImportCenterActions:
                 if approval is None:
                     return
                 self._bound()
-                self._bound()
                 receipt = write_export(path, batch_report(batch), private_root=self.library.root,
                                        approval=approval)
                 self.report(export_completion('Import report saved.', receipt))
@@ -563,9 +563,11 @@ def show_import_center(frame, workspace):
             self.busy = self.closed = False
             self.batch, self.summaries = None, ()
             self.mutable = []
-            self.body = ScrolledPanel(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
-            self.body.SetName('Import plan settings and saved batches')
-            self.body.SetMinSize((0, 200))
+            self.body = ScrolledPanel(self)
+            self.body.SetName('Import options and queued files')
+            # Bound the viewport, not the content: both axes remain reachable
+            # when font scaling or the minimum window size requires scrolling.
+            self.body.SetMinSize((240, 200))
             layout = wx.BoxSizer(wx.VERTICAL)
             introduction = wx.StaticText(self.body, label='Prepare a file or folder import, review the plan, then start. '
                        'Saved queues can be continued after restarting the program.')
@@ -609,8 +611,10 @@ def show_import_center(frame, workspace):
             scan_options = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
             scan_options.AddGrowableCol(1)
             self.scan_files = wx.SpinCtrl(self.body, min=1, max=5000, initial=500)
-            self.scan_timeout = wx.SpinCtrl(self.body, min=1, max=3600, initial=60)
+            self.scan_entries = wx.SpinCtrl(self.body, min=1, max=20000, initial=20000)
+            self.scan_timeout = wx.SpinCtrl(self.body, min=1, max=600, initial=60)
             for label, control in [('Supported files per folder scan page', self.scan_files),
+                                   ('Directory entries per folder scan page', self.scan_entries),
                                    ('Seconds allowed per folder scan page', self.scan_timeout)]:
                 control.SetName(label)
                 scan_options.Add(wx.StaticText(self.body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
@@ -705,7 +709,8 @@ def show_import_center(frame, workspace):
             self.SetSizer(outer)
             self.SetMinSize((800, 650))
             self.Layout()
-            self.body.SetupScrolling(scroll_x=False, rate_y=12, scrollToTop=False)
+            self.body.SetupScrolling(scroll_x=True, scroll_y=True, rate_x=8, rate_y=8,
+                                     scrollToTop=False)
             self.Bind(wx.EVT_CLOSE, self.close)
             self.refresh()
             self.batches.SetFocus() if self.summaries else self.collection.SetFocus()

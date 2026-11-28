@@ -1,0 +1,110 @@
+{
+  "schema": "carr-media-ui-current-owner-import-repair/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "observed": {
+    "run": 46151197822,
+    "job": 140998000036,
+    "attempt": 1,
+    "head": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "branch": "carr/integration-collection-20261128-d3c",
+    "conclusion": "failure",
+    "raw_log": {
+      "characters": 1547801,
+      "utf8_bytes": 1547803,
+      "sha256": "8697a535ca802710a036120a3f30e9a6ff1d563bee0ffb33a3d7dd6dc1943203"
+    },
+    "affected_collection_records": [
+      {
+        "case_count": 0,
+        "collection_exit": 2,
+        "collection_failures": [
+          {
+            "detail": "ImportError while importing test module 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\e2e\\test_export_destination.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\importlib\\__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\e2e\\test_export_destination.py:15: in <module>\n    from carr_library.ui import desktop_app\nsrc\\carr_library\\ui\\desktop_app.py:55: in <module>\n    from .media_conversion import install_media_actions\nsrc\\carr_library\\ui\\media_conversion.py:10: in <module>\n    from .transcription_dialog import TranscriptionSession, _error_text\nE   ImportError: cannot import name '_error_text' from 'carr_library.ui.transcription_dialog' (D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\transcription_dialog.py)",
+            "node": "tests/e2e/test_export_destination.py",
+            "outcome": "failed"
+          }
+        ],
+        "functions": {},
+        "process_exit": 1,
+        "qualified_functions": {},
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/e2e/test_export_destination.py",
+        "status": "COLLECTION_FAILED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 0,
+        "collection_exit": 2,
+        "collection_failures": [
+          {
+            "detail": "ImportError while importing test module 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\test_media_conversion.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\importlib\\__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\ui\\test_media_conversion.py:13: in <module>\n    from carr_library.ui import media_conversion as ui\nsrc\\carr_library\\ui\\media_conversion.py:10: in <module>\n    from .transcription_dialog import TranscriptionSession, _error_text\nE   ImportError: cannot import name '_error_text' from 'carr_library.ui.transcription_dialog' (D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\transcription_dialog.py)",
+            "node": "tests/ui/test_media_conversion.py",
+            "outcome": "failed"
+          }
+        ],
+        "functions": {},
+        "process_exit": 1,
+        "qualified_functions": {},
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/ui/test_media_conversion.py",
+        "status": "COLLECTION_FAILED",
+        "test_bodies_executed": false
+      }
+    ],
+    "scope": "These are two collection errors from the same missing re-export. Test bodies did not execute. Other collection results/failures remain owned by the full collector report."
+  },
+  "inspected_source": [
+    {
+      "path": "src/carr_library/ui/transcription_dialog.py",
+      "blob": "578711beeb847212d0dbb7088641ac913f7ed6d4",
+      "sha256": "738e19cad5e3bba8020561ce330734d83f2bb63c4200b303669634c19fb9d4ac"
+    },
+    {
+      "path": "src/carr_library/ui/transcription_v43_dialog.py",
+      "blob": "9aa0d4ffa094284ddedba95c2f38d07e0e2e6afa",
+      "sha256": "419390f18defc627353f37de5c0ce98ab488485c7cb66dda9161977a1b477a3b"
+    },
+    {
+      "path": "src/carr_library/ui/media_conversion.py",
+      "blob": "7040ae89c6e9058373ace123ed1a65fa1c987239",
+      "sha256": "58f8055c2cca6a6d99bc916463ed06038c2960d221b3bdb6baf7555214d6643f"
+    }
+  ],
+  "repair": {
+    "path": "src/carr_library/ui/transcription_dialog.py",
+    "prerequisite_component": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea",
+    "expected_current_blob": "578711beeb847212d0dbb7088641ac913f7ed6d4",
+    "before": "from .transcription_v43_dialog import TranscriptionSession",
+    "after": "from .transcription_v43_dialog import TranscriptionSession, _error_text",
+    "new_sha256": "61c9bb4cb8f5dcd92c2a3beb4f98c2b071dc10437e6fc5099d1d1afd2a217f96",
+    "reason": "The compatibility entrypoint already re-exports the current TranscriptionSession for incoming forms. The media form imports its existing current owner's bounded _error_text through that same entrypoint. Re-export exactly that function; do not add a formatter, owner, error policy or import cycle.",
+    "inverse_exact": true,
+    "changed_function_bodies": 0,
+    "changed_tests": 0,
+    "changed_test_assertions": 0,
+    "changed_selectors_or_counts": 0,
+    "changed_workflows": 0
+  },
+  "preserved": {
+    "current_error_formatter": "Exact existing transcription_v43_dialog._error_text: InterruptedError stop notice, OSError bounded local-file notice, other errors collapsed and bounded to 500 characters.",
+    "current_session": "Same TranscriptionSession class object from the existing v43 module.",
+    "dependencies": "No new imported module; the same v43 module was already imported by this exact line.",
+    "existing_consumers": "media_conversion keeps its current public compatibility import. Existing tests/e2e/test_export_destination.py and tests/ui/test_media_conversion.py remain byte-exact."
+  },
+  "validation": {
+    "performed": "Exact actual-head source readback, two raw failed collection records, and single-line inverse reconstruction.",
+    "not_performed": [
+      "Local Python import/compile",
+      "Fresh collection",
+      "Source/installed runtime tests",
+      "Native UI execution"
+    ],
+    "next_required": "Root must compose this one source line and rerun the unchanged failed selectors on the new exact source; original a610 failure remains retained."
+  }
+}

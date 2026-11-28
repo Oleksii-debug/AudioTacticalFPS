@@ -344,7 +344,7 @@ class ClipEditor:
             return result
 
     def consolidate(self, identity, other_id, *, ffmpeg, cancelled=lambda: False,
-                    broker=None, operation_id=None):
+                    broker=None, operation_id=None, trust_controller=None):
         """Bake a reviewed adjacent pair, then return one ordinary draft edit."""
         from .clip_consolidation import consolidate_clips
 
@@ -354,7 +354,7 @@ class ClipEditor:
             raise ValueError('Choose both clips from the same chapter.')
         value = consolidate_clips(self.root, first, second, ffmpeg=ffmpeg,
             sample_rate=self.plan.sample_rate, disk_budget_bytes=self.plan.disk_budget_bytes,
-            cancelled=cancelled, broker=broker, operation_id=operation_id)
+            cancelled=cancelled, broker=broker, operation_id=operation_id, trust_controller=trust_controller)
         combined = value['clip']
         removed = second if combined.id == first.id else first
         first_line, second_line = self._clip_line(combined.id), self._clip_line(removed.id)
@@ -366,7 +366,8 @@ class ClipEditor:
         return {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': combined.id,
                 'consolidation_receipt': value['receipt']}
 
-    def preview(self, identity, *, ffmpeg, cancelled=lambda: False, broker=None, operation_id=None):
+    def preview(self, identity, *, ffmpeg, cancelled=lambda: False, broker=None, operation_id=None,
+                trust_controller=None):
         """Render only the selected trim/gain/pan/fades through the shared cache."""
         with project_lock(self.root):
             _, _, clip = self._clip(identity)
@@ -385,6 +386,9 @@ class ClipEditor:
                 cache.reserve(0)
                 ready = cache.get(digest(settings))
                 if ready is None:
+                    from ..security.admission import admit_new_operation
+                    authorization = admit_new_operation(trust_controller, 'audio.render')
+                    # A verified cache hit stays readable; admit fresh DSP once.
                     cache.reserve(window.frames * 8 + 65536)
                     with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
                         target = Path(temporary) / 'clip.wav'

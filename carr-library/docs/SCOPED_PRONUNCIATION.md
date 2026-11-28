@@ -1,5 +1,7 @@
 # Scoped pronunciation in the existing reading editor
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This change adds language and voice scopes, case-insensitive literal rules, and bounded regular-expression matching to the current `reader.narration` projects and native reading editor. It reuses the current pronunciation preview, revision history, source provenance, save coordinator and export destination approval.
 
 The behavioral source is the canonical `speech/reading.py` and `speech/regex_worker.py` at `c9cdacd93dd57e8644889761a44b01b59c4fda20` (regex worker blob `630f6d9a6b5a90355125b932cc469fe4d628f883`). The alternate speech runtime, reader store and studio are not imported.

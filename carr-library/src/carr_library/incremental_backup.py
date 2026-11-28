@@ -1,290 +1,531 @@
-"""Canonical complete-library backups stored through the shared local Vault.
+"""Content-addressed storage for complete, typed library backup snapshots.
 
-This adapter does not define a second snapshot format or a second state producer.
-It stores the current complete-backup directory directly, so unchanged chunks can be
-reused without a ZIP/encryption envelope. Vault transfer tokens authenticate full
-inventories; canonical validators remain the database and retained-state authority.
+Every snapshot independently names all of its files. Objects are immutable,
+verified full-file copies; there is no delta chain and no automatic deletion.
+The current library_backup engine remains the authority for capture, semantic
+validation and fresh-directory restoration. This saves retained disk space,
+not the cost of capturing and checking a new complete backup.
+
+Use a trusted, stable local directory. The cooperative writer guard does not
+provide a sandbox against a hostile process changing the filesystem.
 """
 from contextlib import contextmanager
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 from hashlib import sha256
+import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from uuid import uuid4
+import unicodedata
 
-from . import library_backup, pending_backup
-from .data_paths import guard_data_directory
-from .backup_files import local_path, regular
-from .file_publication import publish_directory_no_replace
-from .ingest.restore import RestoreError
-from .operations.broker import ResourceBroker
-from .operations.models import ResourceCancelled, ResourceRequest
-from .sync.vault import (Vault, VaultConflict, VaultMaterializedError, _sync_directory,
-                         _relative, _read)
+from .audio.jobs import verified_reader
+from .backup_files import local_path, optional_present, portable_relative, regular, sync_directory
+from .ingest.writer_guard import exclusive_writer, LOCK_NAME
+from . import library_backup
 
-MAX_BYTES = (library_backup.MAX_DATABASE + library_backup.MAX_ASSET_BYTES
-             + library_backup.MAX_SIDECAR_BYTES + pending_backup.MAX_TOTAL
-             + pending_backup.MAX_JOURNAL + library_backup.MAX_MANIFEST)
-MAX_HISTORY = 10_000
+FORMAT = b'{"kind":"carr-library-snapshot-repository","version":1}\n'
+MARKER = 'repository.json'
+OBJECTS = 'objects'
+SNAPSHOTS = 'snapshots'
+STAGING = 'staging'
+MAX_FILES = 200000
+MAX_DIRECTORIES = 200000
+MAX_SNAPSHOTS = 10000
+MAX_MANIFEST_BYTES = 64 * 1024**2
+DEFAULT_MAX_BYTES = 256 * 1024**3
+MAX_TOTAL_BYTES = 1024**5
+BLOCK_BYTES = 1024**2
+_SHA = re.compile(r'[0-9a-f]{64}')
+
+
+@dataclass(frozen=True)
+class SnapshotInfo:
+    snapshot_sha256: str
+    created_utc: str
+    backup_manifest_sha256: str
+    file_count: int
+    total_bytes: int
+
+
+@dataclass(frozen=True)
+class SnapshotReceipt:
+    snapshot: SnapshotInfo
+    new_objects: int
+    new_bytes: int
+    reused_files: int
+    reused_bytes: int
+    cleanup_warning: str | None = None
+
+    @property
+    def status(self):
+        return 'complete'
+
+
+@dataclass(frozen=True)
+class RestoreReceipt:
+    path: Path
+    snapshot: SnapshotInfo
+    cleanup_warning: str | None = None
+
+    @property
+    def status(self):
+        return 'complete'
 
 
 def _check(cancelled):
-    if not callable(cancelled):
-        raise ValueError('Cancellation must be a callable operation guard.')
     if cancelled():
-        raise InterruptedError('Incremental backup cancelled before publication.')
+        raise InterruptedError('Incremental backup or restore cancelled.')
+
+
+def _budget(max_files, max_bytes, cancelled):
+    if (type(max_files) is not int or not 1 <= max_files <= MAX_FILES
+            or type(max_bytes) is not int or not 1 <= max_bytes <= MAX_TOTAL_BYTES
+            or not callable(cancelled)):
+        raise ValueError('Invalid incremental snapshot budget or cancellation callback.')
+    _check(cancelled)
 
 
 def _digest(value):
-    if type(value) is not str or re.fullmatch(r'[0-9a-f]{64}', value) is None:
-        raise RestoreError('An independently retained lowercase snapshot SHA256 is required.')
+    if not isinstance(value, str) or _SHA.fullmatch(value) is None:
+        raise ValueError('Use the separately retained lowercase SHA-256 snapshot checksum.')
     return value
 
 
-def _name(value):
-    return PurePosixPath(_relative(value))
+def _encode(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                       separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
 
 
-def _vault(path, *, max_bytes=MAX_BYTES):
-    if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_BYTES:
-        raise RestoreError('Choose a finite total snapshot size allowance.')
-    return Vault.open_existing(local_path(path, exists=True), max_files=1_000_000,
-                               max_total_bytes=max_bytes)
+def _unique(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError('Duplicate snapshot JSON key.')
+        value[key] = item
+    return value
 
 
-def _manifest_bytes(folder):
-    path = local_path(folder / library_backup.MANIFEST, exists=True)
-    before = regular(path)
-    if not 0 < before.st_size <= library_backup.MAX_MANIFEST:
-        raise RestoreError('Complete-backup manifest exceeds its size allowance.')
-    return _read(path, library_backup.MAX_MANIFEST)
+def _not_finite(value):
+    raise ValueError('Non-finite snapshot JSON value.')
 
 
-def _full(vault, token, destination, cancelled):
-    """Authenticate transport bytes, then the exact canonical complete snapshot."""
-    _digest(token)
-    _check(cancelled)
+def _read(path, limit, cancelled):
+    info = regular(path)
+    if info.st_size > limit:
+        raise ValueError('Snapshot metadata exceeds its byte budget.')
+    blocks, seen = [], 0
+    with verified_reader(path) as stream:
+        while True:
+            _check(cancelled)
+            block = stream.read(min(BLOCK_BYTES, limit - seen + 1))
+            if not block:
+                break
+            seen += len(block)
+            if seen > limit:
+                raise ValueError('Snapshot metadata exceeds its byte budget.')
+            blocks.append(block)
+    if seen != info.st_size:
+        raise ValueError('Snapshot metadata changed during verification.')
+    return b''.join(blocks)
+
+
+def _stream(path, *, size, digest, cancelled, destination=None):
+    """Hash all bytes through the existing stable native reader; optionally copy."""
+    info = regular(path)
+    if info.st_size != size:
+        raise ValueError('A snapshot object has the wrong size.')
+    result, remaining = sha256(), size
+    with verified_reader(path) as incoming:
+        if destination is None:
+            output = None
+        else:
+            output = Path(destination).open('xb')
+        try:
+            while remaining:
+                _check(cancelled)
+                block = incoming.read(min(BLOCK_BYTES, remaining))
+                if not block:
+                    raise ValueError('A snapshot object was truncated.')
+                result.update(block)
+                if output is not None:
+                    output.write(block)
+                remaining -= len(block)
+            _check(cancelled)
+            if incoming.read(1) or result.hexdigest() != digest:
+                raise ValueError('A snapshot object failed its full-byte checksum.')
+            if output is not None:
+                output.flush()
+                os.fsync(output.fileno())
+        finally:
+            if output is not None:
+                output.close()
+
+
+def _hash(path, cancelled):
+    info = regular(path)
+    result, remaining = sha256(), info.st_size
+    with verified_reader(path) as stream:
+        while remaining:
+            _check(cancelled)
+            block = stream.read(min(BLOCK_BYTES, remaining))
+            if not block:
+                raise ValueError('A captured backup file was truncated.')
+            result.update(block)
+            remaining -= len(block)
+        _check(cancelled)
+        if stream.read(1):
+            raise ValueError('A captured backup file grew during verification.')
+    return info.st_size, result.hexdigest()
+
+
+def _write(path, raw):
+    with Path(path).open('xb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def _publish(temporary, destination):
+    """Atomic create-only publication. Return only a post-commit cleanup notice."""
+    if os.name == 'nt':
+        os.rename(temporary, destination)
+        return None
+    os.link(temporary, destination, follow_symlinks=False)
     try:
-        vault.materialize(token, destination, expected_token=token, cancelled=cancelled)
-    except VaultMaterializedError as exc:
-        # This is only our fresh private verification copy. Its bytes still need
-        # the complete canonical checks below; no user destination exists yet.
-        if exc.destination != destination or exc.transfer_token != token:
-            raise
-    digest = sha256(_manifest_bytes(destination)).hexdigest()
-    # The existing validator owns format migration and every typed state namespace.
-    # Do not narrow this to a donor branch's format or bypass retained-input checks.
-    library_backup.verify_backup(destination, digest, cancelled=cancelled)
-    return digest
-
-
-def _cleanup(temporary, result=None):
-    try:
-        temporary.cleanup()
+        temporary.unlink()
     except OSError:
-        if result is not None:
-            result['staging_cleanup_pending'] = True
-            result['retained_temporary_directory'] = temporary.name
-        return
-    if result is not None:
-        result['staging_cleanup_pending'] = False
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            return ('The snapshot was saved. Cleanup of its private staging file '
+                    'is still pending; do not repeat the completed save.')
+    return None
 
 
-def initialize_repository(destination, *, cancelled=lambda: False):
-    """Reserve a new local folder explicitly; all other entrypoints open only."""
-    _check(cancelled)
-    destination = local_path(guard_data_directory(destination, purpose='incremental backup repository'))
-    regular(destination.parent, directory=True)
-    if os.path.lexists(destination):
-        raise FileExistsError(destination)
-    if any(os.path.lexists(parent / library_backup.DATABASE) for parent in destination.parents):
-        raise RestoreError('The backup repository must be outside a library or full backup.')
-    destination.mkdir(mode=0o700)
-    _check(cancelled)
-    Vault(destination, max_files=1_000_000, max_total_bytes=MAX_BYTES)
-    _sync_directory(destination.parent)
-    return {'path': str(destination), 'transport': 'carr-local-snapshot-vault/1', 'status': 'complete'}
-
-
-def _outside_source(vault, app):
-    root = local_path(app.root, exists=True)
+def _repository(value, *, create=False):
+    root = local_path(value)
+    regular(root.parent, directory=True)
+    if not optional_present(root):
+        if not create:
+            raise FileNotFoundError('The selected snapshot repository does not exist.')
+        root.mkdir(mode=0o700)
+        # The exact marker is last. An interrupted initialization is never
+        # mistaken for a usable repository or silently repaired over user files.
+        for name in (OBJECTS, SNAPSHOTS, STAGING):
+            (root / name).mkdir(mode=0o700)
+        _write(root / MARKER, FORMAT)
+        sync_directory(root)
     regular(root, directory=True)
-    if vault.root.is_relative_to(root) or root.is_relative_to(vault.root):
-        raise RestoreError('The backup repository must be outside the source library.')
+    names = set()
+    with os.scandir(root) as entries:
+        for entry in entries:
+            names.add(entry.name)
+            if len(names) > 5:
+                raise ValueError('Unexpected snapshot repository entry.')
+    required = {MARKER, OBJECTS, SNAPSHOTS, STAGING}
+    if not required <= names or names - required - {LOCK_NAME}:
+        raise ValueError('Choose an initialized snapshot repository or a new folder.')
+    for name in (OBJECTS, SNAPSHOTS, STAGING):
+        regular(root / name, directory=True)
+    if _read(root / MARKER, len(FORMAT), lambda: False) != FORMAT:
+        raise ValueError('Unsupported or incomplete snapshot repository.')
+    if LOCK_NAME in names:
+        if regular(root / LOCK_NAME).st_size != 0:
+            raise ValueError('Invalid snapshot repository writer lock.')
+    return root
+
+
+def _outside(path, source):
+    if path.is_relative_to(source) or source.is_relative_to(path):
+        raise ValueError('Choose a destination outside the source and snapshot repository.')
+
+
+def _path(value):
+    return portable_relative(value, max_parts=2048)
+
+
+def _alias(value):
+    return unicodedata.normalize('NFC', value).casefold()
+
+
+def _validate_inventory(files, directories, max_files, max_bytes):
+    if (not isinstance(files, list) or not 2 <= len(files) <= max_files
+            or not isinstance(directories, list) or len(directories) > MAX_DIRECTORIES):
+        raise ValueError('Invalid snapshot inventory or file budget.')
+    if any(not isinstance(name, str) for name in directories):
+        raise ValueError('Invalid snapshot directory.')
+    if directories != sorted(directories):
+        raise ValueError('Snapshot directories must have a canonical order.')
+    kinds, all_directories = {}, set(directories)
+    for name in directories:
+        _path(name)
+        key = _alias(name)
+        if key in kinds:
+            raise ValueError('Duplicate or conflicting snapshot path.')
+        kinds[key] = 'directory'
+    total, previous, seen_files = 0, None, {}
+    for row in files:
+        if not isinstance(row, dict) or set(row) != {'path', 'size_bytes', 'sha256'}:
+            raise ValueError('Invalid snapshot file record.')
+        name, size = row['path'], row['size_bytes']
+        _path(name)
+        if (type(size) is not int or size < 0 or size > max_bytes
+                or previous is not None and name <= previous):
+            raise ValueError('Invalid snapshot size or canonical file order.')
+        previous = name
+        _digest(row['sha256'])
+        key = _alias(name)
+        if key in kinds:
+            raise ValueError('Duplicate or conflicting snapshot path.')
+        kinds[key] = 'file'
+        seen_files[name] = row
+        total += size
+        if total > max_bytes:
+            raise ValueError('Snapshot bytes exceed the selected total budget.')
+    for name in [*directories, *seen_files]:
+        parts = _path(name).parts
+        for count in range(1, len(parts)):
+            parent = '/'.join(parts[:count])
+            if parent not in all_directories or kinds.get(_alias(parent)) != 'directory':
+                raise ValueError('A snapshot path has a missing or conflicting directory.')
+    if not {'manifest.json', 'library.sqlite'} <= set(seen_files):
+        raise ValueError('A snapshot must contain the complete library backup.')
+    return total, seen_files
+
+
+def _inventory(source, max_files, max_bytes, cancelled):
+    regular(source, directory=True)
+    files, directories, pending, byte_count, name_bytes = [], [], [(source, '')], 0, 0
+    while pending:
+        directory, prefix = pending.pop()
+        _check(cancelled)
+        regular(directory, directory=True)
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                _check(cancelled)
+                name = prefix + entry.name
+                _path(name)
+                name_bytes += len(name.encode('utf-8')) + 160
+                if name_bytes > MAX_MANIFEST_BYTES:
+                    raise ValueError('Snapshot inventory exceeds its metadata budget.')
+                path = directory / entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    regular(path, directory=True)
+                    directories.append(name)
+                    if len(directories) > MAX_DIRECTORIES:
+                        raise ValueError('Snapshot directory budget exceeded.')
+                    pending.append((path, name + '/'))
+                else:
+                    info = regular(path)
+                    if len(files) >= max_files or byte_count + info.st_size > max_bytes:
+                        raise ValueError('Snapshot file or byte budget exceeded.')
+                    size, digest = _hash(path, cancelled)
+                    byte_count += size
+                    files.append({'path': name, 'size_bytes': size, 'sha256': digest})
+    files.sort(key=lambda row: row['path'])
+    directories.sort()
+    _validate_inventory(files, directories, max_files, max_bytes)
+    return files, directories, byte_count
+
+
+def _decode(raw, expected, max_files, max_bytes):
+    if len(raw) > MAX_MANIFEST_BYTES or sha256(raw).hexdigest() != _digest(expected):
+        raise ValueError('Snapshot checksum does not match the separately retained checksum.')
+    try:
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
+                           parse_constant=_not_finite)
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError('Invalid snapshot JSON.') from exc
+    fields = {'kind', 'version', 'created_utc', 'backup_manifest_sha256',
+              'files', 'directories', 'file_count', 'total_bytes'}
+    if (not isinstance(value, dict) or set(value) != fields
+            or value['kind'] != 'carr-library-incremental-snapshot'
+            or type(value['version']) is not int or value['version'] != 1):
+        raise ValueError('Unsupported snapshot schema.')
+    if not isinstance(value['created_utc'], str):
+        raise ValueError('Invalid snapshot time.')
+    try:
+        parsed = datetime.strptime(value['created_utc'], '%Y-%m-%dT%H:%M:%S.%fZ')
+    except ValueError as exc:
+        raise ValueError('Invalid snapshot time.') from exc
+    if parsed.strftime('%Y-%m-%dT%H:%M:%S.%fZ') != value['created_utc']:
+        raise ValueError('Invalid snapshot time.')
+    total, rows = _validate_inventory(value['files'], value['directories'], max_files, max_bytes)
+    if (type(value['file_count']) is not int or value['file_count'] != len(rows)
+            or type(value['total_bytes']) is not int or value['total_bytes'] != total
+            or rows['manifest.json']['sha256'] != _digest(value['backup_manifest_sha256'])):
+        raise ValueError('Snapshot summary or full-backup manifest binding differs.')
+    if _encode(value) != raw:
+        raise ValueError('Snapshot metadata is not canonical.')
+    return value
+
+
+def _info(digest, value):
+    return SnapshotInfo(digest, value['created_utc'], value['backup_manifest_sha256'],
+                        value['file_count'], value['total_bytes'])
+
+
+def _snapshot_names(root, cancelled):
+    names = []
+    with os.scandir(root / SNAPSHOTS) as entries:
+        for entry in entries:
+            _check(cancelled)
+            if (not entry.name.endswith('.json')
+                    or _SHA.fullmatch(entry.name[:-5]) is None):
+                raise ValueError('Unexpected entry in the completed snapshot namespace.')
+            regular(root / SNAPSHOTS / entry.name)
+            names.append(entry.name)
+            if len(names) > MAX_SNAPSHOTS:
+                raise ValueError('Snapshot history exceeds its inspection budget.')
+    return sorted(names)
+
+
+def _load(root, digest, max_files, max_bytes, cancelled):
+    name = _digest(digest) + '.json'
+    raw = _read(root / SNAPSHOTS / name, MAX_MANIFEST_BYTES, cancelled)
+    return _decode(raw, digest, max_files, max_bytes)
+
+
+def list_snapshots(repository, *, max_files=MAX_FILES, max_bytes=DEFAULT_MAX_BYTES,
+                   cancelled=lambda: False):
+    """Validate metadata identities only. This does not verify the object contents."""
+    _budget(max_files, max_bytes, cancelled)
+    root = _repository(repository)
+    with exclusive_writer(root):
+        return tuple(_info(name[:-5], _load(root, name[:-5], max_files, max_bytes, cancelled))
+                     for name in _snapshot_names(root, cancelled))
+
+
+def create_snapshot(app, repository, *, max_files=MAX_FILES, max_bytes=DEFAULT_MAX_BYTES,
+                    cancelled=lambda: False):
+    """Capture and verify a complete backup, then retain only new content objects."""
+    _budget(max_files, max_bytes, cancelled)
+    candidate, source = local_path(repository), local_path(app.root, exists=True)
+    _outside(candidate, source)
+    root = _repository(candidate, create=True)
+    receipt = None
+    with exclusive_writer(root):
+        if len(_snapshot_names(root, cancelled)) >= MAX_SNAPSHOTS:
+            raise ValueError('Snapshot history is full; choose a new repository.')
+        temporary = TemporaryDirectory(prefix='capture-', dir=root / STAGING)
+        try:
+            stage = Path(temporary.name)
+            complete = stage / 'complete'
+            manifest_digest = library_backup.create_backup(app, complete, cancelled=cancelled)
+            library_backup.verify_backup(complete, manifest_digest, cancelled=cancelled)
+            files, directories, total = _inventory(complete, max_files, max_bytes, cancelled)
+            incoming, fresh_count, fresh_bytes, reused_count, reused_bytes = stage / 'object', 0, 0, 0, 0
+            observed = {}
+            for row in files:
+                _check(cancelled)
+                digest, size = row['sha256'], row['size_bytes']
+                target = root / OBJECTS / digest
+                if digest in observed:
+                    if observed[digest] != size:
+                        raise ValueError('Conflicting content object sizes.')
+                    reused_count += 1
+                    reused_bytes += size
+                    continue
+                if optional_present(target):
+                    _stream(target, size=size, digest=digest, cancelled=cancelled)
+                    reused_count += 1
+                    reused_bytes += size
+                else:
+                    _stream(complete / row['path'], size=size, digest=digest,
+                            cancelled=cancelled, destination=incoming)
+                    _check(cancelled)
+                    warning = _publish(incoming, target)
+                    if warning is not None:
+                        raise OSError('A new content object needs staging cleanup before it can be used.')
+                    _stream(target, size=size, digest=digest, cancelled=cancelled)
+                    fresh_count += 1
+                    fresh_bytes += size
+                observed[digest] = size
+            sync_directory(root / OBJECTS)
+            value = {'kind': 'carr-library-incremental-snapshot', 'version': 1,
+                     'created_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
+                     'backup_manifest_sha256': manifest_digest, 'files': files,
+                     'directories': directories, 'file_count': len(files), 'total_bytes': total}
+            raw = _encode(value)
+            digest = sha256(raw).hexdigest()
+            _decode(raw, digest, max_files, max_bytes)
+            _write(stage / 'snapshot.json', raw)
+            _check(cancelled)
+            warning = _publish(stage / 'snapshot.json', root / SNAPSHOTS / (digest + '.json'))
+            receipt = SnapshotReceipt(_info(digest, value), fresh_count, fresh_bytes,
+                                      reused_count, reused_bytes, warning)
+            try:
+                sync_directory(root / SNAPSHOTS)
+            except OSError:
+                receipt = replace(receipt, cleanup_warning=(
+                    'The snapshot was published, but directory durability could not be confirmed. '
+                    'Verify this saved checksum before relying on it.'))
+        finally:
+            try:
+                temporary.cleanup()
+            except OSError:
+                if receipt is None:
+                    raise
+                receipt = replace(receipt, cleanup_warning=(
+                    ((receipt.cleanup_warning + ' ') if receipt.cleanup_warning else '')
+                    + 'The snapshot was saved. Its private staging folder still needs cleanup; '
+                    'do not repeat the completed save.'))
+    return receipt
 
 
 @contextmanager
-def _admitted(app, cancelled):
-    """Use the application's existing coordinator before opening backup writers."""
-    _check(cancelled)
-    root = local_path(app.root, exists=True)
-    regular(root, directory=True)
-    broker = ResourceBroker.for_app(root, cancelled=cancelled)
-    request = ResourceRequest(cpu_slots=1, memory_bytes=broker.limits.memory_bytes)
-    try:
-        with broker.reserve(request, operation_id='backup:incremental:' + uuid4().hex,
-                            cancelled=cancelled, timeout=60) as lease:
-            def stopped():
-                lease.checkpoint()
-                return cancelled()
-            yield stopped
-    except ResourceCancelled as exc:
-        raise InterruptedError('Incremental backup cancelled during resource admission.') from exc
-
-
-def create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                    cancelled=lambda: False):
-    result = None
-    try:
-        with _admitted(app, cancelled) as stopped:
-            result = _create_snapshot(app, repository, parent=parent, max_bytes=max_bytes,
-                                      cancelled=stopped)
-    except Exception:
-        if result is None:
-            raise
-        # Publication already returned its immutable identity. Coordinator
-        # cleanup cannot turn that saved snapshot into an unsent/cancelled job.
-        result['resource_cleanup_pending'] = True
-        result['status'] = 'attention'
-    return result
-
-
-def _create_snapshot(app, repository, *, parent=None, max_bytes=None,
-                     cancelled=lambda: False):
-    """Publish a verified complete directory through the shared chunk transport."""
-    _check(cancelled)
-    if parent is not None:
-        _digest(parent)
-    vault = _vault(repository, max_bytes=MAX_BYTES if max_bytes is None else max_bytes)
-    _outside_source(vault, app)
-    if vault.head() != parent:
-        raise VaultConflict('The repository has a different current snapshot. Review its separately saved token.')
-    temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent)
+def _materialized(root, digest, max_files, max_bytes, cancelled, *, parent=None, publication=None):
+    value = _load(root, digest, max_files, max_bytes, cancelled)
+    temporary = TemporaryDirectory(prefix='.carr-snapshot-read-', dir=parent)
     try:
         stage = Path(temporary.name)
-        if parent is not None:
-            with TemporaryDirectory(prefix='parent-', dir=stage) as parent_stage:
-                _full(vault, parent, Path(parent_stage) / 'full', cancelled)
-        full = stage / 'full'
-        canonical_digest = library_backup.create_backup(app, full, cancelled=cancelled)
-        library_backup.verify_backup(full, canonical_digest, cancelled=cancelled)
-        stats = dict(new_chunks=0, reused_chunks=0, new_bytes=0, reused_bytes=0)
-        completed = 0
-        def observe(value):
-            nonlocal completed
-            delta = value.bytes_completed - completed
-            if value.chunks_written > stats['new_chunks']:
-                stats['new_bytes'] += delta
-            elif value.chunks_reused > stats['reused_chunks']:
-                stats['reused_bytes'] += delta
-            stats['new_chunks'], stats['reused_chunks'] = value.chunks_written, value.chunks_reused
-            completed = value.bytes_completed
-        receipt = vault.publish(full, expected_head=parent, label='Canonical complete-library backup',
-                                cancelled=cancelled, on_progress=observe)
-    except BaseException:
-        _cleanup(temporary)
-        raise
-    result = {'snapshot_sha256': receipt.transfer_token,
-              'backup_manifest_sha256': canonical_digest, 'parent': receipt.parent,
-              'files': receipt.file_count, 'payload_bytes': receipt.total_bytes,
-              'published': True, 'durability_confirmed': receipt.durability_confirmed,
-              'lock_cleanup_pending': receipt.lock_cleanup_pending,
-              'status': 'complete' if receipt.durability_confirmed and not receipt.lock_cleanup_pending else 'attention', **stats}
-    # A post-commit cleanup failure is visible but cannot undo the saved snapshot.
-    _cleanup(temporary, result)
-    return result
-
-
-def list_snapshots(repository, *, cancelled=lambda: False):
-    """List committed HEAD ancestry, without trusting or verifying payloads.
-
-    Vault's legacy listing also exposes complete orphan manifests for recovery.
-    This user action deliberately follows the committed history only. A missing
-    older parent stops history enumeration; explicit child-token restore remains
-    independent of that parent and never replays a chain.
-    """
-    _check(cancelled)
-    vault = _vault(repository)
-    identity = vault.head()
-    rows, seen = [], set()
-    while identity is not None:
-        _check(cancelled)
-        if identity in seen or len(rows) >= MAX_HISTORY:
-            raise RestoreError('Snapshot history is cyclic or exceeds its allowance.')
-        seen.add(identity)
+        for name in sorted(value['directories'], key=lambda name: (len(_path(name).parts), name)):
+            _check(cancelled)
+            (stage / name).mkdir(mode=0o700)
+        for row in value['files']:
+            _stream(root / OBJECTS / row['sha256'], size=row['size_bytes'],
+                    digest=row['sha256'], cancelled=cancelled, destination=stage / row['path'])
+        library_backup.verify_backup(stage, value['backup_manifest_sha256'], cancelled=cancelled)
+        yield stage, value
+    finally:
         try:
-            value = vault._manifest(identity, identity)
-        except FileNotFoundError:
-            if not rows:
+            temporary.cleanup()
+        except OSError:
+            if publication is None or not publication['complete']:
                 raise
-            rows[-1]['older_history_unavailable'] = True
-            break
-        manifest = next((row for row in value['files'] if row['path'] == library_backup.MANIFEST), None)
-        if manifest is None:
-            raise RestoreError('This snapshot uses another Vault envelope; select its portable-transfer workflow.')
-        rows.append({'snapshot_sha256': identity, 'parent': value['parent'],
-                     'created_at': value['created_at'],
-                     'backup_manifest_sha256': manifest['sha256'],
-                     'files': len(value['files']), 'payload_bytes': value['total_bytes'],
-                     'payloads_verified': False})
-        identity = value['parent']
-    return rows
+            publication['warning'] = (
+                'The library was restored. Its private reconstruction folder still needs '
+                'cleanup; do not repeat the completed restore.')
 
 
-def verify_snapshot(repository, snapshot_sha256, *, cancelled=lambda: False):
-    _check(cancelled)
-    vault = _vault(repository)
-    with TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent) as temporary:
-        digest = _full(vault, snapshot_sha256, Path(temporary) / 'full', cancelled)
-        value = vault._manifest(snapshot_sha256, snapshot_sha256)
-    return {'snapshot_sha256': snapshot_sha256, 'backup_manifest_sha256': digest,
-            'files': len(value['files']), 'payload_bytes': value['total_bytes'],
-            'payloads_verified': True, 'status': 'verified'}
+def verify_snapshot(repository, snapshot_sha256, *, max_files=MAX_FILES,
+                    max_bytes=DEFAULT_MAX_BYTES, cancelled=lambda: False):
+    """Reconstruct privately and run the current complete, typed backup validator."""
+    _budget(max_files, max_bytes, cancelled)
+    root = _repository(repository)
+    with exclusive_writer(root):
+        with _materialized(root, _digest(snapshot_sha256), max_files, max_bytes, cancelled) as (_, value):
+            return _info(snapshot_sha256, value)
 
 
-def materialize_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
-    """Publish the validated ordinary backup through the shared exclusive rename."""
-    _check(cancelled)
-    vault = _vault(repository)
-    destination = library_backup._destination(destination, vault.root)
-    temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=destination.parent)
-    try:
-        full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
-        _check(cancelled)
-        vault._check_root()
-        publish_directory_no_replace(full, destination)
-    except BaseException:
-        _cleanup(temporary)
-        raise
-    durable = True
-    try:
-        _sync_directory(destination.parent)
-    except OSError:
-        durable = False
-    result = {'path': str(destination), 'snapshot_sha256': snapshot_sha256,
-              'backup_manifest_sha256': digest, 'published': True,
-              'durability_confirmed': durable, 'status': 'complete' if durable else 'attention'}
-    _cleanup(temporary, result)
-    return result
-
-
-def restore_snapshot(repository, snapshot_sha256, destination, *, cancelled=lambda: False):
-    """Restore only through canonical restore_backup; never open or resume jobs."""
-    _check(cancelled)
-    vault = _vault(repository)
-    destination = library_backup._destination(destination, vault.root)
-    temporary = TemporaryDirectory(prefix='.carr-incremental-', dir=vault.root.parent)
-    try:
-        full = Path(temporary.name) / 'full'
-        digest = _full(vault, snapshot_sha256, full, cancelled)
-        vault._check_root()
-        restored = library_backup.restore_backup(full, destination, digest, cancelled=cancelled)
-    except BaseException:
-        _cleanup(temporary)
-        raise
-    result = {'path': str(restored), 'snapshot_sha256': snapshot_sha256,
-              'backup_manifest_sha256': digest, 'restored': True, 'status': 'complete'}
-    _cleanup(temporary, result)
-    return result
+def restore_snapshot(repository, snapshot_sha256, destination, *, max_files=MAX_FILES,
+                     max_bytes=DEFAULT_MAX_BYTES, cancelled=lambda: False):
+    """Restore into a new directory; the existing backup engine owns publication."""
+    _budget(max_files, max_bytes, cancelled)
+    root = _repository(repository)
+    target = local_path(destination)
+    _outside(target, root)
+    regular(target.parent, directory=True)
+    if optional_present(target):
+        raise FileExistsError('A snapshot restore requires a new destination folder.')
+    publication = {'complete': False, 'warning': None}
+    with exclusive_writer(root):
+        with _materialized(root, _digest(snapshot_sha256), max_files, max_bytes, cancelled,
+                           parent=target.parent, publication=publication) as (stage, value):
+            restored = library_backup.restore_backup(stage, target, value['backup_manifest_sha256'],
+                                                      cancelled=cancelled)
+            publication['complete'] = True
+            info = _info(snapshot_sha256, value)
+    return RestoreReceipt(restored, info, publication['warning'])

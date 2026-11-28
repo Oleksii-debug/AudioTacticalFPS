@@ -191,9 +191,24 @@ def test_vault_errors_are_fixed_and_never_leak_credentials():
     class BadVault:
         def get(self, *args):
             raise RuntimeError('TOP-SECRET-TOKEN endpoint=https://secret.invalid')
-    anchor = WindowsVaultAnchor('carr/provider/trust-test/' + '0' * 32, '1' * 64,
+    anchor = WindowsVaultAnchor('url-api-' + '0' * 32, '1' * 64,
                                product='carr-test', profile_id='trust-test', vault=BadVault())
     with pytest.raises(AnchorUnavailable) as error:
         anchor.load()
     assert 'TOP-SECRET' not in str(error.value)
     assert 'secret.invalid' not in str(error.value)
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Native Windows Credential Manager check.')
+def test_real_windows_vault_anchor_roundtrip():
+    from carr_library.providers import WindowsCredentialVault
+    vault = WindowsCredentialVault()
+    reference = 'url-api-' + uuid.uuid4().hex
+    binding = sha256(b'synthetic-trust-test').hexdigest()
+    anchor = WindowsVaultAnchor(reference, binding, product='carr-test', profile_id='trust-test', vault=vault)
+    try:
+        vault.put(reference, anchor.vault_binding, anchor.encode(Anchor()))
+        anchor.compare_and_set(Anchor(), Anchor(1, 'a' * 64, 1))
+        assert anchor.load() == Anchor(1, 'a' * 64, 1)
+    finally:
+        vault.delete(reference, anchor.vault_binding)

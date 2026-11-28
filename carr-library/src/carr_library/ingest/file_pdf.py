@@ -30,9 +30,10 @@ class PdfSnapshot:
 
 
 def _regular(path, profile):
+    from ..catalog.streaming_pdf import MAX_PDF_BYTES
     info = regular_file(path)
     if (Path(path).suffix.casefold() != '.pdf' or info.st_nlink != 1
-            or not 0 < info.st_size <= profile.maximum_bytes):
+            or not 0 < info.st_size <= min(profile.maximum_bytes, MAX_PDF_BYTES)):
         raise ValueError('Choose a nonempty unaliased PDF within its selected original-byte allowance.')
     return info
 

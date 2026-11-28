@@ -101,6 +101,9 @@ def window(tmp_path):
     root = tmp_path / 'library'
     root.mkdir()
     value.root, value.library = root, SimpleNamespace(root=root)
+    root_info = root.stat()
+    value.root_identity = (root_info.st_dev, root_info.st_ino)
+    value.trust_controller = None
     value.frame = SimpleNamespace(library=value.library, _closing=False)
     value.wx = SimpleNamespace(CallAfter=lambda action, *args: queue.append(lambda: action(*args)), ID_CLOSE=1)
     value.dialog = SimpleNamespace(IsModal=lambda: True,
@@ -291,6 +294,9 @@ def test_guard_revocation_disposes_new_result_without_replacing_existing_documen
     old = value.session.document
     value._work(lambda: (new, None, ()), lambda result: pytest.fail('Revoked result was adopted.'),
                 dispose=value._dispose_loaded)
+    # The real worker has produced an owned result; its UI callback is still queued.
+    # Revoke precisely that boundary, not before worker admission.
+    assert value.future.result(timeout=8)[0] is new
     value.frame.library = SimpleNamespace(root=value.root)
     drain(value, queue)
     assert not new.audio.exists() and old.audio.is_file() and value.session.document is old
@@ -320,3 +326,32 @@ def test_bounded_native_choices_keep_every_large_navigation_window_reachable(ind
 def test_invalid_navigation_window_is_rejected_before_native_population(size):
     with pytest.raises(ValueError):
         choice_window((1, 2), 0, size)
+
+
+def test_changed_host_authority_cannot_start_delayed_playback(window):
+    from carr_library.security.controller import TrustController
+    value, queue, messages, disposed, root = window
+    callbacks = []
+    value.progress = SimpleNamespace(media_action=lambda begin, **kwargs:
+        (callbacks.append(begin), SimpleNamespace(close=lambda: None))[1])
+    value.play()
+    drain(value, queue)
+    assert len(callbacks) == 1 and value.session._reader is not None
+    value.library.trust_controller = TrustController()
+    callbacks[0]()
+    assert not value.player.calls and 'library changed' in messages[-1]
+    value.close()
+    drain(value, queue, lambda current: current.closed)
+    assert not PublicationPositions(value.root).path.exists()
+
+
+def test_reading_existing_audio_does_not_consult_fresh_render_permission(window, monkeypatch):
+    from carr_library.security.controller import TrustController
+    value, queue, messages, disposed, root = window
+    authority = TrustController()
+    value.trust_controller = value.library.trust_controller = authority
+    monkeypatch.setattr(authority, 'begin_operation',
+        lambda *_: pytest.fail('Protected recorded reading requested fresh premium execution.'))
+    value.play()
+    drain(value, queue)
+    assert len(value.player.calls) == 1

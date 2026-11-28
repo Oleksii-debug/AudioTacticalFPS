@@ -1,5 +1,7 @@
 # Standard managed updates
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The existing portable updater continues to reject an `app` directory beside
 `managed-install.ini`. A standard installation also owns a cached setup, an
 uninstaller, a fixed per-user registration and three Start-menu shortcuts.

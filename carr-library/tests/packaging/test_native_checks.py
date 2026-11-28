@@ -11,7 +11,6 @@ from carr_library import native_checks
 def bundle(tmp_path, *, model=False, ocr=False):
     manifest = {'schema': 1, 'target': native_checks.TARGET, 'bundled_python': True,
                 'bundled_model': model, 'bundled_ocr': ocr,
-                'bundled_launcher': False, 'bundled_audio_runtime': False,
                 'source_commit': 'a' * 40, 'files': {'README.txt': 'b' * 64}}
     (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
     return manifest
@@ -187,6 +186,34 @@ def test_invalid_manifest_rejected_before_native_imports(tmp_path, monkeypatch, 
     assert not events
 
 
+@pytest.mark.parametrize('name', ['bundled_audio_runtime', 'bundled_native_launcher'])
+@pytest.mark.parametrize('value', [False, True])
+def test_current_bundle_flags_preserve_native_dependency_checks(tmp_path, monkeypatch, name, value):
+    manifest = bundle(tmp_path)
+    manifest[name] = value
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events == ['carr_library.native_runtime', ('activate_bundled_runtime', str(tmp_path)),
+                      *[module for _, module in native_checks.NATIVE_MODULES]]
+    assert report['windows_nvda'] == report['native_gui'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('name', ['bundled_audio_runtime', 'bundled_native_launcher'])
+@pytest.mark.parametrize('value', ['false', 1, None])
+def test_current_bundle_flags_reject_nonboolean_values_before_imports(tmp_path, monkeypatch, name, value):
+    manifest = bundle(tmp_path)
+    manifest[name] = value
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'
+    assert not events
+
+
 @pytest.mark.parametrize('name', [
     'bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime',
 ])
@@ -227,8 +254,8 @@ def test_optional_flags_reject_non_boolean_values_before_loading(
 def test_legacy_manifest_without_additive_optional_fields_remains_supported(
         tmp_path, monkeypatch):
     manifest = bundle(tmp_path)
-    manifest.pop('bundled_launcher')
-    manifest.pop('bundled_audio_runtime')
+    manifest.pop('bundled_launcher', None)
+    manifest.pop('bundled_audio_runtime', None)
     (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
     events = []
     controlled_imports(monkeypatch, events)
@@ -260,4 +287,16 @@ def test_invalid_source_tree_is_rejected_before_native_loading(tmp_path, monkeyp
     report = native_checks.check_native_dependencies(tmp_path)
     assert report['status'] == 'FAIL'
     assert report['failed_component'] == 'installation manifest'
+    assert not events
+
+
+@pytest.mark.parametrize('current, legacy', [(True, False), (False, True)])
+def test_two_launcher_spellings_cannot_disagree_before_loading(tmp_path, monkeypatch, current, legacy):
+    manifest = bundle(tmp_path)
+    manifest.update(bundled_native_launcher=current, bundled_launcher=legacy)
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'
     assert not events

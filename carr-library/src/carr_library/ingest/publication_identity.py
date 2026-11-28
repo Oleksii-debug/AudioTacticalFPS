@@ -29,11 +29,13 @@ def _hex(value, length):
 
 
 def _manifest(value, profile=None):
-    from ..ingest.retained_assets import MAX_BYTES, SUFFIXES
+    from ..ingest.retained_assets import SUFFIXES
+    from ..catalog.streaming_pdf import valid_original_size
     if (not isinstance(value, dict) or set(value) != {'sha256', 'mime', 'size'}
             or value['mime'] not in SUFFIXES or type(value['size']) is not int
-            or not 0 < value['size'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
-            or profile is not None and value['mime'] != profile.mime):
+            or (profile is None and not valid_original_size(value['mime'], value['size']))
+            or (profile is not None and (value['mime'] != profile.mime
+                or not 0 < value['size'] <= profile.maximum_bytes))):
         raise ValueError('Invalid publication source manifest.')
     _hex(value['sha256'], 64)
     return dict(value)
@@ -80,16 +82,20 @@ def validate_configuration(value):
 def _request(value):
     if (not isinstance(value, dict) or type(value.get('version')) is not int
             or value['version'] not in (1, 2, 3)
-            or set(value) != (REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'})):
+            or (value['version'] == 1 and set(value) not in (REQUEST_FIELDS, REQUEST_FIELDS | {'pdf_max_bytes'}))
+            or (value['version'] >= 2 and set(value) != REQUEST_FIELDS | {'source_profile'})):
         raise ValueError('Invalid publication request schema.')
     result = dict(value)
     profile = None
     if value['version'] >= 2:
-        from .source_profiles import profile_from_value, is_large
+        from .source_profiles import is_large, profile_from_value
         profile = profile_from_value(value['source_profile'])
         if is_large(profile) != (value['version'] == 3):
-            raise ValueError('Publication profile does not match its request version.')
+            raise ValueError('Publication source profile version changed.')
         result['source_profile'] = profile.to_dict()
+    if 'pdf_max_bytes' in value:
+        from ..catalog.streaming_pdf import pdf_budget
+        pdf_budget(value['pdf_max_bytes'])
     _hex(value['request_id'], 32)
     _identity(value['workspace'])
     for name in ('data_dir', 'source'):
@@ -100,6 +106,11 @@ def _request(value):
     result['config'] = dict(value['config'])
     if value['expected_manifest'] is not None:
         result['expected_manifest'] = _manifest(value['expected_manifest'], profile)
+        if 'pdf_max_bytes' in value:
+            from ..catalog.streaming_pdf import valid_original_size
+            manifest = result['expected_manifest']
+            if not valid_original_size(manifest['mime'], manifest['size'], pdf_max_bytes=value['pdf_max_bytes']):
+                raise ValueError('Publication source exceeds its immutable PDF budget.')
     for name in ('pinned_asset', 'resume_job'):
         if value[name] is not None:
             _hex(value[name], 64)
@@ -115,6 +126,8 @@ def request_identity(record):
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
     if record['version'] >= 2:
         value['source_profile'] = record.get('source_profile')
+    if 'pdf_max_bytes' in record:
+        value['pdf_max_bytes'] = record['pdf_max_bytes']
     result = _canonical(_request(value))
     if len(result.encode('utf-8')) > MAX_IDENTITY:
         raise ValueError('Publication request identity exceeds its limit.')

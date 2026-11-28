@@ -1,3 +1,4 @@
+import pytest
 """Portable orchestration checks; these are not native keyboard acceptance."""
 import sys
 from threading import Event
@@ -189,23 +190,31 @@ def test_book_converter_picker_cancel_starts_no_worker_or_output(tmp_path, monke
     destination.mkdir()
     frame = SimpleNamespace(_closing=False, working=False, library=None, cancel_event=Event())
     fake_ui(monkeypatch, (source,), destination, frame)
-    monkeypatch.setattr(ui, 'choose_calibre', lambda frame: None)
+    monkeypatch.setattr(ui, 'choose_legacy', lambda frame, kind: None)
     frame.run_job = lambda *a, **k: (_ for _ in ()).throw(AssertionError('Cancelled book tool choice started a job.'))
     ui.convert_documents(frame)
     assert list(destination.iterdir()) == []
 
 
-def test_selected_book_tool_reaches_existing_service_and_shared_application_broker(tmp_path, monkeypatch):
+@pytest.mark.parametrize('suffix,kind,executable', [
+    ('.azw3', 'calibre', 'ebook-convert.exe'), ('.prc', 'calibre', 'ebook-convert.exe'),
+    ('.djvu', 'djvu', 'djvutxt.exe'), ('.chm', 'chm', '7z.exe'),
+])
+def test_selected_book_tool_reaches_existing_service_and_shared_application_broker(
+        tmp_path, monkeypatch, suffix, kind, executable):
     from carr_library.operations import ResourceBroker
-    source, destination, library = tmp_path / 'selected.djvu', tmp_path / 'output', tmp_path / 'library'
+    source, destination, library = tmp_path / ('selected' + suffix), tmp_path / 'output', tmp_path / 'library'
     source.write_bytes(b'explicitly selected document, not yet parsed')
     destination.mkdir()
     library.mkdir()
     frame = SimpleNamespace(_closing=False, working=False, library=SimpleNamespace(root=library),
                             cancel_event=Event())
     fake_ui(monkeypatch, (source,), destination, frame)
-    selected = tmp_path / 'calibre/ebook-convert.exe'
-    monkeypatch.setattr(ui, 'choose_calibre', lambda frame: selected)
+    selected = tmp_path / kind / executable
+    def choose(owner, selected_kind):
+        assert owner is frame and selected_kind == kind
+        return selected
+    monkeypatch.setattr(ui, 'choose_legacy', choose)
     broker = object()
     monkeypatch.setattr(ResourceBroker, 'for_app', lambda *a, **k: broker)
     captured = {}
@@ -218,7 +227,8 @@ def test_selected_book_tool_reaches_existing_service_and_shared_application_brok
     monkeypatch.setattr(ui, 'ConversionService', Service)
     frame.run_job = lambda title, operation, **callbacks: operation()
     ui.convert_documents(frame)
-    assert captured['calibre'] == selected and captured['broker'] is broker
+    assert captured[kind] == selected and captured['broker'] is broker
+    assert not (set(captured) & ({'calibre', 'djvu', 'chm'} - {kind}))
     assert captured['input_roots'] == (source,) and captured['executed_sources'] == (source,)
     assert captured['office'] is None and captured['pandoc'] is None and captured['image_ocr'] is False
 
@@ -229,7 +239,7 @@ def test_book_tool_is_never_requested_for_existing_text_reader(tmp_path, monkeyp
     destination.mkdir()
     frame = SimpleNamespace(_closing=False, working=False, library=None, cancel_event=Event())
     fake_ui(monkeypatch, (source,), destination, frame)
-    monkeypatch.setattr(ui, 'choose_calibre', lambda *a: (_ for _ in ()).throw(
+    monkeypatch.setattr(ui, 'choose_legacy', lambda *a: (_ for _ in ()).throw(
         AssertionError('An ordinary text file requested an optional runtime.')))
     captured = {}
     class Service:
@@ -240,4 +250,4 @@ def test_book_tool_is_never_requested_for_existing_text_reader(tmp_path, monkeyp
     monkeypatch.setattr(ui, 'ConversionService', Service)
     frame.run_job = lambda title, operation, **callbacks: operation()
     ui.convert_documents(frame)
-    assert captured['calibre'] is None
+    assert not (set(captured) & {'calibre', 'djvu', 'chm'})

@@ -76,7 +76,7 @@ def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode
     outer = (
         "import pathlib,sys,time\n"
         "sys.path.insert(0,sys.argv[1])\n"
-        "from carr_library.conversion.calibre import _run,_environment\n"
+        "from carr_library.conversion.legacy import _run\n"
         "stage=pathlib.Path(sys.argv[2]);mode=sys.argv[3]\n"
         "real=time.monotonic;deadline=real()+5\n"
         "if mode=='adapter-timeout':\n"
@@ -84,7 +84,7 @@ def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode
         "try:\n"
         " _run([sys.executable,'-I','-B','-c',sys.argv[4],str(stage/'descendant.pid'),mode],"
         "stage,deadline,"
-        "environment=_environment(stage,stage))\n"
+        "maximum=262144,stage_limit=2097152)\n"
         "except (ValueError,TimeoutError):\n"
         " assert mode!='completed-leader'\n"
         "else: assert mode=='completed-leader'\n"

@@ -82,7 +82,19 @@ Advanced jobs preserve the immutable source and glossary, exact per-chunk
 request hashes, accepted model/glossary receipts and the existing write-ahead
 request intent. Explicit schema dispatch rejects v3 fields hidden inside v1,
 and rejects a v2 provider hidden inside a v3 job. The same typed validator is
-used by job loading and complete backup/verification/restore.
+used by job loading and complete backup/verification/restore. Both supported
+provider versions use the existing typed cache path; schema-2 cache publication
+is accepted only with its exact Advanced endpoint/model binding.
+
+The current ledger also binds each newly accepted decoded text and detected
+language independently of the wire-response hash. Complete live resume and
+export compare that digest with the separate ledger, including when a
+checkpoint is otherwise rehashed or one side loses its digest. Historical
+wire-only rows remain explicitly `legacy-wire-only`; their migration does not
+invent proof. Moved or restored derivatives retain their recorded hashes and
+export as `archived-unverified`, without reopening credentials or provider
+connections. Export restores only the source chunk separators; stored accepted
+receipts and immutable originals are preserved.
 
 Accepted chunks survive cancellation and token renewal. An operation recorded
 as unsent can resume only with its original exact approval, request and

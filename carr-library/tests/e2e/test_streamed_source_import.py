@@ -136,3 +136,60 @@ def test_actual_over_64_mib_source_imports_without_the_legacy_byte_api(tmp_path,
     hits = reloaded.search_page(workspace, 'Onlyneedle exact evidence', limit=10, timeout=60).results
     assert len(hits) == 1 and hits[0].verified
     assert 'Onlyneedle exact evidence' in str(reloaded.copy(workspace, hits[0].ref, result['id'], 'quote'))
+    from carr_library.reader.source_file import prepare_source_file, launch_source_file
+    from carr_library.audio.jobs import sha256_file
+    view = prepare_source_file(reloaded, workspace, hits[0].ref, result['id'])
+    retained = reloaded.assets_dir / (result['asset'] + '.txt')
+    assert not os.path.samefile(view.path, retained)
+    assert view.path.stat().st_size == total and sha256_file(view.path) == result['asset']
+    opened = []
+    launch_source_file(reloaded, view, lambda path: opened.append(path) or True)
+    assert opened == [str(view.path)]
+    with view.path.open('r+b') as output:
+        output.seek(-1, os.SEEK_END)
+        output.write(b'X')
+    replacement = prepare_source_file(reloaded, workspace, hits[0].ref, result['id'])
+    assert replacement.path != view.path
+    with view.path.open('rb') as original_view:
+        original_view.seek(-1, os.SEEK_END)
+        assert original_view.read(1) == b'X'
+    assert sha256_file(replacement.path) == sha256_file(retained) == result['asset']
+
+
+
+def test_pdf_and_streamed_request_allowances_remain_separate(tmp_path):
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import prepare_request, _store
+    from carr_library.ingest.publication_identity import request_identity
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Separate profiles')
+    metadata = dict(title='Bound source', authors=[], language=None, edition=None,
+                    volume=None, collections=[], work_id='work', edition_id='edition')
+    source = tmp_path / 'unopened.txt'
+    with pytest.raises(ValueError, match='allowance'):
+        prepare_request(app.root, workspace, source, metadata, Config(),
+                        source_profile=TextProfile(), pdf_max_bytes=128 * 1024**2)
+    request = prepare_request(app.root, workspace, source, metadata, Config(),
+                              source_profile=TextProfile(70 * 1024**2))
+    assert request_identity(request) != request_identity(dict(request,
+        source_profile=TextProfile(80 * 1024**2).to_dict()))
+    mixed = dict(request, pdf_max_bytes=128 * 1024**2)
+    with pytest.raises(ValueError, match='schema'):
+        request_identity(mixed)
+    _store(app.root, request['request_id'], mixed)
+    with pytest.raises(ValueError, match='PDF byte allowance'):
+        load_request(app.root, request['request_id'])
+
+
+def test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text():
+    from carr_library.ingest.streamed_text import catalog_profile
+    from carr_library.catalog.streaming_pdf import MAX_PDF_BYTES
+    with sqlite3.connect(':memory:') as db:
+        # The existing PDF contract is independent of the streamed TXT tables.
+        assert catalog_profile(db, 'a' * 64, 'application/pdf', 65 * 1024**2) is None
+        with pytest.raises(ValueError, match='format-specific'):
+            catalog_profile(db, 'a' * 64, 'application/pdf', MAX_PDF_BYTES + 1)
+        db.execute('CREATE TABLE revision(id TEXT, asset TEXT, config TEXT)')
+        db.execute('CREATE TABLE sealed(revision TEXT)')
+        with pytest.raises(ValueError, match='sealed streamed-text'):
+            catalog_profile(db, 'a' * 64, 'text/plain', 65 * 1024**2)

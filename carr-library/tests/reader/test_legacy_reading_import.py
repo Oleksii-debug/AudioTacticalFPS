@@ -55,7 +55,7 @@ def test_reader_session_envelope_retains_exact_bytes_redo_and_inert_presentation
     data = (json.dumps(value, ensure_ascii=False, indent=3) + '\r\n').encode('utf-8')
     snapshot = legacy.decode_snapshot(data)
     assert snapshot.raw == data and snapshot.archive_sha256 == sha256(data).hexdigest()
-    assert snapshot.session == legacy.RecoveredSession(value['voice_id'], -2, 64, value['cursor'], 23.75)
+    assert snapshot.session == legacy.LegacySession(value['voice_id'], -2, 64, value['cursor'], 23.75)
     assert snapshot.at(0).source_text == snapshot.source_text
     assert snapshot.at(3).text.endswith('!')
     # Historical cursor belongs to the saved revision, not the shorter selected
@@ -69,7 +69,8 @@ def test_reader_session_envelope_retains_exact_bytes_redo_and_inert_presentation
     assert 'voice_id' not in json.loads(encode_project(project))
     assert project.legacy_origin.archive_sha256 == sha256(data).hexdigest()
     assert legacy.LegacyReadingStore(tmp_path).load(snapshot.archive_sha256).raw == data
-    assert 'Saved voice/rate/volume are inert' in legacy.history_description(snapshot)
+    assert 'Historical reader-session settings: review only; not applied to current reading.' in legacy.history_description(snapshot)
+    assert 'No audio is retained by this envelope.' in legacy.history_description(snapshot)
 
 
 @pytest.mark.parametrize('change', ['extra', 'missing', 'nested-session', 'rate-bool', 'rate-range',

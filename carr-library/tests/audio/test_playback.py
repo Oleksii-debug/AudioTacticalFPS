@@ -449,3 +449,310 @@ def test_direct_seek_respects_active_endpoint(tmp_path):
         assert devices[0].resets == 1
     finally:
         player.close()
+
+
+def test_native_media_lifetime_outlives_reporter_binding_and_includes_pause(tmp_path):
+    from carr_library.progress import ProgressHub, current_progress
+    hub = ProgressHub()
+    reporter = hub.start("Open player")
+    player, devices = player_fixture(progress_hub=hub)
+    try:
+        with reporter.bind():
+            player.play(source(tmp_path / "media-lifetime.wav"))
+            wait(player, lambda status: status.state == "playing")
+        assert current_progress() is None and hub.media_active
+        player.pause()
+        wait(player, lambda status: status.state == "paused")
+        assert hub.media_active
+        player.resume()
+        wait(player, lambda status: status.state == "playing")
+        closed_while_active = []
+        close = devices[0].close
+        def closing():
+            closed_while_active.append(hub.media_active)
+            close()
+        devices[0].close = closing
+        player.stop()
+        assert closed_while_active == [True]
+        assert devices[0].closed and not hub.media_active
+        player.close()
+        assert not hub.media_active
+    finally:
+        player.close()
+
+
+@pytest.mark.parametrize("ending", ["complete", "device-error"])
+def test_native_media_context_releases_on_worker_exit_without_a_ui_poll(tmp_path, ending):
+    from carr_library.progress import ProgressHub
+    hub = ProgressHub()
+    player, devices = player_fixture(progress_hub=hub)
+    try:
+        player.play(source(tmp_path / "media-ending.wav"), start_seconds=.9)
+        wait(player, lambda status: status.state == "playing")
+        assert hub.media_active
+        if ending == "complete":
+            devices[0].advance()
+        else:
+            def failed():
+                raise PlaybackError("Synthetic media device failed")
+            devices[0].position = failed
+        # The worker must release media ownership itself. There is no status()
+        # or UI timer call between this event and the lifecycle assertion.
+        player._thread.join(3)
+        assert not player._thread.is_alive()
+        assert not hub.media_active and devices[0].closed
+        assert player.status().state == ("completed" if ending == "complete" else "error")
+    finally:
+        player.close()
+
+
+def test_native_media_open_failure_releases_context_before_returning_error(tmp_path):
+    from carr_library.progress import ProgressHub
+    hub, observed = ProgressHub(), []
+    def unavailable(info, device_id):
+        observed.append(hub.media_active)
+        raise PlaybackUnavailable("Synthetic output unavailable")
+    player = PCMPlayer(_backend_factory=unavailable, progress_hub=hub)
+    try:
+        player.play(source(tmp_path / "media-open-error.wav"))
+        player._thread.join(3)
+        assert not player._thread.is_alive()
+        assert observed == [True] and not hub.media_active
+        assert player.status().state == "unavailable"
+    finally:
+        player.close()
+
+
+def test_native_media_cleanup_error_releases_only_after_cleanup_attempt(tmp_path):
+    from carr_library.progress import ProgressHub
+    hub = ProgressHub()
+    player, devices = player_fixture(progress_hub=hub)
+    player.play(source(tmp_path / "media-cleanup-error.wav"))
+    wait(player, lambda status: status.state == "playing")
+    observed, close = [], devices[0].close
+    def failed_close():
+        observed.append(hub.media_active)
+        close()  # No actual driver owns this synthetic fixture.
+        raise PlaybackError("Synthetic close error")
+    devices[0].close = failed_close
+    with pytest.raises(PlaybackError, match="Synthetic close error"):
+        player.close()
+    assert observed == [True] and devices[0].closed
+    assert not hub.media_active and not player._thread.is_alive()
+
+
+def test_concurrent_native_players_release_only_their_own_media_context(tmp_path):
+    from carr_library.progress import ProgressHub
+    hub = ProgressHub()
+    first, _ = player_fixture(progress_hub=hub)
+    second, _ = player_fixture(progress_hub=hub)
+    path = source(tmp_path / "two-media-owners.wav")
+    try:
+        first.play(path)
+        second.play(path)
+        wait(first, lambda status: status.state == "playing")
+        wait(second, lambda status: status.state == "playing")
+        assert hub.media_active
+        first.close()
+        assert hub.media_active and second.status().state == "playing"
+        second.close()
+        assert not hub.media_active
+    finally:
+        first.close()
+        second.close()
+
+
+def test_failed_native_thread_start_never_acquires_a_media_context(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.progress import ProgressHub
+    from carr_library.audio import playback
+    hub = ProgressHub()
+    player, devices = player_fixture(progress_hub=hub)
+    class Unstarted:
+        def __init__(self, **kwargs):
+            pass
+        def start(self):
+            raise RuntimeError("Synthetic thread allocation failure")
+        def is_alive(self):
+            return False
+    monkeypatch.setattr(playback, "threading", SimpleNamespace(
+        Thread=Unstarted, current_thread=threading.current_thread))
+    try:
+        with pytest.raises(RuntimeError, match="thread allocation"):
+            player.play(source(tmp_path / "media-thread-failure.wav"))
+        assert not devices and not hub.media_active
+    finally:
+        player.close()
+
+
+def test_default_player_does_not_capture_notification_reporter_as_media(tmp_path):
+    from carr_library.progress import ProgressHub
+    hub = ProgressHub()
+    reporter = hub.start("Notification output")
+    with reporter.bind():
+        player, _ = player_fixture()
+    try:
+        player.play(source(tmp_path / "notification-output.wav"))
+        wait(player, lambda status: status.state == "playing")
+        assert not hub.media_active
+    finally:
+        player.close()
+
+
+@pytest.mark.parametrize("when", ["opening", "closing"])
+def test_quarantined_native_handle_owns_media_until_its_actual_release(tmp_path, monkeypatch, when):
+    import gc
+    import carr_library.audio.playback as playback
+    from carr_library.progress import ProgressHub
+    api, retained, hub = SyntheticWinMM(), [], ProgressHub()
+    def position(handle, pointer, size):
+        value = ctypes.cast(pointer, ctypes.POINTER(_MMTIME)).contents
+        value.kind, value.time.value = 2, 0
+        return 0
+    monkeypatch.setattr(api, "waveOutGetPosition", position, raising=False)
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    player = PCMPlayer(_backend_factory=playback._WinMMBackend, progress_hub=hub)
+    if when == "opening":
+        monkeypatch.setattr(api, "waveOutGetDevCapsW", lambda *_: 6)
+        api.reset_error = 6
+    try:
+        player.play(source(tmp_path / "quarantined-media.wav"))
+        if when == "closing":
+            wait(player, lambda status: status.state == "playing")
+            assert hub.media_active
+            api.reset_error = 6
+            with pytest.raises(PlaybackError, match="did not release"):
+                player.stop()
+        else:
+            wait(player, lambda status: status.state == "error")
+        player._thread.join(3)
+        assert not player._thread.is_alive()
+        assert len(retained) == 1 and retained[0].handle.value
+        if when == "closing":
+            assert retained[0].buffers  # The driver still owns queued memory.
+        assert hub.media_active
+        with pytest.raises(PlaybackError, match="did not release"):
+            player.close()
+        player = None
+        gc.collect()
+        assert hub.media_active
+    finally:
+        # Only this synthetic driver is repaired/released. Production retains
+        # its quarantined handle and suppression until application restart.
+        api.reset_error = 0
+        for backend in retained:
+            backend.close()
+    assert not hub.media_active
+    assert all(not backend.handle.value for backend in retained)
+
+
+
+def test_live_pcm_input_preserves_split_frames_and_uses_existing_native_worker():
+    from carr_library.progress import ProgressHub
+    hub, received, devices = ProgressHub(), [], []
+
+    class Advancing(SyntheticDevice):
+        def submit(self, data):
+            received.append(data)
+            return super().submit(data)
+        def position(self):
+            self.advance()
+            return super().position()
+
+    def factory(info, identity):
+        value = Advancing(info, identity)
+        devices.append(value)
+        return value
+
+    player = PCMPlayer(buffer_ms=20, buffer_count=2, _backend_factory=factory, progress_hub=hub)
+    try:
+        player.start_monitor(sample_rate=8000, channels=2, max_frames=8000, device_id=0)
+        assert hub.media_active
+        raw = b"\x01\x00\x02\x00\x03\x00\x04\x00"
+        player.feed_pcm(raw[:1])
+        player.feed_pcm(raw[1:3])
+        player.feed_pcm(raw[3:])
+        player.finish_monitor()
+        assert b"".join(received) == raw
+        assert player.status().state == "completed"
+        assert player.status().position_frames == player.status().total_frames == 2
+        assert player.monitor_quiescent and not hub.media_active
+        assert devices[0].closed and len(devices[0].threads) == 1
+    finally:
+        player.close()
+
+
+def test_live_pcm_incomplete_frame_cannot_be_declared_complete():
+    player, devices = player_fixture(buffer_ms=20, buffer_count=2)
+    try:
+        player.start_monitor(sample_rate=8000, channels=2, max_frames=8000, device_id=0)
+        player.feed_pcm(b"\x01\x00\x02")
+        with pytest.raises(PlaybackError, match="inside a sample frame"):
+            player.finish_monitor()
+        with pytest.raises(PlaybackError, match="positioning"):
+            player.seek(0)
+    finally:
+        player.close()
+    assert player.monitor_quiescent and devices[0].closed
+
+
+def test_live_pcm_backpressure_is_bounded_and_stop_releases_the_same_output():
+    player, devices = player_fixture(buffer_ms=20, buffer_count=2)
+    try:
+        player.start_monitor(sample_rate=8000, channels=1, max_frames=8000, device_id=0)
+        started = time.monotonic()
+        with pytest.raises(PlaybackError, match="bounded live PCM queue"):
+            player.feed_pcm(b"\x01\x00" * 8000)
+        assert time.monotonic() - started < 5
+        assert player._live_pcm.queue.qsize() <= 2
+        assert devices[0].maximum_queued <= 2 * 160 * 2
+        player.stop()
+        assert player.monitor_quiescent and devices[0].closed
+    finally:
+        player.close()
+
+
+@pytest.mark.parametrize("when", ["opening", "closing"])
+def test_live_monitor_retains_actual_backend_owner_until_confirmed_close(monkeypatch, when):
+    import carr_library.audio.playback as playback
+    from carr_library.progress import ProgressHub
+    api, retained, hub = SyntheticWinMM(), [], ProgressHub()
+
+    def position(handle, pointer, size):
+        value = ctypes.cast(pointer, ctypes.POINTER(_MMTIME)).contents
+        value.kind, value.time.value = 2, 0
+        return 0
+
+    monkeypatch.setattr(api, "waveOutGetPosition", position, raising=False)
+    monkeypatch.setattr(playback, "_api", lambda: api)
+    monkeypatch.setattr(playback, "_UNRELEASED_DEVICES", retained)
+    player = PCMPlayer(_backend_factory=playback._WinMMBackend, progress_hub=hub)
+    if when == "opening":
+        monkeypatch.setattr(api, "waveOutGetDevCapsW", lambda *_: 6)
+        api.reset_error = 6
+    try:
+        if when == "opening":
+            with pytest.raises(PlaybackError):
+                player.start_monitor(sample_rate=8000, channels=1, max_frames=8000, device_id=0)
+        else:
+            player.start_monitor(sample_rate=8000, channels=1, max_frames=8000, device_id=0)
+            player.feed_pcm(b"\x01\x00" * 100)
+            wait(player, lambda status: status.buffered_bytes > 0)
+            api.reset_error = 6
+            with pytest.raises(PlaybackError, match="did not release"):
+                player.stop()
+        player._thread.join(3)
+        assert not player.monitor_quiescent and hub.media_active
+        assert len(retained) == 1 and retained[0].handle.value
+        with pytest.raises(PlaybackError):
+            player.confirm_monitor_shutdown()
+        assert not player.monitor_quiescent and hub.media_active
+        api.reset_error = 0
+        assert player.confirm_monitor_shutdown() is True
+        assert player.monitor_quiescent and not hub.media_active
+        assert not retained[0].handle.value
+    finally:
+        api.reset_error = 0
+        for backend in retained:
+            backend.close()

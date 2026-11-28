@@ -117,6 +117,11 @@ def catalog_profile(db, asset, mime, size):
         raise ValueError('Invalid original source size.')
     if size <= MAX_BYTES:
         return None
+    # Preserve the existing file-backed PDF allowance without reinterpreting
+    # historical extraction configurations as a new explicit source profile.
+    from ..catalog.streaming_pdf import valid_original_size
+    if mime == 'application/pdf' and valid_original_size(mime, size):
+        return None
     if mime not in ('text/plain', 'application/pdf') or size > MAX_ORIGINAL_BYTES:
         raise ValueError('The original exceeds its supported format-specific byte limit.')
     selected = None

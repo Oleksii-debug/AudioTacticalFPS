@@ -7,6 +7,7 @@ engines are selected explicitly by the user during local installation.
 from __future__ import annotations
 
 import base64
+import ctypes
 from dataclasses import dataclass
 import hashlib
 import inspect
@@ -15,8 +16,11 @@ import math
 import os
 from pathlib import Path
 import queue
+import struct
+import sys
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import tempfile
@@ -26,8 +30,7 @@ import wave
 
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
                              local_path, offline_environment, read_json)
-from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
-from .capture_process import start_owned_process, stop_owned_process
+from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, ROUTES, parse_inventory
 
 
 ADAPTER_VERSION = 'local-speech-2'
@@ -127,6 +130,50 @@ def _binary(path):
     return path
 
 
+def _windows_directory():
+    """Read the shared OS directory; environment variables grant no host authority."""
+    if os.name != 'nt':
+        raise EngineUnavailable('SAPI 5 requires Windows and installed local voices.')
+    try:
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+        read = kernel32.GetSystemWindowsDirectoryW
+        read.argtypes = [ctypes.POINTER(ctypes.c_wchar), ctypes.c_uint]
+        read.restype = ctypes.c_uint
+        buffer = ctypes.create_unicode_buffer(32768)
+        length = read(buffer, len(buffer))
+    except (AttributeError, OSError) as exc:
+        raise EngineUnavailable('The installed Windows directory is unavailable.') from exc
+    if not 0 < length < len(buffer):
+        raise EngineUnavailable('The installed Windows directory is unavailable.')
+    root = Path(buffer.value)
+    if not root.is_absolute():
+        raise EngineUnavailable('The installed Windows directory is not an absolute local path.')
+    root = local_path(root)
+    if not root.is_dir():
+        raise EngineUnavailable('The installed Windows directory is unavailable.')
+    return root
+
+
+def _system_powershell(path=None, *, architecture):
+    """Allow serviced hardlinks only at the exact OS compatibility-host path."""
+    if type(architecture) is not str or architecture not in ('32', '64'):
+        raise ValueError('Select the 32-bit or 64-bit SAPI compatibility architecture.')
+    root = _windows_directory()
+    folder = 'SysWOW64' if architecture == '32' else 'System32'
+    expected = root / folder / 'WindowsPowerShell' / 'v1.0' / 'powershell.exe'
+    candidate = expected if path is None else Path(path).absolute()
+    if candidate != expected:
+        raise EngineUnavailable('SAPI compatibility requires the exact installed Windows PowerShell host for its architecture.')
+    # local_path rejects network paths, every symlink/reparse ancestor and ADS.
+    # Windows servicing can hardlink the genuine executable into WinSxS; that
+    # host admission does not change the general local-asset helpers.
+    checked = local_path(candidate)
+    info = checked.lstat()
+    if checked != expected or not stat.S_ISREG(info.st_mode) or info.st_nlink < 1:
+        raise EngineUnavailable('The installed Windows PowerShell host is not a regular file.')
+    return checked
+
+
 def _output(path):
     path = local_path(path, must_exist=False)
     if path.suffix.lower() != '.wav' or not path.parent.is_dir():
@@ -166,17 +213,65 @@ def _wave_info(path, *, cancelled=lambda: False):
 
 def _publish(source, target, *, cancelled=lambda: False):
     """Same-filesystem atomic publication that cannot replace another file."""
-    from .jobs import publish_noreplace
+    from .jobs import RenderCancelled, publish_noreplace
     target = _output(target)
     _cancelled(cancelled)
     # The voice worker owns this private stage; moving it also avoids a
     # hardlink alias if the application exits before temporary cleanup.
-    publish_noreplace(source, target, cancelled=lambda: _cancelled(cancelled))
+    try:
+        publish_noreplace(source, target, cancelled=cancelled)
+    except RenderCancelled as exc:
+        raise InterruptedError('Speech operation cancelled before publication.') from exc
+
+
+def _start_process(command, **options):
+    if os.name == 'nt':
+        from .windows_process import WindowsJobProcess
+        return WindowsJobProcess(command, **options)
+    return subprocess.Popen(command, start_new_session=True, **options)
 
 
 def _stop(process):
-    """Shared synchronous owner; an exited leader can still own descendants."""
-    return stop_owned_process(process)
+    if os.name == 'nt':
+        # Reuse the current capture owner's exact job-accounting boundary.
+        # A terminated leader does not prove that descendants released PCM.
+        # Import only at call time; the POSIX branch below remains the target
+        # of recording_process's existing _stop_engine callback.
+        from .recording_process import _stop_owned
+        _stop_owned(process)
+        return
+    if getattr(process, '_carr_posix_quiescent', False):
+        return
+    # Every worker is started in its own session. The group can still own
+    # live descendants after its leader has exited; poll() alone is not a
+    # cleanup boundary for that group.
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        pass
+    try:
+        process.wait(timeout=.1)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (OSError, ProcessLookupError):
+        pass
+    if process.poll() is None:
+        process.kill()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    # Reuse the existing bounded exact-group proof. A leader exit alone does
+    # not release child-held streams, PCM or the caller's admission scope.
+    from ..ingest.worker import _posix_group_quiescent
+    deadline = time.monotonic() + 2
+    while not _posix_group_quiescent(process.pid):
+        if time.monotonic() >= deadline:
+            raise RuntimeError('The local engine process family has not confirmed shutdown.')
+        time.sleep(.02)
+    process._carr_posix_quiescent = True
 
 
 def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
@@ -191,15 +286,19 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
         if time.monotonic() - started >= timeout:
             raise TimeoutError('The local engine exceeded its selected per-segment time budget.')
 
-    # The native job accepts an explicitly read-only stdin handle. Keep its
-    # private source file and both output streams until family cleanup settles.
+    # Local workers must not create report or TLS-key files through inherited
+    # diagnostic settings. Copy explicit mappings as well; never change callers.
+    from .recording_process import native_audio_environment
+    environment = native_audio_environment(env)
+    # The child borrows an explicit read-only input handle. Keep its private
+    # source and both diagnostics until existing family settlement completes.
     with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
         input_path = Path(temporary) / 'stdin.bin'
         with input_path.open('xb') as captured:
             captured.write(data)
         with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
-            process = start_owned_process([str(item) for item in command], stdin_file=incoming,
-                                          stdout=outgoing, stderr=errors, env=env, cwd=cwd)
+            process = _start_process([str(item) for item in command], stdin=incoming, stdout=outgoing,
+                                     stderr=errors, shell=False, env=environment, cwd=cwd)
             try:
                 while True:
                     check()
@@ -227,7 +326,17 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
                 check()
                 return result
             finally:
-                _stop(process)
+                try:
+                    _stop(process)
+                except BaseException as error:
+                    # Native family settlement precedes closing these streams or
+                    # unwinding the caller's PCM/staging/admission scopes.
+                    from .cleanup import pending_cleanup, wait_for_cleanup
+                    pending = pending_cleanup(lambda: _stop(process),
+                        message='Local engine cleanup is pending; its staging and admission remain held.')
+                    wait_for_cleanup(pending)
+                    if not isinstance(error, Exception):
+                        raise
 
 
 _SAPI_SCRIPT = r'''
@@ -271,19 +380,23 @@ try {
 
 
 class SAPI5Engine:
+    """Explicit compatibility host; ordinary discovery uses native COM below."""
+    voice_controls = ('rate', 'volume')
+
     def __init__(self, powershell=None, *, engine_id='sapi5', timeout=300):
-        if powershell is None:
-            if os.name != 'nt':
-                raise EngineUnavailable('SAPI 5 requires Windows and installed local voices.')
-            powershell = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
-        self.binary = _binary(powershell)
+        if engine_id not in ('sapi5', 'sapi5-32'):
+            raise ValueError('Choose a supported SAPI compatibility engine identity.')
+        self._powershell_architecture = '32' if engine_id == 'sapi5-32' else '64'
+        self.binary = _system_powershell(powershell, architecture=self._powershell_architecture)
         self.id = engine_id
         self.timeout = _timeout(timeout)
         self._records = {}
         self._default = None
 
     def _call(self, request, *, cancelled=lambda: False):
-        command = [self.binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand',
+        _cancelled(cancelled)
+        binary = _system_powershell(self.binary, architecture=self._powershell_architecture)
+        command = [binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand',
                    base64.b64encode(_SAPI_SCRIPT.encode('utf-16-le')).decode('ascii')]
         return _run(command, data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                     cancelled=cancelled, timeout=self.timeout, env=offline_environment(),
@@ -322,7 +435,7 @@ class SAPI5Engine:
                     raise EngineUnavailable('SAPI 5 returned ambiguous default voices.')
                 default = key
             voices.append(Voice(key, row['name'], (row['language'],), self.id,
-                                revision=row['version']))
+                                controls=self.voice_controls, revision=row['version']))
         self._records, self._default = records, default
         return tuple(voices)
 
@@ -343,8 +456,12 @@ class SAPI5Engine:
                 'version': row['version'], 'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
-                   cancelled=lambda: False):
+                   punctuation=False, cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
+        if type(punctuation) is not bool:
+            raise ValueError('Punctuation reading must be boolean.')
+        if punctuation and 'punctuation' not in self.voice_controls:
+            raise EngineUnavailable('This compatibility voice has no punctuation control.')
         if pitch != 0:
             raise EngineUnavailable('This SAPI 5 adapter has no native pitch control; use an audio effect.')
         if rate != int(rate):
@@ -354,9 +471,11 @@ class SAPI5Engine:
             raise EngineUnavailable('The selected SAPI 5 voice does not advertise this language; select a matching voice.')
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
-            result = self._call({'operation': 'speak', 'voice': row['name'], 'voice_id': row['id'], 'text': text,
-                                 'output': str(temporary), 'rate': int(rate),
-                                 'volume': round(volume * 100)}, cancelled=cancelled)
+            request = {'operation': 'speak', 'voice': row['name'], 'voice_id': row['id'], 'text': text,
+                       'output': str(temporary), 'rate': int(rate), 'volume': round(volume * 100)}
+            if punctuation:
+                request['punctuation'] = True
+            result = self._call(request, cancelled=cancelled)
             response = _sapi_json(result)
             if (not isinstance(response, dict) or set(response) != {'complete', 'voice_id'}
                     or response.get('complete') is not True or response.get('voice_id') != row['id']):
@@ -368,11 +487,138 @@ class SAPI5Engine:
         return target
 
 
+def _native_com_version():
+    # Metadata lookup is passive: COM is imported only by the isolated worker.
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        actual = version('pywin32')
+    except PackageNotFoundError:
+        raise EngineUnavailable('Native SAPI needs the packaged pywin32 312 Windows dependency.') from None
+    if actual != '312':
+        raise EngineUnavailable('Native SAPI requires the reviewed pywin32 312 dependency.')
+    return actual
+
+
+class NativeSAPI5Engine(SAPI5Engine):
+    """Current SAPI voice API through one fixed, owned native COM worker.
+
+    System.Speech VoiceInfo.Id is the registry-token leaf, not the full COM
+    token. The worker returns that exact leaf, keeping existing sapi5 hashes.
+    A full token/name pair is separately rechecked on every rendering request.
+    """
+    voice_controls = ('rate', 'volume', 'punctuation')
+    protocol = 'carr-sapi-native/1'
+
+    def __init__(self, *, timeout=300):
+        if os.name != 'nt':
+            raise EngineUnavailable('Native SAPI 5 requires Windows and installed local voices.')
+        self.binary = _binary(Path(sys.executable).resolve(strict=True))
+        self.id, self.timeout = 'sapi5', _timeout(timeout)
+        self._records, self._default = {}, None
+        self.architecture = str(struct.calcsize('P') * 8)
+
+    def cache_identity(self, voice, *, cancelled=lambda: False):
+        identity = super().cache_identity(voice, cancelled=cancelled)
+        row = self._record(voice, cancelled=cancelled)
+        helper = Path(__file__).with_name('sapi_native_worker.py')
+        return {**identity, 'native_protocol': self.protocol, 'native_architecture': self.architecture,
+                'native_worker_sha256': digest_file(helper, cancelled=cancelled),
+                'com_client': 'pywin32', 'com_client_version': _native_com_version(),
+                'native_token_sha256': hashlib.sha256(row['token'].encode('utf-8')).hexdigest()}
+
+    def _call(self, request, *, cancelled=lambda: False):
+        from .jobs import file_identity, regular_file, verified_reader
+        _cancelled(cancelled)
+        client_version = _native_com_version()
+        parent = Path(request['output']).parent if request['operation'] == 'speak' else None
+        helper = _binary(Path(__file__).with_name('sapi_native_worker.py'))
+        helper_identity = file_identity(regular_file(helper))
+        with tempfile.TemporaryDirectory(prefix='.native-sapi-', dir=parent) as temporary:
+            temporary = Path(temporary).resolve()
+            source, reply, pcm = (temporary / name for name in ('request.json', 'reply.json', 'speech.wav'))
+            if request['operation'] == 'voices':
+                payload = {'version': 1, 'operation': 'voices'}
+            elif request['operation'] == 'speak':
+                rows = [row for row in self._records.values() if row['id'] == request['voice_id']]
+                if len(rows) != 1:
+                    raise EngineUnavailable('Refresh and select an unambiguous installed SAPI voice.')
+                row = rows[0]
+                payload = dict(version=1, operation='render', token=row['token'], id=row['id'],
+                               name=row['name'], text=request['text'], output=str(pcm),
+                               rate=request['rate'], volume=request['volume'],
+                               punctuation=request.get('punctuation', False))
+            else:
+                raise ValueError('Unsupported native SAPI operation.')
+            raw = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
+            if len(raw) > 128_000:
+                raise ValueError('The native SAPI request exceeds its byte budget.')
+            with source.open('xb') as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            command = ([self.binary, '--carr-sapi-native-worker', source, reply]
+                       if getattr(sys, 'frozen', False) else
+                       [self.binary, '-I', '-B', '-X', 'utf8', helper, source, reply])
+            failure = None
+            with verified_reader(helper, expected_identity=helper_identity):
+                try:
+                    _run(command, cancelled=cancelled, timeout=min(self.timeout, 30) if parent is None else self.timeout,
+                         env=offline_environment(), cwd=temporary, output=pcm if parent is not None else reply)
+                except EngineUnavailable as exc:
+                    failure = exc
+                _cancelled(cancelled)
+                try:
+                    info = regular_file(reply)
+                except OSError:
+                    if failure is not None:
+                        raise failure
+                    raise EngineUnavailable('Native SAPI did not return a response.') from None
+                if not 0 < info.st_size <= 2_000_000:
+                    raise EngineUnavailable('Native SAPI returned an oversized or empty response.')
+                with verified_reader(reply, expected_identity=file_identity(info)) as stream:
+                    result = _sapi_json(stream.read(2_000_001))
+            if (not isinstance(result, dict) or type(result.get('version')) is not int or result['version'] != 1):
+                raise EngineUnavailable('Native SAPI returned an invalid protocol response.')
+            if failure is not None or result.get('status') == 'failed':
+                phases = {'validating-request', 'loading-com-client', 'creating-speaker', 'enumerating-voices',
+                          'selecting-voice', 'creating-audio-stream', 'opening-audio-stream',
+                          'synthesizing', 'closing-audio-stream'}
+                phase = result.get('phase')
+                phase = phase if phase in phases else 'native operation'
+                code = result.get('hresult')
+                diagnostic = f' (HRESULT 0x{code:08X})' if type(code) is int and 0 <= code <= 0xffffffff else ''
+                raise EngineUnavailable('Native SAPI failed during ' + phase + diagnostic + '.') from None
+            identity = {'version': 1, 'architecture': self.architecture, 'adapter': 'native-pywin32',
+                        'client_version': client_version}
+            if any(result.get(key) != value for key, value in identity.items()):
+                raise EngineUnavailable('Native SAPI replied from a different host or COM client.')
+            if parent is None:
+                if set(result) != set(identity) | {'voices'} or not isinstance(result['voices'], list):
+                    raise EngineUnavailable('Native SAPI returned an invalid voice inventory.')
+                for row in result['voices']:
+                    if (not isinstance(row, dict) or set(row) != {'id', 'token', 'name', 'language', 'version', 'default'}
+                            or not isinstance(row['token'], str) or not 1 <= len(row['token']) <= 4096
+                            or any(ord(char) < 32 for char in row['token'])
+                            or row['token'].rsplit('\\', 1)[-1] != row['id']):
+                        raise EngineUnavailable('Native SAPI returned an invalid token binding.')
+                return json.dumps(result['voices'], ensure_ascii=False, allow_nan=False).encode('utf-8')
+            if (set(result) != set(identity) | {'status', 'token', 'id', 'name'}
+                    or result['status'] != 'rendered'
+                    or any(result[key] != payload[key] for key in ('token', 'id', 'name'))):
+                raise EngineUnavailable('Native SAPI did not confirm the selected installed voice.')
+            _wave_info(pcm, cancelled=cancelled)
+            _publish(pcm, request['output'], cancelled=cancelled)
+            return json.dumps({'complete': True, 'voice_id': payload['id']}).encode('utf-8')
+
+
 class ESpeakEngine:
-    """Optional installed eSpeak NG CLI; text is UTF-8 stdin, without SSML."""
+    """Optional installed eSpeak/eSpeak NG CLI; literal UTF-8 stdin."""
     id = 'espeak-ng'
 
-    def __init__(self, executable, *, timeout=300):
+    def __init__(self, executable, *, timeout=300, engine_id='espeak-ng'):
+        if engine_id not in ('espeak-ng', 'espeak'):
+            raise ValueError('Choose an installed eSpeak or eSpeak NG engine.')
+        self.id = engine_id
         self.binary, self.timeout = _binary(executable), _timeout(timeout)
         self._voices = {}
 
@@ -390,7 +636,8 @@ class ESpeakEngine:
             if key in voices:
                 continue
             record = Voice(key, name.replace('_', ' '), (language,), self.id,
-                           controls=('rate', 'pitch', 'volume'), license='Installed eSpeak NG; GPL-3.0-or-later')
+                           controls=('rate', 'pitch', 'volume', 'punctuation'),
+                           license='Installed eSpeak; engine and voice-specific terms apply')
             voices[key] = record
         _cancelled(cancelled)
         self._voices = voices
@@ -408,8 +655,10 @@ class ESpeakEngine:
                 'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
-                   cancelled=lambda: False):
+                   punctuation=False, cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
+        if type(punctuation) is not bool:
+            raise ValueError('Punctuation reading must be boolean.')
         self.cache_identity(voice, cancelled=cancelled)
         if language.lower().replace('_', '-').split('-')[0] not in {
                 value.lower().replace('_', '-').split('-')[0] for value in self._voices[voice].languages}:
@@ -420,6 +669,8 @@ class ESpeakEngine:
             command = [self.binary, '-v', voice.split(':', 1)[1], '-s', str(round(175 * 2 ** (rate / 10))),
                        '-p', str(round(50 + pitch * 3)), '-a', str(round(100 * volume)),
                        '-b', '1', '-w', str(temporary), '--stdin']
+            if punctuation:
+                command.append('--punct')
             _run(command, data=text.encode('utf-8'), timeout=self.timeout,
                  cancelled=cancelled, env=offline_environment(), output=temporary)
             _wave_info(temporary, cancelled=cancelled)
@@ -580,6 +831,8 @@ class DordiaiVoicesEngine:
             raise ModelManifestError('Unsupported dordiai-voices worker protocol.')
         self.binary = _binary(self.manifest.asset(settings.get('python', 'python/python.exe')))
         self.worker = self.manifest.asset(settings.get('worker', 'nvda_worker.py'))
+        if self.worker.name != 'nvda_worker.py':
+            raise ModelManifestError('Dordiai discovery and rendering require the same fixed nvda_worker.py.')
         self.catalog_path = self.manifest.asset(settings.get('catalog', 'models/voices/catalog.json'))
         self.runtime_root = self.worker.parent
         self.models = local_path(self.runtime_root / 'models')
@@ -593,8 +846,9 @@ class DordiaiVoicesEngine:
         self._profiles = {}
         self._voice_languages = {}
         self._languages = ()
+        self._language_records = ()
 
-    def voices(self, *, cancelled=lambda: False):
+    def _discover(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
         self.manifest.verify(cancelled=cancelled, require_complete=True)
         bridge = Path(__file__).with_name('dordiai_discovery.py')
@@ -603,12 +857,9 @@ class DordiaiVoicesEngine:
         raw = _run(command, cancelled=cancelled, timeout=min(self.timeout, 30),
                    env=offline_environment(), cwd=self.runtime_root)
         try:
-            discovered = parse_discovery(raw)
+            discovered, statuses = parse_inventory(raw)
         except (ValueError, UnicodeError) as exc:
             raise ModelManifestError('Invalid installed dordiai-voices discovery response.') from exc
-        if not discovered:
-            raise EngineUnavailable('No installed dordiai-voices profile has compatible language resources. '
-                                    'Install and verify the required engine and voice packs first.')
         rows = []
         records, voice_languages = {}, {}
         for key, name, language_codes in discovered:
@@ -620,8 +871,21 @@ class DordiaiVoicesEngine:
                               revision=self.manifest.revision))
         self.manifest.verify(cancelled=cancelled, require_complete=True)
         self._profiles, self._voice_languages = records, voice_languages
+        self._language_records = statuses
         self._languages = tuple(dict.fromkeys(code for row in rows for code in row.languages))
         return tuple(rows)
+
+    def voices(self, *, cancelled=lambda: False):
+        rows = self._discover(cancelled=cancelled)
+        if not rows:
+            raise EngineUnavailable('No installed dordiai-voices profile has compatible language resources. '
+                                    'Install and verify the required engine and voice packs first.')
+        return rows
+
+    def language_statuses(self, *, cancelled=lambda: False):
+        """Current structural resources and routes; never a speech-quality claim."""
+        self._discover(cancelled=cancelled)
+        return tuple(dict(row) for row in self._language_records)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         _cancelled(cancelled)
@@ -630,17 +894,26 @@ class DordiaiVoicesEngine:
         if voice not in self._profiles:
             raise EngineUnavailable('Choose an enabled profile from the installed dordiai-voices catalogue.')
         self.manifest.verify(require_complete=True, cancelled=cancelled)
+        routes = {row['code']: row['route'] for row in self._language_records
+                  if row['resources_present'] and row['code'] in self._voice_languages[voice]}
+        if set(routes) != set(self._voice_languages[voice]) or any(route not in ROUTES for route in routes.values()):
+            raise EngineUnavailable('The selected voice has no current verified language routes.')
         return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION, 'voice': voice,
-                'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL}
+                'protocol': 'nvda-worker-jsonl-pcm24k-v1', 'discovery': DISCOVERY_PROTOCOL,
+                'language_routes': routes}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
         self.cache_identity(voice, cancelled=cancelled)
-        code = language.lower().replace('_', '-').split('-')[0]
+        code = language.lower().replace('_', '-')
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
                                     'for the selected language.')
+        selected = next((row for row in self._language_records if row['code'] == code), None)
+        if selected is None or not selected['resources_present'] or selected['route'] not in ROUTES:
+            raise EngineUnavailable('The selected language has no current verified installed route.')
+        route = selected['route']
         self.manifest.verify(cancelled=cancelled, require_complete=True)
         target = _output(output)
         # Arguments are the versioned installed worker's fixed interface, not a
@@ -653,16 +926,18 @@ class DordiaiVoicesEngine:
         request = {'mode': 'reference', 'profile': self._profiles[voice], 'language': code,
                    'text': text, 'speed': 2 ** (rate / 10), 'stream': True,
                    'controls': {'pitch': round(50 + pitch * 3), 'timbre': 50, 'volume': round(volume * 100)},
-                   'numberLanguage': 'auto', 'character': False, 'nativeProfile': code in {'en', 'ru'},
-                   'nativeEnglish': False}
-        if code in {'sk', 'pl', 'de', 'fr', 'da', 'it', 'es'}:
-            request['nativeLocale'] = True
-        elif code not in {'uk', 'en', 'ru'}:
-            request.update(wideLocale=True, reportLoading=True)
+                   'numberLanguage': 'auto', 'character': False,
+                   'nativeProfile': route == 'native_profile',
+                   'nativeLocale': route == 'native_locale', 'wideLocale': route == 'wide',
+                   'reportLoading': True, 'nativeEnglish': False}
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
             self._stream(command, request, temporary, cancelled)
             _wave_info(temporary, cancelled=cancelled)
+            # The real worker may have run while reviewed assets changed.
+            # Bind returned PCM to the exact admitted manifest before release
+            # to Studio's completed-speech cache or a reader's output path.
+            self.manifest.verify(cancelled=cancelled, require_complete=True)
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
             _publish(temporary, target, cancelled=cancelled)
@@ -676,74 +951,71 @@ class DordiaiVoicesEngine:
         write_errors = queue.Queue(maxsize=1)
         finished = threading.Event()
         with tempfile.TemporaryFile() as errors:
-            process = start_owned_process([str(item) for item in command], stdin_pipe=True,
-                stdout=subprocess.PIPE, stderr=errors,
-                cwd=getattr(self, 'runtime_root', self.manifest.root), env=offline_environment())
-            reader = writer = None
-            try:
-                def read_replies():
-                    try:
-                        while not finished.is_set():
-                            line = process.stdout.readline(4 * 1024 * 1024 + 1)
-                            if not line:
-                                item = EngineUnavailable('dordiai-voices closed its response stream.')
-                            elif len(line) > 4 * 1024 * 1024:
-                                item = ValueError('dordiai-voices response exceeded its byte budget.')
-                            else:
-                                try:
-                                    item = json.loads(line, object_pairs_hook=_unique_object)
-                                except (ValueError, UnicodeError):
-                                    item = ValueError('dordiai-voices returned invalid JSON.')
-                            while not finished.is_set():
-                                try:
-                                    replies.put(item, timeout=.1)
-                                    break
-                                except queue.Full:
-                                    continue
-                            if isinstance(item, Exception):
-                                break
-                    except (OSError, ValueError):
-                        if not finished.is_set():
-                            try:
-                                replies.put_nowait(EngineUnavailable('dordiai-voices response stream failed.'))
-                            except queue.Full:
-                                pass
-                reader = None
-                def write_requests():
+            def read_replies():
+                try:
                     while not finished.is_set():
-                        try:
-                            data = outgoing.get(timeout=.05)
-                        except queue.Empty:
-                            continue
-                        try:
-                            process.stdin.write(data)
-                            process.stdin.flush()
-                        except (OSError, ValueError):
+                        line = process.stdout.readline(4 * 1024 * 1024 + 1)
+                        if not line:
+                            item = EngineUnavailable('dordiai-voices closed its response stream.')
+                        elif len(line) > 4 * 1024 * 1024:
+                            item = ValueError('dordiai-voices response exceeded its byte budget.')
+                        else:
                             try:
-                                write_errors.put_nowait(EngineUnavailable('dordiai-voices request stream failed.'))
+                                item = json.loads(line, object_pairs_hook=_unique_object)
+                            except (ValueError, UnicodeError):
+                                item = ValueError('dordiai-voices returned invalid JSON.')
+                        while not finished.is_set():
+                            try:
+                                replies.put(item, timeout=.1)
+                                break
                             except queue.Full:
-                                pass
-                            return
-                writer = None
-                def send(value):
-                    data = (json.dumps(value, ensure_ascii=True) + '\n').encode('ascii')
-                    if len(data) > 128 * 1024:
-                        raise ValueError('dordiai-voices request exceeds its byte budget.')
+                                continue
+                        if isinstance(item, Exception):
+                            break
+                except (OSError, ValueError):
+                    if not finished.is_set():
+                        try:
+                            replies.put_nowait(EngineUnavailable('dordiai-voices response stream failed.'))
+                        except queue.Full:
+                            pass
+            reader = threading.Thread(target=read_replies, daemon=True, name='dordiai-voices PCM reader')
+            def write_requests():
+                while not finished.is_set():
                     try:
-                        outgoing.put_nowait(data)
-                    except queue.Full as exc:
-                        raise EngineUnavailable('dordiai-voices is not consuming bounded requests.') from exc
-                started = time.monotonic()
-                total = 0
-                def checked_reply():
-                    _cancelled(cancelled)
-                    if time.monotonic() - started > self.timeout:
-                        raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
-                    if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
-                        raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
-                reader = threading.Thread(target=read_replies, daemon=True, name='dordiai-voices PCM reader')
+                        data = outgoing.get(timeout=.05)
+                    except queue.Empty:
+                        continue
+                    try:
+                        process.stdin.write(data)
+                        process.stdin.flush()
+                    except (OSError, ValueError):
+                        try:
+                            write_errors.put_nowait(EngineUnavailable('dordiai-voices request stream failed.'))
+                        except queue.Full:
+                            pass
+                        return
+            writer = threading.Thread(target=write_requests, daemon=True, name='dordiai-voices request writer')
+            def send(value):
+                data = (json.dumps(value, ensure_ascii=True) + '\n').encode('ascii')
+                if len(data) > 128 * 1024:
+                    raise ValueError('dordiai-voices request exceeds its byte budget.')
+                try:
+                    outgoing.put_nowait(data)
+                except queue.Full as exc:
+                    raise EngineUnavailable('dordiai-voices is not consuming bounded requests.') from exc
+            process = _start_process(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors,
+                                     cwd=getattr(self, 'runtime_root', self.manifest.root),
+                                     env=offline_environment(), shell=False)
+            started = time.monotonic()
+            total = 0
+            def checked_reply():
+                _cancelled(cancelled)
+                if time.monotonic() - started >= self.timeout:
+                    raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                    raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+            try:
                 reader.start()
-                writer = threading.Thread(target=write_requests, daemon=True, name='dordiai-voices request writer')
                 writer.start()
                 send(request)
                 with wave.open(str(target), 'wb') as audio:
@@ -772,8 +1044,8 @@ class DordiaiVoicesEngine:
                             row = replies.get(timeout=.05)
                         except queue.Empty:
                             continue
-                        # The bounded queue wait can cross cancellation or the
-                        # deadline before a one-shot PCM/completion response.
+                        # Queue waits and final PCM writes can cross the deadline
+                        # or cancellation boundary before a one-shot completion.
                         checked_reply()
                         if isinstance(row, Exception):
                             raise row
@@ -812,16 +1084,70 @@ class DordiaiVoicesEngine:
                     raise ValueError('dordiai-voices produced no audio.')
             finally:
                 finished.set()
-                try:
+
+                def settle_stream():
                     _stop(process)
-                finally:
-                    # Thread construction/start can fail after native admission.
-                    # Stop the actual family before touching either pipe.
-                    for thread, pipe in ((writer, process.stdin), (reader, process.stdout)):
-                        if thread is not None and thread.ident is not None:
-                            thread.join(timeout=1)
-                        if pipe is not None and (thread is None or not thread.is_alive()):
-                            pipe.close()
+                    if writer.ident is not None:
+                        writer.join(timeout=1)
+                    if reader.ident is not None:
+                        reader.join(timeout=1)
+                    if writer.is_alive() or reader.is_alive():
+                        raise RuntimeError('Dordiai I/O threads have not confirmed shutdown.')
+                    if process.stdin:
+                        process.stdin.close()
+                    if process.stdout:
+                        process.stdout.close()
+
+                try:
+                    settle_stream()
+                except BaseException as error:
+                    # Retain native streams, staged PCM and the caller's
+                    # admission until both the process family and its I/O
+                    # threads settle through the same existing cleanup owner.
+                    from .cleanup import pending_cleanup, wait_for_cleanup
+                    pending = pending_cleanup(settle_stream,
+                        message='Dordiai cleanup is pending; its staging and admission remain held.')
+                    wait_for_cleanup(pending)
+                    if not isinstance(error, Exception):
+                        raise
+
+
+class _LazySAPI32Engine:
+    """Resolve an explicitly selected saved 32-bit voice without eager discovery."""
+    id = 'sapi5-32'
+
+    def __init__(self):
+        self._adapter = None
+
+    def _selected(self, voice):
+        if not isinstance(voice, str) or re.fullmatch(r'sapi5-32:(?:[0-9a-f]{24}|default)', voice) is None:
+            raise EngineUnavailable('Choose an exact saved 32-bit SAPI voice identifier.')
+        if self._adapter is None:
+            self._adapter = SAPI5Engine(engine_id=self.id)
+        return self._adapter
+
+    def voices(self, *, cancelled=lambda: False):
+        _cancelled(cancelled)
+        return () if self._adapter is None else self._adapter.voices(cancelled=cancelled)
+
+    def selected_voice(self, voice, *, cancelled=lambda: False):
+        _cancelled(cancelled)
+        adapter = self._selected(voice)
+        rows = adapter.voices(cancelled=cancelled)
+        requested = adapter._default if voice == self.id + ':default' else voice
+        selected = next((row for row in rows if row.id == requested), None)
+        if selected is None:
+            raise EngineUnavailable('The exact selected 32-bit SAPI voice is unavailable. No substitute was used.')
+        return selected
+
+    def cache_identity(self, voice, *, cancelled=lambda: False):
+        _cancelled(cancelled)
+        return self._selected(voice).cache_identity(voice, cancelled=cancelled)
+
+    def synthesize(self, text, output, *, voice, cancelled=lambda: False, **settings):
+        _cancelled(cancelled)
+        return self._selected(voice).synthesize(text, output, voice=voice,
+                                                cancelled=cancelled, **settings)
 
 
 class VoiceRegistry:
@@ -863,32 +1189,64 @@ class VoiceRegistry:
             raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
         return self.engines[key]
 
+    def selected_voice(self, voice, *, cancelled=lambda: False):
+        """Ordinary catalogues stay passive for unselected compatibility hosts."""
+        selected = next((row for row in self.voices(cancelled=cancelled) if row.id == voice), None)
+        if selected is None:
+            engine = self._engine(voice)
+            if isinstance(engine, _LazySAPI32Engine):
+                selected = engine.selected_voice(voice, cancelled=cancelled)
+                self._voices = None
+        return selected
+
     def cache_identity(self, voice, *, cancelled=lambda: False):
-        return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
+        engine = self._engine(voice)
+        value = _invoke(engine.cache_identity, voice, cancelled=cancelled)
+        if isinstance(engine, _LazySAPI32Engine):
+            self._voices = None
+        return value
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
-                   cancelled=lambda: False):
+                   punctuation=False, cancelled=lambda: False):
         _cancelled(cancelled)
         _request(text, language, rate, pitch, volume)
+        if type(punctuation) is not bool:
+            raise ValueError('Punctuation reading must be boolean.')
+        options = {}
+        if punctuation:
+            selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+            if selected is None or 'punctuation' not in selected.controls:
+                raise EngineUnavailable('The selected local voice does not support punctuation reading.')
+            options['punctuation'] = True
         return self._engine(voice).synthesize(text, output, voice=voice, language=language, rate=rate,
-                                             pitch=pitch, volume=volume, cancelled=cancelled)
+                                             pitch=pitch, volume=volume, cancelled=cancelled, **options)
 
 
-def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_manifest=None, ffmpeg=None):
+def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_manifest=None, ffmpeg=None,
+                     include_powershell=False):
+    if type(include_powershell) is not bool:
+        raise ValueError('PowerShell compatibility discovery requires an explicit boolean choice.')
     engines, notices = [], []
     if os.name == 'nt':
-        root = Path(os.environ.get('SystemRoot', r'C:\Windows'))
-        for identity, directory in (('sapi5', 'System32'), ('sapi5-32', 'SysWOW64')):
-            binary = root / directory / 'WindowsPowerShell/v1.0/powershell.exe'
+        engines.append(NativeSAPI5Engine())
+        if include_powershell:
+            # Preserve explicit 32-bit-only compatibility without silently
+            # replacing the native sapi5 owner or rebinding saved voice IDs.
+            binary = _windows_directory() / 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe'
             if binary.is_file():
-                engines.append(SAPI5Engine(binary, engine_id=identity))
+                engines.append(SAPI5Engine(binary, engine_id='sapi5-32'))
+        else:
+            engines.append(_LazySAPI32Engine())
     else:
         notices.append({'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'})
     espeak = shutil.which('espeak-ng')
+    espeak_id = 'espeak-ng'
+    if not espeak:
+        espeak, espeak_id = shutil.which('espeak'), 'espeak'
     if espeak:
-        engines.append(ESpeakEngine(Path(espeak).resolve()))
+        engines.append(ESpeakEngine(Path(espeak).resolve(), engine_id=espeak_id))
     else:
-        notices.append({'engine': 'espeak-ng', 'available': False, 'reason': 'eSpeak NG is not installed.'})
+        notices.append({'engine': 'espeak-ng', 'available': False, 'reason': 'eSpeak NG/eSpeak is not installed.'})
     selected_ffmpeg = ffmpeg or shutil.which('ffmpeg')
     if selected_ffmpeg:
         engines.append(FliteEngine(Path(selected_ffmpeg).resolve()))

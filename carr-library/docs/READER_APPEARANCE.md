@@ -17,8 +17,8 @@ but the current OS font is used until the user chooses an installed one.
 Windows high contrast takes priority over saved colours. An unsuccessful
 high-contrast query also keeps system colours. Preferences do not disable
 keyboard focus, native text selection, Tab navigation or the existing playback
-controls. The source reader retains its ten playback controls; appearance is
-an additional named control.
+controls. The source reader retains its original playback controls, independent tempo/pitch
+settings and selected-reader assistant action. Appearance and pacing add named controls.
 
 ## One existing state and backup path
 
@@ -62,8 +62,8 @@ unavailable. Required source and installed-wheel suites:
   cleanup.
 - Existing `tests/ui/test_narration_editor.py` and
   `tests/ui/test_live_reading.py`: unchanged editor persistence and live
-  reader ownership. The narration stand-in now declares the two actual native
-  appearance lifecycle events; source/text assertions remain intact.
+  reader ownership. The narration stand-in declares the two actual native appearance lifecycle
+  events; source/text assertions and the preparation action remain intact.
 
 The installed native gate is
 `python -I -B -X utf8 scripts/windows_reader_appearance_smoke.py --native`.
@@ -103,8 +103,10 @@ exclusion. The same installed native appearance probe now also starts the
 actual pacing timer, pauses it, navigates groups and closes through the real
 current editor. These additions remain NOT_RUN until actual execution.
 
-Semantic speech preparation is a separate requested behavior and is not
-claimed complete by the appearance/pacing checkpoint.
+Explicit spelling and number/date/unit/symbol preparation remains in the current
+source-bound reading preparation workflow. This port preserves its selected
+Hunspell/normalization runtime, review/apply controls and provenance; it does not
+replace that runtime with the owner's alternate spelling implementation.
 
 ## Primary API references
 
@@ -116,3 +118,12 @@ claimed complete by the appearance/pacing checkpoint.
   https://docs.wxpython.org/wx.FontData.html
 - Windows high-contrast setting:
   https://learn.microsoft.com/en-us/windows/win32/winauto/high-contrast-parameter
+
+## Reconciliation identity
+
+The four appearance/pacing modules and their selected tests are ported from owner
+`f8d5f85619b61fb52df24c7eb2f5dd4d1febc18f`. Shared reader hooks are composed
+onto the existing candidate; its audio admission, progress, exact source cursors,
+independent playback settings, explicit preparation and assistant actions remain.
+The appearance fixture contains only the selected native-control test seams; no
+alternate spelling package is required. Source review is not runtime acceptance.

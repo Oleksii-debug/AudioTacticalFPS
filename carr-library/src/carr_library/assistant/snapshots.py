@@ -9,11 +9,10 @@ from pathlib import Path
 import re
 import stat
 
-from .state import read_bytes, regular
-from .validation import validate_state_document, decode_state_json
 from ..backup_files import optional_present
-from .templates import (is_template_path, template_paths, validate_saved_template,
-                        MAX_TEMPLATE_BYTES)
+from .state import read_bytes, regular
+from .validation import decode_state_json, validate_state_document
+from . import templates as _templates
 
 
 DIRECTORY = 'state/assistant'
@@ -21,12 +20,13 @@ MAX_JOBS = 1000
 MAX_JOB_BYTES = 64 * 1024 * 1024
 MAX_CONTROL_BYTES = 1024
 MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024
+MAX_TOTAL_SNAPSHOT_BYTES = MAX_SNAPSHOT_BYTES + _templates.MAX_COLLECTION_BYTES
 _DOCUMENT = re.compile(r'([0-9a-f]{32})(\.control)?\.json')
 _TRANSIENT = re.compile(r'(?:\.state\.lock|[0-9a-f]{32}\.lock|\.[0-9a-f]{32}(?:\.control)?\.json\.[0-9a-f]{32}\.tmp)')
 
 
 def is_state_path(relative):
-    return (is_template_path(relative) or
+    return (_templates.is_state_path(relative) or
             isinstance(relative, str) and relative.startswith(DIRECTORY + '/')
             and _DOCUMENT.fullmatch(relative[len(DIRECTORY) + 1:]) is not None)
 
@@ -34,8 +34,8 @@ def is_state_path(relative):
 def state_limit(relative):
     if not is_state_path(relative):
         raise ValueError('Unsupported assistant backup sidecar.')
-    if is_template_path(relative):
-        return MAX_TEMPLATE_BYTES
+    if _templates.is_state_path(relative):
+        return _templates.MAX_TEMPLATE_BYTES
     return MAX_CONTROL_BYTES if relative.endswith('.control.json') else MAX_JOB_BYTES
 
 
@@ -65,7 +65,7 @@ def state_paths(root, *, cancelled=lambda: False):
                 raise ValueError('Assistant checkpoint directory exceeds its entry budget.')
             if path.name == 'templates':
                 _directory(path)
-                paths.extend(template_paths(root, cancelled=cancelled))
+                paths.extend(_templates.state_paths(root, cancelled=cancelled))
                 continue
             # A disposable-looking name never permits following a link or
             # ignoring a directory inside this private namespace.
@@ -130,7 +130,10 @@ def validate_sources(db, record):
         if result is None:
             continue
         tool = step['tool']
-        if tool == 'library.create':
+        if tool in ('topic.list', 'topic.create', 'topic.export'):
+            from .topic_tools import validate_sources as validate_topic_sources
+            validate_topic_sources(db, workspace, tool, result)
+        elif tool == 'library.create':
             if result.get('workspace') != workspace or workspace is None:
                 raise ValueError('Created-library result disagrees with its checkpoint.')
         elif tool == 'library.list':
@@ -209,14 +212,22 @@ def validate_sources(db, record):
 def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Validate one document at a time; return no external file capabilities."""
     root = Path(root)
+    template_names = set()
     for path in state_paths(root, cancelled=cancelled):
         relative = path.relative_to(root).as_posix()
         raw = read_bytes(path, maximum=state_limit(relative))
-        if is_template_path(relative):
-            validate_saved_template(relative, decode_state_json(raw))
+        if _templates.is_state_path(relative):
+            value = _templates.validate_saved_template(relative, decode_state_json(raw))
+            if value.name.casefold() in template_names:
+                raise ValueError('Saved workflow templates must have distinct names.')
+            template_names.add(value.name.casefold())
             continue
         value = validate_state_document(path.name, raw)
         if not path.name.endswith('.control.json'):
             validate_sources(db, value)
-            from .transcription import validate_retained
-            validate_retained(root, value, cancelled=cancelled)
+            from .models import Step
+            from .transcription_tools import validate_retained_checkpoint
+            for step, checkpoint in zip(value['plan']['steps'], value['steps']):
+                if step['tool'] == 'audio.transcribe':
+                    validate_retained_checkpoint(root, Step(step['tool'], step['arguments']),
+                        value['plan']['scope'], checkpoint['intent'], cancelled=cancelled)

@@ -1,0 +1,192 @@
+{
+  "schema": "carr.canonical-guide-current-owner-corrections.v1",
+  "date_utc": "2026-11-28",
+  "status": "BOUNDED_SOURCE_GUIDE_CORRECTIONS_NOT_RUNTIME_QUALIFICATION",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "documentation_source": {
+    "commit": "c209152f4126194c1f8656c84305af99943a93cf",
+    "tree": "c34ddea35ac619b3d0f9195eb59d91b78ec671ba"
+  },
+  "composition": "This isolated component supersedes only the five listed guide paths from c209. It does not contain c209's other documentation additions or the reviewed application components.",
+  "corrections": [
+    {
+      "path": "carr-library/docs/MANAGED_PLAYBACK_QUEUE.md",
+      "reason": "Add WAV recordings invokes the preserved transient playlist action. The project store is reached by the distinct Add recordings to saved project queue control. The actual shared Studio autosave timer is 30000 ms.",
+      "new_guidance": "Use the named saved-project action for retained independent PCM; distinguish transient Add WAV recordings; describe the existing 30-second timer."
+    },
+    {
+      "path": "carr-library/docs/LOCAL_ASSISTANT_WORKFLOW_TEMPLATES.md",
+      "reason": "The incoming windows_assistant_templates_smoke.py producer is intentionally mapped to the retained windows_workflow_templates_smoke.py. The retained producer requires --work, not --output.",
+      "new_guidance": "Use the existing isolated installed producer with a new private work directory; its final JSON receipt is emitted on stdout."
+    },
+    {
+      "path": "carr-library/docs/LOCAL_TRANSLATION_ADAPTER.md",
+      "reason": "The older paragraph called structured job/4 a separate proposal although the composed owner explicitly supports it beside plain-local/1 and scope/1. The prose also retained obsolete aggregate case numbers.",
+      "new_guidance": "Name plain and explicit structured contracts separately. Refer to reviewed source-bound oracle populations without predicting collection results."
+    },
+    {
+      "path": "carr-library/docs/STRUCTURED_TRANSLATION.md",
+      "reason": "The retained oracle already has 233 selected-text/provider and 53 scoped cases, totaling 286; the guide's 215/268 totals are obsolete.",
+      "new_guidance": "Preserve every named source/installed/native gate and zero-skip condition; let the reviewed exact-source oracle define the complete population."
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "reason": "Import Center uses the shared current file picker and MIME inventory, which include EPUB. Its older TXT/PDF/DOCX-only guidance redirected EPUB away from that supported path.",
+      "new_guidance": "Include EPUB among supported examples while retaining queued review and scanned-page publication requirements."
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/docs/MANAGED_PLAYBACK_QUEUE.md",
+      "documentation_base_blob": "e48c0ac1118596f64e2301fbd01077fbaba26ac8",
+      "documentation_base_sha256": "bd8a10944d03f6325077c9da48a55f0578e4a432aa641d354e112703d9ed052d",
+      "sha256": "94fd7db486c7615b670a9f6c34dde5ed093dbcf110670210ac3da7033cf2d5f5",
+      "inverse_replacements": [
+        {
+          "before": "Save a library Audio Studio project. Add WAV recordings retains independently\nowned PCM copies and saves their order. Save queue and position, Save All and\nthe existing five-second autosave timer checkpoint",
+          "after": "Save a library Audio Studio project. **Add recordings to saved project queue**\nretains independently owned PCM copies and saves their order. The separate\n**Add WAV recordings** action adds only to the transient playlist. Save queue\nand position, Save All and the existing 30-second autosave timer checkpoint"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/LOCAL_ASSISTANT_WORKFLOW_TEMPLATES.md",
+      "documentation_base_blob": "ca70b61fad8d078f27723529296c207e8cf84bec",
+      "documentation_base_sha256": "85fd5e743cf995e7055989ed5f6ca67f03a424f70169ee740ab27590935a52ad",
+      "sha256": "643d36c40ae4f5d7769ca21ecb645be91f5fd1499d3d8e8d570461476e24d193",
+      "inverse_replacements": [
+        {
+          "before": "`python -I -B scripts/windows_assistant_templates_smoke.py --output <report.json>`",
+          "after": "`python -I -B scripts/windows_workflow_templates_smoke.py --work <new-private-directory>`\n\nThe probe emits its final JSON receipt on stdout; the existing acceptance runner\nretains that receipt with the execution log."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/LOCAL_TRANSLATION_ADAPTER.md",
+      "documentation_base_blob": "7bcc532794dffd8ca8226870cfd2dbfd1cf80062",
+      "documentation_base_sha256": "a10e8f5fa0f06a647e15694892da5f37b90587ea3235aef019d09c1eb046bb1b",
+      "sha256": "2c47f42b2ffa76dc79f84eb595a06df09708adf2796ae1f457c5030040c9ad09",
+      "inverse_replacements": [
+        {
+          "before": "Selected text uses carr-translation-local-job/1. Current document, EPUB chapter and\nbatch selections remain carr-translation-scope/1 and reference these ordinary child\njobs. The separate local schema avoids confusing this implementation with another\nstructured job/4 proposal.",
+          "after": "Plain selected text uses carr-translation-local-job/1. Current document, EPUB chapter\nand batch selections remain carr-translation-scope/1 and reference these ordinary\nchild jobs. Explicit structure in the selected-text workspace uses the separate\ncarr-translation-job/4 contract described below; it does not reinterpret a saved\nplain-local or scoped job."
+        },
+        {
+          "before": "The protected acceptance gate retains all 268 existing source and 268 installed\ntranslation cases, adds 38 real numeric-loopback HTTP cases in each population,\nand requires all four existing native flows plus four local native flows.",
+          "after": "The protected acceptance gate retains the complete selected-text and scoped\ntranslation populations and adds the explicit numeric-loopback HTTP cases in\nboth source and isolated installed modes. The reviewed\nscripts/translation_scope_oracles.json and scripts/local_translation_oracles.json\nbind the exact functions and multiplicities for the selected source. All four\nexisting native flows and four local native flows remain required."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/STRUCTURED_TRANSLATION.md",
+      "documentation_base_blob": "41be2dca38ec8cce278bfee2628b1a93a047fd09",
+      "documentation_base_sha256": "776fa43861c5d1e7949a889fc4e361a5b3c1d8fdda9d83847b02cf8d86d2ca1f",
+      "sha256": "540ef7c29f378228d05d7c8643e151f41ec3022b6daa4e75df2435f3753a375f",
+      "inverse_replacements": [
+        {
+          "before": "- 215 existing Basic/Advanced selected-text and provider cases;\n- 41 structured-source/service/backup cases and 12 additional native-controller\n  cases;\n- all **268 cases from source and all 268 from the isolated installed wheel**,\n  with no skipped, failed, xfailed or xpassed case accepted;",
+          "after": "- every retained Basic/Advanced selected-text and provider case;\n- every structured-source, service, backup and native-controller case;\n- the complete exact source and isolated installed-wheel populations bound by\n  the reviewed oracle, with no skipped, failed, xfailed or xpassed case accepted;"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "documentation_base_blob": "51a34f07ce5d43f36673d4d28fa4d8d35accd41e",
+      "documentation_base_sha256": "d3564b4c9f94625c5f0c0ec532a1410007620887460807d5467bb7285d1c9dc2",
+      "sha256": "f0de23046ef23070c4d0c0a90659f72b10d29f2f9def0f89f5d3f629b8fbca1a",
+      "inverse_replacements": [
+        {
+          "before": "Центр імпорту попередньо перевіряє файли TXT, PDF і DOCX, показує можливі\nповтори та зберігає чергу. Перервану чергу можна продовжити. Для EPUB\nвикористовуйте звичайний імпорт Ctrl+I. Скановані сторінки в черзі також",
+          "after": "Центр імпорту попередньо перевіряє підтримувані формати, зокрема TXT,\nPDF, DOCX та EPUB, показує можливі повтори та зберігає чергу. Перервану\nчергу можна продовжити. Скановані сторінки в черзі також"
+        }
+      ]
+    }
+  ],
+  "source_bindings": [
+    {
+      "commit": "0627097f9f256c614f7ebd712b4409f90367be88",
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "4a1a25328fb8437484f671f1cd8edeff92cb5bd4",
+      "sha256": "c712fd49f594e4b5236ad6e2a8f64ced6989512299cdb25dd305a275784004ff"
+    },
+    {
+      "commit": "0627097f9f256c614f7ebd712b4409f90367be88",
+      "path": "carr-library/src/carr_library/ui/project_playback_queue.py",
+      "git_blob": "42cc65bbcc88d214082c670b918b96e693034f40",
+      "sha256": "33d0435ffb27bda3dc93f8f9de7268a239fd8eac9a7ca6e7ebbc80f07b52a9d5"
+    },
+    {
+      "commit": "7f2bf3c363d367a470fc8625b4937b62a25048e0",
+      "path": "carr-library/scripts/windows_workflow_templates_smoke.py",
+      "git_blob": "6a347cbd60723ff59f50ea777019e62eba9adfc3",
+      "sha256": "915c6b949644b8b91c37c794513baad26c070dfd9972f8d2b3b6debf7677410e"
+    },
+    {
+      "commit": "03c8e4fc7c8d3df91143f9946cd26b1985dd80c9",
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "git_blob": "39300fd5588e0c94f32953a2df2e49794029d597",
+      "sha256": "e98e8aefe92f0203e63f3d66d18a3c5a0603c603eeb931277c776ac184c7b874"
+    },
+    {
+      "commit": "03c8e4fc7c8d3df91143f9946cd26b1985dd80c9",
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "git_blob": "61e988db8275894e4097ee8a27cd18ec22ea72c6",
+      "sha256": "63b3af98c89215c4baefc801813e277f5c9a7e354bdee09ea326cd42585bc052"
+    },
+    {
+      "commit": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "git_blob": "405792bf24d2f9f2b21ea1166fab59ca6f478998",
+      "sha256": "3080a0dea34e185b5209a7f28940946fc6f5ff112d88357965abd4d0bdd8631f"
+    },
+    {
+      "commit": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "git_blob": "3e788c31efd61c2a1fae06a0f2b6a8849649e346",
+      "sha256": "21d743af2e2e563c9fc06061e878f63f5143f21c47ec9ef98a6d00764b21efa8"
+    },
+    {
+      "commit": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "git_blob": "6598ab00b121e481f2701980d66db39c16ea6bcc",
+      "sha256": "95d0d9685db93aa354d66908e1354bd8ea5af11b14766da9ecc9269d3475187d"
+    },
+    {
+      "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+      "path": "carr-library/scripts/translation_scope_oracles.json",
+      "git_blob": "2f2f032e4e3b8d3263e1a7bec1e5fe731bfab9d2",
+      "sha256": "d3a99994e83ccf97eb0dd7228fbfd189a8b98b2be29bafda915acb0abb10b046"
+    },
+    {
+      "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+      "path": "carr-library/scripts/local_translation_oracles.json",
+      "git_blob": "a954839a9e373b60f13f35b16c57d7160e43750c",
+      "sha256": "2f6dd44568ea2e85e661bcc08f01fbd00a7b1aed446002fd593a7656a77dd9b6"
+    }
+  ],
+  "retained_oracle_observations": {
+    "scope": {
+      "selected": 233,
+      "scoped": 53,
+      "total": 286
+    },
+    "local": {
+      "retained": 286,
+      "loopback": 38,
+      "total": 324
+    },
+    "claim": "These are immutable retained-oracle source values only. The new integrated collection and final oracle updates remain root-owned and pending."
+  },
+  "validation": {
+    "all_five_inverse_replacements_reconstruct_exact_c209_bodies": true,
+    "application_tests_probes_workflows_oracles_changed": false,
+    "source_review": "Exact guide fragments compared with their selected current owners.",
+    "runtime": "NOT_RUN",
+    "new_tests": "NONE",
+    "claims_transferred_from_donor_or_prior_heads": false
+  },
+  "limits": [
+    "No full historical-document audit was performed.",
+    "This documentation correction does not qualify source execution, native controls, real models/languages, physical playback, NVDA or distribution rights.",
+    "The separate observed collection syntax failure and its colon repair are not modified or recharacterized by this component."
+  ]
+}

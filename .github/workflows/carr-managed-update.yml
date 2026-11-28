@@ -18,7 +18,10 @@ permissions:
 
 concurrency:
   group: carr-managed-update-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  CARR_EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   managed-update:
@@ -34,7 +37,7 @@ jobs:
       # It is a corrected test baseline, not an already-qualified public release.
       # B is the exact event head. Their wheel/source hashes are independently
       # verified, with actual version strings unchanged. The synthetic TUF
-      # build sequence advances 1 -> 2 even when both display 0.2.0.dev1.
+      # build sequence advances 1 -> 2 while each generation keeps its own committed version.
       CARR_MANAGED_SOURCE_A: '665acf2c1fdb5a30a05ef31c482eb02dcaf1e141'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -46,6 +49,13 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
+      - name: Preserve the exact committed source bytes
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Check out exact B source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -71,11 +81,11 @@ jobs:
           $report = Join-Path (Get-Location) 'managed-update-results'
           New-Item -ItemType Directory $report | Out-Null
           $sourceB = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify B source.' }
+          if ($LASTEXITCODE -ne 0 -or $sourceB -ne $env:CARR_EXPECTED_SOURCE_COMMIT) { throw 'Cannot identify the exact selected B source.' }
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='17 pinned core wheels; optional 53-wheel semantic profile unchanged'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 exact historical core pins; B: 18 exact current core pins; current optional 54-wheel semantic lane remains separately required'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -92,10 +102,158 @@ jobs:
           "CARR_MANAGED_PRIVATE=$private" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR_MANAGED_SOURCE_B=$sourceB" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
+      - name: Bind exact tracked B source before recovery regressions
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $binding = Join-Path $env:RUNNER_TEMP 'carr-auxiliary-source-binding.py'
+          if (Test-Path -LiteralPath $binding) { throw 'The auxiliary source binder must be a fresh owned file.' }
+          $code = @'
+          import hashlib
+          import importlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import stat
+          import subprocess
+          import sys
+          import tomllib
+          
+          project = Path.cwd().resolve(strict=True)
+          repository = project.parent
+          phase = sys.argv[1]
+          assert phase in ('source', 'before', 'after') and sys.flags.isolated and sys.flags.dont_write_bytecode
+          
+          def git(*arguments):
+              return subprocess.check_output(
+                  ['git', '--no-replace-objects', *arguments], cwd=repository,
+                  env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0'),
+                  timeout=30)
+          
+          source = os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          assert re.fullmatch(r'[0-9a-f]{40}', source)
+          assert source == git('rev-parse', 'HEAD').decode('ascii').strip()
+          event = os.environ['GITHUB_EVENT_NAME']
+          assert event in ('push', 'pull_request', 'workflow_dispatch')
+          if event == 'pull_request':
+              event_path = Path(os.environ['GITHUB_EVENT_PATH'])
+              assert event_path.stat().st_size <= 4 * 1024 * 1024
+              event_head = json.loads(event_path.read_text(encoding='utf-8'))['pull_request']['head']['sha']
+              assert source == event_head
+          else:
+              assert source == os.environ['GITHUB_SHA']
+          tree = git('rev-parse', 'HEAD^{tree}').decode('ascii').strip()
+          assert re.fullmatch(r'[0-9a-f]{40}', tree)
+          assert not git('diff', '--name-only', 'HEAD', '--', ':/').strip()
+          assert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'
+          
+          def file_hash(path, git_blob=None):
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert stat.S_ISREG(opened.st_mode), str(path)
+                  object_digest = hashlib.sha1(b'blob ' + str(opened.st_size).encode('ascii') + b'\0')
+                  observed_size = 0
+                  while chunk := stream.read(1024 * 1024):
+                      digest.update(chunk)
+                      object_digest.update(chunk)
+                      observed_size += len(chunk)
+              assert observed_size == opened.st_size, str(path)
+              if git_blob is not None:
+                  assert re.fullmatch(r'[0-9a-f]{40}', git_blob) and object_digest.hexdigest() == git_blob, str(path)
+              return digest.hexdigest()
+          
+          entries, checkout = {}, {}
+          for raw in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not raw:
+                  continue
+              header, raw_name = raw.split(b'\t', 1)
+              mode, kind, identity = header.decode('ascii').split()
+              name = raw_name.decode('utf-8')
+              assert kind == 'blob' and mode in ('100644', '100755'), name
+              path = repository / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink(), name
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400, name
+              assert path.resolve(strict=True).is_relative_to(repository), name
+              entries[name] = (mode, kind, identity)
+              checkout[name] = {'mode': mode, 'git_blob': identity, 'sha256': file_hash(path, identity)}
+          assert checkout
+          
+          spec = importlib.util.spec_from_file_location(
+              '_native_main_source_wheel', project / 'packaging' / 'source_wheel.py')
+          recipe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(recipe)
+          metadata = tomllib.loads(recipe._blob(repository, entries, 'carr-library/pyproject.toml').decode('utf-8'))
+          admitted, required = recipe._inventory(metadata, entries)
+          assert required and {name.split('/')[0] for name in admitted} == {'carr_library', 'bootstrap'}
+          expected = {name: checkout[origin]['sha256'] for name, origin in admitted.items()}
+          origins, installed = {}, {}
+          if phase != 'source':
+              prefix = Path(sys.prefix).resolve(strict=True)
+              for package in ('carr_library', 'bootstrap'):
+                  origin = Path(importlib.import_module(package).__file__).resolve(strict=True)
+                  assert origin.is_relative_to(prefix) and 'site-packages' in {part.casefold() for part in origin.parts}
+                  origins[package] = str(origin)
+                  for path in origin.parent.rglob('*'):
+                      info = path.lstat()
+                      assert not path.is_symlink() and not getattr(info, 'st_file_attributes', 0) & 0x400, str(path)
+                      assert path.resolve(strict=True).is_relative_to(origin.parent), str(path)
+                      if stat.S_ISDIR(info.st_mode):
+                          continue
+                      assert stat.S_ISREG(info.st_mode), str(path)
+                      relative = path.relative_to(origin.parent)
+                      if '__pycache__' in relative.parts and path.suffix == '.pyc':
+                          continue
+                      installed[package + '/' + relative.as_posix()] = file_hash(path)
+              assert installed == expected, 'Complete installed package payload differs from the selected source recipe.'
+          identity = {
+              'source_commit': source, 'source_tree': tree,
+              'run_id': int(os.environ['GITHUB_RUN_ID']), 'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'lane': os.environ['GITHUB_JOB'], 'event': event,
+              'installed_validation': phase != 'source',
+              'isolated': True, 'python': sys.version, 'python_executable': str(Path(sys.executable).resolve(strict=True)),
+              'binding_script_sha256': file_hash(Path(__file__)),
+              'module_origins': origins, 'tracked_source': checkout, 'installed_package_files': installed,
+              'required_runtime_files': len(required),
+              'main_workflow_git_blob': entries['.github/workflows/carr-windows.yml'][2],
+              'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',
+          }
+          results_name = sys.argv[2]
+          assert results_name in ('capacity-contract-results', 'capacity-results', 'large-source-results',
+                                  'legacy-queue-results', 'managed-update-results', 'trusted-results',
+                                  'v3-contract-results', 'portable-shared-results', 'ci-results/capacity')
+          results = (project / results_name).resolve(strict=True)
+          assert results.is_dir() and results.is_relative_to(project)
+          if phase == 'after':
+              before = json.loads((results / 'auxiliary-binding-before.json').read_text(encoding='utf-8'))
+              assert before['schema'] == 'carr-auxiliary-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'
+              assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the copied gates.'
+          report = {'schema': 'carr-auxiliary-source-binding/1', 'status': 'PASS', 'phase': phase, 'identity': identity}
+          output = results / ('auxiliary-binding-' + phase + '.json')
+          with output.open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
+              stream.write('\n')
+              stream.flush()
+              os.fsync(stream.fileno())
+          print(json.dumps({'status': 'PASS', 'phase': phase, 'source_commit': source, 'source_tree': tree,
+                            'tracked_files': len(checkout), 'installed_package_files': len(installed),
+                            'receipt_sha256': file_hash(output)}, sort_keys=True), flush=True)
+          '@
+          [System.IO.File]::WriteAllText($binding, $code, [System.Text.UTF8Encoding]::new($false))
+          $bindingHash = (Get-FileHash -LiteralPath $binding -Algorithm SHA256).Hash.ToLowerInvariant()
+          "CARR_AUXILIARY_BINDER=$binding" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_AUXILIARY_BINDER_SHA256=$bindingHash" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_MANAGED_PYTHON -I -B -X utf8 $binding source managed-update-results 2>&1 | Tee-Object 'managed-update-results/auxiliary-binding-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require source recovery, authority and publication regressions without skips
         timeout-minutes: 8
         run: |
-          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
+          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_app_slot_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py tests/packaging/test_local_audio_setup_source_lock.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Acquire the existing pinned compilers and original Python/native runtime
@@ -153,7 +311,8 @@ jobs:
               & $python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $pins = @(Select-String -Path packaging/windows-cp311.lock -Pattern '^[A-Za-z][A-Za-z0-9_.-]*==')
-              if ($pins.Count -ne 17) { throw 'The reviewed core lock must retain all 17 exact pins.' }
+              $expectedPins = if ($label -eq 'a') { 17 } else { 18 }
+              if ($pins.Count -ne $expectedPins) { throw ('The reviewed ' + $label + ' core lock must retain its own exact pin count: ' + $expectedPins) }
               & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $application .
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $wheel = @(Get-ChildItem $application -Filter '*.whl')
@@ -166,7 +325,7 @@ jobs:
               $base = Join-Path $build 'core-base'
               $bundle = Join-Path $build 'core-bundle'
               # No model, OCR or audio acquisition: this lane proves the standard
-              # core installer transaction. Existing full 53-wheel/OCR/audio
+              # core installer transaction. Current full 54-wheel/OCR/audio
               # acceptance lanes remain independently required and unchanged.
               & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -193,6 +352,17 @@ jobs:
           & $python -I -B -c "import carr_library,importlib.metadata as m,json,pathlib; p=pathlib.Path(carr_library.__file__).resolve(); assert 'site-packages' in p.parts; print(json.dumps({'installed_host':str(p),'version':m.version('universal-research-library')}))" | Tee-Object 'managed-update-results/installed-host.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Bind exact source and complete installed payload before acceptance
+        id: auxiliary_binding
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $binding = $env:CARR_AUXILIARY_BINDER
+          if ((Get-FileHash -LiteralPath $binding -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:CARR_AUXILIARY_BINDER_SHA256) { throw 'The auxiliary source binder changed during acceptance.' }
+          & $env:CARR_MANAGED_PYTHON -I -B -X utf8 $binding before managed-update-results 2>&1 | Tee-Object 'managed-update-results/auxiliary-binding-before.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require real A-to-B, full-wrapper rollback, Repair and Uninstall
         timeout-minutes: 32
         run: |
@@ -208,6 +378,17 @@ jobs:
             if ($result.$field -ne 'PASS') { throw ('Missing actual native evidence: ' + $field) }
           }
           if ($result.source_a -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b -ne $env:CARR_MANAGED_SOURCE_B -or $result.production_publisher -ne 'NOT_CONFIGURED' -or $result.authenticode -ne 'NOT_CLAIMED' -or $result.nvda -ne 'NOT_RUN') { throw 'Native acceptance has mismatched identity or unsupported claims.' }
+
+      - name: Recheck exact source and installed payload after acceptance
+        if: ${{ !cancelled() && steps.auxiliary_binding.outcome == 'success' }}
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $binding = $env:CARR_AUXILIARY_BINDER
+          if ((Get-FileHash -LiteralPath $binding -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:CARR_AUXILIARY_BINDER_SHA256) { throw 'The auxiliary source binder changed during acceptance.' }
+          & $env:CARR_MANAGED_PYTHON -I -B -X utf8 $binding after managed-update-results 2>&1 | Tee-Object 'managed-update-results/auxiliary-binding-after.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve text evidence only
         if: always()

@@ -110,7 +110,7 @@ def test_unreviewed_pair_is_refused_before_native_processing(tmp_path, monkeypat
     root, first, second, _, originals = fixture(tmp_path)
     second = {'gap': replace(second, start=.31), 'overlap': replace(second, start=.29),
               'track': replace(second, track='sfx'), 'same-id': replace(second, id=first.id)}.get(fault, second)
-    monkeypatch.setattr(consolidation.audio, 'ffmpeg_identity', lambda *a, **k: pytest.fail('Invalid pair spawned work.'))
+    monkeypatch.setattr(consolidation, '_processor_identity', lambda *a, **k: pytest.fail('Invalid pair spawned work.'))
     with pytest.raises(ValueError):
         consolidation.consolidate_clips(root, first, second, ffmpeg='unused',
                                          sample_rate=1234 if fault == 'rate' else 8000)
@@ -334,3 +334,74 @@ def test_resource_wait_revalidates_original_before_any_native_clip_processing(tm
     from carr_library.audio.jobs import project_lock
     with project_lock(root):
         pass
+
+
+def test_pending_native_cleanup_keeps_stage_sources_and_resource_lease_until_quiescent(
+        tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    root, first, second, _, originals = fixture(tmp_path)
+    broker = ResourceBroker(tmp_path / 'coordinator')
+    native, real_reader = consolidation.run_process, consolidation.verified_reader
+    active, attempts, owned = {}, [], []
+
+    @contextmanager
+    def reader(path, **options):
+        path = Path(path)
+        with real_reader(path, **options) as stream:
+            active[path] = active.get(path, 0) + 1
+            try:
+                yield stream
+            finally:
+                active[path] -= 1
+
+    def process(args, **options):
+        if '-version' in args:
+            return native(args, **options)
+        stage = Path(args[-1]).parent
+        assert options['owned_tree'] is True
+        outer = stage.parent
+        assert stage.is_dir() and stage.name.startswith('.clip-')
+        assert outer.is_dir() and outer.name.startswith('.clip-consolidation-')
+        assert outer.parent == root
+        def settle():
+            attempts.append(True)
+            assert stage.is_dir() and outer.is_dir()
+            assert len(broker.snapshot()['leases']) == 1
+            assert all(active.get(path, 0) for path in originals)
+            assert set((root / 'assets').iterdir()) == set(originals)
+            return len(attempts) >= 2
+        owner = CleanupOwner(settle)
+        owned.append(owner)
+        raise AudioCleanupPending('Synthetic retained native owner', cleanup_owner=owner)
+
+    monkeypatch.setattr(consolidation, 'verified_reader', reader)
+    monkeypatch.setattr(consolidation, 'run_process', process)
+    with pytest.raises(AudioCleanupPending, match='retained native owner'):
+        bake(root, first, second, ffmpeg, broker=broker)
+    assert len(owned) == 1 and owned[0].quiescent and len(attempts) == 2
+    assert not any(active.values()) and not broker.snapshot()['leases']
+    assert not list(root.glob('.clip-consolidation-*'))
+    assert not list(root.glob(consolidation.PREFIX + '*'))
+    assert {path: path.read_bytes() for path in originals} == originals
+
+
+def test_configured_admission_denies_fresh_dsp_but_keeps_verified_complete_receipt_accessible(
+        tmp_path, ffmpeg, monkeypatch):
+    from carr_library.security.controller import TrustController
+    root, first, second, _, originals = fixture(tmp_path)
+    saved = bake(root, first, second, ffmpeg)
+    controller, calls = TrustController(), []
+    def deny(action):
+        calls.append(action)
+        raise PermissionError('Synthetic configured admission refusal')
+    monkeypatch.setattr(controller, 'begin_operation', deny)
+    monkeypatch.setattr(consolidation, 'process_clip',
+                        lambda *a, **k: pytest.fail('Denied fresh DSP executed.'))
+    replay = bake(root, first, second, ffmpeg, trust_controller=controller)
+    assert replay['reused'] and replay['receipt'] == saved['receipt'] and calls == []
+    with pytest.raises(PermissionError, match='configured admission refusal'):
+        bake(root, replace(first, gain_db=-4), second, ffmpeg, trust_controller=controller)
+    assert calls == ['audio.render']
+    assert len(list(root.glob(consolidation.PREFIX + '*'))) == 1
+    assert not list(root.glob('.clip-consolidation-*'))
+    assert {path: path.read_bytes() for path in originals} == originals

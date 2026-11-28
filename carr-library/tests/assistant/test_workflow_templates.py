@@ -1,9 +1,9 @@
 """Actual scoped plans, filesystem state, import/export and passive recovery."""
-from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
-from threading import Event, Thread
+from threading import Event
 
 import pytest
 
@@ -12,8 +12,8 @@ from carr_library.assistant import AssistantService, Plan, Scope, Step
 from carr_library.assistant import templates
 from carr_library.assistant.templates import (WorkflowTemplate, WorkflowTemplateStore,
     TemplateChangeCommittedError, combine_instructions, draft_from_plan)
-from carr_library.assistant.templates import encode, read_json
-from carr_library.library_backup import create_backup, restore_backup, verify_backup, RestoreError
+from carr_library.durable_state import encode, read_json
+from carr_library.library_backup import create_backup, restore_backup, verify_backup
 
 
 @pytest.fixture
@@ -230,10 +230,12 @@ def test_post_commit_directory_sync_failure_preserves_exact_change_receipt(
     old = store.save('Original', plan)
     def fail_sync(path):
         raise OSError('synthetic directory sync failure after actual publication')
-    monkeypatch.setattr(templates, 'sync_directory', fail_sync)
     if operation == 'save':
+        from carr_library import durable_state
+        monkeypatch.setattr(durable_state, 'sync_directory', fail_sync)
         change = lambda: store.save('Published successor', old.draft, previous=old)
     else:
+        monkeypatch.setattr(templates, 'sync_directory', fail_sync)
         change = lambda: store.remove(old)
     with pytest.raises(TemplateChangeCommittedError) as captured:
         change()
@@ -256,6 +258,8 @@ def test_saved_job_reuse_discards_old_approval_without_opening_old_paths(environ
     record['data_dir'] = str(app.root.parent / 'old-machine')
     service.store.save(record)
     assert service.get(job).status == 'attention'
+    with pytest.raises(PermissionError):
+        service.resume(job)
     raw = service.store.path(job).read_bytes()
     draft = service.review_instruction(job)
     assert 'scope' not in json.loads(draft)
@@ -287,6 +291,10 @@ def test_complete_backup_restores_inert_templates_without_inspecting_literal_pat
     assert (target / relative).read_bytes() == before
     restored = recovered.workflow_templates().get(saved.id)
     assert restored == saved and recovered.jobs() == ()
+    again = tmp_path / 'rebackup'
+    again_digest = create_backup(recovered.app, again)
+    verify_backup(again, again_digest)
+    assert (again / 'sidecars' / relative).read_bytes() == before
     with pytest.raises(PermissionError):
         recovered.preview(restored.instruction(), Scope(workspace))
 
@@ -297,11 +305,10 @@ def test_rehashed_backup_cannot_import_template_scope(environment, tmp_path):
     folder = tmp_path / 'backup'
     create_backup(app, folder)
     relative = templates.PREFIX + saved.id + '.json'
-    backup_file = folder / 'sidecars' / relative
-    value = json.loads(backup_file.read_bytes())
+    value = json.loads((folder / 'sidecars' / relative).read_bytes())
     value['draft']['scope'] = plan.scope.to_dict()
     raw = encode(value)
-    backup_file.write_bytes(raw)
+    (folder / 'sidecars' / relative).write_bytes(raw)
     manifest_path = folder / 'manifest.json'
     manifest = json.loads(manifest_path.read_bytes())
     entry = next(item for item in manifest['sidecars'] if item['path'] == relative)
@@ -312,6 +319,168 @@ def test_rehashed_backup_cannot_import_template_scope(environment, tmp_path):
     with pytest.raises(ValueError, match='workflow|Workflow'):
         restore_backup(folder, target, sha256(manifest_raw).hexdigest())
     assert not target.exists()
+
+
+def test_create_only_racing_same_bytes_remain_another_publishers_change(environment, monkeypatch):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    real_publish = templates.atomic_json
+    competing = []
+    def race(path, value, *, replace=False):
+        assert not replace and not path.exists()
+        real_publish(path, value, replace=False)
+        competing.append(path.read_bytes())
+        return real_publish(path, value, replace=False)
+    monkeypatch.setattr(templates, 'atomic_json', race)
+    with pytest.raises(FileExistsError) as captured:
+        store.save('Competing exact bytes', plan)
+    assert not isinstance(captured.value, TemplateChangeCommittedError)
+    remaining = store.list()
+    assert len(remaining) == 1
+    assert (store.root / (remaining[0].id + '.json')).read_bytes() == competing[0]
+
+
+@pytest.mark.parametrize('operation', ['save', 'remove'])
+def test_template_write_cannot_change_actual_backup_inventory(
+        environment, tmp_path, monkeypatch, operation):
+    from carr_library import library_backup
+    from carr_library.ingest.writer_guard import WriterBusy
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Stable snapshot', plan)
+    relative = templates.PREFIX + saved.id + '.json'
+    before = (app.root / relative).read_bytes()
+    real_copy, checked = library_backup._copy_sidecar, []
+    def copy(root, name, target, stamp, cancelled):
+        if root == app.root and name == relative:
+            def mutate():
+                if operation == 'save':
+                    return store.save('Blocked successor', saved.draft, previous=saved)
+                return store.remove(saved)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                with pytest.raises(WriterBusy):
+                    pool.submit(mutate).result(timeout=5)
+            checked.append('copy' if target is not None else 'final')
+        return real_copy(root, name, target, stamp, cancelled)
+    monkeypatch.setattr(library_backup, '_copy_sidecar', copy)
+    backup = tmp_path / 'guarded'
+    digest = create_backup(app, backup)
+    assert set(checked) == {'copy', 'final'}
+    manifest = verify_backup(backup, digest)
+    assert [row['path'] for row in manifest['sidecars']] == [relative]
+    assert (app.root / relative).read_bytes() == before
+    assert (backup / 'sidecars' / relative).read_bytes() == before
+    assert not (store.root / (saved.id + '.lock')).exists()
+
+
+@pytest.mark.parametrize('guard', ['writer', 'publication'])
+def test_existing_native_guards_refuse_template_publication(environment, guard):
+    from carr_library.assistant.state import state_write_guard
+    from carr_library.ingest.writer_guard import exclusive_writer
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    lock = exclusive_writer(app.root) if guard == 'writer' else state_write_guard(store.root.parent)
+    with lock:
+        with pytest.raises((ValueError, RuntimeError)):
+            store.save('Must not publish', plan)
+    assert store.list() == () and service.jobs() == ()
+
+
+@pytest.mark.parametrize('damage', ['file', 'directory', 'scratch_alias', 'scratch_directory'])
+def test_unknown_or_linked_template_entries_never_disappear_from_backup(
+        environment, tmp_path, damage):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Retained', plan)
+    original = store.root / (saved.id + '.json')
+    extra = store.root / ('.pending-abcdefgh' if damage.startswith('scratch') else 'unknown')
+    if damage in ('directory', 'scratch_directory'):
+        extra.mkdir()
+    elif damage == 'scratch_alias':
+        os.link(original, extra)
+    else:
+        extra.write_text('unregistered', encoding='utf-8')
+    try:
+        with pytest.raises(ValueError):
+            create_backup(app, tmp_path / 'rejected')
+        assert not (tmp_path / 'rejected').exists()
+    finally:
+        if extra.is_dir():
+            extra.rmdir()
+        else:
+            extra.unlink()
+    assert store.get(saved.id) == saved
+
+
+def test_only_exact_private_uncommitted_scratch_is_excluded(environment, tmp_path):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Durable record', plan)
+    scratch = store.root / '.pending-abcdefgh'
+    scratch.write_bytes(b'uncommitted')
+    backup = tmp_path / 'with-scratch'
+    digest = create_backup(app, backup)
+    rows = verify_backup(backup, digest)['sidecars']
+    assert [row['path'] for row in rows] == [templates.PREFIX + saved.id + '.json']
+    assert scratch.read_bytes() == b'uncommitted'
+
+
+@pytest.mark.parametrize('budget', ['template_bytes', 'template_count', 'job_bytes'])
+def test_manifest_keeps_independent_template_and_existing_job_budgets(
+        environment, tmp_path, monkeypatch, budget):
+    from carr_library import library_backup
+    app, *_, service, plan = environment
+    service.workflow_templates().save('Typed settings', plan)
+    service.submit(plan)
+    backup = tmp_path / 'budgeted'
+    digest = create_backup(app, backup)
+    manifest = verify_backup(backup, digest)
+    assert any('/templates/' in row['path'] for row in manifest['sidecars'])
+    field = {'template_bytes': 'MAX_ASSISTANT_TEMPLATE_BYTES',
+             'template_count': 'MAX_ASSISTANT_TEMPLATES',
+             'job_bytes': 'MAX_ASSISTANT_JOB_BYTES'}[budget]
+    monkeypatch.setattr(library_backup, field, 0)
+    with pytest.raises(ValueError, match='assistant sidecar'):
+        verify_backup(backup, digest)
+    assert not (tmp_path / 'restored').exists()
+
+
+def test_replaced_library_identity_cannot_retarget_existing_store(environment, tmp_path):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Bound owner', plan)
+    old = tmp_path / 'old-owner'
+    app.root.rename(old)
+    app.root.mkdir()
+    try:
+        with pytest.raises(ValueError, match='library changed'):
+            store.list()
+        with pytest.raises(ValueError, match='library changed'):
+            store.save('Wrong owner', plan)
+        assert not (app.root / 'state').exists()
+        assert read_json(old / templates.PREFIX / (saved.id + '.json')) == saved.to_dict()
+    finally:
+        app.root.rmdir()
+        old.rename(app.root)
+
+
+def test_restored_interactive_template_retains_no_dispatch_authority(environment, tmp_path):
+    from tests.assistant.interactive_fixture import step
+    app, workspace, _, _, _, service, _ = environment
+    command = step()
+    command.arguments['target']['location']['workspace'] = workspace
+    plan = Plan(Scope(workspace), (Step(command.tool, command.arguments),))
+    # A structurally valid synthetic native-session argument remains an inert
+    # request. No target or live authority is restored by the template record.
+    saved = service.workflow_templates().save('Reader control draft', plan)
+    backup = tmp_path / 'interactive-backup'
+    digest = create_backup(app, backup)
+    restored = restore_backup(backup, tmp_path / 'interactive-restored', digest)
+    rebound = AssistantService(LibraryApp(restored))
+    value = rebound.workflow_templates().get(saved.id)
+    assert value.draft == saved.draft and rebound.jobs() == ()
+    with pytest.raises((ValueError, PermissionError)):
+        rebound.preview(value.instruction(), Scope(workspace))
 
 
 def test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks(
@@ -341,29 +510,12 @@ def test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_lock
     assert (second / 'sidecars' / relative).read_bytes() == raw
 
 
-def test_create_only_racing_same_bytes_remain_another_publishers_change(environment, monkeypatch):
-    _, *_, service, plan = environment
-    store = service.workflow_templates()
-    real_publish = templates.atomic_json
-    competing = []
-    def race(path, value, *, replace=False, cancelled=lambda: False):
-        assert not replace and not path.exists()
-        real_publish(path, value, replace=False)
-        competing.append(path.read_bytes())
-        return real_publish(path, value, replace=False)
-    monkeypatch.setattr(templates, 'atomic_json', race)
-    with pytest.raises(FileExistsError) as captured:
-        store.save('Competing exact bytes', plan)
-    assert not isinstance(captured.value, TemplateChangeCommittedError)
-    remaining = store.list()
-    assert len(remaining) == 1
-    assert (store.root / (remaining[0].id + '.json')).read_bytes() == competing[0]
-
-
 @pytest.mark.parametrize('operation', ['save', 'backup'])
 def test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot(
         environment, tmp_path, operation):
     from carr_library.assistant.state import _native_guard
+    from carr_library.library_backup import RestoreError
+    from threading import Thread
     app, *_, service, plan = environment
     store = service.workflow_templates()
     saved = store.save('Original locked settings', plan)
@@ -475,15 +627,15 @@ def test_native_guard_release_failure_keeps_exact_committed_receipt(
     _, *_, service, plan = environment
     store = service.workflow_templates()
     old = store.save('Actual prior value', plan)
-    guard = store._writer
+    guard = store._write_guard
     @contextmanager
-    def released_then_failed():
-        with guard():
+    def released_then_failed(*, cancelled=lambda: False):
+        with guard(cancelled=cancelled):
             yield
         # The actual product guards have settled; the mutation must never be
         # reported absent or retried because later cleanup reports an error.
         raise RuntimeError('synthetic error after actual native guard release')
-    monkeypatch.setattr(store, '_writer', released_then_failed)
+    monkeypatch.setattr(store, '_write_guard', released_then_failed)
     with pytest.raises(TemplateChangeCommittedError) as captured:
         if operation == 'save':
             store.save('Actual published successor', old.draft, previous=old)

@@ -1,8 +1,8 @@
 """Actual owned descendants and synchronous cleanup through current adapters.
 
 These use public synthetic Python children, never installed speech models or a
-physical microphone. Windows executes JobProcess itself; POSIX executes its own
-session. Fault injections test retained-owner decisions without claiming native
+physical microphone. Windows executes the current WindowsJobProcess; POSIX uses
+its existing private session. Fault injections test retained-owner decisions without claiming native
 hardware or listening qualification.
 """
 import ctypes
@@ -23,7 +23,8 @@ import pytest
 from filelock import FileLock, Timeout
 
 from carr_library.audio import capture_process as process
-from carr_library.audio import engines, ffmpeg, windows_job
+from carr_library.audio import engines, ffmpeg, recording_process
+from carr_library.ingest import worker as ingest_worker
 from carr_library.audio.capture_types import AudioCleanupPending
 from carr_library.audio.cleanup import CleanupOwner
 from carr_library.audio.jobs import RenderCancelled
@@ -72,14 +73,7 @@ def _running(pid):
 
 def _last_cleanup(children):
     for child in children:
-        if os.name == 'nt':
-            child.close()
-        else:
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            child.wait(timeout=5)
+        process.stop_owned_process(child)
 
 
 @pytest.mark.parametrize('boundary', ['before-open', 'during-read'])
@@ -165,16 +159,20 @@ while not Path(ready).exists():
     if time.monotonic() > deadline:
         raise SystemExit(2)
     time.sleep(.01)
-Path(record).write_text(json.dumps({'pid': child.pid}), encoding='utf-8')
+record_path = Path(record)
+record_ready = record_path.with_name(record_path.name + '.ready')
+record_ready.write_text(json.dumps({'pid': child.pid}), encoding='utf-8')
+record_ready.replace(record_path)
 if kind == 'stream':
     sys.stdin.readline()
     print('{"pcm":"AQA="}', flush=True)
 else:
     print('ffmpeg synthetic identity', flush=True)
 """, encoding='utf-8')
-    actual = process.start_owned_process
-    children = []
     module = engines if kind in ('speech', 'stream') else ffmpeg
+    launch_name = '_start_process' if module is engines else 'start_owned_process'
+    actual = getattr(module, launch_name)
+    children = []
 
     def launch(command, **options):
         child = actual([PYTHON, '-I', str(helper), str(record), str(ready), kind], **options)
@@ -186,7 +184,7 @@ else:
             assert _running(json.loads(record.read_text())['pid'])
         return child
 
-    monkeypatch.setattr(module, 'start_owned_process', launch)
+    monkeypatch.setattr(module, launch_name, launch)
     callback = (lambda: record.exists()) if cancel else (lambda: False)
     try:
         if cancel:
@@ -204,17 +202,17 @@ else:
 
 
 def test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible(tmp_path, monkeypatch):
-    actual = process.start_owned_process
+    actual = engines._start_process
     captured = []
 
     def launch(command, **options):
-        incoming = options['stdin_file']
+        incoming = options['stdin']
         assert incoming.readable() and not incoming.writable()
         assert not options.get('stdin_pipe', False)
         captured.append(incoming)
         return actual(command, **options)
 
-    monkeypatch.setattr(engines, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_start_process', launch)
     selected = 'Synthetic Україна \u0001 remains data'.encode('utf-8')
     result = engines._run([PYTHON, '-I', '-c',
         'import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())'], data=selected, timeout=10)
@@ -224,7 +222,7 @@ def test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible(tmp_path,
 
 def test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock(tmp_path, monkeypatch):
     allow, entered, done = threading.Event(), threading.Event(), threading.Event()
-    actual_close, actual_start = process._close_owned_family, engines.start_owned_process
+    actual_close, actual_start = engines._stop, engines._start_process
     streams, children, errors, results = [], [], [], []
     lock_path = tmp_path / 'owned-stage.lock'
 
@@ -235,13 +233,13 @@ def test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock(tmp_path, 
         return actual_close(child)
 
     def launch(command, **options):
-        streams.extend(options[name] for name in ('stdin_file', 'stdout', 'stderr'))
+        streams.extend(options[name] for name in ('stdin', 'stdout', 'stderr'))
         child = actual_start(command, **options)
         children.append(child)
         return child
 
-    monkeypatch.setattr(process, '_close_owned_family', defer)
-    monkeypatch.setattr(engines, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_stop', defer)
+    monkeypatch.setattr(engines, '_start_process', launch)
 
     def run():
         try:
@@ -301,8 +299,9 @@ def test_stop_defers_its_initial_interrupt_before_unwinding_native_resources(mon
             raise interrupt('initial cleanup interrupt')
         return True
 
-    monkeypatch.setattr(process, '_close_owned_family', close)
-    child = object()
+    monkeypatch.setattr(recording_process, '_stop_owned', close)
+    monkeypatch.setattr(ingest_worker, '_posix_group_quiescent', lambda group: True)
+    child = SimpleNamespace(pid=123)
     with pytest.raises(interrupt, match='initial cleanup interrupt'):
         process.stop_owned_process(child)
     assert attempts == [child, child]
@@ -323,10 +322,9 @@ def test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early(mo
         streams.extend([kwargs['stdout'], kwargs['stderr']])
         raise error
 
-    # Only the backend selector is injected. The original explicit binary
-    # stream validation and wait policy execute unchanged on every platform.
-    monkeypatch.setattr(process, 'os', SimpleNamespace(name='nt', environ=os.environ))
-    monkeypatch.setattr(windows_job, 'JobProcess', failed)
+    # Inject only the current native admission boundary. Explicit stream
+    # validation and retained cleanup execute unchanged on every platform.
+    monkeypatch.setattr(process, '_start_process', failed)
 
     def run():
         try:
@@ -354,7 +352,7 @@ def test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early(mo
 
 @pytest.mark.parametrize('boundary', ['construct', 'start'])
 def test_stream_thread_admission_failure_reaps_actual_owned_child(tmp_path, monkeypatch, boundary):
-    actual_start, actual_thread = process.start_owned_process, threading.Thread
+    actual_start, actual_thread = engines._start_process, threading.Thread
     children = []
 
     def launch(command, **options):
@@ -365,7 +363,7 @@ def test_stream_thread_admission_failure_reaps_actual_owned_child(tmp_path, monk
     def fail(*args, **kwargs):
         raise RuntimeError('synthetic thread admission failure')
 
-    monkeypatch.setattr(engines, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_start_process', launch)
     if boundary == 'construct':
         monkeypatch.setattr(engines.threading, 'Thread', fail)
     else:
@@ -373,8 +371,11 @@ def test_stream_thread_admission_failure_reaps_actual_owned_child(tmp_path, monk
     try:
         with pytest.raises(RuntimeError, match='thread admission'):
             _subject('stream', tmp_path)
-        assert len(children) == 1 and children[0].poll() is not None
-        assert children[0].stdin.closed and children[0].stdout.closed
+        if boundary == 'construct':
+            assert children == []  # Current owner constructs threads before native admission.
+        else:
+            assert len(children) == 1 and children[0].poll() is not None
+            assert children[0].stdin.closed and children[0].stdout.closed
     finally:
         _last_cleanup(children)
 
@@ -419,7 +420,11 @@ def test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted(monkeypat
     monkeypatch.setattr(ffmpeg, 'start_owned_process', launch)
     with pytest.raises(RuntimeError, match='synthetic diagnostic marker'):
         ffmpeg.run_ffmpeg(PYTHON, [])
-    monkeypatch.setattr(engines, 'start_owned_process', launch)
+    def speech_launch(command, **options):
+        return engines_start([PYTHON, '-I', '-c',
+            "import sys;sys.stderr.write('synthetic diagnostic marker');raise SystemExit(7)"], **options)
+    engines_start = engines._start_process
+    monkeypatch.setattr(engines, '_start_process', speech_launch)
     with pytest.raises(engines.EngineUnavailable, match='exit code 7') as error:
         engines._run([PYTHON, '-I', '-c', 'pass'])
     assert 'synthetic diagnostic marker' not in str(error.value)
@@ -476,15 +481,76 @@ def test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid(monkeyp
     try:
         assert child.wait(timeout=8) == 0
         assert process.stop_owned_process(child) is True
-        assert child._carr_family_quiescent is True
+        assert child._carr_ingest_quiescent is True
         def forbidden(*args, **kwargs):
             pytest.fail('A confirmed closed family was signalled again by PID.')
-        if os.name == 'nt':
-            monkeypatch.setattr(child, 'close', forbidden)
-        else:
-            monkeypatch.setattr(process.os, 'killpg', forbidden)
+        monkeypatch.setattr(recording_process, '_stop_owned', forbidden)
         assert process.stop_owned_process(child) is True
     finally:
         # The assertion above confirms cleanup before the injected second call.
-        if not getattr(child, '_carr_family_quiescent', False):
+        if not getattr(child, '_carr_ingest_quiescent', False):
             process.stop_owned_process(child)
+
+
+@pytest.mark.parametrize('kind', ['ffmpeg', 'identity'])
+def test_codec_final_log_limit_is_checked_after_family_settlement(tmp_path, monkeypatch, kind):
+    start, stop = ffmpeg.start_owned_process, ffmpeg.stop_owned_process
+    logs, settled = [], []
+    def launch(command, **options):
+        logs.append(options['stderr'])
+        child = start([PYTHON, '-I', '-B', '-c',
+                       "import os;os.write(1,b'synthetic version\\n')"], **options)
+        assert child.wait(timeout=8) == 0
+        return child
+    def settle(child):
+        assert not logs[0].closed
+        result = stop(child)
+        settled.append(child)
+        # Model the exact late log growth first observable at the owned-family
+        # settlement boundary; the final check must include these bytes.
+        logs[0].seek(0, os.SEEK_END)
+        logs[0].write(b'x' * (1024 * 1024 + 1))
+        logs[0].flush()
+        return result
+    monkeypatch.setattr(ffmpeg, 'start_owned_process', launch)
+    monkeypatch.setattr(ffmpeg, 'stop_owned_process', settle)
+    with pytest.raises(RuntimeError, match='excessive'):
+        _subject(kind, tmp_path)
+    assert len(settled) == 1 and logs[0].closed
+
+
+@pytest.mark.parametrize('reply', ['pcm', 'finished'])
+@pytest.mark.parametrize('boundary', ['cancel', 'deadline'])
+def test_stream_final_reply_rechecks_cancellation_and_deadline(tmp_path, monkeypatch, reply, boundary):
+    original_get = engines.queue.Queue.get
+    original_start = engines._start_process
+    real_clock, real_sleep = time.monotonic, time.sleep
+    offset, stopped, children = [0.0], threading.Event(), []
+    def get(self, *args, **kwargs):
+        result = original_get(self, *args, **kwargs)
+        if isinstance(result, dict) and reply in result:
+            if boundary == 'cancel':
+                stopped.set()
+            else:
+                offset[0] = 20.0
+        return result
+    def launch(command, **options):
+        script = ("import sys,time,json;sys.stdin.readline();"
+                  + ("print(json.dumps(dict(pcm='AQA=')),flush=True);" if reply == 'pcm' else
+                     "print(json.dumps(dict(chunk='AQA=')),flush=True);sys.stdin.readline();"
+                     "print(json.dumps(dict(finished=True)),flush=True);")
+                  + "time.sleep(30)")
+        child = original_start([PYTHON, '-I', '-B', '-c', script], **options)
+        children.append(child)
+        return child
+    monkeypatch.setattr(engines.queue.Queue, 'get', get)
+    monkeypatch.setattr(engines, '_start_process', launch)
+    monkeypatch.setattr(engines, 'time', SimpleNamespace(
+        monotonic=lambda: real_clock() + offset[0], sleep=real_sleep))
+    try:
+        with pytest.raises(InterruptedError if boundary == 'cancel' else TimeoutError):
+            _subject('stream', tmp_path, stopped.is_set)
+        assert len(children) == 1 and children[0].poll() is not None
+        assert children[0].stdin.closed and children[0].stdout.closed
+    finally:
+        _last_cleanup(children)

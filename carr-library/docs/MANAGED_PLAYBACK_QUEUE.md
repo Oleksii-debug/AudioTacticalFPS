@@ -1,14 +1,19 @@
 # Durable playback queue in the current Audio Studio
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
+The existing global saved playlist keeps its current namespace and API. The added project-specific queue uses the explicit `audio.project_playlist` and `ui.project_playback_queue` owners; it never reinterprets global queue metadata.
+
 V3-05 and V3-06 use the current managed Audio Studio project, WavePlayer,
 native PCM player, FFmpeg playback preparation and operation executor.
 The new queue does not introduce another audio engine or device owner.
 
 ## User flow
 
-Save a library Audio Studio project. Add WAV recordings retains independently
-owned PCM copies and saves their order. Save queue and position, Save All and
-the existing five-second autosave timer checkpoint the last observed native
+Save a library Audio Studio project. **Add recordings to saved project queue**
+retains independently owned PCM copies and saves their order. The separate
+**Add WAV recordings** action adds only to the transient playlist. Save queue
+and position, Save All and the existing 30-second autosave timer checkpoint the last observed native
 sample position and the last successfully prepared independent playback
 controls. Closing, changing projects and Save As also checkpoint dirty bounded metadata
 before the controller leaves the original managed project.

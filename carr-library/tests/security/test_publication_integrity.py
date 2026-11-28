@@ -3,6 +3,7 @@ from hashlib import sha256
 import io
 import json
 import threading
+import time
 from types import SimpleNamespace
 import zipfile
 
@@ -110,7 +111,7 @@ def test_health_refuses_another_source_commit_before_starting_installed_python(t
     python.parent.mkdir(parents=True)
     python.write_bytes(b'Synthetic sentinel: never executed.')
     calls = []
-    monkeypatch.setattr(installation.WindowsBundleAdapter, '_run_owned', lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr(installation, '_start_process', lambda *args, **kwargs: calls.append(args))
     with pytest.raises(TrustError, match='source commit differs'):
         installation.WindowsBundleAdapter(installer_verify()).health(root, release)
     assert calls == []
@@ -155,7 +156,7 @@ def test_stop_during_final_canonical_vault_compare_prevents_protected_put(
     vault = BarrierVault()
     anchor = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test',
                                profile_id='trust-test', vault=vault)
-    vault.put(anchor.vault_reference, anchor.vault_binding, anchor.encode(Anchor()))
+    vault.put(REFERENCE, anchor.vault_binding, anchor.encode(Anchor()))
     store = EntitlementStore(tmp_path / 'client', policy, anchor, clock=clock)
     original = envelope(signer, grant(clock))
     accept(store, original)
@@ -245,7 +246,7 @@ def test_program_only_updater_refuses_managed_installer_ownership_before_verifyi
 
 
 def test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget(tmp_path, monkeypatch):
-    from carr_library.audio import capture_process
+    from carr_library.audio import recording_process as capture_process
     calls = []
     def run(arguments, **options):
         calls.append((arguments, options))
@@ -264,8 +265,8 @@ def test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_bu
 
 
 def test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed(tmp_path, monkeypatch):
-    from carr_library.audio import capture_process
-    from carr_library.audio.capture_types import AudioCleanupPending
+    from carr_library.audio import recording_process as capture_process
+    from carr_library.audio.cleanup import AudioCleanupPending
     entered, quiescent = threading.Event(), threading.Event()
     class Owner:
         quiescent_event = quiescent
@@ -298,7 +299,7 @@ def test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed(tm
 @pytest.mark.parametrize('interruption_type', [KeyboardInterrupt, SystemExit])
 def test_native_cleanup_defers_interrupt_and_retries_without_background_thread(tmp_path, monkeypatch, interruption_type):
     from filelock import FileLock, Timeout
-    from carr_library.audio import capture_process
+    from carr_library.audio import recording_process as capture_process
     from carr_library.audio.cleanup import pending_cleanup
     attempted, release = threading.Event(), threading.Event()
     lock_path = tmp_path / 'maintenance.lock'

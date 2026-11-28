@@ -182,8 +182,8 @@ def unpack_validator(archive, tools, pin):
 
 def run_checker(arguments, report, environment, *, timeout=180):
     """Keep the validator's whole process family inside bounded local ownership."""
-    from carr_library.audio.capture_process import run_process, wait_for_cleanup
-    from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
+    from carr_library.audio.recording_process import run_process, CaptureBudget as AudioBudget
+    from carr_library.audio.cleanup import AudioCleanupPending, wait_for_cleanup
     try:
         return run_process(arguments, env=environment, owned_tree=True, allow_failure=True,
             budget=AudioBudget(timeout=timeout, max_log_bytes=1024 * 1024,

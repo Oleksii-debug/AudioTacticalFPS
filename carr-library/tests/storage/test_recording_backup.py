@@ -16,7 +16,7 @@ import wave
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio import recording_backup
+from carr_library import recording_backup
 from carr_library.audio.recording import (
     RecordingOptions, RecordingService, validate_recording_receipt, unverified_recording_files,
 )
@@ -123,7 +123,7 @@ def test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collecte
     service, item = retained(app)
     external = tmp_path / 'external-alias.wav'
     os.link(item['path'], external)
-    with pytest.raises(ValueError, match='hard-link'):
+    with pytest.raises(ValueError, match='without links'):
         recording_backup.state_paths(app.root)
     external.unlink()
     (service.root / 'unrelated-secret.txt').write_text('synthetic unrelated bytes', encoding='utf-8')

@@ -15,9 +15,7 @@ import traceback
 import wave
 
 
-def run_native():
-    from carr_library.native_runtime import activate_bundled_runtime
-    runtime_handle = activate_bundled_runtime()
+def _run_native():
     import wx
     from carr_library.application import LibraryApp
     from carr_library.audio.book_audio import BookAudioService
@@ -222,10 +220,9 @@ def run_native():
             if errors:
                 raise AssertionError(errors[-1])
             check('complete native state sequence', state['phase'] == 7 and not state['active'])
-            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'native_order': 'PASS',
+            return {'status': 'PASS', 'checks': len(checks), 'native_order': 'PASS',
                 'native_prepare': 'PASS', 'actual_ffmpeg_receipt_reuse': 'PASS',
-                'native_close_settlement': 'PASS', 'native_measured_pcm': 'PASS', 'voice_quality': 'NOT_QUALIFIED', 'nvda': 'NOT_RUN'}), flush=True)
-            return 0
+                'native_close_settlement': 'PASS', 'native_measured_pcm': 'PASS', 'voice_quality': 'NOT_QUALIFIED', 'nvda': 'NOT_RUN'}
         finally:
             state['active'] = False
             hold_release.set()
@@ -244,6 +241,20 @@ def run_native():
                     progress.close()
                 frame.Destroy()
             gui.Yield()
+
+
+def run_native():
+    from carr_library.native_runtime import activate_bundled_runtime
+    runtime_handle = activate_bundled_runtime()
+    try:
+        result = _run_native()
+    finally:
+        if runtime_handle is not None:
+            runtime_handle.close()
+    # The sole aggregate PASS follows native workers, windows, temporary files
+    # and this probe's optional DLL-directory handle; cleanup failure is failure.
+    print(json.dumps(result), flush=True)
+    return 0
 
 
 def main():

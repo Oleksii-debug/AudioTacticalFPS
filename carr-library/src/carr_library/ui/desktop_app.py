@@ -35,9 +35,10 @@ from .academic_actions import install_academic_actions
 from .notebook_search import search_saved_research
 from .academic_tools import install_academic_actions as install_academic_comparison_actions
 from .reading_desk import install_reading_desk_actions
+from .media_overlay_dialog import install_media_overlay_actions
+from .playback_queue import install_playback_queue_actions
 from .catalog_insights_actions import install_catalog_insights_actions
 from .ebook_actions import install_ebook_actions
-from .media_overlay_dialog import install_media_overlay_actions
 from .federated_search import install_federated_search_actions
 from .query_manager import install_query_manager_actions
 from .audio_studio import install_audio_studio_actions
@@ -47,12 +48,11 @@ from .api_connections import install_api_connection_actions
 from .acquisition_dialog import show_acquisition_dialog
 from .assistant_dialog import install_assistant_actions
 from .portable_sync import install_portable_sync_actions
-from .incremental_backup_dialog import install_incremental_backup
 from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
+from .translation_scope_dialog import install_translation_scope_actions
 from .document_conversion import install_conversion_actions
 from .media_conversion import install_media_actions
-from .transcription_dialog import install_transcription_actions
 from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
@@ -106,8 +106,25 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.bound_library = frame.library
         self.bound_workspace,self.bound_topic = services.workspace,services.topic
         self.results = {}
+        from .search_paging import PageHistory
+        self.paging = PageHistory()
         super().__init__(parent, services.search, services.load_context,
                          verified_copy=services.verified_copy)
+        navigation = wx.BoxSizer(wx.HORIZONTAL)
+        self.previous_page_button = wx.Button(self, label='&Previous results page')
+        self.next_page_button = wx.Button(self, label='&Next results page')
+        self.previous_page_button.SetName('Previous results page')
+        self.next_page_button.SetName('Next results page')
+        navigation.Add(self.previous_page_button, 0, wx.ALL, 3)
+        navigation.Add(self.next_page_button, 0, wx.ALL, 3)
+        self.GetSizer().Insert(7, navigation, 0, wx.EXPAND)
+        self.previous_page_button.MoveAfterInTabOrder(self.go)
+        self.next_page_button.MoveAfterInTabOrder(self.previous_page_button)
+        self.previous_page_button.Bind(wx.EVT_BUTTON,
+                                       lambda event: self.on_search(event, direction='previous'))
+        self.next_page_button.Bind(wx.EVT_BUTTON,
+                                   lambda event: self.on_search(event, direction='next'))
+        self._page_controls()
         self.retrieval.SetItems(['Exact phrase', 'Whole word', 'All words on one page',
                                  'Thematic (local keywords)', 'Semantic (local model)',
                                  'Advanced (AND, OR, NOT, NEAR)'])
@@ -154,19 +171,21 @@ class DesktopSearchPanel(PagedSearchPanel):
         original = wx.Button(self, label='Open &original source file')
         original.Bind(wx.EVT_BUTTON, self.open_original)
         self.GetSizer().Add(original, 0, wx.ALL, 4)
-        pages = wx.BoxSizer(wx.HORIZONTAL)
-        self.previous_search_page = wx.Button(self, label='Previous search page')
-        self.next_search_page = wx.Button(self, label='Next search page')
-        for control, direction in ((self.previous_search_page, 'previous'), (self.next_search_page, 'next')):
-            control.SetName(control.GetLabel())
-            control.Disable()
-            control.Bind(wx.EVT_BUTTON, lambda event, direction=direction: self.on_search(event, direction=direction))
-            pages.Add(control, 0, wx.ALL, 4)
-        self.GetSizer().Add(pages, 0, wx.ALL, 4)
         for control in (self.retrieval, self.result_mode, self.collection):
             control.Bind(wx.EVT_CHOICE, self.on_options_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, self.on_options_changed)
+
+    def _page_controls(self):
+        if hasattr(self, 'previous_page_button'):
+            ready = not self.frame.working
+            self.previous_page_button.Enable(ready and self.paging.can_previous)
+            self.next_page_button.Enable(ready and self.paging.can_next)
+
+    def set_workspace(self, workspace):
+        self.paging.reset()
+        super().set_workspace(workspace)
+        self._page_controls()
 
     def on_build_query(self, event=None):
         if self.frame.working:
@@ -193,8 +212,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
     def on_options_changed(self, event=None):
         """Discard old results when query, filters or presentation change."""
-        self._navigation().reset()
-        self._paging_controls()
+        self.paging.reset()
+        self._page_controls()
         self._context_epoch += 1
         self.model.clear()
         self.results.clear()
@@ -205,8 +224,6 @@ class DesktopSearchPanel(PagedSearchPanel):
             event.Skip()
 
     def refresh_collections(self):
-        self._navigation().reset()
-        self._paging_controls()
         index = self.collection.GetSelection()
         selected = self.collection_ids[index] if 0 <= index < len(self.collection_ids) else None
         pairs = tuple(self.frame.library.collections(self.model.workspace))
@@ -219,31 +236,20 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.results.clear()
         self.grid.refresh()
         self.details.ChangeValue('')
+        self.paging.reset()
+        self._page_controls()
         self.status.ChangeValue('Collections refreshed. Search again using the current selection.' if selected in self.collection_ids else
                                 'The selected collection is no longer available. Choose a collection and search again.')
 
-    def _navigation(self):
-        from carr_library.ui.search_paging import SearchNavigation
-        if not hasattr(self, '_search_navigation'):
-            self._search_navigation = SearchNavigation()
-        return self._search_navigation
-
-    def _paging_controls(self, *, busy=False):
-        nav = self._navigation()
-        for name, enabled in (('previous_search_page', bool(nav.history)),
-                              ('next_search_page', nav.next_cursor is not None)):
-            control = getattr(self, name, None)
-            if control is not None:
-                control.Enable(enabled and not busy)
-
-    def on_search(self, event, *, direction='first'):
+    def on_search(self, event=None, *, direction='first'):
         if self.frame.working:
             self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
             return
         workspace = self.model.workspace
         query = self.query.GetValue().strip()
-        if not workspace or workspace != self.bound_workspace or not query:
-            self.status.ChangeValue('Select a library and enter a query.')
+        if (not workspace or workspace != self.bound_workspace or not query
+                or self.frame.library is not self.bound_library):
+            self.status.ChangeValue('Select the current library and enter a query.')
             self.query.SetFocus()
             return
         retrieval = self.retrieval.GetSelection()
@@ -274,13 +280,13 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.collection.SetFocus()
             return
         options['collection'] = self.collection_ids[index]
-        navigation = self._navigation()
         try:
-            continuation = navigation.target(direction)
+            requested_cursor = self.paging.request(direction)
         except ValueError as exc:
             self.status.ChangeValue(str(exc))
             self.status.SetFocus()
             return
+        library = self.bound_library
         self._context_epoch += 1
         epoch = self._context_epoch
         self.model.clear()
@@ -288,28 +294,27 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.grid.refresh()
         self.details.ChangeValue('')
         notes = []
-        self._paging_controls(busy=True)
 
         def done(page):
             if (self._context_epoch != epoch or self.model.workspace != workspace
-                    or self.frame.library is not self.bound_library):
+                    or self.frame.library is not library):
                 return
-            navigation.accept(direction, continuation, page.next_cursor)
-            self._paging_controls()
+            self.paging.accept(direction, requested_cursor, page.next_cursor, page.page_number)
+            self._page_controls()
             rows = page.results
             self.results = {r.ref: r for r in rows}
             self.model.replace(workspace, (Hit(r.workspace, r.ref, r.revision, r.title,
                 r.author, r.edition, r.page, r.quote, r.citation) for r in rows))
             self.grid.refresh()
-            info = (f'Search page {navigation.number}: {len(rows)} results. '
-                    f'Inspected {page.scanned_segments} source segments; '
-                    f'the catalog scope contains {page.scope_editions} editions. ')
-            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
-                     else 'The selected source search is complete.')
+            info = (f'Page {page.page_number}: {len(rows)} current results. '
+                    f'Source pages examined: {page.source_pages_examined} of {page.total_source_pages}; '
+                    f'{page.total_editions} matching catalog editions. ')
+            info += ('Continue to the next source batch. ' if page.next_cursor
+                     else 'All selected source batches examined. ')
+            info += page.ordering + self.paging.history_notice
             if rows:
                 info += (' Short source quotations.' if result_mode == 'short' else
                          ' Expanded source excerpts from the matching page or text segment.')
-                info += ' ' + page.ordering
             if notes:
                 info += ' ' + ' '.join(dict.fromkeys(notes))
             if mode == 'advanced':
@@ -325,17 +330,18 @@ class DesktopSearchPanel(PagedSearchPanel):
             else:
                 self.status.SetFocus()
 
-        def failed(exc):
+        def failed(error):
             if (self._context_epoch == epoch and self.model.workspace == workspace
-                    and self.frame.library is self.bound_library):
-                self._paging_controls()
-                self.status.ChangeValue(f'Search page failed: {exc}')
+                    and self.frame.library is library):
+                self._page_controls()
+                self.status.ChangeValue('Search page not completed: ' + str(error))
                 self.status.SetFocus()
 
-        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(
+        self.frame.run_job('Searching the selected library', lambda: library.search_page(
             workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
-            authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
-            failed=failed)
+            authorized_topic=self.bound_topic, on_status=notes.append,
+            cursor=requested_cursor, **options), done, failed)
+        self._page_controls()
 
     def on_more(self, event):
         if self.frame.working:
@@ -564,12 +570,15 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 class DesktopFrame(WorkspaceFrame):
     def __init__(self, library, remember_data_dir=None, *, trust_controller=None):
-        if trust_controller is not None:
-            from ..security.controller import TrustController
-            if not isinstance(trust_controller, TrustController):
-                raise TypeError('Use the explicit trusted-client controller for this installation.')
-        self.trust_controller = trust_controller
+        from ..security.admission import checked_controller
+        trust_controller = checked_controller(trust_controller)
         self.library = library
+        configured = checked_controller(getattr(library, 'trust_controller', None))
+        if trust_controller is not None and configured is not None and trust_controller is not configured:
+            raise ValueError('The desktop and library must share their configured authority.')
+        self.trust_controller = trust_controller if trust_controller is not None else configured
+        if self.trust_controller is not None:
+            library.trust_controller = self.trust_controller
         self.remember_data_dir = remember_data_dir
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
@@ -579,10 +588,12 @@ class DesktopFrame(WorkspaceFrame):
         self.SetTitle('Resonance')
         self.SetMinSize((760, 650))
         self._menus()
-        from .operation_progress import install_operation_progress
-        install_operation_progress(self)
         from .productivity import install_productivity_actions
         keyboard = install_productivity_actions(self)
+        from .operation_progress import install_operation_progress
+        install_operation_progress(self)
+        from .transcription_dialog import install_transcription_actions
+        install_transcription_actions(self)
         if self.scopes:
             self.choice.SetSelection(0)
             self.open_selected()
@@ -615,6 +626,7 @@ class DesktopFrame(WorkspaceFrame):
             ('Edit selected book metadata\tCtrl+Shift+M',self.edit_metadata),
             ('Library tools\tCtrl+Shift+L', lambda e: show_catalog_tools(self)),
             ('Back up all libraries', self.backup), ('Restore backup to a new folder', self.restore_backup),
+            ('Incremental library snapshots…', self.incremental_snapshots),
             ('Exit\tAlt+F4', lambda e: self.Close())]),
             ('&Research', [('Export active topic\tCtrl+E', self.export_topic),
                 ('Search saved research\tCtrl+Shift+F', lambda event: search_saved_research(self, event)),
@@ -645,10 +657,11 @@ class DesktopFrame(WorkspaceFrame):
         install_academic_actions(self)
         install_academic_comparison_actions(self)
         install_reading_desk_actions(self)
+        install_media_overlay_actions(self)
+        install_playback_queue_actions(self)
         from .ebook_reader import install_ebook_reader
         install_ebook_reader(self)
         install_ebook_actions(self)
-        install_media_overlay_actions(self)
         install_catalog_insights_actions(self)
         install_federated_search_actions(self)
         install_query_manager_actions(self)
@@ -659,15 +672,16 @@ class DesktopFrame(WorkspaceFrame):
         install_api_connection_actions(self)
         install_assistant_actions(self)
         install_translation_actions(self)
+        install_translation_scope_actions(self)
         install_conversion_actions(self)
         install_media_actions(self)
-        install_transcription_actions(self)
         install_engine_settings_actions(self)
         install_operations_actions(self)
         install_reading_import_actions(self)
-        install_trust_actions(self)
         install_portable_sync_actions(self)
-        install_incremental_backup(self)
+        install_trust_actions(self)
+        from .about_dialog import install_about_actions
+        install_about_actions(self)
 
     def build_advanced_query(self, event=None):
         if self.working:
@@ -777,7 +791,10 @@ class DesktopFrame(WorkspaceFrame):
         self.cancel_event.set()
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
-            progress.request_cancel()
+            try:
+                progress.request_cancel()
+            except Exception:
+                pass  # A stale observer must not suppress the actual Stop signal.
         self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
 
     def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
@@ -788,7 +805,6 @@ class DesktopFrame(WorkspaceFrame):
             return
         library = getattr(self, 'library', None)
         progress = getattr(self, 'operation_progress', None)
-        token = None
         progress_error = None
 
         def observe(callback):
@@ -796,9 +812,9 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 return callback()
             except Exception as exc:
-                # Progress is an observer. Its device, presentation or receipt
-                # classifier cannot cancel work or hide a committed result.
+                # An observer cannot prevent or retry the actual operation.
                 progress_error = exc
+                return None
 
         self.working = self.busy = True
         self.cancel_event.clear()
@@ -806,42 +822,51 @@ class DesktopFrame(WorkspaceFrame):
         self.choice.Disable()
         if self.book is not None:
             self.book.Disable()
-        for i in range(self.menu_bar.GetMenuCount()):
-            # Read-only help and the explicit progress query stay available
-            # while write commands and scoped navigation are disabled.
-            keep_help = progress is not None and i == self.menu_bar.FindMenu('Help')
-            self.menu_bar.EnableTop(i, keep_help)
+        view = progress or getattr(self, 'progress_view', None)
+        busy_view_applied = (observe(lambda: (view.set_busy(True), True)[1])
+                             if view is not None else False)
+        if not busy_view_applied:
+            for i in range(self.menu_bar.GetMenuCount()):
+                self.menu_bar.EnableTop(i, False)
         self.report(title + '…')
+        from .progress_view import shared_hub, run_observed, finish_observed, fail_operation
+        task = None
         try:
             if progress is not None:
-                token = observe(lambda: progress.start(
-                    title, total=progress_total, unit=progress_unit).token)
-            def observed_operation():
-                binding = None
-                if progress is not None and token is not None and progress_error is None:
-                    candidate = observe(lambda: progress.bind(token))
-                    if candidate is not None and observe(lambda: (candidate.__enter__(), True)[1]):
-                        binding = candidate
-                try:
-                    return operation()
-                finally:
-                    if binding is not None:
-                        import sys
-                        error = sys.exc_info()
-                        # A failed context reset must not replace an operation's
-                        # exception or turn its successful publication into retry.
-                        observe(lambda: binding.__exit__(*error))
-            future = self.executor.submit(observed_operation)
+                event = observe(lambda: progress.start(
+                    title, total=progress_total, unit=progress_unit))
+                if event is not None:
+                    task = observe(lambda: progress.reporter)
+            if task is None:
+                task = observe(lambda: shared_hub(self).start(
+                    title, total=progress_total, unit=progress_unit))
+            from ..installation_lease import application_lease
+            def execute():
+                # The actual worker retains the shared generation lease even
+                # after a parent window's lifecycle or callback has finished.
+                with application_lease():
+                    return run_observed(task, operation, finalize=False)
+            future = self.executor.submit(execute)
         except Exception as exc:
+            fail_operation(task, exc)
             self._finish_job_controls()
-            if progress is not None and token is not None:
-                observe(lambda: progress.fail(exc, token=token))
             self.report(f'{title}: could not start: {exc}')
             if failed is not None:
                 failed(exc)
             return
 
         def finish(future):
+            if future.cancelled():
+                fail_operation(task, InterruptedError('The queued operation was cancelled.'))
+            else:
+                try:
+                    result = future.result()
+                except BaseException as exc:
+                    fail_operation(task, exc)
+                else:
+                    # Finalize only the real Future result, including during
+                    # shutdown. A late stop cannot undo its typed durable receipt.
+                    finish_observed(task, result, cancelled=self.cancel_event.is_set())
             if self._closing:
                 return
             def apply():
@@ -851,38 +876,33 @@ class DesktopFrame(WorkspaceFrame):
                 try:
                     result = future.result()
                 except Exception as exc:
-                    if progress is not None and token is not None:
-                        if isinstance(exc, InterruptedError):
-                            observe(lambda: progress.cancel(str(exc), token=token))
-                        else:
-                            observe(lambda: progress.fail(exc, token=token))
                     self.report(f'{title}: {exc}')
                     if failed is not None:
                         failed(exc)
                     return
-                summary = title + (': result returned.' if progress is not None else ': complete.')
-                if progress is not None and token is not None and progress_error is None:
-                    outcome = observe(lambda: progress.finish_result(result,
-                        cancelled=self.cancel_event.is_set(), token=token))
-                    if outcome is not None:
-                        description = observe(lambda: outcome.text)
-                        if isinstance(description, str):
-                            summary = description
-                    if progress_error is None:
-                        observe(progress.tick)
-                if progress_error is not None:
-                    summary += ' Progress reporting is unavailable.'
+                try:
+                    outcome = task.event
+                    message = (title + ': complete.' if outcome.state == 'complete' and outcome.verified
+                               else outcome.text)
+                except Exception:
+                    # A detached/evicted observer cannot suppress the real
+                    # result callback or retry an already committed operation.
+                    message = title + ': operation returned; progress status is unavailable.'
+                if progress_error is not None and 'progress status is unavailable' not in message:
+                    message += ' Progress reporting is unavailable.'
+                if progress is not None:
+                    try:
+                        progress.tick()
+                    except Exception:
+                        pass  # The callback still receives the durable result.
                 try:
                     if done is not None and getattr(self, 'status', None) is not None:
-                        # The result callback owns its panel/reader focus.
-                        self.status.SetValue(summary)
+                        self.status.SetValue(message)
                     else:
-                        self.report(summary)
+                        self.report(message)
                     if done is not None:
                         done(result)
                 except Exception as exc:
-                    # The service already returned; a display error cannot
-                    # retroactively undo or misreport its durable result.
                     self.report(f'{title}: result returned, but its display failed: {exc}')
                     if failed is not None:
                         failed(exc)
@@ -895,6 +915,13 @@ class DesktopFrame(WorkspaceFrame):
         self.choice.Enable()
         if self.book is not None:
             self.book.Enable()
+        view = getattr(self, 'operation_progress', None) or getattr(self, 'progress_view', None)
+        if view is not None:
+            try:
+                view.set_busy(False)
+                return
+            except Exception:
+                pass  # Restore usable controls even if the observer was disposed.
         for i in range(self.menu_bar.GetMenuCount()):
             self.menu_bar.EnableTop(i, True)
 
@@ -905,12 +932,15 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self,path):
+        if self.working:
+            raise RuntimeError('Wait for the current operation to finish or cancel it before changing library folders.')
         path = Path(path)
         if not (path / 'library.sqlite').is_file():
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
         if not self._confirm():
             return False
-        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
+        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker,
+            **({'trust_controller': self.trust_controller} if getattr(self, 'trust_controller', None) is not None else {}))
         if self.remember_data_dir is not None:
             self.remember_data_dir(candidate.root)
         self._drop()
@@ -1031,10 +1061,12 @@ class DesktopFrame(WorkspaceFrame):
             return
         def done(rows):
             completed = sum(r['state'] == 'complete' for r in rows)
-            self.report(f'{completed} of {len(rows)} books imported. ' +
+            unattempted = max(0, len(paths) - len(rows))
+            self.report(f'{completed} of {len(paths)} selected books imported. ' +
                 ' '.join(f'{r["file"]}: {r["state"].replace("_", " ")}. ' +
                          (r.get('message') or r.get('error') or '')
                          for r in rows if r['state'] != 'complete') +
+                (f' {unattempted} remaining selected files were not attempted.' if unattempted else '') +
                 (' Choose Library, Review pending imported page to check quarantined OCR text.'
                  if any(r['state'] == 'quarantined' for r in rows) else ''))
             if self.book is not None:
@@ -1281,6 +1313,10 @@ class DesktopFrame(WorkspaceFrame):
         except Exception as exc:
             self.report(str(exc))
 
+    def incremental_snapshots(self, event=None):
+        from .incremental_backup import show_snapshot_dialog
+        show_snapshot_dialog(self, event)
+
     def backup(self, event):
         from .backup_capacity import choose_backup_capacity
         library = self.library
@@ -1436,9 +1472,9 @@ class DesktopFrame(WorkspaceFrame):
         super().on_close(event)
         if not event.GetVeto():
             self._closing = True
-            self.cancel_event.set()
-            progress = getattr(self, 'operation_progress', None)
+            progress = getattr(self, 'operation_progress', None) or getattr(self, 'progress_view', None)
             if progress is not None:
                 progress.close()
+            self.cancel_event.set()
             self.executor.shutdown(wait=False, cancel_futures=True)
 

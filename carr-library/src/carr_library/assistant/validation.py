@@ -9,8 +9,8 @@ from uuid import NAMESPACE_URL, uuid5
 
 from .models import Step, canonical, text
 from .backup_receipt import BackupReceipt
-from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_arguments as validate_local_arguments
 from .schedule_model import validate_schedule
+from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_arguments as validate_local_arguments
 
 
 _KEYS = {
@@ -19,7 +19,7 @@ _KEYS = {
     'library.catalog': (set(), {'after', 'limit', 'title', 'author', 'language'}),
     'library.import': ({'path'}, set()),
     'library.import_folder': ({'path'}, set()),
-    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language'}),
+    'library.search': ({'query'}, {'mode', 'limit', 'title', 'author', 'language', 'cursor'}),
     'library.extract': ({'edition', 'name'}, set()),
     'library.backup': ({'name'}, set()),
     'audio.produce': (set(), {'text', 'script', 'voice_ids', 'title', 'format', 'stems', 'language', 'input_kind'}),
@@ -28,11 +28,20 @@ _KEYS['audio.plan'] = _KEYS['audio.produce']
 
 
 def validate_arguments(step):
-    if step.tool == 'audio.transcribe':
-        from .transcription_model import validate_arguments as validate_transcription
-        return validate_transcription(step.arguments)
     if step.tool in LOCAL_TOOLS and step.tool != 'audio.plan':
         return validate_local_arguments(step.tool, step.arguments)
+    if step.tool == 'audio.transcribe':
+        from .transcription_tools import validate_arguments as validate_transcription
+        return validate_transcription(step)
+    if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+        from .topic_tools import validate_arguments as validate_topic
+        return validate_topic(step)
+    if step.tool in ('document.convert', 'audio.effects'):
+        from .derived_tools import validate_arguments as validate_derived
+        return validate_derived(step)
+    if step.tool in ('reader.control', 'player.control'):
+        from .interactive_tools import validate_arguments as validate_interactive
+        return validate_interactive(step)
     required, optional = _KEYS[step.tool]
     if set(step.arguments) - required - optional or not required <= set(step.arguments):
         raise ValueError(f'Invalid arguments for {step.tool}.')
@@ -48,6 +57,9 @@ def validate_arguments(step):
         elif key == 'stems':
             if type(value) is not bool:
                 raise ValueError('The stems option must be true or false.')
+        elif key == 'cursor':
+            from ..search.pagination import MAX_CURSOR_BYTES
+            text(value, 'search continuation', maximum=MAX_CURSOR_BYTES)
         elif key == 'limit':
             if type(value) is not int or not 1 <= value <= (500 if step.tool == 'library.catalog' else 100):
                 raise ValueError('Invalid result page size.')
@@ -191,24 +203,38 @@ def validate_job(value, *, identity=None):
             raise ValueError('Invalid assistant step fields.')
         validated = Step(step['tool'], step['arguments'])
         validate_arguments(validated)
+        if validated.tool in ('topic.list', 'topic.create', 'topic.export'):
+            from .topic_tools import validate_reference
+            validate_reference(validated, steps, index)
         if validated.tool == 'library.create':
             creates += 1
             if index or not scope['allow_create'] or workspace is not None:
                 raise ValueError('Invalid saved create-library permission.')
         if validated.tool == 'library.backup' and not scope['allow_full_backup']:
             raise ValueError('A saved backup plan lacks its explicit permission.')
-        if validated.tool.startswith('library.import') or validated.tool in ('document.convert', 'player.inspect', 'audio.transcribe'):
+        if validated.tool in ('document.convert', 'audio.effects'):
+            from .derived_tools import validate_saved_scope
+            validate_saved_scope(validated, scope, value['data_dir'])
+        if validated.tool in ('reader.control', 'player.control'):
+            from .interactive_tools import validate_saved_scope
+            validate_saved_scope(validated, scope, value['data_dir'])
+        if validated.tool == 'audio.transcribe':
+            from .transcription_tools import validate_saved_scope
+            validate_saved_scope(validated, scope, value['data_dir'])
+        if validated.tool.startswith('library.import') or validated.tool == 'player.inspect':
             target = _path(validated.arguments['path'])
             if not any(type(target) is type(_path(root)) and target.is_relative_to(_path(root))
                        for root in scope['input_roots']):
                 raise ValueError('Checkpoint import is outside its approved input scope.')
-        if validated.tool in ('library.extract', 'library.backup', 'audio.produce', 'document.convert', 'audio.transcribe'):
+        if validated.tool in ('library.extract', 'library.backup', 'audio.produce', 'topic.export'):
             if scope['output_root'] is None:
                 raise ValueError('Checkpoint operation has no approved output scope.')
-        if validated.tool in ('library.extract', 'library.backup', 'document.convert', 'audio.transcribe'):
+        if validated.tool in ('library.extract', 'library.backup', 'topic.export'):
             _output_name(validated.arguments['name'])
-        if (validated.tool not in ('library.create', 'library.list', 'library.backup', 'audio.produce', 'audio.transcribe')
-                and validated.tool not in INDEPENDENT_TOOLS and workspace is None and creates == 0):
+        if (validated.tool not in ('library.create', 'library.list', 'library.backup', 'audio.produce',
+                                   'document.convert', 'audio.effects', 'audio.transcribe')
+                and validated.tool not in INDEPENDENT_TOOLS
+                and workspace is None and creates == 0):
             raise ValueError('Checkpoint operation has no approved library scope.')
         if (type(checkpoint) is not dict or set(checkpoint) != {'status', 'intent', 'result', 'message'}
                 or checkpoint['status'] not in ('pending', 'running', 'complete', 'failed')
@@ -216,26 +242,55 @@ def validate_job(value, *, identity=None):
             raise ValueError('Invalid assistant step checkpoint.')
         text(checkpoint['message'], 'step message', maximum=2000, empty=True)
         intent = checkpoint['intent']
-        if validated.tool == 'audio.transcribe':
-            from .transcription_model import validate_checkpoint
-            validate_checkpoint(value, index, validated.arguments, checkpoint)
-        permitted = {'transcription', 'definition_sha256', 'transcription_export'} if validated.tool == 'audio.transcribe' else (
-            {'batch'} if validated.tool.startswith('library.import') else (
-            {'sha256'} if validated.tool == 'library.extract' else set()))
+        permitted = {'batch'} if validated.tool.startswith('library.import') else (
+            {'sha256'} if validated.tool == 'library.extract' else
+            {'derived_publication'} if validated.tool in ('document.convert', 'audio.effects') else
+            {'interactive_dispatch'} if validated.tool in ('reader.control', 'player.control') else
+            {'topic_publication'} if validated.tool == 'topic.export' else
+            {'transcription'} if validated.tool == 'audio.transcribe' else set())
         if set(intent) - permitted:
             raise ValueError('Invalid assistant step intent.')
+        expected_operation = uuid5(NAMESPACE_URL, 'carr-assistant:' + job_id + ':' + str(index)).hex
+        if validated.tool == 'audio.transcribe':
+            from .transcription_tools import validate_intent
+            validate_intent(validated, intent, scope, operation_id=expected_operation)
+        if 'derived_publication' in intent:
+            from .derived_tools import validate_intent
+            prepared = validate_intent(validated, intent, scope)
+            if prepared['operation_id'] != expected_operation:
+                raise ValueError('Prepared derivative belongs to a different approved step.')
+        if 'interactive_dispatch' in intent and intent['interactive_dispatch'] != expected_operation:
+            raise ValueError('Native dispatch belongs to a different approved step.')
         if 'batch' in intent and (not isinstance(intent['batch'], str)
                 or re.fullmatch('[0-9a-f]{32}', intent['batch']) is None):
             raise ValueError('Invalid saved import batch identity.')
         if 'sha256' in intent:
             _sha(intent['sha256'])
         result = checkpoint['result']
+        if validated.tool in ('topic.list', 'topic.create', 'topic.export'):
+            from .topic_tools import validate_checkpoint
+            validate_checkpoint(validated, scope, job_id, index, value['workspace'], checkpoint)
         if result is None:
             if checkpoint['status'] == 'complete':
                 raise ValueError('A complete step needs its result.')
             continue
         if type(result) is not dict or type(result.get('artifacts')) is not list:
             raise ValueError('Invalid completed assistant result.')
+        if validated.tool in ('document.convert', 'audio.effects'):
+            from .derived_tools import validate_result
+            validate_result(validated, result, scope, intent)
+        elif 'derived_receipt' in result:
+            raise ValueError('Only a derivative tool may have a derivative receipt.')
+        if validated.tool in ('reader.control', 'player.control'):
+            from .interactive_tools import validate_result
+            validate_result(validated, result, scope, intent)
+        elif 'interactive_receipt' in result:
+            raise ValueError('Only a native interactive tool may have an interactive receipt.')
+        if validated.tool == 'audio.transcribe':
+            from .transcription_tools import validate_result
+            validate_result(validated, result, scope, intent)
+        elif 'transcription_receipt' in result:
+            raise ValueError('Only a transcription tool may have a transcription receipt.')
         if len(result['artifacts']) > scope['max_files']:
             raise ValueError('Too many assistant artifacts in checkpoint.')
         artifact_bytes, artifact_paths = 0, set()

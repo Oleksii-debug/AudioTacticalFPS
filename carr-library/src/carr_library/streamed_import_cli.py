@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 
-def main(arguments=None):
+def main(arguments=None, *, trust_controller=None):
     parser = argparse.ArgumentParser(prog='carr_library import-text',
         description='Import a selected UTF-8 text in bounded logical fragments; keep original bytes.')
     parser.add_argument('--data-dir', required=True, type=Path, help='Existing private library directory')
@@ -38,7 +38,7 @@ def main(arguments=None):
     from .ingest.streamed_text import TextProfile
     from .ingest.worker import load_request
     try:
-        app = LibraryApp(args.data_dir)
+        app = LibraryApp(args.data_dir, **({'trust_controller': trust_controller} if trust_controller is not None else {}))
         with app.read(args.workspace):
             if args.resume_request is not None:
                 request = load_request(app.root, args.resume_request)

@@ -1,4 +1,4 @@
-"""Bounded byte retention for exact canonical historical backup envelopes.
+"""Read compatibility for the canonical state-folder backup formats 3 and 4.
 
 Only the exact historical manifest shape selects this adapter. These files are
 preserved as saved data; they do not grant current assistant approvals or weaken
@@ -12,34 +12,24 @@ from pathlib import Path, PurePosixPath
 import re
 import unicodedata
 
-from .backup_files import local_path, regular, sync_directory
+from .backup_files import local_path, portable_relative, regular, sync_directory
 
 MAX_STATE_FILES = 100_000
-# The common canonical v4 format separates 32 GiB generated media from a
-# 512 MiB metadata budget. Both remain bounded when retained as inert history.
-MAX_STATE_BYTES = 32 * 1024**3 + 512 * 1024**2
-# Only the exact typed canonical ASR envelope requests this larger aggregate.
-# Exact queue references add at most 32 GiB of retained original PCM. Default
-# callers and older state-folder envelopes retain their historical budget.
-MAX_TYPED_ARCHIVE_BYTES = MAX_STATE_BYTES + 64 * 1024**3 + 32 * 1024**3
+MAX_STATE_BYTES = 32 * 1024**3
+# Only explicit typed canonical archives request this larger aggregate. The
+# generic historical default and its deep portable path bounds stay unchanged.
+MAX_TYPED_ARCHIVE_BYTES = MAX_STATE_BYTES + 512 * 1024**2 + 64 * 1024**3 + 32 * 1024**3
+# Historical state was not restricted to the typed producers' 16 components.
+# The shared 4096-character bound makes 2048 one-character parts the maximum.
+MAX_STATE_PARTS = 2048
 
 
 def relative_name(value):
-    if (not isinstance(value, str) or not value
-            or any(c in '<>:"\\|?*' or ord(c) < 32 for c in value)):
-        raise ValueError('Invalid legacy state manifest path.')
-    path = PurePosixPath(value)
-    if (not path.parts or path.is_absolute() or str(path) != value
-            or any(x in ('.', '..') or x.endswith((' ', '.')) for x in path.parts)):
-        raise ValueError('Invalid legacy state manifest path.')
-    # Win32 also reserves superscript 1, 2 and 3 for COM/LPT devices.
-    # A name valid on a POSIX source must not create an unrestorable backup.
-    digits = '123456789\u00b9\u00b2\u00b3'
-    reserved = {'con', 'prn', 'aux', 'nul', 'conin$', 'conout$',
-                *(f'{prefix}{i}' for prefix in ('com', 'lpt') for i in digits)}
-    if any(x.split('.')[0].rstrip(' ').casefold() in reserved for x in path.parts):
-        raise ValueError('Invalid portable legacy state filename.')
-    return path
+    """Preserve historical depth while enforcing all current portable names."""
+    try:
+        return portable_relative(value, max_parts=MAX_STATE_PARTS)
+    except ValueError as exc:
+        raise ValueError('Invalid portable legacy state manifest path.') from exc
 
 
 def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BYTES):
@@ -53,24 +43,22 @@ def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BY
             raise ValueError('Invalid legacy application state manifest.')
         name = relative_name(item['filename'])
         folded = unicodedata.normalize('NFC', name.as_posix()).casefold()
-        if folded in names:
-            raise ValueError('Conflicting legacy application state filename.')
-        names.add(folded)
-        # Preserve each actual spelling, including ancestors: A/one and a/two
-        # are different source directories on POSIX and aliases on Windows.
-        for component in (name, *name.parents):
-            current = component.as_posix()
+        parents = {unicodedata.normalize('NFC', parent.as_posix()).casefold()
+                   for parent in name.parents if str(parent) != '.'}
+        # Bind every ancestor's original spelling too. Merely checking full
+        # filenames misses A/one versus a/two and Unicode-normalized aliases.
+        for part in (name, *name.parents):
+            current = part.as_posix()
             if current == '.':
                 continue
-            portable = unicodedata.normalize('NFC', current).casefold()
-            previous = portable_paths.setdefault(portable, current)
-            if previous != current:
-                raise ValueError('Conflicting portable legacy application state paths.')
-            if component != name:
-                directories.add(portable)
+            key = unicodedata.normalize('NFC', current).casefold()
+            if portable_paths.setdefault(key, current) != current:
+                raise ValueError('Conflicting legacy application state path aliases.')
+        if folded in names or folded in directories or parents & names:
+            raise ValueError('Conflicting legacy application state filename.')
+        names.add(folded)
+        directories.update(parents)
         total += item['size_bytes']
-    if names & directories:
-        raise ValueError('Conflicting legacy application state file and directory paths.')
     if total > min(max_bytes, MAX_TYPED_ARCHIVE_BYTES):
         raise ValueError('Legacy application state exceeds its byte budget.')
 
@@ -81,6 +69,8 @@ def _stamp(value):
 
 
 def _inventory(source, entries, cancelled, *, ignored=()):
+    if not set(ignored) <= {'library.sqlite', 'originals', 'manifest.json', 'pending'}:
+        raise ValueError('Only separately verified root catalog members may be excluded.')
     expected = {item['filename'] for item in entries}
     # The historical producer omitted empty directories. They are harmless,
     # but their traversal still needs a finite bound.
@@ -99,8 +89,6 @@ def _inventory(source, entries, cancelled, *, ignored=()):
                     raise ValueError('Legacy state directory budget exceeded.')
                 path = Path(entry.path)
                 relative = relative_name(path.relative_to(source).as_posix()).as_posix()
-                # Only the root-level catalog components verified by the
-                # enclosing backup reader may be excluded from this inventory.
                 if relative in ignored:
                     continue
                 folded = unicodedata.normalize('NFC', relative).casefold()

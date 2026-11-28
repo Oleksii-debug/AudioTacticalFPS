@@ -1,0 +1,1156 @@
+{
+  "schema": "carr.canonical-oracle-collection-reconciliation/1",
+  "date_utc": "2026-11-28",
+  "status": "OBSERVED_COLLECTION_BOUND_SOURCE_PREPARED_NOT_EXECUTED",
+  "parent_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+  "parent_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+  "actual_collection": {
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "workflow_conclusion": "failure",
+    "summary": {
+      "all_selectors": 663,
+      "plan_sha256": "84790e391a26135022680116494fd18685bb4a12104b28d842a4f7ef4e1b4bdc",
+      "required_collected_cases": 13152,
+      "required_failed": [
+        "tests/e2e/test_export_destination.py",
+        "tests/security/test_managed_installation.py",
+        "tests/ui/test_media_conversion.py"
+      ],
+      "required_selectors": 548,
+      "run_attempt": 1,
+      "run_id": 46151197822,
+      "runtime_acceptance": "NOT_RUN",
+      "schema": "carr.integration-collection-summary/1",
+      "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+      "status": "COLLECTION_FAILED",
+      "test_bodies_executed": false,
+      "test_files": 660
+    },
+    "log": {
+      "complete": true,
+      "bytes": 1547803,
+      "sha256": "8697a535ca802710a036120a3f30e9a6ff1d563bee0ffb33a3d7dd6dc1943203"
+    },
+    "payload": {
+      "bytes": 1193402,
+      "runtime_acceptance": "NOT_RUN",
+      "schema": "carr.integration-collection-payload/1",
+      "sha256": "fbb07d3e9ff01da7b68da900344852759f35ef863d2b360bc4774f5da7297026",
+      "root_reconstruction_exact": true
+    },
+    "artifact": [
+      {
+        "id": 15265873987,
+        "name": "carr-integration-collection-a61017f739290f361ed436a6c7040b82fd810d40-1",
+        "bytes": 588965,
+        "digest": "sha256:dc24906d3df83d335e7ccc5390271f156049c56e46106020c4e9da8ac006e652"
+      }
+    ],
+    "files": {
+      "module_functions": {
+        "path": "carr-library/docs/evidence/canonical-collection-a610-module-functions-20261128.json",
+        "sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c"
+      },
+      "qualified_functions": {
+        "path": "carr-library/docs/evidence/canonical-collection-a610-qualified-functions-20261128.json",
+        "sha256": "e43e010949719b5cc837dc6a7d4069a8b9419cc4e7a4da0ce1d5786f42368eee"
+      }
+    },
+    "missing_required": [
+      "tests/e2e/test_export_destination.py",
+      "tests/security/test_managed_installation.py",
+      "tests/ui/test_media_conversion.py"
+    ],
+    "scope": "Every collection-backed current whole-module/class map in this scope is available in the observed module map. The unchanged optional and historical/native groups are explicitly separated below. No missing required module is filled from source declarations, and the failed overall collection is not relabelled successful."
+  },
+  "owned_scope": {
+    "owned_json_oracles": 39,
+    "changed": 15,
+    "unchanged": 24,
+    "excluded_root_owned": "carr-library/scripts/v3_acceptance_oracles.json",
+    "new_test_modules_added_to_oracle_scope": [],
+    "application_test_workflow_reader_changes": [],
+    "selected_observed_modules": 174,
+    "selected_module_git_blobs": {
+      "tests/assistant/test_backup_receipt.py": "0fb3da14881b400b71409567eb7d5a96c07d0f41",
+      "tests/assistant/test_canonical_backup.py": "d63aedb495cfd378ef3b6da5c4a1e0cf0f708a13",
+      "tests/assistant/test_checkpoint_publication.py": "21b712a36aff982380c984e3cdd6827064d68f97",
+      "tests/assistant/test_derived_tools.py": "e03e465f6017dbdf5282e10c46783ca23407694e",
+      "tests/assistant/test_dialog_lifecycle.py": "bbd71bf2cdd28c658c36274c9eb5540d3f2a9474",
+      "tests/assistant/test_interactive_service.py": "9872e0bca20bff253a0c7e26cddbddff7f56736a",
+      "tests/assistant/test_interactive_tools.py": "d9e0d9dac43ee53e0080c7bc58626c6f6bd27ad3",
+      "tests/assistant/test_local_assistant.py": "1d9dd8871027aa7462141b04b6ef365f1e63be39",
+      "tests/assistant/test_local_llm.py": "e8187a1a11f668f76aaf116c49d20b6cbf36e6f1",
+      "tests/assistant/test_planning_handlers.py": "a0a2e2b61cf017ad057474f593deca643f134689",
+      "tests/assistant/test_planning_runtime.py": "46d1a7408d9ba9e2b817834cfb2db87bb939ccc9",
+      "tests/assistant/test_production_bridge.py": "03ca3daa63bef15544f8611e1a452f2963490bf1",
+      "tests/assistant/test_state_validation.py": "3a6c4396ad78ceb161c8d9b08498c4591e1ef869",
+      "tests/assistant/test_topic_crash_recovery.py": "d2c868615b14df2d6dcee6e19ddd793030cb0c6d",
+      "tests/assistant/test_topic_state.py": "cefec33f947bc89895f747a6d0b730c5f7a43085",
+      "tests/assistant/test_topic_tools.py": "12f3b139024483a730f29315a936106a61418725",
+      "tests/assistant/test_transcription_cli.py": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+      "tests/assistant/test_transcription_recovery.py": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+      "tests/assistant/test_transcription_tools.py": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+      "tests/assistant/test_translation.py": "1bc4d65f2e49753ec2da982c3ac400b91002ceed",
+      "tests/assistant/test_translation_advanced.py": "2865908807b09a531f657c68bad90629256a047f",
+      "tests/assistant/test_translation_scopes.py": "8f539dd55f732d4762dbc7b8c2de6e03febe6f10",
+      "tests/assistant/test_workflow_template_binding.py": "96771dd09b106629139f6c7c947d40ce8654fbe4",
+      "tests/assistant/test_workflow_template_cli.py": "d9cb7e841e9d15476d22faf1cd03d46c0a0bbe83",
+      "tests/assistant/test_workflow_template_handlers.py": "c8141167ebbfeb54d51a7f7e2244f34be83f5ac8",
+      "tests/assistant/test_workflow_templates.py": "c1962a0988c012a36922e6155f62806d60b15c52",
+      "tests/audio/test_audio_batches.py": "7bd70bfa11949715f403b7966f65eba881c75873",
+      "tests/audio/test_batch_models.py": "1f7a1202f27441bf053434a5e239e9a244221c61",
+      "tests/audio/test_book_duration.py": "259a5f6d77b5d12d33c3c7dd8f564ded9348d8b3",
+      "tests/audio/test_canonical_process_signal.py": "f37f108ffac81756a347e67d02b489f4e9b6f1b2",
+      "tests/audio/test_clip_consolidation.py": "1c597832b4fa7fcec8f9f8233a8ef41fd0d42bff",
+      "tests/audio/test_clip_input_ownership.py": "0c7f7bdcf2f72e94efeb6423b6b6eedbbca35d66",
+      "tests/audio/test_clips.py": "96d98782cf6671d92f4fe83252a587ef98bcaac6",
+      "tests/audio/test_completed_speech_checkpoint.py": "4b73cf16de398cf4893b3fed69a645c2749268c3",
+      "tests/audio/test_dordiai_discovery.py": "c3fcdf5cdf9e86f6e68cc1617168a7a3e1c6d95b",
+      "tests/audio/test_dordiai_preservation.py": "ebc0f12269c5b8bf28d78646cb2a10058e729f2e",
+      "tests/audio/test_effect_editing.py": "57b80f6862ae78ede27bd8006e0bf9984c040c6a",
+      "tests/audio/test_engine_profiles.py": "778b3d443e441b94d1cb6d035690609facc24e3c",
+      "tests/audio/test_ffmpeg_process_boundaries.py": "73cad752fbd36f797df00b63f4e36560d42e149a",
+      "tests/audio/test_generated_backup_authority.py": "b3ae0fbf4e13cb6c020e3a421cab47ab7b960abc",
+      "tests/audio/test_local_voice_helper.py": "165eabcc3f67c2ba4f671f10d47376cd3201383d",
+      "tests/audio/test_music_controls.py": "a1bbcde3907b402893cc86ac4179b62002bb8afc",
+      "tests/audio/test_native_sapi.py": "72ce61d953b4e9def75913e50a95a18508f3b874",
+      "tests/audio/test_playback_processing.py": "527069f0bf8a1baecb139036addc1c61fa15d717",
+      "tests/audio/test_player.py": "78f8ccbdf800901779987ea73a9d007135841a30",
+      "tests/audio/test_playlist_player_boundary.py": "934226d28754e1a2d1657ff73d1c9e4ad48b3190",
+      "tests/audio/test_playlist_session.py": "8e190469a2149ba04d37da3b3515c3c9616fcc88",
+      "tests/audio/test_production_integrity.py": "df9a2ae107d686a9cb66ee8d97be00d65c83d44b",
+      "tests/audio/test_publication_fsync.py": "28703b8bf31ddc787f5d754ff14a57740e8d095b",
+      "tests/audio/test_publish_new_digest.py": "493b1921d783c4ede505ab52ec55b9bbf9c24544",
+      "tests/audio/test_retained_playlist.py": "4d30442c7f2889c986a06ea4746d7e197f3ad823",
+      "tests/audio/test_sapi_host_admission.py": "2b19c8d118ba60748096f48b5e447a02c73533cf",
+      "tests/audio/test_studio_controls.py": "61c2c37e76c713798937208812f1458c0852600a",
+      "tests/citations/test_bibliography_workbench.py": "6b44a472ed08bcfbf4d78db30d4035d7466c8d7d",
+      "tests/conversion/test_canonical_presentation.py": "43c7deca244c7b484c2ef8b060139140b272314a",
+      "tests/conversion/test_chm_html_recovery.py": "c15efc48983acec69279a55c68d1368783e67a7a",
+      "tests/conversion/test_conversion.py": "24d6d8e1009d2fcd3eff729c36d721ef88ba783c",
+      "tests/conversion/test_conversion_ui.py": "033ac21f807632ef20177c4fa18b812e33e44773",
+      "tests/conversion/test_email_metadata.py": "05e8c53e5be360f9e2cc4efd0feb0000725a6658",
+      "tests/conversion/test_explicit_text_encoding.py": "2114a377ce926df9cfdaf1e3e9c79f81c11574dc",
+      "tests/conversion/test_legacy_adapters.py": "abedb953a2b51c9645b96763153724ac32fb8aaf",
+      "tests/conversion/test_office_selection.py": "2deaaba308ceccf28ccb6652055cf0d6523ed3a4",
+      "tests/conversion/test_office_stage_races.py": "4f77b1fb7f5ca4d6f392da30133030978f595419",
+      "tests/conversion/test_office_workspace.py": "2c459247ae657ed4ac3cc4d8c3795e4c3fe5bfd6",
+      "tests/conversion/test_selected_adapters.py": "7e7a3f409be2b256595ea96cf88202b4dbeb577d",
+      "tests/e2e/test_audio_batch_cli.py": "53babf85b4cfca2afe4d6b9838a565dfaf8c3749",
+      "tests/e2e/test_audio_cli_resources.py": "4aee2aa513f4db6771298945be93e8fe51ec680d",
+      "tests/e2e/test_book_duration_cli.py": "dea0d4674b32ff00baa6c9789f1a4c513a1277a9",
+      "tests/e2e/test_google_translation_gateway.py": "5f2d1a494bcc22cbecf3f490b1c70205d263340c",
+      "tests/e2e/test_google_translation_v3.py": "41a491f7ec6a096c9347a6ea80e198d6a6cc69b6",
+      "tests/e2e/test_import_files_cancellation.py": "423143a9a994d35839ac6342e57f525f11ff3984",
+      "tests/e2e/test_import_worker_publication.py": "014e57e729ff9d3cf00c158cabc699baa5804feb",
+      "tests/e2e/test_provider_credential_echo.py": "0475fa6ee2f380f42e893db291d8a0f9fcb1fe08",
+      "tests/e2e/test_provider_profile_import.py": "b6a5d0201f4e5c2797422d68444d2bbe622566b3",
+      "tests/e2e/test_streamed_source_import.py": "132fd6d8d7917cfbca5fc7bc86c2f0a74db05582",
+      "tests/extract/test_model_pack_manifest_identity.py": "8b0e6495fd066ce23262365753d7ac529cd9b376",
+      "tests/extract/test_odf_print_layout.py": "3c3faa6a0eb043f8478752e2a373ef0923ed103a",
+      "tests/ingest/test_canonical_worker_backup.py": "15393dee1c9064b3220c96d7ff7bc37f5c9d789c",
+      "tests/ingest/test_import_publication_point.py": "8cdbbd19ec125fa1256262d4a1d70cb814b2cb1b",
+      "tests/ingest/test_request_cleanup.py": "ada1c37c21a18cbbe7ea28b638d077243171f9d7",
+      "tests/ingest/test_worker_owned_family.py": "94374bd193fcf07e48464d37518c861698dbed8e",
+      "tests/loopback/test_translation_local_adapter.py": "d44312f3a8d4b63b25556c882e22def61c8c03d0",
+      "tests/operations/test_audio_batch_facade.py": "3a583c02f2c9486ce224ac5e41f3fc737e0ad721",
+      "tests/operations/test_resource_fork.py": "fee8afbe640e7528244d1c822e6069c347ada142",
+      "tests/operations/test_resources.py": "1a3727191a87c623ab45ead7710ebd315636f20f",
+      "tests/operations/test_state.py": "af10085a69c699d58b750cadc80c8c7a575caa06",
+      "tests/packaging/test_ci_check.py": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+      "tests/packaging/test_native_checks_manifest.py": "05e2c92925d9df1002bd6cbd4786d887b34af5b7",
+      "tests/reader/test_appearance.py": "9ed3f9d5d702ef56e33387f84c7aae01c54834ec",
+      "tests/reader/test_export_change_time.py": "bc2c0117a47d5bb73521fc4777c32888ada08179",
+      "tests/reader/test_export_no_clobber.py": "1452984a101ebe83e2b231cc2a8ebccd1c2cb7da",
+      "tests/reader/test_export_publication_boundary.py": "db2dceee443248f8374766ea730057fc9a1eff61",
+      "tests/reader/test_export_reconciliation.py": "68428dc9279a0486c2a30208081116f8513d380b",
+      "tests/reader/test_legacy_reader_session.py": "adcdcb1650d660a3da6130fb397cf6d7778afc34",
+      "tests/reader/test_legacy_reading_import.py": "b322b6b6c9334e7875d77d2efb60f3f9431d535e",
+      "tests/reader/test_live_playback.py": "a774822b8b21e2ba06a15e2a3a62f5710e9f3663",
+      "tests/reader/test_live_playback_ffmpeg.py": "ce0603ee00465ec1acc370dd9b634e2aa98cbb7f",
+      "tests/reader/test_live_speech.py": "2a8ca3c7cd0ac4a5a45ab42919d4bf306c181681",
+      "tests/reader/test_media_overlay.py": "54cce53d9378c491413ef40c6e44d436ca4ac949",
+      "tests/reader/test_pacing.py": "dde4a982b3c5e697ec0b3b6c56d9343c51fa6511",
+      "tests/reader/test_publication_state.py": "b1b298095e3c6da25f1b26fbabbb86a1f46c33b6",
+      "tests/reader/test_reading_preparation.py": "b9416af2680c6d602060927e4b7fab6e21c4b998",
+      "tests/reader/test_recorded_playback_controls.py": "778b89e0177b2f9bd3a1ca0a6c7cfe7d81bbb797",
+      "tests/reader/test_speech_punctuation.py": "8ec43849be317a938e75ef62ed8c636b193fd295",
+      "tests/security/test_audio_batch_admission.py": "98f63fafb5f401ba9c539e9755d32935e607b029",
+      "tests/security/test_live_reading_admission.py": "ece3dbd49539e227c77752b7adebe68993f3bcf0",
+      "tests/security/test_standard_system_helper.py": "66cefd61be3a8f7c23a78a42354a7833abf9a0a1",
+      "tests/storage/test_atomic_state_publication.py": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
+      "tests/storage/test_audio_batch_backup.py": "e903be9451a88987742408974b255a51e7ef5b51",
+      "tests/storage/test_backup_recovery_and_verify.py": "f6859783e00f38f2e2f4b1a605b6559fb1accb01",
+      "tests/storage/test_backup_v3_compatibility.py": "30d80a244b319f4098e1bbe360c1ce455f2f1c34",
+      "tests/storage/test_book_duration_backup.py": "c9cbf6e4511bd454ff547f6648d5626059212906",
+      "tests/storage/test_historical_asr_cache_policy.py": "b69e4023b9535ea5a8ae49d68f88f4ab63267777",
+      "tests/storage/test_incremental_backup.py": "e3fac89bc3bf6cbba223cc5600ba7db292c0470b",
+      "tests/storage/test_legacy_reader_session_backup.py": "11112a1b5a811302ff71af5a1db437cac4976cab",
+      "tests/storage/test_legacy_reading_backup.py": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d",
+      "tests/storage/test_legacy_state_portability.py": "3a7670435a71d425f2720855ea3b04dfeaa4a9f0",
+      "tests/storage/test_legacy_transcription_compatibility.py": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+      "tests/storage/test_legacy_transcription_recovery.py": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+      "tests/storage/test_live_reading_backup.py": "b77a0b17ae19179ce1b1de952db2400c28a0ee0b",
+      "tests/storage/test_pending_completion_binding.py": "2f282ebf6623f94b6c9279fe2bc8e8973eb82e3e",
+      "tests/storage/test_playback_queue_backup.py": "fd6172c18953a6e0a187dab014a060601d30ac1c",
+      "tests/storage/test_preparation_backup.py": "8d15d2c307ddefe4f07989974d943db70768cb80",
+      "tests/storage/test_provider_recovery.py": "278b6381b005c4b307d1fb23e3340f09b90268e5",
+      "tests/storage/test_speech_punctuation_backup.py": "211fc3bfe253274be63e16ad7b4739d5416f9efe",
+      "tests/storage/test_supplied_transcription_backup.py": "bafaf6dbf67b37df4a408ecffeada91cf26d457e",
+      "tests/storage/test_transcription_backup.py": "78d22720f7c3b39eed50a7104ba1b0c096dd4db2",
+      "tests/test_incremental_cli.py": "390c82bc1ba2ecd66523f1b5b0acd4163a97f639",
+      "tests/test_transcription_service.py": "c305a702d144515708fae0213ec8475c16bb1d9c",
+      "tests/transcription/test_legacy_history_cli.py": "b7488b593f0b6f0155cb2a918b92a85270b14ca8",
+      "tests/transcription/test_profile_cli.py": "632120dea2a81a137a36b0a80fb1a462ace24bb5",
+      "tests/ui/test_assistant_interactive.py": "6d62ea7990e8f3f2d71d07ab8ab981c0468fce1d",
+      "tests/ui/test_assistant_transcription.py": "95282b42d5e25f114491c396f5b88c532929307f",
+      "tests/ui/test_audio_batches.py": "f43c5c5facf2a7223b0c6a981ac247e879736d67",
+      "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399",
+      "tests/ui/test_audio_effect_editing.py": "acf21b2a98ed9bfe761435e07c965c522aa9afa8",
+      "tests/ui/test_audio_studio.py": "e9e2ecc1258e0dc7c508f5e294204c1a5b1f9e8b",
+      "tests/ui/test_audio_studio_keyboard.py": "eba35fad208ac686159a50888926a1a92def28c5",
+      "tests/ui/test_book_duration.py": "164445bdc0c70c5412f2ff1092e5ac6762197cee",
+      "tests/ui/test_canonical_export_import_choices.py": "3916b0d1bfee83fd8faa74cb427e71c60b78102e",
+      "tests/ui/test_citation_styles_jobs.py": "8dc471df58255378d2edb5be1d677c034c2255db",
+      "tests/ui/test_desktop_handlers.py": "46aae5437e2d8d4df7e834f8a8086665d1f89de0",
+      "tests/ui/test_engine_settings.py": "508c25872e362e8b770dc553b04f56d8ac9f65e8",
+      "tests/ui/test_evidence_draft_recovery.py": "909dfdbe61d9154631a22733e35ee1ca799f4f3f",
+      "tests/ui/test_incremental_snapshots.py": "45c549a954f779bc666c1b1429cadc8cff139c7e",
+      "tests/ui/test_keyboard_registration_compatibility.py": "8db72a6cecbe5e090f1f0b820bb5f9189d14b92b",
+      "tests/ui/test_legacy_reader_session.py": "b1d7c3631e6b76a8bdb0ae37b38901ea7f4a107c",
+      "tests/ui/test_legacy_transcription_recovery.py": "0072ac96777062a7eab2751f8ee591116f075ab6",
+      "tests/ui/test_live_playback_controls.py": "649c0f921acea26292fbaad2d5660aee3309b747",
+      "tests/ui/test_live_reading.py": "00507fe051bc6fdea0ad2dc11f78c485fe6ce4f3",
+      "tests/ui/test_media_overlay.py": "5e3a3ff505a9423a16fbb82dbf26563173b59be2",
+      "tests/ui/test_narration_editor.py": "cceb6ee8a105662cb2d9562aa04cf7151ff3aa1f",
+      "tests/ui/test_narration_preparation.py": "44d7897ede5f74247ea49f00582f53414b0cd74b",
+      "tests/ui/test_operations_policy.py": "f033b76f132c457f6ff1533fbff96a1a84e699c5",
+      "tests/ui/test_paced_reader_hooks.py": "484f8b9adb38005a218ee0801ffa3416b65eef6a",
+      "tests/ui/test_paced_reading.py": "bf7534c850d605a41eb77095cf27c91d4aff84bd",
+      "tests/ui/test_playback_queue.py": "b202ca325371b4b5d29433ff24f68ad7958af750",
+      "tests/ui/test_productivity.py": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+      "tests/ui/test_progress_compatibility.py": "c6a9145c92d4c0ea48c8e84ed7b7f81a057aac2a",
+      "tests/ui/test_progress_concurrency.py": "b6871cef08447daca749912549c16ad53f870e95",
+      "tests/ui/test_progress_numeric_limits.py": "08acb02b9b0b6d20f75e8696a948768cef1ee564",
+      "tests/ui/test_progress_registered_voices.py": "9a1b875860796c915fe1e4f7facd15c01aa4fdd1",
+      "tests/ui/test_progress_view.py": "70e5923d34865797f412c7648b679cdc832d764f",
+      "tests/ui/test_reader_appearance.py": "b8e5c2f07ec20565a4e02e3168b1cb6aceb09b50",
+      "tests/ui/test_reading_import.py": "91803345d38ad66587b5c177ba74b2ab165331ff",
+      "tests/ui/test_save_actions_routes.py": "de2fa7e4c0f36359cfad1664a6556d86d5eebd9b",
+      "tests/ui/test_save_all.py": "75d540ebc92b96a99dded44120e66451ca39e140",
+      "tests/ui/test_save_all_current_drafts.py": "c3ca05388704e699ec04ad44475fe108237e9df1",
+      "tests/ui/test_speech_punctuation.py": "f2f9202b89739c035f77fbb0659892c85b979c8a",
+      "tests/ui/test_studio_controls.py": "8cdd5a4997121310f68868799c9f66ae81f1fbe9",
+      "tests/ui/test_transcription_v43_dialog.py": "2ace4cb0a267d63c1ae0e5a192757df0a7b3906c",
+      "tests/ui/test_translation_advanced.py": "c00833c2081fad99289201e2e1f3fa9b1e176c12",
+      "tests/ui/test_translation_dialog.py": "b500a8891738435b08beb5e0cb1b1d71f4f92ed0",
+      "tests/ui/test_translation_scopes.py": "dd0289bae13dafcc22ae9ac204b735dbe445013a"
+    }
+  },
+  "changed_oracles": [
+    {
+      "path": "carr-library/scripts/assistant_interactive_acceptance_oracle.json",
+      "before_blob": "bb16b437acbb980999729a5312ae4322dcd69198",
+      "before_sha256": "33c99d9fe14ec934f6bc443b47068cd0028ea15b88ccaea7bef2f99a9cf3f53a",
+      "after_sha256": "4f416bb58d7931a9c2d2d9042a40fea5c35867c8418cc93eed5925f5cb7fe261",
+      "previous_aggregate": {
+        "cases_per_source_or_installed": 64
+      },
+      "current_aggregate": {
+        "cases_per_source_or_installed": 76
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "selectors",
+            "tests/assistant/test_interactive_tools.py",
+            "functions"
+          ],
+          "module": "tests/assistant/test_interactive_tools.py",
+          "old_cases": 42,
+          "current_cases": 49,
+          "old_functions": 8,
+          "current_functions": 10
+        },
+        {
+          "segments": [
+            "selectors",
+            "tests/ui/test_assistant_interactive.py",
+            "functions"
+          ],
+          "module": "tests/ui/test_assistant_interactive.py",
+          "old_cases": 22,
+          "current_cases": 27,
+          "old_functions": 15,
+          "current_functions": 18
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/assistant_transcription_oracle.json",
+      "before_blob": "33dcfa5da92d6ea2567227ec4cf8af12e9817efe",
+      "before_sha256": "1a1fe5e23b36a6ec73d2463e8ebcf4c7f84d63cccaafba0681d1eb1b60e18e6f",
+      "after_sha256": "f7d58723be3aa0ff8e14c0d8f801fd3ac87a35b96ffcca3420efeace93c50f71",
+      "previous_aggregate": {
+        "total_cases": 691
+      },
+      "current_aggregate": {
+        "total_cases": 722
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_backup_receipt.py"
+          ],
+          "module": "tests/assistant/test_backup_receipt.py",
+          "old_cases": 21,
+          "current_cases": 30,
+          "old_functions": 11,
+          "current_functions": 13
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_local_assistant.py"
+          ],
+          "module": "tests/assistant/test_local_assistant.py",
+          "old_cases": 26,
+          "current_cases": 34,
+          "old_functions": 16,
+          "current_functions": 20
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_planning_handlers.py"
+          ],
+          "module": "tests/assistant/test_planning_handlers.py",
+          "old_cases": 24,
+          "current_cases": 25,
+          "old_functions": 14,
+          "current_functions": 15
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_workflow_templates.py"
+          ],
+          "module": "tests/assistant/test_workflow_templates.py",
+          "old_cases": 44,
+          "current_cases": 57,
+          "old_functions": 24,
+          "current_functions": 32
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/canonical_boundary_oracle.json",
+      "before_blob": "720ff18cbbdb62496aa6383e097a9082c36fd514",
+      "before_sha256": "453254312f502610efd7dacc242b3dec926652808be93656338c34e9f12169b4",
+      "after_sha256": "3d7cffbcb04591d0eadc5a30c7ed60bde4b2e047b06577ea198d1fdf0e77597a",
+      "previous_aggregate": {
+        "total_cases": 60
+      },
+      "current_aggregate": {
+        "total_cases": 88
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/operations/test_resources.py"
+          ],
+          "module": "tests/operations/test_resources.py",
+          "old_cases": 40,
+          "current_cases": 68,
+          "old_functions": 26,
+          "current_functions": 35
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/ci_runner_oracle.json",
+      "before_blob": "4ac14a739b1060b9e7df28f89fb00e5f5f7ea128",
+      "before_sha256": "83a96ee75a3d70b77c3fac3d2f8e683ddf96c8cf323b9ba4a1f4797a472c90ed",
+      "after_sha256": "f1d7e45a97e21ae69d1186710ba5a8ae906bf63473a25ddfa293536e869adc7b",
+      "previous_aggregate": {
+        "windows_cases": 48,
+        "linux_cases": 49
+      },
+      "current_aggregate": {
+        "windows_cases": 65,
+        "linux_cases": 66
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "ci_counter"
+          ],
+          "module": "tests/packaging/test_ci_check.py",
+          "old_cases": 48,
+          "current_cases": 65,
+          "class_qualified_source_binding": "83fe1bc4fd7f96b12084effbd5bf33f819734efa"
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/legacy_conversion_oracles.json",
+      "before_blob": "97f2435d52b03ad313bbb62c3af592393a76dd17",
+      "before_sha256": "ff52f4296d1cf07b95f78f5aca2743b8716459a35a849c678016cfb64cf01ea0",
+      "after_sha256": "809830b3a2643d42121c2bcba6fd55411d7fc61b1eb6f4976ac98988d728df22",
+      "previous_aggregate": {
+        "portable_cases": 236
+      },
+      "current_aggregate": {
+        "portable_cases": 242
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "portable",
+            "tests.conversion.test_conversion_ui"
+          ],
+          "module": "tests/conversion/test_conversion_ui.py",
+          "old_cases": 7,
+          "current_cases": 13,
+          "old_functions": 7,
+          "current_functions": 10
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/legacy_reader_session_oracles.json",
+      "before_blob": "dda39c5f7669af54e095ecacccb00ace2625e4d4",
+      "before_sha256": "3484684a48925c111bf1f5532721ca1670af3f42a428e80a6028537767250442",
+      "after_sha256": "34058724ec2866a788756a8ba5a066f398916889827315385ab428d3fbb8c08e",
+      "previous_aggregate": {
+        "total_cases": 111
+      },
+      "current_aggregate": {
+        "total_cases": 136
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/reader/test_legacy_reading_import.py"
+          ],
+          "module": "tests/reader/test_legacy_reading_import.py",
+          "old_cases": 38,
+          "current_cases": 55,
+          "old_functions": 16,
+          "current_functions": 18
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/storage/test_legacy_reading_backup.py"
+          ],
+          "module": "tests/storage/test_legacy_reading_backup.py",
+          "old_cases": 9,
+          "current_cases": 16,
+          "old_functions": 9,
+          "current_functions": 13
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/ui/test_reading_import.py"
+          ],
+          "module": "tests/ui/test_reading_import.py",
+          "old_cases": 13,
+          "current_cases": 14,
+          "old_functions": 9,
+          "current_functions": 10
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/legacy_transcription_oracles.json",
+      "before_blob": "cf533e7fb4a60e39a9a5f5d13500b1302f4ea666",
+      "before_sha256": "e031b60b615482adc51689e3ea63cf8d8f6718ac616fac36aa545cb6906e914f",
+      "after_sha256": "8367d8d4f92985a232e4c23d339b21a257c412e3270b4977548fac0878acfeff",
+      "previous_aggregate": {
+        "total_cases": 422
+      },
+      "current_aggregate": {
+        "total_cases": 569
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/storage/test_legacy_transcription_recovery.py"
+          ],
+          "module": "tests/storage/test_legacy_transcription_recovery.py",
+          "old_cases": 24,
+          "current_cases": 156,
+          "old_functions": 15,
+          "current_functions": 19
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/storage/test_legacy_state_portability.py"
+          ],
+          "module": "tests/storage/test_legacy_state_portability.py",
+          "old_cases": 30,
+          "current_cases": 38,
+          "old_functions": 7,
+          "current_functions": 10
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/storage/test_legacy_reading_backup.py"
+          ],
+          "module": "tests/storage/test_legacy_reading_backup.py",
+          "old_cases": 9,
+          "current_cases": 16,
+          "old_functions": 9,
+          "current_functions": 13
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/local_translation_oracles.json",
+      "before_blob": "a954839a9e373b60f13f35b16c57d7160e43750c",
+      "before_sha256": "2f6dd44568ea2e85e661bcc08f01fbd00a7b1aed446002fd593a7656a77dd9b6",
+      "after_sha256": "7f593b89512bb298c145bbfc92da83e5d58272120907b4adaab586850b6a1ec8",
+      "previous_aggregate": {
+        "required_cases_per_population": 324,
+        "local_loopback_cases_per_population": 38
+      },
+      "current_aggregate": {
+        "required_cases_per_population": 328,
+        "local_loopback_cases_per_population": 42
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "local_functions",
+            "tests.loopback.test_translation_local_adapter"
+          ],
+          "module": "tests/loopback/test_translation_local_adapter.py",
+          "old_cases": 38,
+          "current_cases": 42,
+          "old_functions": 16,
+          "current_functions": 20
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/local_voice_helper_oracles.json",
+      "before_blob": "0abbf468f44c13b7237c188cdd212cb5e7dfbf20",
+      "before_sha256": "2543a76de12efc54e80cc339478e45c3f85d567aaabcc25e3640b2ec76eeac35",
+      "after_sha256": "ad44b59a1a0a3ae2e498159db98023d12ef466567d77ba30d7df0a06ecc07149",
+      "previous_aggregate": {
+        "total_cases": 121
+      },
+      "current_aggregate": {
+        "total_cases": 122
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/ui/test_engine_settings.py"
+          ],
+          "module": "tests/ui/test_engine_settings.py",
+          "old_cases": 6,
+          "current_cases": 7,
+          "old_functions": 6,
+          "current_functions": 7
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/media_overlay_oracles.json",
+      "before_blob": "a9b14d82f4ea28b1851b5bf0c959aedefe0aaa50",
+      "before_sha256": "779f94e344daa2fd05b6a9e023c2587acc44f6f8e7f0aae0aa5bfc2be1e0205c",
+      "after_sha256": "950529d509c5aeae46ed91003832ec88b4a9702a96827849f6973cf5ac761035",
+      "previous_aggregate": {
+        "total_cases": 100
+      },
+      "current_aggregate": {
+        "total_cases": 107
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/audio/test_playback_processing.py"
+          ],
+          "module": "tests/audio/test_playback_processing.py",
+          "old_cases": 29,
+          "current_cases": 36,
+          "old_functions": 11,
+          "current_functions": 14
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/progress_registered_oracle.json",
+      "before_blob": "a472cf309385fa7c0a208f29e1ed1ec040e4a2b2",
+      "before_sha256": "663f954e7daba6ad385c8d3edc3ba0795bdb60259bbc11a2017258e05e8e0d7a",
+      "after_sha256": "3c9a5fe001aa29bceffb5fdc99802f086ce8ac038da2378d9ae058523a650022",
+      "previous_aggregate": {
+        "total_cases": 146
+      },
+      "current_aggregate": {
+        "total_cases": 149
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/ui/test_progress_view.py"
+          ],
+          "module": "tests/ui/test_progress_view.py",
+          "old_cases": 25,
+          "current_cases": 28,
+          "old_functions": 19,
+          "current_functions": 22
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/reader_appearance_gate_oracle.json",
+      "before_blob": "dd2cf141bd609fc69b78a7c1150964d05e76f0a0",
+      "before_sha256": "6387504adb04d78625649fb137d06f8dd9504ff16065a65402b776c098ac1408",
+      "after_sha256": "db07fa7baece3d0e09ec249b2cd6312881bfd5ddbebd51e688391e42c6247510",
+      "previous_aggregate": {
+        "expected_total": 383
+      },
+      "current_aggregate": {
+        "expected_total": 400
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "required_functions",
+            "tests/reader/test_live_playback_ffmpeg.py"
+          ],
+          "module": "tests/reader/test_live_playback_ffmpeg.py",
+          "old_cases": 3,
+          "current_cases": 8,
+          "old_functions": 1,
+          "current_functions": 2
+        },
+        {
+          "segments": [
+            "required_functions",
+            "tests/assistant/test_interactive_tools.py"
+          ],
+          "module": "tests/assistant/test_interactive_tools.py",
+          "old_cases": 42,
+          "current_cases": 49,
+          "old_functions": 8,
+          "current_functions": 10
+        },
+        {
+          "segments": [
+            "required_functions",
+            "tests/ui/test_assistant_interactive.py"
+          ],
+          "module": "tests/ui/test_assistant_interactive.py",
+          "old_cases": 22,
+          "current_cases": 27,
+          "old_functions": 15,
+          "current_functions": 18
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/request_cleanup_oracle.json",
+      "before_blob": "0b0729eaee7f3a4d638646b8209cc8139d3a9140",
+      "before_sha256": "a32b8f58336c61b3545791902c7dbbffdd51e837b9004186307271e309c4b431",
+      "after_sha256": "46f26643159331b41587dbfb81fa95f7ca8b1f703b7a63444113c6cb63d9ec90",
+      "previous_aggregate": {
+        "total_cases": 977
+      },
+      "current_aggregate": {
+        "total_cases": 986
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/ui/test_desktop_handlers.py"
+          ],
+          "module": "tests/ui/test_desktop_handlers.py",
+          "old_cases": 66,
+          "current_cases": 75,
+          "old_functions": 44,
+          "current_functions": 48
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/save_actions_oracle.json",
+      "before_blob": "28cb6eb508e29544e118415946c95930205c3825",
+      "before_sha256": "b55561dbe8b4bdb6753a2e2aaf428e2a91e84e8e9c7c852443810d3ea465eab6",
+      "after_sha256": "e84d55521c80330869b2a23a413e80d3fdb7c0846c15f84a3af4031e2176927c",
+      "previous_aggregate": {
+        "total_cases": 103
+      },
+      "current_aggregate": {
+        "total_cases": 105
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/ui/test_save_all.py"
+          ],
+          "module": "tests/ui/test_save_all.py",
+          "old_cases": 31,
+          "current_cases": 33,
+          "old_functions": 29,
+          "current_functions": 31
+        }
+      ],
+      "original_other_fields_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/workflow_template_oracle.json",
+      "before_blob": "23bfe94e8cc47a57fd2b8fac8ae1423687ef81c6",
+      "before_sha256": "2a3771703880185fa9ae0627a9bd9f2d4528c5f3dabc69d75bf4c8aed39b5cfe",
+      "after_sha256": "d30e8e98972c4dd2989e7aac573a12a99b968cd87e556b72fc689284a962f4d4",
+      "previous_aggregate": {
+        "total_cases": 525
+      },
+      "current_aggregate": {
+        "total_cases": 556
+      },
+      "module_deltas": [
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_backup_receipt.py"
+          ],
+          "module": "tests/assistant/test_backup_receipt.py",
+          "old_cases": 21,
+          "current_cases": 30,
+          "old_functions": 11,
+          "current_functions": 13
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_local_assistant.py"
+          ],
+          "module": "tests/assistant/test_local_assistant.py",
+          "old_cases": 26,
+          "current_cases": 34,
+          "old_functions": 16,
+          "current_functions": 20
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_planning_handlers.py"
+          ],
+          "module": "tests/assistant/test_planning_handlers.py",
+          "old_cases": 24,
+          "current_cases": 25,
+          "old_functions": 14,
+          "current_functions": 15
+        },
+        {
+          "segments": [
+            "tests",
+            "tests/assistant/test_workflow_templates.py"
+          ],
+          "module": "tests/assistant/test_workflow_templates.py",
+          "old_cases": 44,
+          "current_cases": 57,
+          "old_functions": 24,
+          "current_functions": 32
+        }
+      ],
+      "original_other_fields_preserved": true
+    }
+  ],
+  "unchanged_oracles": [
+    {
+      "path": "carr-library/scripts/about_native_oracle.json",
+      "sha": "36536b9330f60d67cf0ce6ce9492d6376231ffad"
+    },
+    {
+      "path": "carr-library/scripts/assistant_derived_service_oracle.json",
+      "sha": "40f039b96283ce5298364ff1ff05ed4b86138900"
+    },
+    {
+      "path": "carr-library/scripts/assistant_tools_gate_oracle.json",
+      "sha": "2a6e67dd4dd15e3de8ad8d8ee8955509d811f82a"
+    },
+    {
+      "path": "carr-library/scripts/audio_batch_oracles.json",
+      "sha": "aefdd4a2e231f1c2c685e7dfd7321a55b915fcc8"
+    },
+    {
+      "path": "carr-library/scripts/book_duration_oracles.json",
+      "sha": "cb59df1306073787ab8428d37265a60411aed59a"
+    },
+    {
+      "path": "carr-library/scripts/canonical_shared_assistant_oracle.json",
+      "sha": "6d2cba60aa4e928721e5f18e8014a4e4521c3582"
+    },
+    {
+      "path": "carr-library/scripts/clip_consolidation_oracles.json",
+      "sha": "026199188ae608b9f842e6094d62c135594609b4"
+    },
+    {
+      "path": "carr-library/scripts/generated_backup_authority_oracle.json",
+      "sha": "fba872cc266913efbfe5760ef35c5905259677b9"
+    },
+    {
+      "path": "carr-library/scripts/incremental_acceptance_oracle.json",
+      "sha": "4dd3bcef8c804f3022d5e3802429e1ae271355a2"
+    },
+    {
+      "path": "carr-library/scripts/live_reading_acceptance_oracle.json",
+      "sha": "6d2a69392fbfa861cc29001635bdeec7b6433e38"
+    },
+    {
+      "path": "carr-library/scripts/native_sapi_oracles.json",
+      "sha": "101102d0d1fc13355b44bc52a57c3087829f48ad"
+    },
+    {
+      "path": "carr-library/scripts/playback_queue_oracles.json",
+      "sha": "7296babd2a311fb38ce4792dcbf42dc47fba5ab3"
+    },
+    {
+      "path": "carr-library/scripts/provider_reconciliation_oracle.json",
+      "sha": "3e61c382ab9689d5dcf40d9b40c7c9e9a97ec668"
+    },
+    {
+      "path": "carr-library/scripts/r7_export_oracle.json",
+      "sha": "4ef190223b8bc31babdb4cd10cbcca74f4b37d79"
+    },
+    {
+      "path": "carr-library/scripts/r7_live_gate_oracle.json",
+      "sha": "a4fd48414a05310da3691be478d8c8af8ccd2f82"
+    },
+    {
+      "path": "carr-library/scripts/reader_appearance_acceptance_oracle.json",
+      "sha": "a63625ec4911c9258927fff5dd8f32e7efe9f665"
+    },
+    {
+      "path": "carr-library/scripts/reading_preparation_acceptance_oracle.json",
+      "sha": "e4bb6dbc30ed644197d7b65b0c708029e4e281e6"
+    },
+    {
+      "path": "carr-library/scripts/silence_inspection_oracle.json",
+      "sha": "2e740ff0e02d6ec18ec48fd798ed73d963c8d9a5"
+    },
+    {
+      "path": "carr-library/scripts/studio_controls_oracle.json",
+      "sha": "151b59090834af9ce38312a6de3e09cfba551082"
+    },
+    {
+      "path": "carr-library/scripts/topic_tools_oracle.json",
+      "sha": "bcc92f04c177f5fd41e291e7e8a71eb6b205f4ad"
+    },
+    {
+      "path": "carr-library/scripts/translation_scope_oracles.json",
+      "sha": "2f2f032e4e3b8d3263e1a7bec1e5fe731bfab9d2"
+    },
+    {
+      "path": "carr-library/scripts/live_playback_acceptance_oracle.json",
+      "sha": "e3306f6b0b59eefd24419f8d90ef3f0831521b42"
+    },
+    {
+      "path": "carr-library/scripts/live_playback_gate_oracle.json",
+      "sha": "aa0928bb0f860393d3dc88a87b5db2c764ce210f"
+    },
+    {
+      "path": "carr-library/scripts/r7_native_oracles.json",
+      "sha": "41ef518188776ad2624b0945f339f50a43bf44a3"
+    }
+  ],
+  "frozen_counter_groups": [
+    {
+      "oracle": "carr-library/scripts/canonical_shared_assistant_oracle.json",
+      "segments": [
+        "new_case_counter",
+        "tests/assistant/test_planning_handlers.py"
+      ],
+      "reason": "historical_subset_contained_in_current_collection"
+    },
+    {
+      "oracle": "carr-library/scripts/canonical_shared_assistant_oracle.json",
+      "segments": [
+        "new_case_counter",
+        "tests/ui/test_evidence_draft_recovery.py"
+      ],
+      "reason": "historical_subset_contained_in_current_collection"
+    },
+    {
+      "oracle": "carr-library/scripts/canonical_shared_assistant_oracle.json",
+      "segments": [
+        "new_case_counter",
+        "tests/assistant/test_translation.py"
+      ],
+      "reason": "historical_subset_contained_in_current_collection"
+    },
+    {
+      "oracle": "carr-library/scripts/canonical_shared_assistant_oracle.json",
+      "segments": [
+        "new_case_counter",
+        "tests/e2e/test_google_translation_gateway.py"
+      ],
+      "reason": "historical_subset_contained_in_current_collection"
+    },
+    {
+      "oracle": "carr-library/scripts/legacy_conversion_oracles.json",
+      "segments": [
+        "native",
+        "calibre",
+        "tests.conversion.test_legacy_adapters_native"
+      ],
+      "reason": "unchanged_native_contract"
+    },
+    {
+      "oracle": "carr-library/scripts/legacy_conversion_oracles.json",
+      "segments": [
+        "native",
+        "djvu",
+        "tests.conversion.test_legacy_adapters_native"
+      ],
+      "reason": "unchanged_native_contract"
+    },
+    {
+      "oracle": "carr-library/scripts/legacy_conversion_oracles.json",
+      "segments": [
+        "native",
+        "chm",
+        "tests.conversion.test_legacy_adapters_native"
+      ],
+      "reason": "unchanged_native_contract"
+    },
+    {
+      "oracle": "carr-library/scripts/reading_preparation_acceptance_oracle.json",
+      "segments": [
+        "selectors",
+        "packaging/reading-tools/test_optional_runtime.py",
+        "functions"
+      ],
+      "reason": "unchanged_optional_source_outside_collection",
+      "blob": "c1cc9065eea03ced9c1f9d24dfa8c267eaa81ba2"
+    }
+  ],
+  "historical_fields": "Every pre-existing contribution/retained/new native field remains unchanged. The additive canonical_collection_reconciliation object binds current complete selected population and explains additions separately; no earlier historical attestation is rewritten.",
+  "ci_class_identity": {
+    "test_path": "carr-library/tests/packaging/test_ci_check.py",
+    "test_git_blob": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+    "source_qualified_map": {
+      "tests.packaging.test_ci_check.CIEntrypointTests": {
+        "test_pass": 1,
+        "test_normal_fatal_handler_stays_enabled_without_scheduled_tracebacks": 1,
+        "test_offline_gate_blocks_connections_and_name_resolution": 1,
+        "test_failure_not_green": 1,
+        "test_empty_not_green": 1,
+        "test_skipped_not_green": 1,
+        "test_missing_suite_not_hidden_by_passing_suite": 1,
+        "test_inherited_pytest_addopts_cannot_turn_failure_green": 1,
+        "test_outside_tree_rejected": 1,
+        "test_explicit_nonstrict_xpass_not_green": 1,
+        "test_xfail_not_green": 1,
+        "test_mixed_pass_xpass_not_green": 1,
+        "test_inactive_xfail_marker_allows_pass": 1,
+        "test_parallel_workers_are_real_independent_processes": 1,
+        "test_parallel_missing_suite_cannot_hide_passing_suite": 1,
+        "test_parallel_skips_remain_failed_required_suites": 1,
+        "test_parallel_failures_remain_failed_required_suites": 1,
+        "test_worker_limit_is_explicit_and_bounded": 1,
+        "test_numeric_loopback_requires_the_explicit_fixture_path": 1,
+        "test_numeric_loopback_rejects_directory_and_lexical_aliases": 1,
+        "test_inherited_loopback_environment_does_not_change_default_offline_policy": 1,
+        "test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings": 1,
+        "test_transient_report_cleanup_permission_error_is_retried_before_pass": 1,
+        "test_persistent_report_cleanup_permission_error_is_named_and_never_passes": 1,
+        "test_report_cleanup_permission_error_preserves_original_timeout": 1,
+        "test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed": 1,
+        "test_posix_settlement_waits_for_owned_descendant_confirmation": 1
+      },
+      "tests.packaging.test_ci_check.RelocatedCIChildTests": {
+        "test_isolated_replay_loads_exact_sibling_helper_without_checkout_imports": 1,
+        "test_missing_exact_helper_cannot_fall_back_to_working_directory": 1
+      },
+      "tests.packaging.test_ci_check.AudioCIEntrypointTests": {
+        "test_normal_fatal_handler_stays_enabled_and_old_dump_option_cannot_win": 1,
+        "test_progress_and_deliberate_optional_skip_are_preserved": 1,
+        "test_inherited_addopts_cannot_turn_failure_into_collection_success": 1,
+        "test_configured_addopts_cannot_replace_execution": 1,
+        "test_inherited_plugin_selection_is_not_loaded": 1,
+        "test_xfail_and_explicit_nonstrict_xpass_cannot_be_green": 1,
+        "test_inactive_xfail_marker_allows_a_real_pass": 1,
+        "test_collection_only_cannot_claim_execution": 1,
+        "test_all_enabled_requested_long_cases_must_pass": 1,
+        "test_missing_enabled_long_case_is_not_hidden_by_other_passes": 1,
+        "test_skipped_enabled_long_case_is_not_hidden_by_other_passes": 1,
+        "test_explicit_deselection_cannot_hide_requested_long_case": 1,
+        "test_required_selection_binds_native_paths_and_exact_parameter_cases": 1
+      },
+      "tests.packaging.test_ci_check.CaseWatchdogTests": {
+        "test_real_short_timer_observes_an_active_child_without_private_data": 1,
+        "test_completed_case_cancels_its_real_timer": 1,
+        "test_stale_snapshot_and_old_finish_cannot_affect_the_new_case": 1,
+        "test_session_close_suppresses_an_inflight_snapshot": 1,
+        "test_diagnostic_capture_and_write_errors_do_not_raise_or_print_data": 1,
+        "test_disabling_scheduled_dump_keeps_arguments_and_end_of_options": 1
+      },
+      "tests.packaging.test_ci_check.CurrentOwnedSpoolTests": {
+        "test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup": 1,
+        "test_owned_runner_accepts_probe_directory_and_explicit_timeout": 1,
+        "test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence": 1,
+        "test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close": 1,
+        "test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup": 1,
+        "test_control_signals_propagate_only_after_real_spooled_child_quiescence": 1,
+        "test_actual_spool_close_errors_preserve_timeout_and_control_signals": 1,
+        "test_actual_spool_close_error_cannot_turn_success_into_a_pass": 1,
+        "test_unconfirmed_family_retains_actual_regular_spools_without_relay": 1
+      },
+      "tests.packaging.test_ci_check.InstalledIdentityTests": {
+        "test_declared_wheel_python_excludes_unshipped_developer_probe": 1,
+        "test_changed_shipped_python_is_rejected": 1,
+        "test_missing_shipped_python_is_rejected": 1,
+        "test_unexpected_installed_python_is_rejected": 1,
+        "test_source_shadowing_is_rejected": 1,
+        "test_missing_application_root_cannot_shrink_installed_verification": 1,
+        "test_installed_sync_caller_runs_real_origin_and_offline_child_contract": 1,
+        "test_installed_sync_caller_cannot_bypass_changed_installed_bytes": 1
+      }
+    },
+    "source_qualified_map_equals_durable_qualified_map": true,
+    "folded_map_equals_actual_module_collection": true,
+    "windows_required_cases": 65,
+    "linux_required_cases": 66,
+    "linux_derivation": "65 exact CI methods plus the retained one-case fork selector. No Linux test execution is claimed."
+  },
+  "translation": {
+    "existing_required_cases": 286,
+    "local_required_cases": 42,
+    "current_total_per_population": 328,
+    "native_flows": 8,
+    "native_fields_unchanged": true,
+    "scope_script_286_unchanged": true
+  },
+  "companion_changes": [
+    {
+      "path": "carr-library/scripts/local_translation_acceptance.py",
+      "before_blob": "8ab561e746748d5f36fdb30d3f053b7daf8621f9",
+      "before_sha256": "e68a36a9b635c21ab45f5721f47ab76ebd7bd65d52a6ed2361822454b148f5a8",
+      "after_sha256": "7c40cb00b44c1c7d9e4bb2abc09ace5eaeebef3f5c355675a0fcb5a8de3b9a96",
+      "exact_inverse": true,
+      "changes": [
+        {
+          "path": "carr-library/scripts/local_translation_acceptance.py",
+          "before": "    if (oracle['schema'] != 1 or count != 38 or old['required_cases_per_population'] != 286\n            or sum(sum(values.values()) for values in old['functions'].values()) != 286\n            or oracle['required_cases_per_population'] != 324",
+          "after": "    if (oracle['schema'] != 1 or count != 42 or old['required_cases_per_population'] != 286\n            or sum(sum(values.values()) for values in old['functions'].values()) != 286\n            or oracle['required_cases_per_population'] != 328",
+          "why": "Match the actual current 42-case local collection plus unchanged 286-case existing translation population."
+        },
+        {
+          "path": "carr-library/scripts/local_translation_acceptance.py",
+          "before": "        report.update(status='PASS', source_cases=324, installed_cases=324, native_flows=8,\n                      local_loopback_cases_per_population=38, existing_cases_per_population=286)",
+          "after": "        report.update(status='PASS', source_cases=328, installed_cases=328, native_flows=8,\n                      local_loopback_cases_per_population=42, existing_cases_per_population=286)",
+          "why": "The successful current report must name the same exact 328=286+42 required population; native8 is unchanged."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_runner_acceptance.py",
+      "before_blob": "fd706b85b75891c06aab0c0ab4c138074d82f800",
+      "before_sha256": "9dbf4ff8d2404415bca3bf2d88eda81c6c34749487f9a3def1607e162327e4c6",
+      "after_sha256": "12751152f2cd45223bd4d014979a6f2f5439f7a9dd8b4ab7ed2f6eef1101faff",
+      "exact_inverse": true,
+      "changes": [
+        {
+          "path": "carr-library/scripts/ci_runner_acceptance.py",
+          "before": "The existing ci_check owner launches and settles the complete 48-case population.",
+          "after": "The existing ci_check owner launches and settles the complete 65-case population.",
+          "why": "Describe the actual collection-bound complete CI population; runtime selection and exact class Counter comparison remain unchanged."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualify_reader_appearance.py",
+      "before_blob": "4bb2a090a42dffd5cba9c5c11814a9055b9000ee",
+      "before_sha256": "ace18116bfe61cb3766c9ac9049b075f4015c4746dff693bd1731003b6eb7d79",
+      "after_sha256": "e4a50794feea26348efccc0ef59ce1bc5cd818eff005236f005571a4d680c042",
+      "exact_inverse": true,
+      "changes": [
+        {
+          "path": "carr-library/scripts/qualify_reader_appearance.py",
+          "before": "        if (playback.get('status') != 'PASS' or playback.get('checks') != 32",
+          "after": "        if (playback.get('status') != 'PASS' or playback.get('checks') != 36",
+          "why": "Match the already-reviewed a135 current live-playback contract, without modifying its exact labels, metrics or origins."
+        },
+        {
+          "path": "carr-library/scripts/qualify_reader_appearance.py",
+          "before": "        report['retained_playback_checks'] = 32",
+          "after": "        report['retained_playback_checks'] = 36",
+          "why": "Report the same current strict native36 result; historical32 contribution fields remain unmodified."
+        }
+      ]
+    }
+  ],
+  "native_companion_alignment": {
+    "reviewed_component": "a1351aa45aed45c19e8c418f63f24a432508084b",
+    "oracle_path": "carr-library/scripts/r7_native_oracles.json",
+    "oracle_git_blob": "41ef518188776ad2624b0945f339f50a43bf44a3",
+    "oracle_sha256": "0810b01b5b6952a59c634f38fce9c00997fadbbcacc6455bd8e00a7a32fee6ba",
+    "kind": "live-playback",
+    "exact_label_count": 36,
+    "prior_companion_constant": 32,
+    "current_companion_constant": 36,
+    "labels_metrics_origins_fields_unchanged": true,
+    "meaning": "Both qualifier constants now match the already-reviewed current 36-label oracle. This is source alignment, not a new native result or a relaxed lower bound."
+  },
+  "checks": {
+    "all_owned_original_maps_resolved": true,
+    "no_original_function_or_parameter_multiplicity_removed": true,
+    "all_changed_maps_equal_actual_module_or_class_counter": true,
+    "only_declared_map_aggregate_and_additive_provenance_changes": true,
+    "all_native_only_oracles_unchanged": true,
+    "all_native_labels_metrics_origins_unchanged": true,
+    "all_historical_subset_fields_unchanged": true,
+    "all_three_companion_inverse_checks_exact": true,
+    "all_current_and_prior_json_schema_values_preserved": true
+  },
+  "execution": {
+    "json_parse_and_static_inverse": "CHECKED_IN_AUTHORING_TOOL",
+    "python_syntax": "NOT_RUN",
+    "updated_gates": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "installed_tests": "NOT_RUN",
+    "native_runtime": "NOT_RUN"
+  },
+  "limitations": [
+    "The actual collection ran no test body. Full source, installed, native, installer and auxiliary qualification remains mandatory.",
+    "The overall a610 collection failed for three separate required modules; their failed evidence is retained.",
+    "The unchanged optional packaging/reading-tools module is outside this test-root census and remains bound to its identical source blob; no new collection claim is made for it.",
+    "The three unavailable required modules and the new assistant boundary module are outside these existing selected oracle module sets. The retained assistant-tools Counter is the observed a610 value; its source-adapter follow-up remains separately required and no result is transferred to that successor.",
+    "No branch, PR, workflow launch, rerun or cancellation was performed."
+  ]
+}

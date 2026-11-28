@@ -47,17 +47,56 @@ def local_path(path: Path | str, *, must_exist: bool = True) -> Path:
     except ValueError as exc:
         raise ModelManifestError(str(exc)) from exc
     for part in (path, *path.parents):
-        if part.is_symlink():
-            raise ModelManifestError('Linked paths are not accepted for local engine assets.')
         try:
-            attributes = getattr(part.lstat(), 'st_file_attributes', 0)
+            info = part.lstat()
         except FileNotFoundError:
             continue
+        # One non-following stat supplies both link checks for this component.
+        if stat.S_ISLNK(info.st_mode):
+            raise ModelManifestError('Linked paths are not accepted for local engine assets.')
+        attributes = getattr(info, 'st_file_attributes', 0)
         if attributes & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400):
             raise ModelManifestError('Reparse points are not accepted for local engine assets.')
     if must_exist and not path.exists():
         raise FileNotFoundError(path)
     return path.resolve(strict=must_exist)
+
+
+def _local_inventory(root, *, cancelled=lambda: False):
+    """Enumerate every local entry or fail, with the existing traversal bound."""
+    root = local_path(root)
+    pending = [root]
+    count = 0
+    try:
+        while pending:
+            if cancelled():
+                raise InterruptedError('Local asset verification cancelled.')
+            directory = local_path(pending.pop())
+            if not directory.is_dir():
+                raise ModelManifestError('Expected a local engine directory.')
+            # Path.rglob may suppress enumeration failures. A partial inventory
+            # cannot establish that no unreviewed runtime code is present.
+            with os.scandir(directory) as entries:
+                for item in entries:
+                    if cancelled():
+                        raise InterruptedError('Local asset verification cancelled.')
+                    count += 1
+                    if count > MAX_MODEL_DIRECTORY_ENTRIES:
+                        raise ModelManifestError('The model installation exceeds the directory entry budget.')
+                    path = local_path(directory / item.name)
+                    info = path.stat(follow_symlinks=False)
+                    if stat.S_ISDIR(info.st_mode):
+                        pending.append(path)
+                    elif not stat.S_ISREG(info.st_mode):
+                        raise ModelManifestError('Local engine inventory requires regular files and directories.')
+                    yield path, info
+        if cancelled():
+            raise InterruptedError('Local asset verification cancelled.')
+    except InterruptedError:
+        raise
+    except OSError:
+        # Keep machine paths and private exception text out of public errors.
+        raise ModelManifestError('Local engine inventory is unreadable or incomplete.') from None
 
 
 def _identity(info):
@@ -159,48 +198,6 @@ def _relative(value):
     return path
 
 
-def _complete_inventory(root, manifest_path, *, cancelled):
-    """Enumerate every directory or refuse the complete-runtime claim.
-
-    pathlib.rglob can suppress an unreadable subtree. The current manifest
-    authority instead uses bounded scandir iteration, retaining the canonical
-    fail-closed traversal behavior without adding another model framework.
-    """
-    found, pending, count = set(), [root], 0
-
-    def check_cancelled():
-        if cancelled():
-            raise InterruptedError('Local asset verification cancelled.')
-
-    try:
-        while pending:
-            check_cancelled()
-            directory = local_path(pending.pop())
-            if not stat.S_ISDIR(directory.stat().st_mode):
-                raise ModelManifestError('The model inventory requires regular local directories.')
-            with os.scandir(directory) as entries:
-                for entry in entries:
-                    check_cancelled()
-                    count += 1
-                    if count > MAX_MODEL_DIRECTORY_ENTRIES:
-                        raise ModelManifestError('The model installation exceeds the directory entry budget.')
-                    path = local_path(directory / entry.name)
-                    info = path.stat()
-                    if stat.S_ISDIR(info.st_mode):
-                        pending.append(path)
-                    elif stat.S_ISREG(info.st_mode):
-                        if path != manifest_path:
-                            found.add(path.relative_to(root).as_posix())
-                    else:
-                        raise ModelManifestError('Model inventories contain only regular files and directories.')
-        check_cancelled()
-    except InterruptedError:
-        raise
-    except OSError as error:
-        raise ModelManifestError('The local runtime inventory is unreadable or incomplete.') from error
-    return found
-
-
 @dataclass(frozen=True)
 class LocalModelManifest:
     path: Path
@@ -226,7 +223,7 @@ class LocalModelManifest:
         if set(raw) - known:
             raise ModelManifestError('Unsupported model manifest fields.')
         actual_engine = _text(raw.get('engine'), 'engine')
-        if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth', 'supplied-whisper'}:
+        if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth', 'supplied-whisper', 'hunspell', 'reading-preparation', 'local-voice-helper'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')
@@ -285,6 +282,10 @@ class LocalModelManifest:
             raise ModelManifestError('Review and accept this local model license before use.')
         if self.engine == 'ace-step' and not self.trusted_weights:
             raise ModelManifestError('Review the exact ACE-Step checkpoints and installed code before execution.')
+        if self.engine in {'hunspell', 'reading-preparation'} and not self.trusted_weights:
+            raise ModelManifestError('Review the exact optional reading-preparation code and dictionary assets before execution.')
+        if self.engine == 'local-voice-helper' and not self.trusted_weights:
+            raise ModelManifestError('Review the exact local voice-helper executable and script before execution.')
         if self.engine == 'supplied-whisper' and not self.trusted_weights:
             raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
         if self.engine == 'musicgen':
@@ -301,11 +302,10 @@ class LocalModelManifest:
             raise ModelManifestError('The model manifest changed after it was loaded.')
         listed = dict(self.files)
         if require_complete:
-            actual = _complete_inventory(self.root, self.path, cancelled=cancelled)
-            if actual - set(listed):
-                raise ModelManifestError('The local runtime contains a file missing from its reviewed manifest.')
-            if actual != set(listed):
-                raise ModelManifestError('The reviewed runtime file inventory differs from its complete installation.')
+            for entry, info in _local_inventory(self.root, cancelled=cancelled):
+                if (stat.S_ISREG(info.st_mode) and entry != self.path
+                        and entry.relative_to(self.root).as_posix() not in listed):
+                    raise ModelManifestError('The local runtime contains a file missing from its reviewed manifest.')
         total = 0
         for name, expected in self.files:
             path = self._asset(name, listed)

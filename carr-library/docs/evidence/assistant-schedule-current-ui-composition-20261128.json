@@ -1,0 +1,171 @@
+{
+  "schema": "carr-assistant-schedule-ui-composition/1",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "backend_dependency": {
+    "commit": "554d0f018c748d2ebb3f2aca433f86f24ab4d6f0",
+    "service_blob": "1ac5a5270dbeeaea27d5b57474777953bc9c8972",
+    "scheduling_blob": "b18acf5d29fc067718af391fda154c3f0cf5be8c",
+    "schedule_model_blob": "05531852efa9f29d01023c6d3403d4627c49f124",
+    "transcription_intent_commit": "914df13c7c5d6fb55a297e1ccbbc8c9fa105d0ed",
+    "scope": "These backend owners are prerequisites, not files modified by this component."
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "parent_blob": "cdd05ff077464344f7f2407d17a82691f5d96ab6",
+      "incoming_blob": "d35548e1a02944e71087d3a7e732c00014400c27",
+      "sha256": "2035a579e284c5fdd5547324adeee5820df3b8bc86dd973f17046f6591c84e4c",
+      "characters": 42393,
+      "resolution": "merged current owner; incoming schedule handlers and guarded submit; current transcription/template/observer context retained"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_schedule.py",
+      "parent_blob": null,
+      "incoming_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
+      "sha256": "974457db5483b92bd1ab6d3979ddcd5e01beab3636c66d7d906bbafc7d1263cf",
+      "characters": 6560,
+      "resolution": "exact incoming native presentation; no executor or timer"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_dialog_lifecycle.py",
+      "parent_blob": "680beec49ed29d936930ca42a0b2e80b6ef38cd6",
+      "incoming_blob": "e56758fa97849e1dab329931b214dcae0bed5cb5",
+      "sha256": "2654fab22a62623f839ccdfa06e82f324bcd9adcf32eb776eea61459f8a98038",
+      "characters": 3002,
+      "resolution": "current imported-package AST source retained; schedule session/timer shutdown assertions added"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_planning_handlers.py",
+      "parent_blob": "06db42c09f75de6c84b858bdfc68ca3d25ea20c4",
+      "incoming_blob": "5bdb341f5af7f2309807fe1ae0ca7f1beaddd37c",
+      "sha256": "5bc082b45f902963e02ffe27115383502f8d12fc7c282b08c6a5e903b8024553",
+      "characters": 21473,
+      "resolution": "all current 24 cases retained; fixture only accepts explicit show options; one composition case"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_scheduling_handlers.py",
+      "parent_blob": null,
+      "incoming_blob": "00420469ef90487fc3faa8922d10cab00e11e6d8",
+      "sha256": "a92175c34c96f872a4267542c9e1d5fea8d7b22f88e58da030d1aa076598db87",
+      "characters": 13904,
+      "resolution": "exact incoming 10-case prefix retained; two explicit current-profile selection cases and two Disarm/re-arm ordering cases"
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "parent_blob": null,
+      "incoming_blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+      "sha256": "768c9b8789cc0e3fea4a64d18ea7fb1c78500d2432341fe3f035094533d0a5c4",
+      "characters": 10926,
+      "resolution": "exact incoming installed Windows native producer; finite actual single foreground schedule"
+    }
+  ],
+  "preserved_current_contracts": [
+    "show_assistant retains production, interactive, parent, initial_goal and on_ready arguments.",
+    "Current Templates control/handler, selected transcription chooser and current profile revalidation remain; no profile is inferred from a saved job, template or model response.",
+    "Current detached-window/current-library checks, bound-root identity, revision/input tuple, result callback ownership and progress observer exception isolation remain.",
+    "Current ordinary Run/Resume uses the existing AssistantService and progress owner; current template editor borrows the same executor.",
+    "All 24 old planning cases and the lifecycle case retain their function identities and assertions; installed AST extraction stays relative to the imported package."
+  ],
+  "adopted_contracts": [
+    "Saving a reviewed concrete UTC window does not arm or run; a separate native schedule review admits one foreground attempt.",
+    "One ScheduleManager/Session is bound to the existing service; all schedule metadata work uses the existing single ThreadPoolExecutor.",
+    "The native timer only asks the current session whether a due job exists, and reuses the ordinary worker/result callback. Close/Pause/Disarm cancel through existing owners.",
+    "submit_checked prevents an enqueued item from mutating state after ThreadPoolExecutor.submit itself reported failed admission.",
+    "Due execution captures and binds the explicitly selected current transcription profile, including None, on the existing worker before ScheduleSession.tick.",
+    "Disarm also cancels in-flight schedule review/arming; a queued arm or a completed arm awaiting its native callback cannot restart the same timer after explicit Disarm."
+  ],
+  "portable": {
+    "status": "NOT_RUN",
+    "function_counter": {
+      "tests.assistant.test_dialog_lifecycle": {
+        "test_close_signals_worker_without_competing_write_and_ignores_late_callbacks": 1
+      },
+      "tests.assistant.test_planning_handlers": {
+        "test_cancel_after_run_click_before_dispatch_never_submits": 1,
+        "test_changed_goal_during_native_confirmation_never_reaches_worker": 1,
+        "test_changed_inputs_discard_late_response_without_relying_on_events": 8,
+        "test_changed_library_discards_a_completed_proposal": 1,
+        "test_close_discards_queued_model_result_and_remains_idempotent": 1,
+        "test_committed_service_result_survives_advisory_progress_failure": 2,
+        "test_edit_then_restore_original_still_cancels_the_pending_request": 1,
+        "test_guided_preview_is_background_and_never_requests_a_model": 1,
+        "test_model_proposal_requires_separate_preview_and_run": 1,
+        "test_saved_profile_change_before_dispatch_never_contacts_stale_model": 1,
+        "test_silent_change_of_reviewed_budget_cannot_submit_a_job": 1,
+        "test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel": 2,
+        "test_saved_job_resume_waits_for_its_current_native_result_callback": 2,
+        "test_silent_change_of_reviewed_goal_requires_fresh_preview": 1,
+        "test_schedule_controls_retain_explicit_native_context_and_validation_cancellation": 1
+      },
+      "tests.assistant.test_scheduling_handlers": {
+        "test_save_then_explicit_arm_then_timer_uses_one_existing_executor_once": 1,
+        "test_close_disarms_and_late_timer_never_reopens_a_destroyed_window": 1,
+        "test_explicit_disarm_cancels_due_submission_before_real_dispatch": 1,
+        "test_changed_selected_goal_during_time_review_creates_nothing": 1,
+        "test_committed_queued_id_survives_schedule_publication_failure": 1,
+        "test_pause_of_arm_action_disarms_before_any_timer_can_dispatch": 1,
+        "test_root_switch_discards_schedule_review_before_any_publication": 1,
+        "test_native_review_size_has_an_explicit_bound": 1,
+        "test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submission": 2,
+        "test_due_run_rebinds_only_the_current_explicit_transcription_selection": 2,
+        "test_disarm_cannot_be_reversed_by_an_in_flight_rearm_review": 2
+      }
+    },
+    "total_cases": 40,
+    "current_retained_cases": 25,
+    "incoming_schedule_cases": 10,
+    "additional_composition_cases": 5,
+    "delta_vs_parent_cases": 15,
+    "support": [
+      "tests/assistant/test_planning_handlers.py",
+      "tests/assistant/transcription_fixture.py"
+    ],
+    "full_collection": "Declared from source; root's combined offline collection and actual source/installed execution remain required."
+  },
+  "native": {
+    "status": "NOT_RUN",
+    "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+    "command": "python -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/canonical-native-assistant-schedule.json",
+    "actual_windows_required": true,
+    "installed_origin_required": true,
+    "callback_deadline_seconds": 90,
+    "diagnostic_dump_seconds": 100,
+    "receipt_fields": [
+      "schema",
+      "status",
+      "installed_module",
+      "native_controls",
+      "exact_scope_review",
+      "saved_without_running",
+      "separately_armed_foreground",
+      "ordinary_job_complete",
+      "repeated_timer_did_not_repeat",
+      "remote_model",
+      "os_scheduler_installed",
+      "nvda"
+    ],
+    "receipt_schema": "carr-native-assistant-schedule/1",
+    "remote_model": "NOT_RUN",
+    "os_scheduler_installed": false,
+    "nvda": "NOT_RUN",
+    "same_incoming_bytes": true,
+    "cleanup": "Final receipt is written only after modal/event-loop/frame and temporary-library cleanup; no physical/NVDA/model claim."
+  },
+  "limits": [
+    "No executor was available: no syntax, collection, portable, installed or Windows execution is claimed.",
+    "The complete combined backend/UI/source tree must be materialized before running these tests or producer.",
+    "No application ref, PR, workflow, runtime bound or existing gate is changed by this component.",
+    "Historical native/portable results for other immutable heads do not qualify this new composition."
+  ],
+  "reviewed_checkpoint": {
+    "commit": "d51a39776f00103cc01523b70c9266e0d24bd79b",
+    "finding": "With a previously armed schedule, Disarm could be followed by a queued or completed-before-callback re-arm because it did not cancel schedule-review.",
+    "correction": "Disarm now sets the existing cancellation event for schedule-review as well as scheduled execution. Existing schedule_work checks before dispatch and after result then disarm and stop the same timer.",
+    "regression_cases": [
+      "arm-worker-queued",
+      "arm-result-callback-pending"
+    ]
+  }
+}

@@ -230,6 +230,7 @@ def test_inaccessible_saved_position_is_never_empty_or_replaced(tmp_path, monkey
         if path == store.path:
             raise failure('saved reading position lookup unavailable')
         return lstat(path, *args, **kwargs)
+    from carr_library.ingest.restore import RestoreError
     with monkeypatch.context() as patch:
         patch.setattr(Path, 'lstat', denied)
         # Some pathlib versions suppress lookup failures in convenience probes.
@@ -237,10 +238,12 @@ def test_inaccessible_saved_position_is_never_empty_or_replaced(tmp_path, monkey
                       False if path == store.path else exists(path, *a, **kw))
         patch.setattr(Path, 'is_symlink', lambda path:
                       False if path == store.path else is_symlink(path))
-        with pytest.raises(failure, match='lookup unavailable'):
+        with pytest.raises(RestoreError, match='could not be inspected') as load_error:
             store.load(text)
-        with pytest.raises(failure, match='lookup unavailable'):
+        assert isinstance(load_error.value.__cause__, failure)
+        with pytest.raises(RestoreError, match='could not be inspected') as save_error:
             store.remember(text, 6, settings)
+        assert isinstance(save_error.value.__cause__, failure)
     assert store.path.read_bytes() == previous
 
 

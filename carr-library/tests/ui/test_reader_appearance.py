@@ -12,7 +12,7 @@ from carr_library.reader.narration import new_project, encode_project
 from carr_library.ui import reader_appearance as ui
 
 
-from tests.spelling._fixtures import Widget as BaseWidget, Sizer
+from tests.ui.appearance_fixture import Widget as BaseWidget, Sizer
 
 
 class Font:

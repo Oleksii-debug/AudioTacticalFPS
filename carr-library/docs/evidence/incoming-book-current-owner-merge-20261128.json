@@ -1,0 +1,270 @@
+{
+  "schema": "carr-incoming-book-current-owner-merge/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "incoming": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "resolution": {
+    "active_owner": "Current ManagedProjects + production.render_project + jobs publication/cache + existing PublicationService. BookStore stores bounded inert review/batch metadata, not a second renderer/job store.",
+    "retained_current": [
+      "Accepted PCM long-silence inspection/report",
+      "Completed media validation and no-resynthesis replay",
+      "Returned-speech cache seal, receipt-to-copy SHA, final FFmpeg diagnostic bound",
+      "Current AudioBatchService/book_duration namespace and schema",
+      "Studio role/format/stem controls, live authority, keyboard registration, stale completion and close guards",
+      "No stored output consent; each Book run receives a newly reviewed destination pin"
+    ],
+    "added": [
+      "Book source capture and split modes document/actual chapters/physical pages/headings/bookmarks/characters/paragraphs/blank-lines/sentences/bounded regex",
+      "Immutable source/plan/part identity rechecked before rendering/replay/final publication",
+      "Book batch order and maximum32books/256parts/8Mcharacters",
+      "Measured exact-frame PCM parts through existing PublicationService without resynthesis",
+      "Explicit headless books commands and owned book-batch GUI"
+    ],
+    "trust": "book_cli accepts and forwards explicit trust_controller; live BookAudioService rendering passes the exact LibraryApp controller. Current Studio trust/admitted_operation logic remains.",
+    "copy": "Independent part export supplies each accepted receipt SHA to the current publish_new before publication.",
+    "metadata": "state/audio/books: plans32MiB, batches128KiB,4096files,total128MiB; actual .books.lock borrowed by backup after its existing outer writer."
+  },
+  "dependencies": [
+    {
+      "owner": "root",
+      "paths": [
+        "application.py",
+        "__main__.py",
+        "desktop_app.py"
+      ],
+      "required": "open_existing_library and explicit books CLI authority forwarding; install_book_batch_actions called once, not transitively installed by AudioStudio."
+    },
+    {
+      "owner": "native",
+      "paths": [
+        "reader/book_source.py",
+        "reader/legacy_reading.py",
+        "research/export_file.py"
+      ],
+      "required": "Exact capture/source/anchor adapters and capture_export_destination(cancelled=...) retained from incoming with current guards."
+    },
+    {
+      "owner": "capacity",
+      "paths": [
+        "library_backup.py"
+      ],
+      "required": "Add exact book_store passive typed inventory/validation under the current full-backup owner; retain current audio batches and duration receipts."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "src/carr_library/audio/production.py",
+      "before_blob": "cb9b916cb1376a9f6a7f5c6e867c52744939e157",
+      "incoming_blob": "5a4257866523115d0eca765fabead80c97eeb29d",
+      "sha256": "112e854746f6ccfff55efc6ac9d161248e11430aeee33c2fb4cf70bb3e21c992",
+      "resolution": "Explicit source guard at admission/replay/render/publication; current trust/capacity-free replay/sealed speech/music/key/QC remain."
+    },
+    {
+      "path": "src/carr_library/audio/publishing.py",
+      "before_blob": "0c3db9f0abe48c6951fb57ed0fa7a724a80bb80b",
+      "incoming_blob": "170780d857610ca76d9ca6df385dbf909a1e5347",
+      "sha256": "b8e58d35d1936b5049acf8976fe4ff8fa2549fb6ec97efb00cad1543e5183622",
+      "resolution": "Incoming measured PCM addition to existing publisher; EPUB/DAISY retained; preserve postcommit outcome through cleanup."
+    },
+    {
+      "path": "src/carr_library/ui/audio_studio.py",
+      "before_blob": "6abb5c173dfe3ceec79733b571f92fc620ca7568",
+      "incoming_blob": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+      "sha256": "d2c207ace0bb8d7bd089bbef2a0ec341e227f3c3726772abc4f7da63b60502c5",
+      "resolution": "Add immutable book-part planning/reference/source guard while retaining current trust, UI, inspection, queue, semantic registration and completion boundaries."
+    },
+    {
+      "path": "src/carr_library/audio/book_plan.py",
+      "before_blob": null,
+      "incoming_blob": "c7514f1d717b3e4423b71be23ab4ee7b0236116a",
+      "sha256": "bc234a9322de412b3be62c12557d7226a2c7dd5f8c256d7983489822cb59c444",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_batch.py",
+      "before_blob": null,
+      "incoming_blob": "b432acddb33f73a0c38f25b40b5e18b79f05e1e7",
+      "sha256": "8f610dc497cb58b7d4661fa81591c326faf13796f87b4a52f268206f8b7483b5",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_store.py",
+      "before_blob": null,
+      "incoming_blob": "313a99382ddd88eea97357f67fc4c51783095df0",
+      "sha256": "a4f8d6a2f6eac1024731781a5b943494306441020e1c9de8e103e6e675eb25b5",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_landmarks.py",
+      "before_blob": null,
+      "incoming_blob": "fcd6f8d345f6d2361118733381837013047cc226",
+      "sha256": "39bef731b7bf963ba4f8f17c53b60705334b3a0cb3d74b67d645eea708e69312",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_audio.py",
+      "before_blob": null,
+      "incoming_blob": "4c9cb21001e58cf779f5fe10187d9b06b5a50ebe",
+      "sha256": "e5544ceb0134b3e841b8ec9438907ef9b5702bbbd364fb851be38146fd5f7c40",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_export.py",
+      "before_blob": null,
+      "incoming_blob": "2bd654579fc32f337f54fb647f424f534f8f0b74",
+      "sha256": "9f7f88c47358b727a6dbcbe8882e22137e141f210f7537a84e353193c52f5434",
+      "resolution": "Incoming typed book review/split/current-managed-render/publication API with current authority and receipt-SHA seams."
+    },
+    {
+      "path": "src/carr_library/audio/book_cli.py",
+      "before_blob": null,
+      "incoming_blob": "4feef05b42ba6434d9cd3b12e51213584df36d83",
+      "sha256": "30b8a97c0fb18a74673a422a33fbfea53095cf985f469e89b306b3881da9b859",
+      "resolution": "Incoming typed book plans/current managed production/measured publication; authority forwarded explicitly."
+    },
+    {
+      "path": "src/carr_library/audio/measured_audio.py",
+      "before_blob": null,
+      "incoming_blob": "940ffb3cb7dc1b2682a7876252176ae35f3ec3dc",
+      "sha256": "31e029823ff9dc13c1eb9807d61e191786f82bff991c1b870c51d3a8a2768373",
+      "resolution": "Incoming typed book plans/current managed production/measured publication; authority forwarded explicitly."
+    },
+    {
+      "path": "src/carr_library/ui/book_batch_dialog.py",
+      "before_blob": null,
+      "incoming_blob": "3e56b9b89103b144f7a53cecfb50c91ab93a6e42",
+      "sha256": "32e4325b1482369e01ce808e425d1500bec43f1c713d54532ad1a389da831699",
+      "resolution": "Incoming typed book plans/current managed production/measured publication; authority forwarded explicitly."
+    }
+  ],
+  "test_files": [
+    {
+      "path": "tests/audio/test_book_plans.py",
+      "incoming_blob": "9dd9d4b64197a7969b746552ba73a70b8a8a2680",
+      "sha256": "04bdba726e07fa691b1f3b22ba9189c1e54f375b6034ab1c3260488c384d5e21",
+      "retained_incoming_bytes": true,
+      "cases": 16,
+      "function_counter": {
+        "test_lossless_split_literal_project_and_roundtrip": 5,
+        "test_batch_exact_order_and_budget_are_retained_without_output_permission": 1,
+        "test_names_never_evaluate_expressions_or_paths": 5,
+        "test_logical_segments_cannot_be_claimed_as_physical_pages_or_epub": 1,
+        "test_actual_owned_regex_worker_preserves_exact_ranges": 1,
+        "test_split_boundary_budget_is_independent_of_character_budget": 1,
+        "test_forged_plan_source_and_noncurrent_schema_refused": 1,
+        "test_pure_decoders_bound_repeated_lists_before_encoding": 1
+      }
+    },
+    {
+      "path": "tests/audio/test_book_batch.py",
+      "incoming_blob": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
+      "sha256": "5f4cb65657767835760b4f460fdd9b75945374300eb87e3e3088d7c32c522d8a",
+      "retained_incoming_bytes": true,
+      "cases": 11,
+      "function_counter": {
+        "test_actual_render_resume_independent_export_and_recorded_status": 1,
+        "test_changed_foreign_export_is_never_overwritten": 1,
+        "test_retained_plan_and_managed_doc_have_no_output_permission": 1,
+        "test_source_revoked_after_engine_work_blocks_final_publication": 1,
+        "test_completed_resume_revalidates_source_before_engine_cache_return": 1,
+        "test_post_move_sync_failure_preserves_visible_export_and_retry_verifies": 1,
+        "test_stop_after_completed_export_does_not_start_next_book": 1,
+        "test_restored_completed_books_export_without_any_live_engine_or_ffmpeg": 1,
+        "test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis": 2,
+        "test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade": 1
+      }
+    },
+    {
+      "path": "tests/audio/test_book_cli.py",
+      "incoming_blob": "4385a1357f6949958daa30e6dc03af41cc327862",
+      "sha256": "b0ab41927f49e562cf0bcd5cf91d21d2941c2a7a7efc00447fc3d875a584194f",
+      "retained_incoming_bytes": true,
+      "cases": 11,
+      "function_counter": {
+        "test_capture_review_prepare_and_status_have_no_runtime_or_output_authority": 1,
+        "test_exact_review_pin_blocks_queued_destination_or_order_changes": 1,
+        "test_capture_acknowledges_saved_reviews_before_a_later_batch_failure": 1,
+        "test_invalid_flags_never_create_a_new_library": 4,
+        "test_pure_request_bounds_before_expanding_repeated_objects": 1,
+        "test_isolated_process_capture_and_reopen_exact_order": 1,
+        "test_unicode_json_survives_actual_legacy_windows_pipe_encoding": 2
+      }
+    },
+    {
+      "path": "tests/audio/test_book_duration_cli.py",
+      "incoming_blob": "0f7583d194af701beb3dfeb76baa23027e4fa1f3",
+      "sha256": "4ccd20dd571a3ef5c42a339e5fe7f02ba149950e4ce7a3f1d696fb224e6bb520",
+      "retained_incoming_bytes": true,
+      "cases": 1,
+      "function_counter": {
+        "test_isolated_review_publish_verify_and_offline_batch_reexport": 1
+      }
+    },
+    {
+      "path": "tests/audio/test_measured_book_audio.py",
+      "incoming_blob": "e895651d24d2a82c84990c195a50d4b744fcb904",
+      "sha256": "76764ebc663b0f67d86728f6db363447a95548bec1d9bf376f6e91be51291355",
+      "retained_incoming_bytes": true,
+      "cases": 15,
+      "function_counter": {
+        "test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt": 1,
+        "test_small_actual_rf64_master_uses_the_same_exact_reader": 1,
+        "test_rf64_part_header_and_bounds_do_not_allocate_full_pcm": 1,
+        "test_review_pin_rejects_changed_scope_before_output": 4,
+        "test_part_count_budget_is_real_pcm_not_an_estimated_text_duration": 1,
+        "test_post_move_sync_failure_retains_prepared_receipt_for_exact_verify": 1,
+        "test_cancellation_during_final_flush_keeps_no_output": 1,
+        "test_source_revalidation_after_final_flush_blocks_publication": 1,
+        "test_late_stop_after_move_remains_complete": 1,
+        "test_actual_archive_pcm_mutation_is_not_accepted_as_a_saved_completion": 1,
+        "test_restored_measured_archive_verifies_without_engine_or_old_paths": 1,
+        "test_actual_zip64_directory_below_32bit_sentinel_is_bounded_and_accepted": 1
+      }
+    },
+    {
+      "path": "tests/ui/test_book_batch_dialog.py",
+      "incoming_blob": "5a274bfd3d61f0d6e444f76e017cb59ed851adb8",
+      "sha256": "5481270457956c7cc58bb68236c03487ae75abde992d430da337bb382cbcf4ea",
+      "retained_incoming_bytes": true,
+      "cases": 8,
+      "function_counter": {
+        "test_displayed_identity_survives_reorder_and_removal_never_retargets": 1,
+        "test_prepared_review_is_invalidated_by_order_or_destination": 1,
+        "test_saved_batch_does_not_restore_prior_output_permission": 1,
+        "test_close_waits_for_actual_worker_and_ignores_late_progress": 1,
+        "test_failed_submission_resets_busy_and_complete_result_survives_stop": 1,
+        "test_late_progress_from_previous_operation_or_changed_library_is_ignored": 1,
+        "test_suppressed_main_frame_callbacks_still_settle_changed_library_close": 1,
+        "test_old_settlement_does_not_close_a_new_operation_or_accept_a_late_result": 1
+      }
+    },
+    {
+      "path": "tests/ui/test_measured_book_dialog.py",
+      "incoming_blob": "62413802b19d8c049cd54141a18a32d73db5fe3b",
+      "sha256": "20a36af11746c554f64e2742addbcde00e38a1283e97700a5fabcf14e7ec66fe",
+      "retained_incoming_bytes": true,
+      "cases": 7,
+      "function_counter": {
+        "test_preview_capture_is_retained_and_publish_is_separate": 1,
+        "test_changed_selection_cannot_publish_or_accept_stale_preview": 3,
+        "test_preview_failure_and_late_stop_do_not_grant_output_permission": 1,
+        "test_complete_publish_acknowledgement_survives_late_stop": 1,
+        "test_review_text_uses_measured_frames_and_no_invented_text_alignment": 1
+      }
+    }
+  ],
+  "total_new_cases": 69,
+  "validation": {
+    "compiled": false,
+    "executed": false,
+    "peer_review": "PENDING",
+    "runtime": "NOT_RUN",
+    "historical_pass_transfer": false
+  }
+}

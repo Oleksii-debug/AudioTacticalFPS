@@ -209,3 +209,24 @@ def test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan(setup,
             'List my libraries', setup.scope, approval=approve(setup), operation_id=uuid4().hex,
             profile_store=store)
     assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize('alias', ['relative', 'dot-parent'])
+def test_saved_local_authorities_accept_only_the_same_canonical_library(setup, tmp_path, monkeypatch, alias):
+    from carr_library.providers import ProfileStore
+    root = setup.app.root
+    if alias == 'relative':
+        monkeypatch.chdir(root.parent)
+        directory = Path(root.name)
+    else:
+        child = root / 'existing-child'
+        child.mkdir()
+        directory = child / '..'
+    store = ProfileStore(directory / 'api-connections.json')
+    store.save(setup.profile)
+    setup.gateway.ledger = BudgetLedger(directory / 'api-operations.sqlite')
+    plan = propose_local_plan(setup.service, setup.gateway, setup.profile,
+        'List my libraries', setup.scope, approval=approve(setup), operation_id=uuid4().hex,
+        profile_store=store)
+    assert plan.scope is setup.scope and plan.steps[0].tool == 'library.list'
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()

@@ -10,7 +10,12 @@ from contextlib import contextmanager
 import os
 import threading
 
-from .capture_types import AudioCleanupPending
+class AudioCleanupPending(RuntimeError):
+    """An owned audio child has not yet confirmed shutdown."""
+
+    def __init__(self, message, *, cleanup_owner):
+        super().__init__(message)
+        self.cleanup_owner = cleanup_owner
 
 _RETAINED = set()
 _RETAINED_LOCK = threading.Lock()
@@ -98,6 +103,31 @@ def pending_cleanup(attempt, *, message, callbacks=()):
         # remains available for a bounded explicit retry.
         owner.last_error = exc
     return AudioCleanupPending(message, cleanup_owner=owner)
+
+
+def wait_for_cleanup(error):
+    """Settle a retained owner before a synchronous caller unwinds its scopes.
+
+    Call this on an operation worker, never the GUI thread. Files, explicit
+    streams and admission leases stay owned until the whole native family is
+    quiescent. Interrupts are delivered after that boundary, not discarded.
+    """
+    if not isinstance(error, AudioCleanupPending):
+        raise TypeError('An owned pending-cleanup error is required.')
+    owner = error.cleanup_owner
+    interrupted = None
+    while True:
+        try:
+            if owner.quiescent_event.is_set():
+                break
+            owner.close()
+            if not owner.quiescent_event.is_set():
+                owner.quiescent_event.wait(.25)
+        except (KeyboardInterrupt, SystemExit) as exc:
+            if interrupted is None:
+                interrupted = exc
+    if interrupted is not None:
+        raise interrupted
 
 
 @contextmanager

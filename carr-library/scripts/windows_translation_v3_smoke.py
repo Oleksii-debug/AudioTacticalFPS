@@ -9,21 +9,20 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+import traceback
 from tempfile import TemporaryDirectory
 from threading import Event
 from time import monotonic, time
 from types import SimpleNamespace
 
 
-def main():
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
+def run_native(args, progress, runtime_owner):
     if sys.platform != 'win32':
         raise SystemExit('Native Windows execution is required; no simulated native PASS is produced.')
     from carr_library.native_runtime import activate_bundled_runtime
     native_runtime = activate_bundled_runtime()
+    runtime_owner.append(native_runtime)
+    progress('native-runtime-active')
     import wx
     from carr_library import providers
     from carr_library.assistant.translation import TranslationService
@@ -68,8 +67,10 @@ def main():
 
     app = wx.App(False)
     with TemporaryDirectory(prefix='carr-native-translation-') as folder:
-        root, exports = Path(folder).resolve() / 'library', Path(folder).resolve() / 'exports'
+        root, exports = Path(folder) / 'library', Path(folder) / 'exports'
         root.mkdir()
+        # Match LibraryApp's canonical root, including Windows short/long aliases.
+        root = root.resolve(strict=True)
         exports.mkdir()
         vault = WindowsCredentialVault()
         profiles = ProfileStore(root / 'api-connections.json', vault)
@@ -129,7 +130,7 @@ def main():
             deadline = monotonic() + 45
             phase, final = [0], {}
             timer = None
-            active, reported_phase = [True], [None]
+            active = [True]
 
             def child(dialog, name):
                 found = wx.FindWindowByName(name, dialog)
@@ -153,31 +154,28 @@ def main():
                 if not active[0]:
                     return
                 dialogs = [window for window in wx.GetTopLevelWindows()
-                           if isinstance(window, wx.Dialog) and window.GetParent() is frame
-                           and window.GetName() == 'Translation workspace'
-                           and window.IsModal() and window.IsShown()]
+                           if isinstance(window, wx.Dialog) and window.GetTitle() == 'Translation — selected text derivatives']
                 dialog = dialogs[0] if dialogs else None
                 try:
                     if failures:
                         raise AssertionError(failures[0])
                     if monotonic() > deadline:
                         raise TimeoutError('Native translation probe exceeded its bounded wait.')
-                    if dialog is None:
+                    progress('drive-' + str(phase[0]), working=bool(frame.working),
+                             synthetic_requests=len(requests))
+                    if dialog is None or not dialog.IsShown() or not dialog.IsModal():
                         return
-                    if phase[0] != reported_phase[0]:
-                        print('Native translation phase:', phase[0], flush=True)
-                        reported_phase[0] = phase[0]
                     if phase[0] == 0:
                         assert not requests
                         assert child(dialog, 'Selected text; originals remain unchanged').GetValue() == original
                         glossary_control = child(dialog, 'Advanced v3 glossary resource; blank for none')
                         assert glossary_control.IsEnabled()
                         glossary_control.SetFocus()
-                        phase[0] = .5
-                    elif phase[0] == .5:
-                        glossary_control = child(dialog, 'Advanced v3 glossary resource; blank for none')
-                        assert wx.Window.FindFocus() is glossary_control
                         glossary_control.ChangeValue(glossary)
+                        phase[0] = 'focus'
+                    elif phase[0] == 'focus':
+                        if wx.Window.FindFocus() is not child(dialog, 'Advanced v3 glossary resource; blank for none'):
+                            return
                         button(dialog, 'Fetch languages')
                         phase[0] = 1
                     elif phase[0] == 1 and not frame.working:
@@ -234,59 +232,106 @@ def main():
                         active[0] = False
                         timer.Stop()
                         button(dialog, 'Close')
+                        progress('native-controls-complete', synthetic_requests=len(requests))
                 except BaseException as exc:
                     failures.append(type(exc).__name__ + ': ' + str(exc))
-                    print('FAIL: native translation phase ' + str(phase[0]) + ': ' + failures[-1], flush=True)
                     active[0] = False
                     timer.Stop()
                     frame.cancel_event.set()
                     if dialog is not None:
                         close = wx.CloseEvent(wx.EVT_CLOSE.typeId, dialog.GetId())
                         dialog.GetEventHandler().ProcessEvent(close)
-                    else:
-                        wx.CallAfter(app.ExitMainLoop)
-
+                    progress('native-flow-failed', failures=failures[-4:])
                 finally:
                     if active[0]:
                         timer = wx.CallLater(50, drive)
 
-            # A modal disables its parent frame. Use a parent-independent timer
-            # so the driver and its deadline continue inside the modal loop.
+            # Keep the bounded driver independent of the disabled modal parent.
             timer = wx.CallLater(50, drive)
-            def open_workspace():
+            def show_owned_modal():
                 try:
+                    progress('opening-owned-modal')
                     show_translation(frame, initial_text=original, title='Synthetic public source', service=service)
-                except BaseException as exc:
-                    failures.append(type(exc).__name__ + ': ' + str(exc))
+                    progress('owned-modal-returned')
+                except BaseException as error:
+                    failures.append(type(error).__name__ + ': ' + str(error))
+                    progress('modal-open-failed', failures=failures[-4:], traceback=traceback.format_exc()[-12000:])
                 finally:
-                    # EndModal must unwind before exiting the outer app loop.
-                    # ExitMainLoop inside a pending modal exits only that loop,
-                    # leaving an idle frame and a completed probe waiting forever.
-                    print('Native translation modal returned; phase:', phase[0], flush=True)
+                    # Exit the application loop only after ShowModal has
+                    # unwound; an exit posted inside it can target its nested loop.
                     wx.CallAfter(app.ExitMainLoop)
-            wx.CallAfter(open_workspace)
-            import faulthandler
-            faulthandler.dump_traceback_later(60)
+            wx.CallAfter(show_owned_modal)
             try:
                 app.MainLoop()
             finally:
-                faulthandler.cancel_dump_traceback_later()
                 active[0] = False
                 timer.Stop()
                 frame._closing = True
                 frame.cancel_event.set()
+                progress('settling-native-worker', failures=failures[-4:])
                 frame.executor.shutdown(wait=True, cancel_futures=True)
                 wx.MessageBox, wx.DirDialog = native_message_box, native_dir_dialog
                 frame.Destroy()
+                progress('native-frame-cleaned', failures=failures[-4:])
             if failures or phase[0] != 5:
                 raise RuntimeError('Native translation probe failed: ' + '; '.join(failures or ['incomplete flow']))
         finally:
             # This exact synthetic native vault entry is removed on every exit.
             vault.delete(selected_profile.credential_ref, selected_profile.credential_binding)
+            progress('synthetic-vault-cleaned', vault_cleanup='PASS')
+    return final
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    state = {'schema': 'carr-native-translation-progress/1', 'status': 'RUNNING',
+             'flow': getattr(args, 'mode', 'selected-advanced'), 'phase': 'starting',
+             'windows': sys.platform == 'win32', 'isolated': bool(sys.flags.isolated),
+             'actual_google_api': 'NOT_RUN', 'nvda': 'NOT_RUN', 'vault_cleanup': 'NOT_RUN',
+             'runtime_cleanup': 'NOT_RUN'}
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(final, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(final, ensure_ascii=False))
+    runtime_owner = []
+    def progress(phase, **values):
+        changed = (not args.output.is_file() or state.get('phase') != phase
+                   or any(state.get(key) != value for key, value in values.items()))
+        state.update(phase=phase, **values)
+        if not changed:
+            return
+        args.output.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        if changed:
+            print('PROGRESS ' + json.dumps(state, ensure_ascii=False), flush=True)
+    progress('starting')
+    result, failure = None, None
+    try:
+        if not sys.flags.isolated:
+            raise RuntimeError('The native probe requires the isolated installed interpreter.')
+        result = run_native(args, progress, runtime_owner)
+    except BaseException as error:
+        failure = type(error).__name__ + ': ' + str(error)
+        state.update(status='FAIL', error=failure, traceback=traceback.format_exc()[-12000:])
+    finally:
+        try:
+            for owner in runtime_owner:
+                if owner is not None:
+                    owner.close()
+            state['runtime_cleanup'] = 'PASS'
+        except BaseException as error:
+            failure = type(error).__name__ + ': ' + str(error)
+            state.update(status='FAIL', cleanup_error=failure, traceback=traceback.format_exc()[-12000:])
+        if failure is None and result is not None and result.get('status') == 'PASS':
+            result.update(vault_cleanup=state['vault_cleanup'], runtime_cleanup=state['runtime_cleanup'],
+                          native_event_loop='owned-modal-unwound')
+            if result['vault_cleanup'] != 'PASS':
+                failure = 'The synthetic vault entry did not confirm cleanup.'
+        if failure is not None or result is None:
+            result = {**state, 'status': 'FAIL', 'error': failure or 'Native flow returned no completed receipt.'}
+        args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(result, ensure_ascii=False), flush=True)
+    return 0 if result['status'] == 'PASS' else 1
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

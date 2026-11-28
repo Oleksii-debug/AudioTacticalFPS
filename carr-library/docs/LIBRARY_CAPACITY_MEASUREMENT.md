@@ -1,5 +1,7 @@
 # Retained-library capacity measurement
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The executable probe constructs 1,000, 10,000 and 50,000 distinct synthetic books
 using the existing catalog, retained-original and immutable revision writers.
 Each default book has 20 source segments; the largest profile therefore has

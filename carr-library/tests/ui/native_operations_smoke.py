@@ -174,14 +174,14 @@ def run_native_operations(frame, directory):
     wx.YieldIfNeeded()
     assert not controller.closed, 'A child destruction detached the whole task view.'
     before_status = controller.status
-    destroyed, late_reports, destroy_ids = [], [], []
-    detached_id, detached_handle = detached.GetId(), detached.GetHandle()
+    detached_id = detached.GetId()
+    destroyed, late_reports = [], []
     deletion_loop = wx.GUIEventLoop()
 
     def observed_destruction(event):
-        # Top-level destruction is sent after the derived C++/Python wrapper
-        # lifetime. Correlate the captured native ID, not Python ``is``.
-        destroy_ids.append(event.GetId())
+        # SIP may invalidate the original Python wrapper before the native
+        # base destructor sends this event. The live window's captured ID
+        # identifies its actual notification without depending on that wrapper.
         if event.GetId() == detached_id:
             destroyed.append(True)
             wx.CallAfter(deletion_loop.Exit)
@@ -199,26 +199,52 @@ def run_native_operations(frame, directory):
         # Native top-level deletion happens on a later idle pass. Detachment
         # must already protect queued callbacks before that event is delivered.
         assert controller.closed and controller._token is None
-        # This probe runs before App.MainLoop. Service a real wx idle pass
-        # after the queued late callback, including native pending deletion.
-        # ProcessIdle belongs to EventLoopBase in the pinned wxPython API.
-        # https://docs.wxpython.org/wx.EventLoopBase.html#wx.EventLoopBase.ProcessIdle
-        wx.CallAfter(deletion_loop.ProcessIdle)
         deletion_loop.Run()
     finally:
         watchdog.Stop()
-    assert destroyed == [True], ('The native task-view destruction event was not observed: '
-                                  + repr({'expected_id': detached_id, 'observed_ids': destroy_ids}))
-    import ctypes
-    from ctypes import wintypes
-    is_window = ctypes.WinDLL('user32', use_last_error=True).IsWindow
-    is_window.argtypes, is_window.restype = [wintypes.HWND], wintypes.BOOL
-    assert not is_window(detached_handle), 'The destroyed task view retained its native HWND.'
+    assert destroyed == [True], 'The native task-view destruction event was not observed.'
+    assert not detached, 'The destroyed task view still has a live native window.'
     assert late_reports == [True] and controller.status == before_status
     assert controller.closed and controller._token is None
+
+    native_parent = wx.Dialog(frame, title='Native task-view parent deletion')
+    try:
+        native_child = create_operations_dialog(native_parent, controller_factory=lambda _parent, **kwargs:
+            OperationsController(frame, **kwargs))
+        native_controller = native_child.controller
+        native_controller._token = object()
+        child_id, child_events = native_child.GetId(), []
+        child_status = native_controller.status
+
+        def child_destroyed(event):
+            if event.GetId() == child_id:
+                child_events.append(True)
+            event.Skip()
+
+        def forbidden_python_destroy():
+            raise AssertionError('Native parent deletion must bypass the Python Destroy override.')
+
+        native_child.Bind(wx.EVT_WINDOW_DESTROY, child_destroyed)
+        native_child.Destroy = forbidden_python_destroy
+        # wxWindowBase::DestroyChildren calls the native base Destroy directly.
+        assert native_parent.DestroyChildren()
+        assert child_events == [True] and not native_child
+        assert native_controller.closed and native_controller._token is None
+        assert native_controller.cancelled()
+        parent_late_reports = []
+        def late_parent_report():
+            parent_late_reports.append(True)
+            native_controller.report('Late task-view report after native parent deletion.', focus=True)
+        wx.CallAfter(late_parent_report)
+        wx.GetApp().ProcessPendingEvents()
+        assert parent_late_reports == [True] and native_controller.status == child_status
+    finally:
+        native_parent.Destroy()
+        wx.YieldIfNeeded()
     return {'status': 'PASS', 'host_executor_initialization': 'PASS',
             'native_close_during_initialization': 'PASS',
             'named_controls_and_policy_save': 'PASS', 'native_destruction': 'PASS',
+            'native_parent_destruction': 'PASS',
             'manual_nvda': 'NOT_RUN', 'measured_hardware_capacity': 'NOT_RUN'}
 
 

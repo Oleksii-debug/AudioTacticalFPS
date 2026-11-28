@@ -1,5 +1,7 @@
 # Prepared audio conversion and video soundtracks
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The Audio and video conversion workspace uses the existing local FFmpeg runner,
 native process-family ownership and shared resource coordinator. It supports
 audio-to-audio batches and an explicitly selected audio stream from a local video.

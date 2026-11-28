@@ -13,8 +13,8 @@ from .models import canonical, local_path, text
 
 
 LOCAL_TOOLS = frozenset({
-    'reader.page', 'evidence.search', 'document.convert', 'voice.list',
-    'audio.plan', 'audio.effects', 'player.inspect',
+    'reader.page', 'evidence.search', 'voice.list',
+    'audio.plan', 'audio.script_effects', 'player.inspect',
 })
 INDEPENDENT_TOOLS = LOCAL_TOOLS - {'reader.page', 'evidence.search'}
 MAX_RESULT_BYTES = 8 * 1024 * 1024
@@ -23,9 +23,8 @@ MAX_SCRIPT_CHARACTERS = 200_000
 _KEYS = {
     'reader.page': ({'edition', 'revision', 'page'}, {'topic'}),
     'evidence.search': ({'query'}, {'field', 'tag', 'limit', 'include_archived'}),
-    'document.convert': ({'path', 'name'}, set()),
     'voice.list': (set(), {'limit'}),
-    'audio.effects': ({'script', 'target', 'effects'}, {'voice', 'language', 'master_mix'}),
+    'audio.script_effects': ({'script', 'target', 'effects'}, {'voice', 'language', 'master_mix'}),
     'player.inspect': ({'path'}, set()),
 }
 
@@ -68,7 +67,7 @@ def validate_arguments(tool, arguments):
                  500 if key == 'query' else 32768)
     if tool == 'evidence.search' and arguments.get('field', 'both') not in ('quote', 'note', 'both'):
         raise ValueError('Choose quotation text, notes or both for evidence search.')
-    if tool == 'audio.effects':
+    if tool == 'audio.script_effects':
         # Apply the same Role/master constraints used by the Studio. This is an
         # isolated script proposal; no current draft is touched.
         _edit_effects(arguments)
@@ -109,35 +108,14 @@ def _edit_effects(arguments):
     return editor.script()
 
 
-def _conversion(scope):
-    from ..conversion.models import ConversionBudget, MAX_REPORT_BYTES, MAX_SOURCE_BYTES, MAX_TEXT_BYTES
-    from ..conversion.service import ConversionService
-    if scope.output_root is None or scope.max_files < 2 or scope.max_bytes <= MAX_REPORT_BYTES:
-        raise ValueError('Conversion needs an output directory, two files, and more than 16 MiB for its bounded report.')
-    if scope.max_seconds < .1:
-        raise ValueError('Document conversion needs an approved time budget of at least 0.1 second.')
-    budget = ConversionBudget(
-        max_source_bytes=min(MAX_SOURCE_BYTES, scope.max_bytes),
-        max_text_bytes=min(MAX_TEXT_BYTES, scope.max_bytes - MAX_REPORT_BYTES),
-        max_files=1, timeout=min(600.0, scope.max_seconds))
-    # No executable/model path may arrive in plan JSON. This basic route uses
-    # the current installed readers; explicitly selected Office/Pandoc/OCR
-    # adapters remain in their existing reviewed conversion UI.
-    return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
-
-
 def validate_admission(service, step, scope):
     tool, args = step.tool, step.arguments
-    if tool in ('document.convert', 'player.inspect'):
+    if tool == 'player.inspect':
         from ..audio.jobs import regular_file
         source = scope.input(args['path'])
         info = regular_file(source)
         if info.st_nlink != 1 or not 0 < info.st_size <= scope.max_bytes:
             raise ValueError('Choose an unlinked regular input within the approved byte budget.')
-    if tool == 'document.convert':
-        converter = _conversion(scope)
-        converter._input(source)
-        converter._output(scope.output(args['name']))
     if tool in ('voice.list', 'audio.plan') and service.production is None:
         raise RuntimeError('Configure the existing local voice/production service first.')
     if tool == 'audio.plan':
@@ -166,17 +144,6 @@ def execute(service, step, scope, *, workspace, cancelled):
             for row in result.hits], total_matches=result.total_matches,
             evidence_scanned=result.evidence_scanned, topics_scanned=result.topics_scanned,
             truncated=result.truncated, quotation_authority=False)
-    elif tool == 'document.convert':
-        from ..operations import ResourceBroker
-        converter = _conversion(scope)
-        target = scope.output(args['name'])
-        conversion = converter.extract(scope.input(args['path']), target, cancelled=cancelled,
-            broker=ResourceBroker.for_app(service.app.root, cancelled=cancelled))
-        result = dict(artifacts=[str(conversion.path), str(conversion.report_path)],
-                      reading_derivative={key: conversion.report[key] for key in (
-                          'schema', 'source_sha256', 'source_format', 'source_size',
-                          'text_sha256', 'text_size', 'verified_for_quotation', 'original_modified')},
-                      quotation_authority=False)
     elif tool == 'voice.list':
         limit = args.get('limit', 100)
         rows, seen, truncated = [], set(), False
@@ -201,7 +168,7 @@ def execute(service, step, scope, *, workspace, cancelled):
     elif tool == 'audio.plan':
         plan = service.production.plan(args, max_bytes=scope.max_bytes, cancelled=cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
-    elif tool == 'audio.effects':
+    elif tool == 'audio.script_effects':
         result = dict(script=_edit_effects(args), original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
                       target=args['target'], draft_modified=False, rendered=False)
     elif tool == 'player.inspect':

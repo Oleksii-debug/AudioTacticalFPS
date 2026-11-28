@@ -1,13 +1,29 @@
-# Current compatible adoption
-
-Source ported from public PR152 revision `934b632f98098d55253354e0c6f7d8d482b73461` into the current provider vault, narration store and shared owned process runner. Newly adapted source/tests are NOT_RUN until this branch's exact CI finishes. Production authority, website and distribution inputs remain owner configuration.
-
 # Signed permissions and offline updates
 
 This supplies neutral client contracts for V3-16, V3-17, V3-18 and V3-22.
 It does not select a production issuer, endpoint, account system, billing rule,
 signing key or update host. No private owner runtime or signing service was
 copied. No model payload is downloaded.
+
+## Current-host adoption status
+
+This is the bounded source adoption of PR152 commit
+`7e1a67091db475897738e4733e6e41f3d5dbf347` into the existing PR99 host.
+Managed authority defaults to **WAITING_INPUT**. No owner public key, bootstrap
+root, endpoint, account, device binding, policy, production interval or
+activation supervisor is supplied by this source. Importing the package cannot
+activate one. Existing data and already admitted operations remain available.
+
+The current host's `delivery_contract` remains unchanged. Its provider
+declarations are still unqualified. The concrete adapters reuse the current
+`providers.WindowsCredentialVault`, `audio.jobs` publication/verified reader,
+owned Windows Job/session launcher, `NarrationStore` and complete-library backup.
+The alternative credential vault, reading store and installation-lease modules
+from the donor host are not imported. New tests exercise these mapped boundaries;
+source preparation is not a claim that those tests or native installation ran
+on this exact tree. The standard Inno installer is a separate acceptance gate.
+Authenticated package verification does not grant audio/runtime redistribution
+clearance, Authenticode qualification, or production authority.
 
 The current private installation remains perpetual and offline. Importing the
 module does not gate existing application operations, start a network task or
@@ -81,12 +97,12 @@ fallback. Fixed diagnostics avoid leaking authority exceptions or credentials.
 
 Trusted setup constructs `WindowsVaultAnchor(reference, binding, product=...,
 profile_id=...)` and explicitly stores `anchor.encode(Anchor())` through the
-existing `providers.WindowsCredentialVault.put(anchor.vault_reference,
-anchor.vault_binding, value)`. The incoming profile-scoped reference is mapped
-to the existing vault reference format with a domain-separated product/profile/
-installation binding; there is no second credential backend.
-The protected value binds the product, profile, credential reference and
-installation binding; a plain anchor JSON value is not accepted. Missing/inaccessible protected state
+existing `WindowsCredentialVault.put(reference, anchor.vault_binding, value)`.
+The reference has the existing opaque `url-api-<32 lowercase hex>` format.
+The vault binding is a digest of the trust-state domain, product, profile and
+explicit installation binding; it cannot address an API key even if the opaque
+reference is reused. The protected value independently binds the product,
+profile and installation binding; a plain anchor JSON value is not accepted. Missing/inaccessible protected state
 requires owner recovery. Deleting the local directory never resets sequence.
 One reference belongs to one private client root. Its cross-process file lock
 serializes load, comparison and protected advancement, including separate
@@ -113,7 +129,7 @@ bindings are not silently changed.
 ## Renewal adapter
 
 `RefreshRequest` contains only product, opaque subject/device, entitlement ID,
-last sequence, nonce, canonical credential profile/reference and timeout. It contains no book
+last sequence, nonce, current-host credential profile/opaque reference and timeout. It contains no book
 text, library path, search, note or output content.
 
 The owner supplies an explicitly configured `AuthorityTransport` whose
@@ -182,6 +198,37 @@ virtual environments. Target bytes, entries, unpacked bytes, free disk and
 cancellation are bounded. Failed staging never becomes current. Verified
 downloads are reusable; partial byte-range download resume is not claimed.
 
+## Automatic read-only update checks
+
+Trusted host configuration may supply the existing update client and exact
+target together with `update_repository=OWNER_LOCAL_REPOSITORY` on
+`TrustController`. Checks remain off unless `automatic_updates=True` is explicit.
+No repository, endpoint, account or bootstrap trust is selected by default.
+
+The existing native idle timer owns `IdleUpdatePollHost` alongside the renewal
+host. One background thread calls only `TrustController.check_repository`, so
+the same TUF root, product/channel/build policy, metadata limits and rollback
+checks apply. The host checks metadata; it never calls package download,
+installation, restart or entitlement renewal. A signed release remains display
+information and does not become a `VerifiedPackage`.
+
+`update_interval` defaults to 3,600 seconds (explicit range 1–86,400 seconds);
+`update_timeout` defaults to 20 seconds (range 0.01–60 seconds). Failures use
+bounded exponential retry, capped at one day. Only one check can be in flight.
+Idle withdrawal, cancellation, deadline or changed client/target binding prevents
+a late result from replacing the cached release. Accessible status uses fixed
+diagnostics and retains the last verified release after failure. The schedule
+and status belong to this application instance; reopening starts one new
+configured check, without a second durable job store.
+
+Metadata verification and its existing private TUF cache run outside the UI.
+No library, rendering, save, source or output lock is acquired. Closing the owner
+signals cancellation and uses a bounded join. An unusually slow local filesystem
+can retain one daemon until its read returns; it cannot block application close,
+start extra workers or publish a late result. This is not an HTTP update-server
+adapter: supplying production transport or signed releases remains an owner
+responsibility. Manual review and download remain separate explicit actions.
+
 ## Installation transaction
 
 `UpdateTransaction` requires disjoint program, update-work and data directories,
@@ -203,30 +250,30 @@ back a protected committed version.
 not imported during preview. The existing offline installer runs only after
 the authenticated bundle occupies its final path: building a venv in a
 temporary staging location would bake invalid absolute paths into it.
-Subprocess arguments are fixed and timeouts bounded. The exact manifest
+Subprocess arguments are fixed and timeouts bounded. The current host's owned
+Windows Job/process session starts and cleans each child, including descendants.
+Package publication and activation/rollback directory moves use the same atomic
+no-replace helper; interruption cannot leave a published package with link count
+two, and a concurrently created destination is never replaced. The exact manifest
 snapshot passed to the existing verifier must name the signed release's source
 commit. When the canonical refresh producer supplies `application-source.json`,
 its inventoried hash, source commit, project version and application wheel digest
 must also agree. This uses existing provenance, not a second signature format.
 
-Native installer processes use the same owned-child runner as capture. An
-uncertain native cleanup keeps the external maintenance worker and its idle
-lease until quiescence, before any rollback. The program-only adapter rejects a
-standard managed installation: its setup/repair ownership receipts must be
-updated by a reviewed managed-upgrade protocol, never by swapping just `app`.
-
 A production restart/idle supervisor is not implemented by this adoption.
 Independent root material, a real signed Windows bundle and its qualification
 are also still required before managed activation can be exposed. UI exposes
 working check/download, without an unimplemented activation button. Update
-server polling is absent; manual local checks are the implemented route.
+server transport is absent; explicit manual or configured automatic local
+metadata checks use the same verified repository client.
 
 This transaction delegates backup and restoration to the current canonical
 complete-library backup. It does not introduce a competing journal, media
 producer or reading-session schema. Application-only updates retain external
 input/output paths rather than silently retargeting them. Tests verify quotation text, research notes,
-bookmarks/resume, saved/recovery reading derivatives, unchanged retained
-queue/voice/license/output bytes and restoration of the pre-update backup.
+bookmarks/resume, current NarrationStore saved/recovery derivatives and revision
+undo, unchanged retained queue/voice/license/output bytes and restoration of the
+pre-update backup. They do not import the donor host's alternate reading schema.
 The tiny synthetic executable and real subprocess health check do not
 represent an actual Windows application wheel installation.
 
@@ -267,9 +314,7 @@ Manager roundtrip and `tests/ui/native_trust_status_smoke.py --native` against
 the installed distribution. This native probe checks Help dispatch, named
 read-only status, actual terms and checkbox acceptance; its synthetic signing
 key does not establish production authority. Native `NOT_RUN` exits nonzero
-and cannot count as passing. The native roundtrip is in
-`tests/security/test_windows_vault.py`; portable jobs explicitly select the other
-security suites and do not turn this required Windows check into a skip.
+and cannot count as passing. Linux skips the native vault test explicitly.
 Read exact-commit CI artifacts before claiming Windows acceptance; manual NVDA
 use and production bundle activation remain separate gates.
 

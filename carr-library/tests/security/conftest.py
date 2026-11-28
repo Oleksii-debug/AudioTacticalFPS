@@ -25,7 +25,7 @@ from carr_library.security.entitlements import CONTEXT, PublicKey, TrustPolicy
 from carr_library.security.updates import UpdatePolicy
 
 
-REFERENCE = 'carr/provider/trust-test/' + '0' * 32
+REFERENCE = 'url-api-' + '0' * 32
 
 
 class RenewalProvider:

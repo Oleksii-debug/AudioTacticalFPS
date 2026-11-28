@@ -207,3 +207,16 @@ def test_malformed_canonical_preferences_cannot_be_called_complete_backup(tmp_pa
     with pytest.raises(ValueError):
         create_backup(app, tmp_path / 'invalid')
     assert not (tmp_path / 'invalid').exists() and path.read_bytes() == before
+
+
+def test_absent_only_migration_acknowledges_exact_commit_after_directory_sync_error(tmp_path, monkeypatch):
+    from carr_library.audio import jobs
+    source = saved(tmp_path, legacy.PROGRESS, progress_raw())
+    original = source.read_bytes()
+    def failed_sync(path):
+        raise OSError('Synthetic directory flush failure after atomic publication.')
+    monkeypatch.setattr(jobs, '_sync_directory', failed_sync)
+    assert 'original file was kept' in legacy.migrate_progress(tmp_path)
+    assert load_preferences(tmp_path).interval_seconds == 120
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.progress-*.tmp'))

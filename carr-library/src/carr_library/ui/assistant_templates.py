@@ -4,12 +4,13 @@ from pathlib import Path
 import threading
 
 from ..assistant.templates import combine_instructions
-from ..research.export_file import write_export, export_completion
+from ..research.export_file import export_completion, write_export
 from .export_destination import approve_export_destination
+from .save_all import SaveResult, coordinator_for
 
 
 def create_templates_dialog(parent, service, *, executor, is_current,
-                            current_plan=None, current_job_id=None, wx_module=None):
+                            current_plan=None, current_job_id=None, progress=None, wx_module=None):
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
@@ -34,6 +35,10 @@ def create_templates_dialog(parent, service, *, executor, is_current,
     buttons, rows = {}, ()
     alive, busy = True, False
     stop = threading.Event()
+    pending_change = False
+    waiters = []
+    unregister = None
+    coordinator = coordinator_for(parent)
     dialog.template_result = None
     labels = [('load', '&Load selected as draft'), ('save', '&Save plan as new'),
               ('update', '&Update selected from plan'), ('rename', '&Rename selected'),
@@ -84,14 +89,61 @@ def create_templates_dialog(parent, service, *, executor, is_current,
                              'Select one or more saved workflows.')
         return tuple(rows[index] for index in indexes)
 
-    def start(work, apply, message):
-        nonlocal busy
+    def observe(method, *args, **kwargs):
+        if progress is None:
+            return None
+        try:
+            return getattr(progress, method)(*args, **kwargs)
+        except Exception:
+            # An observer cannot undo an already committed settings change.
+            return None
+
+    def detach_if_settled():
+        nonlocal unregister
+        if not alive and not pending_change and unregister is not None:
+            unregister()
+            unregister = None
+
+    def settle_change(error):
+        nonlocal pending_change
+        pending_change = False
+        callbacks, waiters[:] = tuple(waiters), []
+        result = SaveResult(error is None, '' if error is None else str(error))
+        for callback in callbacks:
+            try:
+                callback(result)
+            except Exception:
+                pass
+        detach_if_settled()
+
+    def await_change(completed):
+        # Save All observes the one explicitly requested write. It never saves a
+        # second copy, replays a mutation or approves the stored assistant plan.
+        if pending_change:
+            waiters.append(completed)
+        else:
+            completed(SaveResult(True))
+
+    def focus():
+        if current():
+            status.SetFocus()
+
+    if coordinator is not None:
+        unregister = coordinator.register('assistant-templates-' + str(id(dialog)),
+            'Saved workflow settings', dirty=lambda: pending_change,
+            save=await_change, focus=focus)
+
+    def start(work, apply, message, *, changing=False):
+        nonlocal busy, pending_change
         guard()
         if busy:
             return
         busy = True
+        pending_change = changing
         enabled()
         report(message)
+        event = observe('start', 'Workflow templates', unit='operations', phase=message)
+        token = getattr(event, 'token', None)
         admission = threading.Event()
         admitted = [False]
         def owned_work():
@@ -105,8 +157,12 @@ def create_templates_dialog(parent, service, *, executor, is_current,
         try:
             future = executor.submit(owned_work)
             admitted[0] = True
-        except Exception:
+        except Exception as exc:
             busy = False
+            if changing:
+                settle_change(exc)
+            if token is not None:
+                observe('fail', exc, token=token)
             enabled()
             raise
         finally:
@@ -119,6 +175,17 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             def deliver():
                 nonlocal busy
                 busy = False
+                if token is not None:
+                    if error is None:
+                        # The durable operation completed even when the child
+                        # view closed between publication and this callback.
+                        observe('succeed', token=token)
+                    elif isinstance(error, InterruptedError):
+                        observe('cancel', str(error), token=token)
+                    else:
+                        observe('fail', error, token=token)
+                if changing:
+                    settle_change(error)
                 if not current():
                     return
                 enabled()
@@ -129,7 +196,12 @@ def create_templates_dialog(parent, service, *, executor, is_current,
                     apply(value)
                 except Exception as exc:
                     report(exc)
-            wx.CallAfter(deliver)
+            try:
+                wx.CallAfter(deliver)
+            except RuntimeError:
+                # A destroyed application cannot receive native callbacks. The
+                # saved file and the core committed-change receipt remain true.
+                pass
         future.add_done_callback(finish)
 
     def refresh(event=None, *, message=''):
@@ -150,6 +222,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
         dialog.template_result = result
         alive = False
         stop.set()
+        detach_if_settled()
         if dialog.IsModal():
             dialog.EndModal(wx.ID_OK if result is not None else wx.ID_CLOSE)
         else:
@@ -195,7 +268,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             return store.save(name, draft, previous=previous, cancelled=cancelled)
         start(work,
               lambda value: refresh(message=f'Saved {value.name}, revision {value.revision}.'),
-              'Saving the reviewed steps without their scope or execution approval.')
+              'Saving the reviewed steps without their scope or execution approval.', changing=True)
 
     def rename(event=None):
         previous = selected(single=True)[0]
@@ -204,7 +277,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             return
         start(lambda: store.save(name, previous.draft, previous=previous, cancelled=cancelled),
               lambda value: refresh(message=f'Renamed workflow to {value.name}.'),
-              'Saving the workflow name.')
+              'Saving the workflow name.', changing=True)
 
     def remove(event=None):
         previous = selected(single=True)[0]
@@ -216,7 +289,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             return
         start(lambda: store.remove(previous, cancelled=cancelled),
               lambda value: refresh(message=f'Removed saved workflow {previous.name}.'),
-              'Removing the selected saved workflow.')
+              'Removing the selected saved workflow.', changing=True)
 
     def exchange(event=None, *, importing=False):
         guard()
@@ -240,15 +313,11 @@ def create_templates_dialog(parent, service, *, executor, is_current,
                     return
                 start(lambda: store.save(name, value.draft, cancelled=cancelled),
                       lambda saved: refresh(message=f'Imported {saved.name} as a new, unapproved template.'),
-                      'Saving the selected template under its new local identity.')
+                      'Saving the selected template under its new local identity.', changing=True)
             start(lambda: store.read_import(path), choose_import_name,
                   'Validating the selected template; no saved plan is executed.')
             return
-        def confirm(parent, target):
-            return wx.MessageBox(f'Replace the existing workflow export?\n{target}',
-                'Replace workflow template export', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-                parent) == wx.YES
-        approval = approve_export_destination(dialog, path, private_root=root, confirm=confirm)
+        approval = approve_export_destination(dialog, path, private_root=root)
         guard()
         if approval is None:
             return
@@ -257,9 +326,9 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             guard()
             return write_export(path, payload, private_root=root, approval=approval,
                                 cancelled=cancelled)
-        start(work, lambda receipt: report(export_completion(
+        start(work, lambda value: report(export_completion(
             f'Exported {previous.name}. Literal text and paths are included; scope and approval are excluded.',
-            receipt)), 'Writing the reviewed template export.')
+            value)), 'Writing the reviewed template export.', changing=True)
 
     def action(callback):
         def invoke(event=None):

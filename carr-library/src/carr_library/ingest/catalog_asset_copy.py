@@ -6,7 +6,8 @@ including schema, FK, revision seals, evidence and FTS. Stable private local
 parents only. Existing revision-only asset_copy stays unchanged.
 """
 from dataclasses import dataclass
-import os
+from ..catalog.streaming_pdf import FileAsset
+from ..backup_files import optional_present
 from pathlib import Path
 import re
 
@@ -60,7 +61,7 @@ def catalog_inventory(db, *, include_all_workspaces=False,
         if (not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
                 or mime not in SUFFIXES or type(size) is not int or size < 1):
             raise RetentionError('invalid or unsupported catalog asset manifest')
-        from .streamed_text import catalog_profile
+        from .source_profiles import catalog_profile
         profile = catalog_profile(db, digest, mime, size)
         total += size
         if total > max_bytes:
@@ -70,7 +71,9 @@ def catalog_inventory(db, *, include_all_workspaces=False,
 
 
 def _checked_path(store, entry, cancelled=lambda: False):
-    path = (store.resolve(entry.digest) if entry.profile is None else
+    if cancelled():
+        raise InterruptedError('Original backup verification cancelled.')
+    path = (store.resolve(entry.digest, cancelled=cancelled) if entry.profile is None else
             store.resolve(entry.digest, profile=entry.profile, cancelled=cancelled))
     if path.name != entry.filename or path.stat().st_size != entry.size:
         raise RetentionError('retained asset disagrees with catalog MIME or size')
@@ -83,8 +86,6 @@ def verify_catalog_assets(db, store, *, cancelled=lambda: False, **limits):
     if {p.name for p in store.root.iterdir()} != {e.filename for e in entries}:
         raise RetentionError('unexpected or incomplete catalog asset namespace')
     for entry in entries:
-        if cancelled():
-            raise InterruptedError('Original asset verification cancelled.')
         _checked_path(store, entry, cancelled)
     return entries
 
@@ -98,7 +99,7 @@ def copy_catalog_assets(db, source, destination, *, cancelled=lambda: False, **l
     entries = catalog_inventory(db, **limits)
     paths = [_checked_path(source, entry, cancelled) for entry in entries]
     destination = Path(destination)
-    if os.path.lexists(destination):
+    if optional_present(destination):
         raise FileExistsError(destination)
     resolved = destination.resolve()
     if resolved.is_relative_to(source.root) or source.root.is_relative_to(resolved):
@@ -107,10 +108,15 @@ def copy_catalog_assets(db, source, destination, *, cancelled=lambda: False, **l
     target = RetainedAssets(destination)
     for entry, path in zip(entries, paths):
         if cancelled():
-            raise InterruptedError('Original asset copy cancelled.')
+            raise InterruptedError('Original backup copy cancelled.')
         if entry.profile is not None:
             target.retain_file(path, entry.mime, entry.digest, entry.size,
                                profile=entry.profile, cancelled=cancelled)
+            continue
+        if entry.mime == 'application/pdf' and entry.size > MAX_BYTES:
+            asset = FileAsset.capture(path, cancelled=cancelled,
+                expected_manifest=dict(sha256=entry.digest, mime=entry.mime, size=entry.size))
+            target.retain_file(asset, cancelled=cancelled)
             continue
         with path.open('rb') as stream:
             data = stream.read(entry.size + 1)

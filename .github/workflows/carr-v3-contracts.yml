@@ -1,6 +1,11 @@
 name: CARR V3 completion contracts
 
 on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-v3-contracts.yml
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]
@@ -11,7 +16,10 @@ permissions:
 
 concurrency:
   group: carr-v3-contracts-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  CARR_EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
   source-and-installed:
@@ -34,6 +42,13 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
     steps:
+      - name: Preserve the exact committed source bytes
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -51,20 +66,176 @@ jobs:
           python -m pip install '.[test,sync]'
           python -m pip check
           python -m pip list --format=json > v3-contract-results/installed-packages.json
+      - name: Bind exact source and complete installed payload before acceptance
+        id: auxiliary_binding
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          binding="$RUNNER_TEMP/carr-auxiliary-source-binding.py"
+          python -I -B -c "import pathlib,sys; stream=pathlib.Path(sys.argv[1]).open('x',encoding='utf-8',newline='\n'); stream.write(sys.stdin.read()); stream.close()" "$binding" <<'PY'
+          import hashlib
+          import importlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import stat
+          import subprocess
+          import sys
+          import tomllib
+          
+          project = Path.cwd().resolve(strict=True)
+          repository = project.parent
+          phase = sys.argv[1]
+          assert phase in ('source', 'before', 'after') and sys.flags.isolated and sys.flags.dont_write_bytecode
+          
+          def git(*arguments):
+              return subprocess.check_output(
+                  ['git', '--no-replace-objects', *arguments], cwd=repository,
+                  env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0'),
+                  timeout=30)
+          
+          source = os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          assert re.fullmatch(r'[0-9a-f]{40}', source)
+          assert source == git('rev-parse', 'HEAD').decode('ascii').strip()
+          event = os.environ['GITHUB_EVENT_NAME']
+          assert event in ('push', 'pull_request', 'workflow_dispatch')
+          if event == 'pull_request':
+              event_path = Path(os.environ['GITHUB_EVENT_PATH'])
+              assert event_path.stat().st_size <= 4 * 1024 * 1024
+              event_head = json.loads(event_path.read_text(encoding='utf-8'))['pull_request']['head']['sha']
+              assert source == event_head
+          else:
+              assert source == os.environ['GITHUB_SHA']
+          tree = git('rev-parse', 'HEAD^{tree}').decode('ascii').strip()
+          assert re.fullmatch(r'[0-9a-f]{40}', tree)
+          assert not git('diff', '--name-only', 'HEAD', '--', ':/').strip()
+          assert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'
+          
+          def file_hash(path, git_blob=None):
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert stat.S_ISREG(opened.st_mode), str(path)
+                  object_digest = hashlib.sha1(b'blob ' + str(opened.st_size).encode('ascii') + b'\0')
+                  observed_size = 0
+                  while chunk := stream.read(1024 * 1024):
+                      digest.update(chunk)
+                      object_digest.update(chunk)
+                      observed_size += len(chunk)
+              assert observed_size == opened.st_size, str(path)
+              if git_blob is not None:
+                  assert re.fullmatch(r'[0-9a-f]{40}', git_blob) and object_digest.hexdigest() == git_blob, str(path)
+              return digest.hexdigest()
+          
+          entries, checkout = {}, {}
+          for raw in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not raw:
+                  continue
+              header, raw_name = raw.split(b'\t', 1)
+              mode, kind, identity = header.decode('ascii').split()
+              name = raw_name.decode('utf-8')
+              assert kind == 'blob' and mode in ('100644', '100755'), name
+              path = repository / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink(), name
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400, name
+              assert path.resolve(strict=True).is_relative_to(repository), name
+              entries[name] = (mode, kind, identity)
+              checkout[name] = {'mode': mode, 'git_blob': identity, 'sha256': file_hash(path, identity)}
+          assert checkout
+          
+          spec = importlib.util.spec_from_file_location(
+              '_native_main_source_wheel', project / 'packaging' / 'source_wheel.py')
+          recipe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(recipe)
+          metadata = tomllib.loads(recipe._blob(repository, entries, 'carr-library/pyproject.toml').decode('utf-8'))
+          admitted, required = recipe._inventory(metadata, entries)
+          assert required and {name.split('/')[0] for name in admitted} == {'carr_library', 'bootstrap'}
+          expected = {name: checkout[origin]['sha256'] for name, origin in admitted.items()}
+          origins, installed = {}, {}
+          if phase != 'source':
+              prefix = Path(sys.prefix).resolve(strict=True)
+              for package in ('carr_library', 'bootstrap'):
+                  origin = Path(importlib.import_module(package).__file__).resolve(strict=True)
+                  assert origin.is_relative_to(prefix) and 'site-packages' in {part.casefold() for part in origin.parts}
+                  origins[package] = str(origin)
+                  for path in origin.parent.rglob('*'):
+                      info = path.lstat()
+                      assert not path.is_symlink() and not getattr(info, 'st_file_attributes', 0) & 0x400, str(path)
+                      assert path.resolve(strict=True).is_relative_to(origin.parent), str(path)
+                      if stat.S_ISDIR(info.st_mode):
+                          continue
+                      assert stat.S_ISREG(info.st_mode), str(path)
+                      relative = path.relative_to(origin.parent)
+                      if '__pycache__' in relative.parts and path.suffix == '.pyc':
+                          continue
+                      installed[package + '/' + relative.as_posix()] = file_hash(path)
+              assert installed == expected, 'Complete installed package payload differs from the selected source recipe.'
+          identity = {
+              'source_commit': source, 'source_tree': tree,
+              'run_id': int(os.environ['GITHUB_RUN_ID']), 'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'lane': os.environ['GITHUB_JOB'], 'event': event,
+              'installed_validation': phase != 'source',
+              'isolated': True, 'python': sys.version, 'python_executable': str(Path(sys.executable).resolve(strict=True)),
+              'binding_script_sha256': file_hash(Path(__file__)),
+              'module_origins': origins, 'tracked_source': checkout, 'installed_package_files': installed,
+              'required_runtime_files': len(required),
+              'main_workflow_git_blob': entries['.github/workflows/carr-windows.yml'][2],
+              'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',
+          }
+          results_name = sys.argv[2]
+          assert results_name in ('capacity-contract-results', 'capacity-results', 'large-source-results',
+                                  'legacy-queue-results', 'managed-update-results', 'trusted-results',
+                                  'v3-contract-results', 'portable-shared-results', 'ci-results/capacity')
+          results = (project / results_name).resolve(strict=True)
+          assert results.is_dir() and results.is_relative_to(project)
+          if phase == 'after':
+              before = json.loads((results / 'auxiliary-binding-before.json').read_text(encoding='utf-8'))
+              assert before['schema'] == 'carr-auxiliary-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'
+              assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the copied gates.'
+          report = {'schema': 'carr-auxiliary-source-binding/1', 'status': 'PASS', 'phase': phase, 'identity': identity}
+          output = results / ('auxiliary-binding-' + phase + '.json')
+          with output.open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
+              stream.write('\n')
+              stream.flush()
+              os.fsync(stream.fileno())
+          print(json.dumps({'status': 'PASS', 'phase': phase, 'source_commit': source, 'source_tree': tree,
+                            'tracked_files': len(checkout), 'installed_package_files': len(installed),
+                            'receipt_sha256': file_hash(output)}, sort_keys=True), flush=True)
+          PY
+          binding_hash=$(python -I -B -c "import hashlib,pathlib,sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())" "$binding")
+          echo "CARR_AUXILIARY_BINDER=$binding" >> "$GITHUB_ENV"
+          echo "CARR_AUXILIARY_BINDER_SHA256=$binding_hash" >> "$GITHUB_ENV"
+          python -I -B -X utf8 "$binding" before v3-contract-results 2>&1 | tee v3-contract-results/auxiliary-binding-before.txt
+
       - name: Require source contracts with all network access denied
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/packaging/test_ci_check.py 2>&1 | tee v3-contract-results/source.txt
+          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/packaging/test_ci_check.py 2>&1 | tee v3-contract-results/source.txt
       - name: Require isolated installed contracts with exact Python byte identity
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
           set -euo pipefail
-          python -I -B scripts/ci_check.py --installed --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py 2>&1 | tee v3-contract-results/installed.txt
+          python -I -B scripts/ci_check.py --installed --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py 2>&1 | tee v3-contract-results/installed.txt
       - name: Require explicit real numeric-loopback planning and translation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         run: |
           set -euo pipefail
           python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee v3-contract-results/loopback.txt
+      - name: Recheck exact source and installed payload after acceptance
+        if: ${{ !cancelled() && steps.auxiliary_binding.outcome == 'success' }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          binding="$CARR_AUXILIARY_BINDER"
+          python -I -B -c "import hashlib,os,pathlib,sys; assert hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()==os.environ['CARR_AUXILIARY_BINDER_SHA256']" "$binding"
+          python -I -B -X utf8 "$binding" after v3-contract-results 2>&1 | tee v3-contract-results/auxiliary-binding-after.txt
+
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

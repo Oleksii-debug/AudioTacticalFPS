@@ -1,93 +1,33 @@
 # Typed local assistant tools
 
-The existing approved-plan service now calls eight additional bounded adapters.
-The plan schema stays `carr-assistant-plan/1`. Existing tools, original
-permissions and checkpoint behavior remain unchanged. A model proposal still
-needs a separate review and Run action.
+The approved-plan service retains its current execution journal and permissions. Six additional local tools compose existing reader, evidence, voice, production and PCM services. A model proposal remains an unexecuted plan until separate review and Run.
 
-| Tool | Required arguments | Actual current service | Result and authority |
-| --- | --- | --- | --- |
-| `reader.page` | edition, exact revision, 1-based page; optional topic | `ReadingDesk.page` | Exact raw text/location/metadata and its verification label. No quotation approval or search selection. A changed active revision fails. |
-| `evidence.search` | query; optional field, tag, limit, include_archived | `LibraryApp.search_notebook` | Bounded authenticated evidence identities, source bindings, counts and explicit truncation. Existing Copy/Open still owns quotations. |
-| `document.convert` | selected input path, new .txt name | `ConversionService.extract` with the current application `ResourceBroker` | New text and complete provenance file, original unchanged, both artifacts checked by the assistant journal. |
-| `voice.list` | optional limit 1–256 | current `LocalProduction.voices` | Local IDs, labels and actual declared languages; no synthesis or language-quality claim. |
-| `audio.plan` | same text-or-typed-script arguments as `audio.produce` | current `LocalProduction.plan` | Typed production proposal only; no render or current draft mutation. |
-| `audio.effects` | exact script, target role or null master, typed effects | current `RoleEffectEditor` | Source-preserving script proposal. Existing role/master restrictions, sixteen-effect bound and optional master dry/wet validation apply. |
-| `player.inspect` | selected PCM/RF64 path | current `wav_info`, retained reader and SHA256 | Audio metadata and content identity only; no playback device starts. |
-| `audio.transcribe` | one scoped path, new export directory name, exact runtime manifest path/SHA256, all seventeen settings | current `TranscriptionService`, supplied worker, broker and `export_results` | Durable prepared job and independent transcript export. Exact source/settings/model/manifest/receipt bindings; completed resume verifies existing results without starting inference. |
+| Tool | Reviewed inputs | Result and authority |
+| --- | --- | --- |
+| `reader.page` | Exact edition, revision, positive page ordinal; optional topic | Current ReadingDesk text, location, metadata and verification label. It creates no search selection or quotation approval. |
+| `evidence.search` | Query and optional field/tag/limit/archive selection | Bounded authenticated evidence identities and source bindings. Existing Copy/Open operations retain quotation authority. |
+| `voice.list` | Optional limit from 1 to 256 | Current configured local voice IDs and declared languages; no synthesis or quality attestation. |
+| `audio.plan` | The same typed text/script arguments as the existing `audio.produce` tool | Production proposal without rendering or changing the current draft. |
+| `audio.script_effects` | Exact script, role or master target and typed effects | Source-preserving in-memory script proposal through the current effect editor. |
+| `player.inspect` | One PCM/RF64 path inside the approved input roots | Checked audio metadata and SHA-256. It starts no output device. |
+| Existing `document.convert` | Selected path, exact source SHA-256 and a new text filename | Current conversion-service result, independently checked derivative/provenance receipts and new-only artifacts. |
+| Existing `audio.effects` | Selected audio path, exact source SHA-256, new output name and typed effects | Current file-based audio derivative and its provenance. Its old argument and artifact contract is unchanged. |
+| Existing `audio.transcribe` | Selected path, exact source SHA-256, new output-directory name and supported settings | Current supplied-transcription intent, accepted result and exclusive export receipt; the runtime profile is selected separately. |
 
-No new reader, audio engine, conversion process stack, research store, provider
-gateway or execution journal is introduced. Transcription runtime selection is
-constrained to an explicit reviewed manifest and its admitted local model,
-language, device and task declarations. Arbitrary executable fields, credentials,
-filters and network destinations remain invalid.
-The basic conversion route admits the already installed readers. Office,
-Pandoc and raster-OCR selection remains explicit in the existing conversion
-workflow; those runtime paths are not imported from plans.
+The two effect tools have different explicit names. Argument shape is never used to reinterpret a saved file operation as a script proposal.
 
-## Permissions and budgets
+## Scope and limits
 
-Reading and evidence steps require the existing selected workspace. Reader
-requests pin the revision in the approved plan; no newer edition is silently
-selected. Input files remain inside the existing selected input roots.
-Conversion needs the selected external output directory, at least two output
-files and more than 16 MiB of its explicit byte budget for the bounded provenance
-report. Output names remain new-only; a crash after publication but before a
-checkpoint does not authorize adopting arbitrary same-named files. Such a
-partial journal requires review through the existing error/Resume flow.
+Reader and evidence steps require the approved current workspace. Reader revision changes are refused instead of silently selecting a newer edition. File tools remain within the reviewed input/output roots; private library internals are not an implicit input scope.
 
-Each new descriptive result is bounded by the smaller of 8 MiB and the approved
-scope byte budget. Current reader, search, parser, native-worker and resource
-limits also apply. Conversion returns a compact receipt summary while preserving
-the complete report as a separately hashed output artifact. Completion requires the current service's own accepted result and the saved
-assistant artifact checks. A proposal or waveform inspection cannot report a
-completed render. Transcription additionally preserves the exact prepared job
-and export receipt, including the input and output content hashes.
+Descriptive results are bounded by the smaller of 8 MiB and the approved scope byte allowance. Existing source, parser, native-worker and resource limits also remain active. The current conversion and audio-derivative owners validate their own output space, artifact counts, source checksums and provenance budgets.
 
-Complete backup preserves these jobs through the existing assistant producer.
-The added reader/evidence results are checked against the backup database's
-exact historical workspace/edition/revision/asset identity. Reading text must
-match the sealed page and metadata. A restored plan retains its original paths
-and remains Attention until the ordinary new approval flow.
+Typed fields cannot introduce executable arguments, arbitrary FFmpeg filters, credentials, remote destinations or playback devices. A proposal cannot report a completed render. Failed or uncertain publication requires the existing review/recovery flow and never permits overwriting an unrelated output.
 
-## Explicit transcription review
+## History and recovery
 
-See [the exact plan and recovery contract](ASSISTANT_TRANSCRIPTION.md).
-The existing native assistant Help, CLI `--help`, typed JSON plan and inert
-template flows expose this capability. The local model may propose it only
-from supplied manifest/hash/settings; ordinary Preview/Submit still revalidates
-the current runtime, and a separate Run remains required.
+Complete backup authenticates reader/evidence results against exact historical database identities, page bytes and source metadata. Restored history grants no new source, runtime or quotation permission.
 
-The current service accepts a workflow-preallocated job ID only as a new name.
-Saved assistant intent precedes prepare, definition pinning precedes launch, and
-export intent precedes publication. Resume can acknowledge the same prepared
-job or a previously published exact export; it cannot adopt a different job,
-overwrite an output, or reactivate restored runtime paths.
+The same assistant supports explicit review-only `--queue`, foreground scheduling and inert saved templates. Run and Resume retain current topic, artifact, transcript, deadline and cancellation checks. A progress observer cannot authorize a new operation after Stop or reverse an accepted result.
 
-Required suite: `tests/assistant/test_transcription_tool.py`, added explicitly
-to source/installed fast contracts, the main Windows source/full bundle/Linux
-inventories and the audio contract gate. The full bundle also checks the two
-adapter modules' installed origins. New cases are **NOT_RUN** until an exact
-composed CI run completes. Their harmless CLI peer is not private Whisper
-inference or model/language qualification.
-
-## Reuse and evidence
-
-Implementation authority is the current integrated source at
-`db15b173e5d5bec5919b7072a57ec248c7b96c06`:
-`reader/reading_desk.py`, `research/notebook_search.py`,
-`conversion/service.py`, `assistant/production.py`,
-`audio/effect_editing.py` and `audio/ffmpeg.py`.
-
-Required focused suite: `tests/assistant/test_typed_local_tools.py`.
-It exercises actual SQLite/retained originals, evidence, the isolated UTF-8
-conversion worker and broker, production parsing without synthesis, real PCM
-inspection, complete backup/restore, source tampering, cancellation and budget
-failure. It also rejects cross-scope inputs, executable/device fields, coercions
-and forbidden master effects.
-
-This source checkpoint was prepared while the executor was unavailable.
-**New tests are NOT_RUN; no actual Windows, model, voice, audio-device or manual
-NVDA qualification is claimed.** Existing unrelated native PASS does not qualify
-this new source. Run this suite and the existing assistant/backup/CLI gates on the
-exact composed tree before reporting functional acceptance.
+See [assistant transcription](ASSISTANT_TRANSCRIPTION.md), [foreground scheduling](LOCAL_ASSISTANT_SCHEDULING.md) and [workflow templates](LOCAL_ASSISTANT_WORKFLOW_TEMPLATES.md). The typed local-tool suite supplements all retained current derived-tool and assistant tests. Exact-source execution evidence is separate from the presence of these adapters; private engine and manual accessibility qualification remain separate.

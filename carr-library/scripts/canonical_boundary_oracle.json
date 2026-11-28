@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "kind": "canonical-export-and-native-lock-boundaries",
+  "execution_status": "NOT_RUN",
+  "total_cases": 88,
+  "added_cases": 24,
+  "helpers": [],
+  "modules": {
+    "carr_library.operations._locks": "src/carr_library/operations/_locks.py",
+    "carr_library.operations._state": "src/carr_library/operations/_state.py",
+    "carr_library.operations.broker": "src/carr_library/operations/broker.py",
+    "carr_library.research.export_file": "src/carr_library/research/export_file.py",
+    "carr_library.native_file_metadata": "src/carr_library/native_file_metadata.py"
+  },
+  "source_commits": {
+    "native_lock": "b83c134032ccf12de4d2304e22f3336a86796141",
+    "export": "c3db8a858430506d97c30ebe94f512e1863982a9"
+  },
+  "constraints": [
+    "All existing resource process-entrypoint and export regression cases remain required.",
+    "The six canonical lock cases use this composition's actual local asset path adapter.",
+    "Only disappearance of an unheld lock leaf is tolerated; parent/type/link/inspection errors remain visible.",
+    "Existing approved export metadata is checked before native metadata queries or byte hashing; matching metadata still needs the existing full digest."
+  ],
+  "tests": {
+    "tests/operations/test_resources.py": {
+      "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+      "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+      "test_actual_process_contention_has_no_overlapping_admission": 1,
+      "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+      "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+      "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+      "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+      "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+      "test_exclusive_configured_gpus_and_device_ids": 1,
+      "test_failed_publication_releases_native_lock": 1,
+      "test_lock_leaf_disappears_during_local_asset_check": 2,
+      "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+      "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+      "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+      "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+      "test_owned_lock_still_refuses_a_disappeared_path": 1,
+      "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+      "test_policy_persistence_cannot_invalidate_live_work": 1,
+      "test_real_free_disk_and_same_volume_commitments": 1,
+      "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+      "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+      "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+      "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+      "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+      "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+      "test_request_above_policy_never_waits_or_starts": 1,
+      "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+      "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+      "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+      "test_unheld_lock_inspection_errors_never_become_absence": 4,
+      "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+      "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+      "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+      "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1,
+      "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1
+    },
+    "tests/reader/test_export_reconciliation.py": {
+      "test_unapproved_file_is_not_opened": 6,
+      "test_default_creation_does_not_clobber_at_publication": 2,
+      "test_hash_cancellation_stops_after_first_real_block": 2,
+      "test_capture_cancelled_before_open": 1,
+      "test_receipt_and_native_digest_shape_are_preserved": 1,
+      "test_mismatched_existing_approval_rejected_before_open": 4,
+      "test_replaced_existing_destination_not_opened": 4
+    }
+  },
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "720ff18cbbdb62496aa6383e097a9082c36fd514",
+    "previous_current_population": {
+      "total_cases": 60
+    },
+    "current_population": {
+      "total_cases": 88
+    },
+    "changed_module_git_blobs": {
+      "tests/operations/test_resources.py": "1a3727191a87c623ab45ead7710ebd315636f20f"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "added_cases": 24
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
+}

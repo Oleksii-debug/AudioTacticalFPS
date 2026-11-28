@@ -29,7 +29,7 @@ from carr_library.security.anchors import Anchor, WindowsVaultAnchor
 from carr_library.security.managed_installation import ManagedUpdateTransaction, WindowsManagedSetupAdapter
 from carr_library.security.updates import LocalRepositoryClient, UpdatePolicy
 from carr_library.storage.revisions import SCHEMAS
-from carr_library.audio.capture_types import AudioCleanupPending
+from carr_library.audio.cleanup import AudioCleanupPending
 
 
 HERE = Path(__file__).resolve().parent

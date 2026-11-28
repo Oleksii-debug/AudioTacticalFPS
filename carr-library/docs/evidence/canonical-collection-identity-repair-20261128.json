@@ -1,0 +1,59 @@
+{
+  "schema": "carr.canonical-collection-identity-repair/1",
+  "status": "SOURCE_REPAIRED_RECOLLECTION_REQUIRED",
+  "base_source_commit": "5a53a9f4f2e472e5d2a86be2f03e511527721604",
+  "problem": "The old collector split a parameterized node ID at :: before stripping its parameter suffix; eight cases in three modules were reported under five invalid function identities.",
+  "invalid_observations": [
+    {
+      "module": "tests.acquisition.test_acquisition_security",
+      "function": "1]",
+      "count": 4
+    },
+    {
+      "module": "tests.acquisition.test_acquisition_security",
+      "function": "]",
+      "count": 1
+    },
+    {
+      "module": "tests.acquisition.test_acquisition_security",
+      "function": "ffff:127.0.0.1]",
+      "count": 1
+    },
+    {
+      "module": "tests.acquisition.test_providers",
+      "function": "1]/paper.pdf]",
+      "count": 1
+    },
+    {
+      "module": "tests.reader.test_file_export",
+      "function": "$DATA]",
+      "count": 1
+    }
+  ],
+  "repair": "Use pytest originalname and a parameter-free fallback; validate the same finite Python identifier in child and both parent Counter maps.",
+  "selected_modules": [
+    {
+      "selector": "tests/acquisition/test_acquisition_security.py",
+      "required": true
+    },
+    {
+      "selector": "tests/acquisition/test_providers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_file_export.py",
+      "required": true
+    }
+  ],
+  "test_inventory_unchanged": true,
+  "expected_test_files": 662,
+  "no_test_assertion_change": true,
+  "ui_accessibility": {
+    "path": "carr-library/src/carr_library/ui/assistant_templates.py",
+    "previous_blob": "ddcef8ac04bc165aab36ed609896cb9b0c858710",
+    "change": "Add the incoming explicit dialog accessibility name Assistant workflow templates before SetSizer; preserve Saved workflow templates title, all controls and existing approval/settlement logic.",
+    "independent_source_review": "SOURCE_GO by durable_payload_composition; existing fake supports SetName; native selection uses unchanged title."
+  },
+  "runtime_acceptance": "NOT_RUN",
+  "full_platform": "NOT_QUALIFIED"
+}

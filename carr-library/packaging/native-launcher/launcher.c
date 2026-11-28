@@ -81,10 +81,33 @@ static int set(const wchar_t *name, const wchar_t *value) {
     return SetEnvironmentVariableW(name, value) != 0;
 }
 
+static int prepend_path(const wchar_t *relative, const wchar_t *executable) {
+    DWORD existing; wchar_t *combined; size_t used = 0, i;
+    int available = child_path(executable, 0);
+    if (available <= 0) return available == 0;
+    if (!rl_join(scratch, CAP, root, relative)) return 0;
+    existing = GetEnvironmentVariableW(L"PATH", NULL, 0);
+    if (existing > CAP || rl_len(scratch) + existing + 2 >= CAP) return 0;
+    combined = (wchar_t *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, CAP * sizeof(wchar_t));
+    if (!combined) return 0;
+    for (i = 0; scratch[i]; ++i) rl_put(combined, CAP, &used, scratch[i]);
+    if (existing) {
+        rl_put(combined, CAP, &used, L';');
+        if (!GetEnvironmentVariableW(L"PATH", combined + used, CAP - (DWORD)used)) {
+            HeapFree(GetProcessHeap(), 0, combined); return 0;
+        }
+    }
+    available = set(L"PATH", combined);
+    HeapFree(GetProcessHeap(), 0, combined);
+    return available;
+}
+
 static int setup_environment(void) {
     if (!set(L"ORT_DISABLE_TELEMETRY", L"1") || !set(L"HF_HUB_DISABLE_TELEMETRY", L"1") ||
         !set(L"HF_HUB_OFFLINE", L"1") || !set(L"TRANSFORMERS_OFFLINE", L"1") ||
         !set(L"DO_NOT_TRACK", L"1") || !set(L"CARR_PROGRAM_DIR", root)) return 0;
+    if (!prepend_path(L"audio-runtime", L"audio-runtime\\ffmpeg.exe") ||
+        !prepend_path(L"citation-runtime", L"citation-runtime\\node.exe")) return 0;
     if (child_path(L"ocr\\ocr-manifest.json", 0) == 1) {
         if (!rl_join(scratch, CAP, root, L"ocr") || !set(L"CARR_OCR_DIR", scratch)) return 0;
     }

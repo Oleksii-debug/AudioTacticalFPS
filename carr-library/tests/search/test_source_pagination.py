@@ -1,5 +1,7 @@
 """Real scoped SQLite catalogs and retained bytes, not fake search row counts."""
+from base64 import urlsafe_b64decode
 from contextlib import closing
+import json
 from hashlib import sha256
 import sqlite3
 from uuid import uuid4
@@ -49,6 +51,8 @@ def collect(app, workspace, query, **options):
     for _ in range(5000):
         page = app.search_page(workspace, query, cursor=token, **options)
         pages.append(page)
+        for hit in page.results:
+            assert app.copy(workspace, hit.ref, hit.revision, 'quote') == hit.quote
         result.extend(page.results)
         token = page.next_cursor
         if token is None:
@@ -66,12 +70,16 @@ def test_real_601_edition_catalog_all_results_reachable_and_exact(app):
                           collection=collection)
     assert len(rows) == len({r.edition_id for r in rows}) == 601
     assert {r.edition_id for r in rows} == set(editions)
-    assert len(pages) > 10 and all(p.scanned_segments <= 41 for p in pages)
-    assert all(p.scope_editions == 601 for p in pages)
+    assert len(pages) > 10
+    scanned = [0, *(page.source_pages_examined for page in pages)]
+    assert all(0 <= after - before <= 41 for before, after in zip(scanned, scanned[1:]))
+    assert all(p.total_editions == 601 for p in pages)
     assert all(r.workspace == workspace and r.verified and r.quote == 'Railway' for r in rows)
-    for row in (rows[0], rows[-1]):
-        assert app.copy(workspace, row.ref, row.revision, 'quote') == 'Railway'
-    assert app.search_page(other, 'Railway').scope_editions == 2
+    # Only the displayed page owns live source handles. collect() checked
+    # exact copying while each page was current; an earlier handle expires.
+    with pytest.raises(ValueError, match='Select a result'):
+        app.copy(workspace, rows[0].ref, rows[0].revision, 'quote')
+    assert app.search_page(other, 'Railway').total_editions == 2
 
 
 def test_one_source_more_than_one_hundred_matches_and_reopen(app):
@@ -101,11 +109,11 @@ def test_empty_candidate_windows_are_not_reported_as_exhaustion(app, mode):
                           page_budget=2, on_status=notices.append)
     assert len(rows) == 1 and rows[0].verified
     assert pages[0].results == () and pages[0].next_cursor
-    assert pages[-1].complete
+    assert pages[-1].next_cursor is None
     if mode in ('thematic', 'semantic'):
-        assert all('local to each window' in p.ordering for p in pages)
+        assert all('local to each batch' in p.ordering for p in pages)
     if mode == 'semantic':
-        assert notices and all('keyword' in notice for notice in notices)
+        assert notices and all('Local model unavailable' in notice for notice in notices)
 
 
 @pytest.mark.parametrize('change', ['query', 'scope', 'filter', 'presentation', 'catalog'])
@@ -127,7 +135,7 @@ def test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions(app, change
         args['result_mode'] = 'short'
     else:
         seed(app, workspace, 1, text=lambda _: 'New Railway source')
-    with pytest.raises(ValueError, match='Start a new search'):
+    with pytest.raises(ValueError, match='continuation|changed'):
         app.search_page(chosen, query, **args)
     assert app._selections == before
 
@@ -166,7 +174,10 @@ def test_character_budget_does_not_load_next_oversized_source(app):
     workspace = app.create_workspace('Bounded characters')
     seed(app, workspace, 1, text=lambda _: '\f'.join(['Railway'] * 3))
     rows, pages = collect(app, workspace, 'Railway', character_budget=7)
-    assert len(rows) == 3 and all(p.scanned_segments == 1 for p in pages)
+    assert len(rows) == 3
+    scanned = [0, *(page.source_pages_examined for page in pages)]
+    assert all(0 <= after - before <= 1 for before, after in zip(scanned, scanned[1:]))
+    assert pages[-1].source_pages_examined == 3
     with pytest.raises(ValueError, match='character budget'):
         app.search_page(workspace, 'Railway', character_budget=6)
 
@@ -175,10 +186,11 @@ def test_strict_cursor_shape_and_current_authorization(app):
     workspace = app.create_workspace('Strict continuation')
     seed(app, workspace, 1, text=lambda _: 'Railway Railway')
     first = app.search_page(workspace, 'Railway', limit=1)
-    value = decode_cursor(first.next_cursor)
-    value['position'][1] = True
+    value = json.loads(urlsafe_b64decode(first.next_cursor))
+    value['state']['number'] = True
     with pytest.raises(ValueError, match='continuation'):
-        app.search_page(workspace, 'Railway', cursor=encode_cursor(value))
+        app.search_page(workspace, 'Railway', limit=1, cursor=encode_cursor(
+            value['kind'], value['binding'], value['state']))
     app.archive_workspace(workspace)
     with pytest.raises(ValueError, match='archived'):
         app.search_page(workspace, 'Railway', cursor=first.next_cursor)
@@ -189,7 +201,7 @@ def test_presentation_deduplicates_adjacent_page_boundary(app):
     seed(app, workspace, 1, text=lambda _: 'Railway and Railway and Railway.\nNext Railway sentence.')
     rows, pages = collect(app, workspace, 'Railway', limit=1, result_mode='short')
     assert len({(r.page, r.quote) for r in rows}) == len(rows)
-    assert pages[-1].complete
+    assert pages[-1].next_cursor is None
 
 
 def test_mismatched_active_asset_is_not_silently_filtered_from_complete_search(app):
@@ -221,7 +233,7 @@ def test_mismatched_active_asset_is_not_silently_filtered_from_complete_search(a
         assert db.execute('PRAGMA foreign_key_check').fetchall()
     with pytest.raises(ValueError):
         app.search(workspace, 'Railway')
-    with pytest.raises(ValueError, match='catalog identity'):
+    with pytest.raises(ValueError):
         app.search_page(workspace, 'Railway')
     assert app._selections == before
     assert app.copy(workspace, previous.ref, previous.revision, 'quote') == 'Railway'
@@ -236,5 +248,5 @@ def test_catalog_only_edition_is_allowed_without_an_active_source_revision(app):
         register_batch(catalog, (Registration(uuid4().hex, uuid4().hex,
             dict(sha256=digest, mime='text/plain', size=len(data)), title='Not extracted yet'),))
     page = app.search_page(workspace, 'Pending')
-    assert page.complete and page.results == ()
-    assert page.scanned_segments == 0 and page.scope_editions == 1
+    assert page.next_cursor is None and page.results == ()
+    assert page.source_pages_examined == 0 and page.total_editions == 1

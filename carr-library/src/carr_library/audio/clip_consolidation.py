@@ -5,6 +5,7 @@ two exact source hashes and controls; it never activates a runtime or a path.
 """
 from contextlib import ExitStack, nullcontext
 from dataclasses import asdict, fields, replace
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -13,6 +14,8 @@ from tempfile import TemporaryDirectory
 from ..backup_files import optional_present
 from . import ffmpeg as audio
 from .clip_audio import CLIP_MIX_REVISION, clip_window, process_clip
+from .cleanup import AudioCleanupPending, wait_for_cleanup
+from .recording_process import CaptureBudget, run_process
 from .jobs import (ChunkCache, check_cancelled, checked_directory, file_identity,
                    project_lock, publish_noreplace, read_json, regular_file,
                    sha256_file, verified_reader, _sync_directory)
@@ -28,6 +31,43 @@ MAX_SOURCE_BYTES = 8 * 1024**3
 _RECIPE = {'schema', 'clip_revision', 'sample_rate', 'processor', 'inputs'}
 _AUDIO = {'asset', 'bytes', 'sha256', 'sample_rate', 'channels', 'frames'}
 _CLIP = {field.name for field in fields(Clip)}
+
+
+def _owned(args, *, budget, cancelled, watch=()):
+    try:
+        return run_process(args, budget=budget, cancelled=cancelled,
+                           watch=watch, owned_tree=True)
+    except AudioCleanupPending as error:
+        # Keep the current stage, readers and resource lease alive while the
+        # existing native owner settles every descendant. Do not create a
+        # second process family or unwind a pending-cleanup scope.
+        wait_for_cleanup(error)
+        raise
+
+
+def _processor_identity(path, *, cancelled):
+    result = _owned([str(path), '-version'],
+                    budget=CaptureBudget(timeout=10, max_output_bytes=65536,
+                                         max_log_bytes=1024 * 1024, reserve_disk_bytes=0),
+                    cancelled=cancelled)
+    raw = result.stdout + result.stderr
+    lines = raw[:16384].decode('utf-8', 'replace').splitlines()
+    if not lines or not lines[0].startswith('ffmpeg version '):
+        raise RuntimeError('The selected consolidation executable did not identify itself as FFmpeg.')
+    return {'binary_sha256': sha256_file(path, cancelled=cancelled), 'version': lines[0],
+            'version_sha256': sha256(raw).hexdigest()}
+
+
+def _process_pcm(ffmpeg, arguments, *, cancelled):
+    target = Path(arguments[-1])
+    result = _owned([str(ffmpeg), '-hide_banner', '-nostdin', '-loglevel', 'error',
+                     '-max_alloc', str(128 * 1024**2), '-filter_threads', '1',
+                     '-filter_complex_threads', '1', *arguments],
+                    budget=CaptureBudget(timeout=3600, max_output_bytes=MAX_SOURCE_BYTES,
+                        max_log_bytes=1024 * 1024, reserve_disk_bytes=16 * 1024**2,
+                        max_staging_files=128, max_alloc_bytes=128 * 1024**2, threads=1),
+                    cancelled=cancelled, watch=(target,))
+    return result.stderr.decode('utf-8', errors='replace')
 
 
 def is_receipt_name(name):
@@ -182,13 +222,15 @@ def consolidated_clip(value):
 
 def consolidate_clips(project_dir, first, second, *, ffmpeg, sample_rate,
                       disk_budget_bytes=32 * 1024**3, cancelled=lambda: False,
-                      broker=None, operation_id=None):
+                      broker=None, operation_id=None, trust_controller=None):
     """Checked reusable operation for UI or an explicitly scoped local tool.
 
     Caller selects two typed clips; only their existing project assets are read.
     One project lock and the existing resource lease cover all owned children,
     verification, provenance publication and private-stage cleanup.
     """
+    from ..security.admission import checked_controller
+    trust_controller = checked_controller(trust_controller)
     root = checked_directory(project_dir)
     if (type(first) is not Clip or type(second) is not Clip or first.id == second.id
             or first.track != second.track or type(sample_rate) is not int or sample_rate not in SAMPLE_RATES):
@@ -198,11 +240,11 @@ def consolidate_clips(project_dir, first, second, *, ffmpeg, sample_rate,
     with project_lock(root):
         return _consolidate(root, first, second, ffmpeg=ffmpeg, sample_rate=sample_rate,
                             disk_budget_bytes=disk_budget_bytes, cancelled=cancelled,
-                            broker=broker, operation_id=operation_id)
+                            broker=broker, operation_id=operation_id, trust_controller=trust_controller)
 
 
 def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
-                 cancelled, broker, operation_id):
+                 cancelled, broker, operation_id, trust_controller):
     from .clips import _retain_pcm_asset
 
     root_stamp = checked_directory(root).stat()
@@ -219,7 +261,7 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
     binary = Path(audio.trusted_ffmpeg(ffmpeg))
     binary_stamp = file_identity(regular_file(binary))
     with verified_reader(binary, expected_identity=binary_stamp):
-        processor = audio.ffmpeg_identity(binary, cancelled=cancelled)
+        processor = _processor_identity(binary, cancelled=cancelled)
     recipe = {'schema': SCHEMA, 'clip_revision': CLIP_MIX_REVISION,
               'sample_rate': sample_rate, 'processor': processor,
               'inputs': [{'clip': asdict(clip), 'audio': item[2]} for clip, item in ordered]}
@@ -279,6 +321,8 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
         check()
         cache.cancelled = stopping
         cache.reserve(estimate)
+        from ..security.admission import admit_new_operation
+        authorization = admit_new_operation(trust_controller, 'audio.render')
         with TemporaryDirectory(prefix='.clip-consolidation-', dir=root) as temporary:
             stage = checked_directory(temporary)
             parts = [stage / 'first.wav', stage / 'second.wav']
@@ -293,7 +337,7 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
                         raise ValueError('A consolidation input changed while waiting for resources.')
                 for (clip, item), target in zip(ordered, parts):
                     process_clip(item[0], target, clip, ffmpeg=binary, sample_rate=sample_rate,
-                                 cancelled=check, expected_identity=item[1])
+                                 cancelled=check, expected_identity=item[1], runner=_process_pcm)
                 audio.concatenate(parts, joined, cancelled=check)
                 info = audio.wav_info(joined)
                 if (info.rate, info.channels, info.frames) != (sample_rate, 2, frames):

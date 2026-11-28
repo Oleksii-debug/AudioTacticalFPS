@@ -1,92 +1,41 @@
-# Local FFmpeg FULL setup
+# Explicit local FFmpeg FULL preparation
 
-The source-only setup flow reuses this application's existing pinned FULL
-runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+The setup helper reuses the application's pinned FFmpeg 9.1 FULL archive and its existing verifier/preparer. The current dependency locks remain separate: 18 core packages and 54 semantic packages. Preparing audio files does not add speech/music models or silently change library engine registrations.
 
-After installing the core application, run **SetupLocalAudio.cmd**. Review the
-archive URL, exact SHA-256, download size and new external output directory.
-Only the exact confirmation **YES** starts preparation. Closing the prompt,
-entering any other answer, or running the Python helper without an action flag
-leaves the runtime unprepared.
+## Review the plan first
 
-The fixed runtime is FFmpeg 9.1 FULL. The archive is 264,268,459 bytes, with
-SHA-256
-f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48.
-The helper checks the shipped source lock against the existing
-carr_library.audio.runtime constants and retains its complete original
-license/documentation inventory through prepare_ffmpeg_runtime.py.
+`SetupLocalAudio.cmd` and the supplied `tools/audio-setup/setup_local_audio.py` expose the same selected archive and output choices. Without an action flag the Python helper only prints its plan. Interactive preparation requires the exact confirmation `YES`.
 
-## Plan, explicit download and an existing archive
+The pinned archive is 264,268,459 bytes with SHA-256:
 
-From an installed application directory:
+```text
+f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48
+```
 
-    .venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\FFmpeg-Reviewed
+Its source lock must match the current `carr_library.audio.runtime` constants. Retain the complete verified runtime, ffprobe, licenses and documentation.
 
-This prints a plan. Add --interactive to require YES or --download to explicitly
-download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+## Two explicit preparation modes
 
-To reuse the exact already-downloaded archive without any network access:
+**Native verification** keeps the existing `--destination` / `--prepare` route. It prepares the exact archive and executes the fixed version/filter checks through the current native process owner. For example, from a supplied application directory:
 
-    SetupLocalAudio.cmd --archive C:\RetainedInputs\ffmpeg-9.1-full_build.zip --output C:\LocalRuntimes\FFmpeg-Reviewed
+```powershell
+.venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --archive C:\Inputs\ffmpeg-9.1-full_build.zip --destination C:\LocalRuntimes\VerifiedAudio --library-root C:\Research --prepare
+```
 
-The output directory must be new and outside the application installation.
-Without --output, the helper proposes a new timestamped directory under
-LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
-independent preparation, final retained files and a free-space reserve.
+**File-only preparation** uses `--output` or `--files-only`. It authenticates and prepares the pinned files without executing FFmpeg. A plan-only example is:
 
-Setup creates no model or voice registrations and never changes a library.
-When byte verification succeeds, open **Audio Studio → Production → Choose
-FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
-FFprobe remains beside it; retain the whole directory, including licenses and
-documentation. Existing application runtime checks still apply when audio is
-actually used.
+```powershell
+.venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\PreparedAudio
+```
 
-## Boundaries and failure recovery
+Add `--interactive --archive C:\Inputs\ffmpeg-9.1-full_build.zip` for explicit preparation from that existing archive, or `--download` for explicit acquisition of the one pinned archive. `--download` cannot be combined with `--archive`; `--prepare` cannot be combined with the file-only mode. Destination/output locations must be new and outside the installation and selected library.
 
-Only the fixed publisher archive is requested, with a size/hash bound and
-reviewed HTTPS redirect hosts. Ambient proxy credentials and SSL key-log
-settings are not used. The desktop does not invoke this downloader. No user
-document, recording, credential or API profile is sent.
+The file-only result reports native execution as NOT_RUN. It is not equivalent to the native verification result. To use prepared files, explicitly select the verified `runtime/ffmpeg.exe` through Audio Studio's existing runtime chooser. Audio operations perform their ordinary runtime checks again.
 
-Setup does not execute FFmpeg or claim native audio qualification. It does not
-download speech/music weights. A failed or interrupted operation does not
-change engine settings or replace an existing destination. Retain any created
-directory for review; an intact downloaded archive can be reused with --archive
-and a new output directory.
+## Interruption and acceptance
 
-A managed installation holds its existing application lease while this
-entrypoint runs, so an update cannot replace its executing setup helper.
+Only the bounded pinned publisher source is used. The desktop never starts a download merely by opening a library. An interrupted operation cannot replace an existing destination or turn incomplete preparation into an engine registration. An intact archive may be reused with a new output location.
 
-The core bundle includes only these source helpers and their lock, never the
-FFmpeg archive or runtime. This local acquisition is separate from permission
-to redistribute FFmpeg and linked components. The existing delivery and
-managed-update target producers continue to refuse both sealed audio layouts
-until package-specific redistribution evidence is admitted.
+The download loop checks its 600-second allowance after each buffered read; one in-flight socket read retains its 15-second timeout. The helper holds the current installation lease where applicable. It does not grant redistribution rights or contain private models.
 
-## Provenance and acceptance
-
-The user flow is adapted from canonical commit
-966e5ccf892243ead6942c635af5fbab47e72551, while retaining the current FULL
-runtime architecture. The canonical LGPL-shared runtime, its alternate module
-and downloader are not installed in parallel.
-
-The source checkpoint was executed on Linux/Python 3.12.14: all 28 focused
-setup cases and 20 bundle cases passed through the strict no-skip runner. They
-use synthetic archives and the real current preparer/bundle verifier. A separate
-plan-only CLI run read the actual FULL source lock, reported its exact pins and
-left the proposed output directory absent. No external download or native
-FFmpeg execution was claimed by these checks.
-
-The Windows source and managed-update lanes require the focused setup suite.
-The full-bundle lane also executes the exact sealed helper with the installed
-Python in isolated mode while its outbound firewall rule is active, and requires
-the plan's external destination to remain absent. That installed Windows gate
-has not yet executed on this candidate. Real interactive acquisition and native
-runtime execution remain separate evidence.
-
-The download loop revisits its 600-second budget after each single buffered
-read. An in-flight socket read retains its configured 15-second timeout; this
-is a bounded deadline with that possible read overrun, not an exact
-600.000-second interruption guarantee.
+The required setup, source-lock, bundle and installed-helper suites cover synthetic archives, exact inventory and both explicit modes. Prior source-specific results stay historical; the delivery record reports actual execution of the final composed source. Real local acquisition, native audio behavior and private distribution have their own evidence.

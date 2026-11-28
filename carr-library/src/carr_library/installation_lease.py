@@ -1,8 +1,10 @@
-"""Cooperating application/maintenance leases for the standard Windows layout.
+"""Cooperating application/maintenance leases for both existing Windows layouts.
 
-The portable distribution is unchanged. A managed installation has an ``app``
-directory beside ``managed-install.ini`` and a persistent, empty lease file.
-Windows sharing rules (not process IDs or stale lock contents) own the lease.
+The portable distribution is unchanged. Managed app slots and immutable
+version generations share one persistent, empty lease in their owning root.
+Fresh-generation repair remains non-destructive and does not take an exclusive
+lease. Destructive retirement and uninstall require it. Windows sharing rules
+(not process IDs or stale lock contents) own the lease.
 POSIX flock supports the same lifecycle in source tests. This is a same-user
 coordination boundary, not protection against an administrator or malicious
 code running with the user's credentials.
@@ -20,6 +22,8 @@ import threading
 
 
 MARKER = 'managed-install.ini'
+VERSION_MARKER = 'install-layout-v1.txt'
+VERSION_LAYOUT = b'Resonance.StandardInstall/1'
 LEASE = 'installation.lease'
 _application_holds = {}
 _application_hold_lock = threading.RLock()
@@ -59,6 +63,8 @@ def _issued_lease(root, exclusive, native_handle=None):
         with _application_hold_lock:
             held.active = False
             _issued_leases.discard(held)
+
+
 
 
 def plain(path: Path, *, directory=False, missing=False):
@@ -157,7 +163,7 @@ def installation_lease(root: Path, *, exclusive=False, owner=None):
                                     0 if exclusive else 1, None, 4 if exclusive else 3,
                                     0x00200080, None)  # OPEN_REPARSE_POINT | NORMAL
             if handle == ctypes.c_void_p(-1).value:
-                raise RuntimeError('Close Resonance and its running jobs before repairing or uninstalling.')
+                raise RuntimeError('Close Resonance and its running jobs before removing or replacing managed program files.')
         try:
             plain(path)
             with _issued_lease(root, exclusive, handle) as held:
@@ -178,7 +184,7 @@ def installation_lease(root: Path, *, exclusive=False, owner=None):
             try:
                 fcntl.flock(descriptor, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
             except BlockingIOError as error:
-                raise RuntimeError('Close Resonance and its running jobs before repairing or uninstalling.') from error
+                raise RuntimeError('Close Resonance and its running jobs before removing or replacing managed program files.') from error
             with _issued_lease(root, exclusive) as held:
                 yield held
         finally:
@@ -208,44 +214,97 @@ def _process_application_hold(root):
                 held[0].__exit__(*sys.exc_info())
 
 
+def installation_root(environment):
+    """Resolve the existing managed layout; never silently skip its marker."""
+    environment = Path(environment).absolute()
+    if environment.name.casefold() != '.venv':
+        return None
+    program = environment.parent
+    if program.name.casefold() == 'app' and os.path.lexists(program.parent / MARKER):
+        root, marker = program.parent, program.parent / MARKER
+        plain(marker)
+    elif (program.parent.name.casefold() == 'versions'
+          and os.path.lexists(program.parent.parent / VERSION_MARKER)):
+        root = program.parent.parent
+        marker = root / VERSION_MARKER
+        before = plain(marker)
+        if before.st_size > 128:
+            raise ValueError('The managed installation layout marker is invalid.')
+        with marker.open('rb') as stream:
+            opened = os.fstat(stream.fileno())
+            raw = stream.read(129)
+        after = plain(marker)
+        identity = lambda value: (value.st_dev, value.st_ino, value.st_size,
+                                  value.st_mtime_ns, value.st_ctime_ns)
+        if (identity(before) != identity(opened) or identity(opened) != identity(after)
+                or len(raw) > 128 or raw.strip() != VERSION_LAYOUT):
+            raise ValueError('The managed installation layout marker is invalid or changed.')
+    else:
+        return None
+    plain(program, directory=True)
+    plain(environment, directory=True)
+    return root.resolve(strict=True)
+
+
 @contextmanager
 def application_lease(arguments=(), *, prefix=None, allow_bootstrap_self_test=False):
     """Guard all ordinary installed entrypoints, retaining portable behavior."""
     environment = Path(sys.prefix if prefix is None else prefix).absolute()
-    program, root = environment.parent, environment.parent.parent
-    if environment.name.casefold() != '.venv' or program.name.casefold() != 'app' or not os.path.lexists(root / MARKER):
+    root = installation_root(environment)
+    if root is None:
         yield
         return
-    def state():
-        import configparser
-        parser = configparser.ConfigParser(interpolation=None, strict=True)
-        marker_info = plain(root / MARKER)
-        if marker_info.st_size > 8192:
-            raise ValueError('Managed installation state exceeds its byte budget.')
-        with (root / MARKER).open('rb') as stream:
-            raw = stream.read(8193)
-        if len(raw) > 8192:
-            raise ValueError('Managed installation state exceeds its byte budget.')
-        parser.read_string(raw.decode('utf-8'))
-        return parser.get('installation', 'state', fallback='')
-
-    # Only the installer's exact synthetic self-test may run while its native
-    # exclusive lease is held. It cannot open the desktop or a user library.
-    if allow_bootstrap_self_test and list(arguments) == ['--self-test']:
-        current = state()
-        if current in ('preparing', 'updating') or (
-                current == 'complete' and not (environment / '.installation-complete').is_file()):
+    if environment.parent.name.casefold() == 'app':
+        def state():
+            import configparser
+            parser = configparser.ConfigParser(interpolation=None, strict=True)
+            marker_info = plain(root / MARKER)
+            if marker_info.st_size > 8192:
+                raise ValueError('Managed installation state exceeds its byte budget.')
+            with (root / MARKER).open('rb') as stream:
+                raw = stream.read(8193)
+            if len(raw) > 8192:
+                raise ValueError('Managed installation state exceeds its byte budget.')
+            parser.read_string(raw.decode('utf-8'))
+            return parser.get('installation', 'state', fallback='')
+    
+        # Only the installer's exact synthetic self-test may run while its native
+        # exclusive lease is held. It cannot open the desktop or a user library.
+        if allow_bootstrap_self_test and list(arguments) == ['--self-test']:
+            current = state()
+            if current in ('preparing', 'updating') or (
+                    current == 'complete' and not (environment / '.installation-complete').is_file()):
+                yield
+                return
+        with _process_application_hold(root):
+            # Read admission state after acquiring the actual shared lease. A
+            # maintenance transaction may have started and crashed between an
+            # earlier observation and lease acquisition; its ready B environment
+            # alone must never admit an ordinary launch.
+            if state() != 'complete':
+                raise RuntimeError('The managed installation has pending maintenance. Finish its reviewed recovery before opening the application.')
+            if not (environment / '.installation-complete').is_file():
+                raise RuntimeError('Installation is incomplete. Run Repair from the Resonance setup.')
+            yield
+    
+        return
+    plain(root / LEASE)
+    if environment.parent.parent.name.casefold() == 'versions':
+        from .security.standard_state import check_generation_start
+        with _application_hold_lock:
+            already_running = (os.getpid(), os.path.normcase(str(root))) in _application_holds
+        check_generation_start(root, environment, arguments,
+            bootstrap=allow_bootstrap_self_test, already_running=already_running)
+    if not (environment / '.installation-complete').is_file():
+        # Only the offline bootstrap may run the exact isolated self-test.
+        # The legacy app-slot installer already holds its own exclusive lease;
+        # current side-by-side generations take a shared lease below instead.
+        if not (allow_bootstrap_self_test and list(arguments) == ['--self-test']):
+            raise RuntimeError('Installation is incomplete. Run Repair from the Resonance setup.')
+        if environment.parent.name.casefold() == 'app':
             yield
             return
     with _process_application_hold(root):
-        # Read admission state after acquiring the actual shared lease. A
-        # maintenance transaction may have started and crashed between an
-        # earlier observation and lease acquisition; its ready B environment
-        # alone must never admit an ordinary launch.
-        if state() != 'complete':
-            raise RuntimeError('The managed installation has pending maintenance. Finish its reviewed recovery before opening the application.')
-        if not (environment / '.installation-complete').is_file():
-            raise RuntimeError('Installation is incomplete. Run Repair from the Resonance setup.')
         yield
 
 

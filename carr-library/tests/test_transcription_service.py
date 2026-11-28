@@ -24,84 +24,17 @@ from carr_library.transcription_receipt import DEFAULT_SETTINGS, PROTOCOL
 from carr_library.transcription_state import read_definition, validate_definition
 
 
-PROTOCOL_HELPERS = r"""
-import hashlib, json, os, stat, sys, time
+CHILD = r"""
+import hashlib, json, os, sys, time
 from pathlib import Path
 def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
 def digest(value):
     return hashlib.sha256(value).hexdigest()
-def binding(path):
-    try:
-        before = path.lstat()
-    except FileNotFoundError:
-        return None
-    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
-            or getattr(before, 'st_file_attributes', 0) & 0x400
-            or before.st_size > 1024 * 1024):
-        raise ValueError('Synthetic status is not a bounded independent regular file.')
-    identity = lambda info: (info.st_dev, info.st_ino, info.st_size,
-                             info.st_mtime_ns, info.st_ctime_ns, info.st_mode, info.st_nlink)
-    with path.open('rb') as stream:
-        opened = os.fstat(stream.fileno())
-        data = stream.read(1024 * 1024 + 1)
-        after = os.fstat(stream.fileno())
-    if (identity(before) != identity(opened) or identity(before) != identity(after)
-            or identity(before) != identity(path.lstat()) or len(data) != before.st_size):
-        raise ValueError('Synthetic status changed while its binding was captured.')
-    return identity(before), digest(data)
-def replace_status(stage, path):
-    if path.name != 'job_status.json' or stage.parent != path.parent:
-        raise ValueError('Synthetic status needs its same-directory owned stage.')
-    parent = path.parent.lstat()
-    if (not stat.S_ISDIR(parent.st_mode)
-            or getattr(parent, 'st_file_attributes', 0) & 0x400):
-        raise ValueError('Synthetic status needs its original local parent.')
-    parent_identity = parent.st_dev, parent.st_ino
-    original_stage, original_target = binding(stage), binding(path)
-    if original_stage is None:
-        raise ValueError('Synthetic status lost its owned stage.')
-    deadline, last_error = time.monotonic() + 2, None
-    while True:
-        if last_error is not None and time.monotonic() >= deadline:
-            raise last_error
-        current_parent = path.parent.lstat()
-        if ((current_parent.st_dev, current_parent.st_ino) != parent_identity
-                or not stat.S_ISDIR(current_parent.st_mode)
-                or getattr(current_parent, 'st_file_attributes', 0) & 0x400
-                or binding(stage) != original_stage or binding(path) != original_target):
-            raise ValueError('Synthetic status publication lost its captured file bindings.')
-        if last_error is not None and time.monotonic() >= deadline:
-            raise last_error
-        try:
-            os.replace(stage, path)
-            return
-        except OSError as error:
-            if getattr(error, 'winerror', None) not in (5, 32):
-                raise
-            last_error = error
-            if globals().get('mode') == 'held_status':
-                (path.parent / 'status-retry.flag').write_bytes(b'')
-            time.sleep(.01)
 def write(path, value):
     stage = path.with_name(path.name + '.synthetic-part')
-    with stage.open('xb') as stream:
-        stream.write(canonical(value).encode('utf-8'))
-        stream.flush()
-        os.fsync(stream.fileno())
-    if path.name == 'job_status.json':
-        replacing = path.exists()
-        if replacing and globals().get('mode') == 'held_status':
-            (path.parent / 'status-attempt.flag').write_bytes(b'')
-        replace_status(stage, path)
-        if replacing and globals().get('mode') == 'held_status':
-            (path.parent / 'status-replaced.flag').write_bytes(b'')
-    else:
-        os.replace(stage, path)
-"""
-
-
-CHILD = PROTOCOL_HELPERS + r"""
+    stage.write_text(canonical(value), encoding='utf-8')
+    os.replace(stage, path)
 job = Path(sys.argv[sys.argv.index('--job-dir') + 1])
 config_path = job / 'job_config.json'
 config = json.loads(config_path.read_text(encoding='utf-8'))
@@ -116,12 +49,6 @@ protocol = 'supplied-whisper-v43-hardened-1'
 status = dict(protocol=protocol, run_id=config['run_id'], state='processing', done=0,
               failed=0, total=len(config['inputs']), active_files=[])
 write(job / 'job_status.json', status)
-if mode == 'held_status':
-    deadline = time.monotonic() + 5
-    while not (job / 'status-reader.flag').exists():
-        if time.monotonic() >= deadline:
-            raise RuntimeError('The synthetic status reader did not reach its barrier.')
-        time.sleep(.01)
 if mode == 'wait':
     while not (job / 'stop.flag').exists():
         time.sleep(.01)
@@ -130,6 +57,13 @@ if mode == 'wait':
     raise SystemExit(130)
 if mode == 'status_race':
     time.sleep(.25)
+if mode == 'held_status':
+    deadline = time.monotonic() + 10
+    while not (job / 'reader-held.flag').is_file():
+        if time.monotonic() >= deadline:
+            raise RuntimeError('Synthetic live-status reader was not opened.')
+        time.sleep(.01)
+    (job / 'reader-held.flag').unlink()
 if mode == 'zero_only':
     status.update(state='завершено', done=len(config['inputs']))
     write(job / 'job_status.json', status)
@@ -231,99 +165,6 @@ def real_protocol_child(monkeypatch):
     return calls
 
 
-def test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it(
-        prepared_environment, real_protocol_child, monkeypatch):
-    from carr_library.audio.jobs import _open_json_file
-
-    app, manifest, source, settings = prepared_environment('held_status')
-    identity = app.prepare([source], manifest, settings)
-    job = app._job(identity)
-    actual_read = service._read_json_snapshot
-    snapshots = []
-
-    def held_snapshot(path, **options):
-        if Path(path) == job / 'job_status.json' and not snapshots:
-            with _open_json_file(Path(path)) as stream:
-                first = stream.read()
-                assert json.loads(first)['state'] == 'processing'
-                snapshots.append(first)
-                (job / 'status-reader.flag').write_bytes(b'')
-                deadline = time.monotonic() + 5
-                while not ((job / 'status-retry.flag').exists()
-                           or (job / 'status-replaced.flag').exists()):
-                    assert time.monotonic() < deadline, 'The actual status writer did not reach publication.'
-                    time.sleep(.01)
-                assert (job / 'status-attempt.flag').exists()
-                if os.name == 'nt':
-                    # MoveFileEx cannot replace this open snapshot even though
-                    # it shares deletion. This is real native contention.
-                    assert (job / 'status-retry.flag').exists()
-                    assert not (job / 'status-replaced.flag').exists()
-                stream.seek(0)
-                assert stream.read() == first
-        return actual_read(path, **options)
-
-    monkeypatch.setattr(service, '_read_json_snapshot', held_snapshot)
-    result = app.run(identity, manifest, timeout=10)
-    assert len(snapshots) == 1
-    assert (job / 'status-replaced.flag').exists()
-    assert read_json(job / 'job_status.json')['state'] == 'завершено'
-    assert result['output_count'] == 1
-    assert read_json(job / 'execution.json')['exit_code'] == 0
-
-
-@pytest.mark.parametrize('winerror', [5, 32])
-def test_status_peer_retries_only_the_same_owned_stage(tmp_path, monkeypatch, winerror):
-    namespace = {}
-    exec(PROTOCOL_HELPERS, namespace)
-    status = tmp_path / 'job_status.json'
-    namespace['write'](status, {'state': 'processing'})
-    old = status.read_bytes()
-    actual_replace, attempts = os.replace, []
-
-    def briefly_shared(stage, destination):
-        attempts.append((Path(stage).stat().st_ino, Path(stage).read_bytes()))
-        if len(attempts) == 1:
-            assert status.read_bytes() == old
-            error = PermissionError('Synthetic Windows status contention.')
-            error.winerror = winerror
-            raise error
-        return actual_replace(stage, destination)
-
-    monkeypatch.setattr(os, 'replace', briefly_shared)
-    namespace['write'](status, {'state': 'complete'})
-    assert len(attempts) == 2 and attempts[0] == attempts[1]
-    assert json.loads(status.read_bytes()) == {'state': 'complete'}
-
-
-@pytest.mark.parametrize('case', ['unrelated-error', 'changed-stage', 'changed-target', 'deadline'])
-def test_status_peer_never_retries_unbound_publication(tmp_path, monkeypatch, case):
-    namespace = {}
-    exec(PROTOCOL_HELPERS, namespace)
-    status = tmp_path / 'job_status.json'
-    namespace['write'](status, {'state': 'processing'})
-    old, attempts = status.read_bytes(), []
-    ticks = iter((0, 3)) if case == 'deadline' else None
-    if ticks is not None:
-        monkeypatch.setattr(namespace['time'], 'monotonic', lambda: next(ticks))
-
-    def denied(stage, destination):
-        attempts.append(Path(stage))
-        if case == 'changed-stage':
-            Path(stage).write_bytes(b'changed retained stage')
-        elif case == 'changed-target':
-            status.write_bytes(b'changed concurrent target')
-        error = PermissionError('Synthetic status publication refusal.')
-        error.winerror = 123 if case == 'unrelated-error' else 5
-        raise error
-
-    monkeypatch.setattr(os, 'replace', denied)
-    with pytest.raises((PermissionError, ValueError)):
-        namespace['write'](status, {'state': 'complete'})
-    assert len(attempts) == 1 and attempts[0].is_file()
-    assert status.read_bytes() == (b'changed concurrent target' if case == 'changed-target' else old)
-
-
 def test_complete_manifest_accepts_only_explicit_reviewed_local_assets(prepared_environment):
     _, manifest, _, settings = prepared_environment()
     runtime = service.review_runtime(manifest, settings)
@@ -354,7 +195,7 @@ def test_runtime_admission_fails_before_any_engine_launch(prepared_environment, 
     elif change == 'protocol':
         raw['settings']['protocol'] = 'legacy-worker'
     path.write_text(json.dumps(raw), encoding='utf-8')
-    monkeypatch.setattr(service.subprocess, 'Popen', lambda *a, **k: pytest.fail('Runtime admission must precede execution.'))
+    monkeypatch.setattr(service, '_start_process', lambda *a, **k: pytest.fail('Runtime admission must precede execution.'))
     with pytest.raises(ValueError):
         service.review_runtime(path, settings)
 
@@ -500,16 +341,16 @@ def test_observational_status_replacement_does_not_kill_healthy_worker(
         prepared_environment, real_protocol_child, monkeypatch):
     app, manifest, source, settings = prepared_environment('status_race')
     identity = app.prepare([source], manifest, settings)
-    snapshot, races = service._read_json_snapshot, []
+    snapshot, races = service.read_worker_status, []
 
     def replaced(path, **kwargs):
-        value, checksum = snapshot(path, **kwargs)
+        value = snapshot(path, **kwargs)
         if Path(path).name == 'job_status.json' and value.get('state') == 'processing':
             races.append(True)
             raise ValueError('Synthetic atomic status replacement during observation.')
-        return value, checksum
+        return value
 
-    monkeypatch.setattr(service, '_read_json_snapshot', replaced)
+    monkeypatch.setattr(service, 'read_worker_status', replaced)
     assert app.run(identity, manifest, timeout=10)['output_count'] == 1
     assert races
 
@@ -538,7 +379,7 @@ def test_changed_input_fails_before_restart(prepared_environment, real_protocol_
     job = app._job(identity)
     definition = read_definition(job)
     (job / definition['inputs'][0]['path']).write_bytes(b'changed retained input')
-    monkeypatch.setattr(service.subprocess, 'Popen', lambda *a, **k: pytest.fail('Changed inputs must not launch.'))
+    monkeypatch.setattr(service, '_start_process', lambda *a, **k: pytest.fail('Changed inputs must not launch.'))
     with pytest.raises(ValueError):
         app.run(identity, manifest, timeout=10)
 
@@ -636,6 +477,126 @@ def test_restored_completed_transcript_is_readable_without_old_runtime(
     assert copied.current_text.startswith('Synthetic protocol text;')
 
 
+
+@pytest.mark.parametrize('error_type', [RuntimeError, InterruptedError])
+def test_progress_observer_cannot_fail_a_verified_actual_supplied_run(
+        prepared_environment, real_protocol_child, error_type):
+    app, manifest, source, settings = prepared_environment('status_race')
+    identity = app.prepare([source], manifest, settings)
+    observed = []
+    def detached(done, total, phase):
+        observed.append((done, total, phase))
+        raise error_type('Synthetic detached progress observer.')
+    result = app.run(identity, manifest, progress=detached, timeout=10)
+    assert len(observed) == 1
+    assert result['input_count'] == result['output_count'] == 1
+    assert read_json(app._job(identity) / 'execution.json')['state'] == 'complete'
+    assert app.completed(identity)['outputs'] == result['outputs']
+    assert source.read_bytes().startswith(b'Synthetic retained input')
+
+
+def test_current_owned_launcher_supervises_actual_supplied_worker(
+        prepared_environment, real_protocol_child, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    launch, processes = service._start_process, []
+    def observed(command, **options):
+        assert options['shell'] is False
+        process = launch(command, **options)
+        if sys.platform == 'win32':
+            assert process._carr_job is not None
+        processes.append(process)
+        return process
+    monkeypatch.setattr(service, '_start_process', observed)
+    result = app.run(identity, manifest, timeout=10)
+    assert len(processes) == 1 and processes[0].poll() == 0
+    assert result['output_count'] == 1
+    assert app.completed(identity)['outputs'] == result['outputs']
+
+
+def test_status_observation_keeps_its_original_one_mebibyte_budget(tmp_path):
+    path = tmp_path / 'job_status.json'
+    path.write_text(json.dumps({'state': 'x' * (1024 * 1024)}), encoding='utf-8')
+    with pytest.raises(ValueError, match='JSON budget'):
+        service.read_worker_status(path, max_bytes=1024 * 1024)
+    assert path.stat().st_size > 1024 * 1024
+
+
+def test_actual_supplied_worker_replaces_status_while_original_host_snapshot_is_open(
+        prepared_environment, real_protocol_child, monkeypatch):
+    from carr_library import transcription_host
+    original_app, manifest, source, settings = prepared_environment(
+        'held_status', settings=dict(output_srt=True, output_vtt=True, output_json=True))
+    # Exercise the native rename's UTF-16 byte count as well as actual sharing.
+    library = original_app.library_root / 'Бібліотека-🎧'
+    library.mkdir()
+    app = service.TranscriptionService(library)
+    identity = app.prepare([source], manifest, settings)
+    original = source.read_bytes()
+    job = app._job(identity)
+    status_path = job / 'job_status.json'
+    release = job / 'reader-held.flag'
+    opened = transcription_host._open_worker_status
+    observed = {'claimed': False, 'replacement_while_open': False}
+
+    class HeldSnapshot:
+        def __init__(self, stream):
+            self.stream = stream
+
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+
+        def __exit__(self, *arguments):
+            return self.stream.__exit__(*arguments)
+
+        def fileno(self):
+            return self.stream.fileno()
+
+        def read(self, *arguments):
+            held = os.fstat(self.stream.fileno())
+            release.write_bytes(b'Release the actual synthetic child with its prior status still open.')
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                current = status_path.stat()
+                if (current.st_dev, current.st_ino) != (held.st_dev, held.st_ino):
+                    assert not self.stream.closed
+                    observed['replacement_while_open'] = True
+                    with opened(status_path) as fresh:
+                        observed['fresh_snapshot'] = json.loads(fresh.read())
+                    break
+                time.sleep(.02)
+            assert observed['replacement_while_open'], 'The real child did not replace its held status snapshot.'
+            raw = self.stream.read(*arguments)
+            observed['old_snapshot'] = json.loads(raw)
+            return raw
+
+    def hold_first_snapshot(path):
+        stream = opened(path)
+        if not observed['claimed'] and Path(path).absolute() == status_path:
+            observed['claimed'] = True
+            observed['stream'] = stream
+            return HeldSnapshot(stream)
+        return stream
+
+    # Keep the real host HANDLE and the real child/os.replace. Only delay the
+    # first reader until the worker has published its complete replacement.
+    monkeypatch.setattr(transcription_host, '_open_worker_status', hold_first_snapshot)
+    result = app.run(identity, manifest, timeout=20)
+    assert observed['claimed'] and observed['replacement_while_open']
+    assert observed['stream'].closed and not release.exists()
+    assert observed['old_snapshot']['state'] == 'processing'
+    assert observed['old_snapshot']['done'] == 0
+    assert observed['fresh_snapshot']['state'] == 'завершено'
+    assert observed['fresh_snapshot']['done'] == 1
+    assert observed['fresh_snapshot']['run_id'] == result['run_id']
+    assert observed['fresh_snapshot']['completion_sha256'] == result['completion_sha256']
+    assert result['input_count'] == 1 and result['output_count'] == 4
+    assert {row['format'] for row in result['outputs']} == {'txt', 'srt', 'vtt', 'json'}
+    assert read_json(job / 'execution.json')['state'] == 'complete'
+    assert app.completed(identity)['outputs'] == result['outputs']
+    assert source.read_bytes() == original
+
 def test_progress_observer_failure_does_not_revoke_a_verified_execution(prepared_environment, real_protocol_child):
     app, manifest, source, settings = prepared_environment('status_race')
     identity = app.prepare([source], manifest, settings)
@@ -681,7 +642,7 @@ def test_stop_during_resource_wait_starts_no_child_and_keeps_owned_inputs(
         with reserve(request, **options) as lease:
             yield lease
     monkeypatch.setattr(broker, 'reserve', observed)
-    monkeypatch.setattr(service.subprocess, 'Popen',
+    monkeypatch.setattr(service, '_start_process',
         lambda *args, **kwargs: pytest.fail('A stopped waiting job launched a child.'))
     def run():
         try:
@@ -730,7 +691,7 @@ def test_standalone_worker_lock_preserves_live_controls_and_execution_before_adm
         "import sys;from pathlib import Path;sys.path.insert(0,sys.argv[1]);"
         "from carr_library.audio.jobs import project_lock;"
         "guard=project_lock(Path(sys.argv[2]),lock_name='.worker-v5.lock');"
-        "guard.__enter__();print('READY',flush=True);sys.stdin.buffer.read(1);guard.__exit__(None,None,None)"
+        "guard.__enter__();sys.stdout.buffer.write(b'READY\\n');sys.stdout.buffer.flush();sys.stdin.buffer.read(1);guard.__exit__(None,None,None)"
     )
     holder = subprocess.Popen([sys.executable, '-I', '-B', '-c', child,
         str(Path(service.__file__).resolve().parents[1]), str(logs)],
@@ -741,8 +702,8 @@ def test_standalone_worker_lock_preserves_live_controls_and_execution_before_adm
             observed.append(holder.stdout.readline())
             ready.set()
         threading.Thread(target=announce, daemon=True).start()
-        assert ready.wait(5) and len(observed) == 1 and observed[0] in (b'READY\n', b'READY\r\n')
-        monkeypatch.setattr(service.subprocess, 'Popen',
+        assert ready.wait(5) and observed == [b'READY\n']
+        monkeypatch.setattr(service, '_start_process',
                             lambda *a, **k: pytest.fail('The live worker lock allowed a second launch.'))
         with pytest.raises(RuntimeError, match='already using'):
             app.run(identity, manifest, timeout=10)

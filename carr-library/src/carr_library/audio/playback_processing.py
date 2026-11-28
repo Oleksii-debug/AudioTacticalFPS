@@ -18,8 +18,10 @@ from uuid import uuid4
 from ..native_file_metadata import stream_change_time
 from ..operations import ResourceBroker, ResourceRequest
 from . import ffmpeg as audio
-from .capture_process import run_process, wait_for_cleanup
-from .capture_types import AudioBudget, AudioCleanupPending
+from .recording_process import CaptureBudget, run_process
+from .capture_types import AudioBudget
+from .cleanup import AudioCleanupPending, wait_for_cleanup
+from .media_conversion import runtime_identity
 from .jobs import checked_directory, file_identity, regular_file, sha256_file, verified_reader
 from .models import Effect, number
 from .runtime import resolve_ffmpeg
@@ -197,8 +199,15 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
     """
     if type(controls) is not PlaybackControls:
         raise TypeError('Choose typed independent playback controls.')
-    budget = AudioBudget() if budget is None else budget
-    if type(budget) is not AudioBudget or not callable(cancelled) or not callable(progress):
+    budget = CaptureBudget() if budget is None else budget
+    if type(budget) is AudioBudget:
+        # This processor opens exactly one input. Preserve every applicable
+        # finite allowance while using its existing capture process owner.
+        budget = CaptureBudget(timeout=budget.timeout, max_output_bytes=budget.max_output_bytes,
+            max_log_bytes=budget.max_log_bytes, reserve_disk_bytes=budget.reserve_disk_bytes,
+            max_staging_files=budget.max_staging_files, max_alloc_bytes=budget.max_alloc_bytes,
+            threads=budget.threads)
+    if type(budget) is not CaptureBudget or not callable(cancelled) or not callable(progress):
         raise TypeError('Choose the existing typed audio budget and callbacks.')
     if cancelled():
         raise InterruptedError('Playback preparation cancelled.')
@@ -281,7 +290,9 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
                     readers.enter_context(verified_reader(source, expected_identity=before))
                     readers.enter_context(verified_reader(binary, expected_identity=binary_identity))
                     source_hash = sha256_file(source, cancelled=check, expected_identity=before)
-                    processor = audio.ffmpeg_identity(binary, cancelled=check)
+                    runtime = runtime_identity(binary, cancelled=check)
+                    processor = {'binary_sha256': runtime.sha256, 'version': runtime.version,
+                                 'version_sha256': runtime.version_sha256}
                     # Re-read the header under the full native-input interval.
                     if audio.wav_info(source) != info:
                         raise ValueError('The selected recording changed while waiting for resources.')

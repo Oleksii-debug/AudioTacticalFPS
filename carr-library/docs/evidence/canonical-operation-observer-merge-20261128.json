@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Current progress/resources and protection regression integration.",
+  "resolutions": [
+    "Keep current OperationFacade, discovery bounds and existing assistant/import/ASR/translation/audio-batch namespaces. Add only typed stored recording receipt and prepared-media checkpoint observations; do not activate models or treat dashboard rows as media verification.",
+    "Reuse current shared progress host, player set and notification owner. A recording hold needs known stopped content, blocks competing handoffs and stays quiet until the GUI thread observes deferred release.",
+    "Keep current preference fingerprint/CAS and selected voice scope. Add guarded legacy preference migration and the already accepted 120-second interval.",
+    "Retain exact existing typed result finalization and old quiet/late-cancel/library-switch behaviors. Adopt reviewed automatic test_operation_progress merge d7a3a770.",
+    "Retain both historical credential bindings and the incoming qualified Windows anchor test. Preserve all existing protected-publication cases; replace one tiny wall-clock seam with a deterministic real-store refresh deadline observation.",
+    "Add process/portable-vs-managed publication regressions against the current recording_process owner and cleanup.AudioCleanupPending, not a second process helper."
+  ],
+  "dependencies": [
+    "097ec94661206f0eb50a60be546770d9e89f3d60: guarded preferences and observer-safe bind helper.",
+    "00924ff3abebbb6ff594b97decf745e55b4ce1aa: current/qualified credentials and host tests.",
+    "31fb0a2d7304c9712cb2630e112dd4e9717f0611: installer/portable owner and native cleanup integration.",
+    "3a9a47c541f161ae0693ddddf9a119eb13d717fe and its passive-stage successor: common closed recording receipt validator.",
+    "13aeaa33a4c963cc30c86a1e9ed071c0c94553d0: media service/control and closed passive schemas."
+  ],
+  "files": {
+    "carr-library/src/carr_library/operations/facade.py": {
+      "sha256": "d98c59ab4aad715fb1eb3244cacff69f490db1cce24a67e31c37db3809dd7c73",
+      "before_git_blob": "0b7df17c0c7ab7ea60b5bf0e9bd0df120a7a0219"
+    },
+    "carr-library/src/carr_library/operations/policy_backup.py": {
+      "sha256": "34cbf568b87d91a625b19b8f63cb8488393e2d68bf5c4483faaba0bb6a234d88",
+      "before_git_blob": "3b963251046e97f65d56b6e62115acf055384e08"
+    },
+    "carr-library/src/carr_library/ui/operation_progress.py": {
+      "sha256": "7f3f7df0f9520fd8833c956e246b853a56517cc250ca255a7b8038e745915b64",
+      "before_git_blob": "184bafc318e701f4001e5d3d45c558292541efe2"
+    },
+    "carr-library/tests/ui/test_operation_progress.py": {
+      "sha256": "98b12d35a11f73c6462fdd72fe32f9b9cd52901cabdf327a2e91e494180e22ad",
+      "before_git_blob": "c604c6112f5c40a172e1c8622acdfc4412f8bc1e"
+    },
+    "carr-library/tests/operations/test_facade.py": {
+      "sha256": "3e5f30ef10950a591a88c8dda3ff293c5361ba8d830441d9340c51e89ba2a66a",
+      "before_git_blob": "d961ae8d0bd6411bcd9b8f2917a68ae3524fc2ef"
+    },
+    "carr-library/tests/security/test_publication_integrity.py": {
+      "sha256": "159f882e3198cb7bc7815afe7efcba106c331f1fbeab7e43101a4b81bddef720",
+      "before_git_blob": "22b4582511bdb937d8f486822a160cd3f74d9bed"
+    },
+    "carr-library/tests/security/test_windows_vault.py": {
+      "sha256": "61d4e7c75cb3780a24c7bb851f108a1256d4bd3ecf52ff111694c12b7eeb5de6",
+      "before_git_blob": null
+    }
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "counters": {
+      "carr-library/tests/ui/test_operation_progress.py": {
+        "counter": {
+          "PresenterTests.test_changed_library_migrates_canonical_settings_with_speech_explicitly_muted": 1,
+          "PresenterTests.test_unknown_total_is_indeterminate_and_does_not_take_focus": 1,
+          "PresenterTests.test_known_gauge_never_reaches_100_before_actual_completion": 1,
+          "PresenterTests.test_cancel_request_is_not_acknowledgement_or_hidden_failure": 1,
+          "PresenterTests.test_timeout_and_nested_unknown_states_require_review": 1,
+          "PresenterTests.test_late_cancel_does_not_erase_a_committed_typed_result": 1,
+          "PresenterTests.test_old_operation_callbacks_and_notices_cannot_change_new_work": 1,
+          "PresenterTests.test_worker_binding_updates_the_existing_hub": 1,
+          "PresenterTests.test_library_change_discards_voices_old_callbacks_and_final_notices": 1,
+          "PresenterTests.test_library_switch_preserves_active_native_media_guard_on_the_same_hub": 1,
+          "PresenterTests.test_legacy_preferences_decode_and_selected_voice_roundtrip": 1,
+          "PresenterTests.test_session_quiet_does_not_change_saved_choice": 1,
+          "PresenterTests.test_content_waits_for_our_actual_output_release": 1,
+          "PresenterTests.test_failed_release_and_stale_library_never_start_content": 1,
+          "PresenterTests.test_cancelled_or_closed_content_request_ignores_late_native_timer": 1,
+          "PresenterTests.test_observed_player_state_suppresses_media_and_paused_is_not_playing": 1,
+          "PresenterTests.test_recording_hold_requires_known_stopped_content_and_quiet_notifications": 1,
+          "PresenterTests.test_unknown_content_status_never_grants_microphone_admission": 1,
+          "PresenterTests.test_recording_hold_blocks_new_playback_and_other_recording_holds": 1,
+          "PresenterTests.test_capture_cannot_overtake_an_existing_queued_content_handoff": 1,
+          "PresenterTests.test_native_cleanup_thread_keeps_quiet_until_main_loop_observes_release": 1,
+          "PresenterTests.test_failed_quiet_admission_does_not_leave_an_unreachable_recording_token": 1,
+          "VoiceBindingTests.test_voice_runtime_and_language_are_bound": 1,
+          "VoiceBindingTests.test_no_automatic_voice_fallback_or_runtime_launch_without_selection": 1,
+          "VoiceBindingTests.test_changed_runtime_cannot_synthesize_the_old_selection": 1,
+          "VoiceBindingTests.test_expected_quiet_preemption_does_not_disable_the_selected_voice": 1,
+          "test_selected_voice_and_quiet_preferences_survive_complete_backup": 1
+        },
+        "unresolved": [],
+        "total": 27,
+        "functions": 27
+      },
+      "carr-library/tests/operations/test_facade.py": {
+        "counter": {
+          "test_actual_assistant_and_import_batch_share_view_without_running_sources": 1,
+          "test_render_counter_does_not_use_scene_count_as_a_denominator": 1,
+          "test_actual_asr_control_uses_stop_flag_without_verifying_missing_inputs_or_loading_model": 1,
+          "test_asr_status_from_another_run_does_not_supply_progress": 1,
+          "test_prepared_asr_is_recorded_without_creating_execution_or_claiming_completion": 1,
+          "test_translation_uses_pure_validator_without_provider_or_credential_construction": 1,
+          "test_restored_assistant_is_inert_and_completed_rows_are_only_observations": 1,
+          "test_actual_prepared_document_request_is_visible_but_its_source_is_never_read": 1,
+          "test_malformed_or_aliased_checkpoint_cannot_hide_another_valid_job": 1,
+          "test_discovery_counts_non_job_entries_and_honours_cancel_and_byte_budget": 1,
+          "test_resource_view_exposes_reservations_without_private_paths_or_native_tokens": 1,
+          "test_scope_rebinding_and_unknown_ids_are_rejected_without_new_stores": 1,
+          "test_recording_dashboard_reads_only_typed_receipt_and_redacts_capture_metadata": 1
+        },
+        "unresolved": [],
+        "total": 13,
+        "functions": 13
+      },
+      "carr-library/tests/security/test_publication_integrity.py": {
+        "counter": {
+          "test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes": 1,
+          "test_consuming_a_verified_package_still_applies_current_package_budget": 1,
+          "test_real_bundle_verifier_and_signed_release_share_exact_source_identity": 2,
+          "test_inventoried_source_receipt_cannot_disagree_with_signed_release": 4,
+          "test_health_refuses_another_source_commit_before_starting_installed_python": 1,
+          "test_source_receipt_cannot_be_added_outside_verified_inventory": 1,
+          "test_stop_during_final_canonical_vault_compare_prevents_protected_put": 2,
+          "test_close_after_protected_advance_finishes_committed_grant_publication": 1,
+          "test_program_only_updater_refuses_managed_installer_ownership_before_verifying_or_launching": 1,
+          "test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget": 1,
+          "test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed": 1,
+          "test_native_cleanup_defers_interrupt_and_retries_without_background_thread": 2
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 12
+      },
+      "carr-library/tests/security/test_windows_vault.py": {
+        "counter": {
+          "test_real_windows_vault_anchor_roundtrip": 1
+        },
+        "unresolved": [],
+        "total": 1,
+        "functions": 1
+      }
+    },
+    "retained_existing_cases": 45,
+    "added_cases": 14,
+    "declared_cases": 59
+  },
+  "limits": [
+    "Real service results remain authoritative; observer failures cannot authorize retries or turn committed output into absence.",
+    "No runtime/native-vault, syntax, CI or manual accessibility execution claim; no refs or public releases."
+  ]
+}

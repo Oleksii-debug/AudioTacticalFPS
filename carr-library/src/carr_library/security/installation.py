@@ -22,6 +22,8 @@ from typing import Protocol
 import uuid
 import zipfile
 
+from ..audio.engines import _start_process, _stop
+from ..audio.jobs import publish_noreplace, verified_reader
 from ._files import TrustError, atomic_write, component, directory, file_info, json_bytes, json_value, locked, read_bytes, sync_directory
 from .anchors import Anchor, AnchorStore
 from .updates import Release, UpdatePolicy, VerifiedPackage, _cancel, relative_path, require_verified_package
@@ -52,8 +54,7 @@ def _verified_snapshot(package, parent, cancelled):
     if shutil.disk_usage(parent).free < info.st_size + 16 * 1024**2:
         raise TrustError('Not enough free space to verify the update package.')
     with tempfile.TemporaryFile(dir=parent) as snapshot:
-        descriptor = os.open(package.path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-        with os.fdopen(descriptor, 'rb') as source:
+        with verified_reader(package.path) as source:
             opened = os.fstat(source.fileno())
             if (opened.st_dev, opened.st_ino, opened.st_size) != (info.st_dev, info.st_ino, info.st_size):
                 raise TrustError('The reviewed update package changed while opening.')
@@ -115,7 +116,7 @@ def _central_budget(stream, max_files):
 
 def unpack(package, destination, policy, *, cancelled=lambda: False):
     """Bounded extraction of a TUF-verified ZIP into a new local directory."""
-    require_verified_package(package)
+    require_verified_package(package, policy=policy)
     if not 0 < package.release.length <= policy.max_package_bytes:
         raise TrustError('Update target exceeds the download budget.')
     destination = Path(destination).absolute()
@@ -189,6 +190,55 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
     return destination
 
 
+def _owned_process(command, *, cwd, env, timeout):
+    """Use the application's sole native process ownership boundary."""
+    process = _start_process(command, cwd=cwd, env=env,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+    try:
+        return process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise TrustError('The offline installation process exceeded its time budget.') from None
+    finally:
+        # The same owned Job/session retains descendants even if its leader
+        # already exited. A failed installer cannot leave orphaned pip/helpers.
+        _stop(process)
+
+
+def _verify_release_payload(root, release, verify_bundle):
+    """Read-only payload checks shared by independently owned update paths.
+
+    This verifies bytes and release identity; it grants no installation or
+    activation authority. Each caller first enforces its own layout and owner.
+    """
+    root = directory(root)
+    # Bind the trusted verifier to the same bounded manifest snapshot whose
+    # source identity we compare with the authenticated TUF target metadata.
+    raw = read_bytes(root / 'bundle-manifest.json', 16 * 1024**2)
+    manifest = json_value(raw, maximum=16 * 1024**2)
+    if type(manifest) is not dict or manifest.get('source_commit') != release.source_commit:
+        raise TrustError('The bundle source commit differs from the signed release.')
+    verify_bundle(root, manifest_bytes=raw)
+    # The refresh producer also includes its existing exact-wheel receipt.
+    # Standard bundles need no additional provenance schema here.
+    proof_path = root / 'application-source.json'
+    files = manifest['files']
+    if os.path.lexists(proof_path) or 'application-source.json' in files:
+        proof_raw = read_bytes(proof_path, 16384)
+        if hashlib.sha256(proof_raw).hexdigest() != files.get('application-source.json'):
+            raise TrustError('The application source receipt is outside the verified inventory.')
+        proof = json_value(proof_raw, maximum=16384)
+        wheels = [digest for name, digest in files.items()
+                  if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
+        if (type(proof) is not dict or proof.get('source_commit') != release.source_commit
+                or proof.get('project_name') != 'universal-research-library'
+                or proof.get('project_version') != release.version
+                or len(wheels) != 1 or proof.get('wheel_sha256') != wheels[0]):
+            raise TrustError('The application source receipt differs from the signed release or wheel.')
+
+    return raw
+
+
 class WindowsBundleAdapter:
     """Use the installed, reviewed packaging verifier and signed bundle installer.
 
@@ -205,8 +255,12 @@ class WindowsBundleAdapter:
 
     @staticmethod
     def _require_portable(root):
-        root = Path(root)
-        if root.name.casefold() == 'app' and os.path.lexists(root.parent / 'managed-install.ini'):
+        root = Path(root).absolute()
+        legacy = (root.name.casefold() == 'app'
+                  and os.path.lexists(root.parent / 'managed-install.ini'))
+        versioned = (root.parent.name.casefold() == 'versions'
+                     and os.path.lexists(root.parent.parent / 'install-layout-v1.txt'))
+        if legacy or versioned:
             raise TrustError('This managed installation requires its reviewed setup/maintenance procedure. '
                              'A program-only update cannot replace installer ownership receipts.')
 
@@ -215,44 +269,24 @@ class WindowsBundleAdapter:
         self.verify_bundle(root)
 
     def _verify_release(self, root, release):
-        # Bind the trusted verifier to the same bounded manifest snapshot whose
-        # source identity we compare with the authenticated TUF target metadata.
-        raw = read_bytes(root / 'bundle-manifest.json', 16 * 1024**2)
-        manifest = json_value(raw, maximum=16 * 1024**2)
-        if type(manifest) is not dict or manifest.get('source_commit') != release.source_commit:
-            raise TrustError('The bundle source commit differs from the signed release.')
-        self.verify_bundle(root, manifest_bytes=raw)
-        # The refresh producer also includes its existing exact-wheel receipt.
-        # Standard bundles need no additional provenance schema here.
-        proof_path = root / 'application-source.json'
-        files = manifest['files']
-        if os.path.lexists(proof_path) or 'application-source.json' in files:
-            proof_raw = read_bytes(proof_path, 16384)
-            if hashlib.sha256(proof_raw).hexdigest() != files.get('application-source.json'):
-                raise TrustError('The application source receipt is outside the verified inventory.')
-            proof = json_value(proof_raw, maximum=16384)
-            wheels = [digest for name, digest in files.items()
-                      if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
-            if (type(proof) is not dict or proof.get('source_commit') != release.source_commit
-                    or proof.get('project_name') != 'universal-research-library'
-                    or proof.get('project_version') != release.version
-                    or len(wheels) != 1 or proof.get('wheel_sha256') != wheels[0]):
-                raise TrustError('The application source receipt differs from the signed release or wheel.')
+        self._require_portable(root)
+        return _verify_release_payload(root, release, self.verify_bundle)
 
     @staticmethod
     def _environment():
         env = {key: value for key, value in os.environ.items()
-               if not key.upper().startswith(('PYTHON', 'PIP_'))}
+               if not key.upper().startswith(('PYTHON', 'PIP_'))
+               and key.upper() not in {'FFREPORT', 'SSLKEYLOGFILE'}}
         env.update(PIP_NO_INDEX='1', PYTHONDONTWRITEBYTECODE='1', PYTHONNOUSERSITE='1')
         return env
 
     def _run_owned(self, command, *, root, timeout):
-        from ..audio.capture_process import run_process, wait_for_cleanup
-        from ..audio.capture_types import AudioBudget, AudioCleanupPending, AudioError
+        from ..audio.recording_process import CaptureBudget, AudioError, run_process
+        from ..audio.cleanup import AudioCleanupPending, wait_for_cleanup
         try:
             return run_process([str(value) for value in command], cwd=root,
                 env=self._environment(), owned_tree=True, allow_failure=True,
-                budget=AudioBudget(timeout=timeout, max_log_bytes=4 * 1024**2)).returncode
+                budget=CaptureBudget(timeout=timeout, max_log_bytes=4 * 1024**2)).returncode
         except AudioCleanupPending as error:
             # The external maintenance worker retains its idle and installation
             # leases while native shutdown is uncertain. Rolling the directory
@@ -287,23 +321,28 @@ class WindowsBundleAdapter:
         python = root / 'runtime' / 'python.exe'
         if not python.is_file():
             python = self.bootstrap_python
-        status = self._run_owned([python, '-I', '-B', '-X', 'utf8', root / 'install_windows.py'],
-                                 root=root, timeout=self.timeout)
-        if status or not (root / '.venv' / '.installation-complete').is_file():
+        code = _owned_process([str(python), '-I', '-B', '-X', 'utf8', str(root / 'install_windows.py')],
+            cwd=root, env=self._environment(), timeout=self.timeout)
+        if code or not (root / '.venv' / '.installation-complete').is_file():
             raise TrustError('The offline installer did not complete. The installed application is unchanged.')
 
     def health(self, root, release):
+        self._require_portable(root)
         python = root / '.venv' / 'Scripts' / 'python.exe'
         file_info(python)
         self._verify_release(root, release)
-        status = self._run_owned([python, '-I', '-B', '-X', 'utf8', '-m', 'carr_library', '--self-test'],
-                                 root=root, timeout=min(180, self.timeout))
-        if status:
+        if not (root / '.venv' / '.installation-complete').is_file():
             return False
-        identity = self._run_owned([python, '-I', '-B', '-X', 'utf8', '-c',
-            "from importlib.metadata import version; import sys; sys.exit(version('universal-research-library') != sys.argv[1])",
-            release.version], root=root, timeout=min(60, self.timeout))
-        return identity == 0
+        for arguments in (
+                ['-m', 'carr_library.native_checks', '--bundle-root', str(root)],
+                ['-m', 'carr_library', '--self-test'],
+                ['-c', "from importlib.metadata import version; import sys; sys.exit(version('universal-research-library') != sys.argv[1])",
+                 release.version]):
+            code = _owned_process([str(python), '-I', '-B', '-X', 'utf8', *arguments],
+                cwd=root, env=self._environment(), timeout=min(180, self.timeout))
+            if code:
+                return False
+        return True
 
 
 class UpdateTransaction:
@@ -376,8 +415,8 @@ class UpdateTransaction:
                 directory(self.installed)
                 if os.path.lexists(failed):
                     raise TrustError('Failed update directory already exists. Manual recovery is required.')
-                os.rename(self.installed, failed)
-            os.rename(previous, self.installed)
+                publish_noreplace(self.installed, failed)
+            publish_noreplace(previous, self.installed)
             sync_directory(self.installed.parent)
         elif not self.installed.is_dir():
             raise TrustError('Previous installation is unavailable. Keep the backup and ask the owner to recover.')
@@ -385,6 +424,7 @@ class UpdateTransaction:
 
     def recover(self):
         """After restart, finish a committed healthy update or roll back to A."""
+        WindowsBundleAdapter._require_portable(self.installed)
         if not os.path.lexists(self.journal):
             return 'nothing-to-recover'
         with locked(self.work, '.update.lock'), self.idle_lease():
@@ -405,6 +445,7 @@ class UpdateTransaction:
             return 'rolled-back'
 
     def apply(self, package: VerifiedPackage, *, cancelled=lambda: False):
+        WindowsBundleAdapter._require_portable(self.installed)
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
         require_verified_package(package)
@@ -440,10 +481,10 @@ class UpdateTransaction:
             self._write(record, 'prepared')
             with exclusive_writer(self.app.root):
                 try:
-                    os.rename(self.installed, previous)
+                    publish_noreplace(self.installed, previous)
                     sync_directory(self.installed.parent)
                     self._write(record, 'old-moved')
-                    os.rename(stage, self.installed)
+                    publish_noreplace(stage, self.installed)
                     sync_directory(self.installed.parent)
                     self._write(record, 'new-active')
                     self.adapter.activate(self.installed, release)

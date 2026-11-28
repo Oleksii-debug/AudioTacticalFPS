@@ -6,11 +6,14 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import time
 from types import MappingProxyType
+from uuid import uuid4
 
-from ..delivery_contract import EntitlementBoundary, IntegrationContext
+from ..delivery_contract import (EntitlementBoundary, IntegrationContext, EntitlementRequest,
+                                 DecisionState, USER_DATA_ACTIONS)
 from ._files import TrustError, read_bytes
 from .boundary import ClientEntitlementProvider, ClientUpdateProvider
-from .entitlements import MAX_ENVELOPE, EntitlementStore, private_status
+from .entitlements import (MAX_ENVELOPE, PROTECTED, EntitlementStore, OperationLease, ReviewRequired,
+                           private_status)
 
 
 def _date(value):
@@ -27,7 +30,9 @@ class GrantReview:
 
 class TrustController:
     def __init__(self, *, entitlement=None, refresh=None, updates=None, target=None, terms=None,
-                 context=None, automatic_refresh=False):
+                 context=None, automatic_refresh=False, automatic_updates=False,
+                 update_repository=None, update_interval=3600.0, update_timeout=20.0,
+                 premium_features=None, standard_update=None):
         if (entitlement is not None or updates is not None) and type(context) is not IntegrationContext:
             raise TrustError('Configured clients require an explicit installation context.')
         if type(automatic_refresh) is not bool or (automatic_refresh and refresh is None):
@@ -36,6 +41,32 @@ class TrustController:
             raise TrustError('Renewal must use this exact entitlement store.')
         if updates is not None and (context.product_id, context.channel) != (updates.policy.product, updates.policy.channel):
             raise TrustError('The update client belongs to another product or channel.')
+        if type(automatic_updates) is not bool or (automatic_updates and update_repository is None):
+            raise TrustError('Automatic update checks require an explicitly selected signed repository.')
+        from .admission import FRESH_OPERATION_ACTIONS, _action
+        if premium_features is not None and type(premium_features) is not dict:
+            raise TrustError('Explicit owner feature mappings must be an ordinary mapping.')
+        mapping = dict(premium_features or {})
+        if len(mapping) > 256:
+            raise TrustError('The configured feature map exceeds its allowance.')
+        if mapping and not isinstance(entitlement, EntitlementStore):
+            raise TrustError('Managed operation admission requires the explicitly configured signed store.')
+        for action, feature in mapping.items():
+            _action(action)
+            if action in PROTECTED:
+                raise TrustError('User data, settings and active completion cannot require an entitlement.')
+            if action not in FRESH_OPERATION_ACTIONS:
+                raise TrustError('This application has no admission hook for the configured operation.')
+            if (type(feature) is not str or feature in PROTECTED
+                    or feature not in entitlement.policy.features):
+                raise TrustError('Map new work only to an independently configured premium feature.')
+        if standard_update is not None:
+            from .standard_installation import StandardUpdateTransaction
+            if (type(standard_update) is not StandardUpdateTransaction or updates is None
+                    or standard_update.policy is not updates.policy):
+                raise TrustError('Standard activation must share this exact configured update policy and client.')
+        self.standard_update = standard_update
+        self.premium_features = MappingProxyType(mapping)
         self.context, self.automatic_refresh = context, automatic_refresh
         self.entitlement, self.refresh, self.updates, self.target = entitlement, refresh, updates, target
         self.entitlement_provider = ClientEntitlementProvider(context, entitlement) if entitlement is not None else None
@@ -49,10 +80,33 @@ class TrustController:
         self.terms = MappingProxyType(approved_terms)
         if (updates is None) != (target is None):
             raise TrustError('Supply both the trusted update client and its target.')
+        self.update_poll = None
+        if update_repository is not None:
+            from .polling import IdleUpdatePollHost
+            self.update_poll = IdleUpdatePollHost(self, update_repository, enabled=automatic_updates,
+                                                  interval=update_interval, timeout=update_timeout)
+
+    def begin_operation(self, action):
+        """Admit only explicitly mapped new work through the same local verifier."""
+        from .admission import _action
+        action = _action(action)
+        if action in USER_DATA_ACTIONS or action not in self.premium_features:
+            return OperationLease(action, 0)
+        feature = self.premium_features[action]
+        request = EntitlementRequest(self.context, uuid4().hex, feature)
+        decision = self.entitlement_boundary.decide(request)
+        if decision.state is not DecisionState.ALLOWED:
+            raise ReviewRequired('This new managed operation needs valid permission. '
+                                 'Existing work, reading, saving and exports remain available.')
+        # The final begin captures the existing store's immutable sequence and
+        # closes a possible expiry/revocation change before work actually starts.
+        return self.entitlement.begin(feature)
 
     def status_text(self):
         status = self.entitlement.status() if self.entitlement is not None else private_status()
         lines = [status.message]
+        if self.entitlement is None and self.updates is None:
+            lines.append('WAITING_INPUT: managed permissions and signed updates need independently supplied owner configuration.')
         if self.entitlement is not None:
             lines.extend([f'Grant sequence: {status.sequence}', f'Valid until: {_date(status.expires_at)}'])
         if self.refresh is not None:
@@ -61,6 +115,13 @@ class TrustController:
             lines.append(self._notice)
         lines.append('Signed offline update checks are available.' if self.updates is not None
                      else 'No signed update source has been configured for this installation.')
+        if self.update_poll is not None:
+            lines.append(self.update_poll.message)
+        if self.standard_update is not None:
+            lines.append('Reviewed standard upgrades keep the previous version and active work. '
+                         'Activation requires a complete backup and verified installed health checks.')
+        elif self.updates is not None:
+            lines.append('Standard activation is WAITING_INPUT: no installation transaction is configured.')
         lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')
         return '\n\n'.join(lines)
 
@@ -137,6 +198,34 @@ class TrustController:
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
         return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
+
+    def install_review(self, package, *, accepted=False, cancelled=lambda: False):
+        if self.standard_update is None or accepted is not True:
+            raise TrustError('A configured standard installation and explicit activation review are required.')
+        from .updates import require_verified_package
+        require_verified_package(package, policy=self.updates.policy)
+        if package.release.target != self.target:
+            raise TrustError('The reviewed package is not this controller\'s configured update target.')
+        return self.standard_update.apply(package, cancelled=cancelled)
+
+    def recover_update(self, repository=None, *, cancelled=lambda: False):
+        if self.standard_update is None:
+            raise TrustError('Standard recovery is WAITING_INPUT: no installation transaction is configured.')
+        from .standard_installation import RecoveryReviewRequired
+        try:
+            return self.standard_update.recover(cancelled=cancelled)
+        except RecoveryReviewRequired:
+            selected = repository
+            if selected is None and self.update_poll is not None:
+                selected = self.update_poll.repository
+            if selected is None:
+                raise
+            # The journal supplies only an untrusted review hint. The same
+            # configured TUF client must authenticate this exact release again.
+            hint = self.standard_update.pending_release()
+            package = self.updates.download(selected, self.target,
+                reviewed_sha256=hint.sha256, cancelled=cancelled)
+            return self.standard_update.recover(package, cancelled=cancelled)
 
 
 def release_text(release):

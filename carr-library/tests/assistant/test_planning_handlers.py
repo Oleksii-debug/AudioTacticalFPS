@@ -139,9 +139,9 @@ def native_handlers(tmp_path, monkeypatch):
     monkeypatch.setattr(ProviderGateway, 'perform', synthetic_request)
     def ready(dialog, controls):
         e.controls = controls
-    def show(scenario):
+    def show(scenario, **options):
         e.scenario = scenario
-        assistant_dialog.show_assistant(e.frame, on_ready=ready)
+        assistant_dialog.show_assistant(e.frame, on_ready=ready, **options)
         return e
     e.show = show
     e.press = lambda name: e.controls[name].bindings[wx.EVT_BUTTON](None)
@@ -325,3 +325,155 @@ def test_cancel_after_run_click_before_dispatch_never_submits(native_handlers):
         assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
         assert 'before submitting' in e.controls['review'].GetValue()
     native_handlers.show(scenario)
+
+
+@pytest.mark.parametrize('failure', ['update', 'finish_result'])
+def test_committed_service_result_survives_advisory_progress_failure(native_handlers, failure):
+    e = native_handlers
+    notifications, finished, unexpected_failures = [], [], []
+
+    class Observer:
+        def start(self, *args, **kwargs):
+            return SimpleNamespace(token='actual-service-observer-test')
+        def update(self, completed, total, message, **kwargs):
+            notifications.append((completed, total, message))
+            # Exercise the final notification after the real service has
+            # persisted its completed job, not a fake successful return.
+            if failure == 'update' and completed == total:
+                raise RuntimeError('Synthetic final progress observer failure')
+        def finish_result(self, result, **kwargs):
+            finished.append(result)
+            if failure == 'finish_result':
+                raise RuntimeError('Synthetic completion observer failure')
+        def fail(self, error, **kwargs):
+            unexpected_failures.append(error)
+        def cancel(self, *args, **kwargs):
+            unexpected_failures.append('unexpected cancellation')
+        def request_cancel(self):
+            pass
+
+    e.frame.operation_progress = Observer()
+    def scenario(e):
+        e.controls['instruction'].ChangeValue('Create library "Committed despite notification"')
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        e.press('run')
+        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
+        e.finish()
+        service = AssistantService(e.app)
+        jobs = service.jobs()
+        assert len(jobs) == 1 and jobs[0].status == 'complete'
+        saved = service.store.load(jobs[0].id)
+        assert saved['status'] == 'complete'
+        assert len(saved['steps']) == 1 and saved['steps'][0]['status'] == 'complete'
+        assert [row.name for row in e.app.workspaces()] == ['Committed despite notification']
+        assert notifications[-1] == (1, 1, 'complete')
+        assert len(finished) == 1 and finished[0].status == 'complete'
+        assert not unexpected_failures and not e.executor.pending
+        assert e.controls['review'].GetValue().startswith('complete: 1 of 1')
+        assert e.controls['run'].enabled and e.controls['preview'].enabled
+        assert not e.controls['pause'].enabled
+    e.show(scenario)
+
+@pytest.mark.parametrize('worker_finished', [False, True], ids=['worker-pending', 'ui-callback-pending'])
+def test_saved_job_resume_waits_for_its_current_native_result_callback(native_handlers, tmp_path, worker_finished):
+    """A saved complete summary cannot stand in for the queued resume result."""
+    e = native_handlers
+    inputs, outputs = tmp_path / 'selected-input', tmp_path / 'selected-output'
+    inputs.mkdir()
+    outputs.mkdir()
+    source = inputs / 'railway.txt'
+    source.write_text('Railway transport connected cities.', encoding='utf-8')
+
+    def scenario(e):
+        e.controls['input'].ChangeValue(str(inputs))
+        e.controls['output'].ChangeValue(str(outputs))
+        e.controls['instruction'].ChangeValue(
+            'Create library "Resumed"\nImport "' + str(source) + '"\nSearch "Railway transport"')
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        e.press('run')
+        e.finish()
+        service = AssistantService(e.app)
+        completed, = service.jobs()
+        completed = service.get(completed.id)
+        assert completed.status == 'complete' and completed.completed == completed.total == 3
+        workspace = completed.results[0]['workspace']
+        imported = tuple(row.edition_id for row in e.app.browse(workspace))
+        assert imported
+        original = source.read_bytes()
+
+        e.press('jobs')
+        assert e.controls['run'].enabled
+        stale_summary = e.controls['review'].GetValue()
+        assert stale_summary.startswith('complete: 3/3.')
+        assert '3 of 3 verified operations' not in stale_summary
+        e.press('run')
+        assert len(e.executor.pending) == 1
+        if worker_finished:
+            e.executor.complete()
+            assert not e.executor.pending and e.queue
+        assert not e.controls['run'].enabled and not e.controls['preview'].enabled
+        assert e.controls['review'].GetValue() == stale_summary
+        # Preview readiness belongs to this current native result callback,
+        # not merely to the completed durable worker.
+        if not worker_finished:
+            e.executor.complete()
+        assert not e.controls['preview'].enabled
+        e.drain()
+        assert e.controls['run'].enabled and e.controls['preview'].enabled
+        assert '3 of 3 verified operations' in e.controls['review'].GetValue()
+        verified = service.get(completed.id)
+        assert verified.status == 'complete' and verified.results == completed.results
+        assert tuple(row.edition_id for row in e.app.browse(workspace)) == imported
+        assert source.read_bytes() == original
+    e.show(scenario)
+
+
+def test_silent_change_of_reviewed_goal_requires_fresh_preview(native_handlers):
+    def scenario(e):
+        e.controls['instruction'].ChangeValue('Create library "Original reviewed goal"')
+        e.press('preview')
+        e.finish()
+        assert e.controls['run'].enabled
+        e.controls['instruction'].ChangeValue('Create library "Unreviewed replacement"')
+        e.press('run')
+        assert not e.executor.pending and not e.controls['run'].enabled
+        assert 'reviewed goal or scope changed' in e.controls['review'].GetValue()
+        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
+    native_handlers.show(scenario)
+
+
+
+def test_schedule_controls_retain_explicit_native_context_and_validation_cancellation(
+        native_handlers, monkeypatch):
+    e = native_handlers
+    parent, interactive, production = object(), object(), object()
+    goal = 'Покажи бібліотеки'
+    services = []
+    original_init = AssistantService.__init__
+    def capture(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        services.append(self)
+    monkeypatch.setattr(AssistantService, '__init__', capture)
+    def scenario(e):
+        assert e.dialog.parent is parent
+        assert e.controls['instruction'].GetValue() == goal
+        service, = services
+        assert service.app is e.app and service.interactive is interactive
+        assert service.production is production
+        assert callable(service.validation_cancelled) and not service.validation_cancelled()
+        assert e.controls['transcription_profile'].GetSelection() == 0
+        assert e.controls['templates'].enabled and e.controls['schedules'].enabled
+        assert not e.controls['schedule'].enabled and not e.controls['disarm'].enabled
+        e.press('preview')
+        assert not e.controls['templates'].enabled and not e.controls['schedules'].enabled
+        e.finish()
+        assert e.controls['run'].enabled and e.controls['schedule'].enabled
+        assert e.controls['templates'].enabled and e.controls['schedules'].enabled
+        assert service.jobs() == () and e.app.workspaces() == ()
+    e.show(scenario, production=production, interactive=interactive, parent=parent, initial_goal=goal)
+    assert len(services) == 1 and services[0].validation_cancelled()
+    assert e.executor.shutdowns == [{'wait': False, 'cancel_futures': True}]

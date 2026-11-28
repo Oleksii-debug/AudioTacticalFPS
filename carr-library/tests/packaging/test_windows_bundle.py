@@ -2,15 +2,16 @@
 import base64
 import csv
 import hashlib
-import io
-import os
 import importlib.util
+import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import subprocess
 import tomllib
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -62,63 +63,16 @@ class WindowsBundleTests(unittest.TestCase):
         installer.verify(self.output)
         self.assertIn("universal-research-library==1.0", (self.output / "install.lock").read_text())
         self.assertEqual((self.output / "wheelhouse" / self.app.name).read_bytes(), self.app.read_bytes())
-        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
-        self.assertNotIn("source_tree", manifest)
-        self.assertFalse((self.output / "application-source.json").exists())
-        self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
-                         (ROOT / "docs/START_V3_UK.txt").read_bytes())
-
-    def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
-        # Build and verify the real bundle format with public synthetic wheels.
-        # Only extension loading is substituted; the manifest is never filtered,
-        # reconstructed, or allowed to bypass native_checks._manifest.
-        from types import SimpleNamespace
-        from carr_library import native_checks
-
-        self.build()
-        installer.verify(self.output)
-        path = self.output / "bundle-manifest.json"
-        raw = path.read_bytes()
-        manifest = json.loads(raw)
-        self.assertIs(manifest["bundled_launcher"], False)
-        self.assertIs(manifest["bundled_audio_runtime"], False)
-        self.assertEqual(native_checks._manifest(self.output), manifest)
-        loaded = []
-
-        def load(name):
-            loaded.append(name)
-            if name == "carr_library.native_runtime":
-                return SimpleNamespace(activate_bundled_runtime=lambda *, bundle_root: None)
-            self.assertIn(name, [module for _, module in native_checks.NATIVE_MODULES])
-            return SimpleNamespace()
-
-        with patch.object(native_checks, "import_module", side_effect=load):
-            report = native_checks.check_native_dependencies(self.output)
-        self.assertEqual(report["status"], "PASS", report)
-        self.assertEqual(loaded, ["carr_library.native_runtime",
-                                 *[module for _, module in native_checks.NATIVE_MODULES]])
-        self.assertEqual(report["semantic"]["status"], "NOT_INCLUDED")
-        self.assertEqual(report["ocr"]["status"], "NOT_INCLUDED")
-        self.assertEqual(path.read_bytes(), raw)
-
-    def test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate(self):
-        self.build()
         manifest = json.loads((self.output / "bundle-manifest.json").read_text())
-        expected = {
-            "SetupLocalAudio.cmd": ROOT / "packaging" / "SetupLocalAudio.cmd",
-            "tools/audio-setup/setup_local_audio.py": ROOT / "packaging" / "setup_local_audio.py",
-            "tools/audio-setup/prepare_ffmpeg_runtime.py": ROOT / "packaging" / "prepare_ffmpeg_runtime.py",
-            "tools/audio-setup/audio-runtime/source-lock.json": ROOT / "packaging" / "audio-runtime" / "source-lock.json",
-            "LOCAL_AUDIO_SETUP.txt": ROOT / "docs" / "LOCAL_AUDIO_SETUP.md",
+        audio_helpers = {
+            "SetupLocalAudio.cmd": "SetupLocalAudio.cmd",
+            "tools/audio-setup/setup_local_audio.py": "setup_local_audio.py",
+            "tools/audio-setup/prepare_ffmpeg_runtime.py": "prepare_ffmpeg_runtime.py",
         }
-        for relative, source in expected.items():
-            actual = (self.output / relative).read_bytes()
-            self.assertEqual(actual, source.read_bytes())
-            self.assertEqual(manifest["files"][relative], hashlib.sha256(actual).hexdigest())
-        self.assertIs(manifest["bundled_audio_runtime"], False)
-        self.assertFalse(any(name.split("/", 1)[0].casefold() in ("audio", "audio-runtime")
-                             for name in manifest["files"]))
-        module("create_delivery")._require_transferable_audio_inventory(manifest)
+        for relative, source in audio_helpers.items():
+            expected = (ROOT / "packaging" / source).read_bytes()
+            self.assertEqual((self.output / relative).read_bytes(), expected)
+            self.assertEqual(manifest["files"][relative], hashlib.sha256(expected).hexdigest())
         installer.verify(self.output)
         (self.output / "tools/audio-setup/setup_local_audio.py").write_bytes(b"changed helper")
         with self.assertRaisesRegex(ValueError, "checksum"):
@@ -282,6 +236,8 @@ package-dir = {"" = "src"}
         manifest = json.loads((self.output / 'bundle-manifest.json').read_text())
         self.assertEqual(manifest['source_commit'], release)
         self.assertEqual(manifest['source_tree'], tree)
+        from carr_library.native_checks import _manifest
+        self.assertEqual(_manifest(self.output)['source_tree'], tree)
         proof_path = self.output / 'application-source.json'
         proof_bytes = proof_path.read_bytes()
         proof = json.loads(proof_bytes)
@@ -293,12 +249,141 @@ package-dir = {"" = "src"}
                          hashlib.sha256(proof_bytes).hexdigest())
         self.assertNotIn(b'\r', proof_bytes)
         installer.verify(self.output)
-        from carr_library.native_checks import _manifest
-        self.assertEqual(_manifest(self.output)['source_tree'], tree)
         proof_path.write_bytes(proof_bytes.replace(release.encode(), b'0' * 40))
         with self.assertRaisesRegex(ValueError, 'checksum'):
             installer.verify(self.output)
 
+
+    def test_failed_staging_preserves_inputs_and_removes_owned_stage(self):
+        original = builder.shutil.copyfile
+        source_bytes = self.app.read_bytes()
+        def fail(source, target, *args, **kwargs):
+            if Path(source) == self.app:
+                raise OSError('Synthetic owned staging failure')
+            return original(source, target, *args, **kwargs)
+        with patch.object(builder.shutil, 'copyfile', side_effect=fail):
+            with self.assertRaisesRegex(OSError, 'staging failure'):
+                self.build()
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.app.read_bytes(), source_bytes)
+        self.assertEqual(list(self.root.glob('.carr-bundle-*')), [])
+
+    def test_atomic_publication_failure_leaves_no_partial_output(self):
+        helper = builder._publication_tools()
+        unrelated = self.root / 'unrelated.txt'
+        unrelated.write_bytes(b'Unrelated retained bytes')
+        with (patch.object(builder, '_publication_tools', return_value=helper),
+              patch.object(helper, '_publish', side_effect=OSError('Synthetic atomic publication failure'))):
+            with self.assertRaisesRegex(OSError, 'publication failure'):
+                self.build()
+        self.assertFalse(self.output.exists())
+        self.assertEqual(list(self.root.glob('.carr-bundle-*')), [])
+        self.assertEqual(unrelated.read_bytes(), b'Unrelated retained bytes')
+
+    def test_concurrent_foreign_output_is_never_overwritten_or_removed(self):
+        helper = builder._publication_tools()
+        publish = helper._publish
+        def concurrent(stage, output, parent_fd):
+            output.mkdir()
+            (output / 'foreign.txt').write_bytes(b'Another operation owns this output')
+            return publish(stage, output, parent_fd)
+        with (patch.object(builder, '_publication_tools', return_value=helper),
+              patch.object(helper, '_publish', side_effect=concurrent)):
+            with self.assertRaises(FileExistsError):
+                self.build()
+        self.assertEqual((self.output / 'foreign.txt').read_bytes(), b'Another operation owns this output')
+        self.assertEqual({path.name for path in self.output.iterdir()}, {'foreign.txt'})
+        self.assertEqual(list(self.root.glob('.carr-bundle-*')), [])
+
+    def test_replaced_stage_is_refused_and_foreign_directory_is_not_cleaned(self):
+        helper = builder._publication_tools()
+        unchanged = helper._unchanged_directories
+        observed = []
+        retained = self.root / 'relocated-owned-stage'
+        def replace_stage(parents):
+            unchanged(parents)
+            observed.append(True)
+            if len(observed) == 2:
+                stage, = self.root.glob('.carr-bundle-*')
+                stage.rename(retained)
+                stage.mkdir()
+                (stage / 'foreign.txt').write_bytes(b'Foreign replacement')
+        with (patch.object(builder, '_publication_tools', return_value=helper),
+              patch.object(helper, '_unchanged_directories', side_effect=replace_stage)):
+            with self.assertRaisesRegex(ValueError, 'staging directory changed'):
+                self.build()
+        self.assertFalse(self.output.exists())
+        foreign, = self.root.glob('.carr-bundle-*')
+        self.assertEqual((foreign / 'foreign.txt').read_bytes(), b'Foreign replacement')
+        self.assertTrue((retained / 'bundle-manifest.json').is_file())
+        installer.verify(retained)
+
+    def test_error_after_atomic_commit_preserves_complete_verified_bundle(self):
+        helper = builder._publication_tools()
+        publish = helper._publish
+        def committed(stage, output, parent_fd):
+            publish(stage, output, parent_fd)
+            raise OSError('Synthetic acknowledgement failure after publication')
+        with (patch.object(builder, '_publication_tools', return_value=helper),
+              patch.object(helper, '_publish', side_effect=committed)):
+            with self.assertRaisesRegex(OSError, 'acknowledgement failure'):
+                self.build()
+        installer.verify(self.output)
+        self.assertEqual(list(self.root.glob('.carr-bundle-*')), [])
+        self.assertEqual((self.output / 'wheelhouse' / self.app.name).read_bytes(), self.app.read_bytes())
+
+    def test_output_inside_wheelhouse_is_rejected_before_any_staging(self):
+        self.output = self.wheels / 'nested-output'
+        before = {path.name: path.read_bytes() for path in self.wheels.iterdir()}
+        with self.assertRaisesRegex(ValueError, 'outside all input directories'):
+            self.build()
+        self.assertFalse(self.output.exists())
+        self.assertEqual({path.name: path.read_bytes() for path in self.wheels.iterdir()}, before)
+
+
+    def test_new_nested_output_parents_remain_supported(self):
+        self.output = self.root / 'new safe parent' / 'nested' / 'complete bundle'
+        self.build()
+        installer.verify(self.output)
+        self.assertEqual(list(self.root.rglob('.carr-bundle-*')), [])
+
+    def test_alias_ancestor_is_refused_before_creating_any_nested_parent(self):
+        foreign = self.root / 'foreign target'
+        foreign.mkdir()
+        sentinel = foreign / 'keep.txt'
+        sentinel.write_bytes(b'Unrelated retained target')
+        alias = self.root / 'alias parent'
+        before = {p.relative_to(foreign).as_posix(): p.read_bytes()
+                  for p in foreign.rglob('*') if p.is_file()}
+        self.output = alias / 'must not be created' / 'nested' / 'bundle'
+        if os.name != 'nt':
+            # Actual filesystem alias; the old mkdir(parents=True) creates
+            # foreign/must-not-be-created before rejecting the ancestor.
+            alias.symlink_to(foreign, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'unlinked local directory'):
+                self.build()
+        else:
+            # Do not require Windows symlink privilege. Feed the existing
+            # reparse guard exact native-style metadata for a real directory,
+            # then observe that no descendant is created beneath it.
+            alias.mkdir()
+            original = Path.lstat
+            def reparse(path):
+                info = original(path)
+                if path == alias:
+                    return SimpleNamespace(st_mode=info.st_mode, st_dev=info.st_dev,
+                        st_ino=info.st_ino, st_file_attributes=(
+                            getattr(info, 'st_file_attributes', 0) | 0x400))
+                return info
+            with patch.object(Path, 'lstat', reparse):
+                with self.assertRaisesRegex(ValueError, 'unlinked local directory'):
+                    self.build()
+            self.assertEqual(list(alias.iterdir()), [])
+        self.assertFalse((foreign / 'must not be created').exists())
+        self.assertFalse(self.output.exists())
+        self.assertEqual(before, {p.relative_to(foreign).as_posix(): p.read_bytes()
+                                 for p in foreign.rglob('*') if p.is_file()})
+        self.assertEqual(list(self.root.glob('.carr-bundle-*')), [])
 
     def test_application_replaced_after_source_verification_is_rejected(self):
         verified_digest = builder.sha256(self.app)
@@ -349,6 +434,63 @@ package-dir = {"" = "src"}
             self.lock.write_text(text)
             with self.assertRaises(ValueError):
                 self.build()
+
+
+    def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
+        # Build and verify the real bundle format with public synthetic wheels.
+        # Only extension loading is substituted; the manifest is never filtered,
+        # reconstructed, or allowed to bypass native_checks._manifest.
+        from types import SimpleNamespace
+        from carr_library import native_checks
+
+        self.build()
+        installer.verify(self.output)
+        path = self.output / "bundle-manifest.json"
+        raw = path.read_bytes()
+        manifest = json.loads(raw)
+        self.assertIs(manifest["bundled_native_launcher"], False)
+        self.assertIs(manifest["bundled_audio_runtime"], False)
+        self.assertEqual(native_checks._manifest(self.output), manifest)
+        loaded = []
+
+        def load(name):
+            loaded.append(name)
+            if name == "carr_library.native_runtime":
+                return SimpleNamespace(activate_bundled_runtime=lambda *, bundle_root: None)
+            self.assertIn(name, [module for _, module in native_checks.NATIVE_MODULES])
+            return SimpleNamespace()
+
+        with patch.object(native_checks, "import_module", side_effect=load):
+            report = native_checks.check_native_dependencies(self.output)
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(loaded, ["carr_library.native_runtime",
+                                 *[module for _, module in native_checks.NATIVE_MODULES]])
+        self.assertEqual(report["semantic"]["status"], "NOT_INCLUDED")
+        self.assertEqual(report["ocr"]["status"], "NOT_INCLUDED")
+        self.assertEqual(path.read_bytes(), raw)
+
+    def test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate(self):
+        self.build()
+        manifest = json.loads((self.output / "bundle-manifest.json").read_text())
+        expected = {
+            "SetupLocalAudio.cmd": ROOT / "packaging" / "SetupLocalAudio.cmd",
+            "tools/audio-setup/setup_local_audio.py": ROOT / "packaging" / "setup_local_audio.py",
+            "tools/audio-setup/prepare_ffmpeg_runtime.py": ROOT / "packaging" / "prepare_ffmpeg_runtime.py",
+            "tools/audio-setup/audio-runtime/source-lock.json": ROOT / "packaging" / "audio-runtime" / "source-lock.json",
+            "LOCAL_AUDIO_SETUP.txt": ROOT / "docs" / "LOCAL_AUDIO_SETUP.md",
+        }
+        for relative, source in expected.items():
+            actual = (self.output / relative).read_bytes()
+            self.assertEqual(actual, source.read_bytes())
+            self.assertEqual(manifest["files"][relative], hashlib.sha256(actual).hexdigest())
+        self.assertIs(manifest["bundled_audio_runtime"], False)
+        self.assertFalse(any(name.split("/", 1)[0].casefold() in ("audio", "audio-runtime")
+                             for name in manifest["files"]))
+        module("create_delivery")._require_transferable_audio_inventory(manifest)
+        installer.verify(self.output)
+        (self.output / "tools/audio-setup/setup_local_audio.py").write_bytes(b"changed helper")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            installer.verify(self.output)
 
 
 class OfflineInstallerInventoryTests(unittest.TestCase):

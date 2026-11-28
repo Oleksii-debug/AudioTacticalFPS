@@ -5,7 +5,6 @@ from pathlib import Path
 import runpy
 import shutil
 import sys
-from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 
@@ -26,7 +25,7 @@ def main():
         raise RuntimeError('Installed verification unexpectedly imported source checkout code.')
     checked = runpy.run_path(str(root / 'scripts' / 'ci_check.py'))
     runner = checked['PYTEST_CHILD']
-    with TemporaryDirectory(prefix='carr-installed-sync-') as temporary:
+    with checked['_report_directory']('installed sync') as temporary:
         target = Path(temporary)
         shutil.copytree(root / 'tests' / 'sync', target / 'tests',
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
@@ -45,8 +44,9 @@ def main():
         passed = len(cases) - failed
         if returncode or not cases or failed:
             raise RuntimeError('The installed transfer tests did not all pass without skips.')
-        print(json.dumps({'status': 'PASS', 'installed_module': str(origin),
-            'tests': passed, 'failed_or_skipped': failed, 'nvda': 'NOT_RUN'}))
+        proof = {'status': 'PASS', 'installed_module': str(origin),
+                 'tests': passed, 'failed_or_skipped': failed, 'nvda': 'NOT_RUN'}
+    print(json.dumps(proof))
     return 0
 
 

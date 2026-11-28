@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from carr_library.audio import capture_process
+from carr_library.audio import engines
 from carr_library.ingest import worker
 
 
@@ -36,10 +36,10 @@ while not Path(sys.argv[2]).exists():
     time.sleep(.005)
 print(json.dumps({'result':{'state':'complete','fixture':'owned-family'}}),flush=True)
 """
-    actual = capture_process.start_owned_process
+    actual = engines._start_process
     resources, processes = [], []
     def launch(arguments, **options):
-        stream = options['stdin_file']
+        stream = options['stdin']
         assert stream.readable() and not stream.writable()
         assert json.loads(stream.read()) == {'action': 'synthetic-owned-family'}
         stream.seek(0)
@@ -48,7 +48,7 @@ print(json.dumps({'result':{'state':'complete','fixture':'owned-family'}}),flush
                          **options)
         processes.append(process)
         return process
-    monkeypatch.setattr(capture_process, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_start_process', launch)
     def started():
         if callback_failure:
             deadline = time.monotonic() + 5

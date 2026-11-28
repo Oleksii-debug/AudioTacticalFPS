@@ -8,7 +8,7 @@ import pytest
 from carr_library.reader.narration import NarrationStore, encode_project, new_project
 from carr_library.ui import narration_editor, paced_reading
 from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets
-from tests.spelling.test_reader_hook import NativeText
+from tests.ui.appearance_fixture import NativeText
 from tests.ui.test_live_reading import window
 
 

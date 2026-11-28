@@ -20,8 +20,9 @@ from zipfile import ZipFile
 from defusedxml import ElementTree as SafeET
 
 from ..audio.daisy import HTML_DTD, inspect_daisy
-from ..audio.ffmpeg import run_ffmpeg, wav_info
-from ..audio.capture_types import AudioBudget
+from ..audio.ffmpeg import trusted_ffmpeg, wav_info
+from ..audio.recording_process import CaptureBudget, run_process
+from ..audio.cleanup import AudioCleanupPending, wait_for_cleanup
 from ..audio.playback_processing import PlaybackControls, prepare_playback
 from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from ..audio.models import number
@@ -29,6 +30,7 @@ from ..audio.publishing import (DC, OPF, XHTML, MAX_XML_BYTES, PublicationCancel
                                 _digest, _read, inspect_epub, local_path)
 from ..audio.runtime import resolve_ffmpeg
 from ..operations import ResourceBroker, ResourceRequest
+from ..native_file_metadata import stream_change_time
 
 
 @dataclass(frozen=True)
@@ -169,6 +171,10 @@ def prepare_overlay(publication, *, library_root, budget=None, ffmpeg=None, brok
     if binary is None:
         raise ValueError('Configure a local FFmpeg runtime before preparing recorded audio.')
     broker = broker or ResourceBroker.for_app(root)
+    if not isinstance(broker, ResourceBroker):
+        raise TypeError('Use the current typed resource coordinator.')
+    root_info = root.stat()
+    root_identity = root_info.st_dev, root_info.st_ino
     started, leases = monotonic(), []
     if temporary_parent is not None:
         temporary_parent = checked_directory(temporary_parent)
@@ -186,6 +192,9 @@ def prepare_overlay(publication, *, library_root, budget=None, ffmpeg=None, brok
         if cancelled():
             raise PublicationCancelled('Publication reading preparation cancelled.')
         now = monotonic()
+        current = checked_directory(root).stat()
+        if (current.st_dev, current.st_ino) != root_identity:
+            raise ValueError('The selected library changed during publication preparation.')
         if now - started >= budget.timeout:
             raise TimeoutError('Publication reading preparation exceeded its time allowance.')
         if any(lease.cancelled() for lease in leases):
@@ -276,12 +285,26 @@ def prepare_overlay(publication, *, library_root, budget=None, ffmpeg=None, brok
             with verified_reader(encoded, expected_identity=encoded_identity):
                 if _digest(encoded, check, encoded_bytes) != audio_proof['identity']:
                     raise ValueError('The prepared encoded audio changed before decoding.')
-                run_ffmpeg(binary, ['-threads', '1', '-filter_threads', '1',
-                    '-protocol_whitelist', 'file', '-f', 'mp3', '-i', str(encoded),
-                    '-map', '0:a:0', '-map_metadata', '-1', '-vn', '-sn', '-dn',
-                    '-af', f'atrim=end_sample={frames},asetpts=PTS-STARTPTS',
-                    '-ac', str(channels), '-ar', str(rate), '-c:a', 'pcm_s16le',
-                    '-rf64', 'auto', '-fs', str(pcm_bytes), '-f', 'wav', str(audio)], cancelled=stopping)
+                process_budget = CaptureBudget(timeout=max(.05, budget.timeout - (monotonic() - started)),
+                    max_output_bytes=pcm_bytes, reserve_disk_bytes=budget.reserve_bytes,
+                    max_staging_files=3, threads=1)
+                binary = Path(trusted_ffmpeg(binary))
+                runtime_before = file_identity(regular_file(binary))
+                with verified_reader(binary, expected_identity=runtime_before):
+                    try:
+                        run_process([str(binary), '-hide_banner', '-nostdin', '-loglevel', 'error',
+                            '-max_alloc', str(process_budget.max_alloc_bytes),
+                            '-threads', '1', '-filter_threads', '1',
+                            '-protocol_whitelist', 'file', '-format_whitelist', 'mp3',
+                            '-f', 'mp3', '-i', str(encoded),
+                            '-map', '0:a:0', '-map_metadata', '-1', '-map_chapters', '-1',
+                            '-vn', '-sn', '-dn', '-af', f'atrim=end_sample={frames},asetpts=PTS-STARTPTS',
+                            '-ac', str(channels), '-ar', str(rate), '-c:a', 'pcm_s16le',
+                            '-rf64', 'auto', '-fs', str(pcm_bytes), '-n', '-f', 'wav', str(audio)],
+                            budget=process_budget, cancelled=stopping, watch=(audio,), owned_tree=True)
+                    except AudioCleanupPending as error:
+                        wait_for_cleanup(error)
+                        raise
             info = wav_info(audio)
             if (info.rate, info.channels, info.frames) != (rate, channels, frames):
                 raise ValueError('Decoded PCM does not cover the exact measured publication timeline.')
@@ -310,6 +333,7 @@ class OverlaySession:
         self.document, self.player = document, player
         self.cursor, self.index = 0.0, 0
         self._transport_active, self._reader = False, None
+        self._stream = self._native_change = None
         self._prepared_playback = None
         self.invalid_audio = False
         self._starts = tuple(row['start'] for row in document.intervals)
@@ -388,13 +412,14 @@ class OverlaySession:
             raise ValueError('The selected allowance has no room for controlled playback PCM.')
         self._prepared_playback = prepare_playback(self.document.audio, controls,
             library_root=library_root, ffmpeg=ffmpeg, broker=broker,
-            budget=AudioBudget(timeout=budget.timeout, max_output_bytes=remaining,
+            budget=CaptureBudget(timeout=budget.timeout, max_output_bytes=remaining,
                 reserve_disk_bytes=budget.reserve_bytes, threads=1),
             cancelled=cancelled, progress=progress)
         self.check_playback()
 
     def _release(self):
         reader, self._reader = self._reader, None
+        self._stream = self._native_change = None
         if reader is not None:
             reader.__exit__(None, None, None)
 
@@ -457,11 +482,14 @@ class OverlaySession:
         except BaseException:
             owner.__exit__(None, None, None)
             raise
-        self._reader = owner
+        self._reader, self._stream = owner, stream
+        self._native_change = stream_change_time(stream)
 
     def check_playback(self):
         if (self.invalid_audio or self._reader is None
-                or file_identity(regular_file(self.document.audio)) != self.document.audio_identity):
+                or file_identity(regular_file(self.document.audio)) != self.document.audio_identity
+                or file_identity(os.fstat(self._stream.fileno())) != self.document.audio_identity
+                or stream_change_time(self._stream) != self._native_change):
             raise ValueError('Verify the unchanged prepared audio before playback.')
         if self._prepared_playback is not None:
             self._prepared_playback.ready()

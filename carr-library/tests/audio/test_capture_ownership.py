@@ -12,10 +12,11 @@ import threading
 
 import pytest
 
-from carr_library.audio.cleanup import CleanupOwner, retained_state_lock
+from carr_library.audio.cleanup import CleanupOwner, retained_state_lock, wait_for_cleanup
 from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending, AudioError
 from carr_library.audio import capture_process as process
-from carr_library.audio.windows_job import JobProcess, _Accounting, _ProcessInfo, DWORD, SIZE_T, BOOL
+from carr_library.audio.windows_job import JobProcess
+from carr_library.audio import recording_process, windows_process
 
 
 def execute(code, **options):
@@ -54,8 +55,7 @@ def test_ambient_ffreport_is_removed_without_mutating_selected_environment():
 
 def test_runner_retains_failed_cleanup_and_delivers_quiescence_callback(monkeypatch):
     permitted = threading.Event()
-    target, name = (JobProcess, 'close') if os.name == 'nt' else (process, '_terminate')
-    actual = getattr(target, name)
+    actual = recording_process._stop_owned
     attempts = []
 
     def fail_until_released(child):
@@ -64,7 +64,7 @@ def test_runner_retains_failed_cleanup_and_delivers_quiescence_callback(monkeypa
             raise OSError('injected native cleanup failure')
         actual(child)
 
-    monkeypatch.setattr(target, name, fail_until_released)
+    monkeypatch.setattr(recording_process, '_stop_owned', fail_until_released)
     notified = threading.Event()
     owner = None
     try:
@@ -84,7 +84,7 @@ def test_runner_retains_failed_cleanup_and_delivers_quiescence_callback(monkeypa
     finally:
         permitted.set()
         if owner is not None:
-            owner.close()
+            wait_for_cleanup(error.value)
 
 
 def test_retained_state_lock_releases_only_after_cross_thread_quiescence(tmp_path):
@@ -108,232 +108,6 @@ def test_retained_state_lock_releases_only_after_cross_thread_quiescence(tmp_pat
         pass
 
 
-class Kernel:
-    def __init__(self, failure):
-        self.failure, self.active, self.closed = failure, 1, []
-        self.terminated = False
-
-    def QueryInformationJobObject(self, job, kind, pointer, size, returned):
-        if self.failure == 'query':
-            return 0
-        if kind == 3:
-            header = ctypes.cast(pointer, ctypes.POINTER(DWORD))
-            header[0] = header[1] = 0 if self.terminated else 1
-            if not self.terminated:
-                ctypes.cast(ctypes.addressof(pointer) + 8, ctypes.POINTER(SIZE_T))[0] = 11
-            return 1
-        ctypes.cast(pointer, ctypes.POINTER(_Accounting)).contents.ActiveProcesses = self.active
-        return 1
-
-    def OpenProcess(self, access, inherit, pid):
-        assert (access, inherit, pid) == (0x00101001, False, 11)
-        return 303
-
-    def IsProcessInJob(self, handle, job, result):
-        assert (handle, job) == (303, 202)
-        ctypes.cast(result, ctypes.POINTER(BOOL)).contents.value = 1
-        return 1
-
-    def TerminateProcess(self, handle, code):
-        assert (handle, code) == (303, 1)
-        if self.failure == 'terminate':
-            return 0
-        self.active = 0
-        self.terminated = True
-        return 1
-
-    def WaitForSingleObject(self, handle, timeout):
-        return 0x102 if self.failure == 'wait' or not self.terminated else 0
-
-    def GetExitCodeProcess(self, handle, pointer):
-        if self.failure == 'exit-code':
-            return 0
-        ctypes.cast(pointer, ctypes.POINTER(DWORD)).contents.value = 0
-        return 1
-
-    def CloseHandle(self, handle):
-        if self.failure == {101: 'close-root', 202: 'close-job', 303: 'close-member'}[handle]:
-            return 0
-        self.closed.append(handle)
-        return 1
-
-
-@pytest.mark.parametrize('failure', ['query', 'terminate', 'wait', 'exit-code', 'close-root', 'close-job', 'close-member'])
-def test_failed_native_cleanup_keeps_unconfirmed_job_handle(monkeypatch, failure):
-    monkeypatch.setattr(ctypes, 'WinError', lambda code: OSError('injected Win32 failure'), raising=False)
-    monkeypatch.setattr(ctypes, 'get_last_error', lambda: 5, raising=False)
-    child = JobProcess.__new__(JobProcess)
-    child.args, child.returncode = ['fixture-not-executed'], None
-    child._api, child._process, child._job = Kernel(failure), _ProcessInfo(), 202
-    child._members = {}
-    child._verified_members = set()
-    child._process.hProcess = 101
-    child._cleanup_lock = threading.Lock()
-    with pytest.raises((OSError, subprocess.TimeoutExpired)):
-        child.close()
-    assert child._job == 202 and 202 not in child._api.closed
-    if failure != 'close-job':
-        assert child._process.hProcess == 101
-    child._api.failure = None
-    assert child.close() is True
-    assert child._job is None and child._process.hProcess is None
-    assert child._api.closed.count(101) == 1 and child._api.closed.count(202) == 1
-    assert child.close() is True
-
-
-class DrainKernel:
-    """Model accounting removal before signaling and a last-moment child."""
-    def __init__(self, *, foreign=False):
-        self.listed, self.requested, self.signaled = [11], set(), set()
-        self.foreign, self.events = foreign, []
-
-    def QueryInformationJobObject(self, job, kind, pointer, size, returned):
-        assert job == 202
-        if kind == 3:
-            header = ctypes.cast(pointer, ctypes.POINTER(DWORD))
-            header[0] = header[1] = len(self.listed)
-            values = ctypes.cast(ctypes.addressof(pointer) + 8, ctypes.POINTER(SIZE_T))
-            for index, pid in enumerate(self.listed):
-                values[index] = pid
-        else:
-            # A zero accounting count is intentionally not a wait witness.
-            ctypes.cast(pointer, ctypes.POINTER(_Accounting)).contents.ActiveProcesses = 0
-        return 1
-
-    def OpenProcess(self, access, inherit, pid):
-        assert access == 0x00101001 and inherit is False
-        self.events.append(('open', pid))
-        return {11: 303, 22: 404}[pid]
-
-    def IsProcessInJob(self, handle, job, result):
-        assert job == 202
-        self.events.append(('membership', handle))
-        ctypes.cast(result, ctypes.POINTER(BOOL)).contents.value = not self.foreign
-        return 1
-
-    def TerminateProcess(self, handle, code):
-        assert not self.foreign, 'A recycled unrelated process must never be terminated.'
-        assert ('membership', handle) in self.events
-        self.events.append(('terminate', handle))
-        self.requested.add(handle)
-        self.listed.remove({303: 11, 404: 22}[handle])
-        if handle == 303:
-            # Spawned after the first inventory but before that ancestor stops.
-            self.listed.append(22)
-        return 1
-
-    def WaitForSingleObject(self, handle, timeout):
-        if handle == 101:
-            return 0
-        if handle in self.signaled:
-            return 0
-        if timeout and handle in self.requested:
-            self.signaled.add(handle)
-            self.events.append(('signaled', handle))
-            return 0
-        return 0x102
-
-    def GetExitCodeProcess(self, handle, pointer):
-        ctypes.cast(pointer, ctypes.POINTER(DWORD)).contents.value = 0
-        return 1
-
-    def CloseHandle(self, handle):
-        if handle in (303, 404):
-            if self.foreign:
-                self.listed.clear()
-            else:
-                assert handle in self.signaled, 'Accounting cannot authorize releasing a live identity.'
-        if handle == 202:
-            assert not self.listed
-            if not self.foreign:
-                assert self.signaled == {303, 404}
-        self.events.append(('close', handle))
-        return 1
-
-
-def _drain_subject(kernel):
-    child = JobProcess.__new__(JobProcess)
-    child.args, child.returncode = ['synthetic native API model'], None
-    child._api, child._process, child._job = kernel, _ProcessInfo(), 202
-    child._process.hProcess = 101
-    child._members, child._cleanup_lock = {}, threading.Lock()
-    child._verified_members = set()
-    return child
-
-
-def test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child():
-    kernel = DrainKernel()
-    child = _drain_subject(kernel)
-    assert child.close() is True
-    assert kernel.events.index(('signaled', 303)) < kernel.events.index(('close', 303))
-    assert kernel.events.index(('signaled', 404)) < kernel.events.index(('close', 202))
-    assert child._members == {} and child._job is None
-
-
-def test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job():
-    kernel = DrainKernel(foreign=True)
-    child = _drain_subject(kernel)
-    assert child.close() is True
-    assert ('membership', 303) in kernel.events
-    assert ('close', 303) in kernel.events
-    assert not any(event[0] == 'terminate' for event in kernel.events)
-
-
-@pytest.mark.parametrize('wait_result', ('signaled', 'timeout', 'failed'))
-def test_exit_racing_termination_still_requires_a_bounded_signaled_handle(monkeypatch, wait_result):
-    monkeypatch.setattr(ctypes, 'WinError', lambda code: OSError('native exit race'), raising=False)
-    monkeypatch.setattr(ctypes, 'get_last_error', lambda: 5, raising=False)
-
-    class ExitRace(DrainKernel):
-        result = wait_result
-
-        def TerminateProcess(self, handle, code):
-            if handle not in self.requested:
-                super().TerminateProcess(handle, code)
-            # The observed Windows race: final I/O is still settling, so the
-            # process is not signaled yet and a second termination returns5.
-            return 0
-
-        def WaitForSingleObject(self, handle, timeout):
-            if handle in self.requested and timeout:
-                assert 0 < timeout <= 5000
-                if self.result == 'timeout':
-                    return 0x102
-                if self.result == 'failed':
-                    return 0xffffffff
-            return super().WaitForSingleObject(handle, timeout)
-
-    kernel = ExitRace()
-    child = _drain_subject(kernel)
-    if wait_result != 'signaled':
-        with pytest.raises(subprocess.TimeoutExpired if wait_result == 'timeout' else OSError):
-            child.close()
-        assert child._members == {11: 303} and child._verified_members == {11}
-        assert child._job == 202 and ('close', 303) not in kernel.events
-        kernel.result = 'signaled'
-    assert child.close() is True
-    assert kernel.signaled == {303, 404} and child._members == {}
-    assert kernel.events.index(('signaled', 303)) < kernel.events.index(('close', 303))
-    assert kernel.events.index(('signaled', 404)) < kernel.events.index(('close', 202))
-
-
-def test_owned_handle_survives_accounting_removal_and_a_timed_out_wait(monkeypatch):
-    monkeypatch.setattr(ctypes, 'WinError', lambda code: OSError('injected native failure'), raising=False)
-    monkeypatch.setattr(ctypes, 'get_last_error', lambda: 5, raising=False)
-    kernel = Kernel('wait')
-    child = _drain_subject(kernel)
-    with pytest.raises(subprocess.TimeoutExpired):
-        child.close()
-    assert kernel.active == 0 and child._members == {11: 303}
-    assert child._verified_members == {11} and 303 not in kernel.closed
-    # The native membership/accounting entry is gone; it must not invalidate
-    # the already-verified retained process identity or bypass its final wait.
-    kernel.IsProcessInJob = lambda *args: pytest.fail('Owned identity must remain bound to its retained handle.')
-    kernel.failure = None
-    assert child.close() is True
-    assert child._members == {} and child._verified_members == set()
-    assert kernel.closed.count(303) == 1
-
 
 def test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks():
     owner = CleanupOwner(lambda: True)
@@ -347,20 +121,20 @@ def test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks():
 @pytest.mark.parametrize('boundary', ['construct', 'start'])
 def test_reader_thread_admission_failure_still_reaps_actual_child(monkeypatch, boundary):
     children = []
-    popen = process.subprocess.Popen
-    thread = process.threading.Thread
+    launch_owned = recording_process._start_process
+    thread = recording_process.threading.Thread
 
     def launch(*args, **kwargs):
-        child = popen(*args, **kwargs)
+        child = launch_owned(*args, **kwargs)
         children.append(child)
         return child
 
     def fail(*args, **kwargs):
         raise RuntimeError('injected reader thread admission failure')
 
-    monkeypatch.setattr(process.subprocess, 'Popen', launch)
+    monkeypatch.setattr(recording_process, '_start_process', launch)
     if boundary == 'construct':
-        monkeypatch.setattr(process.threading, 'Thread', fail)
+        monkeypatch.setattr(recording_process.threading, 'Thread', fail)
     else:
         monkeypatch.setattr(thread, 'start', fail)
     with pytest.raises(RuntimeError, match='reader thread admission'):
@@ -467,3 +241,148 @@ def test_shared_owner_never_combines_interactive_and_file_input(tmp_path):
     with path.open('rb') as stream:
         with pytest.raises(ValueError, match='one explicit stdin'):
             JobProcess([str(Path(sys.executable).resolve())], stdin_pipe=True, stdin_file=stream)
+
+
+class _NativeCall:
+    """ctypes-compatible callable without a second process implementation."""
+    def __init__(self, callback):
+        self.callback = callback
+
+    def __call__(self, *args):
+        return self.callback(*args)
+
+
+class _RetainedJobKernel:
+    """Model only the current private job handle and its accounting query."""
+    def __init__(self, failure=None, counts=(0,)):
+        self.failure = failure
+        self.counts = list(counts)
+        self.active = 0
+        self.events = []
+        self.forbidden_calls = []
+        self.wait_timeouts = []
+        self.leader_closed = False
+        self.owner = None
+        self.TerminateJobObject = _NativeCall(self.terminate)
+        self.QueryInformationJobObject = _NativeCall(self.query)
+        self.CloseHandle = _NativeCall(self.close_job)
+
+    def __getattr__(self, name):
+        if name in ('OpenProcess', 'IsProcessInJob', 'TerminateProcess'):
+            self.forbidden_calls.append(name)
+            pytest.fail('Cleanup must retain its existing job, never discover or kill a PID.')
+        raise AttributeError(name)
+
+    def terminate(self, handle, exit_code):
+        assert self.owner._carr_job.handle == handle == 202 and exit_code == 1
+        self.events.append('terminate')
+        return int(self.failure != 'terminate')
+
+    def wait(self, *, timeout):
+        assert 0 <= timeout <= 5
+        self.wait_timeouts.append(timeout)
+        self.events.append('wait')
+        if self.failure == 'wait-timeout':
+            raise subprocess.TimeoutExpired(self.owner.args, timeout)
+        if self.failure == 'wait-error':
+            raise OSError('injected retained-owner wait refusal')
+        self.owner.returncode = 0
+        return 0
+
+    def close_leader(self):
+        if self.leader_closed:
+            return
+        self.events.append('close-leader')
+        if self.failure == 'close-leader':
+            raise OSError('injected retained-owner close refusal')
+        assert self.owner.returncode == 0
+        self.leader_closed = True
+
+    def query(self, handle, kind, pointer, size, returned):
+        assert self.owner._carr_job.handle == handle == 202
+        assert kind == 1 and size == ctypes.sizeof(windows_process._Accounting)
+        assert returned is None and self.leader_closed
+        if self.counts:
+            self.active = self.counts.pop(0)
+        self.events.append(('accounting', self.active))
+        ctypes.cast(pointer, ctypes.POINTER(
+            windows_process._Accounting)).contents.active_processes = self.active
+        return 1
+
+    def close_job(self, handle):
+        assert self.owner._carr_job.handle == handle == 202
+        assert self.leader_closed and self.active == 0
+        self.events.append('close-job')
+        return 1
+
+
+def _current_owner(failure=None, *, counts=(0,)):
+    import io
+    import types
+    child = object.__new__(JobProcess)
+    child._child_created = False  # Synthetic API model, never a Popen launch.
+    child.args, child.returncode = ['synthetic retained job; not executed'], None
+    child._cleanup_lock = threading.Lock()
+    child._carr_family_quiescent = False
+    child.stdin, child.stdout, child.stderr = io.BytesIO(), io.BytesIO(), io.BytesIO()
+    kernel = _RetainedJobKernel(failure, counts)
+    kernel.owner = child
+    child._carr_job = types.SimpleNamespace(handle=202, api=types.SimpleNamespace(
+        kernel=kernel, error=lambda: OSError('injected retained-owner native refusal')))
+    child._handle = types.SimpleNamespace(Close=kernel.close_leader)
+    child.wait = kernel.wait
+    return child, kernel
+
+
+@pytest.mark.parametrize('failure', [
+    'terminate', 'wait-timeout', 'wait-error', 'close-leader',
+])
+def test_current_owner_failure_retains_job_and_pipes_until_explicit_retry(failure):
+    child, kernel = _current_owner(failure)
+    with pytest.raises(subprocess.TimeoutExpired if failure == 'wait-timeout' else OSError):
+        child.close()
+    assert child._carr_job.handle == 202 and not child._carr_family_quiescent
+    assert not any(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
+    assert 'close-job' not in kernel.events
+    assert not any(isinstance(event, tuple) for event in kernel.events)
+    kernel.failure = None
+    assert child.close() is True and child._carr_job.handle is None
+    assert child._carr_family_quiescent and kernel.leader_closed
+    assert all(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
+    settled_events = list(kernel.events)
+    assert child.close() is True and kernel.events == settled_events
+    assert kernel.events.count('close-job') == 1 and kernel.forbidden_calls == []
+
+
+def test_current_owner_observes_late_descendants_without_pid_discovery():
+    child, kernel = _current_owner(counts=(1, 2, 0))
+    assert child.close() is True
+    assert kernel.events == [
+        'terminate', 'wait', 'close-leader',
+        ('accounting', 1), ('accounting', 2), ('accounting', 0), 'close-job',
+    ]
+    assert kernel.forbidden_calls == [] and child._carr_job.handle is None
+    assert all(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
+
+
+def test_current_owner_accounting_timeout_retains_exact_job_for_retry(monkeypatch):
+    import time
+    clock = [0.0]
+
+    def now():
+        clock[0] += .01
+        return clock[0]
+
+    monkeypatch.setattr(time, 'monotonic', now)
+    monkeypatch.setattr(time, 'sleep', lambda seconds: None)
+    child, kernel = _current_owner(counts=(1,))
+    with pytest.raises(subprocess.TimeoutExpired):
+        windows_process.settle_job(child, timeout=.05)
+    assert kernel.leader_closed and child._carr_job.handle == 202
+    assert not child._carr_family_quiescent and 'close-job' not in kernel.events
+    assert not any(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
+    assert 1 <= sum(isinstance(event, tuple) for event in kernel.events) <= 5
+    kernel.counts = [0]
+    assert child.close() is True and child._carr_job.handle is None
+    assert kernel.events.count('close-job') == 1 and kernel.forbidden_calls == []
+    assert all(stream.closed for stream in (child.stdin, child.stdout, child.stderr))

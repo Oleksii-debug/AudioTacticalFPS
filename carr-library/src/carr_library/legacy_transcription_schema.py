@@ -49,8 +49,8 @@ def is_cache_directory(name):
 
 
 def is_cache_file(name):
-    """Recognize the exact optional current/history cache subtree (canonical PR196)."""
-    match = WORKER.fullmatch(name)
+    """Exact optional cache subtree of the canonical current/history worker."""
+    match = WORKER.fullmatch(name) if isinstance(name, str) else None
     return bool(match and CACHE.fullmatch(match[3]))
 
 
@@ -538,3 +538,17 @@ def validate_collection(entries, records):
             checkpoint = records[name]
             for kind, suffix in (('text', '.txt'), ('meta', '.json')):
                 exact(name[:-len('.cache.json')] + suffix, checkpoint[kind])
+
+
+def canonical_path(name):
+    """Recognize only this historical producer, not sibling scoped ASR jobs."""
+    return isinstance(name, str) and name.startswith((PREFIX + 'profiles/', PREFIX + 'jobs/'))
+
+
+def namespace_family(name):
+    """Disjoint direct children shared with the retained workspace ASR family."""
+    if name in ('profiles', 'jobs'):
+        return 'canonical'
+    if name in ('engine.json', '.engine.lock') or re.fullmatch('[a-f0-9]{64}', name):
+        return 'scoped'
+    return None

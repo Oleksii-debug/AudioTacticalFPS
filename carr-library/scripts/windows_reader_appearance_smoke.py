@@ -9,6 +9,7 @@ from argparse import ArgumentParser
 from hashlib import sha256
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -21,9 +22,10 @@ def run_native():
     runtime = activate_bundled_runtime()
     import wx
     from carr_library.application import LibraryApp
-    from carr_library.reader import appearance
+    from carr_library.reader import appearance, pacing
     from carr_library.reader.narration import NarrationStore, encode_project, new_project
-    from carr_library.ui import reader_appearance, paced_reading
+    from carr_library.ui import reader_appearance, paced_reading, live_reading, narration_editor
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
     from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets
     from carr_library.ui.narration_editor import open_narration_editor
 
@@ -44,9 +46,14 @@ def run_native():
     loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(loop)
     check('actual Windows wx controls', wx.Platform == '__WXMSW__')
-    for module in (appearance, reader_appearance, paced_reading):
+    check('isolated native process', bool(sys.flags.isolated) and sys.platform == 'win32')
+    module_origins = {}
+    for module in (appearance, pacing, reader_appearance, paced_reading, live_reading, narration_editor):
+        path = Path(module.__file__).resolve()
         check('installed source ' + module.__name__,
-              'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
+              path.is_relative_to(Path(sys.prefix).resolve())
+              and 'site-packages' in [part.casefold() for part in path.parts])
+        module_origins[module.__name__] = {'path': str(path), 'sha256': sha256(path.read_bytes()).hexdigest()}
     frame = wx.Frame(None, title='Installed reader appearance acceptance')
     frame.Show()
     app.SetTopWindow(frame)
@@ -210,7 +217,12 @@ def run_native():
                 return
             if phase == 'live':
                 live = state['live']
-                check('existing playback controls unchanged', len(live.controls) == 10)
+                check('existing playback and assistant controls retained', set(live.controls) == {
+                    'voices', 'read', 'prepare', 'play', 'pause', 'stop', 'seek',
+                    'resume', 'where', 'assistant', 'close'})
+                check('independent playback controls retained',
+                      live.playback_tempo.GetValue() == '1' and live.playback_pitch.GetValue() == '0'
+                      and live.playback_reset.GetName() == 'Reset independent playback controls to original synthesized PCM')
                 check('saved appearance applies to the live source reader',
                       live.appearance.snapshot.preferences.zoom_percent == 175
                       and live.text.GetValue().replace('\r\n', '\n') == source.replace('\r\n', '\n'))
@@ -292,6 +304,16 @@ def run_native():
             check('native appearance flow settled', state['phase'] == 'done' and not failures)
             check('original text file remained byte-identical', source_path.read_bytes() == original_bytes)
             check('no synthesized audio session was created', live.session is None and live.future is None)
+            retained = (root / appearance.FILENAME).read_bytes()
+            backup = base / 'complete-backup'
+            manifest = create_backup(library, backup)
+            verify_backup(backup, manifest)
+            restored = restore_backup(backup, base / 'restored-library', manifest)
+            check('actual complete backup retains exact appearance bytes',
+                  (restored / appearance.FILENAME).read_bytes() == retained)
+            check('restored appearance is passive without a native lock',
+                  not (restored / appearance.FILENAME).with_name(appearance.LOCK_NAME).exists()
+                  and appearance.load_appearance(restored).preferences == appearance.ReaderAppearancePreferences())
     finally:
         wx.FontDialog, wx.ColourDialog = native_font, native_colour
         for timer in timers:
@@ -301,7 +323,12 @@ def run_native():
         if runtime is not None:
             runtime.close()
         done.set()
-    print(json.dumps({'status': 'PASS', 'checks': len(checks), 'high_contrast': contrast,
+    print(json.dumps({'status': 'PASS', 'checks': checks, 'check_count': len(checks),
+                      'high_contrast': contrast, 'platform': sys.platform, 'isolated': bool(sys.flags.isolated),
+                      'real_native_dialog': True, 'actual_timer': True, 'actual_preferences': True,
+                      'actual_backup_restore': True, 'module_origins': module_origins,
+                      'source_sha256': sha256(original_bytes).hexdigest(),
+                      'project_sha256': sha256(original_project).hexdigest(),
                       'os_picker_interaction': 'NOT_RUN', 'nvda': 'NOT_RUN',
                       'speech_or_audio': 'NOT_RUN'}, sort_keys=True))
     return 0

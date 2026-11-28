@@ -1,210 +1,229 @@
-"""Installed Windows native backup commands over synthetic local libraries.
+"""Actual installed Windows snapshot controls and complete local round trip.
 
-The actual command, action/hash/name dialogs, shared worker and readable result
-are exercised. System folder selections are supplied as explicit fixture paths.
-This is not manual NVDA, removable-media or power-loss qualification.
+Exercises native widgets and bound handlers with a real DesktopFrame worker.
+The controlled folder fields use synthetic temporary data. File-picker
+interaction, manual keyboard operation and NVDA are not claimed.
 """
-import argparse
 from hashlib import sha256
-import importlib
 import json
+import os
 from pathlib import Path
-import re
-import sys
 from tempfile import TemporaryDirectory
+from threading import get_ident
 from time import monotonic
-from unittest.mock import patch
+import traceback
 
 
-def run_native(argv=None):
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[1] / 'src')
-    parser.add_argument('--native', action='store_true')
-    args = parser.parse_args(argv)
-    if not args.native or sys.platform != 'win32':
-        raise RuntimeError('The native incremental backup gate requires actual Windows.')
+def main():
+    if os.name != 'nt':
+        print(json.dumps({'status': 'NOT_RUN', 'reason': 'Windows is required.', 'nvda': 'NOT_RUN'}))
+        return 77
     import wx
-    modules = (
-        'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',
-        'carr_library.sync.vault', 'carr_library.file_publication',
-        'carr_library.ui.incremental_backup_dialog',
-    )
-    origins = {}
-    for name in modules:
-        module = importlib.import_module(name)
-        installed = Path(module.__file__).resolve()
-        expected = args.source_root / Path(*name.split('.')).with_suffix('.py')
-        if installed.is_relative_to(args.source_root.resolve()) or not installed.is_relative_to(Path(sys.prefix).resolve()):
-            raise AssertionError('Native backup probe must import the installed wheel: ' + name)
-        checksum = sha256(installed.read_bytes()).hexdigest()
-        assert checksum == sha256(expected.read_bytes()).hexdigest(), 'Installed source differs: ' + name
-        origins[name] = checksum
-    from carr_library.application import LibraryApp
-    from carr_library.progress import ProgressPreferences, save_preferences
-    from carr_library.ui.desktop_app import DesktopFrame
-    from carr_library.ui import incremental_backup_dialog as ui
-    from carr_library.library_backup import verify_backup
-
-    app = wx.App(False)
-    result = {'status': 'NOT_RUN', 'checks': [], 'origins': origins, 'manual_nvda': 'NOT_RUN',
-              'physical_media': 'NOT_RUN', 'power_loss': 'NOT_RUN',
-              'folder_picker': 'fixture selection; system picker not automated'}
-    with TemporaryDirectory(prefix='carr-native-incremental-') as folder:
-        root = Path(folder)
-        library = LibraryApp(root / 'library')
-        workspace = library.create_workspace('Native incremental backup')
-        library.add_text(workspace, 'Перший оригінал', 'Railway original: Україна.')
-        save_preferences(library.root, ProgressPreferences(muted=True))
-        frame = DesktopFrame(library)
-        frame.Show()
-        app.Yield()
-        try:
-            items = [item for index in range(frame.menu_bar.GetMenuCount())
-                     for item in frame.menu_bar.GetMenu(index).GetMenuItems()]
-            item = next(item for item in items if item.GetItemLabel().replace('&', '').startswith(
-                'Incremental backup repository'))
-            assert frame.keyboard_commands.registry.get(ui.COMMAND_ID).command_id == ui.COMMAND_ID
-
-            def descendants(parent):
-                for child in parent.GetChildren():
-                    yield child
-                    yield from descendants(child)
-
-            def click(button):
-                assert button is not None and button.IsEnabled()
-                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-                event.SetEventObject(button)
-                assert button.GetEventHandler().ProcessEvent(event)
-
-            def wait_for(predicate, message):
-                deadline = monotonic() + 60
-                while not predicate():
-                    if monotonic() >= deadline:
-                        raise TimeoutError(message)
-                    app.Yield()
-                    wx.MilliSleep(10)
-
-            def command(action, folders=(), texts=(), *, cancel_action=False):
-                paths, values = list(folders), list(texts)
-                completed, errors, output, timers = [], [], [], []
-                seen_action, seen_texts = [], []
-                deadline = monotonic() + 60
-                def visit():
-                    try:
-                        if monotonic() >= deadline:
-                            raise TimeoutError('Incremental native command did not complete.')
-                        dialogs = [window for window in wx.GetTopLevelWindows()
-                                   if isinstance(window, wx.Dialog) and window.IsShown()
-                                   and window.GetParent() is frame]
-                        if dialogs:
-                            dialog = dialogs[-1]
-                            if isinstance(dialog, wx.SingleChoiceDialog):
-                                if not seen_action:
-                                    seen_action.append(True)
-                                    assert dialog.GetName() == 'Incremental backup action'
-                                    if cancel_action:
-                                        click(dialog.FindWindowById(wx.ID_CANCEL))
-                                        completed.append(True)
-                                    else:
-                                        dialog.SetSelection(action)
-                                        click(dialog.FindWindowById(wx.ID_OK))
-                            elif isinstance(dialog, wx.TextEntryDialog):
-                                if dialog.GetId() not in seen_texts:
-                                    seen_texts.append(dialog.GetId())
-                                    assert values, 'Unexpected native text prompt'
-                                    value = values.pop(0)
-                                    if value is None:
-                                        click(dialog.FindWindowById(wx.ID_CANCEL))
-                                        completed.append(True)
-                                    else:
-                                        dialog.SetValue(value)
-                                        click(dialog.FindWindowById(wx.ID_OK))
-                            elif dialog.GetTitle() == 'Incremental backup result':
-                                readers = [control for control in descendants(dialog)
-                                           if isinstance(control, wx.TextCtrl)
-                                           and control.GetName() == 'Incremental backup result']
-                                assert len(readers) == 1 and not readers[0].IsEditable()
-                                assert wx.Window.FindFocus() is readers[0], 'Native result is not focused for reading'
-                                output.append(readers[0].GetValue())
-                                click(dialog.FindWindowById(wx.ID_CANCEL))
-                                completed.append(True)
-                        if not completed:
-                            timers.append(wx.CallLater(25, visit))
-                    except BaseException as exc:
-                        errors.append(exc)
-                        completed.append(False)
-                        frame.cancel_event.set()
-                        for dialog in wx.GetTopLevelWindows():
-                            if isinstance(dialog, wx.Dialog) and dialog.IsShown() and dialog.IsModal():
-                                dialog.EndModal(wx.ID_CANCEL)
-                def selected_folder(parent, title):
-                    assert parent is frame and paths, 'Unexpected folder selection'
-                    return paths.pop(0)
-                with patch.object(ui, '_directory', side_effect=selected_folder):
-                    timers.append(wx.CallLater(25, visit))
-                    event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
-                    event.SetEventObject(frame)
-                    try:
-                        assert frame.GetEventHandler().ProcessEvent(event)
-                        wait_for(lambda: bool(completed), 'Native backup modal did not finish')
-                        wait_for(lambda: not frame.working, 'Native backup worker did not finish')
-                    finally:
-                        for timer in timers:
-                            timer.Stop()
-                if errors:
-                    raise errors[0]
-                assert completed == [True] and not paths and not values
-                return output[0] if output else None
-
-            repository = root / 'Знімки'
-            assert command(0, [root], ['Знімки']).startswith('Local backup repository created')
-            first_text = command(1, [repository], [''])
-            first = re.search(r'Snapshot SHA256: ([0-9a-f]{64})', first_text).group(1)
-            library.add_text(workspace, 'Другий оригінал', 'Railway second native revision.')
-            second_text = command(1, [repository], [first])
-            second = re.search(r'Snapshot SHA256: ([0-9a-f]{64})', second_text).group(1)
-            assert first != second and 'Reused chunks:' in second_text
-            assert 'were verified' in command(3, [repository], [second])
-            listing = command(2, [repository])
-            assert first in listing and second in listing and 'not a verification' in listing
-            command(4, [repository, root], [second, 'ordinary-full'])
-            manifest = sha256((root / 'ordinary-full/manifest.json').read_bytes()).hexdigest()
-            assert verify_backup(root / 'ordinary-full', manifest)['version'] in (1, 2, 3, 4, 5)
-            command(5, [repository, root], [second, 'restored'])
-            recovered = LibraryApp(root / 'restored')
-            assert len(recovered.search(workspace, 'Railway')) == 2
-            assert frame.library is library, 'Backup restoration silently switched the active library'
-            before = (repository / 'head.json').read_bytes()
-            assert command(0, cancel_action=True) is None
-            assert command(3, [repository], [None]) is None
-            assert (repository / 'head.json').read_bytes() == before
-            result['checks'] += [
-                'shared command registry and real native menu dispatch',
-                'actual action and checksum/name dialogs; readable result focus',
-                'two canonical snapshots with reused chunks and explicit parent token',
-                'native complete verification, ordinary full export and new-root restore',
-                'actual original quotations survive restored data',
-                'native action/hash cancellation has no new publication',
-                'restoration leaves the existing library active',
-            ]
-        finally:
-            frame.cancel_event.set()
-            if frame.working:
-                wait_for(lambda: not frame.working, 'Closing native backup worker')
-            frame.Close()
-            app.Yield()
-    result['status'] = 'PASS'
-    sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
-
-def main(argv=None):
     from carr_library.native_runtime import activate_bundled_runtime
-    handle = activate_bundled_runtime()
-    try:
-        return run_native(argv)
-    finally:
-        if handle is not None:
-            handle.close()
+    activate_bundled_runtime()
+    from carr_library.application import LibraryApp
+    from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.incremental_backup import build_snapshot_dialog
+
+    checks, failures, timers, receipts = [], [], [], {}
+    gui = wx.App(False)
+    main_thread = get_ident()
+    worker_threads = []
+    state = {'phase': 'initial', 'active': True, 'dialog': None}
+    deadline = monotonic() + 100
+    simulator = wx.UIActionSimulator()
+
+    def check(label, condition):
+        if not condition:
+            raise AssertionError(label)
+        checks.append(label)
+        print('PASS:', label, flush=True)
+
+    def press(button):
+        if not isinstance(button, wx.Button) or not button.IsEnabled():
+            raise AssertionError('Expected an enabled native snapshot action.')
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        event.SetEventObject(button)
+        if not button.GetEventHandler().ProcessEvent(event):
+            raise AssertionError('The actual native snapshot handler did not run.')
+
+    with TemporaryDirectory(prefix='carr-native-snapshots-') as temporary:
+        root = Path(temporary).resolve(strict=True)
+        app = LibraryApp(root / 'library')
+        workspace = app.create_workspace('Synthetic native snapshot library')
+        app.add_text(workspace, 'Native original', 'Точна native snapshot quotation.\r\nSecond line.')
+        original_files = {p.name: sha256(p.read_bytes()).hexdigest() for p in app.assets_dir.iterdir()}
+        frame = DesktopFrame(app)
+        frame.Show()
+        gui.SetTopWindow(frame)
+        executor = frame.executor
+
+        class ObservedExecutor:
+            def submit(self, function, *args, **kwargs):
+                def execute():
+                    worker_threads.append(get_ident())
+                    return function(*args, **kwargs)
+                return executor.submit(execute)
+            def shutdown(self, *args, **kwargs):
+                return executor.shutdown(*args, **kwargs)
+
+        frame.executor = ObservedExecutor()
+        dialog = build_snapshot_dialog(frame)
+        state['dialog'] = dialog
+        actual_ready = dialog.ready
+
+        def ready(action, result):
+            receipts[action] = result
+            actual_ready(action, result)
+
+        dialog.ready = ready
+        dialog.repository.SetValue(str(root / 'snapshots'))
+        dialog.destination.SetValue(str(root / 'restored'))
+        dialog.Show()
+        dialog.Raise()
+
+        def schedule():
+            timers.append(wx.CallLater(25, poll))
+
+        def stop():
+            state['active'] = False
+            dialog.alive = False
+            dialog.Destroy()
+            frame.Close()
+            gui.ExitMainLoop()
+
+        def poll():
+            if not state['active']:
+                return
+            try:
+                if monotonic() >= deadline:
+                    raise TimeoutError('Native snapshot sequence exceeded its deadline.')
+                phase = state['phase']
+                if phase == 'initial':
+                    check('three named native snapshot input controls',
+                          all(isinstance(field, wx.TextCtrl) and field.GetName() for field in dialog.fields)
+                          and len(dialog.fields) == 3)
+                    check('four named native snapshot action buttons',
+                          len(dialog.actions) == 4 and all(isinstance(button, wx.Button) and button.GetName()
+                                                         for button in dialog.actions.values()))
+                    check('native snapshot result is read only and named',
+                          isinstance(dialog.status, wx.TextCtrl) and not dialog.status.IsEditable()
+                          and dialog.status.GetName() == 'Snapshot operation result and checksum')
+                    dialog.repository.SetFocus()
+                    state['phase'] = 'repository-focus'
+                elif phase == 'repository-focus':
+                    if wx.Window.FindFocus() != dialog.repository:
+                        schedule()
+                        return
+                    check('native focus reaches snapshot repository', True)
+                    simulator.KeyDown(wx.WXK_TAB)
+                    simulator.KeyUp(wx.WXK_TAB)
+                    state['phase'] = 'checksum-focus'
+                elif phase == 'checksum-focus':
+                    if wx.Window.FindFocus() != dialog.checksum:
+                        schedule()
+                        return
+                    check('real Tab moves to the separately retained checksum', True)
+                    press(dialog.actions['create'])
+                    check('snapshot capture disables conflicting controls and keeps Close',
+                          dialog.pending and frame.working and dialog.close.IsEnabled()
+                          and all(not control.IsEnabled() for control in (*dialog.fields, *dialog.actions.values())))
+                    state['phase'] = 'created'
+                elif phase == 'created':
+                    if dialog.pending or frame.working:
+                        schedule()
+                        return
+                    created = receipts.get('create')
+                    check('actual background worker returns complete snapshot receipt',
+                          created is not None and created.status == 'complete'
+                          and created.snapshot.file_count >= 2 and created.new_objects > 0
+                          and worker_threads and all(thread != main_thread for thread in worker_threads))
+                    check('created checksum is readable and result receives native focus',
+                          dialog.checksum.GetValue() == created.snapshot.snapshot_sha256
+                          and created.snapshot.snapshot_sha256 in dialog.status.GetValue()
+                          and wx.Window.FindFocus() == dialog.status)
+                    press(dialog.actions['verify'])
+                    state['phase'] = 'verified'
+                elif phase == 'verified':
+                    if dialog.pending or frame.working:
+                        schedule()
+                        return
+                    check('actual typed full snapshot verification succeeds',
+                          receipts.get('verify') == receipts['create'].snapshot
+                          and 'Complete snapshot verified:' in dialog.status.GetValue())
+                    press(dialog.actions['restore'])
+                    state['phase'] = 'restored'
+                elif phase == 'restored':
+                    if dialog.pending or frame.working:
+                        schedule()
+                        return
+                    result = receipts.get('restore')
+                    check('actual restore returns a fresh complete library',
+                          result is not None and result.status == 'complete'
+                          and result.path == root / 'restored'
+                          and not (result.path / '.restore-incomplete').exists())
+                    restored = LibraryApp(result.path)
+                    hit, = restored.search(workspace, 'Точна')
+                    check('restored quotation and original bytes equal the source',
+                          restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Точна'
+                          and {p.name: sha256(p.read_bytes()).hexdigest() for p in restored.assets_dir.iterdir()}
+                          == original_files
+                          and {p.name: sha256(p.read_bytes()).hexdigest() for p in app.assets_dir.iterdir()}
+                          == original_files)
+                    press(dialog.actions['create'])
+                    state['phase'] = 'reused'
+                elif phase == 'reused':
+                    if dialog.pending or frame.working:
+                        schedule()
+                        return
+                    second = receipts['create']
+                    check('second actual snapshot reuses verified stored bytes',
+                          second.reused_files > 0 and second.reused_bytes > 0
+                          and second.cleanup_warning is None)
+                    press(dialog.actions['list'])
+                    state['phase'] = 'listed'
+                elif phase == 'listed':
+                    if dialog.pending or frame.working:
+                        schedule()
+                        return
+                    check('native history explicitly distinguishes metadata from full verification',
+                          len(receipts.get('list', ())) == 2
+                          and dialog.status.GetValue().startswith('Snapshot metadata only;')
+                          and wx.Window.FindFocus() == dialog.status)
+                    check('finished controls are enabled and remain cancellable',
+                          all(control.IsEnabled() for control in (*dialog.fields, *dialog.actions.values()))
+                          and dialog.close.IsEnabled() and not frame.working)
+                    stop()
+                    return
+            except BaseException:
+                failures.append(traceback.format_exc())
+                frame.cancel_event.set()
+                stop()
+                return
+            schedule()
+
+        schedule()
+        try:
+            gui.MainLoop()
+        finally:
+            state['active'] = False
+            for timer in timers:
+                timer.Stop()
+            executor.shutdown(wait=True, cancel_futures=True)
+        report = {'status': 'FAIL' if failures else 'PASS', 'checks': checks,
+                  'native_controls': 'PASS' if not failures else 'FAIL',
+                  'real_keyboard_tab': 'PASS' if not failures else 'FAIL',
+                  'actual_background_roundtrip': 'PASS' if not failures else 'FAIL',
+                  'native_file_pickers': 'NOT_RUN', 'manual_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
+                  'failures': failures}
+        if not failures:
+            report['snapshot_sha256'] = receipts['create'].snapshot.snapshot_sha256
+            report['restored_snapshot_sha256'] = receipts['restore'].snapshot.snapshot_sha256
+            report['new_bytes'] = receipts['create'].new_bytes
+            report['reused_bytes'] = receipts['create'].reused_bytes
+        print(json.dumps(report, ensure_ascii=False, sort_keys=True), flush=True)
+        return 1 if failures else 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

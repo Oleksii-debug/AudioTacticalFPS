@@ -7,7 +7,7 @@ import re
 import sys
 
 
-def main(arguments=None):
+def main(arguments=None, *, trust_controller=None):
     parser = argparse.ArgumentParser(prog='carr_library import-large',
         description='Preserve one large original and use the current bounded isolated TXT/PDF pipeline.')
     parser.add_argument('--data-dir', type=Path, required=True)
@@ -41,7 +41,8 @@ def main(arguments=None):
     from .ingest.source_profiles import LargeTextProfile, PdfProfile
     from .ingest.worker import prepare_request, load_request, run_request
     try:
-        app = open_existing_library(args.data_dir)
+        app = open_existing_library(args.data_dir,
+            **({'trust_controller': trust_controller} if trust_controller is not None else {}))
         with app.read(args.workspace):
             if args.resume_request is not None:
                 record = load_request(app.root, args.resume_request)

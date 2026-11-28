@@ -1,5 +1,7 @@
 # Shared current source capture for books and translation
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This module adapts the accepted PR152 `assistant/translation_source.py` and
 `speech/source.py` behavior into `reader/book_source.py`. It calls the current
 ReadingDesk and reuses the current exact `legacy_reading.validate_anchor`

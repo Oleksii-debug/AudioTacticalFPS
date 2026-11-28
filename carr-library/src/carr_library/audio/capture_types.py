@@ -7,49 +7,12 @@ the runtime can validate, rather than accepting arbitrary vendor arguments.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import math
+from .jobs import RenderCancelled as AudioCancelled
+from .engines import EngineUnavailable as AudioUnavailable
+from .cleanup import AudioCleanupPending
+from .recording_process import finite, integer
 
-
-class AudioError(RuntimeError):
-    """A local audio operation failed without publishing an output."""
-
-
-class AudioCancelled(AudioError):
-    """An operation was cancelled; previous completed outputs are preserved."""
-
-
-class AudioCleanupPending(AudioError):
-    """A child is still owned; retain admission until cleanup_owner is quiescent."""
-
-    def __init__(self, message, *, cleanup_owner):
-        super().__init__(message)
-        self.cleanup_owner = cleanup_owner
-
-
-class AudioUnavailable(AudioError):
-    """An optional installed engine or verified capability is unavailable."""
-
-
-def finite(value, label, minimum=None, maximum=None):
-    if type(value) not in (int, float):
-        raise ValueError(f'{label} must be a finite number.')
-    try:
-        value = float(value)
-    except (ValueError, OverflowError):
-        raise ValueError(f'{label} must be a finite number.') from None
-    if not math.isfinite(value):
-        raise ValueError(f'{label} must be a finite number.')
-    if minimum is not None and value < minimum:
-        raise ValueError(f'{label} must be at least {minimum}.')
-    if maximum is not None and value > maximum:
-        raise ValueError(f'{label} must be at most {maximum}.')
-    return float(value)
-
-
-def integer(value, label, minimum, maximum):
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise ValueError(f'{label} must be an integer from {minimum} to {maximum}.')
-    return value
+AudioError = RuntimeError
 
 
 @dataclass(frozen=True)

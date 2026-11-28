@@ -6,9 +6,11 @@ The build uses packaging for wheel/requirement validation; installation uses pip
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -109,37 +111,27 @@ def verify_application_source(wheel, source_commit):
 
 
 def verify_native_launcher(directory, source_commit, *, receipt_name="build-evidence.json"):
-    """Bind a private candidate's PE and build receipt to committed C sources.
-
-    This verifies the source and build inventory, not Authenticode signatures or
-    Windows/NVDA execution. Those remain separate native acceptance gates.
-    """
-    directory = Path(directory)
-    if (directory.is_symlink() or not directory.is_dir()
-            or not isinstance(source_commit, str)
-            or not re.fullmatch(r"[0-9a-f]{40}", source_commit)):
-        raise ValueError("native launcher requires a plain build folder and exact source commit")
-    executable = regular(directory / "ResearchLibrary.exe")
+    """Use the current strict PE/source/toolchain reader, then bind its Git source."""
     if receipt_name not in {"build-evidence.json", "native-launcher-build.json"}:
         raise ValueError("unsupported native launcher receipt name")
-    evidence = regular(directory / receipt_name)
-    if executable.stat().st_size > 2 * 1024 * 1024 or evidence.stat().st_size > 1024 * 1024:
-        raise ValueError("native launcher build inputs exceed their bounds")
-    binary, receipt = executable.read_bytes(), evidence.read_bytes()
-    if len(binary) > 2 * 1024 * 1024 or len(receipt) > 1024 * 1024:
-        raise ValueError("native launcher build inputs changed or exceed their bounds")
-    report = json.loads(receipt.decode("utf-8-sig"))
-    if (not isinstance(report, dict) or type(report.get("schema")) is not int or report["schema"] != 1
-            or report.get("release_status") != "unsigned-private-candidate"):
-        raise ValueError("unsupported native launcher build receipt")
-    identities = report.get("source_sha256")
-    required = {"launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest"}
-    allowed = required | {"windows_child_probe.c", "build_msvc.ps1", "probe_pe.py",
-                          "build_launcher.py", "toolchain.lock.json"}
-    if (not isinstance(identities, dict) or not required <= identities.keys()
-            or not identities.keys() <= allowed):
-        raise ValueError("incomplete or unexpected native launcher source inventory")
-    for name, expected in identities.items():
+    if not isinstance(source_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise ValueError("native launcher requires an exact source commit")
+    directory = Path(directory)
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("native launcher requires a plain build folder")
+    spec = importlib.util.spec_from_file_location(
+        "carr_native_launcher_capture", HERE / "native_launcher.py")
+    capture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(capture)
+    image, raw = capture.capture_native_launcher(
+        directory / "ResearchLibrary.exe", directory / receipt_name)
+    report = json.loads(raw.decode("utf-8-sig"))
+    _launcher_commit(report, source_commit)
+    return image, raw
+
+
+def _launcher_commit(report, source_commit):
+    for name, expected in report["source_sha256"].items():
         try:
             source = subprocess.check_output([
                 "git", "--no-replace-objects", "-C", str(HERE.parent.parent), "show",
@@ -147,20 +139,8 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
                 stderr=subprocess.PIPE, timeout=30)
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise ValueError("native launcher source commit cannot be verified locally") from None
-        if hashlib.sha256(source).hexdigest() != expected:
+        if len(source) > 1024 * 1024 or hashlib.sha256(source).hexdigest() != expected:
             raise ValueError("native launcher source differs from the selected commit")
-    spec = importlib.util.spec_from_file_location(
-        "carr_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
-    verifier = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(verifier)
-    pe = verifier.inspect_pe(executable)
-    expected = hashlib.sha256(binary).hexdigest()
-    recorded_pe = report.get("pe")
-    if (pe["sha256"] != expected or not isinstance(recorded_pe, dict)
-            or recorded_pe.get("sha256") != expected):
-        raise ValueError("native launcher differs from its build receipt")
-    return binary, receipt
-
 
 
 SPELLCHECK_NAME = "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
@@ -244,21 +224,96 @@ def spellcheck_sbom_bytes(bom, spelling):
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+
+def _publication_tools():
+    # Reuse only the current low-level directory publication primitives.
+    # No delivery archive creation or audio redistribution gate is invoked.
+    spec = importlib.util.spec_from_file_location(
+        "carr_bundle_publication", Path(__file__).resolve().with_name("create_delivery.py"))
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    return helper
+
+
+@contextmanager
+def _bundle_stage(output):
+    """Publish one complete directory or clean only the exact owned stage."""
+    helper = _publication_tools()
+    output = helper._absolute(output)
+    # Validate each existing ancestor before creating any missing child.
+    # mkdir(parents=True) would follow a known symlink/reparse ancestor and
+    # create directories outside the reviewed path before _directories refused.
+    parents = []
+    for directory in (*reversed(output.parent.parents), output.parent):
+        try:
+            info = helper._plain(directory, directory=True)
+        except FileNotFoundError:
+            helper._unchanged_directories(parents)
+            try:
+                directory.mkdir(mode=0o700)
+            except FileExistsError:
+                pass  # Inspect a concurrently created directory before use.
+            info = helper._plain(directory, directory=True)
+        parents.append((directory, helper._identity(info)))
+    parent_fd = (os.open(output.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                 if os.name != "nt" else None)
+    stage, identity = None, None
+    try:
+        helper._unchanged_directories(parents)
+        stage = Path(tempfile.mkdtemp(prefix=".carr-bundle-", dir=output.parent))
+        identity = helper._identity(helper._plain(stage, directory=True))
+        yield stage
+        helper._unchanged_directories(parents)
+        if helper._identity(helper._plain(stage, directory=True)) != identity:
+            raise ValueError("Bundle staging directory changed before publication.")
+        helper._publish(stage, output, parent_fd)
+        stage = None
+    finally:
+        try:
+            if stage is not None and identity is not None:
+                helper._cleanup(stage, identity, parent_fd)
+        finally:
+            if parent_fd is not None:
+                os.close(parent_fd)
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
-                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
+                 ocr_source_archive=None, audio_dir=None, native_launcher=None,
+                 native_launcher_evidence=None, *, launcher_dir=None, spellcheck_wheel=None):
     wheel, wheelhouse, lock, output = map(Path, (wheel, wheelhouse, lock, output))
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory")
+    # A build must not add staging or output files to an admitted input tree.
+    destination = output.resolve(strict=False)
+    for source in (wheelhouse, model_dir, ocr_dir, audio_dir, launcher_dir):
+        if source is not None:
+            source = Path(source).resolve(strict=False)
+            if destination.is_relative_to(source) or source.is_relative_to(destination):
+                raise ValueError("output must be outside all input directories")
     if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("source commit must be a full lowercase Git SHA")
+    if wheelhouse.is_symlink() or not wheelhouse.is_dir():
+        raise ValueError("expected a dedicated wheel directory")
+    if launcher_dir is not None and (native_launcher is not None or native_launcher_evidence is not None):
+        raise ValueError("select one native launcher input form")
+    if (native_launcher is None) != (native_launcher_evidence is None):
+        raise ValueError("supply both native launcher and build evidence")
     launcher_snapshot = None
+    if native_launcher is not None:
+        if python_archive is None:
+            raise ValueError("native launcher requires bundled Python")
+        spec = importlib.util.spec_from_file_location(
+            "carr_native_launcher_capture", HERE / "native_launcher.py")
+        capture = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(capture)
+        launcher_snapshot = capture.capture_native_launcher(native_launcher, native_launcher_evidence)
     if launcher_dir is not None:
         if python_archive is None:
             raise ValueError("native launcher requires the complete bundled Python runtime")
         launcher_snapshot = verify_native_launcher(launcher_dir, source_commit)
-    if wheelhouse.is_symlink() or not wheelhouse.is_dir():
-        raise ValueError("expected a dedicated wheel directory")
+    elif launcher_snapshot is not None and source_commit is not None:
+        _launcher_commit(json.loads(launcher_snapshot[1].decode("utf-8-sig")), source_commit)
     pins = read_lock(lock)
     if 'spylls' in pins:
         raise ValueError('Select the separate reviewed spelling component; keep the base lock unchanged.')
@@ -388,9 +443,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             if req.url or dependency is None or dependency[1] not in req.specifier:
                 raise ValueError(f"unsatisfied Windows dependency: {req}")
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
-        staged = Path(scratch)
+    with _bundle_stage(output) as staged:
         staged_wheels = staged / "wheelhouse"
         staged_wheels.mkdir()
         install = []
@@ -417,9 +470,6 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             unpacked.rmdir()
             shutil.copyfile(HERE / "windows-python.json", staged / "python-provenance.json")
             shutil.copytree(HERE / "runtime-notices", staged / "notices" / "python")
-        if launcher_snapshot is not None:
-            (staged / "ResearchLibrary.exe").write_bytes(launcher_snapshot[0])
-            (staged / "native-launcher-build.json").write_bytes(launcher_snapshot[1])
         if model_dir is not None:
             destination = staged / "models" / "minilm"
             destination.mkdir(parents=True)
@@ -494,22 +544,19 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         files = {p.relative_to(staged).as_posix(): sha256(p)
                  for p in sorted(staged.rglob("*")) if p.is_file()}
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
-                    "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
                     "bundled_ocr": ocr_dir is not None,
                     "bundled_audio_runtime": audio_dir is not None,
+                    "bundled_native_launcher": launcher_snapshot is not None,
                     "files": files}
         if source_commit is not None:
             manifest["source_commit"] = source_commit
             manifest["source_tree"] = source_evidence["source_tree"]
         (staged / "bundle-manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        # Reserve a fresh destination; never overwrite an existing installation.
-        output.mkdir(exist_ok=False)
-        for item in staged.iterdir():
-            shutil.move(str(item), output / item.name)
+        manifest_sha256 = sha256(staged / "bundle-manifest.json")
     return {"target": TARGET, "wheels": len(selected), "output": str(output),
-            "manifest_sha256": sha256(output / "bundle-manifest.json")}
+            "manifest_sha256": manifest_sha256}
 
 
 def main():
@@ -531,15 +578,20 @@ def main():
                         help="Corresponding-source archive pinned by the OCR runtime manifest")
     parser.add_argument("--audio-dir", type=Path,
                         help="Optional hash-verified private Windows FFmpeg runtime with notices")
+    parser.add_argument("--native-launcher", type=Path,
+                        help="Optional unsigned private ResearchLibrary.exe built from current native launcher sources")
+    parser.add_argument("--native-launcher-evidence", type=Path,
+                        help="Exact source/toolchain/PE build-evidence.json for the selected launcher")
     parser.add_argument("--launcher-dir", type=Path,
-                        help="Private source-bound native build with ResearchLibrary.exe and build-evidence.json")
+                        help="Private source-bound native build directory")
     parser.add_argument("--spellcheck-wheel", type=Path,
-                        help="Optional exact code-only Spylls wheel; base lock and wheelhouse remain unchanged")
+                        help="Optional exact code-only Spylls wheel")
     args = parser.parse_args()
     print(json.dumps(build_bundle(args.wheel, args.wheelhouse, args.lock, args.output,
                                   args.python_archive, args.model_dir, args.model_manifest,
                                   args.sbom, args.source_commit, args.ocr_dir, args.ocr_source_archive,
-                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
+                                  args.audio_dir, args.native_launcher, args.native_launcher_evidence,
+                                  launcher_dir=args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
 
 
 if __name__ == "__main__":

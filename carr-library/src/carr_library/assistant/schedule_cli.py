@@ -31,6 +31,8 @@ def parser():
         command.add_argument('--job', required=True)
         command.add_argument('--schedule-sha256', required=True)
         if name == 'run':
+            command.add_argument('--transcription-profile',
+                help='Explicit enabled local supplied-whisper profile for an approved transcription step.')
             command.add_argument('--run', action='store_true',
                 help='Explicitly arm this one reviewed slot for this foreground invocation.')
             command.add_argument('--wait-seconds', type=float, default=0,
@@ -38,7 +40,8 @@ def parser():
     return value
 
 
-def main(argv=None):
+def main(argv=None, *, trust_controller=None):
+    from .cli import _message
     arguments = parser().parse_args(argv)
     if arguments.command == 'run':
         if not arguments.run:
@@ -56,8 +59,16 @@ def main(argv=None):
         from ..application import open_existing_library
         from .service import AssistantService
         from .production import LocalProduction
-        app = open_existing_library(arguments.data_dir, cancelled=cancelled.is_set)
-        service = AssistantService(app, production=LocalProduction(app.root, cancelled=cancelled.is_set))
+        app = open_existing_library(arguments.data_dir, cancelled=cancelled.is_set,
+            **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+        transcription = None
+        profile = getattr(arguments, 'transcription_profile', None)
+        if profile is not None:
+            from .transcription_tools import SelectedTranscription
+            transcription = SelectedTranscription(app, profile, current=lambda: not cancelled.is_set())
+        service = AssistantService(app, production=LocalProduction(app.root, cancelled=cancelled.is_set),
+            validation_cancelled=cancelled.is_set,
+            **({'transcription': transcription} if transcription is not None else {}))
         manager = ScheduleManager(service)
         if arguments.command == 'list':
             # Exact plans are included for explicit review; listing never arms.
@@ -82,8 +93,7 @@ def main(argv=None):
                 # tick performs current root/plan/window checks inside the same
                 # native job lock before its one durable dispatch attempt.
                 report = session.tick(cancelled=cancelled.is_set,
-                    progress=lambda done, total, phase: print(f'{done}/{total}: {phase}',
-                                                              file=sys.stderr, flush=True))
+                    progress=lambda done, total, phase: _message(f'{done}/{total}: {phase}'))
                 if report is not None:
                     break
                 remaining = deadline - monotonic()
@@ -103,10 +113,10 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         return code
     except (KeyboardInterrupt, InterruptedError):
-        print('Local schedule stopped. Saved plans remain available for explicit review or Resume.', file=sys.stderr)
+        _message('Local schedule stopped. Saved plans remain available for explicit review or Resume.')
         return 130
     except (ValueError, OSError, RuntimeError) as error:
-        print('Local schedule: ' + str(error), file=sys.stderr)
+        _message('Local schedule: ' + str(error))
         return 130 if cancelled.is_set() else 1
     finally:
         if session is not None:

@@ -14,19 +14,12 @@ REPLACE_ONCE = r'''
 import json, os, pathlib, sys
 target = pathlib.Path(sys.argv[1])
 staged = target.with_suffix('.next')
-root = pathlib.Path(sys.argv[2])
-sys.path.insert(0, str(root))
-from carr_library.audio import jobs
-assert pathlib.Path(jobs.__file__).resolve().is_relative_to(root / 'carr_library')
 try:
-    if sys.argv[3] == 'legacy':
-        with staged.open('xb') as stream:
-            stream.write(b'{"done":1}')
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(staged, target)
-    else:
-        jobs.atomic_json(target, {'done': 1})
+    with staged.open('xb') as stream:
+        stream.write(b'{"done":1}')
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(staged, target)
 except OSError as error:
     print(json.dumps({'published': False, 'winerror': getattr(error, 'winerror', None)}))
     raise SystemExit(2)
@@ -37,11 +30,28 @@ finally:
 '''
 
 
-def replace_in_child(path, *, legacy=False):
+PRODUCTION_REPLACE_ONCE = r'''
+import json, pathlib, sys
+target = pathlib.Path(sys.argv[1])
+sys.path.insert(0, sys.argv[2])
+from carr_library.audio import jobs as state
+assert pathlib.Path(state.__file__).resolve(strict=True) == pathlib.Path(sys.argv[3]).resolve(strict=True)
+try:
+    state.atomic_json(target, {'done': 1})
+except OSError as error:
+    print(json.dumps({'published': False, 'winerror': getattr(error, 'winerror', None)}))
+    raise SystemExit(2)
+else:
+    print(json.dumps({'published': True}))
+'''
+
+
+def replace_in_child(path, *, production=False):
+    script = PRODUCTION_REPLACE_ONCE if production else REPLACE_ONCE
     process = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c',
-                              REPLACE_ONCE, str(path), str(Path(state.__file__).resolve().parents[2]),
-                              'legacy' if legacy else 'production'], capture_output=True,
-                             text=True, encoding='utf-8', timeout=15)
+                              script, str(path), str(Path(state.__file__).resolve().parents[2]),
+                              str(Path(state.__file__).resolve())], capture_output=True,
+                             text=True, encoding='utf-8', timeout=15, close_fds=True)
     assert process.returncode in (0, 2), process.stderr
     return json.loads(process.stdout)
 
@@ -68,12 +78,7 @@ def test_production_json_reader_allows_actual_atomic_child_replacement(tmp_path,
         streams.append(stream)
         try:
             assert not os.get_inheritable(stream.fileno())
-            if os.name == 'nt':
-                # FILE_SHARE_DELETE alone cannot repair MoveFileExW semantics.
-                # The actual production writer must use FileRenameInfoEx.
-                legacy = replace_in_child(path, legacy=True)
-                assert legacy == {'published': False, 'winerror': 5}
-            observed.append(replace_in_child(path))
+            observed.append(replace_in_child(path, production=True))
             assert observed[-1] == {'published': True}
         except BaseException:
             stream.close()
@@ -235,7 +240,7 @@ def test_strict_status_snapshot_does_not_block_child_publication_and_retains_ide
         stream = original(path)
         streams.append(stream)
         try:
-            observed.append(replace_in_child(path))
+            observed.append(replace_in_child(path, production=True))
             assert observed[-1] == {'published': True}
         except BaseException:
             stream.close()
@@ -251,6 +256,231 @@ def test_strict_status_snapshot_does_not_block_child_publication_and_retains_ide
     value, digest = model_manifest._read_json_snapshot(target, max_bytes=1024)
     import hashlib
     assert value == {'done': 1} and digest == hashlib.sha256(target.read_bytes()).hexdigest()
+
+def test_legacy_replace_still_reproduces_shared_open_target_limit(tmp_path):
+    target = tmp_path / 'стан.json'
+    target.write_bytes(b'{"done":0}')
+    with state._open_json_file(target) as reader:
+        report = replace_in_child(target)
+        assert reader.read() == b'{"done":0}'
+    if os.name == 'nt':
+        assert report['published'] is False
+        assert report['winerror'] in (5, 32, 33)
+        assert state.read_json(target) == {'done': 0}
+    else:
+        assert report == {'published': True}
+        assert state.read_json(target) == {'done': 1}
+
+
+def test_replace_can_publish_first_unicode_state_with_actual_production_child(tmp_path):
+    target = tmp_path / 'новий стан.json'
+    assert not target.exists()
+    assert replace_in_child(target, production=True) == {'published': True}
+    assert state.read_json(target) == {'done': 1}
+    assert list(tmp_path.glob('.checkpoint-*')) == []
+
+
+def test_create_only_publication_keeps_existing_bytes_without_replacement(tmp_path, monkeypatch):
+    from carr_library.operations import _state as resource_state
+    target = tmp_path / 'стан.json'
+    resource_state.atomic_json(target, {'done': 0})
+    before = target.read_bytes()
+    monkeypatch.setattr(state, '_replace_state_file',
+                        lambda *args: pytest.fail('Create-only save used replacement.'))
+    with pytest.raises(FileExistsError):
+        resource_state.atomic_json(target, {'done': 1})
+    assert target.read_bytes() == before
+    assert list(tmp_path.glob('.pending-*')) == []
+
+
+def test_rejected_publication_preserves_committed_state_and_cleans_only_staging(tmp_path, monkeypatch):
+    target = tmp_path / 'стан.json'
+    state.atomic_json(target, {'done': 0})
+    before = target.read_bytes()
+    stages = []
+
+    def denied(source, destination):
+        source = Path(source)
+        assert destination == target
+        assert source.parent == target.parent
+        assert source.read_bytes() == state._json_bytes({'done': 1})
+        stages.append(source)
+        raise PermissionError('Synthetic denied rename before publication.')
+
+    monkeypatch.setattr(state, '_replace_state_file', denied)
+    with pytest.raises(PermissionError, match='denied rename'):
+        state.atomic_json(target, {'done': 1})
+    assert target.read_bytes() == before
+    assert len(stages) == 1 and not stages[0].exists()
+    assert list(tmp_path.glob('.checkpoint-*')) == []
+
+
+def test_native_committed_save_is_not_reclassified_by_descriptor_close_error(tmp_path, monkeypatch):
+    target = tmp_path / 'стан.json'
+    state.atomic_json(target, {'done': 0})
+    close = os.close
+    injected = []
+
+    def close_then_error(descriptor):
+        close(descriptor)
+        if os.name == 'nt':
+            injected.append(descriptor)
+            raise OSError('Synthetic close error after releasing the real descriptor.')
+
+    # The retained production reader forces the native sharing fallback on Windows.
+    with state._open_json_file(target), monkeypatch.context() as scoped:
+        scoped.setattr(state.os, 'close', close_then_error)
+        state.atomic_json(target, {'done': 1})
+    assert state.read_json(target) == {'done': 1}
+    assert list(tmp_path.glob('.checkpoint-*')) == []
+    if os.name == 'nt':
+        assert len(injected) == len(set(injected)) == 2  # Owned stage and directory pins.
+
+
+def test_native_denied_save_keeps_its_primary_error_if_descriptor_close_raises(tmp_path, monkeypatch):
+    target = tmp_path / 'стан.json'
+    state.atomic_json(target, {'done': 0})
+    before = target.read_bytes()
+    close = os.close
+    injected = []
+
+    def close_then_error(descriptor):
+        close(descriptor)
+        if os.name == 'nt':
+            injected.append(descriptor)
+            raise OSError('Synthetic secondary descriptor close failure.')
+
+    # Windows disallows replacement of a read-only target unless explicitly
+    # overridden. POSIX permits replacement of a read-only file in this owned
+    # writable directory. Both branches exercise their actual publication API.
+    target.chmod(0o400)
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(state.os, 'close', close_then_error)
+            if os.name == 'nt':
+                with pytest.raises(OSError) as caught:
+                    state.atomic_json(target, {'done': 1})
+                assert caught.value.winerror == 5
+                assert 'secondary' not in str(caught.value)
+            else:
+                state.atomic_json(target, {'done': 1})
+        if os.name == 'nt':
+            assert len(injected) == len(set(injected)) == 2  # Owned stage and directory pins.
+            assert target.read_bytes() == before
+        else:
+            assert state.read_json(target) == {'done': 1}
+        assert list(tmp_path.glob('.checkpoint-*')) == []
+    finally:
+        target.chmod(0o600)
+
+
+DURABLE_REPLACE_ONCE = r'''
+import json, pathlib, sys
+target = pathlib.Path(sys.argv[1])
+sys.path.insert(0, sys.argv[2])
+from carr_library import durable_state
+from carr_library.audio import jobs
+assert pathlib.Path(durable_state.__file__).resolve(strict=True) == pathlib.Path(sys.argv[3]).resolve(strict=True)
+assert pathlib.Path(jobs.__file__).resolve(strict=True) == pathlib.Path(sys.argv[4]).resolve(strict=True)
+durable_state.atomic_json(target, {'done': 1}, replace=True)
+print(json.dumps({'published': True}))
+'''
+
+
+def test_generic_durable_reader_and_writer_share_actual_child_snapshots(tmp_path, monkeypatch):
+    from carr_library import durable_state
+    target = tmp_path / 'спільний стан.json'
+    durable_state.atomic_json(target, {'done': 0})
+    original = state._open_json_file
+    streams, publications = [], []
+
+    def publish_with_owned_reader_open(path):
+        stream = original(path)
+        streams.append(stream)
+        try:
+            assert not os.get_inheritable(stream.fileno())
+            result = subprocess.run(
+                [sys.executable, '-I', '-B', '-X', 'utf8', '-c', DURABLE_REPLACE_ONCE,
+                 str(path), str(Path(state.__file__).resolve().parents[2]),
+                 str(Path(durable_state.__file__).resolve()), str(Path(state.__file__).resolve())],
+                capture_output=True, text=True, encoding='utf-8', timeout=15, close_fds=True)
+            assert result.returncode == 0, result.stderr
+            publications.append(json.loads(result.stdout))
+            assert publications[-1] == {'published': True}
+        except BaseException:
+            stream.close()
+            raise
+        return stream
+
+    monkeypatch.setattr(state, '_open_json_file', publish_with_owned_reader_open)
+    assert durable_state.read_json(target) == {'done': 0}
+    assert publications == [{'published': True}] and all(stream.closed for stream in streams)
+    monkeypatch.setattr(state, '_open_json_file', original)
+    assert durable_state.read_json(target) == {'done': 1}
+    assert list(tmp_path.glob('.pending-*')) == []
+
+
+def test_generic_durable_create_only_preserves_actual_competing_publication(tmp_path, monkeypatch):
+    from carr_library import durable_state
+    target = tmp_path / 'new state.json'
+    publish = durable_state.publish_directory_no_replace
+    winning_bytes = b'{"winner":"other"}'
+
+    def competing_publish(stage, destination):
+        destination.write_bytes(winning_bytes)
+        return publish(stage, destination)
+
+    monkeypatch.setattr(durable_state, 'publish_directory_no_replace', competing_publish)
+    monkeypatch.setattr(state, '_replace_state_file',
+                        lambda *args: pytest.fail('Create-only publication called replacement.'))
+    with pytest.raises(FileExistsError):
+        durable_state.atomic_json(target, {'winner': 'this'})
+    assert target.read_bytes() == winning_bytes and target.stat().st_nlink == 1
+    assert list(tmp_path.glob('.pending-*')) == []
+
+
+def test_generic_durable_reader_keeps_32_mib_budget_before_payload_open(tmp_path, monkeypatch):
+    from carr_library import durable_state
+    assert durable_state.MAX_JSON_BYTES == 32 * 1024 * 1024
+    target = tmp_path / 'oversized.json'
+    with target.open('wb') as stream:
+        stream.seek(durable_state.MAX_JSON_BYTES)
+        stream.write(b'x')
+    monkeypatch.setattr(state, '_open_json_file',
+                        lambda *args: pytest.fail('Oversized state reached a payload open.'))
+    with pytest.raises(ValueError, match='large'):
+        durable_state.read_json(target)
+
+
+@pytest.mark.parametrize('payload', [b'{"a":1,"a":2}', b'{"a":NaN}', b'{invalid'],
+                         ids=['duplicate-key', 'nonfinite', 'malformed'])
+def test_generic_durable_reader_retains_strict_json_decoding(tmp_path, payload):
+    from carr_library import durable_state
+    target = tmp_path / 'invalid.json'
+    target.write_bytes(payload)
+    with pytest.raises(ValueError):
+        durable_state.read_json(target)
+
+
+def test_generic_durable_failed_replacement_preserves_committed_bytes(tmp_path, monkeypatch):
+    from carr_library import durable_state
+    target = tmp_path / 'state.json'
+    durable_state.atomic_json(target, {'done': 0})
+    before = target.read_bytes()
+    stages = []
+
+    def denied(source, destination):
+        source = Path(source)
+        assert destination == target and source.parent == target.parent
+        assert source.read_bytes() == durable_state.encode({'done': 1})
+        stages.append(source)
+        raise PermissionError('Synthetic denied generic state replacement.')
+
+    monkeypatch.setattr(state, '_replace_state_file', denied)
+    with pytest.raises(PermissionError, match='denied generic'):
+        durable_state.atomic_json(target, {'done': 1}, replace=True)
+    assert target.read_bytes() == before and len(stages) == 1 and not stages[0].exists()
+    assert list(tmp_path.glob('.pending-*')) == []
 
 
 @pytest.mark.parametrize('kind', ['other_directory', 'source_link', 'source_alias',
@@ -469,3 +699,13 @@ def test_atomic_json_failed_publication_preserves_previous_and_removes_only_own_
         state.atomic_json(target, {'new': 1})
     assert target.read_bytes() == b'{"old":1}' and unrelated.read_bytes() == b'{"keep":1}'
     assert set(tmp_path.iterdir()) == {target, unrelated}
+
+
+@pytest.mark.parametrize('raw', [b'{"x":1,"x":2}', b'\xff\xfe', b' {"x": 1} \r\n'])
+def test_raw_json_snapshot_preserves_exact_bytes_for_the_callers_decoder(tmp_path, raw):
+    target = tmp_path / 'snapshot.json'
+    target.write_bytes(raw)
+    assert state.read_json_bytes(target, limit=len(raw)) == raw
+    with pytest.raises(ValueError, match='too large'):
+        state.read_json_bytes(target, limit=len(raw) - 1)
+    assert target.read_bytes() == raw

@@ -5,12 +5,12 @@ from pathlib import Path
 import threading
 
 
-def show_assistant(frame, *, production=None, on_ready=None):
+def show_assistant(frame, *, production=None, interactive=None, parent=None, initial_goal=None, on_ready=None):
     import wx
     from ..assistant import AssistantService, Scope, HELP, Plan, Step
     from ..assistant.production import LocalProduction
     cancel = threading.Event()
-    dialog = wx.Dialog(frame, title='Local assistant — review and run a bounded plan', size=(900, 850),
+    dialog = wx.Dialog(frame if parent is None else parent, title='Local assistant — review and run a bounded plan', size=(900, 850),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='local-assistant')
@@ -36,7 +36,20 @@ def show_assistant(frame, *, production=None, on_ready=None):
     current = frame.active[0] if frame.active else None
     scope_choice.SetSelection(next((i + 1 for i, row in enumerate(workspaces) if row.id == current), 0))
     input_folder = field('Allowed &input folder (optional; no other folders are readable)')
-    output_folder = field('Chosen &output folder (required for audio, extraction or backup)')
+    output_folder = field('Chosen &output folder (required for audio, transcription, text/topic exports or backup)')
+    from ..runtime_settings import EngineProfileStore
+    try:
+        transcription_profiles = tuple(row for row in EngineProfileStore(bound_root).snapshot().profiles
+            if row.enabled and row.engine == 'supplied-whisper')
+        transcription_notice = ''
+    except (ValueError, OSError) as exc:
+        transcription_profiles = ()
+        transcription_notice = 'Local transcription profiles are unavailable: ' + str(exc)[:500]
+    transcription_choice = field('Local &transcription profile (explicit; no automatic selection)', wx.Choice,
+        choices=['No transcription profile selected'] + [row.name + '; ' + row.id for row in transcription_profiles])
+    transcription_choice.SetSelection(0)
+    if transcription_notice:
+        layout.Add(wx.StaticText(dialog, label=transcription_notice), 0, wx.ALL | wx.EXPAND, 5)
     choose_row = wx.BoxSizer(wx.HORIZONTAL)
     folder_buttons = []
     for label, target in [('Choose input folder', input_folder), ('Choose output folder', output_folder)]:
@@ -59,14 +72,18 @@ def show_assistant(frame, *, production=None, on_ready=None):
     file_budget = field('Maximum files per operation', value='5000')
     deadline = field('Time budget for each run or resume (seconds)', value='3600')
     instruction = field('&Goal — guided English/Ukrainian commands or typed JSON plan', proportion=1,
-                        style=wx.TE_MULTILINE, value='Покажи бібліотеки')
+                        style=wx.TE_MULTILINE, value='Покажи бібліотеки' if initial_goal is None else initial_goal)
     review = field('Plan &preview and actual results', proportion=1, style=wx.TE_MULTILINE | wx.TE_READONLY,
                    value='LOCAL ONLY. Nothing executes until you review the plan and choose Run.')
     row = wx.BoxSizer(wx.HORIZONTAL)
     buttons = {}
     for identity, label in [('preview', '&Preview plan'), ('model', 'Propose with local &model'),
                              ('run', '&Run / resume'), ('pause', '&Pause'),
-                             ('jobs', 'Saved &jobs'), ('help', '&Help'), ('close', '&Close')]:
+                             ('jobs', 'Saved &jobs'), ('templates', '&Templates...'),
+                             ('help', '&Help'), ('close', '&Close')]:
+        if identity == 'jobs':
+            layout.Add(row)
+            row = wx.BoxSizer(wx.HORIZONTAL)
         button = wx.Button(dialog, label=label)
         button.SetName(label.replace('&', ''))
         buttons[identity] = button
@@ -75,8 +92,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     schedule_row = wx.BoxSizer(wx.HORIZONTAL)
     for identity, label in (('schedule', 'Schedule reviewed plan...'),
                             ('schedules', 'Local schedules...'),
-                            ('disarm', 'Disarm this window'),
-                            ('templates', 'Workflow templates...')):
+                            ('disarm', 'Disarm this window')):
         button = wx.Button(dialog, label=label)
         button.SetName(label)
         buttons[identity] = button
@@ -105,7 +121,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
         return cancel.is_set() or not alive or not library_current()
 
     production = production or LocalProduction(bound_root, cancelled=stopped)
-    service = AssistantService(bound_library, production=production, validation_cancelled=stopped)
+    options = {'production': production, 'validation_cancelled': stopped}
+    if interactive is not None:
+        options['interactive'] = interactive
+    service = AssistantService(bound_library, **options)
     from ..assistant.scheduling import ScheduleManager, ScheduleSession
     schedule_manager = ScheduleManager(service)
     schedule_session = ScheduleSession(schedule_manager)
@@ -114,7 +133,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     def input_identity():
         return (scope_choice.GetSelection(), input_folder.GetValue(), output_folder.GetValue(),
                 full_backup.GetValue(), instruction.GetValue(), budget.GetValue(),
-                file_budget.GetValue(), deadline.GetValue())
+                file_budget.GetValue(), deadline.GetValue(), transcription_choice.GetSelection())
 
     def invalidate(event=None):
         nonlocal plan, job_id, approved_inputs, revision
@@ -130,18 +149,18 @@ def show_assistant(frame, *, production=None, on_ready=None):
     def change_busy(kind):
         nonlocal busy, busy_kind
         busy_kind, busy = kind, kind is not None
-        for key in ('preview', 'model', 'jobs', 'schedules', 'templates'):
+        for key in ('preview', 'model', 'jobs', 'templates', 'schedules'):
             buttons[key].Enable(not busy)
         buttons['run'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['schedule'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['disarm'].Enable(bool(schedule_session.armed) or kind == 'scheduled')
-        buttons['pause'].Enable(busy)
+        buttons['pause'].Enable(busy and kind != 'templates')
         label = ('Cancel &proposal' if kind == 'model' else
                  'Cancel &preview' if kind == 'preview' else '&Pause')
         buttons['pause'].SetLabel(label)
         buttons['pause'].SetName(label.replace('&', ''))
         for control in (scope_choice, instruction, input_folder, output_folder, full_backup,
-                        budget, file_budget, deadline, *folder_buttons):
+                        budget, file_budget, deadline, transcription_choice, *folder_buttons):
             control.Enable(not busy)
 
     def post(callback):
@@ -183,6 +202,19 @@ def show_assistant(frame, *, production=None, on_ready=None):
                      max_files=int(file_budget.GetValue()),
                      max_seconds=float(deadline.GetValue()))
 
+    def selected_transcription():
+        index = transcription_choice.GetSelection()
+        if not 0 <= index <= len(transcription_profiles):
+            raise ValueError('Choose a current local transcription profile or the explicit none option.')
+        return transcription_profiles[index - 1] if index else None
+
+    def bind_transcription(profile):
+        # Captured on the event thread, verified on the existing worker. No
+        # profile is inferred from a template, model response or restored job.
+        from ..assistant.transcription_tools import SelectedTranscription
+        service.transcription = (SelectedTranscription(bound_library, profile.id,
+            expected_profile=profile, current=lambda: not stopped()) if profile is not None else None)
+
     def preview(event=None):
         nonlocal plan, job_id, approved_inputs
         if busy:
@@ -191,6 +223,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
+            selected_profile = selected_transcription()
             selected_inputs, selected_revision = input_identity(), revision
             cancel.clear()
             change_busy('preview')
@@ -200,6 +233,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     raise InterruptedError('Plan preview cancelled.')
                 # Audio plan validation may discover a cold local runtime. Keep
                 # that existing service and voice path off the event thread.
+                bind_transcription(selected_profile)
                 candidate = service.preview(goal, scope)
                 voices = None
                 if any(step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
@@ -270,7 +304,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     plan, job_id = candidate, None
                     approved_inputs = selected_inputs, selected_revision
                     change_busy(None)
-                    report('LOCAL ONLY — no remote services or charges.\n\n' +
+                    profile_notice = ('' if selected_profile is None else
+                        'Selected local transcription profile: ' + selected_profile.name + '; '
+                        + selected_profile.id + '; manifest SHA-256 ' + selected_profile.manifest_sha256 + '\n\n')
+                    report('LOCAL ONLY — no remote services or charges.\n\n' + profile_notice +
                            json.dumps(plan.to_dict(), ensure_ascii=False, indent=2) +
                            '\n\nChoose Run to authorize these operations inside these directories.')
                     buttons['run'].Enable()
@@ -291,6 +328,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         try:
             scope = selected_scope()
             goal = instruction.GetValue()
+            selected_profile = selected_transcription()
             selected_inputs = input_identity()
             request = local_plan_request(goal)
             store = ProfileStore(bound_root / 'api-connections.json')
@@ -336,6 +374,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             def work():
                 if stopped():
                     raise InterruptedError('Local proposal cancelled before contacting the selected service.')
+                bind_transcription(selected_profile)
                 gateway = ProviderGateway(BudgetLedger(bound_root / 'api-operations.sqlite'))
                 return propose_local_plan(service, gateway, profile, goal, scope,
                     approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store)
@@ -383,6 +422,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 invalidate()
                 raise ValueError('The reviewed goal or scope changed. Preview the current inputs again.')
             selected_plan, selected_identity = plan, job_id
+            selected_profile = selected_transcription()
             cancel.clear()
             if not scheduled and selected_identity is not None:
                 schedule_session.disarm((selected_identity,))
@@ -392,15 +432,19 @@ def show_assistant(frame, *, production=None, on_ready=None):
             progress_token = token
             def advanced(completed, total, message):
                 if progress is not None:
-                    progress.update(completed, total, message, token=token)
+                    try:
+                        progress.update(completed, total, message, token=token)
+                    except Exception:
+                        pass  # A progress observer cannot change a durable operation.
                 def display():
                     if alive and frame.library is bound_library and progress_token == token:
                         report(f'{completed}/{total}: {message}')
-                wx.CallAfter(display)
+                post(display)
             def work():
                 nonlocal job_id
                 if stopped():
                     raise InterruptedError('Assistant stopped before submitting its reviewed plan.')
+                bind_transcription(selected_profile)
                 if scheduled:
                     result = schedule_session.tick(cancelled=stopped, progress=advanced)
                     if result is None:
@@ -435,7 +479,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             progress.fail(exc, token=token)
                 else:
                     if progress is not None:
-                        progress.finish_result(result, cancelled=cancel.is_set(), token=token)
+                        try:
+                            progress.finish_result(result, cancelled=cancel.is_set(), token=token)
+                        except Exception:
+                            pass  # Keep the service result and settle the native controls.
                 if not alive or not library_current() or progress_token != token:
                     return
                 change_busy(None)
@@ -606,7 +653,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         schedule_session.disarm()
         if schedule_timer is not None:
             schedule_timer.Stop()
-        if busy_kind == 'scheduled':
+        if busy_kind in ('schedule-review', 'scheduled'):
             cancel.set()
         buttons['disarm'].Disable()
         report('This window is disarmed. Any active scheduled operation is stopping through its existing owner; '
@@ -637,6 +684,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 except (ValueError, OSError) as exc:
                     job_id, plan = None, None
                     buttons['run'].Disable()
+                    buttons['schedule'].Disable()
                     report(row.message + '\n' + str(exc)[:1000])
                     review.SetFocus()
                     return
@@ -660,38 +708,51 @@ def show_assistant(frame, *, production=None, on_ready=None):
             choice.Destroy()
 
     def templates(event=None):
-        if busy or not alive:
-            return
-        selected_plan, selected_job = plan, job_id
-        selected_inputs, selected_revision = input_identity(), revision
-        if selected_plan is not None and approved_inputs != (selected_inputs, selected_revision):
-            invalidate()
-            selected_plan, selected_job = None, None
-        def current():
-            # The borrowed worker reads only immutable captures and ordinary
-            # ownership fields. wx control values are checked on this UI thread.
-            return (alive and library_current() and selected_revision == revision
-                    and selected_plan is plan and selected_job == job_id)
-        if not current():
-            report('The current plan changed. Preview it again before opening workflow templates.')
+        if busy:
             return
         from .assistant_templates import create_templates_dialog
         picker = None
         try:
+            if not library_current():
+                raise ValueError('The library location changed. Reopen the assistant.')
+            selected_inputs, selected_revision = input_identity(), revision
+            selected_plan = plan if approved_inputs == (selected_inputs, selected_revision) else None
+            selected_job = job_id
+            # Worker-safe owner predicate: it reads no native control values.
+            def owner_current():
+                return alive and library_current() and revision == selected_revision
             change_busy('templates')
             picker = create_templates_dialog(dialog, service, executor=executor,
-                is_current=current, current_plan=selected_plan, current_job_id=selected_job)
+                is_current=owner_current, current_plan=selected_plan,
+                current_job_id=selected_job, progress=progress)
             picker.ShowModal()
             draft = picker.template_result
             if draft is not None:
-                if not current() or selected_inputs != input_identity():
-                    raise ValueError('The workflow owner changed before its draft was accepted.')
+                if not owner_current() or selected_inputs != input_identity():
+                    raise ValueError('The goal or library changed while choosing a workflow. Open it again.')
                 invalidate()
+                # Loading replaces an instruction only. Even a prior dialog's
+                # folders, full-backup permission and budgets must be chosen
+                # anew before a template can become a current approved plan.
+                scope_choice.SetSelection(0)
+                transcription_choice.SetSelection(0)
+                service.transcription = None
+                input_folder.ChangeValue('')
+                output_folder.ChangeValue('')
+                full_backup.SetValue(False)
+                budget.ChangeValue('1024')
+                file_budget.ChangeValue('5000')
+                deadline.ChangeValue('3600')
                 instruction.ChangeValue(draft)
-                report('Workflow draft loaded. Saved scope, schedule and execution permission were not copied. '
-                       'Choose current library and folders, edit literal paths if needed, then Preview and Run.')
-        except Exception as error:
-            report(error)
+                report('Saved workflow loaded as an unapproved draft. Nothing has run.\n\n'
+                       'Choose the current library and input/output folders, review the literal '
+                       'paths and steps, then choose Preview plan. Run remains disabled until '
+                       'that separate preview succeeds.')
+                review.SetFocus()
+        except Exception as exc:
+            if alive:
+                invalidate()
+                report(str(exc))
         finally:
             if picker is not None:
                 picker.template_handlers['close']()
@@ -731,13 +792,13 @@ def show_assistant(frame, *, production=None, on_ready=None):
         show_text(dialog, 'Local assistant commands', HELP)
 
     for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
-                               'jobs': jobs, 'help': help_text, 'close': close,
-                               'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
-                               'templates': templates}.items():
+                               'jobs': jobs, 'templates': templates, 'help': help_text, 'close': close,
+                               'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)
     scope_choice.Bind(wx.EVT_CHOICE, invalidate)
+    transcription_choice.Bind(wx.EVT_CHOICE, invalidate)
     full_backup.Bind(wx.EVT_CHECKBOX, invalidate)
     dialog.Bind(wx.EVT_CLOSE, close)
     try:
@@ -747,9 +808,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 'run': buttons['run'], 'model': buttons['model'], 'close': buttons['close'], 'output': output_folder,
                 'scope': scope_choice, 'input': input_folder, 'full_backup': full_backup,
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
-                'folder_buttons': tuple(folder_buttons),
+                'templates': buttons['templates'], 'transcription_profile': transcription_choice,
                 'schedule': buttons['schedule'], 'schedules': buttons['schedules'],
-                'disarm': buttons['disarm'], 'templates': buttons['templates']})
+                'disarm': buttons['disarm'],
+                'folder_buttons': tuple(folder_buttons)})
         dialog.ShowModal()
     finally:
         if alive:

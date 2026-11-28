@@ -261,3 +261,54 @@ def test_observer_exception_cannot_relabel_or_repeat_durable_structured_output(r
     assert len(text_calls(transport)) == 4
     service.resume(identity)
     assert len(text_calls(transport)) == 4
+
+@pytest.mark.parametrize('change', ['decoded-output', 'remove-decoded-receipt'])
+def test_structured_receipts_remain_bound_to_current_live_ledger(ready, tmp_path, change):
+    from carr_library.assistant.translation_state import text_hash
+    from carr_library.providers import translation_receipt_sha256
+    service, profile, _, transport = ready
+    identity = submit(service, profile, capture_text(TEXT, markdown=True))
+    assert service.resume(identity)['status'] == 'complete'
+    job = service.jobs.load(identity)
+    receipt = next(row for row in job['receipts'] if row['operation_id'] is not None)
+    if change == 'decoded-output':
+        receipt['text'] += ' altered'
+        receipt['translation_sha256'] = text_hash(receipt['text'])
+        receipt['decoded_translation_sha256'] = translation_receipt_sha256(
+            receipt['text'], receipt['detected_source'])
+    else:
+        receipt.pop('decoded_translation_sha256')
+    service.jobs.save(job)
+    count = len(text_calls(transport))
+    target = tmp_path / 'refused-structured-export'
+    with pytest.raises(PermissionError, match='Decoded translation'):
+        service.export(identity, target)
+    assert not target.exists() and len(text_calls(transport)) == count
+    with pytest.raises(PermissionError, match='Decoded translation'):
+        service.resume(identity)
+    assert len(text_calls(transport)) == count
+
+@pytest.mark.parametrize('source', [
+    'A' * 4499 + ' ' + 'B' * 100,
+    'A' * 4498 + '\r\n' + 'B' * 100,
+], ids=['space-join', 'crlf-join'])
+def test_structured_section_exports_restore_source_joins_without_rewriting_receipts(
+        ready, tmp_path, monkeypatch, source):
+    service, profile, _, transport = ready
+    original_post = transport.post
+    def trimmed(selected, route, payload, headers, **options):
+        result = json.loads(original_post(selected, route, payload, headers, **options))
+        result['data']['translations'][0]['translatedText'] = json.loads(payload)['q'].strip()
+        return json.dumps(result).encode()
+    monkeypatch.setattr(transport, 'post', trimmed)
+    document = capture_text(source)
+    identity = submit(service, profile, document)
+    assert service.resume(identity)['status'] == 'complete'
+    before = service.jobs.path(identity).read_bytes()
+    target = tmp_path / 'structured-joins'
+    service.export(identity, target)
+    assert (target / 'translated.txt').read_bytes() == source.encode()
+    structured = json.loads((target / 'structured-translation.json').read_text(encoding='utf-8'))
+    assert len(structured['documents'][0]['sections']) == 1
+    assert structured['documents'][0]['sections'][0]['translated'] == source
+    assert service.jobs.path(identity).read_bytes() == before

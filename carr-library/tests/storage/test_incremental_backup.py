@@ -1,597 +1,385 @@
-"""Actual canonical snapshots, immutable reuse, hostile input and commit boundaries."""
-from copy import deepcopy
+"""Real complete-backup snapshots, integrity boundaries and commit semantics."""
+from dataclasses import asdict
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import shutil
-import sqlite3
 import subprocess
-import sys
 
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library import incremental_backup as incremental
-from carr_library.sync import vault as transport
-from carr_library.library_backup import verify_backup
-from carr_library.progress import ProgressPreferences, load_preferences, save_preferences
-
-
-def _library(tmp_path):
-    app = LibraryApp(tmp_path / 'library')
-    workspace = app.create_workspace('Інкрементальна бібліотека')
-    app.add_text(workspace, 'First original', 'Railway original retained unchanged.')
-    repository = tmp_path / 'repository'
-    incremental.initialize_repository(repository)
-    return app, workspace, repository
+from carr_library import incremental_backup as snapshots
+from carr_library.progress import FILENAME, ProgressPreferences, save_preferences, load_preferences
+from carr_library.reader.reading_desk import ReadingDesk
+from carr_library.reader.reading_state import ReadingState
 
 
 @pytest.fixture
-def saved(tmp_path):
-    app, workspace, repository = _library(tmp_path)
-    result = incremental.create_snapshot(app, repository)
-    return app, workspace, repository, result
+def populated(tmp_path):
+    app = LibraryApp(tmp_path / 'data')
+    workspace = app.create_workspace('Synthetic snapshot library')
+    other = app.create_workspace('Separate snapshot library')
+    imported = app.add_text(workspace, 'Exact original', 'Точна цитата. Railway archive.\r\nSecond line.',
+                            authors=('Synthetic author',))
+    app.add_text(other, 'Other original', 'Separate workspace exact text.')
+    hit, = app.search(workspace, 'Точна')
+    topic = app.create_topic(workspace, 'Evidence')
+    evidence = app.save_hit(workspace, topic, hit.ref, hit.revision, 'Separate preserved note')
+    location = ReadingDesk(app, workspace, imported['edition']).page(1).location
+    state = ReadingState(app.root)
+    state.remember(location)
+    state.add_bookmark(location, 'Повернутися')
+    save_preferences(app.root, ProgressPreferences(mode='beep', volume=.31))
+    return app, workspace, other, topic, evidence
 
 
-def _descriptor(repository, identity):
-    return json.loads((repository / 'snapshots' / (identity + '.json')).read_bytes())
+def _capture(populated, tmp_path):
+    app, *_ = populated
+    repository = tmp_path / 'snapshots'
+    receipt = snapshots.create_snapshot(app, repository)
+    return repository, receipt
 
 
-def _object(repository, digest):
-    return repository / 'chunks' / digest[:2] / digest[2:]
+def _manifest(repository, receipt):
+    digest = receipt.snapshot.snapshot_sha256
+    return json.loads((repository / snapshots.SNAPSHOTS / (digest + '.json')).read_bytes())
 
 
-def _put(repository, raw):
+def _reseal(repository, value):
+    value['file_count'] = len(value['files'])
+    value['total_bytes'] = sum(row['size_bytes'] for row in value['files'])
+    raw = snapshots._encode(value)
     digest = sha256(raw).hexdigest()
-    target = _object(repository, digest)
-    target.parent.mkdir(exist_ok=True)
+    (repository / snapshots.SNAPSHOTS / (digest + '.json')).write_bytes(raw)
+    return digest
+
+
+def _object(repository, raw):
+    digest = sha256(raw).hexdigest()
+    target = repository / snapshots.OBJECTS / digest
     if not target.exists():
-        with target.open('xb') as stream:
-            stream.write(raw)
+        target.write_bytes(raw)
     return digest
 
 
-def _seal(repository, value, *, committed=False):
-    raw = transport._canonical(value)
-    digest = sha256(raw).hexdigest()
-    (repository / 'snapshots' / (digest + '.json')).write_bytes(raw)
-    return digest
+def test_complete_snapshot_restores_exact_originals_evidence_and_typed_preferences(populated, tmp_path):
+    app, workspace, other, topic, _ = populated
+    before = app.evidence(workspace, topic)[0]
+    repository, receipt = _capture(populated, tmp_path)
+    assert receipt.new_objects > 0 and receipt.new_bytes > 0 and receipt.cleanup_warning is None
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
+    restored_receipt = snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256,
+                                                  tmp_path / 'restored')
+    assert restored_receipt.cleanup_warning is None
+    restored = LibraryApp(restored_receipt.path)
+    after = restored.evidence(workspace, topic)[0]
+    assert (after.anchor, after.note) == (before.anchor, before.note)
+    hit, = restored.search(workspace, 'Точна')
+    assert restored.copy(workspace, hit.ref, hit.revision, 'quote') == before.anchor.quote
+    assert not restored.search(other, 'Railway')
+    assert restored.search(other, 'Separate workspace')[0].quote == 'Separate workspace'
+    assert load_preferences(restored.root) == load_preferences(app.root)
+    assert (restored.root / 'reading-state.json').read_bytes() == (app.root / 'reading-state.json').read_bytes()
+    assert all(path.stat().st_nlink == 1 for path in (restored.root / 'originals').iterdir())
+    assert len(snapshots.list_snapshots(repository)) == 1
 
 
-def _restore(repository, identity, target):
-    result = incremental.restore_snapshot(repository, identity, target)
-    assert result['restored'] is True and not result['staging_cleanup_pending']
-    assert Path(result['path']) == target
-    return LibraryApp(target)
+def test_unchanged_file_objects_are_reused_without_rewriting_and_rehashed(populated, tmp_path, monkeypatch):
+    app, *_ = populated
+    repository, first = _capture(populated, tmp_path)
+    before = {p.name: (p.stat().st_mtime_ns, p.read_bytes()) for p in (repository / snapshots.OBJECTS).iterdir()}
+    visited, original = [], snapshots._stream
+    def observed(path, **options):
+        if Path(path).parent == repository / snapshots.OBJECTS:
+            visited.append(Path(path).name)
+        return original(path, **options)
+    monkeypatch.setattr(snapshots, '_stream', observed)
+    second = snapshots.create_snapshot(app, repository)
+    assert second.snapshot.snapshot_sha256 != first.snapshot.snapshot_sha256
+    assert second.reused_files > 0 and second.reused_bytes > 0
+    common = set(before) & {row['sha256'] for row in _manifest(repository, second)['files']}
+    assert common and common <= set(visited)
+    for name in common:
+        path = repository / snapshots.OBJECTS / name
+        assert (path.stat().st_mtime_ns, path.read_bytes()) == before[name]
+    assert all(path.stat().st_nlink == 1 for path in (repository / snapshots.OBJECTS).iterdir())
 
 
-def test_explicit_initialization_refuses_existing_and_missing_repositories(tmp_path):
-    existing = tmp_path / 'existing'
-    existing.mkdir()
-    (existing / 'keep.txt').write_bytes(b'keep')
-    with pytest.raises(FileExistsError):
-        incremental.initialize_repository(existing)
-    assert (existing / 'keep.txt').read_bytes() == b'keep'
-    with pytest.raises((OSError, ValueError)):
-        incremental.list_snapshots(tmp_path / 'missing')
-    assert not (tmp_path / 'missing').exists()
-    app = LibraryApp(tmp_path / 'library')
-    with pytest.raises(ValueError, match='outside'):
-        incremental.initialize_repository(app.root / 'nested-repository')
-    assert not (app.root / 'nested-repository').exists()
+def test_new_snapshot_is_independent_of_prior_manifest_and_preserves_old_snapshot(populated, tmp_path):
+    app, workspace, *_ = populated
+    repository, first = _capture(populated, tmp_path)
+    app.add_text(workspace, 'Added later', 'Only the second snapshot contains this sentence.')
+    second = snapshots.create_snapshot(app, repository)
+    old = snapshots.restore_snapshot(repository, first.snapshot.snapshot_sha256, tmp_path / 'old')
+    assert not LibraryApp(old.path).search(workspace, 'Only the second')
+    first_manifest = repository / snapshots.SNAPSHOTS / (first.snapshot.snapshot_sha256 + '.json')
+    first_manifest.unlink()
+    newer = snapshots.restore_snapshot(repository, second.snapshot.snapshot_sha256, tmp_path / 'newer')
+    assert len(LibraryApp(newer.path).search(workspace, 'Only the second')) == 1
+    assert len(LibraryApp(newer.path).search(workspace, 'Railway')) == 1
 
 
-def test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking(saved):
-    app, _, repository, first = saved
-    rows = _descriptor(repository, first['snapshot_sha256'])['files']
-    original = next(row for row in rows if row['path'].startswith('originals/'))
-    path = _object(repository, original['sha256'])
-    before = path.stat()
-    content = path.read_bytes()
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    after = path.stat()
-    assert second['published'] and second['durability_confirmed']
-    assert second['reused_chunks'] >= 1 and second['reused_bytes'] >= len(content)
-    assert second['snapshot_sha256'] != first['snapshot_sha256']
-    assert (before.st_dev, before.st_ino, before.st_mtime_ns) == (
-        after.st_dev, after.st_ino, after.st_mtime_ns)
-    assert after.st_nlink == 1 and path.read_bytes() == content
-    assert all(p.stat().st_nlink == 1 for p in (repository / 'chunks').glob('*/*'))
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
-    assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
-
-
-def test_changed_and_deleted_sidecars_restore_three_independent_actual_revisions(tmp_path):
-    app, workspace, repository = _library(tmp_path)
-    settings = app.root / 'progress-preferences.json'
-    save_preferences(app.root, ProgressPreferences(mode='beep', volume=0.23))
-    first = incremental.create_snapshot(app, repository)
-    save_preferences(app.root, ProgressPreferences(mode='beep', volume=0.47))
-    app.add_text(workspace, 'Second original', 'Railway later addition.')
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    settings.unlink()
-    third = incremental.create_snapshot(app, repository, parent=second['snapshot_sha256'])
-    assert second['new_chunks'] > 0 and second['reused_chunks'] > 0
-    shutil.rmtree(app.root)
-    a = _restore(repository, first['snapshot_sha256'], tmp_path / 'restored-first')
-    b = _restore(repository, second['snapshot_sha256'], tmp_path / 'restored-second')
-    c = _restore(repository, third['snapshot_sha256'], tmp_path / 'restored-third')
-    assert len(a.search(workspace, 'Railway')) == 1
-    assert len(b.search(workspace, 'Railway')) == len(c.search(workspace, 'Railway')) == 2
-    assert load_preferences(a.root).volume == 0.23
-    assert load_preferences(b.root).volume == 0.47
-    assert not (c.root / settings.name).exists()
-    assert len(incremental.list_snapshots(repository)) == 3
-
-
-def test_child_restores_without_parent_replay_but_new_missing_parent_is_refused(saved, tmp_path):
-    app, workspace, repository, first = saved
-    app.add_text(workspace, 'Second', 'Railway second revision.')
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    (repository / 'snapshots' / (first['snapshot_sha256'] + '.json')).unlink()
-    before = set((repository / 'snapshots').iterdir())
-    with pytest.raises((OSError, ValueError)):
-        incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    assert set((repository / 'snapshots').iterdir()) == before
-    restored = _restore(repository, second['snapshot_sha256'], tmp_path / 'restored')
-    assert len(restored.search(workspace, 'Railway')) == 2
-
-
-@pytest.mark.parametrize('damage', ['missing', 'same_size_corruption'])
-def test_corrupt_reusable_payload_is_never_repaired_or_published(saved, tmp_path, damage):
-    app, _, repository, first = saved
-    row = next(row for row in _descriptor(repository, first['snapshot_sha256'])['files']
-               if row['path'].startswith('originals/'))
-    path = _object(repository, row['sha256'])
-    if damage == 'missing':
+@pytest.mark.parametrize('damage', ['same-size', 'truncated', 'missing', 'hardlink'])
+def test_bad_content_object_blocks_verify_restore_and_reuse(populated, tmp_path, damage):
+    app, *_ = populated
+    repository, receipt = _capture(populated, tmp_path)
+    manifest = _manifest(repository, receipt)
+    row = next(row for row in manifest['files'] if row['path'].startswith('originals/'))
+    path = repository / snapshots.OBJECTS / row['sha256']
+    before = path.read_bytes()
+    if damage == 'same-size':
+        metadata = path.stat()
+        path.write_bytes(b'X' * len(before))
+        os.utime(path, ns=(metadata.st_atime_ns, metadata.st_mtime_ns))
+    elif damage == 'truncated':
+        path.write_bytes(before[:-1])
+    elif damage == 'missing':
         path.unlink()
     else:
-        path.write_bytes(b'X' * row['size'])
-    before = set((repository / 'snapshots').iterdir())
-    with pytest.raises((OSError, ValueError)):
-        incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    with pytest.raises((OSError, ValueError)):
-        incremental.restore_snapshot(repository, first['snapshot_sha256'], tmp_path / 'restored')
-    assert not (tmp_path / 'restored').exists()
-    assert set((repository / 'snapshots').iterdir()) == before
-    assert (not path.exists()) if damage == 'missing' else path.read_bytes() == b'X' * row['size']
+        os.link(path, tmp_path / 'unrelated-hardlink')
+    # History explicitly validates metadata only, not objects.
+    assert snapshots.list_snapshots(repository)[0] == receipt.snapshot
+    with pytest.raises((ValueError, RuntimeError, OSError)):
+        snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256)
+    target = tmp_path / 'refused'
+    with pytest.raises((ValueError, RuntimeError, OSError)):
+        snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256, target)
+    assert not target.exists()
+    if damage != 'missing':
+        with pytest.raises((ValueError, RuntimeError, OSError)):
+            snapshots.create_snapshot(app, repository)
+        assert len(tuple((repository / snapshots.SNAPSHOTS).iterdir())) == 1
+        assert path.read_bytes() == (b'X' * len(before) if damage == 'same-size' else before[:-1] if damage == 'truncated' else before)
 
 
-def test_listing_is_not_payload_verification_and_unmarked_descriptors_are_not_snapshots(saved):
-    _, _, repository, first = saved
-    value = deepcopy(_descriptor(repository, first['snapshot_sha256']))
-    value['created_at'] = '2000-01-01T00:00:00.000001Z'
-    orphan = _seal(repository, value, committed=False)
-    entries = incremental.list_snapshots(repository)
-    assert len(entries) == 1 and entries[0]['snapshot_sha256'] == first['snapshot_sha256']
-    assert entries[0]['payloads_verified'] is False
-    # A separately reviewed orphan token may recover its complete bytes, but
-    # this committed-history listing never promotes it to a saved generation.
-    assert incremental.verify_snapshot(repository, orphan)['payloads_verified']
-    original = next(row for row in value['files'] if row['path'].startswith('originals/'))
-    _object(repository, original['sha256']).write_bytes(b'X' * original['size'])
-    assert len(incremental.list_snapshots(repository)) == 1
-    with pytest.raises(ValueError):
-        incremental.verify_snapshot(repository, first['snapshot_sha256'])
-
-
-@pytest.mark.parametrize('attack', ['traversal', 'backslash', 'drive', 'case_alias',
-                                    'unicode_alias', 'ancestor_file', 'local_origin'])
-def test_resealed_descriptor_cannot_introduce_hostile_paths(saved, tmp_path, attack):
-    _, _, repository, first = saved
-    value = deepcopy(_descriptor(repository, first['snapshot_sha256']))
-    row = deepcopy(value['files'][0])
-    if attack == 'case_alias':
-        value['directories'].append('ORIGINALS')
-    elif attack == 'unicode_alias':
-        value['directories'] += ['é', 'e\u0301']
+@pytest.mark.parametrize('field', ['checksum', 'duplicate-key', 'extra-key', 'boolean-count',
+                                   'wrong-summary', 'manifest-binding', 'directory-alias', 'file-directory'])
+def test_untrusted_snapshot_metadata_is_rejected_before_destination_publication(populated, tmp_path, field):
+    repository, receipt = _capture(populated, tmp_path)
+    value = _manifest(repository, receipt)
+    digest = receipt.snapshot.snapshot_sha256
+    if field == 'checksum':
+        digest = '0' * 64
+        path = repository / snapshots.SNAPSHOTS / (digest + '.json')
+        path.write_bytes(snapshots._encode(value))
+    elif field == 'duplicate-key':
+        raw = snapshots._encode(value).replace(b'{"', b'{"version":1,"', 1)
+        digest = sha256(raw).hexdigest()
+        (repository / snapshots.SNAPSHOTS / (digest + '.json')).write_bytes(raw)
     else:
-        row['path'] = {'traversal': '../escaped', 'backslash': 'originals\\escaped',
-                           'drive': 'C:/escaped', 'ancestor_file': 'originals',
-                           'local_origin': 'state/studio/.LOCAL-ORIGIN.JSON'}[attack]
-        value['files'].append(row)
-        if attack == 'local_origin':
-            value['directories'] += ['state', 'state/studio']
-    value['files'].sort(key=lambda item: item['path'])
-    value['directories'].sort()
-    value['total_bytes'] = sum(item['size'] for item in value['files'])
-    forged = _seal(repository, value)
-    with pytest.raises((OSError, ValueError)):
-        incremental.restore_snapshot(repository, forged, tmp_path / 'restored')
-    assert not (tmp_path / 'restored').exists()
-    assert not (tmp_path / 'escaped').exists()
-
-
-def test_full_canonical_namespace_and_database_validation_are_authoritative(saved, tmp_path):
-    _, _, repository, first = saved
-    value = deepcopy(_descriptor(repository, first['snapshot_sha256']))
-    row = next(row for row in value['files'] if row['path'] == 'library.sqlite')
-    bogus = b'Fully hashed bytes are not a valid SQLite library.'
-    digest = _put(repository, bogus)
-    row.update(size=len(bogus), sha256=digest, chunks=[digest])
-    manifest_row = next(row for row in value['files'] if row['path'] == 'manifest.json')
-    manifest = json.loads(_object(repository, manifest_row['sha256']).read_bytes())
-    manifest['database'] = dict(filename='library.sqlite', size_bytes=len(bogus), sha256=digest)
-    raw = transport._canonical(manifest)
-    digest = _put(repository, raw)
-    manifest_row.update(size=len(raw), sha256=digest, chunks=[digest])
-    value['total_bytes'] = sum(item['size'] for item in value['files'])
-    forged = _seal(repository, value)
-    with pytest.raises((ValueError, sqlite3.DatabaseError)):
-        incremental.restore_snapshot(repository, forged, tmp_path / 'restored')
-    assert not (tmp_path / 'restored').exists()
-    valid = incremental.verify_snapshot(repository, first['snapshot_sha256'])
-    assert valid['payloads_verified']
-
-
-def test_extra_hashed_payload_is_not_a_permitted_canonical_sidecar(saved, tmp_path):
-    _, _, repository, first = saved
-    value = deepcopy(_descriptor(repository, first['snapshot_sha256']))
-    raw = b'{}'
-    digest = _put(repository, raw)
-    value['files'].append({'path': 'state/unknown/data.json',
-                          'sha256': digest, 'size': len(raw), 'chunks': [digest]})
-    value['total_bytes'] += len(raw)
-    value['files'].sort(key=lambda item: item['path'])
-    value['directories'] = sorted(set(value['directories']) | {'state', 'state/unknown'})
-    forged = _seal(repository, value)
-    with pytest.raises(ValueError):
-        incremental.materialize_snapshot(repository, forged, tmp_path / 'full')
-    assert not (tmp_path / 'full').exists()
-
-
-@pytest.mark.parametrize('kind', ['object_hardlink', 'object_symlink', 'root_symlink', 'manifest_hardlink'])
-def test_hostile_links_are_rejected_without_writing_destination(saved, tmp_path, kind):
-    _, _, repository, first = saved
-    selected = repository
-    if kind in ('object_hardlink', 'object_symlink'):
-        row = next(row for row in _descriptor(repository, first['snapshot_sha256'])['files']
-                   if row['path'].startswith('originals/'))
-        path = _object(repository, row['sha256'])
-        outside = tmp_path / 'outside-original'
-        outside.write_bytes(path.read_bytes())
-        if kind == 'object_hardlink':
-            outside.unlink()
-            os.link(path, outside)
+        if field == 'extra-key':
+            value['command'] = 'never execute metadata'
+        elif field == 'boolean-count':
+            value['file_count'] = True
+        elif field == 'wrong-summary':
+            value['total_bytes'] += 1
+        elif field == 'manifest-binding':
+            value['backup_manifest_sha256'] = '0' * 64
+        elif field == 'directory-alias':
+            value['directories'].extend(['Case', 'case'])
+            value['directories'].sort()
         else:
-            path.unlink()
-            path.symlink_to(outside)
-    elif kind == 'root_symlink':
-        selected = tmp_path / 'repository-link'
-        selected.symlink_to(repository, target_is_directory=True)
-    else:
-        os.link(repository / 'snapshots' / (first['snapshot_sha256'] + '.json'),
-                tmp_path / 'manifest-alias')
-    with pytest.raises((OSError, ValueError)):
-        incremental.restore_snapshot(selected, first['snapshot_sha256'], tmp_path / 'restored')
-    assert not (tmp_path / 'restored').exists()
-
-
-def test_complete_materialization_is_independent_single_link_and_no_clobber(saved, tmp_path):
-    _, workspace, repository, first = saved
-    full = tmp_path / 'ordinary-full'
-    result = incremental.materialize_snapshot(repository, first['snapshot_sha256'], full)
-    assert result['published'] and result['durability_confirmed']
-    assert verify_backup(full, first['backup_manifest_sha256'])['version'] in (1, 2, 3, 4, 5)
-    assert sha256((full / 'manifest.json').read_bytes()).hexdigest() == first['backup_manifest_sha256']
-    assert all(p.stat().st_nlink == 1 for p in full.rglob('*') if p.is_file())
-    before = (full / 'manifest.json').read_bytes()
-    with pytest.raises(FileExistsError):
-        incremental.materialize_snapshot(repository, first['snapshot_sha256'], full)
-    assert (full / 'manifest.json').read_bytes() == before
-    restored = _restore(repository, first['snapshot_sha256'], tmp_path / 'restored')
-    with pytest.raises(FileExistsError):
-        incremental.restore_snapshot(repository, first['snapshot_sha256'], restored.root)
-    assert restored.search(workspace, 'Railway')[0].quote == 'Railway'
+            value['directories'].append(value['files'][0]['path'])
+            value['directories'].sort()
+        raw = snapshots._encode(value)
+        digest = sha256(raw).hexdigest()
+        (repository / snapshots.SNAPSHOTS / (digest + '.json')).write_bytes(raw)
+    target = tmp_path / 'refused'
     with pytest.raises(ValueError):
-        incremental.materialize_snapshot(repository, first['snapshot_sha256'], repository / 'nested')
+        snapshots.restore_snapshot(repository, digest, target)
+    assert not target.exists()
 
 
-def test_cancellation_before_commit_keeps_previous_snapshot_and_no_completed_successor(saved, monkeypatch):
-    app, workspace, repository, first = saved
-    app.add_text(workspace, 'Second', 'Railway changed content.')
-    store = transport.Vault._put_chunk
-    stopped = False
-    def stop_after_payload(self, *args, **kwargs):
-        nonlocal stopped
-        digest, reused = store(self, *args, **kwargs)
-        if not reused:
-            stopped = True
-        return digest, reused
-    monkeypatch.setattr(transport.Vault, '_put_chunk', stop_after_payload)
+@pytest.mark.parametrize('name', ['../outside', '/absolute', r'C:\outside', 'CON.txt',
+                                  'unsafe:stream', 'trailing. ', 'a//b', 'a/../b'])
+def test_rehashed_unsafe_relative_names_never_escape_reconstruction(populated, tmp_path, name):
+    repository, receipt = _capture(populated, tmp_path)
+    value = _manifest(repository, receipt)
+    value['files'][0]['path'] = name
+    value['files'].sort(key=lambda row: row['path'])
+    digest = _reseal(repository, value)
+    with pytest.raises(ValueError):
+        snapshots.restore_snapshot(repository, digest, tmp_path / 'refused')
+    assert not (tmp_path / 'refused').exists()
+    assert not (tmp_path / 'outside').exists()
+
+
+def test_rehashed_outer_and_inner_manifests_still_require_typed_library_validation(populated, tmp_path):
+    repository, receipt = _capture(populated, tmp_path)
+    value = _manifest(repository, receipt)
+    preference = next(row for row in value['files'] if row['path'].endswith(FILENAME))
+    raw = (repository / snapshots.OBJECTS / preference['sha256']).read_bytes()
+    broken = json.loads(raw)
+    broken['preferences']['suppress_during_media'] = 'not a boolean'
+    malformed = snapshots._encode(broken)
+    preference.update(sha256=_object(repository, malformed), size_bytes=len(malformed))
+    outer = next(row for row in value['files'] if row['path'] == 'manifest.json')
+    full_backup = json.loads((repository / snapshots.OBJECTS / outer['sha256']).read_bytes())
+    inner = next(row for row in full_backup['sidecars']
+                 if row.get('path', row.get('filename')) == FILENAME)
+    inner.update(sha256=preference['sha256'], size_bytes=preference['size_bytes'])
+    full_raw = snapshots._encode(full_backup)
+    outer.update(sha256=_object(repository, full_raw), size_bytes=len(full_raw))
+    value['backup_manifest_sha256'] = outer['sha256']
+    digest = _reseal(repository, value)
+    with pytest.raises(ValueError, match='suppress_during_media'):
+        snapshots.restore_snapshot(repository, digest, tmp_path / 'refused')
+    assert not (tmp_path / 'refused').exists()
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
+
+
+@pytest.mark.parametrize('phase', ['first-object', 'before-manifest'])
+def test_cancellation_never_publishes_completed_snapshot_and_can_retry(populated, tmp_path, monkeypatch, phase):
+    app, *_ = populated
+    repository, stopped = tmp_path / 'snapshots', [False]
+    original_publish, original_write = snapshots._publish, snapshots._write
+    def publish(source, target):
+        result = original_publish(source, target)
+        if phase == 'first-object' and target.parent.name == snapshots.OBJECTS:
+            stopped[0] = True
+        return result
+    def write(path, raw):
+        original_write(path, raw)
+        if phase == 'before-manifest' and path.name == 'snapshot.json':
+            stopped[0] = True
+    monkeypatch.setattr(snapshots, '_publish', publish)
+    monkeypatch.setattr(snapshots, '_write', write)
     with pytest.raises(InterruptedError):
-        incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'],
-                                    cancelled=lambda: stopped)
-    assert [row['snapshot_sha256'] for row in incremental.list_snapshots(repository)] == [
-        first['snapshot_sha256']]
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
-
-def test_late_cancel_after_commit_keeps_published_identity(saved, monkeypatch):
-    app, _, repository, first = saved
-    stopped = False
-    sync = transport._sync_directory
-    def cancel_at_final_sync(path):
-        nonlocal stopped
-        if Path(path) == repository and transport.read_head_for_test(repository) != first['snapshot_sha256']:
-            stopped = True
-        return sync(path)
-    # Read the existing checked shape without altering the publication mechanism.
-    monkeypatch.setattr(transport, 'read_head_for_test',
-        lambda root: json.loads((root / 'head.json').read_bytes())['snapshot'], raising=False)
-    monkeypatch.setattr(transport, '_sync_directory', cancel_at_final_sync)
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'],
-                                         cancelled=lambda: stopped)
-    assert stopped and second['published'] and second['durability_confirmed']
-    assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
-
-def test_sync_failure_after_visible_commit_reports_published_with_unconfirmed_durability(saved, monkeypatch):
-    app, _, repository, first = saved
-    sync = transport._sync_directory
-    def fail_final_sync(path):
-        if Path(path) == repository and json.loads((repository / 'head.json').read_bytes())['snapshot'] != first['snapshot_sha256']:
-            raise OSError('Actual final directory sync unavailable')
-        return sync(path)
-    monkeypatch.setattr(transport, '_sync_directory', fail_final_sync)
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    assert second['published'] and second['durability_confirmed'] is False
-    assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
-
-def test_history_budget_does_not_prevent_explicit_token_recovery(saved, monkeypatch):
-    app, _, repository, first = saved
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    monkeypatch.setattr(incremental, 'MAX_HISTORY', 1)
-    with pytest.raises(ValueError, match='allowance'):
-        incremental.list_snapshots(repository)
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
-    assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
+        snapshots.create_snapshot(app, repository, cancelled=lambda: stopped[0])
+    assert not tuple((repository / snapshots.SNAPSHOTS).iterdir())
+    assert not tuple((repository / snapshots.STAGING).iterdir())
+    monkeypatch.setattr(snapshots, '_publish', original_publish)
+    monkeypatch.setattr(snapshots, '_write', original_write)
+    retried = snapshots.create_snapshot(app, repository)
+    assert snapshots.verify_snapshot(repository, retried.snapshot.snapshot_sha256) == retried.snapshot
 
 
-def test_canonical_budget_refuses_successor_without_mutating_old_history(saved):
-    app, _, repository, first = saved
-    before = (repository / 'head.json').read_bytes()
+def test_cancellation_after_snapshot_commit_keeps_success_receipt(populated, tmp_path, monkeypatch):
+    app, *_ = populated
+    stopped, original = [False], snapshots._publish
+    def publish(source, target):
+        result = original(source, target)
+        if target.parent.name == snapshots.SNAPSHOTS:
+            stopped[0] = True
+        return result
+    monkeypatch.setattr(snapshots, '_publish', publish)
+    repository = tmp_path / 'snapshots'
+    receipt = snapshots.create_snapshot(app, repository, cancelled=lambda: stopped[0])
+    assert stopped[0] and receipt.snapshot.file_count >= 2
+    from carr_library.progress import ProgressHub, finish_result
+    reporter = ProgressHub().start('Snapshot')
+    finish_result(reporter, receipt, cancelled=True)
+    assert reporter.event.state == 'complete' and reporter.event.verified
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
+
+
+@pytest.mark.parametrize('operation', ['create', 'restore'])
+def test_postcommit_private_cleanup_error_keeps_completed_receipt(populated, tmp_path, monkeypatch, operation):
+    app, *_ = populated
+    repository, prior = _capture(populated, tmp_path)
+    factory = snapshots.TemporaryDirectory
+    def temporary(*args, **kwargs):
+        instance = factory(*args, **kwargs)
+        cleanup = instance.cleanup
+        if kwargs.get('prefix') == ('capture-' if operation == 'create' else '.carr-snapshot-read-'):
+            def fail_after_cleanup():
+                cleanup()
+                raise OSError('synthetic private cleanup error')
+            instance.cleanup = fail_after_cleanup
+        return instance
+    monkeypatch.setattr(snapshots, 'TemporaryDirectory', temporary)
+    if operation == 'create':
+        result = snapshots.create_snapshot(app, repository)
+        assert result.cleanup_warning and 'saved' in result.cleanup_warning
+        assert (repository / snapshots.SNAPSHOTS / (result.snapshot.snapshot_sha256 + '.json')).is_file()
+    else:
+        result = snapshots.restore_snapshot(repository, prior.snapshot.snapshot_sha256, tmp_path / 'restored')
+        assert result.cleanup_warning and 'restored' in result.cleanup_warning
+        assert len(LibraryApp(result.path).workspaces()) == 2
+
+
+def test_restore_cancellation_before_publication_keeps_source_and_destination_absent(populated, tmp_path):
+    repository, receipt = _capture(populated, tmp_path)
+    calls = [0]
+    def stopped():
+        calls[0] += 1
+        return calls[0] > 4
+    with pytest.raises(InterruptedError):
+        snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256, tmp_path / 'refused',
+                                   cancelled=stopped)
+    assert not (tmp_path / 'refused').exists()
+    assert not tuple(tmp_path.glob('.carr-snapshot-read-*'))
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
+
+
+@pytest.mark.parametrize('kind', ['source-child', 'source-parent', 'existing-restore',
+                                  'repository-child', 'unowned-repository'])
+def test_containment_and_existing_data_are_never_overwritten(populated, tmp_path, kind):
+    app, *_ = populated
+    repository, receipt = _capture(populated, tmp_path)
+    keep = tmp_path / 'unowned'
+    keep.mkdir()
+    (keep / 'keep.txt').write_bytes(b'preserve')
+    with pytest.raises((ValueError, FileExistsError)):
+        if kind == 'source-child':
+            snapshots.create_snapshot(app, app.root / 'snapshots')
+        elif kind == 'source-parent':
+            snapshots.create_snapshot(app, app.root.parent)
+        elif kind == 'existing-restore':
+            snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256, keep)
+        elif kind == 'repository-child':
+            snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256, repository / 'restored')
+        else:
+            snapshots.create_snapshot(app, keep)
+    assert (keep / 'keep.txt').read_bytes() == b'preserve'
+    assert len(tuple((repository / snapshots.SNAPSHOTS).iterdir())) == 1
+
+
+def test_repository_parent_redirection_is_rejected(populated, tmp_path):
+    repository, receipt = _capture(populated, tmp_path)
+    alias = tmp_path / 'alias'
+    if os.name == 'nt':
+        subprocess.run(['cmd', '/c', 'mklink', '/J', str(alias), str(repository)],
+                       check=True, capture_output=True)
+    else:
+        alias.symlink_to(repository, target_is_directory=True)
     with pytest.raises(ValueError):
-        incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'], max_bytes=1)
-    assert (repository / 'head.json').read_bytes() == before
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
+        snapshots.verify_snapshot(alias, receipt.snapshot.snapshot_sha256)
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
 
 
-_CRASH_CHILD = r"""
-import os
-from pathlib import Path
-import sys
-# Preserve the exact tested adapter origin across an isolated crash process.
-sys.path.insert(0, str(Path(sys.argv[5]).resolve().parents[1]))
-from carr_library.application import LibraryApp
-from carr_library import incremental_backup as m
-from carr_library.sync import vault as transport
-from carr_library import file_publication
-root, repository, parent, phase, expected_origin, expected_vault = sys.argv[1:]
-assert Path(m.__file__).resolve() == Path(expected_origin).resolve(), 'Wrong child adapter origin'
-assert Path(transport.__file__).resolve() == Path(expected_vault).resolve(), 'Wrong child Vault origin'
-app = LibraryApp(root)
-exclusive = file_publication.publish_directory_no_replace
-replace = os.replace
-
-def publish_or_die(source, target):
-    target = Path(target)
-    if phase == 'chunk-before' and target.parent.parent.name == 'chunks':
-        os._exit(70)
-    result = exclusive(source, target)
-    if phase == 'chunk' and target.parent.parent.name == 'chunks':
-        os._exit(71)
-    if phase == 'descriptor' and target.parent.name == 'snapshots':
-        os._exit(72)
-    return result
-
-def replace_or_die(source, target, *args, **kwargs):
-    result = replace(source, target, *args, **kwargs)
-    if phase == 'head' and Path(target).name == 'head.json':
-        os._exit(73)
-    return result
-
-file_publication.publish_directory_no_replace = publish_or_die
-os.replace = replace_or_die
-m.create_snapshot(app, repository, parent=parent)
-raise SystemExit('Expected interruption boundary was not reached.')
-"""
-
-
-@pytest.mark.parametrize('phase,exit_code', [
-    ('chunk-before', 70), ('chunk', 71), ('descriptor', 72), ('head', 73)])
-def test_actual_process_death_preserves_older_snapshot_and_commit_boundary(saved, phase, exit_code):
-    app, workspace, repository, first = saved
-    app.add_text(workspace, 'Second', 'Railway changed child data.')
-    environment = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
-    child = subprocess.run([sys.executable, '-I', '-B', '-c', _CRASH_CHILD, str(app.root),
-                            str(repository), first['snapshot_sha256'], phase,
-                            str(Path(incremental.__file__).resolve()),
-                            str(Path(transport.__file__).resolve())],
-                           capture_output=True, text=True, timeout=45, env=environment)
-    assert child.returncode == exit_code, (child.stdout, child.stderr)
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
-    committed = incremental.list_snapshots(repository)
-    assert len(committed) == (2 if phase == 'head' else 1)
-    if phase == 'head':
-        current = next(row for row in committed if row['snapshot_sha256'] != first['snapshot_sha256'])
-        assert incremental.verify_snapshot(repository, current['snapshot_sha256'])['payloads_verified']
-    if phase == 'descriptor':
-        # Legacy informational enumeration may expose a complete orphan, while
-        # this adapter's completed-history listing remains bound to HEAD.
-        assert len(transport.Vault.open_existing(repository).list_snapshots()) == 2
-    assert all(path.stat().st_nlink == 1 for path in (repository / 'chunks').glob('*/*'))
-    assert all(path.stat().st_nlink == 1 for path in (repository / 'snapshots').iterdir())
-
-
-def test_reusable_object_is_rehashed_even_when_size_and_timestamp_are_preserved(saved):
-    app, _, repository, first = saved
-    row = next(row for row in _descriptor(repository, first['snapshot_sha256'])['files']
-               if row['path'].startswith('originals/'))
-    path = _object(repository, row['sha256'])
-    stamp = path.stat()
-    raw = path.read_bytes()
-    path.write_bytes(bytes([raw[0] ^ 1]) + raw[1:])
-    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
-    with pytest.raises(ValueError, match='integrity'):
-        incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    assert len(incremental.list_snapshots(repository)) == 1
-
-
-def test_payload_mutation_during_opened_read_is_rejected(saved, tmp_path, monkeypatch):
-    _, _, repository, first = saved
-    row = next(row for row in _descriptor(repository, first['snapshot_sha256'])['files']
-               if row['path'].startswith('originals/'))
-    source = _object(repository, row['chunks'][0])
-    inode = source.stat().st_ino
-    fdopen = os.fdopen
-    changed = False
-    class ChangedRead:
-        def __init__(self, stream):
-            self.stream = stream
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            self.stream.close()
-        def fileno(self):
-            return self.stream.fileno()
-        def read(self, size=-1):
-            nonlocal changed
-            if not changed:
-                raw = self.stream.read()
-                with source.open('r+b') as writer:
-                    writer.write(bytes([raw[0] ^ 1]) + raw[1:])
-                    writer.flush()
-                self.stream.seek(0)
-                changed = True
-            return self.stream.read(size)
-    def opening(fd, *args, **kwargs):
-        selected = os.fstat(fd).st_ino == inode
-        stream = fdopen(fd, *args, **kwargs)
-        return ChangedRead(stream) if selected else stream
-    monkeypatch.setattr(os, 'fdopen', opening)
+@pytest.mark.parametrize('options', [{'max_files': True}, {'max_files': 0},
+                                    {'max_bytes': True}, {'max_bytes': 0},
+                                    {'max_bytes': 1}, {'max_files': 1}])
+def test_explicit_budgets_reject_without_completed_snapshot(populated, tmp_path, options):
+    app, *_ = populated
+    repository = tmp_path / 'bounded'
     with pytest.raises(ValueError):
-        incremental.materialize_snapshot(repository, first['snapshot_sha256'], tmp_path / 'full')
-    assert changed and not (tmp_path / 'full').exists()
+        snapshots.create_snapshot(app, repository, **options)
+    assert not (repository / snapshots.SNAPSHOTS).exists() or not tuple((repository / snapshots.SNAPSHOTS).iterdir())
 
 
-def test_existing_repository_writer_blocks_successor_without_damage(saved):
-    app, _, repository, first = saved
-    from carr_library.ingest.writer_guard import exclusive_writer
-    with exclusive_writer(repository):
-        with pytest.raises(RuntimeError):
-            incremental.create_snapshot(app, repository)
-    assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
+def test_empty_library_preserves_empty_original_directory(tmp_path):
+    app = LibraryApp(tmp_path / 'empty')
+    app.create_workspace('Empty workspace')
+    repository = tmp_path / 'snapshots'
+    receipt = snapshots.create_snapshot(app, repository)
+    value = _manifest(repository, receipt)
+    assert 'originals' in value['directories']
+    restored = snapshots.restore_snapshot(repository, receipt.snapshot.snapshot_sha256, tmp_path / 'restored')
+    assert (restored.path / 'originals').is_dir()
+    assert not tuple((restored.path / 'originals').iterdir())
 
 
-def test_prepared_pending_source_restores_without_external_original(tmp_path):
-    from uuid import uuid4
-    from carr_library.catalog.intake import snapshot
-    from carr_library.extract.page_ocr import Config
-    from carr_library.ingest.worker import load_request, prepare_request
-    app, workspace, repository = _library(tmp_path)
-    original = tmp_path / 'queued.txt'
-    original.write_text('Queued original survives incremental relocation.', encoding='utf-8')
-    metadata = dict(title='Queued book', authors=[], language=None, edition=None, volume=None,
-                    collections=[], work_id=uuid4().hex, edition_id=uuid4().hex)
-    planned = snapshot(original.parent, original.name).manifest()
-    request = prepare_request(app.root, workspace, original, metadata, Config(), expected_manifest=planned)
-    saved = incremental.create_snapshot(app, repository)
-    original.unlink()
-    restored = _restore(repository, saved['snapshot_sha256'], tmp_path / 'restored')
-    rebound = load_request(restored.root, request['request_id'])
-    assert rebound['data_dir'] == str(restored.root)
-    assert rebound['expected_manifest'] == planned
-    retained = Path(rebound['source'])
-    assert retained.is_relative_to(restored.root)
-    assert retained.read_bytes() == b'Queued original survives incremental relocation.'
-    assert restored.resume_import(workspace, request['request_id'])['state'] == 'complete'
-    assert restored.search(workspace, 'relocation')[0].quote == 'relocation'
-
-
-
-@pytest.mark.parametrize('same_path', [False, True])
-def test_current_recording_originals_restore_without_device_or_process(tmp_path, monkeypatch, same_path):
-    import runpy
-    from carr_library.audio.recording import RecordingService
-    helpers = runpy.run_path(str(Path(__file__).with_name('test_recording_backup.py')))
-    app, _, repository = _library(tmp_path)
-    service, receipt = helpers['retained'](app)
-    raw = Path(receipt['path']).read_bytes()
-    original = app.root
-    def forbidden(*args, **kwargs):
-        pytest.fail('Incremental backup or recovery activated a device/process.')
-    with monkeypatch.context() as passive:
-        passive.setattr(subprocess, 'Popen', forbidden)
-        snapshot = incremental.create_snapshot(app, repository)
-        shutil.rmtree(original)
-        target = original if same_path else tmp_path / 'recovered-recording'
-        restored = incremental.restore_snapshot(repository, snapshot['snapshot_sha256'], target)
-        current = RecordingService(target)
-        recovered = current.get(receipt['id'])
-        assert Path(recovered['path']).read_bytes() == raw
-        assert recovered['audio'] == receipt['audio']
-        assert current.ffmpeg is None and current._devices == {}
-        assert restored['status'] == 'complete'
-    assert incremental.verify_snapshot(repository, snapshot['snapshot_sha256'])['payloads_verified']
-
-
-def test_current_completed_translation_remains_passive_and_exports_after_incremental_restore(tmp_path, monkeypatch):
-    import runpy
-    from carr_library.assistant.translation import TranslationService
-    from carr_library.providers import ProviderGateway
-    helpers = runpy.run_path(str(Path(__file__).parents[1] / 'assistant/test_translation.py'))
-    service, selected, _, transport = helpers['ready'].__wrapped__(tmp_path, monkeypatch)
-    app = LibraryApp(service.root)
-    app.create_workspace('Preserved translation derivative')
-    source = 'Exact original source.\r\nУкраїнський текст.'
-    identity = helpers['submit'](service, selected, source)
-    assert service.resume(identity)['status'] == 'complete'
-    original_job = service.jobs.load(identity)
-    calls = len(transport.calls)
-    repository = tmp_path / 'repository'
-    incremental.initialize_repository(repository)
-    def forbidden(*args, **kwargs):
-        pytest.fail('Backup, recovery or offline export contacted a provider.')
-    with monkeypatch.context() as passive:
-        passive.setattr(ProviderGateway, 'perform', forbidden)
-        saved = incremental.create_snapshot(app, repository)
-        restored = _restore(repository, saved['snapshot_sha256'], tmp_path / 'restored')
-        resumed = TranslationService(restored.root)
-        assert resumed.jobs.load(identity) == original_job
-        output = tmp_path / 'offline-export'
-        resumed.export(identity, output)
-        assert (output / 'original.txt').read_bytes() == source.encode('utf-8')
-    assert len(transport.calls) == calls
-
-
-def test_materialization_competing_complete_directory_is_not_claimed_as_ours(saved, tmp_path, monkeypatch):
-    _, _, repository, first = saved
-    target = tmp_path / 'conflicted-full'
-    publish = incremental.publish_directory_no_replace
-    created = []
-    def competing_create(stage, destination):
-        if Path(destination) == target:
-            shutil.copytree(stage, destination)
-            created.append((target / 'manifest.json').read_bytes())
-        return publish(stage, destination)
-    monkeypatch.setattr(incremental, 'publish_directory_no_replace', competing_create)
-    with pytest.raises(FileExistsError):
-        incremental.materialize_snapshot(repository, first['snapshot_sha256'], target)
-    assert len(created) == 1 and (target / 'manifest.json').read_bytes() == created[0]
-    assert verify_backup(target, first['backup_manifest_sha256'])['version'] in (1, 2, 3, 4, 5)
-
-def test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot(saved, monkeypatch):
-    from contextlib import contextmanager
-    app, _, repository, first = saved
-    original = incremental._admitted
-    @contextmanager
-    def cleanup_failure(*args, **kwargs):
-        with original(*args, **kwargs) as stopped:
-            yield stopped
-        raise OSError('Injected after resource lease settlement')
-    monkeypatch.setattr(incremental, '_admitted', cleanup_failure)
-    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'])
-    assert second['published'] and second['resource_cleanup_pending']
-    assert second['status'] == 'attention'
-    assert transport.Vault.open_existing(repository).head() == second['snapshot_sha256']
-    assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
+def test_snapshot_history_budget_and_invalid_entries_fail_closed(populated, tmp_path, monkeypatch):
+    app, *_ = populated
+    repository, receipt = _capture(populated, tmp_path)
+    monkeypatch.setattr(snapshots, 'MAX_SNAPSHOTS', 1)
+    with pytest.raises(ValueError, match='full'):
+        snapshots.create_snapshot(app, repository)
+    assert snapshots.verify_snapshot(repository, receipt.snapshot.snapshot_sha256) == receipt.snapshot
+    (repository / snapshots.SNAPSHOTS / 'untrusted.txt').write_bytes(b'preserve')
+    with pytest.raises(ValueError, match='Unexpected'):
+        snapshots.list_snapshots(repository)
+    assert (repository / snapshots.SNAPSHOTS / 'untrusted.txt').read_bytes() == b'preserve'

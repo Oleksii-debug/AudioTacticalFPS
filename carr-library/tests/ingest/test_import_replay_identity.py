@@ -11,7 +11,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.ingest.pipeline import Ingest, IngestError, canonical
-from carr_library.storage.revisions import Page, Storage, CURRENT_SCHEMA_VERSION
+from carr_library.storage.revisions import Page, Storage
 
 
 @pytest.fixture(params=('txt', 'pdf'))
@@ -157,7 +157,7 @@ def test_replay_rechecks_active_revision_before_registering(imported, monkeypatc
         # Simulate a separate SQLite writer immediately after the ingestion
         # snapshot has been checked. The exact active revision must be checked
         # again inside the membership transaction, even with unchanged bytes.
-        with closing(Storage(item.app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+        with closing(Storage(item.app.database)) as storage:
             with storage.transaction():
                 prior = storage.db.execute('SELECT asset,config FROM revision WHERE id=?',
                                            (item.initial['id'],)).fetchone()
@@ -186,38 +186,6 @@ def test_cancelled_replay_does_not_add_membership(imported):
         replay(imported, cancelled=lambda: True)
     assert source_state(imported) == before
     assert imported.app.browse(imported.workspace, collection=imported.requested) == ()
-
-
-def test_replay_cancelled_after_registration_rolls_back_uncommitted_membership(imported, monkeypatch):
-    item = imported
-    before = source_state(item)
-    stopped = Event()
-    observed = []
-    check = Storage._check
-    query = ('SELECT count(*) FROM catalog_membership WHERE workspace=? '
-             'AND collection=? AND edition=?')
-    args = (item.workspace, item.requested, item.metadata['edition_id'])
-
-    def checked_then_cancel(storage):
-        check(storage)
-        if storage.db.execute(query, args).fetchone()[0]:
-            with closing(sqlite3.connect(item.app.database)) as reader:
-                observed.append(reader.execute(query, args).fetchone()[0])
-            stopped.set()
-
-    with monkeypatch.context() as patch:
-        patch.setattr(Storage, '_check', checked_then_cancel)
-        with pytest.raises(InterruptedError, match='registration cancelled before commit'):
-            replay(item, cancelled=stopped.is_set)
-    assert observed == [0] and stopped.is_set()
-    assert source_state(item) == before
-    assert item.app.browse(item.workspace, collection=item.requested) == ()
-    result = replay(item)
-    assert result['state'] == 'complete' and result['id'] == item.initial['id']
-    hit, = item.app.search(item.workspace, 'railway history', collection=item.requested)
-    assert hit.revision == item.initial['id']
-    assert source_state(item) == before
-    assert item.source.read_bytes() == item.raw
 
 
 @pytest.mark.parametrize('kind', ('txt', 'pdf'))

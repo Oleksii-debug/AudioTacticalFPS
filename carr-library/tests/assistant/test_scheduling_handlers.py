@@ -221,3 +221,81 @@ def test_failed_thread_start_cannot_replay_a_retained_mutation_on_a_later_submis
         e.finish()  # The newly accepted read-only preview still works.
         assert e.controls['run'].enabled and AssistantService(e.app).jobs() == ()
     env.show(scenario)
+
+
+@pytest.mark.parametrize('selection', [0, 1], ids=['explicit-none', 'explicit-current-profile'])
+def test_due_run_rebinds_only_the_current_explicit_transcription_selection(
+        scheduling_handlers, tmp_path, monkeypatch, selection):
+    from types import SimpleNamespace
+    from carr_library.assistant.scheduling import ScheduleSession
+    from carr_library.assistant.transcription_tools import SelectedTranscription
+    from tests.assistant.transcription_fixture import make_environment
+    env = scheduling_handlers
+    retained = make_environment(tmp_path / 'explicit-scheduled-transcription')
+    env.app, env.frame.library = retained.app, retained.app
+    original_source, original_manifest = retained.source.read_bytes(), retained.manifest.read_bytes()
+    observed = []
+    original_tick = ScheduleSession.tick
+    def tick(self, **kwargs):
+        assert env.executor.in_worker
+        adapter = self.manager.service.transcription
+        if selection == 0:
+            assert adapter is None
+        else:
+            assert isinstance(adapter, SelectedTranscription) and adapter.app is env.app
+            assert adapter.profile == retained.profile and adapter.current()
+        observed.append(adapter)
+        return original_tick(self, **kwargs)
+    monkeypatch.setattr(ScheduleSession, 'tick', tick)
+    def scenario(env):
+        profile = env.controls['transcription_profile']
+        assert profile.GetSelection() == 0 and len(profile.choices) == 2
+        profile.SetSelection(1)
+        identity = prepare_and_save(env)
+        arm_saved(env)
+        # A schedule never carries the previous preview's live adapter as authority.
+        # The actual selected control, including explicit none, is captured anew.
+        profile.SetSelection(selection)
+        profile.bindings[env.wx.EVT_CHOICE](SimpleNamespace(Skip=lambda: None))
+        assert not env.controls['run'].enabled and env.controls['disarm'].enabled
+        env.clock[0] += timedelta(seconds=3)
+        env.tick()
+        assert len(env.executor.pending) == 1 and not observed
+        env.finish()
+        record = AssistantService(env.app).store.load(identity)
+        assert record['status'] == record['schedule']['state'] == 'complete'
+        assert [row.name for row in env.app.workspaces()] == ['Scheduled native handlers']
+        assert len(observed) == 1
+        assert retained.source.read_bytes() == original_source
+        assert retained.manifest.read_bytes() == original_manifest
+    env.show(scenario)
+
+
+@pytest.mark.parametrize('worker_finished', [False, True],
+                         ids=['arm-worker-queued', 'arm-result-callback-pending'])
+def test_disarm_cannot_be_reversed_by_an_in_flight_rearm_review(
+        scheduling_handlers, worker_finished):
+    def scenario(env):
+        identity = prepare_and_save(env)
+        arm_saved(env)
+        owned_timer, = env.timers
+        assert owned_timer.running and owned_timer.starts == 1
+        env.press('schedules')
+        env.finish()  # Read exact schedule -> explicitly queue re-arming it.
+        assert len(env.executor.pending) == 1 and env.controls['disarm'].enabled
+        if worker_finished:
+            env.executor.complete()  # Re-armed in worker; native acknowledgement is still queued.
+            assert env.queue
+        env.press('disarm')
+        assert not owned_timer.running and not env.controls['disarm'].enabled
+        if not worker_finished:
+            env.executor.complete()
+        env.drain()
+        assert env.timers == [owned_timer] and not owned_timer.running
+        assert owned_timer.starts == 1 and not env.controls['disarm'].enabled
+        env.clock[0] += timedelta(seconds=3)
+        env.tick()
+        assert not env.executor.pending and env.app.workspaces() == ()
+        record = AssistantService(env.app).store.load(identity)
+        assert record['status'] == 'queued' and record['schedule']['state'] == 'pending'
+    scheduling_handlers.show(scenario)

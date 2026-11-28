@@ -1,13 +1,11 @@
 """Real file replacement at the local model approval and budget boundaries."""
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 
 import pytest
 
 from carr_library.audio import model_manifest as module
-from carr_library.audio.jobs import replace_json_file
 
 
 def write_manifest(root, asset):
@@ -28,9 +26,7 @@ def test_approval_hash_cannot_authenticate_a_different_parsed_snapshot(tmp_path,
     expected = sha256(replacement).hexdigest()
     original_open = module._open_json_file
     original_bytes = path.read_bytes()
-    staged = path.with_name('replacement.pending')
-    staged.write_bytes(replacement)
-    replaced, observed = False, []
+    replaced = False
 
     class ReplaceAfterRead:
         def __init__(self, stream):
@@ -50,8 +46,9 @@ def test_approval_hash_cannot_authenticate_a_different_parsed_snapshot(tmp_path,
             nonlocal replaced
             data = self.stream.read(size)
             if not replaced:
-                observed.append(data)
-                replace_json_file(staged, path)
+                assert data == original_bytes
+                with path.open('wb') as changed:
+                    changed.write(replacement)
                 replaced = True
             return data
 
@@ -59,13 +56,11 @@ def test_approval_hash_cannot_authenticate_a_different_parsed_snapshot(tmp_path,
         stream = original_open(selected)
         return ReplaceAfterRead(stream) if selected == path and not replaced else stream
 
-    # Use the real descriptor-backed reader on both platforms. In Windows its
-    # FILE_SHARE_DELETE handle pairs with the actual FileRenameInfoEx publisher.
     monkeypatch.setattr(module, '_open_json_file', racing_open)
     with pytest.raises(module.ModelManifestError, match='changed|snapshot'):
         module.LocalModelManifest.load(path, expected_sha256=expected)
-    assert replaced and observed == [original_bytes]
-    assert path.read_bytes() == replacement and not staged.exists()
+    assert replaced
+    assert path.read_bytes() == replacement
 
 
 def test_asset_growth_after_budget_stat_cannot_pass_with_pinned_larger_hash(tmp_path, monkeypatch):

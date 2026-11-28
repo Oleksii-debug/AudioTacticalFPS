@@ -221,7 +221,8 @@ class BookAudioService:
                     raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
                 result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
                     cancelled=lambda: self._stopping(cancelled), on_status=notify,
-                    broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
+                    broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard,
+                    trust_controller=getattr(self.library, 'trust_controller', None))
                 # Reacquire the renderer's exact native guard for receipt
                 # validation and copy after the live renderer has settled.
                 with project_lock(audio):

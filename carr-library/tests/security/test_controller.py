@@ -18,6 +18,7 @@ def test_private_status_has_no_import_or_update_configuration(capsys):
     controller = TrustController()
     assert controller.entitlement is controller.updates is controller.refresh is None
     assert 'Private perpetual' in controller.status_text()
+    assert 'WAITING_INPUT' in controller.status_text()
     assert main(['status']) == 0
     assert 'periodic connection' in capsys.readouterr().out
 
@@ -88,12 +89,12 @@ def test_desktop_installs_help_hook():
     menus = next(node for node in frame.body if isinstance(node, ast.FunctionDef) and node.name == '_menus')
     calls = [node.func.id for node in ast.walk(menus) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)]
     assert calls.count('install_trust_actions') == 1
-    initialize = next(node for node in frame.body if isinstance(node, ast.FunctionDef) and node.name == '__init__')
-    menu_call = next(node for node in ast.walk(initialize) if isinstance(node, ast.Call)
-                     and isinstance(node.func, ast.Attribute) and node.func.attr == '_menus')
-    keyboard_call = next(node for node in ast.walk(initialize) if isinstance(node, ast.Call)
-                         and isinstance(node.func, ast.Name) and node.func.id == 'install_productivity_actions')
-    assert menu_call.lineno < keyboard_call.lineno
+    initializer = next(node for node in frame.body if isinstance(node, ast.FunctionDef) and node.name == '__init__')
+    initialize_calls = [node.func.id if isinstance(node.func, ast.Name) else node.func.attr
+                        for node in ast.walk(initializer) if isinstance(node, ast.Call)
+                        and isinstance(node.func, (ast.Name, ast.Attribute))]
+    assert initialize_calls.index('_menus') < initialize_calls.index('install_productivity_actions')
+    assert any(arg.arg == 'trust_controller' for arg in initializer.args.kwonlyargs)
 
 
 def test_cancelled_explicit_import_does_not_advance_protected_state(

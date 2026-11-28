@@ -7,6 +7,7 @@ import threading
 import weakref
 
 from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+from ..audio.model_manifest import local_path as _asset_path
 from ..audio.jobs import checked_directory
 from ..audio.paths import filename_component
 from ._state import local_path, regular
@@ -53,7 +54,11 @@ def _unheld_path(value):
     local-file checks. Repeated changes fail after bounded observations; the
     acquired descriptor is compared with the path again before admission.
     """
-    path = Path(value).expanduser().absolute()
+    # Never normalize an explicitly supplied UNC/device/ADS namespace away.
+    # The raw spelling remains subject to the existing full asset guard.
+    raw = os.fspath(value)
+    _asset_path(raw, must_exist=False)
+    path = Path(raw).absolute()
     filename_component(path.name)
     for _ in range(3):
         try:
@@ -61,12 +66,14 @@ def _unheld_path(value):
             # second native lookup. A disappearing unowned leaf can keep that
             # prefix, so resolve only its existing, fully checked parent.
             parent = checked_directory(local_path(path.parent, exists=True))
+            regular(parent, directory=True)
             checked = parent / path.name
             if _leaf_present(checked):
                 regular(checked)
             return checked
         except FileNotFoundError:
             parent = checked_directory(local_path(path.parent, exists=True))
+            regular(parent, directory=True)
             checked = parent / path.name
             if not _leaf_present(checked):
                 return checked

@@ -1,0 +1,101 @@
+{
+  "schema": "carr-native-process-owner-compatibility-source/1",
+  "status": "NOT_RUN",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "incoming_reference": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "decision": "Preserve the current suspended Windows launcher, POSIX/session owner, bounded pipe runner, retained cleanup and publication; adapt incoming API names to those owners.",
+  "installer_private_closure": {
+    "files": [
+      "audio/windows_process.py",
+      "audio/windows_job.py",
+      "audio/cleanup.py"
+    ],
+    "pending_exception": "cleanup.AudioCleanupPending",
+    "entry": "windows_job.JobProcess",
+    "required_consumer_change": "Private loader must hash/load windows_process before windows_job; read AudioCleanupPending from cleanup. capture_types is not part of the private installer closure."
+  },
+  "contracts": {
+    "WindowsJobProcess": "Original launcher unchanged. settle_job extracts the existing recording_process._stop_owned Windows settlement into this stdlib-only owner.",
+    "JobProcess": "Explicit incoming constructor keywords and close; subclasses current WindowsJobProcess; no second Win32 launcher.",
+    "capture_process": "run_process and ProcessResult are aliases; start uses engines._start_process; stop waits through existing retained CleanupOwner; publish_file delegates to publish_noreplace.",
+    "capture_types": "Incoming explicit AudioBudget; error identities and numeric helpers alias current package owners.",
+    "cleanup": "Current CleanupOwner/AudioCleanupPending/wait_for_cleanup retained; additive retained_state_lock transfers its exact file lock on pending cleanup."
+  },
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/windows_process.py",
+      "before": "2dd7caa0300fe9a9c28583cdc0cdd25867c45c92",
+      "sha256": "7442978b8199ae417ec3c23793f1af2143f2e6a81edbbc77dad1eb1cdda85ac0",
+      "reason": "One shared bounded settle function copied from current recording_process._stop_owned; original launcher unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_process.py",
+      "before": "d1f78ee864868f6d12cc9d19b567744ee22f745e",
+      "sha256": "00662b35ac627ee0e8c782341087935225bf4858f6b5d8eedca27c15c9ea1732",
+      "reason": "Windows capture settlement delegates to the identical shared job owner; POSIX and runner unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "before": null,
+      "sha256": "f2abfa53fea0c69ecbf628e84c6dbeeaa92e3bca1e2a246cc05404b0d805a736",
+      "reason": "Thin incoming constructor/close compatibility; same existing WindowsJobProcess launch and settle owner."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "before": "647374f2fbca142799ded772cb4ce15c0b0b2ce6",
+      "sha256": "e9d874347b6ac392fcf45630bae3e37b1e65b2f31eb375a832a4a7ddc5b14ab1",
+      "reason": "Add incoming retained-state lock handoff to the existing CleanupOwner/AudioCleanupPending and wait_for_cleanup."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "before": null,
+      "sha256": "00c0c3d98709787a71ac83974f6737700cc18398629c40a8c5097562e0f9f65c",
+      "reason": "Incoming explicit budget value; exceptions/numeric validation are aliases to current owners, not an alternate error hierarchy."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "before": null,
+      "sha256": "2c5cf5f3e42e27dc0fc5e420f1e9a865349040fc422b85972c46b1af163765ab",
+      "reason": "Delegates incoming run/start/stop/publication call sites to the retained current owner."
+    },
+    {
+      "path": "carr-library/tests/audio/test_native_process_compatibility.py",
+      "before": null,
+      "sha256": "155e19a8730b235d4505b76d2178c03e123b73927897ad0b52fe1ba5e776ac64",
+      "reason": "New focused source-regression cases."
+    }
+  ],
+  "new_tests": {
+    "module": "tests/audio/test_native_process_compatibility.py",
+    "functions": {
+      "test_capture_compatibility_reuses_current_public_errors_and_runner": 1,
+      "test_start_compatibility_uses_one_existing_launcher": 2,
+      "test_start_compatibility_rejects_invalid_launch_before_owner": 5,
+      "test_explicit_regular_streams_stay_caller_owned": 1,
+      "test_installer_helper_closure_imports_without_application": 1,
+      "test_shared_job_settlement_waits_for_descendants_before_handle_close": 1,
+      "test_shared_job_failure_retains_native_handle_for_same_owner": 2,
+      "test_capture_windows_settlement_delegates_to_shared_owner": 1,
+      "test_compatibility_close_releases_only_owned_pipes_after_settlement": 1
+    },
+    "cases": 15
+  },
+  "preserved": [
+    "All existing test files",
+    "All workflows and 21 historical reader pins",
+    "audio.jobs.publish_new(expected_sha256) and ChunkCache receipt binding",
+    "Current capture diagnostics, PCM callback, quotas and timeout behavior",
+    "Current source/worker trust admission; no model or runtime activation"
+  ],
+  "limits": [
+    "Source composition only; no Python execution environment is available in this session.",
+    "No Windows/installer/application qualification is claimed.",
+    "No refs, PRs, run dispatches, reruns or cancellations are changed."
+  ]
+}

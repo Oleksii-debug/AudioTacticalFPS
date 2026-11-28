@@ -24,6 +24,8 @@ from .audio.jobs import (atomic_json, checked_directory, file_identity, project_
 from .audio.model_manifest import (LocalModelManifest, _read_json_snapshot, digest_file,
                                    local_path, offline_environment)
 from .audio.models import canonical
+from .audio.engines import _start_process
+from .transcription_host import read_worker_status, _STATUS_REPLACE_BOOTSTRAP
 from .ingest.writer_guard import exclusive_writer
 from .transcription_receipt import PROTOCOL, validate_settings, verify_completion
 from .transcription_state import (
@@ -33,6 +35,17 @@ from .transcription_state import (
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
+
+# The reviewed V43 protocol keeps its own worker policy. Share only the exact
+# status-file replacement startup used by the other supplied-worker profiles.
+_SUPPLIED_WORKER_BOOTSTRAP = (r'''
+import os, pathlib, runpy, sys
+job = pathlib.Path(sys.argv[2]).resolve(strict=True)
+worker = pathlib.Path(sys.argv[1]).resolve(strict=True)
+sys.dont_write_bytecode = True
+''' + _STATUS_REPLACE_BOOTSTRAP + r'''sys.argv = [str(worker), '--job-dir', str(job)]
+runpy.run_path(str(worker), run_name='__main__')
+''')
 
 
 def _now():
@@ -129,7 +142,9 @@ def selected_inputs(sources, *, cancelled=lambda: False):
 
 
 class TranscriptionService:
-    def __init__(self, library_root, *, broker=None):
+    def __init__(self, library_root, *, broker=None, trust_controller=None):
+        from .security.admission import checked_controller
+        self.trust_controller = checked_controller(trust_controller)
         self.library_root = checked_directory(library_root)
         self.root = self.library_root / DIRECTORY
         self._broker = broker
@@ -186,18 +201,16 @@ class TranscriptionService:
 
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
                 expected_manifest_sha256=None, cancelled=lambda: False, job_id=None):
-        # A workflow may preallocate an ID before preparation. It grants no
-        # permission to adopt or overwrite an existing job.
+        # An explicit preallocated identity never authorizes adopting existing bytes.
         if job_id is not None and (type(job_id) is not str or not JOB_ID.fullmatch(job_id)):
             raise ValueError('A supplied transcription job identity must be 32 lowercase hex characters.')
-        runtime = review_runtime(runtime_manifest, settings, expected_sha256=expected_manifest_sha256,
-                                 cancelled=cancelled)
+        runtime = review_runtime(runtime_manifest, settings,
+            expected_sha256=expected_manifest_sha256, cancelled=cancelled)
         selected = selected_inputs(sources, cancelled=cancelled)
         identity = uuid4().hex if job_id is None else job_id
         # Match complete-backup lock order. No partially published job is visible.
         with exclusive_writer(self.library_root), project_lock(self.root):
-            from .backup_files import optional_present
-            if optional_present(self.root / identity):
+            if os.path.lexists(self.root / identity):
                 raise FileExistsError('The selected transcription job identity already exists.')
             for count, _ in enumerate(self.root.iterdir(), 1):
                 if count > MAX_INPUTS:
@@ -213,7 +226,12 @@ class TranscriptionService:
                     owned = root + '/' + relative
                     target = stage.joinpath(*relative_path(owned).parts)
                     checked_directory(target.parent, create=True)
-                    publish_new(path, target, cancelled=cancelled, expected_identity=snapshot)
+                    def copy_cancelled():
+                        # Shared audio publication must retain this service's
+                        # InterruptedError cancellation contract during copying.
+                        check_cancelled(cancelled)
+                        return False
+                    publish_new(path, target, cancelled=copy_cancelled, expected_identity=snapshot)
                     checksum = digest_file(target, cancelled=cancelled, max_bytes=size)
                     inputs.append(dict(path=owned, root=root, relative=relative, bytes=size, sha256=checksum))
                     origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))
@@ -282,6 +300,8 @@ class TranscriptionService:
         if type(timeout) not in (int, float) or not 1 <= timeout <= 7 * 24 * 3600:
             raise ValueError('Choose a transcription deadline between one second and seven days.')
         job = self._job(identity)
+        from .security.admission import admit_new_operation
+        authorization = admit_new_operation(self.trust_controller, 'transcription.run')
         with project_lock(self.root), project_lock(job), ExitStack() as preparation:
             # A separately launched supplied worker does not hold our render
             # locks. Protect its controls and execution records before any
@@ -319,19 +339,31 @@ class TranscriptionService:
                 environment = offline_environment()
                 for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONINSPECT'):
                     environment.pop(name, None)
-                from .audio.capture_process import start_owned_process, stop_owned_process
+                from .audio.capture_process import stop_owned_process
                 process, started, last_status = None, time.monotonic(), None
+                observer_available = progress is not None
                 self._state(job, 'running', run_id)
                 with ExitStack() as execution:
                     output = execution.enter_context(tempfile.TemporaryFile())
+                    settled = False
+                    def settle():
+                        nonlocal settled
+                        if process is not None and not settled:
+                            stop_owned_process(process)
+                            settled = True
+                    # LIFO: the owned family settles before its regular log closes.
+                    execution.callback(settle)
                     try:
                         # Preparation and the supplied worker share its exact native lock.
                         # Release only at the launch boundary; the child owns execution.
                         preparation.close()
-                        process = start_owned_process([str(runtime.interpreter), '-B', '-I', str(runtime.worker),
-                                                       '--job-dir', str(job)], stdout=output, stderr=output,
-                                                      cwd=job, env=environment)
-                        execution.callback(stop_owned_process, process)
+                        # The shared launcher owns the exact Windows Job Object
+                        # and POSIX process group, including exited-helper descendants.
+                        process = _start_process([str(runtime.interpreter), '-B', '-I', '-c',
+                                                  _SUPPLIED_WORKER_BOOTSTRAP, str(runtime.worker), str(job)],
+                                                 stdin=subprocess.DEVNULL,
+                                                 stdout=output, stderr=output, cwd=job, env=environment,
+                                                 shell=False)
                         while True:
                             check_cancelled(cancelled)
                             if time.monotonic() - started >= timeout:
@@ -344,7 +376,7 @@ class TranscriptionService:
                                 # can race its snapshot; the final completion read below
                                 # remains strict and must validate the complete receipt.
                                 try:
-                                    status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
+                                    status = read_worker_status(status_path, max_bytes=1024 * 1024)
                                 except (OSError, ValueError):
                                     status = None
                                 if (type(status) is dict and status.get('run_id') == run_id
@@ -352,20 +384,24 @@ class TranscriptionService:
                                     pair = status.get('done'), status.get('total'), status.get('state')
                                     if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
                                             and 0 <= pair[0] <= pair[1] == len(inputs)):
-                                        if progress is not None:
+                                        if observer_available:
                                             try:
                                                 progress(pair[0], pair[1], str(pair[2])[:100])
                                             except Exception:
-                                                # Observers cannot revoke accepted output.
-                                                # Cancellation has its separate checked signal.
-                                                pass
+                                                # A detached observer cannot stop,
+                                                # retry or reclassify real inference.
+                                                observer_available = False
                                         last_status = pair
                             exit_code = process.poll()
                             if exit_code is not None:
                                 break
                             time.sleep(.05)
-                        # Finish the entire owned family before accepting a receipt.
-                        stop_owned_process(process)
+                        # A leader exit cannot authorize a receipt while its descendants
+                        # can still mutate retained outputs or diagnostics.
+                        settle()
+                        check_cancelled(cancelled)
+                        if os.fstat(output.fileno()).st_size > MAX_LOG_BYTES:
+                            raise RuntimeError('The transcription worker exceeded its diagnostic byte budget.')
                         if exit_code == 130 and (job / 'stop.flag').exists():
                             if regular(job / 'stop.flag').st_size == 0:
                                 raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
@@ -395,7 +431,7 @@ class TranscriptionService:
         """
         job = self._job(identity)
         definition = read_definition(job, cancelled=cancelled)
-        from .transcription_backup import verify_saved_completion
+        from .supplied_transcription_backup import verify_saved_completion
         return verify_saved_completion(job, definition, cancelled=cancelled)
 
     def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):

@@ -8,6 +8,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.backup_files import optional_present, regular
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.ingest.restore import RestoreError
 
 
 ROOTS = (
@@ -42,8 +43,10 @@ def test_complete_backup_refuses_denied_optional_producer_lookup(tmp_path, monke
     with monkeypatch.context() as patch:
         patch.setattr(Path, 'lstat', denied)
         patch.setattr(os.path, 'lexists', suppressed)
-        with pytest.raises(failure, match='typed producer lookup unavailable'):
+        with pytest.raises(RestoreError, match='could not be inspected') as error:
             create_backup(app, backup)
+        assert type(error.value.__cause__) is failure
+        assert str(error.value.__cause__) == 'typed producer lookup unavailable'
     assert not backup.exists() and app.database.read_bytes() == database
     assert target.is_dir()
 

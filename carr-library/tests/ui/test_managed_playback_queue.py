@@ -7,9 +7,9 @@ import pytest
 
 from carr_library.audio.playback import PlaybackStatus
 from carr_library.audio.player import WavePlayer
-from carr_library.audio.playlist import PlaylistStore
+from carr_library.audio.project_playlist import PlaylistStore
 from carr_library.ui.audio_studio import AudioStudioDialog
-from carr_library.ui.playback_queue import StudioQueue
+from carr_library.ui.project_playback_queue import StudioQueue
 from carr_library.ui.save_all import SaveCoordinator
 from tests.audio.test_managed_playback_queue import project
 
@@ -296,7 +296,7 @@ def test_native_completion_observer_failure_cannot_leave_save_all_waiting(window
 
 
 def test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write(window, monkeypatch):
-    from carr_library.audio import playlist
+    from carr_library.audio import project_playlist as playlist
     owner, queue, coordinator, drain, errors = window
     measured(window)
     writes = []
@@ -363,7 +363,7 @@ def test_save_as_flushes_original_queue_before_controller_path_changes(window, t
 
 
 def test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry(window, monkeypatch, tmp_path):
-    from carr_library.audio import playlist
+    from carr_library.audio import project_playlist as playlist
     from tests.audio.test_managed_playback_queue import wav
     owner, queue, _, drain, errors = window
     original_paths = owner.playback.playlist

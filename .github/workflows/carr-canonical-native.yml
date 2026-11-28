@@ -1,0 +1,422 @@
+name: CARR canonical native feature integration
+
+on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-native.yml
+  push:
+    branches: ['carr/v3-acceptance-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-native.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-native-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  canonical-native:
+    name: Windows x64 / CPython 3.11 / ${{ matrix.lane }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lane: reading
+            spelling: true
+            ffmpeg: false
+          - lane: media
+            spelling: false
+            ffmpeg: true
+          - lane: workspaces
+            spelling: false
+            ffmpeg: false
+          - lane: assistant
+            spelling: false
+            ffmpeg: false
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      CARR_NATIVE_LANE: ${{ matrix.lane }}
+    steps:
+      - name: Preserve the exact committed source bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Enable complete reviewed Git history on the Windows runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Compile the exact source and regression entrypoints
+        run: |
+          python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B scripts/source_syntax_acceptance.py --source-commit $env:CARR_EXPECTED_SOURCE_COMMIT --output ci-results/source-syntax-preflight.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($path in @('scripts/ci_standard_installer.ps1', 'scripts/ci_standard_update.ps1', 'scripts/qualify_standard_library.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $path).Path, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          }
+
+      - name: Install the actual desktop package in a fresh environment
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'ci-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse 'HEAD^{tree}' | Set-Content 'ci-results/tested-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Match production dependencies before required source suites
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/windows-integrated-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-integrated-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==56 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json,pathlib,sys,pythoncom,pywintypes,win32com.client; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()) for m in (pythoncom,pywintypes,win32com.client)); pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED); pythoncom.CoUninitialize(); print(json.dumps({'status':'PASS','pinned_pywin32_native_abi':'PASS','actual_office':'NOT_RUN'}))" | Tee-Object 'ci-results/word-runtime-abi.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the separate exact code-only spelling component
+        if: ${{ matrix.spelling }}
+        timeout-minutes: 3
+        run: |
+          $spellingRoot = Join-Path $env:RUNNER_TEMP 'carr-reviewed-spelling'
+          $spellingInputs = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object 'ci-results/spelling-component-repack.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SPELLCHECK_WHEEL=$spellingWheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_PYTHON -I -B -c "import json; from carr_library.reader.spellcheck import _backend; b=_backend(lambda:False); print(json.dumps(dict(component=b['version'],verified_source_files=len(b['files']))))" | Tee-Object 'ci-results/installed-spelling-component.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        if: ${{ matrix.ffmpeg }}
+        timeout-minutes: 15
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $audioWork = Join-Path $audioRoot 'explicit-local-audio'
+          $audioBin = Join-Path $audioWork 'runtime'
+          & $env:CARR_PYTHON packaging/setup_local_audio.py --download --destination $audioWork | Tee-Object 'ci-results/local-audio-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json,sys; from carr_library.audio.runtime import verify_runtime; value=verify_runtime(sys.argv[1]); assert value['native_validation']['status']=='PASS'; print(json.dumps(value,sort_keys=True))" $audioBin | Tee-Object 'ci-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Bind the complete installed package and checkout before canonical native gates
+        timeout-minutes: 4
+        run: |
+          $binding = Join-Path $env:RUNNER_TEMP 'carr-canonical-native-source-binding.py'
+          if (Test-Path -LiteralPath $binding) { throw 'The native source binder must be a fresh owned file.' }
+          $code = @'
+          import hashlib
+          import importlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import stat
+          import subprocess
+          import sys
+          import tomllib
+          
+          project = Path.cwd().resolve(strict=True)
+          repository = project.parent
+          phase = sys.argv[1]
+          assert phase in ('before', 'after') and sys.flags.isolated and sys.flags.dont_write_bytecode
+          
+          def git(*arguments):
+              return subprocess.check_output(
+                  ['git', '--no-replace-objects', *arguments], cwd=repository,
+                  env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0'),
+                  timeout=30)
+          
+          source = os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          assert re.fullmatch(r'[0-9a-f]{40}', source)
+          assert source == git('rev-parse', 'HEAD').decode('ascii').strip()
+          event = os.environ['GITHUB_EVENT_NAME']
+          assert event in ('push', 'pull_request')
+          if event == 'pull_request':
+              event_path = Path(os.environ['GITHUB_EVENT_PATH'])
+              assert event_path.stat().st_size <= 4 * 1024 * 1024
+              event_head = json.loads(event_path.read_text(encoding='utf-8'))['pull_request']['head']['sha']
+              assert source == event_head
+          else:
+              assert source == os.environ['GITHUB_SHA']
+          tree = git('rev-parse', 'HEAD^{tree}').decode('ascii').strip()
+          assert re.fullmatch(r'[0-9a-f]{40}', tree)
+          assert not git('diff', '--name-only', 'HEAD', '--', ':/').strip()
+          assert git('rev-parse', 'HEAD:.github/workflows/carr-windows.yml').decode('ascii').strip() == '2122f7a0d126e22bd420966968e01c3279476406'
+          assert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'
+          
+          def file_hash(path, git_blob=None):
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert stat.S_ISREG(opened.st_mode), str(path)
+                  object_digest = hashlib.sha1(b'blob ' + str(opened.st_size).encode('ascii') + b'\0')
+                  observed_size = 0
+                  while chunk := stream.read(1024 * 1024):
+                      digest.update(chunk)
+                      object_digest.update(chunk)
+                      observed_size += len(chunk)
+              assert observed_size == opened.st_size, str(path)
+              if git_blob is not None:
+                  assert re.fullmatch(r'[0-9a-f]{40}', git_blob) and object_digest.hexdigest() == git_blob, str(path)
+              return digest.hexdigest()
+          
+          entries, checkout = {}, {}
+          for raw in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not raw:
+                  continue
+              header, raw_name = raw.split(b'\t', 1)
+              mode, kind, identity = header.decode('ascii').split()
+              name = raw_name.decode('utf-8')
+              assert kind == 'blob' and mode in ('100644', '100755'), name
+              path = repository / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink(), name
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400, name
+              assert path.resolve(strict=True).is_relative_to(repository), name
+              entries[name] = (mode, kind, identity)
+              checkout[name] = {'mode': mode, 'git_blob': identity, 'sha256': file_hash(path, identity)}
+          assert checkout
+          
+          spec = importlib.util.spec_from_file_location(
+              '_native_main_source_wheel', project / 'packaging' / 'source_wheel.py')
+          recipe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(recipe)
+          metadata = tomllib.loads(recipe._blob(repository, entries, 'carr-library/pyproject.toml').decode('utf-8'))
+          admitted, required = recipe._inventory(metadata, entries)
+          assert required and {name.split('/')[0] for name in admitted} == {'carr_library', 'bootstrap'}
+          expected = {name: checkout[origin]['sha256'] for name, origin in admitted.items()}
+          prefix = Path(sys.prefix).resolve(strict=True)
+          origins, installed = {}, {}
+          for package in ('carr_library', 'bootstrap'):
+              origin = Path(importlib.import_module(package).__file__).resolve(strict=True)
+              assert origin.is_relative_to(prefix) and 'site-packages' in {part.casefold() for part in origin.parts}
+              origins[package] = str(origin)
+              for path in origin.parent.rglob('*'):
+                  info = path.lstat()
+                  assert not path.is_symlink() and not getattr(info, 'st_file_attributes', 0) & 0x400, str(path)
+                  assert path.resolve(strict=True).is_relative_to(origin.parent), str(path)
+                  if stat.S_ISDIR(info.st_mode):
+                      continue
+                  assert stat.S_ISREG(info.st_mode), str(path)
+                  relative = path.relative_to(origin.parent)
+                  if '__pycache__' in relative.parts and path.suffix == '.pyc':
+                      continue
+                  installed[package + '/' + relative.as_posix()] = file_hash(path)
+          assert installed == expected, 'Complete installed package payload differs from the selected source recipe.'
+          identity = {
+              'source_commit': source, 'source_tree': tree,
+              'run_id': int(os.environ['GITHUB_RUN_ID']), 'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'lane': os.environ['CARR_NATIVE_LANE'], 'event': event,
+              'isolated': True, 'python': sys.version, 'python_executable': str(Path(sys.executable).resolve(strict=True)),
+              'binding_script_sha256': file_hash(Path(__file__)),
+              'module_origins': origins, 'tracked_source': checkout, 'installed_package_files': installed,
+              'required_runtime_files': len(required),
+              'main_workflow_git_blob': '2122f7a0d126e22bd420966968e01c3279476406',
+              'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',
+          }
+          results = project / 'ci-results'
+          if phase == 'after':
+              before = json.loads((results / 'canonical-native-binding-before.json').read_text(encoding='utf-8'))
+              assert before['schema'] == 'carr-canonical-native-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'
+              assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the copied gates.'
+          report = {'schema': 'carr-canonical-native-source-binding/1', 'status': 'PASS', 'phase': phase, 'identity': identity}
+          output = results / ('canonical-native-binding-' + phase + '.json')
+          with output.open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
+              stream.write('\n')
+              stream.flush()
+              os.fsync(stream.fileno())
+          print(json.dumps({'status': 'PASS', 'phase': phase, 'source_commit': source, 'source_tree': tree,
+                            'tracked_files': len(checkout), 'installed_package_files': len(installed),
+                            'receipt_sha256': file_hash(output)}, sort_keys=True), flush=True)
+          '@
+          [System.IO.File]::WriteAllText($binding, $code, [System.Text.UTF8Encoding]::new($false))
+          $bindingHash = (Get-FileHash -LiteralPath $binding -Algorithm SHA256).Hash.ToLowerInvariant()
+          "CARR_CANONICAL_NATIVE_BINDER_SHA256=$bindingHash" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_PYTHON -I -B -X utf8 $binding before 2>&1 | Tee-Object 'ci-results/canonical-native-binding-before.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check the installed application through its self-test entrypoint
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -m carr_library --self-test | Tee-Object 'ci-results/installed-self-test.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed spelling review and reversible narration edits
+        if: ${{ matrix.lane == 'reading' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-spelling-review.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed paced-reading preparation and original-bound Undo
+        if: ${{ matrix.lane == 'reading' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/canonical-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/canonical-native-speech-preparation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed explicit large-source import controls and owned child
+        if: ${{ matrix.lane == 'reading' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B tests/ui/probe_large_source_import_native.py 2>&1 | Tee-Object 'ci-results/canonical-native-large-source-import.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed bounded search pages with native navigation and exact copy
+        if: ${{ matrix.lane == 'reading' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B tests/ui/probe_search_pages_native.py 2>&1 | Tee-Object 'ci-results/canonical-native-search-pages.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed media conversion controls and actual FFmpeg precision
+        if: ${{ matrix.lane == 'media' }}
+        timeout-minutes: 5
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_media_conversion_smoke.py --native --output ci-results/canonical-native-media-conversion.json 2>&1 | Tee-Object 'ci-results/canonical-native-media-conversion.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed book preparation, replay and measured PCM publication
+        if: ${{ matrix.lane == 'media' }}
+        timeout-minutes: 5
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-book-batch.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed independent playback controls and owned preparation cleanup
+        if: ${{ matrix.lane == 'media' }}
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-playback-controls.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed retained Tasks and resources owner after integration
+        if: ${{ matrix.lane == 'workspaces' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object 'ci-results/canonical-native-operations.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed historical reading import and exact revision selection
+        if: ${{ matrix.lane == 'workspaces' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_legacy_reading_smoke.py --native 2>&1 | Tee-Object 'ci-results/canonical-native-reading-history.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed explicit chunked repository through the existing snapshots menu
+        if: ${{ matrix.lane == 'workspaces' }}
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_backup_repository_smoke.py --native --source-root src 2>&1 | Tee-Object 'ci-results/canonical-native-backup-repository.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed explicit saved schedules and separately armed foreground execution
+        if: ${{ matrix.lane == 'assistant' }}
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_assistant_schedule_smoke.py --output ci-results/canonical-native-assistant-schedule.json 2>&1 | Tee-Object 'ci-results/canonical-native-assistant-schedule.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed structured document translation with synthetic selected provider
+        if: ${{ matrix.lane == 'assistant' }}
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_translation_structure_smoke.py --output ci-results/canonical-native-translation-structure.json 2>&1 | Tee-Object 'ci-results/canonical-native-translation-structure.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed structured document translation with explicit local adapter
+        if: ${{ matrix.lane == 'assistant' }}
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_translation_structure_smoke.py --local --output ci-results/canonical-native-translation-structure-local.json 2>&1 | Tee-Object 'ci-results/canonical-native-translation-structure-local.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require unchanged source and installed payload after every canonical native gate
+        timeout-minutes: 4
+        run: |
+          $binding = Join-Path $env:RUNNER_TEMP 'carr-canonical-native-source-binding.py'
+          if ((Get-FileHash -LiteralPath $binding -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:CARR_CANONICAL_NATIVE_BINDER_SHA256) { throw 'The exact native source binder changed.' }
+          & $env:CARR_PYTHON -I -B -X utf8 $binding after 2>&1 | Tee-Object 'ci-results/canonical-native-binding-after.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve exact source native receipts and raw logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carr-canonical-native-${{ matrix.lane }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/ci-results/
+          if-no-files-found: warn
+          retention-days: 7

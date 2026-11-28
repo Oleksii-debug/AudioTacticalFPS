@@ -55,7 +55,8 @@ def legacy_office(tmp_path, kind, text):
         '--headless', '--nologo', '--norestore', '--convert-to', kind + ':' + filter_name,
         '--outdir', str(stage), str(original)], stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=40, check=True,
-        env=dict(os.environ, SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1'))
+        env=dict(os.environ, SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1',
+                 PYTHONDONTWRITEBYTECODE='1'))
     generated = stage / ('synthetic.' + kind)
     assert generated.is_file(), result.stdout.decode('utf-8', 'replace')[:2000]
     assert generated.read_bytes().startswith(bytes.fromhex('d0cf11e0a1b11ae1'))
@@ -104,20 +105,29 @@ def test_real_selected_legacy_filter_retains_original_and_exact_provenance(tmp_p
     assert len(list(destination.iterdir())) == 2
 
 
-def test_selected_office_cancellation_settles_family_before_private_profile_cleanup(tmp_path):
+def test_selected_office_cancellation_settles_family_before_private_profile_cleanup(tmp_path, monkeypatch):
     source = legacy_office(tmp_path, 'doc', 'The original must survive cancellation.')
     before = source.read_bytes()
     output = tmp_path / 'output'
     output.mkdir()
-    observed = []
+    from carr_library.conversion import service as service_module
+    actual_invoke = service_module._invoke
+    stages, observed = [], []
+    def invoke(message, **options):
+        stages.append(Path(message['source']).parent)
+        return actual_invoke(message, **options)
+    monkeypatch.setattr(service_module, '_invoke', invoke)
     def cancelled():
-        profiles = list(output.glob('.carr-conversion-*/libreoffice-profile/user/registrymodifications.xcu'))
-        if profiles:
-            observed.append(profiles[0])
+        profiles = [stage / 'libreoffice-profile/user/registrymodifications.xcu'
+                    for stage in stages]
+        present = [path for path in profiles if path.is_file()]
+        if present:
+            observed.append(present[0])
         return bool(observed)
     with pytest.raises(InterruptedError):
         ConversionService(output, input_roots=(source,), office=office()).extract(source, 'reading.txt', cancelled=cancelled)
     assert observed and not observed[0].exists()
+    assert stages and all(not stage.exists() for stage in stages)
     assert list(output.iterdir()) == [] and source.read_bytes() == before
 
 

@@ -132,9 +132,10 @@ class FixtureSetupAdapter(WindowsManagedSetupAdapter):
         self.root, self.payload = root, payload
         self.failure = None
         self.started = 0
-        self.bundle.health = self._fixture_health
+        self._health_application = self._fixture_health
 
-    def _fixture_health(self, program, release):
+    def _fixture_health(self, program, release, expected_manifest):
+        assert sha256((program / 'bundle-manifest.json').read_bytes()).hexdigest() == expected_manifest
         maintenance.verifier.verify(program)
         assert json.loads((program / 'bundle-manifest.json').read_bytes())['source_commit'] == release.source_commit
         assert (program / 'version.txt').read_text() == release.version
@@ -393,6 +394,13 @@ def test_standard_update_accepts_exact_legacy_seven_helper_inventory(managed):
     path.unlink()
     record = json.loads((d.root / maintenance.OWNER).read_bytes())
     del record['maintenance']['managed_installation.py']
+    # Reproduce the closed previous helper inventory as inert retained bytes.
+    # A current owner never imports this old closure during the upgrade.
+    (d.root / 'maintenance/windows_process.py').unlink()
+    del record['maintenance']['windows_process.py']
+    historical = d.root / 'maintenance/capture_types.py'
+    historical.write_bytes(b'Historical helper fixture; not executed.\n')
+    record['maintenance']['capture_types.py'] = sha256(historical.read_bytes()).hexdigest()
     raw = json_bytes(record)
     (d.root / maintenance.OWNER).write_bytes(raw)
     old = maintenance.marker(d.root)
@@ -519,3 +527,105 @@ def test_update_target_last_publication_boundary_preserves_other_bytes(managed, 
     else:
         assert not output.exists()
     assert not list(tmp_path.glob('.carr-managed-target-*'))
+
+
+@pytest.mark.parametrize('failed_at', [None, 0, 1, 2], ids=['healthy', 'native-check', 'self-test', 'version'])
+def test_app_slot_health_uses_current_payload_verifier_and_fixed_owned_commands(managed, monkeypatch, failed_at):
+    """Real sealed files; only inert fixture interpreter exits are synthetic."""
+    d = managed
+    program = d.prepared / 'payload'
+    _bootstrap(program)
+    adapter = WindowsManagedSetupAdapter(maintenance, registration=d.registration)
+    calls = []
+    before = maintenance.inventory(program)
+
+    def run(command, *, root, timeout):
+        calls.append(tuple(command))
+        assert root == program and timeout == 180
+        return 9 if len(calls) - 1 == failed_at else 0
+
+    monkeypatch.setattr(adapter.bundle, '_run_owned', run)
+    assert adapter._health_application(program, d.package.release, d.hash_b) is (failed_at is None)
+    assert len(calls) == (3 if failed_at is None else failed_at + 1)
+    python = program / '.venv/Scripts/python.exe'
+    assert all(command[:5] == (python, '-I', '-B', '-X', 'utf8') for command in calls)
+    assert calls[0][5:] == ('-m', 'carr_library.native_checks', '--bundle-root', str(program))
+    if len(calls) > 1:
+        assert calls[1][5:] == ('-m', 'carr_library', '--self-test')
+    if len(calls) > 2:
+        assert calls[2][5] == '-c' and calls[2][-1] == d.package.release.version
+    assert maintenance.inventory(program) == before
+    # The same payload cannot use the program-only adapter to obtain app-slot authority.
+    with pytest.raises(TrustError, match='installer ownership receipts'):
+        adapter.bundle._verify_release(d.root / 'app', d.package.release)
+
+
+@pytest.mark.parametrize('damage', ['signed-source', 'manifest-binding', 'missing-completion'])
+def test_app_slot_health_refuses_changed_source_or_completion_before_execution(managed, monkeypatch, damage):
+    from dataclasses import replace
+    d = managed
+    program = d.prepared / 'payload'
+    _bootstrap(program)
+    adapter = WindowsManagedSetupAdapter(maintenance, registration=d.registration)
+    release, expected = d.package.release, d.hash_b
+    if damage == 'signed-source':
+        release = replace(release, source_commit='f' * 40)
+    elif damage == 'manifest-binding':
+        expected = 'f' * 64
+    else:
+        (program / '.venv/.installation-complete').unlink()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Changed source authority must refuse before any child executes.')
+
+    monkeypatch.setattr(adapter.bundle, '_run_owned', forbidden)
+    with pytest.raises((TrustError, FileNotFoundError)):
+        adapter._health_application(program, release, expected)
+
+
+@pytest.mark.parametrize('changed', ['marker', 'registration', 'program'])
+def test_app_slot_health_rechecks_its_own_authority_after_health_commands(managed, tmp_path, changed):
+    d = managed
+    assert d.tx.apply(d.package)['status'] == 'complete'
+    stage = tmp_path / 'health-setup'
+    stage.mkdir()
+    with ZipFile(d.package.path) as archive:
+        for name in ('ResonanceSetup.exe', 'setup-build.json'):
+            (stage / name).write_bytes(archive.read(name))
+    adapter = WindowsManagedSetupAdapter(maintenance, registration=d.registration)
+    observations = []
+
+    def changed_after_commands(program, release, expected_manifest):
+        assert program == d.root / 'app'
+        assert release == d.package.release and expected_manifest == d.hash_b
+        observations.append(changed)
+        if changed == 'marker':
+            path = d.root / maintenance.MARKER
+            path.write_bytes(path.read_bytes().replace(b'state=complete', b'state=repairing'))
+        elif changed == 'registration':
+            value = json.loads(d.registration.path.read_bytes())
+            value['UnrelatedUserNote']['value'] = 'Changed during the health commands.'
+            atomic_write(d.registration.path, json_bytes(value))
+        else:
+            (program / 'version.txt').write_text('Changed during the health commands.')
+        return True
+
+    adapter._health_application = changed_after_commands
+    with pytest.raises((TrustError, ValueError)):
+        adapter.health(d.root, stage, d.package.release)
+    assert observations == [changed]
+
+
+@pytest.mark.parametrize('foreign', [False, True], ids=['unverified-object', 'foreign-policy'])
+def test_app_slot_update_requires_current_publisher_verified_receipt_before_ownership(managed, foreign):
+    from dataclasses import replace
+    d = managed
+    package = d.package
+    if foreign:
+        d.tx.policy = replace(d.tx.policy, product='different-publisher-scope')
+    else:
+        package = SimpleNamespace(release=d.package.release, path=d.package.path)
+    with pytest.raises(TrustError, match='verified|publisher'):
+        d.tx.apply(package)
+    assert d.adapter.started == 0 and not d.tx.journal.exists()
+    _assert_original(d)

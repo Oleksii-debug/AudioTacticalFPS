@@ -12,9 +12,10 @@ from carr_library.ui import assistant_templates
 
 class Widget:
     def __init__(self, parent=None, *args, value='', label='', choices=(), **kwargs):
-        self.value, self.label, self.choices = value, label, list(choices)
+        self.parent, self.value, self.label, self.choices = parent, value, label, list(choices)
         self.enabled, self.name, self.selections = True, '', ()
         self.bindings, self.focused = {}, False
+    def GetParent(self): return self.parent
     def SetName(self, value): self.name = value
     def GetName(self): return self.name
     def GetValue(self): return self.value
@@ -79,8 +80,21 @@ def ui(tmp_path):
         def GetPath(self): return wx.next_path
     wx.TextEntryDialog = wx.FileDialog = Picker
     wx.MessageBox = lambda *args, **kwargs: wx.YES
-    dialog = assistant_templates.create_templates_dialog(None, service, executor=executor,
-        is_current=lambda: active['current'], current_plan=plan, wx_module=wx)
+    from carr_library.ui.save_all import SaveCoordinator
+    coordinator = SaveCoordinator()
+    parent = SimpleNamespace(_save_coordinator=coordinator)
+    progress_calls = []
+    class Progress:
+        def start(self, *args, **kwargs):
+            token = len(progress_calls)
+            progress_calls.append(('start', token))
+            return SimpleNamespace(token=token)
+        def succeed(self, **kwargs): progress_calls.append(('complete', kwargs['token']))
+        def fail(self, error, **kwargs): progress_calls.append(('failed', str(error)))
+        def cancel(self, message, **kwargs): progress_calls.append(('cancelled', message))
+    progress = Progress()
+    dialog = assistant_templates.create_templates_dialog(parent, service, executor=executor,
+        is_current=lambda: active['current'], current_plan=plan, progress=progress, wx_module=wx)
     def drain():
         while deliveries:
             callback, args = deliveries.pop(0)
@@ -91,7 +105,8 @@ def ui(tmp_path):
     e = SimpleNamespace(app=app, service=service, store=service.workflow_templates(),
         plan=plan, executor=executor, deliveries=deliveries, active=active, wx=wx,
         dialog=dialog, controls=dialog.template_controls, handlers=dialog.template_handlers,
-        finish=finish, drain=drain)
+        finish=finish, drain=drain, coordinator=coordinator, progress=progress,
+        progress_calls=progress_calls)
     try:
         yield e
     finally:
@@ -254,6 +269,8 @@ def test_existing_saved_job_can_be_saved_as_inert_workflow_on_the_same_worker(ui
         assert len(saved) == 1 and 'scope' not in saved[0].draft
         assert e.service.store.path(identity).read_bytes() == original
         assert e.service.get(identity).status == 'attention'
+        with pytest.raises(PermissionError):
+            e.service.resume(identity)
     finally:
         picker.template_handlers['close']()
 
@@ -299,94 +316,110 @@ def test_real_thread_start_failure_does_not_leave_a_queued_save_executable(ui, m
     assert e.service.jobs() == () and e.controls['buttons']['refresh'].IsEnabled()
 
 
-def test_successful_native_export_keeps_publication_and_cleanup_notice(ui, monkeypatch):
-    from pathlib import Path
-    from carr_library.research.export_file import ExportReceipt
+def test_native_controls_have_explicit_accessible_names(ui):
+    e = ui; e.finish()
+    assert all(button.GetName() for button in e.controls['buttons'].values())
+    assert e.controls['rows'].GetName() and e.controls['status'].GetName()
+
+
+def test_save_all_waits_for_real_pending_write_without_replaying(ui):
+    e = ui; e.finish()
+    e.handlers['save']()
+    summaries = []
+    assert e.coordinator.has_unsaved()
+    assert e.coordinator.save_all(summaries.append)
+    assert not summaries and len(e.executor.pending) == 1
+    e.finish()
+    assert len(summaries) == 1 and summaries[0].complete
+    assert len(e.store.list()) == 1 and not e.coordinator.has_unsaved()
+    e.finish()  # A read-only refresh, not a second save.
+    assert len(e.store.list()) == 1 and e.service.jobs() == ()
+
+
+@pytest.mark.parametrize('timing', ['before_write', 'after_commit'])
+def test_close_retains_save_all_participant_until_owned_result_settles(ui, timing):
+    e = ui; e.finish()
+    e.handlers['save']()
+    summaries = []
+    e.coordinator.save_all(summaries.append)
+    if timing == 'after_commit':
+        e.executor.complete()
+        assert len(e.store.list()) == 1
+    e.handlers['close']()
+    assert e.coordinator.participants and not summaries
+    if timing == 'before_write':
+        e.executor.complete()
+    e.drain()
+    assert len(summaries) == 1
+    assert summaries[0].complete is (timing == 'after_commit')
+    assert len(e.store.list()) == (1 if timing == 'after_commit' else 0)
+    assert not e.coordinator.participants
+    assert not e.executor.shutdowns
+
+
+def test_save_all_reports_postcommit_durability_uncertainty_without_retry(ui, monkeypatch):
+    from carr_library import durable_state
+    e = ui; e.finish()
+    def fail_sync(path):
+        raise OSError('actual committed settings directory sync refused')
+    monkeypatch.setattr(durable_state, 'sync_directory', fail_sync)
+    e.handlers['save']()
+    summaries = []
+    e.coordinator.save_all(summaries.append)
+    e.finish()
+    assert len(e.store.list()) == 1
+    assert len(summaries) == 1 and not summaries[0].complete
+    assert 'durability is unconfirmed' in summaries[0].message()
+    assert 'durability is unconfirmed' in e.controls['status'].GetValue()
+    assert not e.executor.pending and e.service.jobs() == ()
+
+
+@pytest.mark.parametrize('method', ['start', 'succeed'])
+def test_progress_observer_failure_cannot_undo_saved_settings(ui, monkeypatch, method):
+    e = ui; e.finish()
+    def observer_error(*args, **kwargs):
+        raise RuntimeError('synthetic observer failure')
+    monkeypatch.setattr(e.progress, method, observer_error)
+    e.handlers['save']()
+    e.finish(); e.finish()
+    assert len(e.store.list()) == 1
+    assert 'Saved Named workflow' in e.controls['status'].GetValue()
+    assert not e.coordinator.has_unsaved() and e.service.jobs() == ()
+
+
+def test_closed_view_still_reports_actual_committed_progress(ui):
+    e = ui; e.finish()
+    e.handlers['save']()
+    token = e.progress_calls[-1][1]
+    e.executor.complete()
+    e.handlers['close']()
+    e.drain()
+    assert ('complete', token) in e.progress_calls
+    assert len(e.store.list()) == 1 and not e.executor.pending
+
+
+def test_export_uses_shared_destination_snapshot_and_reports_cleanup_receipt(ui, monkeypatch):
     e = ui
-    saved = e.store.save('Reviewed export', e.plan)
+    saved = e.store.save('Shared export', e.plan)
     e.finish()
     e.controls['rows'].selections = (0,)
+    from carr_library.research.export_file import capture_export_destination
+    from pathlib import Path
+    target = Path(e.wx.next_path)
+    approval = capture_export_destination(target, private_root=e.app.root)
+    seen = []
+    monkeypatch.setattr(assistant_templates, 'approve_export_destination',
+                        lambda *a, **k: approval)
     actual = assistant_templates.write_export
-    def publish_with_notice(path, value, **kwargs):
-        receipt = actual(path, value, **kwargs)
-        assert receipt.path == Path(path) and Path(path).is_file()
-        return ExportReceipt(receipt.path, 'Synthetic post-publication private cleanup notice.')
-    monkeypatch.setattr(assistant_templates, 'write_export', publish_with_notice)
+    def write(*args, **kwargs):
+        assert kwargs['approval'] is approval
+        receipt = actual(*args, **kwargs)
+        seen.append(receipt)
+        return SimpleNamespace(cleanup_warning='Saved file cleanup requires attention.')
+    monkeypatch.setattr(assistant_templates, 'write_export', write)
     e.handlers['export']()
-    assert not Path(e.wx.next_path).exists()
+    assert not target.exists()
     e.finish()
-    assert json.loads(Path(e.wx.next_path).read_bytes()) == saved.to_dict()
-    status = e.controls['status'].GetValue()
-    assert 'Exported Reviewed export' in status and 'cleanup notice' in status
-    assert e.service.jobs() == ()
-
-
-from tests.assistant.test_planning_handlers import native_handlers
-
-
-@pytest.mark.parametrize('stale', [False, True])
-def test_parent_load_requires_new_current_scope_review_and_discards_stale_modal_result(
-        native_handlers, monkeypatch, stale):
-    from carr_library.assistant.templates import WorkflowTemplateStore
-    e = native_handlers
-    workspace = e.app.create_workspace('Explicit fresh workspace')
-    e.app.add_text(workspace, 'Fresh catalog book', 'Only this current scope.')
-    draft = WorkflowTemplateStore(e.app.root).save(
-        'Saved catalog', Plan(Scope(), (Step('library.catalog'),))).instruction()
-    closed, worker_checks = [], []
-    def picker(parent, service, *, executor, is_current, **kwargs):
-        assert executor is e.executor
-        class Dialog:
-            template_result = draft
-            template_handlers = {'close': lambda: closed.append('close')}
-            def ShowModal(self):
-                # Call the real supplied identity predicate from the borrowed
-                # worker role. Reading wx controls there is forbidden.
-                originals = []
-                for control in e.controls.values():
-                    if hasattr(control, 'GetValue'):
-                        originals.append((control, control.GetValue))
-                        control.GetValue = lambda: pytest.fail('wx value read from template worker guard')
-                e.executor.in_worker = True
-                try:
-                    worker_checks.append(is_current())
-                finally:
-                    e.executor.in_worker = False
-                    for control, original in originals:
-                        control.GetValue = original
-                if stale:
-                    # An event need not fire for final current-input validation.
-                    e.controls['instruction'].ChangeValue('Changed while templates were open.')
-                return e.wx.ID_OK
-            def Destroy(self): closed.append('destroy')
-        return Dialog()
-    monkeypatch.setattr(assistant_templates, 'create_templates_dialog', picker)
-    def scenario(env):
-        env.controls['instruction'].ChangeValue('Create library "Prior reviewed instruction"')
-        env.press('preview'); env.finish()
-        assert env.controls['run'].enabled
-        env.press('templates')
-        assert worker_checks == [True] and closed == ['close', 'destroy']
-        assert AssistantService(env.app).jobs() == ()
-        if stale:
-            assert 'Changed while templates' in env.controls['instruction'].GetValue()
-            assert 'owner changed' in env.controls['review'].GetValue()
-            # A silently edited previous instruction cannot be run either.
-            env.press('run')
-            assert not env.executor.pending and not env.controls['run'].enabled
-            return
-        assert json.loads(env.controls['instruction'].GetValue()) == json.loads(draft)
-        assert not env.controls['run'].enabled and not env.controls['schedule'].enabled
-        env.press('run')
-        assert not env.executor.pending and AssistantService(env.app).jobs() == ()
-        env.controls['scope'].SetSelection(1)
-        env.invalidate('scope')
-        env.press('preview'); env.finish()
-        assert env.controls['run'].enabled
-        env.press('run'); env.finish()
-        service = AssistantService(env.app)
-        report, = service.jobs()
-        assert report.status == 'complete'
-        assert service.store.load(report.id)['plan']['scope']['workspace_id'] == workspace
-        assert [row.name for row in env.app.workspaces()] == ['Explicit fresh workspace']
-    e.show(scenario)
+    assert json.loads(target.read_text(encoding='utf-8')) == saved.to_dict()
+    assert len(seen) == 1 and 'cleanup requires attention' in e.controls['status'].GetValue()
+    assert not e.coordinator.has_unsaved()

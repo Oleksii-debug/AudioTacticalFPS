@@ -103,18 +103,28 @@ class Config:
             raise ValueError('invalid resource limit')
 
 
-def extract_page(asset, physical_index, config=Config()):
-    """Keep the original bounded byte API and its exact extraction semantics."""
+def extract_page(asset, physical_index, config=Config(), *, cancelled=lambda: False):
+    """Return a candidate, never a verified printed label or corrected quote.
+
+    Baseline OCR TSV coordinates are pixels in the original rendered image.
+    Optional orientation evidence has its own pixel coordinate frame.
+    Parser isolation and durable job checkpoints belong to the ingest runner.
+    """
     deadline = time.monotonic() + config.timeout
+    from ..catalog.streaming_pdf import FileAsset, original_stream, snapshot_original
+    original = (asset if isinstance(asset, FileAsset) else
+                snapshot_original(Path(asset).parent, Path(asset).name, cancelled=cancelled))
+    with original_stream(original, cancelled=cancelled) as stream:
+        return _extract_original_page(original, stream, physical_index, config, deadline, cancelled)
+
+
+def _extract_original_page(original, stream, physical_index, config, deadline, cancelled):
     from pypdf import PdfReader
-    import pypdfium2 as pdfium
-    with Path(asset).open('rb') as f:
-        data = f.read(64 * 1024 * 1024 + 1)
-    if len(data) > 64 * 1024 * 1024:
-        raise ValueError('source too large')
-    reader = PdfReader(BytesIO(data))
-    with pdfium.PdfDocument(data) as doc:
-        return _extract_page_document(reader, doc, physical_index, config, sha256(data).hexdigest(), deadline=deadline)
+    from ..catalog.streaming_pdf import pdf_document
+    reader = PdfReader(stream)
+    with pdf_document(original, cancelled=cancelled) as doc:
+        return _extract_page_document(reader, doc, physical_index, config, original.digest,
+                                      deadline=deadline)
 
 
 def _extract_page_document(reader, doc, physical_index, config, asset_digest, *, deadline=None):

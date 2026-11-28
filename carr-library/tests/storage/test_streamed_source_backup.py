@@ -154,21 +154,101 @@ def test_cancellation_during_streamed_pending_copy_does_not_publish_archive(tmp_
     assert source.exists() and load_request(app.root, request['request_id'])['state'] == 'pending'
 
 
-def test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive(tmp_path):
+def test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive(tmp_path, monkeypatch):
     app, workspace, source, request = prepared(tmp_path)
     folder = tmp_path / 'selected folder'
     folder.mkdir()
     for number in range(2):
         (folder / f'{number}.txt').write_text(f'Scan source {number}', encoding='utf-8')
-    batch = app.plan_import_batch_page(workspace, [folder], file_budget=1)
-    assert batch['scan']['next_cursor'] is not None
+    from carr_library.ingest import batch_scan
+    scan = batch_scan.scan_paths_page
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: scan(*a, **dict(k, max_files=1)))
+    batch = app.plan_import_batch(workspace, [folder], paged=True)
+    assert batch['scan']['cursor'] is not None
     archive = tmp_path / 'mixed backup'
     digest = create_backup(app, archive)
     pending = read_manifest(archive)['pending']
     assert pending['version'] == 3 and len(pending['scan_pages']) == 1
     restored = LibraryApp(restore_backup(archive, tmp_path / 'restored mixed', digest))
     saved = restored.import_batch(workspace, batch['batch_id'])
-    assert saved['scan']['resumable'] is False
-    with pytest.raises(ValueError, match='historical only'):
+    assert saved['scan']['review_required'] is True
+    with pytest.raises(ValueError, match='Unscanned external sources'):
         restored.continue_import_scan(workspace, batch['batch_id'])
     assert restored.resume_import(workspace, request['request_id'])['state'] == 'complete'
+
+
+@pytest.mark.parametrize('component_version', [1, 2])
+def test_released_pending_v1_and_typed_v2_scans_restore_without_external_authority(
+        tmp_path, monkeypatch, component_version):
+    from carr_library.ingest import batch_scan
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Saved bounded scan')
+    folder = tmp_path / 'external'
+    folder.mkdir()
+    for number in range(2):
+        (folder / f'{number}.txt').write_text(f'Original scanned source {number}.', encoding='utf-8')
+    scan = batch_scan.scan_paths_page
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: scan(*a, **dict(k, max_files=1)))
+    batch = app.plan_import_batch(workspace, [folder], paged=True)
+    assert batch['scan']['cursor'] is not None
+    archive = tmp_path / 'archive'
+    checksum = create_backup(app, archive)
+    manifest = read_manifest(archive)
+    assert manifest['pending']['version'] == 2
+    summary, = manifest['pending']['scan_pages']
+    assert summary == dict(batch_id=batch['batch_id'], previous_batch_id=None,
+        has_continuation=True, next_batch_id=batch['scan']['next_batch_id'],
+        unscanned_sources='external_not_copied', restore_traversal='inactive')
+    if component_version == 1:
+        # Released r6 used pending-v1 even for the existing batch-v2 cursor.
+        manifest['pending']['version'] = 1
+        del manifest['pending']['scan_pages']
+        raw = (json.dumps(manifest, sort_keys=True, ensure_ascii=False,
+                          separators=(',', ':')) + '\n').encode('utf-8')
+        (archive / 'manifest.json').write_bytes(raw)
+        checksum = sha256(raw).hexdigest()
+    verify_backup(archive, checksum)
+    restored = LibraryApp(restore_backup(archive, tmp_path / 'restored', checksum))
+    saved = restored.import_batch(workspace, batch['batch_id'])
+    assert saved['scan']['cursor'] == batch['scan']['cursor']
+    assert saved['scan']['review_required'] is True
+    with pytest.raises(ValueError, match='Unscanned external sources'):
+        restored.continue_import_scan(workspace, batch['batch_id'])
+    second = tmp_path / 'second archive'
+    verify_backup(second, create_backup(restored, second))
+
+
+def test_typed_text_backup_preserves_independent_large_pdf_request_budget(tmp_path):
+    import importlib.util
+    from carr_library.catalog.streaming_pdf import FileAsset
+    app, workspace, text, text_request = prepared(tmp_path)
+    fixture_path = Path(__file__).parents[1] / 'ingest' / 'streaming_pdf_fixture.py'
+    spec = importlib.util.spec_from_file_location('_carr_typed_backup_pdf_fixture', fixture_path)
+    fixture = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixture)
+    source = fixture.write_pdf(tmp_path / 'large.pdf')
+    original = FileAsset.capture(source)
+    assert original.size > 64 * 1024**2
+    metadata = dict(title='Independent bounded PDF', authors=[], language=None,
+        edition=None, volume=None, collections=[], work_id=uuid4().hex, edition_id=uuid4().hex)
+    pdf_request = prepare_request(app.root, workspace, source, metadata, Config(),
+        expected_manifest=original.manifest(), pdf_max_bytes=96 * 1024**2)
+    archive = tmp_path / 'mixed archive'
+    checksum = create_backup(app, archive)
+    manifest = read_manifest(archive)
+    assert manifest['pending']['version'] == 3
+    assert manifest['pending']['source_profiles'] == [
+        dict(sha256=text_request['expected_manifest']['sha256'], profile=text_request['source_profile'])]
+    verify_backup(archive, checksum)
+    source.unlink()
+    text.unlink()
+    restored = LibraryApp(restore_backup(archive, tmp_path / 'restored', checksum))
+    pdf = load_request(restored.root, pdf_request['request_id'])
+    streamed = load_request(restored.root, text_request['request_id'])
+    assert pdf['version'] == 1 and pdf['pdf_max_bytes'] == 96 * 1024**2
+    assert 'source_profile' not in pdf and 'pdf_max_bytes' not in streamed
+    assert FileAsset.capture(Path(pdf['source'])).manifest() == original.manifest()
+    assert inspect_text(Path(streamed['source']), TextProfile(65 * 1024**2)).manifest() == (
+        text_request['expected_manifest'])

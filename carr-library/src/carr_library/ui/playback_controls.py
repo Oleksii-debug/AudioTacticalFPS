@@ -25,7 +25,9 @@ class _Selection:
 class PlaybackWorkspace:
     """One borrowed current player; no device, thread or durable state registry."""
     def __init__(self, player, source, *, library_root, current=lambda: True,
-                 ffmpeg=None, device_id=None):
+                 ffmpeg=None, device_id=None, trust_controller=None):
+        from ..security.admission import checked_controller
+        self.trust_controller = checked_controller(trust_controller)
         if not callable(current):
             raise TypeError('Playback requires the current selection guard.')
         self.player, self.source = player, Path(source).absolute()
@@ -59,6 +61,8 @@ class PlaybackWorkspace:
     def begin(self, budget, *, cancelled=lambda: False):
         if type(budget) is not AudioBudget or self.selection is not None:
             raise ValueError('Discard the prepared derivative before changing playback settings.')
+        from ..security.admission import admit_new_operation
+        self.admission = admit_new_operation(self.trust_controller, 'data.read')
         self.budget = budget
         numerator, denominator = float(budget.timeout).as_integer_ratio()
         self._deadline = monotonic_ns() + numerator * 1000000000 // denominator
@@ -366,12 +370,17 @@ class PlaybackControlsDialog:
         token = getattr(snapshot, 'token', None)
         self.report(label)
         self.controls()
+        admission, accepted = threading.Event(), [False]
         def work():
+            admission.wait()
+            if not accepted[0]:
+                raise InterruptedError('Playback worker admission failed; no operation was dispatched.')
             with _observed(self.progress, token):
                 return operation()
         try:
             future = self.executor.submit(work)
             self._future = future
+            accepted[0] = True
         except Exception as exc:
             self.busy = False
             if token is not None:
@@ -379,6 +388,8 @@ class PlaybackControlsDialog:
             self.report(str(exc))
             self.controls()
             return False
+        finally:
+            admission.set()
         def completed(value):
             if self._destroyed:
                 self._retain_cleanup()

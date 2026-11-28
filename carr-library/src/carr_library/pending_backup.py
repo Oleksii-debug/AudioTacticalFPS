@@ -16,20 +16,22 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from .backup_files import optional_present
 import re
 import sqlite3
 import time
 
 from .catalog.intake import MAX_BYTES, classify
-from .backup_files import local_path, regular, sync_directory
+from .catalog.streaming_pdf import (FileAsset, MAX_PDF_BYTES, pdf_budget, valid_original_size)
+from .backup_files import local_path, regular, sync_directory, optional_present
 from .extract.page_ocr import Config
 from .ingest.batch_scan import planned_snapshot
-from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _BATCH_V2_KEYS, _ROW_KEYS
+from .ingest.batches import (MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _ROW_KEYS,
+                             batch_schema, validate_batch_scan, validate_saved_scan_successor)
 from .ingest.pipeline import canonical, digest
 from .ingest.retained_assets import SUFFIXES
 from .ingest.source_profiles import (profile_from_value, profile_from_config,
                                     inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
+from .ingest.streamed_text import MAX_FRAGMENTS
 from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
 from .audio.jobs import verified_reader, file_identity
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
@@ -46,7 +48,8 @@ _HASH = re.compile(r'[0-9a-f]{64}\Z')
 _REQUEST_REQUIRED = {'version', 'request_id', 'data_dir', 'workspace', 'source',
                      'metadata', 'config', 'state'}
 _REQUEST_OPTIONAL = {'asset_sha256', 'job', 'expected_manifest', 'result',
-                     'attempt', 'publication_candidate', 'publication_watermark', 'source_profile'}
+                     'attempt', 'publication_candidate', 'publication_watermark',
+                     'pdf_max_bytes', 'source_profile'}
 _JOB_STATES = {'pending', 'cancelled', 'failed', 'quarantined', 'complete', 'superseded', 'conflict'}
 _REQUEST_STATES = _JOB_STATES | {'running', 'timed_out'}
 _SCHEMA = '''
@@ -146,6 +149,13 @@ def _copy(source, target, entry, cancelled):
         raise ValueError('Pending import backup size mismatch.')
     target = local_path(target)
     target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if source.suffix == '.pdf' and entry['size_bytes'] > MAX_BYTES:
+        from .audio.jobs import file_identity
+        original = FileAsset.capture(source, cancelled=cancelled,
+            expected_manifest=dict(sha256=entry['sha256'], mime='application/pdf', size=entry['size_bytes']),
+            expected_identity=file_identity(before))
+        original.copy_to(target, cancelled=cancelled)
+        return
     hashed, size = sha256(), 0
     with verified_reader(source, expected_identity=file_identity(before)) as read, target.open('xb') as write:
         if _stamp(os.fstat(read.fileno())) != _stamp(before):
@@ -168,6 +178,10 @@ def _copy(source, target, entry, cancelled):
 
 def _entry(path, name, cancelled):
     before = regular(path)
+    if Path(path).suffix == '.pdf' and before.st_size > MAX_BYTES:
+        from .audio.jobs import file_identity
+        original = FileAsset.capture(path, cancelled=cancelled, expected_identity=file_identity(before))
+        return dict(filename=name, size_bytes=original.size, sha256=original.digest)
     hashed, size = sha256(), 0
     with verified_reader(path, expected_identity=file_identity(before)) as stream:
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
@@ -183,19 +197,23 @@ def _entry(path, name, cancelled):
     return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}
 
 
+def _source_size(mime, size, profile=None, *, pdf_max_bytes=MAX_PDF_BYTES):
+    if profile is not None:
+        return (mime == profile.mime and type(size) is int
+                and 0 < size <= profile.maximum_bytes)
+    return valid_original_size(mime, size, pdf_max_bytes=pdf_max_bytes)
+
+
 def _manifest(value, profile=None):
     if (not isinstance(value, dict) or set(value) != {'sha256', 'mime', 'size'}
             or not _hash(value['sha256']) or value['mime'] not in SUFFIXES
-            or type(value['size']) is not int
-            or not 0 < value['size'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
-            or profile is not None and value['mime'] != profile.mime):
+            or not _source_size(value['mime'], value['size'], profile)):
         raise ValueError('Invalid pending source manifest.')
     return value
 
 
 def _config(value):
-    # Canonical V5 archives predate the two optional verified-pack fields.
-    # Validate their exact old shape while preserving its stored identity.
+    # Preserve exact released seven-field and current verified-pack identities.
     from .ingest.publication_identity import validate_configuration
     validate_configuration(value)
 
@@ -286,6 +304,10 @@ def _request(record, request_id, data_dir, db):
     profile = profile_from_value(record['source_profile']) if record['version'] >= 2 else None
     if profile is not None and is_large(profile) != (record['version'] == 3):
         raise ValueError('Pending source profile differs from its request version.')
+    if 'pdf_max_bytes' in record:
+        if profile is not None:
+            raise ValueError('A streamed TXT request cannot also carry a PDF allowance.')
+        pdf_budget(record['pdf_max_bytes'])
     if 'expected_manifest' in record:
         _manifest(record['expected_manifest'], profile)
     # Legacy bounded watermarks are inert compatibility data, never proof.
@@ -319,9 +341,7 @@ def _request(record, request_id, data_dir, db):
 
 
 def _batch(record, batch_id, data_dir, db):
-    if (not isinstance(record, dict)
-            or set(record) != (_BATCH_KEYS if record.get('version') == 1 else _BATCH_V2_KEYS)
-            or type(record['version']) is not int or record['version'] not in (1, 2)
+    if (not batch_schema(record)
             or record['batch_id'] != batch_id or not _id(batch_id) or record['data_dir'] != data_dir
             or record['state'] not in ('queued', 'running', 'paused', 'attention', 'complete')
             or type(record['recursive']) is not bool
@@ -331,11 +351,9 @@ def _batch(record, batch_id, data_dir, db):
             or any(not _text(item, 200) for item in record['collections'])
             or len(set(record['collections'])) != len(record['collections'])):
         raise ValueError('Invalid pending batch schema or data-directory binding.')
+    validate_batch_scan(record)
     _workspace(db, record['workspace'])
     _config(record['config'])
-    if record['version'] == 2:
-        from .ingest.scan_pages import validate_batch_scan
-        validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'])
     seen = {key: set() for key in ('row_id', 'work_id', 'edition_id', 'request_id')}
     sources = {}
     for row in record['rows']:
@@ -466,7 +484,7 @@ def _journal(path, catalog, cancelled, *, limits=None):
             profile = profile_from_config(settings)
             if is_large(profile) and limits['journal'] == MAX_JOURNAL:
                 raise ValueError('Large-source journals need the explicit backup capacity profile.')
-            if profile is not None and row['count'] > profile.maximum_records:
+            if row['count'] > (profile.maximum_records if profile is not None else MAX_FRAGMENTS):
                 raise ValueError('The saved source exceeds its selected record allowance.')
             if settings['kind'] == 'logical_segment':
                 if profile is None and settings != {'adapter': 'strict-utf8-v1', 'kind': 'logical_segment'}:
@@ -608,8 +626,24 @@ def _records(root, data_dir, db, names):
 
 
 def _relations(requests, batches, reviews, jobs, journal):
-    from .ingest.scan_pages import validate_scan_relations
-    validate_scan_relations(batches)
+    # A preallocated next ID alone never proves publication. Every saved
+    # predecessor and extant or explicitly acknowledged child still has to
+    # belong to this exact retained scan, without visiting its external roots.
+    for batch in batches.values():
+        if batch['version'] != 2:
+            continue
+        scan = batch['scan']
+        previous = scan['previous_batch_id']
+        if previous is not None:
+            parent = batches.get(previous)
+            if parent is None:
+                raise ValueError('Saved import scan predecessor is missing.')
+            validate_saved_scan_successor(parent, batch)
+        child = batches.get(scan['next_batch_id'])
+        if child is not None:
+            validate_saved_scan_successor(batch, child)
+        elif 'published_successor' in scan:
+            raise ValueError('Saved import scan successor is missing.')
     for request in requests.values():
         if 'job' in request:
             job = jobs.get(request['job'])
@@ -669,6 +703,32 @@ def _references(requests, batches):
         for row in batch['rows']:
             if row['manifest'] is not None:
                 yield 'import-batches/' + identity + '.json', row['row_id'], row['source'], row['manifest'], None, None
+
+
+def _request_original_budget(request, asset):
+    profile = profile_from_value(request['source_profile']) if request['version'] >= 2 else None
+    if not _source_size(asset['mime'], asset['size_bytes'], profile,
+                        pdf_max_bytes=request.get('pdf_max_bytes', MAX_PDF_BYTES)):
+        raise ValueError('Pending source exceeds its immutable request byte budget.')
+
+
+def _original_payload(path, asset, cancelled, profile=None):
+    """Verify originals under their independent typed text or PDF allowance."""
+    if profile is not None:
+        if not _source_size(asset['mime'], asset['size_bytes'], profile):
+            raise ValueError('Pending source exceeds its selected streamed profile.')
+        inspect_source(path, profile, expected_digest=asset['sha256'],
+                     expected_size=asset['size_bytes'], cancelled=cancelled)
+        return None
+    if asset['mime'] == 'application/pdf' and asset['size_bytes'] > MAX_BYTES:
+        FileAsset.capture(path, cancelled=cancelled,
+            expected_manifest=dict(sha256=asset['sha256'], mime=asset['mime'], size=asset['size_bytes']))
+        return None
+    raw = _read(path, MAX_BYTES)
+    if (len(raw) != asset['size_bytes'] or classify(raw, Path(asset['filename']).suffix) != asset['mime']
+            or sha256(raw).hexdigest() != asset['sha256']):
+        raise ValueError('Pending original MIME or checksum mismatch.')
+    return raw
 
 
 def _source_checkpoints(asset, original, jobs, journal, cancelled):
@@ -759,7 +819,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
     target.mkdir(mode=0o700)
     before = _inventory(root)
     catalog_path = target.parent / 'library.sqlite'
-    if not catalog_path.exists():
+    if not optional_present(catalog_path):
         catalog_path = app.database
     journal = None
     files, assets, bindings, profiles = [], {}, [], {}
@@ -812,12 +872,11 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 if wanted is not None:
                     candidates = [root / 'originals' / (wanted + suffix) for suffix in SUFFIXES.values()]
                     if any(optional_present(path) for path in candidates):
-                        retained = (app.assets.resolve(wanted, profile=profile, cancelled=cancelled)
-                                    if profile is not None else app.assets.resolve(wanted))
+                        retained = app.assets.resolve(wanted, profile=profile, cancelled=cancelled)
                 try:
                     selected = local_path(retained or source, exists=True) if retained or source else None
                     incoming = (inspect_source(selected, profile, cancelled=cancelled) if profile is not None else
-                                planned_snapshot(selected)) if selected is not None else None
+                                planned_snapshot(selected, cancelled=cancelled)) if selected is not None else None
                 except FileNotFoundError as exc:
                     raise ValueError('Pending import source bytes are missing; restore the selected original before a complete backup.') from exc
                 if incoming is None:
@@ -831,6 +890,11 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                     entry = dict(filename=name, size_bytes=incoming.size, sha256=incoming.digest)
                     _copy(selected, target / 'originals' / name, entry, cancelled)
                     _remember_profile(profiles, incoming.digest, profile)
+                elif isinstance(incoming, FileAsset):
+                    destination = target / 'originals' / name
+                    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    incoming.copy_to(destination, cancelled=cancelled)
+                    entry = _entry(destination, name, cancelled)
                 else:
                     entry = _write(target / 'originals' / name, incoming.data)
                 entry['filename'] = name
@@ -846,10 +910,14 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
             for name, row_id, source, expected, known, profile in _references(requests, batches):
                 _check(cancelled)
                 asset_hash = retain(expected, known, source, profile)
+                if row_id is None:
+                    _request_original_budget(requests[Path(name).stem], assets[asset_hash])
                 bindings.append(dict(filename=name, row_id=row_id, source=source, asset_sha256=asset_hash))
             for asset in assets.values():
                 _check(cancelled)
-                _source_checkpoints(asset, target / 'originals' / asset['filename'], jobs, journal, cancelled)
+                original = target / 'originals' / asset['filename']
+                _original_payload(original, asset, cancelled, profiles.get(asset['sha256']))
+                _source_checkpoints(asset, original, jobs, journal, cancelled)
         if _inventory(root) != before:
             raise ValueError('Pending import state changed during backup; retry after pausing imports.')
         # Windows creation time does not identify content changes, and a writer
@@ -887,11 +955,15 @@ def _component_name(name):
 
 
 def _scan_manifest(batches):
-    """Make omitted undiscovered inputs explicit; a cursor never copies a root."""
-    return [dict(batch_id=identity, page=batch['scan']['page'],
-                 has_continuation=batch['scan']['next_cursor'] is not None,
-                 next_batch=batch['scan']['next_batch'],
-                 unscanned_sources='external_not_included', restore_traversal='inactive')
+    """Describe retained pages using the current cursor/chain identities.
+
+    A restored cursor is history. This summary grants no permission to traverse
+    the absolute external roots saved inside its immutable batch record.
+    """
+    return [dict(batch_id=identity, previous_batch_id=batch['scan']['previous_batch_id'],
+                 has_continuation=batch['scan']['cursor'] is not None,
+                 next_batch_id=batch['scan']['next_batch_id'],
+                 unscanned_sources='external_not_copied', restore_traversal='inactive')
             for identity, batch in sorted(batches.items()) if batch['version'] == 2]
 
 
@@ -944,13 +1016,16 @@ def validate_pending(metadata):
             raise ValueError('Invalid saved scan-page backup summary.')
         seen = set()
         for row in summaries:
-            if (not isinstance(row, dict) or set(row) != {'batch_id', 'page', 'has_continuation',
-                    'next_batch', 'unscanned_sources', 'restore_traversal'}
+            if (not isinstance(row, dict) or set(row) != {'batch_id', 'previous_batch_id', 'has_continuation',
+                    'next_batch_id', 'unscanned_sources', 'restore_traversal'}
                     or not _id(row['batch_id']) or row['batch_id'] in seen
-                    or type(row['page']) is not int or not 1 <= row['page'] <= MAX_BATCHES
+                    or row['previous_batch_id'] is not None and (
+                        not _id(row['previous_batch_id']) or row['previous_batch_id'] == row['batch_id'])
                     or type(row['has_continuation']) is not bool
-                    or row['next_batch'] is not None and (not _id(row['next_batch']) or not row['has_continuation'])
-                    or row['unscanned_sources'] != 'external_not_included'
+                    or (row['next_batch_id'] is not None) != row['has_continuation']
+                    or row['next_batch_id'] is not None and (
+                        not _id(row['next_batch_id']) or row['next_batch_id'] == row['batch_id'])
+                    or row['unscanned_sources'] != 'external_not_copied'
                     or row['restore_traversal'] != 'inactive'):
                 raise ValueError('Invalid saved scan-page backup summary.')
             seen.add(row['batch_id'])
@@ -962,8 +1037,9 @@ def validate_pending(metadata):
             raise ValueError('Invalid pending import file manifest.')
         name = item['filename']
         profile = profiles.get(Path(name).stem) if name.startswith('originals/') else None
-        limit = limits['journal'] if name == 'imports.sqlite' else (
-            profile.maximum_bytes if profile is not None else MAX_BYTES) if name.startswith('originals/') else (
+        original_limit = profile.maximum_bytes if profile is not None else (
+            MAX_PDF_BYTES if name.endswith('.pdf') else MAX_BYTES)
+        limit = limits['journal'] if name == 'imports.sqlite' else original_limit if name.startswith('originals/') else (
             MAX_BATCH if name.startswith('import-batches/') else MAX_REVIEWS if '/reviews/' in name else MAX_REQUEST)
         if item['size_bytes'] > limit:
             raise ValueError('Pending import file exceeds its byte budget.')
@@ -978,9 +1054,8 @@ def validate_pending(metadata):
         if (not isinstance(item, dict) or set(item) != {'filename', 'size_bytes', 'sha256', 'mime'}
                 or not _hash(item['sha256']) or item['mime'] not in SUFFIXES
                 or item['filename'] != item['sha256'] + SUFFIXES[item['mime']]
-                or item['sha256'] in assets or type(item['size_bytes']) is not int
-                or not 0 < item['size_bytes'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
-                or profile is not None and item['mime'] != profile.mime):
+                or item['sha256'] in assets
+                or not _source_size(item['mime'], item['size_bytes'], profile)):
             raise ValueError('Invalid pending original manifest.')
         expected = dict(filename='originals/' + item['filename'], size_bytes=item['size_bytes'], sha256=item['sha256'])
         if files.get(expected['filename']) != expected:
@@ -1041,8 +1116,9 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
             requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names)
             _relations(requests, batches, reviews, jobs, journal)
             summaries = _scan_manifest(batches)
-            if (metadata.get('scan_pages', []) != summaries
-                    or metadata['version'] not in (3, 4) and bool(summaries) != (metadata['version'] == 2)):
+            # Released r6/v1 components can already contain current batch-v2
+            # cursors; their absence of a separate summary remains readable.
+            if metadata['version'] >= 2 and metadata['scan_pages'] != summaries:
                 raise ValueError('Scan-page backup summary differs from its saved batches.')
             assets = {entry['sha256']: entry for entry in metadata['assets']}
             bindings = {(entry['filename'], entry['row_id']): entry for entry in metadata['sources']}
@@ -1060,6 +1136,8 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 if binding is None or binding['source'] != old_source:
                     raise ValueError('Pending source binding differs from its original request.')
                 asset = assets[binding['asset_sha256']]
+                if row_id is None:
+                    _request_original_budget(requests[Path(name).stem], asset)
                 if profile is not None:
                     if asset['mime'] != profile.mime or asset['size_bytes'] > profile.maximum_bytes:
                         raise ValueError('Pending source exceeds its archived streamed profile.')
@@ -1077,14 +1155,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 _check(cancelled)
                 path = source / 'originals' / asset['filename']
                 profile = required_profiles.get(asset['sha256'])
-                if profile is not None:
-                    inspect_source(path, profile, expected_digest=asset['sha256'],
-                                 expected_size=asset['size_bytes'], cancelled=cancelled)
-                else:
-                    raw = _read(path, MAX_BYTES)
-                    if (classify(raw, Path(asset['filename']).suffix) != asset['mime']
-                            or sha256(raw).hexdigest() != asset['sha256']):
-                        raise ValueError('Pending original MIME or checksum mismatch.')
+                _original_payload(path, asset, cancelled, profile)
                 _source_checkpoints(asset, path, jobs, journal, cancelled)
             return requests, batches, assets, bindings
     finally:
@@ -1098,8 +1169,8 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
     The caller supplies a private stage containing its verified library.sqlite.
     Only imports.sqlite is copied before SQLite sees it. Even a WAL-mode header
     must never cause SQLite to create journal files beside the source backup.
-    Original bytes use their archived format/profile bounds. Only explicitly
-    versioned streamed UTF-8 sources may exceed the legacy 64 MiB contract.
+    Original bytes retain their independently validated PDF or explicitly
+    versioned streamed UTF-8 bounds; ordinary originals keep the 64 MiB limit.
     """
     _check(cancelled)
     validate_pending(metadata)
@@ -1161,8 +1232,8 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         binding = bindings['import-requests/' + request_id + '.json', None]
         request['data_dir'] = str(new_root)
         request['source'] = str(new_root / 'originals' / assets[binding['asset_sha256']]['filename'])
-        # Process ownership is bound to the original launch and absolute roots.
-        # A restored request must obtain a fresh attempt before it can run.
+        # Original process attempts and path-bound hints are not restore authority.
+        # Explicit resume verifies the retained source and journal again.
         request.pop('attempt', None)
         request.pop('publication_candidate', None)
         request.pop('publication_watermark', None)
@@ -1172,9 +1243,9 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         _check(cancelled)
         batch['data_dir'] = str(new_root)
         if batch['version'] == 2:
-            # Saved source locations/cursors are history, never permission to
-            # traverse external roots on a different machine or library root.
-            batch['scan']['resumable'] = False
+            # Only scanned, manifest-bound files were retained. A restored queue
+            # never acquires fresh authority to read unscanned external folders.
+            batch['scan']['review_required'] = True
         rebased = {}
         for row in batch['rows']:
             if row['manifest'] is None:
@@ -1208,4 +1279,4 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     shutil.rmtree(verified)
     sync_directory(stage)
     return {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
-                                      if (stage / name).exists()]}
+                                      if optional_present(stage / name)]}

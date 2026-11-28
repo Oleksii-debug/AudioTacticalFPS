@@ -139,11 +139,14 @@ def test_actual_conversion_uses_owned_worker_broker_and_retained_provenance(loca
     monkeypatch.setattr(conversion.ConversionService, 'extract', extract)
     service, identity, report = _run(app, Scope(input_roots=(inputs,), output_root=output,
         max_bytes=32 * 1024**2, max_files=2),
-        Step('document.convert', {'path': str(source), 'name': 'reading.txt'}))
+        Step('document.convert', {'path': str(source), 'source_sha256': sha256(raw).hexdigest(),
+                                  'name': 'reading.txt'}))
     assert report.status == 'complete', report.message
     assert len(admissions) == 1 and source.read_bytes() == raw
     result = report.results[0]
-    assert len(result['artifacts']) == 2 and result['quotation_authority'] is False
+    assert len(result['artifacts']) == 2
+    assert result['derived_receipt']['verified_for_quotation'] is False
+    assert result['derived_receipt']['original_modified'] is False
     assert (output / 'reading.txt').read_bytes() == raw
     provenance = json.loads((output / 'reading.txt.provenance.json').read_bytes())
     assert provenance['source_sha256'] == sha256(raw).hexdigest()
@@ -160,7 +163,8 @@ def test_conversion_never_adopts_an_existing_unrelated_output(local):
     target = output / 'reading.txt'; target.write_bytes(b'Other work.')
     with pytest.raises(FileExistsError):
         AssistantService(app).submit(Plan(Scope(input_roots=(inputs,), output_root=output),
-            (Step('document.convert', {'path': str(source), 'name': target.name}),)))
+            (Step('document.convert', {'path': str(source),
+                'source_sha256': sha256(source.read_bytes()).hexdigest(), 'name': target.name}),)))
     assert target.read_bytes() == b'Other work.' and source.read_text() == 'Original'
 
 
@@ -168,7 +172,8 @@ def test_conversion_never_adopts_an_existing_unrelated_output(local):
 def test_external_source_is_rejected_before_any_adapter(local, tool):
     app, _, _, inputs, output = local
     outside = output / 'not-selected.wav'; outside.write_bytes(b'Unrelated')
-    args = {'path': str(outside), **({'name': 'new.txt'} if tool == 'document.convert' else {})}
+    args = {'path': str(outside), **({'name': 'new.txt',
+        'source_sha256': sha256(outside.read_bytes()).hexdigest()} if tool == 'document.convert' else {})}
     with pytest.raises(PermissionError):
         AssistantService(app).submit(Plan(Scope(input_roots=(inputs,), output_root=output),
                                          (Step(tool, args),)))
@@ -179,7 +184,7 @@ def test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render(loca
     script = '[role Alice]\r\nAlice: Spoken words must stay exact.\r\n'
     effect = Effect('highpass', (('frequency', 90),), False)
     args = {'script': script, 'target': 'Alice', 'effects': [asdict(effect)]}
-    _, _, result = _run(app, Scope(), Step('audio.effects', args))
+    _, _, result = _run(app, Scope(), Step('audio.script_effects', args))
     assert result.status == 'complete', result.message
     changed = result.results[0]
     assert 'Alice: Spoken words must stay exact.\r\n' in changed['script']
@@ -191,7 +196,7 @@ def test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render(loca
 
 def test_master_restriction_reuses_studio_validation(local):
     app, *_ = local
-    step = Step('audio.effects', {'script': 'Narrator: Exact.', 'target': None,
+    step = Step('audio.script_effects', {'script': 'Narrator: Exact.', 'target': None,
         'effects': [asdict(Effect('tempo', (('factor', 1.2),)))]})
     with pytest.raises(ValueError, match='Tempo|tempo'):
         AssistantService(app).submit(Plan(Scope(), (step,)))
@@ -238,9 +243,10 @@ def test_pcm_inspection_holds_exact_bytes_without_starting_output(local, monkeyp
     ('evidence.search', {'query': 'term', 'limit': 101}),
     ('voice.list', {'limit': True}),
     ('voice.list', {'credential': 'do-not-read'}),
-    ('document.convert', {'path': '/chosen', 'name': 'new.txt', 'executable': '/arbitrary'}),
+    ('document.convert', {'path': '/chosen', 'source_sha256': '0' * 64,
+                          'name': 'new.txt', 'executable': '/arbitrary'}),
     ('player.inspect', {'path': '/chosen', 'play': True}),
-    ('audio.effects', {'script': 'Narrator: Exact.', 'target': 'Narrator', 'effects': [], 'master_mix': .5}),
+    ('audio.script_effects', {'script': 'Narrator: Exact.', 'target': 'Narrator', 'effects': [], 'master_mix': .5}),
 ], ids=['bool-page', 'foreign-scope', 'archive-bool', 'limit', 'voice-limit',
         'credentials', 'executable', 'device-authority', 'role-mix'])
 def test_new_tools_reject_extra_authority_and_coercions(local, tool, args):

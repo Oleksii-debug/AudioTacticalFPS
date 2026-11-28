@@ -297,12 +297,12 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
             self.value, self.style = value.replace('\r\n', '\n'), style
             self.handlers, self.identity = {}, next(identifiers)
             self.enabled = True
-        def Bind(self, event, callback, *args, **kwargs):
-            self.handlers[event] = callback
-        def Enable(self, value=True):
-            self.enabled = bool(value)
+        def Enable(self, enabled=True):
+            self.enabled = bool(enabled)
         def IsEnabled(self):
             return self.enabled
+        def Bind(self, event, callback, *args, **kwargs):
+            self.handlers[event] = callback
         def GetId(self):
             return self.identity
         def GetValue(self):
@@ -363,8 +363,8 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         assert controls['editor'].GetValue() == displayed
         assert controls['editor'].IsEnabled() and controls['save'].IsEnabled()
         assert controls['live_reading'].IsEnabled() and controls['close'].IsEnabled()
-        assert controls['appearance'].IsEnabled()
-        assert not controls['cancel_preview'].IsEnabled()
+        assert controls['appearance'].IsEnabled() and controls['paced_reading'].IsEnabled()
+        assert controls['preparation'].IsEnabled() and not controls['cancel_preview'].IsEnabled()
         dialog.handlers['timer'](None)
         assert store.load(project.id, draft=True)[0].current_text == original
         controls['save_all' if save_all else 'save'].handlers['button']()

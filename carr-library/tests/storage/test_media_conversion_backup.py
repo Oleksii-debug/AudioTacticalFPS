@@ -15,6 +15,7 @@ from carr_library.audio.media_conversion import MediaConversionService
 from carr_library.audio.media_types import ConversionAllowance, ConversionPreset, MediaChoice
 from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.ingest.restore import RestoreError
 from carr_library.operations.broker import ResourceBroker
 from carr_library.operations.models import ResourceLimits
 from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Storage
@@ -167,11 +168,13 @@ def test_denied_optional_namespace_lookup_is_never_silently_omitted(tmp_path, mo
             raise PermissionError('Synthetic denied optional media root')
         return original(path, *args, **kwargs)
     monkeypatch.setattr(Path, 'lstat', denied)
-    with pytest.raises(PermissionError):
+    with pytest.raises(RestoreError, match='could not be inspected') as error:
         media_backup.state_paths(app.root)
+    assert type(error.value.__cause__) is PermissionError
     target = tmp_path / 'denied'
-    with pytest.raises(PermissionError):
+    with pytest.raises(RestoreError, match='could not be inspected') as error:
         create_backup(app, target)
+    assert type(error.value.__cause__) is PermissionError
     assert not target.exists()
 
 

@@ -1,0 +1,92 @@
+{
+  "schema": "carr-capacity-script-composition/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "files": {
+    "carr-library/packaging/add_native_runtime.py": {
+      "before_git_blob": "c85b8dd9916df0dadbc458c09786859995ea2252",
+      "incoming_git_blob": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "final_git_blob": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "sha256": "8b5daf0d36b11a29f652ff3d7ca6a3149bd83946f526d5f93ef89e315ec27984"
+    },
+    "carr-library/packaging/native-launcher/windows_ci_steps.yml": {
+      "before_git_blob": "20ecb9fc1074d293885d5cc66313b3aa8c03aa1b",
+      "incoming_git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+      "final_git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+      "sha256": "8aeb8d44a489d9c9c1257a9682b6a80214f7ad7a79bdaba6d1c67ba673047fcf"
+    },
+    "carr-library/scripts/large_source_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "final_git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978"
+    },
+    "carr-library/scripts/benchmark_library_corpus.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "final_git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4"
+    },
+    "carr-library/scripts/legacy_playlist_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "final_git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+    },
+    "carr-library/tests/packaging/test_library_corpus_benchmark.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+      "final_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+      "sha256": "33e554f96c37b5fc33073445d295a9820867db3e6197faf4758f5ae66ec978ab"
+    },
+    "carr-library/tests/storage/test_legacy_playlist_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "final_git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "sha256": "60376a24c72f2be773e0c5726d6c9284a00aa2fedba71901e265153a6b10f5fd"
+    },
+    "carr-library/tests/storage/test_legacy_reading_backup.py": {
+      "before_git_blob": "bf02711c4fe53aa7c256d900514af47d582925f1",
+      "incoming_git_blob": "5ae1c644de41d5cd3129719e6d164b0b880ad0a4",
+      "final_git_blob": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d",
+      "sha256": "dc481ef9855c08279dd1eb1cf5f22bd33d1dc65dd0de0ab22382a72fbe693482"
+    }
+  },
+  "changes": [
+    "Adopt the exact incoming measured corpus, real large-source and real historical queue acceptance scripts; finite synthetic fixtures and explicit NOT_MEASURED boundaries remain.",
+    "Retain 5 corpus and 6 queue script regression cases; actual collection/execution is pending.",
+    "Copy native-runtime inputs with metadata-preserving copy2 so timestamp-based bytecode remains paired; unchanged SHA check verifies copied bytes.",
+    "Add only the current launcher output environment handoff to the existing integration fragment; no binaries or private payload are uploaded.",
+    "Remove eight duplicate byte-identical legacy-reading test definitions left in c45; preserve all unique bodies and exact16-case Counter."
+  ],
+  "dependencies": {
+    "root_application_version": "Current root composition: dev3 metadata, open_existing_library, capacity_profile, plan_import_batch_page/continue_import_scan and observer-safe desktop; __main__/application/desktop_app not modified here.",
+    "shared_process": "08a7e264a0f9cb06007dc1718635605621872a9e plus current capture_process closure; installer loads only windows_process/windows_job/cleanup.",
+    "large_profiles_scan": [
+      "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "436f75ee984dd92ae8e992cb869ccc1e84c5d9c9"
+    ],
+    "reader_preferences": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0 and current preference components",
+    "media_books_recording": [
+      "13aeaa33a4c963cc30c86a1e9ed071c0c94553d0",
+      "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+      "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb"
+    ],
+    "legacy_queue": "PENDING payload component: exact project-local PlaylistStore/PlaybackControls and legacy review_archive/import_reviewed adapters; do not use name equivalence with old global queue.",
+    "translation": "Root owns new translation structure source and tests/storage/test_translation_structure_backup.py; no overlap here.",
+    "docs": "Root owns final wording reconciliation of exact incoming LOCAL_AUDIO_SETUP.md and START_V3_UK.txt copied in 55410.",
+    "final_gates": "Root owns main/oracle collection integration. Five incoming auxiliary workflow adaptations are a separate source component; no current scope is silently dropped."
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "new_corpus_cases": 5,
+    "new_queue_script_cases": 6,
+    "unchanged_legacy_reading_cases": 16
+  },
+  "limitations": [
+    "No 4 GiB, real-book, speech, semantic, physical-audio or native-window measurement is claimed by source adoption.",
+    "The legacy queue acceptance script is not launch-ready until the payload adapter dependency is composed.",
+    "No workflow/ref/PR action occurred."
+  ]
+}

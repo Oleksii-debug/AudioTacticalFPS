@@ -20,8 +20,9 @@ def historical_backup(folder):
         del manifest['pending']
         shutil.rmtree(folder / 'pending')
         entries = manifest.pop('sidecars')
-        # Historical managed audio/assistant archives used paths under sidecars;
-        # historical reading/preferences archives used filenames at the root.
+        # Reuse the production boundary between reading-only v3 and typed v4.
+        # A PDF import also has a portable resource policy: treating it as a
+        # reading filename would create a fixture the v3 reader must reject.
         managed = any(not _reader_path(entry['path']) for entry in entries)
         if managed:
             manifest.update(version=4, sidecars=entries)

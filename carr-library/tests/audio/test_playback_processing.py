@@ -11,7 +11,8 @@ import wave
 import pytest
 
 from carr_library.audio import playback_processing as module
-from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
+from carr_library.audio.recording_process import CaptureBudget
+from carr_library.audio.cleanup import AudioCleanupPending
 from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.operations import ResourceBroker
@@ -69,7 +70,7 @@ def prepared(tmp_path, ffmpeg, controls, *, frames=16000, channels=2, **options)
     scratch = tmp_path / 'scratch'
     scratch.mkdir(exist_ok=True)
     value = module.prepare_playback(source, controls, library_root=root,
-        ffmpeg=ffmpeg, temporary_parent=scratch, budget=AudioBudget(
+        ffmpeg=ffmpeg, temporary_parent=scratch, budget=CaptureBudget(
             threads=1, max_output_bytes=16 * 1024**2, reserve_disk_bytes=0), **options)
     try:
         yield value
@@ -166,7 +167,7 @@ def test_delayed_play_checks_pinned_pcm_before_a_native_action(tmp_path, ffmpeg)
     root = tmp_path / 'library'
     root.mkdir()
     value = module.prepare_playback(source, module.PlaybackControls(speed=1.5),
-        library_root=root, ffmpeg=ffmpeg, budget=AudioBudget(threads=1, reserve_disk_bytes=0))
+        library_root=root, ffmpeg=ffmpeg, budget=CaptureBudget(threads=1, reserve_disk_bytes=0))
     offset = wav_info(value.audio).data_offset + 20
     try:
         if os.name == 'nt':
@@ -207,7 +208,7 @@ def test_final_original_refusal_finishes_before_a_prepared_result_can_escape(tmp
     monkeypatch.setattr(module, 'verified_reader', verify)
     with pytest.raises(RuntimeError, match='final source refusal'):
         module.prepare_playback(source, module.PlaybackControls(), library_root=root,
-            ffmpeg=ffmpeg, temporary_parent=scratch, budget=AudioBudget(threads=1, reserve_disk_bytes=0))
+            ffmpeg=ffmpeg, temporary_parent=scratch, budget=CaptureBudget(threads=1, reserve_disk_bytes=0))
     assert not list(scratch.iterdir())
 
 
@@ -226,7 +227,7 @@ def test_cancel_after_actual_native_processing_retains_no_private_derivative(tmp
     with pytest.raises(InterruptedError, match='cancelled'):
         module.prepare_playback(source, module.PlaybackControls(), library_root=root,
             ffmpeg=ffmpeg, cancelled=stopped.is_set, temporary_parent=scratch,
-            budget=AudioBudget(threads=1, reserve_disk_bytes=0))
+            budget=CaptureBudget(threads=1, reserve_disk_bytes=0))
     assert observed == [True] and source.read_bytes() == before and not list(scratch.iterdir())
 
 
@@ -258,7 +259,7 @@ def test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent(
     with pytest.raises(AudioCleanupPending):
         module.prepare_playback(source, module.PlaybackControls(), library_root=root,
             ffmpeg=ffmpeg, broker=broker, temporary_parent=scratch,
-            budget=AudioBudget(threads=1, reserve_disk_bytes=0))
+            budget=CaptureBudget(threads=1, reserve_disk_bytes=0))
     assert cleanup == [True] and not held[0] and not list(scratch.iterdir())
 
 
@@ -268,4 +269,70 @@ def test_byte_allowance_refuses_before_native_processing(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'resolve_ffmpeg', lambda *a, **k: pytest.fail('Budget refusal must precede runtime.'))
     with pytest.raises(ValueError, match='byte allowance'):
         module.prepare_playback(source, module.PlaybackControls(speed=.25), library_root=root,
-                                budget=AudioBudget(max_output_bytes=4096))
+                                budget=CaptureBudget(max_output_bytes=4096))
+
+
+@pytest.mark.parametrize('kind', ['current', 'incoming'])
+def test_compatible_budget_uses_exact_existing_processor_and_allowances(tmp_path, ffmpeg, monkeypatch, kind):
+    from dataclasses import asdict
+    from carr_library.audio.capture_types import AudioBudget
+    options = dict(timeout=20, max_output_bytes=1024 * 1024, max_log_bytes=65536,
+                   reserve_disk_bytes=0, max_staging_files=7,
+                   max_alloc_bytes=32 * 1024**2, threads=1)
+    budget = CaptureBudget(**options) if kind == 'current' else AudioBudget(**options, max_inputs=3)
+    original_budget = asdict(budget)
+    source = tone(tmp_path / 'original.wav', frames=800)
+    original = source.read_bytes()
+    root = tmp_path / 'library'
+    root.mkdir()
+    scratch = tmp_path / 'scratch'
+    scratch.mkdir()
+    seen = []
+    run = module.run_process
+    def owned(command, **kwargs):
+        selected = kwargs['budget']
+        assert type(selected) is CaptureBudget
+        assert asdict(selected) == options
+        seen.append(tuple(command))
+        return run(command, **kwargs)
+    monkeypatch.setattr(module, 'run_process', owned)
+
+    result = module.prepare_playback(source, module.PlaybackControls(volume=.5),
+        library_root=root, budget=budget, ffmpeg=ffmpeg, temporary_parent=scratch)
+    try:
+        assert seen and result.source_frames == 800
+        assert result.ready() == result.audio and wav_info(result.audio).frames == 800
+        assert asdict(budget) == original_budget
+    finally:
+        result.release()
+        result.close()
+    assert source.read_bytes() == original and not list(scratch.iterdir())
+
+
+@pytest.mark.parametrize('kind', ['duck', 'subclass', 'untyped'])
+def test_compatible_budget_refuses_unreviewed_types_before_input_io(tmp_path, monkeypatch, kind):
+    from dataclasses import asdict
+    from types import SimpleNamespace
+    from carr_library.audio.capture_types import AudioBudget
+    class Subclass(AudioBudget):
+        pass
+    budget = (SimpleNamespace(**asdict(AudioBudget())) if kind == 'duck'
+              else Subclass() if kind == 'subclass' else object())
+    monkeypatch.setattr(module, 'regular_file', lambda *a, **k: pytest.fail('Invalid budget opened input.'))
+    monkeypatch.setattr(module, 'resolve_ffmpeg', lambda *a, **k: pytest.fail('Invalid budget resolved a runtime.'))
+    with pytest.raises(TypeError, match='typed audio budget'):
+        module.prepare_playback(tmp_path / 'missing.wav', module.PlaybackControls(),
+                                library_root=tmp_path, budget=budget)
+
+
+@pytest.mark.parametrize('kind', ['current', 'incoming'])
+def test_compatible_budget_preserves_byte_refusal_before_runtime_resolution(tmp_path, monkeypatch, kind):
+    from carr_library.audio.capture_types import AudioBudget
+    source = tone(tmp_path / 'original.wav', frames=800)
+    original = source.read_bytes()
+    budget = (CaptureBudget(max_output_bytes=4096) if kind == 'current'
+              else AudioBudget(max_output_bytes=4096))
+    monkeypatch.setattr(module, 'resolve_ffmpeg', lambda *a, **k: pytest.fail('Over-budget input resolved a runtime.'))
+    with pytest.raises(ValueError, match='byte allowance'):
+        module.prepare_playback(source, module.PlaybackControls(), library_root=tmp_path, budget=budget)
+    assert source.read_bytes() == original

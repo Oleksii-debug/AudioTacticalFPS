@@ -1,7 +1,8 @@
 """Complete local research-library backups using the canonical SQLite snapshot.
 
 Backups include all workspaces, saved research and registered original files,
-reader/editor/preferences state, assistant jobs and managed Audio Studio projects.
+reader/editor/preferences state, assistant jobs, typed transcription jobs and
+managed Audio Studio projects.
 Version 5 also retains validated import journals, reviews and the exact source
 bytes needed by queued or unfinished imports. Unreferenced retained bytes stay out.
 The independently retained manifest digest binds the database and every asset.
@@ -9,20 +10,19 @@ Version 2 also identifies the exact schema, not just its numeric user_version.
 Version 3 preserves the reader foundation's filename/root sidecar schema.
 Version 4 adds managed audio/assistant state using path/sidecars and streamed
 file checksums. Version 5 adds the typed pending-import component. The alternate
-historical state-v3/v4/v5 and common-v4 schemas are dispatched by exact envelopes.
-Live audio jobs must release their project locks. Assistant
+historical v3/v4 state-folder schemas are dispatched explicitly, never guessed. Live audio jobs must release their project locks. Assistant
 publications share the application writer and state guards; a backup may borrow
 only its own live same-process/thread execution guard.
 Legacy version 1 backups and newer backups are accepted only for an exact
-supported V3, V4 or V5 database schema. Older snapshots are restored unchanged;
-opening the restored library performs the normal checked upgrade to V5.
+supported V3 or V4 schema. V3 snapshots are restored unchanged; opening the
+restored library performs the normal checked upgrade to V4.
 Restoration always creates a new data directory and never merges or overwrites.
 """
 from contextlib import closing, contextmanager, ExitStack, nullcontext
 from hashlib import sha256
 import json
 import os
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath
 import re
 import sqlite3
 import stat
@@ -33,10 +33,11 @@ from bootstrap.vendor.cairn_extractors.hasher import hash_file
 from .ingest.bundle import _plain, _unique_object
 from .ingest.catalog_asset_copy import copy_catalog_assets, verify_catalog_assets
 from .ingest.retained_assets import MAX_BYTES, SUFFIXES, RetainedAssets
+from .catalog.streaming_pdf import valid_original_size
 from .ingest.restore import RestoreError
 from .ingest.writer_guard import exclusive_writer, _regular_if_present
 from .data_paths import guard_data_directory
-from .backup_files import local_path, publish_tree, optional_present
+from .backup_files import local_path, portable_relative, publish_tree, optional_present
 from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE
 from .audio.jobs import sha256_file, file_identity, verified_reader
 from .backup_historical import (
@@ -44,7 +45,7 @@ from .backup_historical import (
     state_paths as _historical_files, validate_state_tree as _validate_historical,
     retain_state as _retain_historical, manifest_layout as _historical_layout,
     validate_manifest as _validate_historical_manifest, root_entries as _historical_entries,
-    source_inventory as _historical_inventory, verify_source as _verify_historical_source,
+    verify_source as _verify_historical_source,
 )
 from .legacy_transcription import (
     is_state_path as _legacy_asr_path, state_limit as _legacy_asr_limit,
@@ -52,17 +53,16 @@ from .legacy_transcription import (
     snapshot_guard as _legacy_asr_guard, capture_live as _capture_legacy_asr,
     check_live as _check_legacy_asr, snapshot_entries as _legacy_asr_entries,
 )
+from .provider_recovery import (
+    is_state_path as _provider_recovery_path, state_limit as _provider_recovery_limit,
+    state_paths as _provider_recovery_files, validate_state_tree as _validate_provider_recovery,
+    capture_live as _capture_provider_recovery, snapshot_entries as _provider_recovery_entries,
+    check_live as _check_provider_recovery,
+)
 from .operations.policy_backup import (
     MAX_BYTES as MAX_RESOURCE_POLICY,
     is_state_path as _resource_policy_path, state_paths as _resource_policy_files,
     validate_state_tree as _validate_resource_policy, snapshot_guard as _resource_policy_guard,
-)
-from .audio.recording_backup import (
-    DIRECTORY as RECORDING_DIRECTORY, MAX_FILES as MAX_RECORDING_FILES,
-    MAX_RECORDINGS, MAX_SNAPSHOT_BYTES as MAX_RECORDING_BYTES,
-    is_state_path as _recording_path, state_limit as _recording_limit,
-    allows_empty as _recording_empty, state_paths as _recording_files,
-    validate_state_tree as _validate_recordings, snapshot_guard as _recording_guard,
 )
 from .audio.media_backup import (
     MAX_FILES as MAX_MEDIA_FILES, MAX_JOBS as MAX_MEDIA_JOBS,
@@ -87,12 +87,12 @@ from .reader.appearance import (
     validate_appearance, snapshot_guard as _appearance_guard,
 )
 from .reader.live_speech import (
-    FILENAME as LIVE_READING, MAX_STATE_BYTES as MAX_LIVE_READING_BYTES,
-    decode_positions as decode_live_reading, saved_locations as live_reading_locations,
+    FILENAME as LIVE_READING_STATE, MAX_STATE_BYTES as MAX_LIVE_READING_STATE,
+    decode_positions as decode_speech_positions, saved_locations as saved_speech_locations,
 )
 from .reader.publication_state import (
-    FILENAME as PUBLICATION_READING, MAX_BYTES as MAX_PUBLICATION_READING_BYTES,
-    decode_positions as decode_publication_reading,
+    FILENAME as PUBLICATION_READING_STATE, MAX_BYTES as MAX_PUBLICATION_READING_STATE,
+    decode_positions as decode_publication_positions,
 )
 from .reader.narration import (
     DIRECTORY as NARRATION_DIRECTORY, MAX_PROJECT_BYTES, MAX_PROJECTS,
@@ -118,14 +118,16 @@ from .progress import (
     FILENAME as PROGRESS_PREFERENCES, MAX_BYTES as MAX_PROGRESS_PREFERENCES,
     decode_preferences as decode_progress_preferences,
 )
-from .assistant.templates import (
-    is_template_path as _template_path, MAX_TEMPLATES,
-    MAX_COLLECTION_BYTES as MAX_TEMPLATE_COLLECTION_BYTES, template_snapshot_guard,
-)
 from .assistant.snapshots import (
-    MAX_JOBS as MAX_ASSISTANT_JOBS, MAX_SNAPSHOT_BYTES as MAX_ASSISTANT_BYTES,
+    MAX_JOBS as MAX_ASSISTANT_JOBS, MAX_TOTAL_SNAPSHOT_BYTES as MAX_ASSISTANT_BYTES,
+    MAX_SNAPSHOT_BYTES as MAX_ASSISTANT_JOB_BYTES,
     is_state_path as _assistant_path, state_limit as _assistant_limit,
     state_paths as _assistant_files, validate_state_tree as _validate_assistants,
+)
+from .assistant.templates import (
+    MAX_TEMPLATES as MAX_ASSISTANT_TEMPLATES,
+    MAX_COLLECTION_BYTES as MAX_ASSISTANT_TEMPLATE_BYTES,
+    is_state_path as _assistant_template_path,
 )
 
 DATABASE = 'library.sqlite'
@@ -145,9 +147,9 @@ MAX_SIDECAR_JSON_BYTES = 64 * 1024**2
 MAX_AUDIO_PROJECTS = 1000
 _PROJECT_ID = re.compile(r'[0-9a-f]{32}')
 _SIMPLE_SIDECARS = {
+    PUBLICATION_READING_STATE: (MAX_PUBLICATION_READING_STATE, decode_publication_positions),
     READER_APPEARANCE: (MAX_APPEARANCE_BYTES, validate_appearance),
-    LIVE_READING: (MAX_LIVE_READING_BYTES, decode_live_reading),
-    PUBLICATION_READING: (MAX_PUBLICATION_READING_BYTES, decode_publication_reading),
+    LIVE_READING_STATE: (MAX_LIVE_READING_STATE, decode_speech_positions),
     KEYBINDINGS: (MAX_KEYBINDINGS, decode_preferences),
     'keyboard-shortcuts.json': (MAX_KEYMAP_BYTES, validate_keymap),
     EVIDENCE_DRAFTS: (MAX_EVIDENCE_DRAFTS, validate_evidence_drafts),
@@ -244,8 +246,8 @@ def _validate_readers(db, sidecars, *, cancelled=lambda: False):
                 positions, bookmarks, _ = _decode_reading_state(raw.decode('utf-8'))
                 locations = {row[0] for row in positions.values()} | {
                     bookmark.location for bookmark in bookmarks.values()}
-            elif name == LIVE_READING:
-                locations = set(live_reading_locations(raw))
+            elif name == LIVE_READING_STATE:
+                locations = set(saved_speech_locations(raw))
             elif name in _SIMPLE_SIDECARS:
                 _SIMPLE_SIDECARS[name][1](raw)
                 locations = set()
@@ -279,16 +281,10 @@ def _sidecar_budget(max_files, max_bytes, cancelled):
 
 
 def _portable_relative(value):
-    if not isinstance(value, str) or not value or len(value) > 4096 or '\\' in value:
-        raise RestoreError('invalid audio-project artifact path')
-    path = PurePosixPath(value)
-    if (path.is_absolute() or len(path.parts) > 16
-            or any(part in ('', '.', '..') for part in value.split('/'))
-            or any(part.rstrip(' .') != part or PureWindowsPath(part).is_reserved()
-                   or any(c in '<>:"|?*' or ord(c) < 32 or 127 <= ord(c) < 160 for c in part)
-                   for part in path.parts)):
-        raise RestoreError('invalid audio-project artifact path')
-    return path.parts
+    try:
+        return portable_relative(value).parts
+    except ValueError as exc:
+        raise RestoreError('invalid audio-project artifact path') from exc
 
 
 def _translation_adapter():
@@ -319,36 +315,119 @@ def _validate_translations(db, root, *, cancelled=lambda: False):
         _translation_adapter().validate_state_tree(db, root, cancelled=cancelled)
 
 
-def _transcription_adapter():
+_TRANSCRIPTION_NAMESPACES = ('state/transcription/', 'transcription-jobs/')
+
+
+def _transcription_adapter(value='state/transcription/'):
     try:
-        from . import transcription_backup
+        if value.startswith('transcription-jobs/'):
+            from . import supplied_transcription_backup as adapter
+        else:
+            from . import transcription_backup as adapter
     except ImportError as exc:
-        raise RestoreError('The supplied-transcription backup adapter is unavailable.') from exc
-    return transcription_backup
+        raise RestoreError('The transcription state backup adapter is unavailable.') from exc
+    return adapter
 
 
 def _transcription_path(value):
-    if not isinstance(value, str) or not value.startswith('transcription-jobs/'):
+    if not isinstance(value, str) or not value.startswith(_TRANSCRIPTION_NAMESPACES):
         return False
-    return _transcription_adapter().is_state_path(value)
+    return _transcription_adapter(value).is_state_path(value)
 
 
 def _transcription_files(root, *, cancelled=lambda: False):
-    if not optional_present(root / 'transcription-jobs'):
-        return ()
-    return _transcription_adapter().state_paths(root, cancelled=cancelled)
+    files = []
+    for namespace in _TRANSCRIPTION_NAMESPACES:
+        if optional_present(root / namespace):
+            files.extend(_transcription_adapter(namespace).state_paths(root, cancelled=cancelled))
+    return tuple(sorted(files))
 
 
 def _validate_transcriptions(db, root, *, cancelled=lambda: False):
-    if optional_present(root / 'transcription-jobs'):
-        _transcription_adapter().validate_state_tree(db, root, cancelled=cancelled)
+    for namespace in _TRANSCRIPTION_NAMESPACES:
+        if optional_present(root / namespace):
+            _transcription_adapter(namespace).validate_state_tree(db, root, cancelled=cancelled)
+
+
+def _transcription_allows_empty(value):
+    if not _transcription_path(value):
+        return False
+    if value.startswith('transcription-jobs/'):
+        return _transcription_adapter(value).allows_empty(value)
+    return True  # Preserve the existing two-profile state contract.
+
+
+def _transcription_link_path(value):
+    return (isinstance(value, str) and value.startswith('transcription-jobs/')
+            and _transcription_adapter(value).link_path(value))
+
+
+def _recording_adapter():
+    from . import recording_backup
+    return recording_backup
+
+
+def _recording_path(value):
+    return _recording_adapter().state_path(value)
+
+
+def _recording_allows_empty(value):
+    return _recording_path(value) and value.endswith('.wav')
+
+
+def _recording_files(root, *, cancelled=lambda: False):
+    return _recording_adapter().state_paths(root, cancelled=cancelled)
+
+
+def _validate_recordings(root, *, cancelled=lambda: False):
+    return _recording_adapter().validate_state_tree(root, cancelled=cancelled)
+
+
+def _audio_batch_adapter():
+    from . import audio_batch_backup
+    return audio_batch_backup
+
+
+def _audio_batch_path(value):
+    return (isinstance(value, str) and value.startswith('audio-batches/')
+            and _audio_batch_adapter().state_path(value))
+
+
+def _audio_batch_files(root, *, cancelled=lambda: False):
+    if not optional_present(root / 'audio-batches'):
+        return ()
+    return _audio_batch_adapter().state_paths(root, cancelled=cancelled)
+
+
+def _validate_audio_batches(db, root, *, cancelled=lambda: False):
+    if optional_present(root / 'audio-batches'):
+        _audio_batch_adapter().validate_state_tree(root, db=db, cancelled=cancelled)
+
+
+def _playback_queue_adapter():
+    from .audio import playlist
+    return playlist
+
+
+def _playback_queue_path(value):
+    return (isinstance(value, str) and value.startswith('playback-queue/')
+            and _playback_queue_adapter().is_state_path(value))
+
+
+def _playback_queue_files(root, *, cancelled=lambda: False):
+    return _playback_queue_adapter().state_paths(root, cancelled=cancelled)
+
+
+def _validate_playback_queue(root, *, cancelled=lambda: False):
+    return _playback_queue_adapter().validate_state_tree(root, cancelled=cancelled)
 
 
 def _sidecar_allowed(value):
     parts = _portable_relative(value)
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
-            or _recording_path(value) or _media_path(value) or _book_path(value)):
+            or _recording_path(value) or _audio_batch_path(value) or _playback_queue_path(value)
+            or _provider_recovery_path(value) or _media_path(value) or _book_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
             or not _PROJECT_ID.fullmatch(parts[1])):
@@ -392,8 +471,8 @@ def _check_internal_links(root, inventory):
     Permit those links only when every name for that inode belongs to this
     bounded snapshot and the same project. Copies in the archive are independent.
     """
-    transcription_pairs = (_transcription_adapter().internal_link_pairs(root)
-        if any(identity[3] > 1 and _transcription_path(name)
+    transcription_pairs = (_transcription_adapter('transcription-jobs/').internal_link_pairs(root)
+        if any(identity[3] > 1 and _transcription_link_path(name)
                for name, identity in inventory.items()) else set())
     groups = {}
     for name, identity in inventory.items():
@@ -421,23 +500,25 @@ def _sidecar_info(root, relative):
         parent = parent / part
         _plain(parent, directory=True)
     info = _plain(parent / parts[-1])
-    transcription_link = (_transcription_path(relative)
-        and _transcription_adapter().link_path(relative))
-    if info.st_nlink < 1 or (info.st_nlink != 1 and not _production_link_path(relative) and not transcription_link):
+    if info.st_nlink < 1 or (info.st_nlink != 1 and not _production_link_path(relative)
+                            and not _transcription_link_path(relative)):
         raise RestoreError('sidecar files cannot be hard links')
     limit = (_reader_limit(relative) if _reader_path(relative) else
              _assistant_limit(relative) if _assistant_path(relative) else
              _translation_adapter().state_limit(relative) if _translation_path(relative) else
-             _transcription_adapter().state_limit(relative) if _transcription_path(relative) else
-             _recording_limit(relative) if _recording_path(relative) else
+             _transcription_adapter(relative).state_limit(relative) if _transcription_path(relative) else
+             _recording_adapter().state_limit(relative) if _recording_path(relative) else
+             _audio_batch_adapter().state_limit(relative) if _audio_batch_path(relative) else
+             _playback_queue_adapter().state_limit(relative) if _playback_queue_path(relative) else
+             _provider_recovery_limit(relative) if _provider_recovery_path(relative) else
              _legacy_asr_limit(relative) if _legacy_asr_path(relative) else
              _media_limit(relative) if _media_path(relative) else
              _book_limit(relative) if _book_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
-    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
-        or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
-        or _recording_empty(relative)) else 1
+    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or _transcription_allows_empty(relative)
+                    or _recording_allows_empty(relative)
+                    or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))) else 1
     if not minimum <= info.st_size <= limit:
         raise RestoreError('sidecar file exceeds its size limit')
     return info
@@ -492,20 +573,48 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     from filelock import FileLock, Timeout
     from .audio.jobs import project_lock
     from .assistant.state import snapshot_job_guard, state_write_guard
+    from .assistant.templates import template_snapshot_guard
     projects = _projects(root)
     assistant = _assistant_documents(root, max_files)
     translation = _translation_files(root)
     transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
-    recordings = _recording_files(root, cancelled=cancelled)
     media = _media_files(root, cancelled=cancelled)
     books = _book_files(root, cancelled=cancelled)
     sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
-        stack.enter_context(_legacy_asr_guard(root))
         stack.enter_context(session_snapshot_guard(root, cancelled=cancelled))
         if session_paths(root, cancelled=cancelled) != sessions:
             raise RestoreError('Canonical reading drafts changed before backup. Retry when idle.')
+        stack.enter_context(_legacy_ui_guard(root))
+        stack.enter_context(_legacy_asr_guard(root))
+        # The producer takes the outer writer before this namespace lock.
+        # Snapshot its complete retained media and cursor only while idle.
+        try:
+            stack.enter_context(_playback_queue_adapter().snapshot_guard(root))
+        except RuntimeError as exc:
+            raise RestoreError('The playback queue is being saved; retry backup after it stops.') from exc
+        playback_queue = _playback_queue_files(root, cancelled=cancelled)
+        if optional_present(root / 'audio-batches'):
+            try:
+                # Same lock order as the producer: outer library writer, then
+                # the complete queue namespace, then managed child projects.
+                stack.enter_context(_audio_batch_adapter().snapshot_guard(root))
+            except RuntimeError as exc:
+                raise RestoreError('An audio batch is capturing or producing output; retry after it stops.') from exc
+        audio_batches = _audio_batch_files(root, cancelled=cancelled)
+        if optional_present(root / _recording_adapter().DIRECTORY):
+            try:
+                stack.enter_context(_recording_adapter().snapshot_guard(root))
+            except RuntimeError as exc:
+                raise RestoreError('A microphone recording or cleanup is active; retry the backup after it stops.') from exc
+        recordings = _recording_files(root, cancelled=cancelled)
+        stack.enter_context(_media_guard(root, cancelled=cancelled))
+        if _media_files(root, cancelled=cancelled) != media:
+            raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
+        stack.enter_context(_book_guard(root, cancelled=cancelled))
+        if _book_files(root, cancelled=cancelled) != books:
+            raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
         directory = root / 'state' / 'assistant'
         if optional_present(directory):
             _plain(directory, directory=True)
@@ -514,7 +623,8 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                 # snapshot use that same order; never reacquire it reentrantly.
                 stack.enter_context(state_write_guard(directory))
                 stack.enter_context(template_snapshot_guard(root))
-                for identity in sorted({path.name[:32] for path in assistant if path.parent == directory}):
+                for identity in sorted({path.name[:32] for path in assistant
+                                        if path.parent == directory}):
                     stack.enter_context(snapshot_job_guard(directory, identity))
             except RuntimeError as exc:
                 raise RestoreError('An assistant job or control is being updated. Retry the backup after it stops.') from exc
@@ -527,25 +637,20 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                 raise RestoreError('A translation job is active; retry the backup when it is idle.') from exc
             if _translation_files(root) != translation:
                 raise RestoreError('Translation checkpoints changed before backup; retry when idle.')
-        if optional_present(root / 'transcription-jobs'):
-            try:
-                stack.enter_context(_transcription_adapter().snapshot_guard(root))
-            except RuntimeError as exc:
-                raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
-            transcription = _transcription_files(root)
-        stack.enter_context(_recording_guard(root, cancelled=cancelled))
-        if _recording_files(root, cancelled=cancelled) != recordings:
-            raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
-        stack.enter_context(_media_guard(root, cancelled=cancelled))
-        if _media_files(root, cancelled=cancelled) != media:
-            raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
-        stack.enter_context(_book_guard(root, cancelled=cancelled))
-        if _book_files(root, cancelled=cancelled) != books:
-            raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
+        for namespace in _TRANSCRIPTION_NAMESPACES:
+            if optional_present(root / namespace):
+                try:
+                    stack.enter_context(_transcription_adapter(namespace).snapshot_guard(root))
+                except RuntimeError as exc:
+                    label = ('A supplied transcription worker is active' if namespace == 'transcription-jobs/'
+                             else 'A transcription job or engine is active')
+                    raise RestoreError(label + '; retry the backup when it is idle.') from exc
+        # Each typed producer holds its complete lock set before its inventory
+        # is read. The outer app writer prevents a new supplied-job namespace.
+        transcription = _transcription_files(root)
         stack.enter_context(_resource_policy_guard(root, cancelled=cancelled))
         if _resource_policy_files(root, cancelled=cancelled) != resource_policy:
             raise RestoreError('Resource allowances changed before backup; retry after the update.')
-        stack.enter_context(_legacy_ui_guard(root))
         stack.enter_context(_appearance_guard(root))
         keymap_lock = root / 'keyboard-shortcuts.json.lock'
         _regular_if_present(keymap_lock, empty=True)
@@ -575,6 +680,8 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
                     or _book_files(root, cancelled=cancelled) != books
+                    or _audio_batch_files(root, cancelled=cancelled) != audio_batches
+                    or _playback_queue_files(root, cancelled=cancelled) != playback_queue
                     or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
         yield verify
@@ -730,6 +837,12 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         add(path)
     for path in _book_files(root, cancelled=cancelled):
         add(path)
+    for path in _audio_batch_files(root, cancelled=cancelled):
+        add(path)
+    for path in _playback_queue_files(root, cancelled=cancelled):
+        add(path)
+    for path in _provider_recovery_files(root, cancelled=cancelled):
+        add(path)
     for project in _projects(root):
         for path in _studio_files(project, max_files):
             add(path)
@@ -751,11 +864,8 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
     with os.fdopen(os.open(root / relative, flags), 'rb') as incoming, (target.open('xb') if target is not None else nullcontext()) as output:
         if _identity(os.fstat(incoming.fileno())) != identity:
             raise RestoreError('sidecar changed before copying')
-        # Archived ASR originals remain opaque source bytes, like current job
-        # inputs. Their typed archive validator authenticates the retained
-        # manifest and each payload; only project PCM receives this header gate.
-        if (relative.lower().endswith('.wav') and not _transcription_path(relative)
-                and not _legacy_asr_path(relative) and not _recording_path(relative)):
+        if (relative.lower().endswith('.wav') and not relative.startswith('transcription-jobs/')
+                and not _recording_path(relative) and not _legacy_asr_path(relative)):
             header = incoming.read(12)
             if len(header) != 12 or header[:4] not in (b'RIFF', b'RF64') or header[8:] != b'WAVE':
                 raise RestoreError('project audio artifact is not a WAV or RF64 file')
@@ -886,6 +996,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
     publication interrupted before manifest.json is incomplete and not restorable.
     Without import journals, reader sidecars use v3 and managed state uses v4.
     A complete import component selects v5, preserving all current sidecars.
+    An explicit large-source capacity profile selects the bounded v6 envelope.
     Active audio jobs and other assistant executions are refused. The assistant
     can snapshot its own durable checkpoint using its actual native job guard.
     File and total-byte budgets are caller-controlled; audio is copied in chunks.
@@ -931,26 +1042,60 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
-                _validate_recordings(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_recordings(app.root, cancelled=cancelled)
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_audio_batches(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_playback_queue(app.root, cancelled=cancelled)
+                _validate_provider_recovery(app.root, cancelled=cancelled)
             sidecars = [_copy_sidecar(app.root, name, stage / SIDECARS / name, identity, cancelled)
                         for name, identity in inventory.items()]
             legacy_asr = _capture_legacy_asr(app.root, stage / SIDECARS, cancelled=cancelled)
+            provider_recovery = _capture_provider_recovery(app.root, stage / SIDECARS, cancelled=cancelled)
             retained = {row['path']: row for row in sidecars}
             for row in _legacy_asr_entries(stage / SIDECARS, legacy_asr):
                 previous = retained.setdefault(row['path'], row)
                 if previous != row:
                     raise RestoreError('Conflicting historical transcription archive.')
+            for row in _provider_recovery_entries(provider_recovery):
+                previous = retained.setdefault(row['path'], row)
+                if previous != row:
+                    raise RestoreError('Conflicting passive provider recovery snapshot.')
             sidecars = list(retained.values())
             if (len(sidecars) > max_sidecar_files
                     or sum(row['size_bytes'] for row in sidecars) > max_sidecar_bytes):
-                raise RestoreError('Historical transcription exceeds the complete-backup budget.')
-
+                raise RestoreError('Retained recovery state exceeds the complete-backup budget.')
+            with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+                _validate_legacy_asr(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+            # Bind the copied ASR state to this exact catalog before publishing
+            # its manifest. The validator neither runs a worker nor opens models.
+            if any(_transcription_path(entry['path']) for entry in sidecars):
+                with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+                    _validate_transcriptions(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+            if any(_recording_path(entry['path']) for entry in sidecars):
+                _validate_recordings(stage / SIDECARS, cancelled=cancelled)
+            if any(_media_path(entry['path']) or _book_path(entry['path']) for entry in sidecars):
+                with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+                    _validate_media(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+                    _validate_books(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+            if any(_audio_batch_path(entry['path']) for entry in sidecars):
+                with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+                    _validate_audio_batches(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+            if any(_playback_queue_path(entry['path']) for entry in sidecars):
+                _validate_playback_queue(stage / SIDECARS, cancelled=cancelled)
+            if any(_provider_recovery_path(entry['path']) for entry in sidecars):
+                _validate_provider_recovery(stage / SIDECARS, cancelled=cancelled)
             # Refuse a newly introduced project before interpreting its files.
             # The final check also covers inventory changes during the rescan.
             check_projects()
-            if inventory != _sidecar_inventory(app.root, max_sidecar_files, max_sidecar_bytes, cancelled):
+            try:
+                current_inventory = _sidecar_inventory(
+                    app.root, max_sidecar_files, max_sidecar_bytes, cancelled)
+            except ValueError as exc:
+                # Initial validation succeeded. A newly invalid sidecar now
+                # means the source changed while this snapshot was copied.
+                raise RestoreError('Reading/audio state changed during backup. Retry with the projects idle.') from exc
+            if inventory != current_inventory:
                 raise RestoreError('Reading/audio state changed during backup. Retry with the projects idle.')
             check_projects()
             pending = None
@@ -964,7 +1109,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             # have been captured, before publishing any completed backup.
             for entry in sidecars:
                 if entry['path'] not in inventory:
-                    continue  # New inert archive is checked against its frozen live source below.
+                    continue  # New inert archive is rechecked against its live source below.
                 if cancelled():
                     raise InterruptedError('Library backup cancelled during final source verification.')
                 current = _copy_sidecar(app.root, entry['path'], None,
@@ -976,6 +1121,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 raise RestoreError('Reading/audio state changed during final backup verification.')
             check_projects()
             _check_legacy_asr(app.root, legacy_asr, cancelled=cancelled)
+            _check_provider_recovery(app.root, provider_recovery, cancelled=cancelled)
             managed = capacity_profile is not None or pending is not None or any(not _reader_path(entry['path']) for entry in sidecars)
             manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,
                 schema_fingerprint=fingerprint,
@@ -1022,7 +1168,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
 
 
 def _legacy_state_layout(manifest):
-    """Historical state/common and current typed families have exact envelopes."""
+    """Select only exact historical envelopes, disjoint from current typed backups."""
     return _historical_layout(manifest) is not None
 
 
@@ -1126,7 +1272,9 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     legacy_state = _legacy_state_layout(manifest)
     if legacy_state:
         layout = _historical_layout(manifest)
-        fields.update(('sidecars' if layout == 'root' else 'state', 'generated_audio_included'))
+        fields.add('sidecars' if layout == 'root' else 'state')
+        if 'generated_audio_included' in manifest:
+            fields.add('generated_audio_included')
         if 'pending' in manifest:
             fields.add('pending')
         if layout == 'state-reading':
@@ -1161,12 +1309,11 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                 or not re.fullmatch(r'[0-9a-f]{64}', asset['sha256'])
                 or not isinstance(asset['mime'], str) or asset['mime'] not in SUFFIXES
                 or asset['filename'] != asset['sha256'] + SUFFIXES[asset['mime']]
-                or type(asset['size_bytes']) is not int or asset['size_bytes'] < 1
-                or asset['size_bytes'] > MAX_BYTES and not (
-                    (manifest['version'] == 5 and asset['mime'] == 'text/plain'
-                     and asset['size_bytes'] <= 128 * 1024**2)
-                    or (manifest['version'] == 6 and asset['mime'] in ('text/plain', 'application/pdf')
-                        and asset['size_bytes'] <= 4 * 1024**3))):
+                or not (valid_original_size(asset['mime'], asset['size_bytes'])
+                    or manifest['version'] == 5 and asset['mime'] == 'text/plain'
+                    and type(asset['size_bytes']) is int and 0 < asset['size_bytes'] <= 128 * 1024**2
+                    or manifest['version'] == 6 and asset['mime'] in ('text/plain', 'application/pdf')
+                    and type(asset['size_bytes']) is int and 0 < asset['size_bytes'] <= 4 * 1024**3)):
             raise RestoreError('invalid asset manifest')
         if asset['filename'] in filenames or asset['sha256'] in digests:
             raise RestoreError('duplicate asset manifest')
@@ -1184,11 +1331,11 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             from .pending_backup import validate_pending
             validate_pending(manifest['pending'])
     if legacy_state:
+        # Retain every original byte as inert history. Only declared registered
+        # reader formats receive independently validated current copies.
         _validate_historical_manifest(manifest)
         readers = _declared_sidecars(manifest)
         _historical_reader_budget(readers)
-        # Retention includes the original manifest and independent live copies
-        # of reader data. Count both in the caller's explicit restore budget.
         _validate_historical_manifest(manifest, max_files=max_sidecar_files - 1 - len(readers),
             max_bytes=max_sidecar_bytes - size - sum(item['size_bytes'] for item in readers))
         expected_names = {DATABASE, ORIGINALS, MANIFEST}
@@ -1212,34 +1359,39 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         reading_import_total, reading_import_count = 0, 0
         reader_session_total, reader_session_count = 0, 0
         assistant_total, assistant_jobs, assistant_controls = 0, 0, 0
-        template_total, template_count = 0, 0
+        assistant_job_bytes, assistant_template_bytes, assistant_templates = 0, 0, 0
         translation_total, translation_jobs, translation_caches = 0, 0, 0
-        transcription_total, transcription_files, transcription_jobs = 0, 0, set()
+        supplied_total, supplied_files, supplied_jobs = 0, 0, set()
+        playback_total = playback_files = 0
         recording_total, recording_files, recording_ids = 0, 0, set()
         media_total, media_files, media_jobs = 0, 0, set()
-        book_total, book_files = 0, 0
+        book_total = book_files = 0
         for entry in entries:
             if (type(entry) is not dict or set(entry) != {field, 'size_bytes', 'sha256'}
                     or not _backup_sidecar_allowed(entry[field])
                     or (not subdirectory and not _reader_path(entry[field]))
                     or type(entry['size_bytes']) is not int or not 0 <= entry['size_bytes'] <= MAX_SIDECAR_FILE_BYTES
-                    or (entry['size_bytes'] == 0 and not _historical_path(entry[field]) and not _legacy_asr_path(entry[field])
-                        and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))
-                        and not (_transcription_path(entry[field])
-                                 and _transcription_adapter().allows_empty(entry[field]))
-                        and not _recording_empty(entry[field]))
+                    or (entry['size_bytes'] == 0 and not _historical_path(entry[field])
+                        and not _legacy_asr_path(entry[field])
+                        and not _transcription_allows_empty(entry[field])
+                        and not _recording_allows_empty(entry[field])
+                        and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta')))
                     or not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', entry['sha256'])):
                 raise RestoreError('invalid backup sidecar manifest entry')
             _claim_path(entry[field], names)
             total += entry['size_bytes']
             if total > max_sidecar_bytes:
                 raise RestoreError('sidecar manifest byte limit')
-            if _book_path(entry[field]):
-                book_total += entry['size_bytes']
-                book_files += 1
-                if (entry['size_bytes'] > _book_limit(entry[field])
-                        or book_total > MAX_BOOK_BYTES or book_files > MAX_BOOK_FILES):
-                    raise RestoreError('Book review sidecar count or byte limit')
+            if _recording_path(entry[field]):
+                adapter = _recording_adapter()
+                recording_total += entry['size_bytes']
+                recording_files += 1
+                parts = PurePosixPath(entry[field]).parts
+                recording_ids.add(parts[3].rsplit('.', 1)[0] if len(parts) == 4 else parts[3])
+                if (entry['size_bytes'] > adapter.state_limit(entry[field])
+                        or recording_total > adapter.MAX_SNAPSHOT_BYTES
+                        or recording_files > adapter.MAX_FILES or len(recording_ids) > adapter.MAX_RECORDINGS):
+                    raise RestoreError('Recording sidecar count or byte limit')
             if _media_path(entry[field]):
                 media_total += entry['size_bytes']
                 media_files += 1
@@ -1249,17 +1401,20 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                 if (entry['size_bytes'] > _media_limit(entry[field]) or media_total > MAX_MEDIA_BYTES
                         or media_files > MAX_MEDIA_FILES or len(media_jobs) > MAX_MEDIA_JOBS):
                     raise RestoreError('Media conversion sidecar count or byte limit')
-            if _recording_path(entry[field]):
-                recording_total += entry['size_bytes']
-                recording_files += 1
-                parts = PurePosixPath(entry[field]).parts
-                recording_ids.add(parts[3].rsplit('.', 1)[0] if len(parts) == 4 else parts[3])
-                if (entry['size_bytes'] > _recording_limit(entry[field])
-                        or recording_total > MAX_RECORDING_BYTES
-                        or recording_files > MAX_RECORDING_FILES or len(recording_ids) > MAX_RECORDINGS):
-                    raise RestoreError('Recording sidecar count or byte limit')
-            if _legacy_asr_path(entry[field]) and entry['size_bytes'] > _legacy_asr_limit(entry[field]):
-                raise RestoreError('Historical transcription sidecar byte limit')
+            if _book_path(entry[field]):
+                book_total += entry['size_bytes']
+                book_files += 1
+                if (entry['size_bytes'] > _book_limit(entry[field])
+                        or book_total > MAX_BOOK_BYTES or book_files > MAX_BOOK_FILES):
+                    raise RestoreError('Book review sidecar count or byte limit')
+            if _playback_queue_path(entry[field]):
+                adapter = _playback_queue_adapter()
+                playback_total += entry['size_bytes']
+                playback_files += 1
+                if (entry['size_bytes'] > adapter.state_limit(entry[field])
+                        or playback_total > adapter.MAX_TOTAL_BYTES + adapter.MAX_STATE_BYTES
+                        or playback_files > adapter.MAX_ITEMS + 1):
+                    raise RestoreError('Retained playback queue count or byte limit')
             if _resource_policy_path(entry[field]) and entry['size_bytes'] > MAX_RESOURCE_POLICY:
                 raise RestoreError('resource policy sidecar byte limit')
             if _reader_path(entry[field]):
@@ -1283,20 +1438,21 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                     or reader_count > 1 + len(_SIMPLE_SIDECARS) + MAX_PROJECTS * 2 + MAX_ARCHIVES + MAX_SESSIONS):
                 raise RestoreError('reader sidecar count or byte limit')
             if _assistant_path(entry[field]):
-                if entry['size_bytes'] > _assistant_limit(entry[field]):
-                    raise RestoreError('assistant sidecar file byte limit')
-                if _template_path(entry[field]):
-                    template_total += entry['size_bytes']
-                    template_count += 1
-                    if template_total > MAX_TEMPLATE_COLLECTION_BYTES or template_count > MAX_TEMPLATES:
-                        raise RestoreError('workflow template count or byte limit')
+                assistant_total += entry['size_bytes']
+                if _assistant_template_path(entry[field]):
+                    assistant_templates += 1
+                    assistant_template_bytes += entry['size_bytes']
                 else:
-                    assistant_total += entry['size_bytes']
+                    assistant_job_bytes += entry['size_bytes']
                     assistant_controls += int(entry[field].endswith('.control.json'))
                     assistant_jobs += int(not entry[field].endswith('.control.json'))
-                    if (assistant_total > MAX_ASSISTANT_BYTES
-                            or max(assistant_jobs, assistant_controls) > MAX_ASSISTANT_JOBS):
-                        raise RestoreError('assistant sidecar count or byte limit')
+                if (entry['size_bytes'] > _assistant_limit(entry[field])
+                        or assistant_total > MAX_ASSISTANT_BYTES
+                        or assistant_job_bytes > MAX_ASSISTANT_JOB_BYTES
+                        or assistant_template_bytes > MAX_ASSISTANT_TEMPLATE_BYTES
+                        or assistant_templates > MAX_ASSISTANT_TEMPLATES
+                        or max(assistant_jobs, assistant_controls) > MAX_ASSISTANT_JOBS):
+                    raise RestoreError('assistant sidecar count or byte limit')
             if _translation_path(entry[field]):
                 adapter = _translation_adapter()
                 translation_total += entry['size_bytes']
@@ -1308,15 +1464,16 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         or translation_jobs > adapter.MAX_JOBS or translation_caches > adapter.MAX_CACHES):
                     raise RestoreError('translation sidecar count or byte limit')
             if _transcription_path(entry[field]):
-                adapter = _transcription_adapter()
-                transcription_total += entry['size_bytes']
-                transcription_files += 1
-                transcription_jobs.add(PurePosixPath(entry[field]).parts[1])
-                if (entry['size_bytes'] > adapter.state_limit(entry[field])
-                        or transcription_total > adapter.MAX_SNAPSHOT_BYTES
-                        or transcription_files > adapter.MAX_FILES
-                        or len(transcription_jobs) > adapter.MAX_JOBS):
-                    raise RestoreError('transcription sidecar count or byte limit')
+                adapter = _transcription_adapter(entry[field])
+                if entry['size_bytes'] > adapter.state_limit(entry[field]):
+                    raise RestoreError('transcription sidecar byte limit')
+                if entry[field].startswith('transcription-jobs/'):
+                    supplied_total += entry['size_bytes']
+                    supplied_files += 1
+                    supplied_jobs.add(PurePosixPath(entry[field]).parts[1])
+                    if (supplied_total > adapter.MAX_SNAPSHOT_BYTES
+                            or supplied_files > adapter.MAX_FILES or len(supplied_jobs) > adapter.MAX_JOBS):
+                        raise RestoreError('transcription sidecar count or byte limit')
     normalized = _manifest_sidecars(manifest)
     expected_names = {DATABASE, ORIGINALS, MANIFEST}
     if manifest.get('pending') is not None:
@@ -1405,9 +1562,12 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_translations(storage.db, checked_root, cancelled=cancelled)
                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
                 _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
-                _validate_recordings(storage.db, checked_root, cancelled=cancelled)
+                _validate_recordings(checked_root, cancelled=cancelled)
                 _validate_media(storage.db, checked_root, cancelled=cancelled)
                 _validate_books(storage.db, checked_root, cancelled=cancelled)
+                _validate_audio_batches(storage.db, checked_root, cancelled=cancelled)
+                _validate_playback_queue(checked_root, cancelled=cancelled)
+                _validate_provider_recovery(checked_root, cancelled=cancelled)
         original_store = RetainedAssets(source / ORIGINALS)
         entries = verify_catalog_assets(storage.db, original_store,
             include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],

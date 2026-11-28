@@ -4,32 +4,49 @@ These helpers do not acquire a second state lock. The enclosing backup owns the
 application writer; each producer validates its own typed records and inventory.
 """
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import stat
 
 
-def optional_present(path):
-    """Only an absent name is optional; inaccessible/invalid lookup must fail.
+def portable_relative(value, *, max_parts=16):
+    """Shared portable names; typed state keeps its existing 16-part bound."""
+    if type(max_parts) is not int or not 1 <= max_parts <= 2048:
+        raise ValueError('Invalid portable path component budget.')
+    if not isinstance(value, str) or not value or len(value) > 4096 or '\\' in value:
+        raise ValueError('Invalid portable relative file path.')
+    path = PurePosixPath(value)
+    if (path.is_absolute() or len(path.parts) > max_parts
+            or any(part in ('', '.', '..') for part in value.split('/'))
+            or any(part.rstrip(' .') != part or PureWindowsPath(part).is_reserved()
+                   or any(c in '<>:"|?*' or ord(c) < 32 or 127 <= ord(c) < 160 for c in part)
+                   for part in path.parts)):
+        raise ValueError('Invalid portable relative file path.')
+    return path
 
-    ``lexists`` suppresses other OSErrors, which can turn a denied typed state
-    root into a successful but incomplete snapshot. Keep dangling links present
-    so the existing regular-file/directory validation rejects them explicitly.
+
+def optional_present(path):
+    """Only a genuinely absent name is optional for a typed backup producer.
+
+    Unlike lexists/exists, this does not suppress inaccessible or invalid
+    lookups. Keep links present so the existing regular-path guards reject
+    them. Windows PATH_NOT_FOUND also requires a valid lexical ancestor.
     """
     path = Path(path)
     try:
-        path.lstat()
-    except FileNotFoundError:
-        # Windows may report PATH_NOT_FOUND for a child of a regular file.
-        # A missing descendant is optional only beneath an actual directory;
-        # do not let that OS error mapping hide an invalid or dangling parent.
-        for parent in path.parents:
-            try:
-                parent.lstat()
-            except FileNotFoundError:
-                continue
-            regular(parent, directory=True)
-            break
-        return False
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            for parent in path.parents:
+                try:
+                    parent.lstat()
+                except FileNotFoundError:
+                    continue
+                regular(parent, directory=True)
+                break
+            return False
+    except OSError as exc:
+        from .ingest.restore import RestoreError
+        raise RestoreError('Backup state could not be inspected; retry when its registered paths are accessible.') from exc
     return True
 
 
@@ -72,8 +89,7 @@ def publish_tree(source, target, *, cancelled=lambda: False):
     source, target = Path(source), Path(target)
     regular(source, directory=True)
     def unreadable(error):
-        # os.walk otherwise drops inaccessible directories, which would let
-        # the caller publish a completion marker for an incomplete snapshot.
+        # Never publish a completion marker after silently skipped state.
         raise error
     target.mkdir(mode=0o700)
     directories = [target]

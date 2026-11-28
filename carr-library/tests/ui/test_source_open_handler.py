@@ -21,7 +21,8 @@ def viewing_copy():
 
 @pytest.fixture
 def panel():
-    path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    import carr_library
+    path = Path(carr_library.__file__).resolve().parent / 'ui' / 'desktop_app.py'
     tree = ast.parse(path.read_text(encoding='utf-8'))
     cls = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                and node.name == 'DesktopSearchPanel')

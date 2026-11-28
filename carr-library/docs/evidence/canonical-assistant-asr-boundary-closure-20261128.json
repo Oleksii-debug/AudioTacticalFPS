@@ -1,0 +1,459 @@
+{
+  "schema": "carr-canonical-assistant-asr-boundary-composition/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "parent_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "parent_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "incoming_test_path": "carr-library/tests/assistant/test_transcription_tool.py",
+  "incoming_test_blob": "1a9e2cc6cd19c8389bd0f3dfd773de64b462f232",
+  "incoming_function_counter": {
+    "test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime": 1,
+    "test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job": 1,
+    "test_cancel_after_durable_intent_creates_no_job_and_keeps_unique_resume_identity": 1,
+    "test_an_existing_different_prepared_job_is_not_adopted_or_run": 3,
+    "test_run_pin_rejects_a_definition_changed_after_assistant_admission": 1,
+    "test_completed_export_tampering_is_visible_and_never_retranscribes": 3,
+    "test_published_export_before_acknowledgement_recovers_without_copy_or_inference": 1,
+    "test_accepted_completion_damage_does_not_become_an_implicit_new_run": 1,
+    "test_output_budget_is_checked_before_export_intent_or_publication": 1,
+    "test_explicit_plan_admission_refuses_incomplete_or_changed_authority": 4,
+    "test_caller_job_identity_is_rejected_before_runtime_or_store_mutation": 6,
+    "test_caller_job_identity_never_overwrites_existing_definition": 1,
+    "test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime": 1,
+    "test_snapshot_validation_rejects_forged_execution_or_export_binding": 5,
+    "test_post_move_directory_sync_failure_requires_successful_verified_retry": 1,
+    "test_guided_native_help_and_cli_explain_the_exact_runtime_contract": 1,
+    "test_cancel_inside_shared_input_reader_or_copy_is_durable_pause": 2,
+    "test_preview_cancellation_reaches_actual_manifest_inventory_without_creating_a_job": 1,
+    "test_invalid_validation_callback_cannot_create_assistant_state": 1,
+    "test_cli_actual_commit_and_reopen_use_lossless_json_on_cp1252_stdout": 1,
+    "test_cli_progress_stream_failure_cannot_relabel_an_actual_committed_transcription": 2,
+    "test_cli_progress_is_bounded_ascii_and_a_missing_stderr_never_pollutes_json": 1
+  },
+  "inspected_integrated_source": {
+    "commit": "498bee6c06a62881a248c45b86774adf6f8d433c",
+    "assistant_cli": "7e85b9f0a3235eab952f8b37e81741354eacf54d",
+    "assistant_service": "1ac5a5270dbeeaea27d5b57474777953bc9c8972"
+  },
+  "source_changes": [
+    "review_step and initial_intent receive an optional keyword-only cancelled callback and forward it only into the existing SelectedTranscription.review; existing scope, profile, intent, source and runtime identity checks remain unchanged.",
+    "Only the supplied-service prepare publish_new callback is adapted: copy_cancelled calls the existing transcription_state.check_cancelled and returns False when active, preserving the ASR InterruptedError contract rather than leaking audio RenderCancelled. The original stop callback is polled once at each existing copy cancellation point; all identity, copied bytes, private cleanup and publication remain unchanged."
+  ],
+  "required_root_changes": [
+    "assistant/cli.py: final json.dumps(..., ensure_ascii=True, indent=2, allow_nan=False).",
+    "AssistantService.validate: review_step(..., cancelled=self.validation_cancelled).",
+    "AssistantService.submit: initial_intent(..., operation_id, cancelled=self.validation_cancelled)."
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription_tools.py",
+      "previous_component": "914df13c7c5d6fb55a297e1ccbbc8c9fa105d0ed",
+      "previous_blob": "ade40dc54198a28a220e68103cb1ed292d1a76bb",
+      "sha256": "10519e638b0624cda666a16de51299f47e907b8e1f3c02a29d5fce421bedb7c1",
+      "utf8_bytes": 39554
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "previous_component": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea",
+      "previous_blob": "a8094f35cd842370cf40b0f10fdba158addf6852",
+      "sha256": "b75a57095868a5ea2a38244d44acc2935e095cdab50daa0b29d7b166b420272c",
+      "utf8_bytes": 27142
+    },
+    {
+      "path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+      "previous_component": null,
+      "previous_blob": null,
+      "sha256": "a2dcb24dc36de005521e8bb27a9f1334ad55b7622150e747f3e41bdd18a7c314",
+      "utf8_bytes": 16886
+    }
+  ],
+  "new_test_path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+  "new_function_counter": {
+    "test_validation_signal_reaches_actual_held_source_and_runtime_review": 2,
+    "test_initial_intent_second_review_keeps_the_same_validation_signal": 1,
+    "test_invalid_validation_callback_does_not_create_assistant_state": 1,
+    "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity": 2,
+    "test_direct_prepare_copy_cancellation_uses_the_public_asr_exception": 1,
+    "test_actual_cli_commit_and_completed_reopen_emit_lossless_ascii_json": 1,
+    "test_cli_progress_failure_cannot_relabel_an_actual_committed_transcription": 2,
+    "test_cli_progress_is_bounded_ascii_and_missing_stderr_never_pollutes_json": 1,
+    "test_completed_export_damage_is_visible_without_another_inference": 3,
+    "test_damaged_accepted_completion_never_becomes_an_implicit_run": 1,
+    "test_complete_export_budget_is_checked_before_publication_intent": 1,
+    "test_postcommit_parent_flush_warning_preserves_exact_owned_publication": 1,
+    "test_passive_checkpoint_rejects_forged_current_bindings": 5,
+    "test_cli_help_keeps_profile_authority_explicit_and_starts_no_runtime": 1
+  },
+  "new_declared_cases": 23,
+  "new_function_count": 14,
+  "incoming_assertion_disposition": [
+    {
+      "incoming_function": "test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_tools.py",
+          "blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+          "functions": [
+            "test_actual_protocol_child_exports_all_formats_and_retains_independent_owned_inputs"
+          ]
+        },
+        {
+          "path": "tests/assistant/test_transcription_recovery.py",
+          "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "functions": [
+            "test_restore_and_rebackup_keep_retained_transcripts_without_external_paths_or_launch_authority"
+          ]
+        },
+        {
+          "path": "tests/test_transcription_service.py",
+          "blob": "c305a702d144515708fae0213ec8475c16bb1d9c",
+          "functions": [
+            "test_restored_completed_transcript_is_readable_without_old_runtime"
+          ]
+        }
+      ],
+      "disposition": "Current assistant exports all four formats plus provenance and revalidates the approved original on explicit Resume. Passive domain completion/reading/backup remain usable without old original/runtime. Do not claim the incoming original-deleted Resume permission."
+    },
+    {
+      "incoming_function": "test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_preallocation.py",
+          "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "functions": [
+            "test_preallocated_actual_crash_recovers_only_its_exact_unstarted_job"
+          ]
+        }
+      ],
+      "disposition": "Version-2 exact reserved identity recovers a genuinely unstarted job; v1 ambiguous dispatch refusal stays covered separately."
+    },
+    {
+      "incoming_function": "test_cancel_after_durable_intent_creates_no_job_and_keeps_unique_resume_identity",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity"
+          ]
+        }
+      ],
+      "disposition": "Actual source-read and input-copy cancellations after the durable v2 intent preserve zero worker launches and exact reserved-ID resume."
+    },
+    {
+      "incoming_function": "test_an_existing_different_prepared_job_is_not_adopted_or_run",
+      "incoming_cases": 3,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_preallocation.py",
+          "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "functions": [
+            "test_preallocated_recovery_refuses_shape_valid_foreign_definition",
+            "test_preallocated_recovery_refuses_started_or_foreign_job_inventory"
+          ]
+        }
+      ],
+      "disposition": "Five definition variants plus four started/foreign inventory variants preserve no-adoption/no-execution."
+    },
+    {
+      "incoming_function": "test_run_pin_rejects_a_definition_changed_after_assistant_admission",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_preallocation.py",
+          "blob": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+          "functions": [
+            "test_preallocated_run_passes_bound_definition_hash_into_current_launch_guard"
+          ]
+        }
+      ],
+      "disposition": "Exact current definition pin is changed between assistant review and actual current domain admission; no execution file/launch."
+    },
+    {
+      "incoming_function": "test_completed_export_tampering_is_visible_and_never_retranscribes",
+      "incoming_cases": 3,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_completed_export_damage_is_visible_without_another_inference"
+          ]
+        }
+      ],
+      "disposition": "Three actual output/provenance/extra-file variants preserve foreign bytes and refuse without inference."
+    },
+    {
+      "incoming_function": "test_published_export_before_acknowledgement_recovers_without_copy_or_inference",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_recovery.py",
+          "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "functions": [
+            "test_actual_process_exit_resumes_only_bound_work_and_never_replays_uncertain_inference"
+          ]
+        }
+      ],
+      "disposition": "Actual isolated after-publish exit preserves file bytes/inodes and forbids worker replay; existing current directory publication owner remains."
+    },
+    {
+      "incoming_function": "test_accepted_completion_damage_does_not_become_an_implicit_new_run",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_damaged_accepted_completion_never_becomes_an_implicit_run"
+          ]
+        }
+      ],
+      "disposition": "Corrupt genuine accepted completion after pre-export pause; Resume refuses without another run."
+    },
+    {
+      "incoming_function": "test_output_budget_is_checked_before_export_intent_or_publication",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_complete_export_budget_is_checked_before_publication_intent"
+          ]
+        }
+      ],
+      "disposition": "Actual protocol completion exceeds explicitly small output budget; neither completion checkpoint nor publication intent is accepted."
+    },
+    {
+      "incoming_function": "test_explicit_plan_admission_refuses_incomplete_or_changed_authority",
+      "incoming_cases": 4,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_tools.py",
+          "blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+          "functions": [
+            "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority",
+            "test_invalid_settings_and_output_names_refuse_before_dispatch",
+            "test_source_outside_selected_folder_and_private_library_are_refused",
+            "test_changed_pinned_runtime_bytes_after_submit_refuse_before_preparation"
+          ]
+        }
+      ],
+      "disposition": "Current profile is constructor/CLI authority, never runtime_manifest plan data. Partial explicit settings normalize to validated full settings before review; incomplete settings are not treated as missing runtime authority."
+    },
+    {
+      "incoming_function": "test_caller_job_identity_is_rejected_before_runtime_or_store_mutation",
+      "incoming_cases": 6,
+      "current": [
+        {
+          "path": "tests/test_transcription_job_binding.py",
+          "blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+          "functions": [
+            "test_preallocated_job_identity_is_validated_before_runtime_review"
+          ]
+        }
+      ],
+      "disposition": "Same six malformed identity cases, before runtime or mutation."
+    },
+    {
+      "incoming_function": "test_caller_job_identity_never_overwrites_existing_definition",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/test_transcription_job_binding.py",
+          "blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+          "functions": [
+            "test_preallocated_prepare_never_adopts_or_overwrites_existing_job"
+          ]
+        }
+      ],
+      "disposition": "Existing file/directory refusal preserves exact bytes."
+    },
+    {
+      "incoming_function": "test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_cli.py",
+          "blob": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+          "functions": [
+            "test_named_transcription_template_retains_only_inert_typed_options"
+          ]
+        },
+        {
+          "path": "tests/assistant/test_transcription_recovery.py",
+          "blob": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+          "functions": [
+            "test_restore_and_rebackup_keep_retained_transcripts_without_external_paths_or_launch_authority"
+          ]
+        }
+      ],
+      "disposition": "Explicit inert template plus actual complete backup/restore/rebackup retains current no-authority semantics."
+    },
+    {
+      "incoming_function": "test_snapshot_validation_rejects_forged_execution_or_export_binding",
+      "incoming_cases": 5,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_passive_checkpoint_rejects_forged_current_bindings"
+          ]
+        }
+      ],
+      "disposition": "All five current job/source/destination/coverage/result variants are rejected by actual pure validate_job."
+    },
+    {
+      "incoming_function": "test_post_move_directory_sync_failure_requires_successful_verified_retry",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_postcommit_parent_flush_warning_preserves_exact_owned_publication"
+          ]
+        }
+      ],
+      "disposition": "Intentional current committed outcome: exact published directory remains complete with a visible durability warning, no retry/re-copy/inference. Incoming failed/retry status is not substituted."
+    },
+    {
+      "incoming_function": "test_guided_native_help_and_cli_explain_the_exact_runtime_contract",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_tools.py",
+          "blob": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+          "functions": [
+            "test_guided_transcription_shows_all_effective_settings_without_creating_jobs",
+            "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority"
+          ]
+        },
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_cli_help_keeps_profile_authority_explicit_and_starts_no_runtime"
+          ]
+        }
+      ],
+      "disposition": "Current normalized settings and explicit profile help retained; incoming free plan runtime_manifest authority is not restored."
+    },
+    {
+      "incoming_function": "test_cancel_inside_shared_input_reader_or_copy_is_durable_pause",
+      "incoming_cases": 2,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity",
+            "test_direct_prepare_copy_cancellation_uses_the_public_asr_exception"
+          ]
+        }
+      ],
+      "disposition": "Actual held source read and actual shared publish_new receive cancellation; public ASR InterruptedError and current assistant paused/reserved replay are checked."
+    },
+    {
+      "incoming_function": "test_preview_cancellation_reaches_actual_manifest_inventory_without_creating_a_job",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_validation_signal_reaches_actual_held_source_and_runtime_review",
+            "test_initial_intent_second_review_keeps_the_same_validation_signal"
+          ]
+        }
+      ],
+      "disposition": "Root validation signal reaches both actual source and runtime review, including the second initial-intent review."
+    },
+    {
+      "incoming_function": "test_invalid_validation_callback_cannot_create_assistant_state",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_invalid_validation_callback_does_not_create_assistant_state"
+          ]
+        }
+      ],
+      "disposition": "Exact noncallable refusal before creating state/assistant."
+    },
+    {
+      "incoming_function": "test_cli_actual_commit_and_reopen_use_lossless_json_on_cp1252_stdout",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_actual_cli_commit_and_completed_reopen_emit_lossless_ascii_json"
+          ]
+        }
+      ],
+      "disposition": "Actual current profile-selected CLI and completed Resume emit lossless ASCII JSON on a strict cp1252 stream."
+    },
+    {
+      "incoming_function": "test_cli_progress_stream_failure_cannot_relabel_an_actual_committed_transcription",
+      "incoming_cases": 2,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_cli_progress_failure_cannot_relabel_an_actual_committed_transcription"
+          ]
+        }
+      ],
+      "disposition": "Both write and flush observation failures occur after genuine committed work and cannot change exit 0/status complete."
+    },
+    {
+      "incoming_function": "test_cli_progress_is_bounded_ascii_and_a_missing_stderr_never_pollutes_json",
+      "incoming_cases": 1,
+      "current": [
+        {
+          "path": "tests/assistant/test_transcription_boundaries.py",
+          "blob": null,
+          "functions": [
+            "test_cli_progress_is_bounded_ascii_and_missing_stderr_never_pollutes_json"
+          ]
+        }
+      ],
+      "disposition": "Current 4096-character escaped/truncated observation and missing stderr leave stdout clean."
+    }
+  ],
+  "required_explicit_selectors": [
+    "tests/assistant/test_transcription_tools.py",
+    "tests/assistant/test_transcription_recovery.py",
+    "tests/assistant/test_transcription_preallocation.py",
+    "tests/assistant/test_transcription_boundaries.py",
+    "tests/assistant/test_transcription_cli.py",
+    "tests/test_transcription_job_binding.py",
+    "tests/test_transcription_service.py"
+  ],
+  "retained_semantics": [
+    "No model or private runtime is used in fixtures; protocol_interpreter selects the current test interpreter for the retained synthetic peer.",
+    "All existing test files and function multiplicities remain unchanged.",
+    "Current explicit profile authority, v1/v2 distinction, unaccepted inference refusal, exact scopes and committed publication warnings remain.",
+    "The original-deleted explicit assistant Resume and incoming postcommit-failure/retry semantics are explicitly not claimed as current behavior; their passive retained-read and committed-outcome contracts are mapped above."
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "not_claimed": [
+    "No runtime qualification, inference, full backup qualification or old-head PASS transfer.",
+    "No root source, ref, PR, workflow or live run mutation."
+  ]
+}

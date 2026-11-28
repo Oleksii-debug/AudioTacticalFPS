@@ -291,7 +291,8 @@ class ReadingDialog:
                     desk.cancelled = previous
             warning = show_live_reader(self.dialog, desk.library.root, page.raw_text,
                 title=page.title, cursor=cursor, selection=selection, location=page.location,
-                guard=self.controller.check, source_loader=load, ordinal=page.ordinal, total=page.total)
+                guard=self.controller.check, source_loader=load, ordinal=page.ordinal, total=page.total,
+                trust_controller=getattr(desk.library, 'trust_controller', None))
             self.controller.check()
             self.status.ChangeValue(warning or 'Live reading closed. Original source text is unchanged.')
             self.text.SetFocus()

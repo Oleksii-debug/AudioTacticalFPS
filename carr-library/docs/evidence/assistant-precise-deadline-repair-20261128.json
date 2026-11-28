@@ -1,0 +1,104 @@
+{
+  "schema": "carr-assistant-deadline-repair/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "baseline": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "observed_failure": {
+    "run_id": 46139109832,
+    "job_id": 140960890403,
+    "attempt": 1,
+    "source_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "conclusion": "failure",
+    "job_started_at": "2026-11-28T11:41:02Z",
+    "job_completed_at": "2026-11-28T11:47:05Z",
+    "step": {
+      "name": "Exercise only the explicit synthetic local-planning HTTP fixture",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 20,
+      "started_at": "2026-11-28T11:46:50Z",
+      "completed_at": "2026-11-28T11:47:00Z"
+    },
+    "selected_suite": "tests/loopback/test_local_planning.py",
+    "passed": 13,
+    "failed": 1,
+    "skipped": 0,
+    "failed_case": "test_cli_expired_explicit_execution_is_not_reported_as_success",
+    "explicit_max_seconds": "0.000000000001",
+    "expected_exit": 130,
+    "actual_exit": 0,
+    "actual_progress": [
+      "0/1: library.create",
+      "1/1: complete"
+    ],
+    "raw_log": {
+      "characters": 400168,
+      "utf8_bytes": 400170,
+      "sha256": "240724ed8d8bf66dbc3f4cb0a4b483b798c6195d8622fee6a4f5a35ade95d310"
+    },
+    "artifact": {
+      "id": 15261892104,
+      "name": "carr-native-main-final-87d1ec6a05963531c5c1907f74884faddac2093e-1",
+      "size_in_bytes": 232760,
+      "digest": "sha256:fe639e8c3ab69fa6d9a9cfe14edc72260bb899bd8976ddc0d4359cbc2ac09559",
+      "expired": false
+    },
+    "zip_independently_read": false,
+    "clock_values_recorded": false,
+    "limits": "The failed assertion precedes the remaining workspace/report/resume assertions. No actual native clock readings were captured; the Windows clock mechanism and expiry defect are established by source, not inferred timestamp measurements."
+  },
+  "source_diagnosis": {
+    "original_check": "monotonic() - started > plan.scope.max_seconds",
+    "primary_python": {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Python/pytime.c",
+      "blob": "f4f112feae4720fa4a1ec5a7f1535244c74c5715",
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Python/pytime.c",
+      "monotonic_windows": "GetTickCount64()",
+      "perf_counter_windows": "QueryPerformanceCounter()",
+      "perf_counter_monotonic": true
+    },
+    "repair": "Keep the module.monotonic patch seam, alias it to perf_counter, compute one absolute deadline and expire at >=. A positive sub-ULP budget that rounds to the starting instant is immediately exhausted.",
+    "unchanged": [
+      "Strict positive finite Scope.max_seconds validation and serialized values",
+      "All existing execution, pause/cancel, store and trust owners",
+      "Already committed final-step results remain complete",
+      "Completed earlier steps survive expiration and resume without duplicate mutation",
+      "All 14 original real loopback cases and every workflow/oracle/timeout"
+    ]
+  },
+  "source_changes": [
+    {
+      "path": "src/carr_library/assistant/service.py",
+      "before_blob": "8cb09b7bf4bea6841baea06a91770e381e53baa9",
+      "before_sha256": "5674282e3d1b9438354eff9a11fffffb714bdbe9e7049f52bcbb9cc9cca0d2f7",
+      "after_sha256": "437613e443d812c003c59ea840eaa519dfda63a3a8fe1cb060424371200576c5",
+      "hunks": 2
+    },
+    {
+      "path": "tests/assistant/test_local_assistant.py",
+      "before_blob": "90cf074af9d76842765544483f0c580d5848e49f",
+      "before_sha256": "b2af84988f2441d41b5e1c24f8570ccc7d7bd6dbd06c324a1859dd172bbf6249",
+      "after_sha256": "0dc73bc3640c5926d00588a798f506bbcc4c6dd13c64df10d439859ebea81afe",
+      "old_bytes_exact_prefix": true,
+      "retained_cases": 26,
+      "added_cases": 8,
+      "total_cases": 34,
+      "added_function_counter": {
+        "test_sub_ulp_positive_deadline_stops_before_any_tool": 2,
+        "test_absolute_deadline_respects_positive_time_and_exact_boundary": 4,
+        "test_deadline_between_steps_keeps_committed_result_and_resume_identity": 1,
+        "test_deadline_after_last_commit_preserves_successful_receipt": 1
+      }
+    }
+  ],
+  "validation": {
+    "execution": "NOT_RUN",
+    "source_review": "PENDING_INDEPENDENT",
+    "original_loopback": "FAIL_RETAINED",
+    "scope": "No claim of timing precision beyond the clock contract, no invented minimum user budget, no runtime success transfer."
+  }
+}

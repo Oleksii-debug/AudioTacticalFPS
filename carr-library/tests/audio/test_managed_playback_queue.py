@@ -7,7 +7,7 @@ import wave
 import pytest
 
 from carr_library.application import LibraryApp, open_existing_library
-from carr_library.audio import playlist as module
+from carr_library.audio import project_playlist as module
 from carr_library.audio.backup import backup_project, restore_project
 from carr_library.audio.playback import PlaybackStatus
 from carr_library.audio.playback_processing import PlaybackControls
@@ -703,3 +703,39 @@ def test_metadata_checkpoint_reuses_verified_pins_without_rehashing_audio(projec
     assert saved.pins == reviewed.pins
     assert value['cursor'] == {'index': 1, 'frame': 4321, 'accuracy': 'completed_buffers'}
     assert value['items'] == reviewed.state.payload()['items']
+
+
+
+def test_project_queue_and_existing_global_queue_keep_separate_schemas_and_bytes(project):
+    from carr_library.audio import playlist as global_queue
+    app, controller, store, paths = project
+    retained = global_queue.retain_playlist(app.root, global_queue.prepare_playlist(paths))
+    global_state = global_queue.SavedPlaylist(tuple(
+        global_queue.SavedPlaylistItem.reviewed(app.root, item) for item in retained))
+    global_store = global_queue.PlaylistStore(app.root)
+    receipt = global_store.save(global_state, expected_token=None)
+    before = global_store.path.read_bytes()
+    project_review = store.checkpoint(store.append(paths), index=1, frame=2000,
+        accuracy='completed_buffers', controls=PlaybackControls(speed=1.25))
+    assert receipt.confirmed and global_store.path.read_bytes() == before
+    assert global_store.load() == (global_state, receipt.token)
+    assert store.path != global_store.path and store.review().state == project_review.state
+    with pytest.raises(ValueError):
+        module.parse_queue(json.loads(before), controller.project_id)
+    with pytest.raises(ValueError):
+        global_queue.decode_playlist(store.path.read_bytes())
+    assert global_store.path.read_bytes() == before
+
+
+@pytest.mark.parametrize('entry', ['project', 'review', 'import'])
+def test_project_queue_authority_is_explicit_before_any_namespace_or_runtime(entry, tmp_path):
+    from carr_library.audio import legacy_playlist
+    root = tmp_path / 'not-created'
+    with pytest.raises(TypeError, match='configured shared trust controller'):
+        if entry == 'project':
+            module.PlaylistStore(root, 'a' * 32, trust_controller=object())
+        elif entry == 'review':
+            legacy_playlist.review_root(root, root, trust_controller=object())
+        else:
+            legacy_playlist.import_reviewed(None, trust_controller=object())
+    assert not root.exists()

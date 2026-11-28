@@ -9,13 +9,13 @@ from threading import Event
 
 import pytest
 
-from carr_library.audio import capture_process, engines, ffmpeg, jobs
-from carr_library.audio.capture_types import AudioCancelled
+from carr_library.audio import recording, engines, ffmpeg, jobs
+from carr_library.audio.recording_process import AudioCancelled
 
 
 def _publisher(kind):
     return {'move': jobs.publish_noreplace, 'copy': jobs.publish_new,
-            'capture': capture_process.publish_file, 'speech': engines._publish}[kind]
+            'capture': recording.publish_file, 'speech': engines._publish}[kind]
 
 
 def _expected(kind):
@@ -29,7 +29,7 @@ def test_cancellation_during_final_flush_does_not_publish(tmp_path, monkeypatch,
     content = b'Synthetic rendered bytes; no private recording.'
     staged.write_bytes(content)
     actual_fsync, stop, flushes = os.fsync, Event(), []
-    final_flush = 2 if kind == 'copy' else 1
+    final_flush = 2 if kind in ('copy', 'capture') else 1
 
     def cancel_at_final_flush(descriptor):
         actual_fsync(descriptor)
@@ -69,7 +69,7 @@ def test_late_cancellation_cannot_reverse_actual_move(tmp_path, monkeypatch, kin
     _publisher(kind)(staged, target, cancelled=before_commit_only)
     assert observed and stop.is_set() and target.read_bytes() == content
     assert target.stat().st_nlink == 1
-    assert staged.exists() is (kind == 'copy')
+    assert staged.exists() is (kind in ('copy', 'capture'))
 
 
 def test_directory_flush_cancellation_preserves_unpublished_complete_stage(tmp_path, monkeypatch):

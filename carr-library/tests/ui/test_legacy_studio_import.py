@@ -145,3 +145,15 @@ def test_native_file_choice_cancellation_does_not_start_a_worker(tmp_path):
     assert not dialog.phases and len(dialog.wx.destroyed) == 1
     assert not (app.root / 'audio-projects').exists()
 
+
+def test_canonical_import_preserves_the_exact_host_trust_controller(tmp_path):
+    from carr_library.security.controller import TrustController
+    app, path, _ = selected(tmp_path)
+    dialog = Dialog(app, (path,))
+    authority = TrustController()
+    dialog.controller.trust_controller = authority
+    previous = dialog.controller
+    action.import_canonical_project(dialog)
+    assert not dialog.errors and dialog.controller is not previous
+    assert dialog.controller.trust_controller is authority
+    assert dialog.controller.private_root == previous.private_root

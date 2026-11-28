@@ -182,6 +182,19 @@ def _live_inventory(root, *, cancelled):
                     raise ValueError('Historical transcription directory budget exceeded.')
                 path = Path(entry.path)
                 name = path.relative_to(root).as_posix()
+                if directory == base:
+                    family = schema.namespace_family(entry.name)
+                    if family == 'scoped':
+                        # The independent workspace ASR producer retains and validates
+                        # these siblings. They never enter canonical recovery history.
+                        is_directory = re.fullmatch('[a-f0-9]{64}', entry.name) is not None
+                        info = regular(path, directory=is_directory)
+                        if not is_directory and info.st_nlink != 1:
+                            raise ValueError('Scoped transcription metadata has an alias.')
+                        continue
+                    if family != 'canonical':
+                        raise ValueError('Unknown transcription namespace; recovery was not completed.')
+                    regular(path, directory=True)
                 if len(relative_name(name).parts) > 12 or len(name) > 1024:
                     raise ValueError('Historical transcription path budget exceeded.')
                 if entry.is_dir(follow_symlinks=False):
@@ -427,7 +440,7 @@ def snapshot_entries(stage, snapshot):
 
 
 def validate_historical(entries, resolve, *, cancelled=lambda: False):
-    selected = [row for row in entries if row['filename'].startswith(schema.PREFIX)]
+    selected = [row for row in entries if schema.canonical_path(row['filename'])]
     if selected:
         validate_payload(selected, resolve, cancelled=cancelled)
 
@@ -447,7 +460,7 @@ def _archive_source(root, reference):
         _, manifest = backup_historical._manifest(archive / 'manifest.json', reference['archive'])
         subdirectory, original, _ = backup_historical.source_inventory(manifest)
         entries = [dict(row, filename=('state/' if subdirectory else '') + row['filename'])
-                   for row in original if (('state/' if subdirectory else '') + row['filename']).startswith(schema.PREFIX)]
+                   for row in original if schema.canonical_path(('state/' if subdirectory else '') + row['filename'])]
         resolve = lambda name: archive / 'files' / backup_historical._file_key(
             name.removeprefix('state/') if subdirectory else name)
     else:
@@ -489,7 +502,7 @@ def jobs(root, *, cancelled=lambda: False):
             _, manifest = backup_historical._manifest(archive / 'manifest.json', archive.name)
             subdirectory, original, _ = backup_historical.source_inventory(manifest)
             entries = [dict(row, filename=('state/' if subdirectory else '') + row['filename'])
-                       for row in original if (('state/' if subdirectory else '') + row['filename']).startswith(schema.PREFIX)]
+                       for row in original if schema.canonical_path(('state/' if subdirectory else '') + row['filename'])]
             references.append(('historical', archive.name, entries,
                 lambda name, a=archive, sub=subdirectory: a / 'files' / backup_historical._file_key(
                     name.removeprefix('state/') if sub else name)))
@@ -587,7 +600,7 @@ def export_output(root, reference, source_id, extension, destination, *, approva
     raw = _digest(resolve(name), row, cancelled=cancelled, collect=True)
     from .research.export_file import write_binary_export
     return write_binary_export(destination, raw, private_root=root, approval=approval,
-                               cancelled=cancelled)
+                               require_absent=approval is None, cancelled=cancelled)
 
 def _validate_link(root, path, *, cancelled):
     info = regular(path)
@@ -617,7 +630,8 @@ def _validate_link(root, path, *, cancelled):
 
 
 def import_as_new(service, reference, source_ids, runtime_manifest, settings, *,
-                  title='Recovered transcription', cancelled=lambda: False):
+                  title='Recovered transcription', expected_manifest_sha256=None,
+                  cancelled=lambda: False):
     """Explicit new preparation, never a restored completion or automatic resume."""
     root = service.library_root
     entries, resolve = _archive_source(root, reference)
@@ -662,7 +676,8 @@ def import_as_new(service, reference, source_ids, runtime_manifest, settings, *,
                 publish_new(original, target, cancelled=stopping)
                 _digest(target, dict(size_bytes=row['size'], sha256=row['sha256']), cancelled=stopping)
                 sources.append(target)
-            identity = service.prepare(sources, runtime_manifest, options, title=title, cancelled=stopping)
+            identity = service.prepare(sources, runtime_manifest, options, title=title,
+                expected_manifest_sha256=expected_manifest_sha256, cancelled=stopping)
             # Preparation has committed. Late Stop or an optional recovery-link
             # failure must not relabel the new immutable job as uncreated.
             result = dict(id=identity, definition=None, historical_source=True, warning=None)

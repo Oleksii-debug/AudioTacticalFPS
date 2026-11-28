@@ -121,7 +121,7 @@ def test_acceptance_report_does_not_replace_an_existing_report(tmp_path):
     ('import time; time.sleep(30)', .25, 'time allowance'),
 ], ids=['bounded-real-child-diagnostics', 'bounded-real-child-deadline'])
 def test_checker_owns_and_bounds_the_actual_child(tmp_path, program, timeout, message):
-    from carr_library.audio.capture_types import AudioError
+    from carr_library.audio.recording_process import AudioError
     checker = load_script('epubcheck_acceptance.py')
     with pytest.raises(AudioError, match=message):
         checker.run_checker([sys.executable, '-I', '-B', '-c', program],
@@ -129,8 +129,8 @@ def test_checker_owns_and_bounds_the_actual_child(tmp_path, program, timeout, me
 
 
 def test_checker_settles_retained_child_before_its_caller_can_remove_files(tmp_path, monkeypatch):
-    from carr_library.audio import capture_process
-    from carr_library.audio.capture_types import AudioCleanupPending
+    from carr_library.audio import recording_process, cleanup
+    from carr_library.audio.cleanup import AudioCleanupPending
     checker = load_script('epubcheck_acceptance.py')
     pending = AudioCleanupPending('synthetic retained child', cleanup_owner=object())
     calls = []
@@ -139,8 +139,8 @@ def test_checker_settles_retained_child_before_its_caller_can_remove_files(tmp_p
         assert kwargs['allow_failure'] is True
         assert kwargs['watch'] == (tmp_path / 'report.json',)
         raise pending
-    monkeypatch.setattr(capture_process, 'run_process', running)
-    monkeypatch.setattr(capture_process, 'wait_for_cleanup', lambda owner: calls.append(owner))
+    monkeypatch.setattr(recording_process, 'run_process', running)
+    monkeypatch.setattr(cleanup, 'wait_for_cleanup', lambda owner: calls.append(owner))
     with pytest.raises(AudioCleanupPending) as raised:
         checker.run_checker(['selected-java'], tmp_path / 'report.json', {})
     assert raised.value is pending and calls == [pending]

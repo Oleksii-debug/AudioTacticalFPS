@@ -94,7 +94,7 @@ def test_cancel_during_traversal_prevents_asset_hash_or_runtime_admission(tmp_pa
 
 def test_complete_inventory_reports_missing_declared_file_without_inference(tmp_path):
     model = installed_model(tmp_path, extra_files={'missing.bin': 'b' * 64})
-    with pytest.raises(module.ModelManifestError, match='file inventory differs'):
+    with pytest.raises(FileNotFoundError, match='missing\\.bin'):
         model.verify(require_complete=True)
 
 

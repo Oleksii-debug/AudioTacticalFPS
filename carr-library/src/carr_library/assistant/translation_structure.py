@@ -290,7 +290,10 @@ def section_results(document, receipts):
             rows = receipts[cursor:cursor + count]
             if len(rows) != count:
                 raise ValueError('Complete all structured translation sections before exporting.')
-            translated = ''.join(row['text'] for row in rows)
+            # Use the same source-whitespace reconstruction as the plain-text
+            # exporter; immutable provider receipts themselves remain unchanged.
+            from .translation import _assemble_translation
+            translated = _assemble_translation(section_parts(section), rows)
             sections.append({**section, 'translated': translated})
             cursor += count
         result.append({**item, 'sections': sections})

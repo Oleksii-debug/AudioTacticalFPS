@@ -84,8 +84,8 @@ def run_probe(wx, native_active):
             assert frame.working and frame.busy
             assert frame.cancel_button.IsEnabled()
             assert not frame.book.IsEnabled()
-            assert not panel.previous_search_page.IsEnabled()
-            assert not panel.next_search_page.IsEnabled()
+            assert not panel.previous_page_button.IsEnabled()
+            assert not panel.next_page_button.IsEnabled()
 
         def ready():
             assert not frame.working and not frame.busy
@@ -106,8 +106,8 @@ def run_probe(wx, native_active):
             return tuple(hit.quote for hit in hits)
 
         def begin():
-            for control, name in ((panel.previous_search_page, 'Previous search page'),
-                                  (panel.next_search_page, 'Next search page')):
+            for control, name in ((panel.previous_page_button, 'Previous results page'),
+                                  (panel.next_page_button, 'Next results page')):
                 assert control.GetName() == name and control.AcceptsFocusFromKeyboard()
                 assert not control.IsEnabled()
             panel.query.SetValue('Railway')
@@ -120,31 +120,31 @@ def run_probe(wx, native_active):
         def first_done():
             first = rows()
             assert len(first) == 100, (len(first), frame.status.GetValue(), panel.status.GetValue())
-            assert panel._navigation().number == 1
-            assert not panel.previous_search_page.IsEnabled() and panel.next_search_page.IsEnabled()
-            assert 'More sources may remain' in panel.status.GetValue()
+            assert panel.paging.page_number == 1
+            assert not panel.previous_page_button.IsEnabled() and panel.next_page_button.IsEnabled()
+            assert 'Continue to the next source batch' in panel.status.GetValue()
             pages[1] = first
-            click(panel.next_search_page)
+            click(panel.next_page_button)
             busy()
             later(lambda: settled(second_done))
 
         def second_done():
             second = rows()
             assert len(second) == 100 and not set(second).intersection(pages[1])
-            assert panel._navigation().number == 2
-            assert panel.previous_search_page.IsEnabled() and panel.next_search_page.IsEnabled()
+            assert panel.paging.page_number == 2
+            assert panel.previous_page_button.IsEnabled() and panel.next_page_button.IsEnabled()
             pages[2] = second
-            panel.previous_search_page.SetFocus()
+            panel.previous_page_button.SetFocus()
             later(tab_next, 80)
 
         def tab_next():
-            assert wx.Window.FindFocus() is panel.previous_search_page
+            assert wx.Window.FindFocus() is panel.previous_page_button
             assert simulator.KeyDown(wx.WXK_TAB)
             assert simulator.KeyUp(wx.WXK_TAB)
             later(tab_next_checked, 80)
 
         def tab_next_checked():
-            assert wx.Window.FindFocus() is panel.next_search_page
+            assert wx.Window.FindFocus() is panel.next_page_button
             assert simulator.KeyDown(wx.WXK_SHIFT)
             try:
                 assert simulator.KeyDown(wx.WXK_TAB)
@@ -154,31 +154,31 @@ def run_probe(wx, native_active):
             later(tab_back_checked, 80)
 
         def tab_back_checked():
-            assert wx.Window.FindFocus() is panel.previous_search_page
-            click(panel.previous_search_page)
+            assert wx.Window.FindFocus() is panel.previous_page_button
+            click(panel.previous_page_button)
             busy()
             later(lambda: settled(previous_done))
 
         def previous_done():
-            assert rows() == pages[1] and panel._navigation().number == 1
-            assert not panel.previous_search_page.IsEnabled()
-            click(panel.next_search_page)
+            assert rows() == pages[1] and panel.paging.page_number == 1
+            assert not panel.previous_page_button.IsEnabled()
+            click(panel.next_page_button)
             busy()
             later(lambda: settled(second_again))
 
         def second_again():
-            assert rows() == pages[2] and panel._navigation().number == 2
-            click(panel.next_search_page)
+            assert rows() == pages[2] and panel.paging.page_number == 2
+            click(panel.next_page_button)
             busy()
             later(lambda: settled(last_done))
 
         def last_done():
             pages[3] = rows()
             assert len(pages[3]) == 5
-            assert panel._navigation().number == 3
-            assert not panel.next_search_page.IsEnabled()
-            assert panel.previous_search_page.IsEnabled()
-            assert 'selected source search is complete' in panel.status.GetValue()
+            assert panel.paging.page_number == 3
+            assert not panel.next_page_button.IsEnabled()
+            assert panel.previous_page_button.IsEnabled()
+            assert 'All selected source batches examined' in panel.status.GetValue()
             combined = tuple(quote for number in (1, 2, 3) for quote in pages[number])
             assert len(combined) == len(set(combined)) == 205
             assert set(combined) == set(texts)
@@ -206,9 +206,9 @@ def run_probe(wx, native_active):
             later(options_changed, 60)
 
         def options_changed():
-            assert panel._navigation().number == 0
+            assert panel.paging.page_number == 0
             assert not panel.results and not panel.model.hits
-            assert not panel.next_search_page.IsEnabled() and not panel.previous_search_page.IsEnabled()
+            assert not panel.next_page_button.IsEnabled() and not panel.previous_page_button.IsEnabled()
             assert original_hashes == {path.name: sha256(path.read_bytes()).hexdigest()
                                        for path in library.assets_dir.glob('*.txt')}
             assert panel.status.GetName() == 'Search status' and panel.status.AcceptsFocusFromKeyboard()

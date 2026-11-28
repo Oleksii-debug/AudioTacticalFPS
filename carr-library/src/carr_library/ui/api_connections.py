@@ -15,7 +15,7 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          ProviderProfile, ProviderRequest, ProviderError,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS,
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
-                         google_v3_parent)
+                         google_v3_parent, decode_profile_import, MAX_REQUEST)
 from ..research.export_file import _filename, _destination
 
 
@@ -34,6 +34,46 @@ class ConnectionsController:
         self.root = Path(root)
         self.store = ProfileStore(self.root / 'api-connections.json', vault)
         self.transport = transport
+        info = self.root.lstat()
+        self.import_root_identity = info.st_dev, info.st_ino
+
+    def review_profiles(self, path):
+        """Capture one bounded, immutable local settings file for explicit review."""
+        from ..audio.jobs import file_identity, regular_file, verified_reader
+        path = Path(path).absolute()
+        before = regular_file(path)
+        if before.st_nlink != 1 or not 0 < before.st_size <= MAX_REQUEST:
+            raise ProviderError('Choose a regular unlinked profile export within the byte budget.')
+        with verified_reader(path, expected_identity=file_identity(before)) as stream:
+            raw = stream.read(MAX_REQUEST + 1)
+        if len(raw) != before.st_size:
+            raise ProviderError('The selected profile export changed during review.')
+        return raw, decode_profile_import(raw)
+
+    def import_profiles(self, raw, *, approved=False):
+        if approved is not True:
+            raise ProviderError('Review the selected account settings before importing.')
+        from ..audio.jobs import checked_directory
+        checked = checked_directory(self.root)
+        info = checked.stat()
+        if (info.st_dev, info.st_ino) != self.import_root_identity:
+            raise ProviderError('The selected library changed. Reopen connection settings before importing.')
+        return self.store.import_profiles(raw)
+
+    def review_recovery(self, path, *, cancelled=lambda: False):
+        from ..provider_recovery import read_record
+        return read_record(Path(path).absolute(), cancelled=cancelled)
+
+    def import_recovery(self, raw, *, approved=False):
+        from ..provider_recovery import decode, profile_export
+        return self.import_profiles(profile_export(decode(raw)), approved=approved)
+
+    def export_recovery(self, raw, path, *, approval=None, cancelled=lambda: False):
+        from ..provider_recovery import decode
+        from ..research.export_file import write_export
+        decode(raw)
+        return write_export(path, raw.decode('utf-8'), private_root=self.root,
+                            approval=approval, require_absent=approval is None, cancelled=cancelled)
 
     def run(self, profile, request, output, *, approved=False, estimate_micros=None,
             cancelled=lambda: False):
@@ -83,7 +123,8 @@ class ConnectionsController:
 
 def show_api_connections(frame):
     import wx
-    controller = ConnectionsController(frame.library.root)
+    library = frame.library
+    controller = ConnectionsController(library.root)
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -97,14 +138,19 @@ def show_api_connections(frame):
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName('Connection status')
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
-            buttons = wx.BoxSizer(wx.HORIZONTAL)
-            for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
-                                  ('&Remove profile and key', self.remove), ('&Export profiles', self.export),
-                                  ('Run a re&viewed task', self.run)]:
-                button = wx.Button(self, label=label)
-                button.Bind(wx.EVT_BUTTON, action)
-                buttons.Add(button, 0, wx.ALL, 4)
-            self.layout.Add(buttons)
+            for actions in (
+                    (('&Add profile', self.add), ('&Edit profile', self.edit),
+                     ('&Remove profile and key', self.remove)),
+                    (('&Export profiles', self.export), ('&Import profiles', self.import_profiles),
+                     ('Run a re&viewed task', self.run)),
+                    (('Reco&ver saved provider settings', self.recover_profiles),)):
+                buttons = wx.BoxSizer(wx.HORIZONTAL)
+                for label, action in actions:
+                    button = wx.Button(self, label=label)
+                    button.SetName(label.replace('&', ''))
+                    button.Bind(wx.EVT_BUTTON, action)
+                    buttons.Add(button, 0, wx.ALL, 4)
+                self.layout.Add(buttons, 0, wx.EXPAND)
             self.layout.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALL, 8)
             self.Bind(wx.EVT_BUTTON, lambda e: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
             self.SetSizer(self.layout)
@@ -270,6 +316,56 @@ def show_api_connections(frame):
             except Exception as exc:
                 self.status.SetValue(str(exc))
 
+        def import_profiles(self, event):
+            dialog = wx.FileDialog(self, 'Import profiles without API keys',
+                wildcard='JSON files (*.json)|*.json', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            try:
+                raw, selected = controller.review_profiles(path)
+                if not selected:
+                    self.status.SetValue('The selected export contains no accounts.')
+                    return
+                names = '\n'.join(profile.name + ' — ' + profile.provider for profile in selected[:20])
+                if len(selected) > 20:
+                    names += '\n... and ' + str(len(selected) - 20) + ' more accounts.'
+                notice = ('Import these ' + str(len(selected)) + ' captured account settings?\n\n' + names
+                    + '\n\nExisting accounts are never replaced. Credential references are cleared. '
+                    'Reconnect remote accounts explicitly; every task still needs its own review and approval. '
+                    'Importing sends no requests.')
+                if wx.MessageBox(notice, 'Review provider profile import',
+                        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                    return
+                if frame.library is not library:
+                    raise ProviderError('The selected library changed. Reopen connection settings before importing.')
+                imported = controller.import_profiles(raw, approved=True)
+                self.refresh()
+                self.status.SetValue(str(len(imported)) + ' account settings imported without keys or approvals. '
+                    'No provider request was sent.')
+            except Exception as exc:
+                self.status.SetValue(str(exc))
+                self.status.SetFocus()
+
+        def recover_profiles(self, event):
+            from ..provider_recovery import DIRECTORY
+            dialog = wx.FileDialog(self, 'Select passive provider recovery record',
+                defaultDir=str(controller.root / DIRECTORY),
+                wildcard='JSON files (*.json)|*.json', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            self.EndModal(wx.ID_OK)
+            frame.run_job('Reviewing saved provider settings and usage history',
+                lambda: controller.review_recovery(path, cancelled=frame.cancel_event.is_set),
+                done=lambda result: show_provider_recovery(frame, controller, result, library=library))
+
         def export(self, event):
             dialog = wx.FileDialog(self, 'Export profiles without API keys', wildcard='JSON files (*.json)|*.json', style=wx.FD_SAVE)
             try:
@@ -344,9 +440,101 @@ def show_api_connections(frame):
         dialog.Destroy()
 
 
+def show_provider_recovery(frame, controller, captured, *, library):
+    """Inspect inert recovery data; importing still needs a new explicit review."""
+    if getattr(frame, '_closing', False) or frame.library is not library:
+        frame.report('The selected library changed. Reopen connection settings to review recovered data.')
+        return
+    import wx
+    from ..provider_recovery import describe, profile_export
+    from ..research.export_file import export_completion
+    from .export_destination import approve_export_destination
+    raw, value = captured
+    settings = profile_export(value)
+    selected = decode_profile_import(settings)
+
+    class RecoveryDialog(wx.Dialog):
+        def __init__(self):
+            super().__init__(frame, title='Recovered provider settings and usage history', size=(760, 540))
+            layout = wx.BoxSizer(wx.VERTICAL)
+            text = describe(value)
+            if selected:
+                text += '\n\nAccounts:\n' + '\n'.join(
+                    row.name + ' — ' + row.provider for row in selected[:20])
+                if len(selected) > 20:
+                    text += '\n... and ' + str(len(selected) - 20) + ' more.'
+            self.status = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            self.status.SetName('Passive provider settings and usage history; no restored authority')
+            layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
+            actions = wx.BoxSizer(wx.HORIZONTAL)
+            for label, action in (('&Import recovered settings', self.import_settings),
+                                  ('&Export recovery history', self.export_history)):
+                button = wx.Button(self, label=label)
+                button.SetName(label.replace('&', ''))
+                button.Bind(wx.EVT_BUTTON, action)
+                button.Enable(bool(selected) if action == self.import_settings else True)
+                actions.Add(button, 0, wx.ALL, 4)
+            layout.Add(actions, 0, wx.EXPAND)
+            layout.Add(self.CreateButtonSizer(wx.CLOSE), 0, wx.ALL, 8)
+            self.Bind(wx.EVT_BUTTON, lambda event: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
+            self.SetSizer(layout)
+
+        def current(self):
+            if getattr(frame, '_closing', False) or frame.library is not library:
+                raise ProviderError('The selected library changed. Review recovery again in the current library.')
+
+        def import_settings(self, event):
+            try:
+                self.current()
+                if wx.MessageBox('Import ' + str(len(selected)) + ' disconnected account settings? '
+                        'Existing accounts are never replaced. Keys and prior approvals are not restored. '
+                        'No request will be sent.',
+                        'Review recovered provider settings', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                    return
+                self.current()
+                imported = controller.import_recovery(raw, approved=True)
+                self.status.AppendText('\n\nImported ' + str(len(imported)) +
+                    ' disconnected account settings. Reconnect remote accounts and review new tasks separately.')
+            except Exception as exc:
+                self.status.AppendText('\n\n' + str(exc))
+                self.status.SetFocus()
+
+        def export_history(self, event):
+            try:
+                self.current()
+                dialog = wx.FileDialog(self, 'Export passive provider recovery history',
+                    defaultFile='provider-recovery.json', wildcard='JSON files (*.json)|*.json',
+                    style=wx.FD_SAVE)
+                try:
+                    if dialog.ShowModal() != wx.ID_OK:
+                        return
+                    target = Path(dialog.GetPath())
+                finally:
+                    dialog.Destroy()
+                approval = approve_export_destination(self, target, private_root=controller.root)
+                if approval is None:
+                    return
+                self.current()
+                self.EndModal(wx.ID_OK)
+                frame.run_job('Exporting passive provider recovery history',
+                    lambda: controller.export_recovery(raw, target, approval=approval,
+                        cancelled=frame.cancel_event.is_set),
+                    done=lambda receipt: frame.report(export_completion(
+                        'Passive provider recovery history exported.', receipt)))
+            except Exception as exc:
+                self.status.AppendText('\n\n' + str(exc))
+                self.status.SetFocus()
+
+    dialog = RecoveryDialog()
+    try:
+        dialog.ShowModal()
+    finally:
+        dialog.Destroy()
+
+
 def install_api_connection_actions(frame):
     import wx
     menu = wx.Menu()
     item = menu.Append(wx.ID_ANY, 'AI and API &connections...')
     frame.Bind(wx.EVT_MENU, lambda event: show_api_connections(frame), item)
-    frame.menu_bar.Append(menu, 'S&ettings')
+    frame.menu_bar.Append(menu, 'Sett&ings')

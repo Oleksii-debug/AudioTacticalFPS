@@ -309,3 +309,115 @@ def test_resume_cannot_substitute_another_import_queue(environment):
     result = service.run(identity)
     assert result.status == 'attention' and result.completed == 0
     assert not app.browse(workspace)
+
+
+@pytest.mark.parametrize('started,seconds', [(2.0 ** 20, 1e-12), (2.0 ** 50, 0.01)])
+def test_sub_ulp_positive_deadline_stops_before_any_tool(environment, monkeypatch, started, seconds):
+    import carr_library.assistant.service as owner
+    app, _, _ = environment
+    service = AssistantService(app)
+    plan = Plan(Scope(allow_create=True, max_seconds=seconds),
+                (Step('library.create', {'name': 'Must remain absent'}),))
+    identity = service.submit(plan)
+    assert seconds > 0 and started + seconds == started
+    monkeypatch.setattr(owner, 'monotonic', lambda: started)
+    monkeypatch.setattr(service, '_execute', lambda *a, **k: pytest.fail('Expired scope dispatched a tool.'))
+
+    report = service.run(identity)
+
+    assert report.status == 'paused' and report.completed == 0 and report.results == ()
+    assert not app.workspaces()
+    saved = service.store.load(identity)
+    assert saved['plan'] == plan.to_dict() and saved['steps'][0]['status'] == 'pending'
+    assert saved['steps'][0]['intent'] == {} and saved['steps'][0]['result'] is None
+    assert AssistantService(app).get(identity) == report
+
+
+@pytest.mark.parametrize('elapsed,expired', [(0.0, False), (0.75, False), (1.0, True), (2.0, True)])
+def test_absolute_deadline_respects_positive_time_and_exact_boundary(environment, monkeypatch, elapsed, expired):
+    import carr_library.assistant.service as owner
+    app, _, _ = environment
+    service = AssistantService(app)
+    plan = Plan(Scope(allow_create=True, max_seconds=1.0),
+                (Step('library.create', {'name': 'Reviewed boundary'}),))
+    identity = service.submit(plan)
+    calls = []
+    def clock():
+        calls.append(None)
+        return 100.0 if len(calls) == 1 else 100.0 + elapsed
+    monkeypatch.setattr(owner, 'monotonic', clock)
+
+    report = service.run(identity)
+
+    assert len(calls) >= 2
+    assert report.status == ('paused' if expired else 'complete')
+    assert report.completed == (0 if expired else 1)
+    assert [workspace.name for workspace in app.workspaces()] == ([] if expired else ['Reviewed boundary'])
+    assert service.store.load(identity)['plan'] == plan.to_dict()
+
+
+def test_deadline_between_steps_keeps_committed_result_and_resume_identity(environment, monkeypatch):
+    import carr_library.assistant.service as owner
+    app, _, _ = environment
+    service = AssistantService(app)
+    plan = Plan(Scope(allow_create=True, max_seconds=1.0), (
+        Step('library.create', {'name': 'One retained library'}), Step('library.list', {})))
+    identity = service.submit(plan)
+    clock = [100.0]
+    advanced = [False]
+    original_save = service.store.save
+    executed = []
+    original_execute = service._execute
+    def save(record):
+        original_save(record)
+        if record['steps'][0]['status'] == 'complete' and not advanced[0]:
+            advanced[0] = True
+            clock[0] = 101.0
+    def execute(step, *args, **kwargs):
+        executed.append(step.tool)
+        return original_execute(step, *args, **kwargs)
+    monkeypatch.setattr(owner, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(service.store, 'save', save)
+    monkeypatch.setattr(service, '_execute', execute)
+
+    paused = service.run(identity)
+
+    assert paused.status == 'paused' and paused.completed == 1
+    assert executed == ['library.create']
+    saved = service.store.load(identity)
+    assert [step['status'] for step in saved['steps']] == ['complete', 'pending']
+    assert saved['steps'][1]['intent'] == {} and saved['steps'][1]['result'] is None
+    accepted = saved['steps'][0]['result']
+    assert len(app.workspaces()) == 1 and app.workspaces()[0].id == accepted['workspace']
+
+    resumed = service.resume(identity)
+
+    assert resumed.status == 'complete' and resumed.completed == 2
+    assert executed == ['library.create', 'library.list']
+    assert resumed.results[0] == accepted
+    assert len(app.workspaces()) == 1 and app.workspaces()[0].id == accepted['workspace']
+    assert service.store.load(identity)['plan'] == plan.to_dict()
+
+
+def test_deadline_after_last_commit_preserves_successful_receipt(environment, monkeypatch):
+    import carr_library.assistant.service as owner
+    app, _, _ = environment
+    service = AssistantService(app)
+    plan = Plan(Scope(allow_create=True, max_seconds=1.0),
+                (Step('library.create', {'name': 'Already committed'}),))
+    identity = service.submit(plan)
+    clock = [100.0]
+    original_save = service.store.save
+    def save(record):
+        original_save(record)
+        if record['steps'][0]['status'] == 'complete':
+            clock[0] = 102.0
+    monkeypatch.setattr(owner, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(service.store, 'save', save)
+
+    report = service.run(identity)
+
+    assert report.status == 'complete' and report.completed == 1
+    assert len(app.workspaces()) == 1 and app.workspaces()[0].id == report.results[0]['workspace']
+    assert service.store.load(identity)['steps'][0]['result'] == report.results[0]
+    assert AssistantService(app).get(identity) == report

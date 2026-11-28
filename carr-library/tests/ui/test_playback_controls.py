@@ -367,3 +367,25 @@ def test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_fu
             pending = getattr(owner, '_playback_cleanup_owner', None)
             if pending is not None:
                 assert pending.quiescent_event.wait(5)
+
+
+def test_failed_native_thread_admission_never_dispatches_queued_playback_operation():
+    window = module.PlaybackControlsDialog.__new__(module.PlaybackControlsDialog)
+    queued, dispatched, reports = [], [], []
+    class RejectingExecutor:
+        def submit(self, action):
+            queued.append(action)
+            raise RuntimeError('Native thread creation failed after enqueue')
+    window.busy = window.closed = False
+    window._generation, window._future = 0, None
+    window.cancelled = threading.Event()
+    window.progress = None
+    window.executor = RejectingExecutor()
+    window._cancel_content = lambda: None
+    window._progress_call = lambda *args, **kwargs: None
+    window.report, window.controls = reports.append, lambda: None
+    assert window._run('Prepare', lambda: dispatched.append('prepared'), lambda result: None) is False
+    assert not window.busy and window._future is None and len(queued) == 1
+    with pytest.raises(InterruptedError, match='worker admission failed'):
+        queued[0]()
+    assert dispatched == [] and any('after enqueue' in value for value in reports)

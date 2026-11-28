@@ -32,9 +32,14 @@ MARKER = 'managed-install.ini'
 MAX_MANIFEST = 32 * 1024 * 1024
 MAX_FILES = 100000
 MAINTENANCE = ('ResonanceSetup.exe', 'maintenance.py', 'installation_lease.py',
-               'bundle_verifier.py', 'windows_job.py', 'cleanup.py', 'capture_types.py',
+               'bundle_verifier.py', 'windows_process.py', 'windows_job.py', 'cleanup.py',
                'managed_installation.py')
-LEGACY_MAINTENANCE = tuple(name for name in MAINTENANCE if name != 'managed_installation.py')
+# These two closed historical inventories are read only. Their recorded bytes
+# remain authoritative when an existing app-slot generation is inspected.
+PREVIOUS_MAINTENANCE = ('ResonanceSetup.exe', 'maintenance.py', 'installation_lease.py',
+                        'bundle_verifier.py', 'windows_job.py', 'cleanup.py',
+                        'capture_types.py', 'managed_installation.py')
+LEGACY_MAINTENANCE = tuple(name for name in PREVIOUS_MAINTENANCE if name != 'managed_installation.py')
 
 
 def _module(name, path):
@@ -60,7 +65,7 @@ upgrade_protocol = _module('resonance_managed_upgrade_protocol', protocol_source
 process_source = HERE / 'windows_job.py'
 if not process_source.exists():
     process_source = HERE.parent.parent / 'src/carr_library/audio/windows_job.py'
-PROCESS_HELPERS = ('windows_job.py', 'cleanup.py', 'capture_types.py')
+PROCESS_HELPERS = ('windows_process.py', 'windows_job.py', 'cleanup.py')
 HELPERS = {'maintenance.py': HERE / 'maintenance.py', 'installation_lease.py': lease_source,
            'bundle_verifier.py': verify_source, 'managed_installation.py': protocol_source,
            **{name: process_source.parent / name for name in PROCESS_HELPERS}}
@@ -90,7 +95,7 @@ def _process_api():
     return types.SimpleNamespace(
         JobProcess=importlib.import_module(name + '.windows_job').JobProcess,
         pending_cleanup=importlib.import_module(name + '.cleanup').pending_cleanup,
-        AudioCleanupPending=importlib.import_module(name + '.capture_types').AudioCleanupPending)
+        AudioCleanupPending=importlib.import_module(name + '.cleanup').AudioCleanupPending)
 
 
 def _wait_for_cleanup(owner):
@@ -240,7 +245,11 @@ def bundle(root, expected, *, allow_installed=False):
     if hashlib.sha256(raw).hexdigest() != digest(expected):
         raise ValueError('The bundle differs from this installer identity.')
     document = json.loads(raw, object_pairs_hook=unique)
-    if document.get('bundled_python') is not True or document.get('bundled_launcher') is not True:
+    launcher = document.get('bundled_native_launcher', document.get('bundled_launcher'))
+    if ('bundled_native_launcher' in document and 'bundled_launcher' in document
+            and document['bundled_native_launcher'] != document['bundled_launcher']):
+        raise ValueError('The declared native launcher flags disagree.')
+    if document.get('bundled_python') is not True or launcher is not True:
         raise ValueError('Standard installation requires the existing complete Python/native launcher bundle.')
     if not re.fullmatch('[0-9a-f]{40}', str(document.get('source_commit', ''))):
         raise ValueError('Standard installation requires an exact source commit.')
@@ -297,7 +306,7 @@ def owned(root, expected, setup_hash, *, allow_updating=False):
         digest(checksum)
     # The wrapper has a fixed set of files; supplied JSON cannot own arbitrary
     # files elsewhere in the program folder or in a research-data directory.
-    if set(value['maintenance']) not in (set(MAINTENANCE), set(LEGACY_MAINTENANCE)):
+    if set(value['maintenance']) not in (set(MAINTENANCE), set(PREVIOUS_MAINTENANCE), set(LEGACY_MAINTENANCE)):
         raise ValueError('Invalid installer maintenance inventory.')
     for name, checksum in value['maintenance'].items():
         if sha(root / 'maintenance' / name) != digest(checksum):

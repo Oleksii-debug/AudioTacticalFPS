@@ -320,3 +320,84 @@ def test_cancelled_completed_schedule_verification_preserves_exact_historical_re
     with pytest.raises(InterruptedError, match='saved result is retained'):
         service.resume(identity, cancelled=lambda: True)
     assert service.store.path(identity).read_bytes() == before and len(app.workspaces()) == 1
+
+
+@pytest.fixture
+def queued_transcription_schedule(tmp_path, monkeypatch):
+    """Build real inert approval data, then forbid runtime admission for scheduling."""
+    from carr_library.runtime_settings import EngineProfileStore
+    from carr_library import transcription_service
+    from tests.assistant.transcription_fixture import make_environment, protocol_interpreter
+
+    with protocol_interpreter():
+        environment = make_environment(tmp_path / 'selected-transcription')
+        plan = environment.plan()
+        identity = environment.service.submit(plan)
+    profile = EngineProfileStore(environment.app.root).snapshot()
+    source = environment.source.read_bytes()
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Schedule review or arming activated a transcription runtime.')
+
+    monkeypatch.setattr(environment.adapter, 'review', forbidden)
+    monkeypatch.setattr(environment.adapter, 'admit', forbidden)
+    monkeypatch.setattr(EngineProfileStore, 'admit', forbidden)
+    monkeypatch.setattr(transcription_service.TranscriptionService, 'prepare', forbidden)
+    monkeypatch.setattr(transcription_service.TranscriptionService, 'run', forbidden)
+    clock = [datetime(2026, 11, 27, 12, 0, tzinfo=timezone.utc)]
+    manager = ScheduleManager(environment.service, clock=lambda: clock[0])
+    yield environment, plan, identity, clock, manager
+    assert environment.source.read_bytes() == source
+    assert EngineProfileStore(environment.app.root).snapshot() == profile
+    assert not (environment.app.root / 'transcription-jobs').exists()
+    assert not tuple(environment.outputs.iterdir())
+
+
+def _retained_transcription_version(environment, identity, version):
+    from carr_library.assistant import transcription_tools
+    record = environment.service.store.load(identity)
+    value = record['steps'][0]['intent']['transcription']
+    assert value['schema'] == transcription_tools.PREALLOCATED_SCHEMA
+    if version == 'v1':
+        value['schema'] = transcription_tools.SCHEMA
+        value.pop('reserved_job_id')
+        environment.service.store.save(record)
+    return record
+
+
+@pytest.mark.parametrize('version', ['v1', 'v2'])
+def test_schedule_accepts_reviewed_unstarted_transcription_intents_without_activation(
+        queued_transcription_schedule, version):
+    environment, plan, identity, clock, manager = queued_transcription_schedule
+    record = _retained_transcription_version(environment, identity, version)
+    intent = record['steps'][0]['intent']
+    view = manager.create(identity, clock[0] + timedelta(minutes=1),
+                          expected_plan_sha256=plan.digest)
+    saved = environment.service.store.load(identity)
+    assert saved['status'] == 'queued' and saved['steps'][0]['status'] == 'pending'
+    assert saved['steps'][0]['intent'] == intent and saved['steps'][0]['result'] is None
+    assert manager.review() == ((view, plan.to_dict()),)
+    session = ScheduleSession(manager)
+    try:
+        assert session.arm({identity: view.schedule_sha256}) == (identity,)
+        raw = environment.service.store.path(identity).read_bytes()
+        assert session.tick() is None
+        assert environment.service.store.path(identity).read_bytes() == raw
+    finally:
+        session.close()
+    assert session.armed == ()
+
+
+@pytest.mark.parametrize('version', ['v1', 'v2'])
+def test_schedule_rejects_uncertain_transcription_preparation_without_replay(
+        queued_transcription_schedule, version):
+    environment, plan, identity, clock, manager = queued_transcription_schedule
+    record = _retained_transcription_version(environment, identity, version)
+    record['steps'][0]['intent']['transcription']['prepare_dispatched'] = True
+    environment.service.store.save(record)
+    before = environment.service.store.path(identity).read_bytes()
+    with pytest.raises(PermissionError, match='never-started'):
+        manager.create(identity, clock[0] + timedelta(minutes=1),
+                       expected_plan_sha256=plan.digest)
+    assert environment.service.store.path(identity).read_bytes() == before
+    assert manager.review() == () and 'schedule' not in environment.service.store.load(identity)

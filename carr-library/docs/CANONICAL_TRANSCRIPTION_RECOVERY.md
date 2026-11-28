@@ -107,3 +107,86 @@ product. It drives actual Windows choice/checklist/button events and current
 preparation over a public synthetic retained-input/runtime-inventory fixture.
 It never starts inference. The workflow also checks installed module origins and
 requires the named recovery JUnit cases with zero skips.
+
+## Composed application compatibility
+
+This component ports the passive canonical schemas and recovery flow from owner
+`f8d5f85619b61fb52df24c7eb2f5dd4d1febc18f` onto the clean composed application
+`99405f10d88768534f7d0ff1df3da86cea3f77ce`; it does not adopt the owner's alternate
+transcription supervisor, UI family, trust policy or general media pipeline.
+
+Three saved ASR families remain distinct. Earlier canonical `profiles/` and
+`jobs/` under `state/transcription` are captured as inert history. Existing
+workspace-scoped `engine.json` and `<workspace-hash>/jobs/` are retained and
+validated by their original adapter. Current supplied jobs remain under
+`transcription-jobs`. Unknown siblings fail closed. The complete-backup writer
+holds both producer lock families and validates the copied catalog/source state
+before publishing its completion manifest. Restoration of canonical history
+never creates an active earlier job.
+
+The generic older state-folder budget remains 32 GiB with its existing
+2048-component / 4096-character portable-path bound. The larger typed allowance
+is requested only by the canonical archive reader. Exact historical state v3/v4,
+common-root v4 and state-plus-reading v5 envelopes are disjoint from current typed
+backup manifests. All old foreign state remains inert; this port does not
+activate unrelated old provider or reader configuration.
+
+The current V43 dialog exposes **Earlier history** through its existing guarded
+session. A selected saved runtime's reviewed manifest SHA256 is forwarded to
+current preparation and checked before publication. Start remains separate.
+Current trust admission, progress/cancellation behavior, recording ownership and
+worker protocol are preserved.
+
+### Headless commands
+
+Use the existing transcription CLI with the explicit library-wide supplied
+profile `supplied-whisper-v43-hardened-1` and `--data-dir`. The additive commands
+are `history`, `retain-history`, `history-reading-copy`, `history-export`
+and `history-prepare`. Listing never captures automatically. Source selections
+require the exact archive kind, archive digest, earlier job ID and source ID(s)
+returned by `history`. Preparing requires a current `--manifest`, supports
+`--expected-manifest-sha256`, and uses the same seventeen current settings.
+Exports require a fresh destination and never silently replace existing files.
+
+### Qualification status
+
+The new compatibility tests exercise all three ASR families together through
+actual complete backup, verify, restore and rebackup; they also check default
+historical limits, unknown sibling refusal, current manifest identity, CLI
+preparation/export/reading copies and guarded native-session callbacks.
+At authoring these changes are **NOT_RUN**: no compilation, inference,
+speech quality, provider/model qualification or NVDA claim is inferred from the
+owner implementation or from static review. Exact source/installed/native
+qualification is recorded separately by the committed focused gate.
+
+
+### Exact focused Windows gate
+
+`.github/workflows/carr-legacy-transcription.yml` runs 268 exact source cases,
+the same 268 installed cases, and 53 exact native-event assertions. The literal
+function-multiplicity and native-label Counters are committed in
+`scripts/legacy_transcription_oracles.json`. Each test phase uses the existing
+isolated acceptance harness, the complete tracked-checkout attestation, the
+declared source-wheel package inventory and all installed Python file hashes.
+Copied fixtures are separately hashed. The full native module-origin map and
+bytes are checked before/after, then matched to the exact installed wheel.
+
+The job has a 75-minute bound, each test child 1200 seconds with a 22-minute
+outer step, and the native probe a 50-second watchdog with a five-minute outer
+step. Raw textual receipts, logs and JUnit are always uploaded. Timeout,
+missing/extra/skipped cases, mismatched identities or any failed phase produce
+FAIL. The unchanged shared test helper's optional `actual_ffmpeg` field is null
+for this gate: no FFmpeg, recognizer or real model is downloaded or executed.
+Current preparation uses a public nonexecutable runtime-inventory fixture;
+the broader retained-service regression tests use their existing harmless
+protocol children. The 56 production package pins are the existing integrated
+lock, including signed-admission dependencies. No private media, model or
+runtime payload enters the evidence artifact.
+
+## Observed Windows export correction — 2026-11-27
+
+Frozen run 46009009552 (job 140539398233, source e0dcac834abb46bda55a9d662674d3638188d682) executed 268 source and 268 installed cases. Each population had 267 passes and one failure: the second `history-export` invocation incorrectly replaced its existing destination because the shared writer defaults to caller-authorized replacement. The native phase completed, but the aggregate gate correctly remained FAIL.
+
+The history exporter now requests atomic create-only publication whenever no captured destination approval is supplied. The native dialog can still pass its existing explicitly confirmed destination snapshot. The CLI regression checks both an identical existing output and a different user-authored existing file, retaining the same case identity and complete selected test population. The original failure is retained as evidence; this correction requires its own actual Windows run.
+
+The complete actual pytest summaries also exposed an oracle-authoring error: the inherited profile-selector test uses `range(3)`, but its declared multiplicity was zero. All three cases were executed in the first run. The corrected exact oracle requires 268 source + 268 installed cases and retains all 53 native labels. No test was removed or weakened. The export-only frozen correction retains its original bytes; the combined export/oracle correction has separate source identity and qualification.

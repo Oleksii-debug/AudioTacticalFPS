@@ -14,9 +14,16 @@ import sys
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio import capture_process
+from carr_library.audio import engines
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest import worker
+
+
+# The loaded Windows runner needs up to 6.5 s to reach the actual PDF commit.
+# Keep the child paused longer than this finite test-only supervisor deadline;
+# marker assertions below still require reaching the intended commit boundary.
+PUBLICATION_TIMEOUT = 12.0
+BARRIER_HOLD_SECONDS = 30.0
 
 
 def _source(root, kind):
@@ -44,7 +51,7 @@ def _metadata(collections=()):
 
 def _barrier(monkeypatch, marker, *, boundary, exit_after=False):
     """Pause the real child before/after commit, without replacing its result."""
-    popen = capture_process.start_owned_process
+    popen = engines._start_process
     code = f'''
 import os, time
 from pathlib import Path
@@ -54,7 +61,7 @@ def _pause():
     Path({str(marker)!r}).write_text('observed', encoding='utf-8')
     if {exit_after!r}:
         os._exit(7)
-    time.sleep(20)
+    time.sleep({BARRIER_HOLD_SECONDS!r})
 '''
     if boundary == 'before':
         code += '''
@@ -84,8 +91,8 @@ LibraryApp._import_file = _replay
 
     def launch(command, **options):
         command = list(command)
-        # Preserve the actual native family owner on every platform. Only
-        # instrument the trusted import bootstrap, never an unrelated child.
+        # Only instrument the import bootstrap through its owned launcher.
+        # Unrelated subprocess calls retain their existing behavior.
         if '-c' not in command:
             return popen(command, **options)
         index = command.index('-c') + 1
@@ -96,7 +103,7 @@ LibraryApp._import_file = _replay
                           + "\nrunpy.run_module('carr_library.ingest.worker',run_name='__main__')")
         return popen(command, **options)
 
-    monkeypatch.setattr(capture_process, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_start_process', launch)
 
 
 @pytest.mark.parametrize('arguments, expected', [
@@ -106,15 +113,9 @@ LibraryApp._import_file = _replay
 def test_barrier_leaves_other_processes_unchanged(tmp_path, monkeypatch, arguments, expected):
     marker = tmp_path / 'worker-only'
     _barrier(monkeypatch, marker, boundary='after')
-    process = capture_process.start_owned_process([sys.executable, '-B', *arguments])
-    try:
-        assert process.wait(timeout=5) == 0
-        output = process.stdout.read() + process.stderr.read()
-    finally:
-        capture_process.stop_owned_process(process)
-        process.stdout.close()
-        process.stderr.close()
-    assert expected in output.decode('utf-8')
+    result = subprocess.run([sys.executable, '-B', *arguments], capture_output=True,
+                            text=True, timeout=5, check=True)
+    assert expected in result.stdout + result.stderr
     assert not marker.exists()
 
 
@@ -130,10 +131,11 @@ def test_stopped_child_reports_verified_fresh_commit(tmp_path, monkeypatch, kind
     _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata((collection,)), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=PUBLICATION_TIMEOUT if termination == 'timeout' else 15.0)
     assert marker.exists(), result
     assert result['state'] == 'complete', result
     assert result['publication_recovered'] is True
+    assert result['worker_state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert result['verified'] is (kind == 'txt')
     record = worker.load_request(app.root, result['request_id'])
     assert record['state'] == 'complete' and record['result'] == result
@@ -165,7 +167,7 @@ def test_stopped_child_before_commit_never_reports_completion(tmp_path, monkeypa
     _barrier(monkeypatch, marker, boundary='before', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=3.0 if termination == 'timeout' else 15.0)
+        timeout=PUBLICATION_TIMEOUT if termination == 'timeout' else 15.0)
     assert marker.exists(), result
     assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert app.browse(workspace) == ()
@@ -187,7 +189,7 @@ def test_competing_commit_after_kill_does_not_complete_stopped_request(
     source = _source(tmp_path, kind)
     planned = worker.prepare_request(app.root, workspace, source, _metadata(), Config())
     marker = tmp_path / 'before-commit'
-    real_popen, real_stop = capture_process.start_owned_process, worker._stop
+    real_popen, real_stop = engines._start_process, worker._stop
     real_reconcile = worker._reconcile_publication
     _barrier(monkeypatch, marker, boundary='before')
     competing, stopped = [], []
@@ -203,7 +205,7 @@ def test_competing_commit_after_kill_does_not_complete_stopped_request(
             assert stopped and all(process.poll() is not None for process in stopped)
             competing.append(None)
             with monkeypatch.context() as clean_launch:
-                clean_launch.setattr(capture_process, 'start_owned_process', real_popen)
+                clean_launch.setattr(engines, '_start_process', real_popen)
                 if competitor_kind != 'direct':
                     competing[0] = worker.run_request(app.root, workspace, source,
                         _metadata(), Config(), timeout=15.0)

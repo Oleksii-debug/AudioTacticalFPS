@@ -75,7 +75,9 @@ def test_invalid_pattern_or_replacement_cannot_partially_edit_a_project(pattern,
 def _observe_children(monkeypatch):
     from carr_library.audio import engines
     started, children, commands = threading.Event(), [], []
-    real = engines.start_owned_process
+    # WindowsJobProcess is a retained Popen subclass, so patch the actual
+    # owned launcher rather than replacing subprocess.Popen after import.
+    real = engines._start_process
     def launch(command, **kwargs):
         process = real(command, **kwargs)
         children.append(process)
@@ -83,7 +85,7 @@ def _observe_children(monkeypatch):
         if any(str(value).endswith('pronunciation_worker.py') for value in command):
             started.set()
         return process
-    monkeypatch.setattr(engines, 'start_owned_process', launch)
+    monkeypatch.setattr(engines, '_start_process', launch)
     return started, children, commands
 
 
@@ -96,7 +98,7 @@ def test_actual_catastrophic_regex_hits_deadline_and_leaves_no_live_child(monkey
     assert children and all(process.poll() is not None for process in children)
     command, options = commands[0]
     assert '-I' in command and '-B' in command and '-S' in command
-    assert isinstance(command, list) and options['stdin_file'] is not None
+    assert options['shell'] is False
     assert 'a' * 100 not in ' '.join(str(part) for part in command)
 
 

@@ -202,8 +202,7 @@ def input_assets(project_file, project_dir, *, strict=False,
     for payload in projects:
         reference = payload['source_reference']
         if reference is not None and reference.get('kind') == 'microphone-recording':
-            # The original captured WAV remains portable even if a later
-            # derivative removes its sound directive or changes input mode.
+            # Keep the captured original after an edited derivative removes its sound directive.
             required.add(reference['asset'])
         required.update(_asset_references(payload, file_budget=file_budget, cancelled=cancelled))
     if len(required) > file_budget:
@@ -224,7 +223,7 @@ def input_assets(project_file, project_dir, *, strict=False,
     from .legacy_playlist_state import provenance_assets
     original_queue = provenance_assets(project_dir, project['project_id'], cancelled=cancelled)
     required.update(name.removeprefix('assets/') for name in original_queue if name.startswith('assets/'))
-    from .playlist import inspect_queue
+    from .project_playlist import inspect_queue
     queue = inspect_queue(project_dir, project['project_id'], cancelled=cancelled)
     if queue is not None:
         required.update(item.asset for item in queue.items)
@@ -389,7 +388,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                             'include_audio': include_audio,
                             'limitations': ['Audio Studio project only; not a full research-library backup.',
                                 'API profiles, credentials, executable helpers and installed voice/music models are excluded.',
-                                'Only completed/cache files are copied. Interrupted working scratch files are excluded.']}
+                                'Known cache and render files are retained passively and revalidated before use. Interrupted working scratch files are excluded.']}
                 raw_manifest = _json(manifest)
                 if len(raw_manifest) > MANIFEST_BUDGET:
                     raise ValueError('Snapshot manifest exceeds its metadata budget.')

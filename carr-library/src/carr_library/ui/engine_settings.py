@@ -1,7 +1,7 @@
 
 """Native local-engine registration, using the shared supervised UI lifecycle."""
 from ..runtime_settings import EngineProfileStore, MUSIC_ENGINES, profile_reference
-from .transcription_dialog import TranscriptionSession, _error_text
+from .transcription_v43_dialog import TranscriptionSession, _error_text
 
 
 class EngineSettingsDialog:

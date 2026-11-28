@@ -10,6 +10,7 @@ from unittest.mock import Mock
 
 import pytest
 
+import carr_library
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor, format_citation
 from carr_library.application import LibraryApp
 from carr_library.catalog.read_views import active_collections
@@ -18,6 +19,7 @@ from carr_library.research.topic_tree import TopicTree
 from carr_library.research.anchored_export import SavedEvidence
 from carr_library.research.topic_search import TopicHit
 from carr_library.ui.search_model import Hit, SearchModel
+from carr_library.ui.search_paging import PageHistory
 from carr_library.ui.scope_bindings import ScopeServices, scope_labels
 from carr_library.extract.document_formats import file_dialog_wildcard, supported_formats_text
 
@@ -32,7 +34,7 @@ class BaseFrame:
 
 @pytest.fixture
 def classes():
-    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    source = Path(carr_library.__file__).resolve().parent / 'ui' / 'desktop_app.py'
     parsed = ast.parse(source.read_text(encoding='utf-8'))
     nodes = [node for node in parsed.body if isinstance(node,(ast.ClassDef,ast.FunctionDef)) and
              node.name in {'DesktopFrame','DesktopSearchPanel','format_topic_results'}]
@@ -82,6 +84,7 @@ def panel(classes):
     value = object.__new__(env['DesktopSearchPanel'])
     value.frame = SimpleNamespace(working=False,report=Mock(),run_job=Mock(),library=Mock(),cancel_event=threading.Event())
     value.bound_library = value.frame.library
+    value.paging = PageHistory()
     value.model = SearchModel()
     value.model.set_workspace('a')
     value.bound_workspace,value.bound_topic = 'a',None
@@ -107,6 +110,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     env, _ = classes
     value = frame(classes)
     value.host, value.layout, value.Bind, value.SetMenuBar = Mock(), Mock(), Mock(), Mock()
+    value.GetMenuBar = lambda: value.menu_bar
     menus = {}
 
     class Menu:
@@ -118,46 +122,117 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
             self.items.append(item)
             return item
 
+        def AppendSeparator(self):
+            self.items.append(SimpleNamespace(title=None))
+
+        def GetMenuItems(self):
+            return tuple(self.items)
+
     env['wx'].Menu = Menu
-    env['wx'].MenuBar = lambda: SimpleNamespace(Append=lambda menu, label: menus.update({label: menu}))
+    env['wx'].MenuBar = lambda: SimpleNamespace(
+        Append=lambda menu, label: menus.update({label: menu}),
+        GetMenuCount=lambda: len(menus),
+        GetMenu=lambda index: tuple(menus.values())[index],
+        GetMenuLabel=lambda index: tuple(menus)[index],
+        FindMenu=lambda title: next((index for index, label in enumerate(menus)
+                                    if label.replace('&', '') == title), -1))
     env['wx'].Button = Mock(return_value=Mock())
-    env['wx'].ID_ANY, env['wx'].ALL = -1, 1
+    env['wx'].ID_ANY, env['wx'].ALL, env['wx'].NOT_FOUND = -1, 1, -1
     env['wx'].EVT_MENU, env['wx'].EVT_BUTTON = 'menu', 'button'
     installers = {name: Mock() for name in (
         'install_research_actions', 'install_source_review_actions', 'install_academic_actions',
         'install_reading_desk_actions', 'install_ebook_actions', 'install_catalog_insights_actions',
         'install_federated_search_actions', 'install_query_manager_actions',
-        'install_academic_comparison_actions', 'install_assistant_actions',
-        'install_portable_sync_actions', 'install_incremental_backup', 'install_language_actions', 'install_translation_actions',
-        'install_conversion_actions', 'install_transcription_actions',
-        'install_engine_settings_actions', 'install_operations_actions', 'install_reading_import_actions',
-        'install_trust_actions', 'install_recording_actions', 'install_book_batch_actions',
-        'install_media_overlay_actions', 'install_media_actions')}
+        'install_academic_comparison_actions',
+        'install_portable_sync_actions', 'install_language_actions')}
     env.update(installers)
+    env['wx'].Dialog = object
+    monkeypatch.setitem(sys.modules, 'wx', env['wx'])
+    from carr_library.ui.trust_status import install_trust_actions
     from carr_library.ui.audio_studio import install_audio_studio_actions
+    from carr_library.ui.recording_dialog import install_recording_actions
+    from carr_library.ui.book_batch_dialog import install_book_batch_actions
+    from carr_library.ui.media_conversion import install_media_actions
     from carr_library.ui.api_connections import install_api_connection_actions
-    env.update(install_audio_studio_actions=install_audio_studio_actions,
-               install_api_connection_actions=install_api_connection_actions)
+    from carr_library.ui.assistant_dialog import install_assistant_actions
+    from carr_library.ui.translation_dialog import install_translation_actions
+    from carr_library.ui.document_conversion import install_conversion_actions
+    from carr_library.ui.engine_settings import install_engine_settings_actions
+    from carr_library.ui.operations_dialog import install_operations_actions
+    from carr_library.ui.reading_import import install_reading_import_actions
+    from carr_library.ui.media_overlay_dialog import install_media_overlay_actions
+    from carr_library.ui.playback_queue import install_playback_queue_actions
+    from carr_library.ui.translation_scope_dialog import install_translation_scope_actions
+    real_installers = {
+        'install_trust_actions': Mock(wraps=install_trust_actions),
+        'install_audio_studio_actions': Mock(wraps=install_audio_studio_actions),
+        'install_book_batch_actions': Mock(wraps=install_book_batch_actions),
+        'install_media_actions': Mock(wraps=install_media_actions),
+        'install_recording_actions': Mock(wraps=install_recording_actions),
+        'install_api_connection_actions': Mock(wraps=install_api_connection_actions),
+        'install_assistant_actions': Mock(wraps=install_assistant_actions),
+        'install_translation_actions': Mock(wraps=install_translation_actions),
+        'install_conversion_actions': Mock(wraps=install_conversion_actions),
+        'install_engine_settings_actions': Mock(wraps=install_engine_settings_actions),
+        'install_operations_actions': Mock(wraps=install_operations_actions),
+        'install_reading_import_actions': Mock(wraps=install_reading_import_actions),
+        'install_media_overlay_actions': Mock(wraps=install_media_overlay_actions),
+        'install_playback_queue_actions': Mock(wraps=install_playback_queue_actions),
+        'install_translation_scope_actions': Mock(wraps=install_translation_scope_actions),
+    }
+    env.update(real_installers)
     monkeypatch.setitem(sys.modules, 'wx', env['wx'])
     ebook = Mock()
     monkeypatch.setitem(sys.modules, 'carr_library.ui.ebook_reader',
                         SimpleNamespace(install_ebook_reader=ebook))
     value._menus()
 
-    labels = [item.title for menu in menus.values() for item in menu.items]
+    labels = [item.title for menu in menus.values() for item in menu.items
+              if item.title is not None]
     shortcuts = [label.split('\t', 1)[1].casefold() for label in labels if '\t' in label]
     assert len(shortcuts) == len(set(shortcuts))
     mnemonics = [name[name.index('&')+1].casefold() for name in menus if '&' in name]
     assert len(mnemonics) == len(set(mnemonics))
     assert 'Open Audio Studio...\tCtrl+Alt+A' in labels
+    assert labels.count('Record microphone and manage saved inputs...') == 1
+    assert labels.count('Review multiple books for audio...') == 1
+    assert labels.count('Audio and video conversion...') == 1
     assert 'AI and API &connections...' in labels
+    assert labels.count('Local assistant...\tCtrl+Alt+J') == 1
+    assert labels.count('Translate selected te&xt...') == 1
+    assert labels.count('Read synchronized EPUB or DAISY...') == 1
+    assert labels.count('Saved playback queue...') == 1
+    assert labels.count('Translate documents, &chapters or batch...') == 1
+    assert labels.count('Convert documents to reading text...') == 1
+    assert labels.count('Reading conversion formats and limits...') == 1
+    assert labels.count('Local engine &profiles...') == 1
+    assert labels.count('Tasks and &resources...') == 1
+    assert labels.count('Import earlier reading history or reader session...') == 1
+    assert labels.count('Open retained reading-copy history...') == 1
+    assert {spec.command_id for spec, _ in value._pending_keyboard_commands} >= {
+        'audio.recording', 'translation.text', 'conversion.documents', 'conversion.formats',
+        'engines.local', 'operations.tasks',
+        'reading.import_legacy_copy', 'reading.open_legacy_history', 'delivery.trust_status',
+        'reading.publication', 'audio.saved_queue', 'translation.scope',
+        'audio.book-batch', 'conversion.audio'}
+    assert 'Documents' not in menus
+    tools_labels = {item.title for item in menus['&Tools'].items if item.title is not None}
+    assert tools_labels == {'Local assistant...\tCtrl+Alt+J', 'Translate selected te&xt...',
+                            'Translate documents, &chapters or batch...',
+                            'Convert documents to reading text...',
+                            'Reading conversion formats and limits...',
+                            'Local engine &profiles...', 'Tasks and &resources...',
+                            'Import earlier reading history or reader session...',
+                            'Open retained reading-copy history...',
+                            'Audio and video conversion...'}
     assert 'Academic library...\tCtrl+Shift+B' in labels
     assert 'DOI lookup and open-access sources...' in labels
     assert 'Document formats' in labels
+    assert labels.count('License and signed updates') == 1
     assert 'Import Center: files, folders and queues' in labels
     for handler in (value.import_center, value.open_academic_library, value.export_topic):
         assert any(call.args[1] == handler for call in value.Bind.call_args_list)
-    for installer in (*installers.values(), ebook):
+    for installer in (*installers.values(), *real_installers.values(), ebook):
         installer.assert_called_once_with(value)
     env['show_acquisition_dialog'].assert_not_called()
     handlers = {call.args[2].title: call.args[1] for call in value.Bind.call_args_list
@@ -270,20 +345,20 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         for module_name, action_name in (
                 ('audio_studio', 'install_audio_studio_actions'),
                 ('book_batch_dialog', 'install_book_batch_actions'),
-                ('recording_dialog', 'install_recording_actions'),
-                ('media_overlay_dialog', 'install_media_overlay_actions'),
                 ('media_conversion', 'install_media_actions'),
+                ('recording_dialog', 'install_recording_actions'),
                 ('api_connections', 'install_api_connection_actions'),
                 ('assistant_dialog', 'install_assistant_actions'),
                 ('portable_sync', 'install_portable_sync_actions'),
-                ('incremental_backup_dialog', 'install_incremental_backup'),
                 ('language_matrix', 'install_language_actions'),
                 ('translation_dialog', 'install_translation_actions'),
                 ('document_conversion', 'install_conversion_actions'),
-                ('transcription_dialog', 'install_transcription_actions'),
                 ('engine_settings', 'install_engine_settings_actions'),
                 ('operations_dialog', 'install_operations_actions'),
                 ('reading_import', 'install_reading_import_actions'),
+                ('media_overlay_dialog', 'install_media_overlay_actions'),
+                ('playback_queue', 'install_playback_queue_actions'),
+                ('translation_scope_dialog', 'install_translation_scope_actions'),
                 ('trust_status', 'install_trust_actions')):
             if action_name in menu_globals:
                 module = importlib.import_module('carr_library.ui.' + module_name)
@@ -316,22 +391,22 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         assert 'File/Open saved reading copy' in bindings
         assert 'library.portable_snapshots' in keyboard.bindings
         assert 'audio.language_evidence' in keyboard.bindings
-        assert 'engines.local' in keyboard.bindings
-        assert 'operations.tasks' in keyboard.bindings
-        assert 'reading.import_legacy_copy' in keyboard.bindings
-        assert 'reading.open_legacy_history' in keyboard.bindings
-        assert 'transcription.local' in keyboard.bindings
-        assert 'delivery.trust_status' in keyboard.bindings
-        assert 'audio.book-batch' in keyboard.bindings
         assert 'audio.recording' in keyboard.bindings
-        assert 'reading.publication' in keyboard.bindings
-        assert 'conversion.audio' in keyboard.bindings
-        assert 'library.incremental_backup' in keyboard.bindings
-        # Re-installing a module cannot duplicate its native item or semantic ID.
-        trust_module = importlib.import_module('carr_library.ui.trust_status')
-        before = len(collect_commands(value.menu_bar))
-        trust_module.install_trust_actions(value)
-        assert len(collect_commands(value.menu_bar)) == before
+        assert keyboard.shortcut('audio.recording') == ''
+        assert 'delivery.trust_status' in keyboard.bindings
+        from carr_library.ui.trust_status import install_trust_actions
+        before_trust_items = [(binding.command.identity, binding.item.GetId())
+                              for binding in collect_commands(value.menu_bar)]
+        install_trust_actions(value)
+        assert [(binding.command.identity, binding.item.GetId())
+                for binding in collect_commands(value.menu_bar)] == before_trust_items
+        for command in ('translation.text', 'conversion.documents', 'conversion.formats',
+                        'engines.local', 'operations.tasks',
+                        'reading.import_legacy_copy', 'reading.open_legacy_history',
+                        'reading.publication', 'audio.saved_queue', 'translation.scope',
+                        'audio.book-batch', 'conversion.audio'):
+            assert command in keyboard.bindings
+        assert bindings.get('Tools/Local assistant') == 'Ctrl+Alt+J'
         assert 'Options/Keyboard shortcuts' in bindings
         assert value.menu_bar.GetMenuLabel(0) == '&File'
         shortcuts = [shortcut.casefold() for shortcut in bindings.values() if shortcut]
@@ -339,6 +414,22 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         assert keyboard.load_notice == ''
         assert sum(value.menu_bar.GetMenuLabel(i) == '&Options'
                    for i in range(value.menu_bar.GetMenuCount())) == 1
+        menu_labels = [value.menu_bar.GetMenuLabel(i)
+                       for i in range(value.menu_bar.GetMenuCount())]
+        assert sum(label.replace('&', '') == 'Tools' for label in menu_labels) == 1
+        assert menu_labels.count('&Edit') == 1
+        assert menu_labels.count('Sett&ings') == 1
+        assert 'Documents' not in [label.replace('&', '') for label in menu_labels]
+        mnemonics = [label[label.index('&') + 1].casefold()
+                     for label in menu_labels if '&' in label]
+        assert len(mnemonics) == len(set(mnemonics))
+        tools = value.menu_bar.GetMenu(value.menu_bar.FindMenu('Tools'))
+        tool_items = {item.GetId() for item in tools.GetMenuItems() if not item.IsSeparator()}
+        for command in ('translation.text', 'conversion.documents', 'conversion.formats',
+                        'engines.local', 'operations.tasks',
+                        'reading.import_legacy_copy', 'reading.open_legacy_history', 'translation.scope',
+                        'conversion.audio'):
+            assert keyboard.bindings[command].item.GetId() in tool_items
         assert not hasattr(value, 'keyboard_actions')
     finally:
         # Native modules imported under this temporary headless wx adapter must
@@ -972,8 +1063,6 @@ def test_real_topic_save_labels_are_distinct_without_changing_names_or_routing(c
     assert tuple(app.topics(workspace)) == topics
     chooser.return_value.Destroy.assert_called_once()
 
-
-
 def test_main_close_waits_for_save_all_and_only_retries_after_durable_success(classes):
     from carr_library.ui.save_all import SaveCoordinator, SaveResult
     value = frame(classes)
@@ -1020,6 +1109,8 @@ def observed_frame(classes, tmp_path):
     value = frame(classes)
     value.library = SimpleNamespace(root=tmp_path)
     value.menu_bar.FindMenu.return_value = 1
+    value.menu_bar.GetMenuCount.return_value = 0  # This observer fixture creates no native menus.
+    value.GetMenuBar = lambda: value.menu_bar
     boundary = SimpleNamespace(GetActiveWindow=lambda: value)
     notifications = SimpleNamespace(configure=Mock(), clear=Mock(), set_registry=Mock(),
         environment=Mock(), offer=Mock(), error='', close=Mock(), quiescent=True)
@@ -1078,6 +1169,41 @@ def test_old_library_job_callback_cannot_touch_new_window_state(classes, tmp_pat
     value.cancel_button.Disable.assert_not_called()
 
 
+def test_folder_switch_during_work_never_rebinds_current_job(classes,tmp_path):
+    f = frame(classes)
+    f.working = True
+    original = f.library = Mock()
+    f._confirm, f._drop, f.remember_data_dir = Mock(), Mock(), Mock()
+    with pytest.raises(RuntimeError, match='current operation'):
+        f._open_data_root(tmp_path)
+    assert f.library is original
+    f._confirm.assert_not_called()
+    f._drop.assert_not_called()
+    f.remember_data_dir.assert_not_called()
+
+
+def test_cancelled_import_summary_keeps_all_selected_files_in_the_total(classes, monkeypatch):
+    f = frame(classes)
+    f.library, f.run_job = Mock(), Mock()
+    f._workspace = lambda: 'library'
+    monkeypatch.setitem(sys.modules, 'carr_library.ui.ocr_options',
+                        SimpleNamespace(choose_ocr_config=lambda *args: object()))
+    wx = classes[0]['wx']
+    wx.FD_OPEN, wx.FD_FILE_MUST_EXIST, wx.FD_MULTIPLE = 1, 2, 4
+    chooser = Mock()
+    chooser.ShowModal.return_value = wx.ID_OK
+    chooser.GetPaths.return_value = ['first.txt', 'second.txt', 'third.txt']
+    wx.FileDialog = Mock(return_value=chooser)
+    f.import_books(None)
+    done = f.run_job.call_args.args[2]
+    done(({'file': 'first.txt', 'state': 'complete'},
+          {'file': 'second.txt', 'state': 'cancelled', 'message': 'Cancelled before processing.'}))
+    text = f.report.call_args.args[0]
+    assert '1 of 3 selected books imported' in text
+    assert '1 remaining selected files were not attempted' in text
+    assert 'second.txt: cancelled' in text
+
+
 def test_progress_start_failure_does_not_cancel_actual_publication(classes, tmp_path):
     value = observed_frame(classes, tmp_path)
     value.operation_progress.start = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
@@ -1093,15 +1219,22 @@ def test_progress_start_failure_does_not_cancel_actual_publication(classes, tmp_
     classes[1].pop()()
     done.assert_called_once_with(actual)
     failed.assert_not_called()
+    value.operation_progress.start.assert_called_once()
     assert output.read_text(encoding='utf-8') == 'Committed despite unavailable progress'
     assert not value.working and not value.busy
     assert 'Progress reporting is unavailable' in value.report.call_args.args[0]
 
 
 @pytest.mark.parametrize('observer', ['finish_result', 'tick'])
-def test_progress_completion_observer_failure_preserves_actual_publication(classes, tmp_path, observer):
+def test_progress_completion_observer_failure_preserves_actual_publication(classes, tmp_path, monkeypatch, observer):
+    from carr_library.ui import progress_view
     value = observed_frame(classes, tmp_path)
-    setattr(value.operation_progress, observer, Mock(side_effect=RuntimeError('Synthetic observer unavailable')))
+    fault = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
+    if observer == 'finish_result':
+        # The existing shared worker owns completion; the native view is its observer.
+        monkeypatch.setattr(progress_view, 'finish_result', fault)
+    else:
+        value.operation_progress.tick = fault
     future, done, failed = Future(), Mock(), Mock()
     value.executor.submit.return_value = future
     output = tmp_path / 'committed.txt'
@@ -1114,9 +1247,17 @@ def test_progress_completion_observer_failure_preserves_actual_publication(class
     classes[1].pop()()
     done.assert_called_once_with(actual)
     failed.assert_not_called()
+    assert fault.called, 'The selected current observer seam must actually fail.'
     assert output.read_bytes() == b'Committed result must reach its callback'
     assert not value.working and not value.busy
-    assert 'Progress reporting is unavailable' in value.report.call_args.args[0]
+    if observer == 'finish_result':
+        assert 'progress reporting is unavailable' in value.report.call_args.args[0].casefold()
+        assert value.operation_progress.event.state == 'paused'
+        assert not value.operation_progress.event.verified
+    else:
+        # A display-only tick failure cannot revoke the authoritative completed result.
+        assert value.operation_progress.event.state == 'complete'
+        assert value.operation_progress.event.verified
 
 
 @pytest.mark.parametrize('error,observer', [
@@ -1125,12 +1266,13 @@ def test_progress_completion_observer_failure_preserves_actual_publication(class
 ], ids=['service-error', 'acknowledged-cancellation'])
 def test_progress_failure_observer_cannot_hide_actual_service_error(classes, tmp_path, error, observer):
     value = observed_frame(classes, tmp_path)
-    setattr(value.operation_progress, observer, Mock(side_effect=RuntimeError('Synthetic observer unavailable')))
     future, done, failed = Future(), Mock(), Mock()
     value.executor.submit.return_value = future
     def operation():
         raise error
     value.run_job('Publish', operation, done, failed)
+    fault = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
+    setattr(value.operation_progress.reporter, observer, fault)
     with pytest.raises(type(error)) as raised:
         value.executor.submit.call_args.args[0]()
     assert raised.value is error
@@ -1139,6 +1281,7 @@ def test_progress_failure_observer_cannot_hide_actual_service_error(classes, tmp
     classes[1].pop()()
     failed.assert_called_once_with(error)
     done.assert_not_called()
+    assert fault.called, 'The current reporter must exercise the unavailable failure observer.'
     assert str(error) in value.report.call_args.args[0]
     assert 'Synthetic observer' not in value.report.call_args.args[0]
     assert not value.working and not value.busy
@@ -1149,14 +1292,16 @@ def test_progress_failure_observer_cannot_hide_actual_service_error(classes, tmp
 def test_progress_binding_failure_runs_operation_once_without_masking_result(
         classes, tmp_path, stage, service_error):
     value = observed_frame(classes, tmp_path)
+    binding_calls = []
     class Binding:
         def __enter__(self):
+            binding_calls.append('enter')
             if stage == 'enter':
                 raise RuntimeError('Synthetic context entry failed')
         def __exit__(self, *error):
+            binding_calls.append('exit')
             if stage == 'exit':
                 raise RuntimeError('Synthetic context release failed')
-    value.operation_progress.bind = Mock(return_value=Binding())
     future, done, failed = Future(), Mock(), Mock()
     value.executor.submit.return_value = future
     output, calls = tmp_path / 'committed.txt', []
@@ -1168,6 +1313,7 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         output.write_bytes(b'One actual publication')
         return {'state': 'complete'}
     value.run_job('Publish', operation, done, failed)
+    binding = value.operation_progress.reporter.bind = Mock(return_value=Binding())
     if service_error:
         with pytest.raises(OSError) as raised:
             value.executor.submit.call_args.args[0]()
@@ -1176,6 +1322,8 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
     else:
         future.set_result(value.executor.submit.call_args.args[0]())
     classes[1].pop()()
+    binding.assert_called_once_with()
+    assert binding_calls == (['enter'] if stage == 'enter' else ['enter', 'exit'])
     assert calls == ['started']
     assert not value.working and not value.busy
     if service_error:

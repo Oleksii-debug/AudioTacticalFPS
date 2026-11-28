@@ -108,9 +108,23 @@ class MediaConversionDialog:
         import wx
         self.wx, self.frame = wx, frame
         self.root = Path(frame.library.root).absolute()
-        self.service = service or MediaConversionService(self.root)
+        from ..security.admission import checked_controller
+        configured = checked_controller(getattr(frame.library, 'trust_controller', None))
+        host = checked_controller(getattr(frame, 'trust_controller', None))
+        if host is not None and configured is not None and host is not configured:
+            raise ValueError('The desktop and library must retain the same authority.')
+        configured = host if host is not None else configured
+        self.service = service if service is not None else MediaConversionService(self.root,
+            **({'trust_controller': configured} if configured is not None else {}))
         if Path(self.service.library_root).absolute() != self.root:
             raise ValueError('Media conversion must use the selected library.')
+        if configured is not None:
+            if not isinstance(self.service, MediaConversionService):
+                raise TypeError('A configured host must use its current media conversion service.')
+            current = checked_controller(self.service.trust_controller)
+            if current is not None and current is not configured:
+                raise ValueError('Media conversion must retain its host authority.')
+            self.service.trust_controller = configured
         self.setup, self.sources = MediaSetup(), ()
         self.current_job = self.definition = self.summary = None
         self.rows, self.preset_names = (), ()

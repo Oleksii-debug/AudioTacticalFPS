@@ -1,309 +1,320 @@
-"""WinMM ownership contract and real file taps; native qualification is separate."""
-import ctypes as C
+"""Real FFmpeg live PCM with an explicit synthetic output-device boundary.
+
+These checks prove pipe/queue/receipt behavior. They do not qualify a physical
+microphone, an installed output driver, acoustic latency, headphones or NVDA.
+"""
+from contextlib import ExitStack
+import ctypes
 from dataclasses import replace
+from hashlib import sha256
+import json
 from pathlib import Path
+import threading
+from types import SimpleNamespace
 import wave
 
 import pytest
 
-from carr_library.audio.capture_types import AudioCancelled, AudioError
-from carr_library.audio import playback
-from carr_library.audio.playback import PlaybackError, PlaybackUnavailable
-from carr_library.audio import recording_monitor as monitor
-from carr_library.audio.playback_devices import PlaybackDevice
+from carr_library.application import LibraryApp
+from carr_library.audio import playback, recording
+from carr_library.audio.recording import (
+    AudioCancelled, AudioUnavailable, RecordingOptions, RecordingService, parse_devices)
+from carr_library.audio.runtime import resolve_ffmpeg
+from carr_library.operations.broker import ResourceBroker
+from carr_library.progress import ProgressHub
 
 
-DEVICE = PlaybackDevice(2, 'Explicit output', 'opaque-interface', 1, 2, 3, 2)
+INVENTORY = br'''[dshow @ 123] "Synthetic microphone" (audio)
+[dshow @ 123]   Alternative name "@device_cm_{123}\wave_{456}"
+'''
 
 
-class WinMM:
-    def __init__(self):
-        self.calls, self.headers = [], []
-        self.failure, self.actual_id = None, DEVICE.index
-    def waveOutGetNumDevs(self): return 3
-    def waveOutPause(self, handle):
-        self.calls.append(('pause',)); return 0
-    def waveOutRestart(self, handle):
-        self.calls.append(('resume',)); return 0
-    def waveOutGetErrorTextW(self, code, target, count): return 0
-    def waveOutGetDevCapsW(self, index, pointer, length):
-        caps = C.cast(pointer, C.POINTER(playback._WAVEOUTCAPSW)).contents
-        caps.channels = 2
-        raw = (DEVICE.name + '\0').encode('utf-16-le')
-        C.memmove(C.addressof(caps) + playback._WAVEOUTCAPSW.name.offset, raw, len(raw))
-        return 0
-    def waveOutOpen(self, output, index, fmt, callback, instance, flags):
-        value = C.cast(fmt, C.POINTER(playback._WAVEFORMATEX)).contents
-        self.calls.append(('open', index, flags, value.rate, value.channels, value.align))
-        assert callback == instance == 0
-        if self.failure == ('query' if flags else 'open'):
-            return 7
-        if not flags:
-            C.cast(output, C.POINTER(playback.HANDLE)).contents.value = 1234
-        return 0
-    def waveOutGetID(self, handle, result):
-        assert handle.value == 1234
-        C.cast(result, C.POINTER(playback.U32)).contents.value = self.actual_id
-        return 0
-    def waveOutPrepareHeader(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
-        self.calls.append(('prepare', value.data, value.length))
-        assert size == C.sizeof(playback._WAVEHDR)
-        if self.failure == 'prepare': return 1
-        self.headers.append(value)
-        value.flags |= 2
-        return 0
-    def waveOutWrite(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
-        self.calls.append(('write', value.data, C.string_at(value.data, value.length)))
-        if self.failure == 'write': return 2
-        value.flags |= 16
-        return 0
-    def waveOutUnprepareHeader(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
-        self.calls.append(('unprepare', value.data))
-        if self.failure == 'unprepare': return 33
-        assert not value.flags & 16 or value.flags & 1
-        value.flags &= ~2
-        return 0
-    def waveOutReset(self, handle):
-        self.calls.append(('reset',))
-        if self.failure == 'reset': return 9
-        for header in self.headers:
-            header.flags |= 1
-        return 0
-    def waveOutClose(self, handle):
-        self.calls.append(('close',))
-        if self.failure == 'close': return 33
-        assert all(not header.flags & 2 for header in self.headers)
-        self.headers.clear()
-        return 0
+class OutputBoundary:
+    """A deterministic consumer of actual incoming PCM, not an OS driver."""
+    def __init__(self, info, device_id, *, on_submit=None):
+        self.info = info
+        self.device = playback.OutputDevice(device_id, 'Synthetic monitor output', 2, True)
+        self.active, self.samples, self.threads = [], [], set()
+        self.paused, self.closed, self.maximum_bytes, self.frames = True, False, 0, 0
+        self.on_submit = on_submit
+
+    def submit(self, data):
+        self.threads.add(threading.get_ident())
+        if self.on_submit is not None:
+            self.on_submit(data)
+        token = object()
+        self.samples.append(data)
+        self.active.append((token, len(data)))
+        self.maximum_bytes = max(self.maximum_bytes, sum(size for _, size in self.active))
+        return token
+
+    def completed(self, token):
+        return not self.paused
+
+    def release(self, token):
+        size = next(size for candidate, size in self.active if candidate is token)
+        self.frames += size // (self.info.channels * 2)
+        self.active = [(candidate, size) for candidate, size in self.active if candidate is not token]
+
+    def pause(self):
+        self.paused = True
+
+    def resume(self):
+        self.paused = False
+
+    def reset(self):
+        self.active.clear()
+
+    def position(self):
+        return self.frames
+
+    def close(self):
+        self.threads.add(threading.get_ident())
+        self.reset()
+        self.closed = True
 
 
 @pytest.fixture
-def native(monkeypatch):
-    library = WinMM()
-    monkeypatch.setattr(playback, '_api', lambda: library)
-    monkeypatch.setattr(monitor, 'resolve_output', lambda selected, **kwargs: selected)
-    monkeypatch.setattr(playback, '_UNRELEASED_DEVICES', [])
-    yield library
-    # Every test must either acknowledge its own retained handle or explicitly
-    # inspect a failed-close latch before making this controlled retry succeed.
-    library.failure = None
-    for owner in tuple(playback._UNRELEASED_DEVICES):
-        owner.close()
-    assert not playback._UNRELEASED_DEVICES
+def monitored(tmp_path, monkeypatch):
+    binary = resolve_ffmpeg()
+    if binary is None:
+        pytest.fail('Actual FFmpeg is required for live PCM tests.')
+    app, hub = LibraryApp(tmp_path / 'monitor-library'), ProgressHub()
+    service = RecordingService(app.root, ffmpeg=binary, progress_hub=hub)
+    service._runtime()
+    device, = parse_devices(INVENTORY)
+    service._devices = {device.id: device}
+    service._engine_hash = recording._digest(binary)
+    service._outputs = {3: playback.OutputDevice(3, 'Synthetic monitor output', 2, True)}
+    monkeypatch.setattr(service, '_input_arguments', lambda selected: [
+        '-re', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=24000'])
+    boundaries, players = [], []
+
+    def factory(info, identity):
+        boundary = OutputBoundary(info, identity)
+        boundaries.append(boundary)
+        return boundary
+
+    def player():
+        value = playback.PCMPlayer(buffer_ms=20, buffer_count=2,
+                                   _backend_factory=factory, progress_hub=hub)
+        players.append(value)
+        return value
+
+    monkeypatch.setattr(service, '_new_monitor', player)
+    return SimpleNamespace(app=app, hub=hub, service=service, device=device,
+        options=RecordingOptions(max_seconds=1, sample_rate=24000),
+        boundaries=boundaries, players=players)
 
 
-def test_monitor_reuses_actual_backend_abi_and_opens_only_selected_output(native):
-    assert C.sizeof(playback._WAVEFORMATEX) == 18
-    assert C.sizeof(playback._WAVEHDR) == (48 if C.sizeof(C.c_void_p) == 8 else 32)
-    owner = monitor.DryMonitor()
-    assert native.calls == []
-    owner.open(24000, 1, DEVICE)
-    assert native.calls == [('open', 2, 0, 24000, 1, 2), ('pause',)]
-    assert isinstance(owner.backend, playback._WinMMBackend)
-    owner.close()
-    assert native.calls[-2:] == [('reset',), ('close',)] and owner.backend is None
+@pytest.mark.parametrize('channels', [1, 2])
+def test_actual_live_pipe_precedes_publication_and_equals_saved_pcm(monitored, monkeypatch, channels):
+    seen = []
+    submit = OutputBoundary.submit
 
-def test_four_native_buffers_bound_latency_and_release_only_after_done_and_unprepare(native):
-    owner = monitor.DryMonitor()
-    owner.open(24000, 1, DEVICE)
-    data = b'\x12\x34' * 1200
-    assert all(owner.submit(data) for _ in range(4))
-    saved = tuple(owner.pending)
-    assert not owner.submit(data) and len(native.headers) == 4
-    assert sum(token.header.length for token in saved) == 9600  # 200 ms, mono PCM16.
-    owner.poll()
-    assert tuple(owner.pending) == saved and not any(call[0] == 'unprepare' for call in native.calls)
-    saved[0].header.flags |= 1
-    owner.poll()
-    assert tuple(owner.pending) == saved[1:]
-    assert native.calls[-1] == ('unprepare', saved[0].header.data)
-    assert owner.submit(data) and len(owner.pending) == 4
-    owner.close()
-    assert owner.backend is None and not owner.pending
+    def observed(boundary, data):
+        if not seen:
+            assert not list(monitored.service.root.glob('*.wav'))
+            snapshot = ResourceBroker.for_app(monitored.app.root).snapshot()
+            assert snapshot['exclusive_devices'] == sorted([
+                'microphone:' + monitored.device.id, 'winmm-output:3'])
+            assert monitored.hub.media_active
+            seen.append(True)
+        return submit(boundary, data)
 
-
-@pytest.mark.parametrize('failure', ['prepare', 'write'])
-def test_partial_submission_failure_keeps_exact_pcm_memory_until_acknowledged_close(native, failure):
-    owner = monitor.DryMonitor()
-    owner.open(24000, 1, DEVICE)
-    native.failure = failure
-    try:
-        with pytest.raises(PlaybackError):
-            owner.submit(b'\x01\x02' * 20)
-        if failure == 'write':
-            assert len(owner.backend.buffers) == 1
-            token = owner.backend.buffers[0]
-            assert C.string_at(token.header.data, token.header.length) == b'\x01\x02' * 20
-        else:
-            assert owner.backend.buffers == []
-    finally:
-        native.failure = None
-        owner.close()
-    assert owner.backend is None and not owner.pending
-
-@pytest.mark.parametrize('failure', ['reset', 'unprepare', 'close'])
-def test_unconfirmed_native_cleanup_retains_authority_and_prevents_new_monitor(native, failure):
-    owner = monitor.DryMonitor()
-    owner.open(24000, 1, DEVICE)
-    owner.submit(b'\x01\x02' * 20)
-    backend = owner.backend
-    native.failure = failure
-    with pytest.raises(PlaybackError):
-        owner.close()
-    assert backend.handle.value == 1234 and playback._UNRELEASED_DEVICES == [backend]
-    if failure != 'close':
-        assert len(backend.buffers) == 1
-        assert C.string_at(backend.buffers[0].header.data, 4) == b'\x01\x02\x01\x02'
-    before = list(native.calls)
-    with pytest.raises(PlaybackUnavailable, match='earlier audio buffer'):
-        monitor.DryMonitor().open(24000, 1, DEVICE)
-    assert native.calls == before
-    native.failure = None
-    owner.close()
-    assert not backend.handle.value and owner.backend is None
-    assert not owner.pending and not playback._UNRELEASED_DEVICES
-    reopened = monitor.DryMonitor()
-    reopened.open(24000, 1, DEVICE)
-    reopened.close()
-
-def test_selected_output_displacement_during_open_closes_without_submitting(native, monkeypatch):
-    calls = []
-    def resolve(device, **kwargs):
-        calls.append(device)
-        return device if len(calls) == 1 else replace(device, index=3)
-    monkeypatch.setattr(monitor, 'resolve_output', resolve)
-    owner = monitor.DryMonitor()
-    with pytest.raises(AudioError, match='changed while opening'):
-        owner.open(24000, 1, DEVICE)
-    assert owner.backend is None and not native.headers
-    assert native.calls[-2:] == [('reset',), ('close',)]
+    monkeypatch.setattr(OutputBoundary, 'submit', observed)
+    options = replace(monitored.options, channels=channels)
+    result = monitored.service.capture(monitored.device.id, options=options,
+                                       monitor=True, monitor_device_id=3)
+    with wave.open(result['path'], 'rb') as source:
+        pcm = source.readframes(source.getnframes())
+    boundary, = monitored.boundaries
+    assert seen and any(pcm)
+    assert b''.join(boundary.samples) == pcm
+    assert boundary.maximum_bytes <= 2 * (24000 * 20 // 1000) * channels * 2
+    assert boundary.closed and not boundary.active and len(boundary.threads) == 1
+    assert result['monitor']['pcm_matches_original'] is True
+    assert result['monitor']['stream_frames'] == 24000 and result['monitor']['error'] is None
+    receipt = {key: value for key, value in result.items() if key != 'monitor'}
+    assert monitored.service.get(result['id']) == receipt
+    assert 'monitor' not in json.loads(Path(result['path']).with_suffix('.json').read_text(encoding='utf-8'))
+    assert not monitored.hub.media_active
+    assert ResourceBroker.for_app(monitored.app.root).snapshot()['leases'] == []
 
 
-def test_cancellation_after_native_open_confirms_close_before_returning(native):
-    owner = monitor.DryMonitor()
+@pytest.mark.parametrize('identity', [None, True, 9])
+def test_monitor_requires_an_explicit_current_output_before_any_capture(monitored, monkeypatch, identity):
+    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Microphone was opened'))
+    with pytest.raises(ValueError, match='explicitly select'):
+        monitored.service.capture(monitored.device.id, monitor=True, monitor_device_id=identity)
+    assert not monitored.players and not monitored.hub.media_active
+
+
+def test_unavailable_monitor_fails_before_the_microphone_opens(monitored, monkeypatch):
+    def unavailable(info, identity):
+        raise playback.PlaybackUnavailable('Synthetic output is unavailable')
+    monkeypatch.setattr(monitored.service, '_new_monitor', lambda: playback.PCMPlayer(
+        _backend_factory=unavailable, progress_hub=monitored.hub))
+    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Microphone was opened'))
+    with pytest.raises(AudioUnavailable, match='output is unavailable'):
+        monitored.service.capture(monitored.device.id, monitor=True, monitor_device_id=3)
+    assert not list(monitored.service.root.glob('*.wav'))
+    assert not monitored.hub.media_active
+    assert ResourceBroker.for_app(monitored.app.root).snapshot()['leases'] == []
+
+
+def test_monitor_output_failure_gracefully_retains_the_actual_recording(monitored, monkeypatch):
+    def failed(boundary, data):
+        raise playback.PlaybackError('Synthetic output failed while consuming real PCM')
+    monkeypatch.setattr(OutputBoundary, 'submit', failed)
+    result = monitored.service.capture(monitored.device.id,
+        options=replace(monitored.options, max_seconds=10), monitor=True, monitor_device_id=3)
+    assert result['completion'] == 'stopped'
+    assert 0 < result['audio']['duration_seconds'] < 3
+    assert 'Synthetic output failed' in result['monitor']['error']
+    assert result['monitor']['pcm_matches_original'] is True
+    assert monitored.service.get(result['id'])['audio'] == result['audio']
+    assert monitored.boundaries[0].closed and not monitored.hub.media_active
+    assert ResourceBroker.for_app(monitored.app.root).snapshot()['leases'] == []
+
+
+def test_cancelled_actual_monitor_discards_incomplete_capture_and_releases_both_devices(monitored, monkeypatch):
+    cancelled = threading.Event()
+    submit = OutputBoundary.submit
+
+    def observed(boundary, data):
+        result = submit(boundary, data)
+        cancelled.set()
+        return result
+
+    monkeypatch.setattr(OutputBoundary, 'submit', observed)
     with pytest.raises(AudioCancelled):
-        owner.open(24000, 1, DEVICE, cancelled=lambda: bool(getattr(getattr(owner.backend, 'handle', None), 'value', 0)))
-    assert owner.backend is None and not native.headers
-    assert native.calls[-2:] == [('reset',), ('close',)]
+        monitored.service.capture(monitored.device.id,
+            options=replace(monitored.options, max_seconds=10), monitor=True,
+            monitor_device_id=3, cancelled=cancelled.is_set)
+    assert not list(monitored.service.root.glob('*.wav'))
+    assert not list(monitored.service.root.glob('*.json'))
+    assert monitored.boundaries[0].closed and not monitored.hub.media_active
+    assert ResourceBroker.for_app(monitored.app.root).snapshot()['leases'] == []
 
 
-def test_cancellation_before_native_open_has_no_output_side_effect(native):
+def test_actual_monitor_stream_must_match_finalized_wav_before_publication(monitored, monkeypatch):
+    original = recording.run_process
+
+    def wrong_binding(*args, **kwargs):
+        result = original(*args, **kwargs)
+        return replace(result, pcm_sha256='0' * 64)
+
+    monkeypatch.setattr(recording, 'run_process', wrong_binding)
+    with pytest.raises(ValueError, match='live PCM stream differs'):
+        monitored.service.capture(monitored.device.id, options=monitored.options,
+                                   monitor=True, monitor_device_id=3)
+    assert not list(monitored.service.root.glob('*.wav'))
+    assert not list(monitored.service.root.glob('*.json'))
+    assert monitored.boundaries[0].closed and not monitored.hub.media_active
+
+
+def test_monitor_cleanup_retains_saved_recording_and_shared_leases_until_exact_output_is_closed(monitored, monkeypatch):
+    release = threading.Event()
+    retained = []
+    monkeypatch.setattr(playback, '_UNRELEASED_DEVICES', retained)
+
+    class RetainedOutput(OutputBoundary, playback._WinMMBackend):
+        def __init__(self, info, identity):
+            OutputBoundary.__init__(self, info, identity)
+            self.handle = ctypes.c_void_p(123)
+            self._media_activities = ExitStack()
+
+        def close(self):
+            if not release.is_set():
+                if self not in retained:
+                    retained.append(self)
+                raise playback.PlaybackError('Synthetic native output close remains pending')
+            OutputBoundary.close(self)
+            self.handle = ctypes.c_void_p()
+            self._media_activities.close()
+
+    boundaries = []
+
+    def factory(info, identity):
+        value = RetainedOutput(info, identity)
+        boundaries.append(value)
+        return value
+
+    monkeypatch.setattr(monitored.service, '_new_monitor', lambda: playback.PCMPlayer(
+        buffer_ms=20, buffer_count=2, _backend_factory=factory, progress_hub=monitored.hub))
+    owner = None
+    try:
+        with pytest.raises(recording.AudioCleanupPending) as failure:
+            monitored.service.capture(monitored.device.id, options=monitored.options,
+                                       monitor=True, monitor_device_id=3)
+        owner = failure.value.cleanup_owner
+        saved = failure.value.saved_recording
+        assert monitored.service.get(saved['id'])['audio'] == saved['audio']
+        assert Path(saved['path']).is_file()
+        assert not owner.quiescent and monitored.hub.media_active
+        snapshot = ResourceBroker.for_app(monitored.app.root).snapshot()
+        assert snapshot['exclusive_devices'] == sorted([
+            'microphone:' + monitored.device.id, 'winmm-output:3'])
+        assert len(snapshot['leases']) == 1
+        done = threading.Event()
+        owner.add_quiescent_callback(done.set)
+        release.set()
+        assert done.wait(10)
+        assert not monitored.hub.media_active and not boundaries[0].handle.value
+        assert ResourceBroker.for_app(monitored.app.root).snapshot()['leases'] == []
+    finally:
+        release.set()
+        if owner is not None:
+            owner.close()
+            owner.quiescent_event.wait(10)
+        for boundary in boundaries:
+            boundary.close()
+
+
+def test_monitor_output_inventory_never_opens_or_selects_a_device(monitored, monkeypatch):
+    installed = (playback.OutputDevice(7, 'Explicit output', 2, True),)
+    monkeypatch.setattr(playback, 'output_devices', lambda: installed)
+    monkeypatch.setattr(monitored.service, '_new_monitor', lambda: pytest.fail('Output opened during inspection'))
+    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Microphone opened during inspection'))
+    assert monitored.service.monitor_devices() == installed
+    assert monitored.service._outputs == {7: installed[0]}
     with pytest.raises(AudioCancelled):
-        monitor.DryMonitor().open(24000, 1, DEVICE, cancelled=lambda: True)
-    assert native.calls == []
+        monitored.service.monitor_devices(cancelled=lambda: True)
+    assert monitored.service._outputs == {}
 
 
-@pytest.mark.parametrize('data', [b'', b'\x00', b'\x00' * 2402, bytearray(b'\x00\x00')],
-                         ids=['empty','partial-frame','oversized-block','mutable-buffer'])
-def test_monitor_refuses_partial_or_oversized_frames_before_native_buffer_allocation(native, data):
-    owner = monitor.DryMonitor()
-    owner.open(24000, 1, DEVICE)
-    try:
-        with pytest.raises(ValueError, match='bounded block'):
-            owner.submit(data)
-        assert not native.headers
-    finally:
-        owner.close()
-
-
-class Sink:
-    def __init__(self): self.blocks = []
-    def submit(self, value):
-        self.blocks.append(value)
-        return True
-
-
-def test_real_growing_pcm_tap_reads_only_bounded_tail_without_changing_capture(tmp_path):
-    path, sink = tmp_path / 'capture.wav', Sink()
-    first = bytes(range(256)) * 100  # 12,800 mono frames.
-    next_block = b'\x98\x76' * 1200
-    with path.open('wb') as output, wave.open(output, 'wb') as writer:
-        writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
-        # Match FFmpeg's unknown-length streaming header: monitoring must not
-        # allocate according to this declared frame count.
-        writer.setnframes(2**30)
-        writer.writeframesraw(first)
-        output.flush()
-        tap = monitor.RecordingMonitorTap(path, 24000, 1, 48000, sink)
-        tap.poll()
-        assert len(sink.blocks) == 4 and b''.join(sink.blocks) == first[-9600:]
-        assert tap.submitted_frames == 4800 and tap.dropped_frames == 8000
-        writer.writeframesraw(next_block)
-        output.flush()
-        tap.poll()
-        assert sink.blocks[-1] == next_block and tap.submitted_frames == 6000
-        tap.close()
-    with wave.open(str(path), 'rb') as reader:
-        assert reader.readframes(reader.getnframes()) == first + next_block
-
-
-def test_growing_pcm_identity_replacement_is_refused_before_more_output(tmp_path):
-    path, sink = tmp_path / 'capture.wav', Sink()
-    with wave.open(str(path), 'wb') as writer:
-        writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
-        writer.writeframes(b'\x01\x02' * 100)
-    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
-    tap.poll()
-    # Replacing an open target is a platform-specific primitive. Changing the
-    # tap's path to another actual file exercises its same-inode requirement on
-    # both systems without claiming Windows MoveFileEx allows open replacement.
-    other = tmp_path / 'other.wav'
-    other.write_bytes(path.read_bytes())
-    tap.path = other
-    try:
-        with pytest.raises(AudioError, match='changed during monitoring'):
-            tap.poll()
-        assert len(sink.blocks) == 1
-    finally:
-        tap.close()
-
-
-def test_invalid_partial_header_closes_reader_and_does_not_submit(tmp_path):
-    path, sink = tmp_path / 'capture.wav', Sink()
-    path.write_bytes(b'RIFF')
-    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
-    tap.poll()
-    assert sink.blocks == []
-    tap.close()
-    assert tap.stream is None
-    path.unlink()  # No lingering reader handle, including on Windows.
-
-
-def test_output_identity_tracks_opaque_selection_not_transient_ordinal():
-    assert monitor.output_identity(DEVICE) == monitor.output_identity(replace(DEVICE, index=7))
-    assert monitor.output_identity(DEVICE) != monitor.output_identity(replace(DEVICE, interface='replacement'))
-
-
-def test_finalized_growing_header_updates_frame_limit_without_repeating_previous_pcm(tmp_path):
-    path, sink = tmp_path / 'capture.wav', Sink()
-    with path.open('wb') as output, wave.open(output, 'wb') as writer:
-        writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
-        writer.writeframes(b'\x01\x02' * 100)
-        output.flush()
-        tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
+def test_actual_monitor_stream_stays_bounded_across_device_pause_and_resume(monitored):
+    pause, requested, snapshots, errors = threading.Event(), [False], [], []
+    def progress(seconds):
+        if not requested[0] and seconds >= .15:
+            requested[0] = True
+            pause.set()
+    def changed(state, seconds):
+        if state != 'paused':
+            return
         try:
-            tap.poll()
-            writer.writeframes(b'\x03\x04' * 80)
-            output.flush()
-            tap.poll()
-            assert b''.join(sink.blocks) == b'\x01\x02' * 100 + b'\x03\x04' * 80
-            assert tap.submitted_frames == 180 and tap.dropped_frames == 0
+            import time
+            time.sleep(.06)  # Drain only the existing two bounded output buffers.
+            boundary, = monitored.boundaries
+            before = b''.join(boundary.samples)
+            time.sleep(.06)
+            snapshots.append((before, b''.join(boundary.samples)))
+        except Exception as exc:
+            errors.append(exc)
         finally:
-            tap.close()
-
-
-def test_malformed_monitor_header_is_bounded_and_never_opens_another_input(tmp_path):
-    import struct
-    path, sink = tmp_path / 'capture.wav', Sink()
-    path.write_bytes(b'RIFF' + struct.pack('<I', 0xffffffff) + b'WAVE'
-                     + b'JUNK' + struct.pack('<I', 65536))
-    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
-    try:
-        with pytest.raises(AudioError, match='bounded allowance'):
-            tap.poll()
-        assert sink.blocks == []
-    finally:
-        tap.close()
+            pause.clear()
+    result = monitored.service.capture(monitored.device.id, options=monitored.options,
+        monitor=True, monitor_device_id=3, pause_requested=pause.is_set,
+        state_changed=changed, progress=progress)
+    assert not errors and len(snapshots) == 1
+    assert snapshots[0][0] == snapshots[0][1] and snapshots[0][0]
+    boundary, = monitored.boundaries
+    with wave.open(result['path'], 'rb') as source:
+        pcm = source.readframes(source.getnframes())
+    assert b''.join(boundary.samples) == pcm
+    assert len(result['capture']['parts']) == 2
+    assert result['monitor']['pcm_matches_original'] and result['monitor']['error'] is None
+    assert result['monitor']['stream_frames'] == 24000
+    assert boundary.maximum_bytes <= 2 * (24000 * 20 // 1000) * 2
+    assert boundary.closed and not boundary.active

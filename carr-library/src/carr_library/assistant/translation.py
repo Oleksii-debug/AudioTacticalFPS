@@ -14,28 +14,22 @@ from uuid import uuid4
 
 from .models import canonical, local_path
 from .state import now, read_json, regular
+from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
+    MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, STRUCTURED_LOCAL_SCHEMA,
+    TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
-from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
 from ..ingest.writer_guard import exclusive_writer
 from ..providers import (
     BudgetLedger, GoogleTranslationRequest, JobApproval, ProfileStore, ProviderError,
     ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT,
-    GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
-    decode_translation_response, translation_request)
+    TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER, decode_translation_response, translation_request,
+    translation_receipt_sha256)
 from ..reader.narration_text import NarrationDraft
 from ..research.export_file import _destination, _filename, write_export
 
 ENDPOINT = GOOGLE_TRANSLATION_ENDPOINT
-
-
-def _local_structure(profile, value, structure):
-    if isinstance(profile, ProviderProfile) and profile.provider == LOCAL_TRANSLATION_PROVIDER and structure is None:
-        from .translation_structure import capture_text
-        return capture_text(value)
-    return structure
 
 
 def _cache_schema(profile):
@@ -46,11 +40,10 @@ def _cache_schema(profile):
 def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None):
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
-        raise ValueError('Choose an installed translation adapter and explicit connection profile.')
+        raise ValueError('Choose an installed translation adapter and an explicit translation profile.')
     local = profile.provider == LOCAL_TRANSLATION_PROVIDER
     if local and (type(budget_micros) is not int or budget_micros != 0):
-        raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
-    structure = _local_structure(profile, value, structure)
+        raise ValueError('The local translator requires an explicit zero remote reservation.')
     parts, mask = parts_and_mask(value, structure)
     hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
@@ -72,18 +65,42 @@ def _json_value(value):
     return json.loads(canonical(value))
 
 
+def _assemble_translation(chunks, receipts):
+    """Restore source whitespace at joins without changing provider receipts.
+
+    Providers may trim or normalize a chunk's outer whitespace. Preserve the
+    exact source separator where two chunks meet, including whitespace-only
+    chunks. A join without source whitespace and a single-chunk result remain
+    unchanged; neither is evidence that an extra word separator is needed.
+    """
+    parts = []
+    for index, (source, receipt) in enumerate(zip(chunks, receipts)):
+        translated = receipt['text']
+        if not source.strip():
+            parts.append(source)
+            continue
+        if index and (chunks[index - 1][-1].isspace() or source[0].isspace()):
+            leading = source[:len(source) - len(source.lstrip())]
+            translated = leading + translated.lstrip()
+        if index + 1 < len(chunks) and (source[-1].isspace() or chunks[index + 1][0].isspace()):
+            trailing = source[len(source.rstrip()):]
+            translated = translated.rstrip() + trailing
+        parts.append(translated)
+    return ''.join(parts)
+
+
 class TranslationService:
     def __init__(self, library_root, *, gateway=None, profiles=None):
         self.jobs = TranslationStore(library_root)
         self.root, self.directory = self.jobs.root, self.jobs.directory
         self.profiles = profiles or ProfileStore(self.root / 'api-connections.json')
-        if Path(self.profiles.path).absolute() != self.root / 'api-connections.json':
+        if local_path(self.profiles.path, must_exist=False) != self.root / 'api-connections.json':
             raise ValueError('Translation must use this library\'s existing connection profiles.')
         if gateway is None:
             with exclusive_writer(self.root):
                 gateway = ProviderGateway(BudgetLedger(self.root / 'api-operations.sqlite'),
                                           vault=self.profiles.vault)
-        if Path(gateway.ledger.path).absolute() != self.root / 'api-operations.sqlite':
+        if local_path(gateway.ledger.path) != self.root / 'api-operations.sqlite':
             raise ValueError('Translation must use this library\'s existing provider ledger.')
         self.gateway = gateway
         self._ledger_identity()
@@ -98,10 +115,10 @@ class TranslationService:
 
     def _current_profile(self, profile):
         if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
-            raise ValueError('Choose an installed translation adapter and explicit connection profile.')
+            raise ValueError('Choose an installed translation adapter and an explicit translation profile.')
         current = next((item for item in self.available_profiles() if item.id == profile.id), None)
         if (current is None or current.fingerprint != profile.fingerprint
-                or not current.local and not current.credential_ref):
+                or (not current.local and not current.credential_ref)):
             raise PermissionError('This account changed or was disconnected. Review the current profile before sending text.')
         return current
 
@@ -145,10 +162,10 @@ class TranslationService:
 
     def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
         self._current_profile(profile)
-        structure = _local_structure(profile, value, structure)
         parts, mask = parts_and_mask(value, structure)
         first = next(part for part, remote in zip(parts, mask) if remote)
-        billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
+        billable = (len(value) if structure is None else
+                    sum(len(part) for part, remote in zip(parts, mask) if remote))
         translation_request(profile, first, source, target, glossary=glossary)
         rows = self.languages(profile)
         sources = {row['language'] for row in rows if row.get('source', True)}
@@ -189,7 +206,6 @@ class TranslationService:
                structure=None, cancelled=lambda: False):
         if cancelled():
             raise InterruptedError('Translation preparation cancelled before a job was committed.')
-        structure = _local_structure(profile, value, structure)
         if structure is not None:
             structure = _json_value(validate_structure(structure, value))
             self._verify_structure_sources(structure, cancelled=cancelled)
@@ -198,7 +214,8 @@ class TranslationService:
             raise PermissionError('Review a fresh exact translation approval.')
         parts, mask = parts_and_mask(value, structure)
         stamp = now()
-        schema = (LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+        schema = ((STRUCTURED_LOCAL_SCHEMA if structure is not None else LOCAL_SCHEMA)
+                  if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
                   ADVANCED_SCHEMA if profile.provider == 'google-translation-v3' else SCHEMA)
         job = {'schema': schema, 'id': approval.job_id, 'library_root': str(self.root),
@@ -208,7 +225,7 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA):
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, STRUCTURED_LOCAL_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -241,8 +258,10 @@ class TranslationService:
         return {row['id']: row for row in self.gateway.ledger.report(job['id'])}
 
     def _check_receipts(self, job, operations):
+        integrity = []
         for receipt in job['receipts']:
             if receipt['operation_id'] is None:
+                integrity.append('original-whitespace')
                 continue
             row = operations.get(receipt['operation_id'])
             if (row is None or row['state'] != 'complete' or row['job'] != job['id']
@@ -250,13 +269,39 @@ class TranslationService:
                     or row['output_sha256'] != receipt['response_sha256']
                     or row['estimate_micros'] != job['allocations'][receipt['index']]):
                 raise PermissionError('Accepted translation receipts disagree with the live provider ledger. No request was repeated.')
+            key = 'decoded_translation_sha256'
+            if key in receipt or row.get(key) is not None:
+                expected = translation_receipt_sha256(receipt['text'], receipt['detected_source'])
+                if receipt.get(key) != expected or row.get(key) != expected:
+                    raise PermissionError('Decoded translation disagrees with the live provider ledger. No request was repeated.')
+                integrity.append('decoded-ledger-bound')
+            else:
+                integrity.append('legacy-wire-only')
+        return integrity
+
+    def _receipt_integrity(self, job):
+        # Passive restored derivatives remain usable without reconnecting a
+        # profile or rebinding remote authority. Their self-consistent copies
+        # must not be presented as independently checked against a live ledger.
+        live = False
+        if job['library_root'] == str(self.root):
+            try:
+                live = job['ledger_identity'] == self._ledger_identity()
+            except FileNotFoundError:
+                pass
+        if live:
+            return self._check_receipts(job, self._operations(job))
+        return ['original-whitespace' if row['operation_id'] is None else 'archived-unverified'
+                for row in job['receipts']]
 
     @staticmethod
     def _summary(job):
         return {'id': job['id'], 'title': job['title'], 'status': job['status'],
                 'completed': len(job['receipts']), 'total': len(job_parts(job)[0]),
                 'source': job['source_language'], 'target': job['target_language'],
-                'billed_cost': 'unknown; local amounts are reservations only'}
+                'billed_cost': ('zero remote reservation; runtime operating costs not measured'
+                                if job['schema'] in (LOCAL_SCHEMA, STRUCTURED_LOCAL_SCHEMA) else
+                                'unknown; local amounts are reservations only')}
 
     def resume(self, identity, *, cancelled=lambda: False, progress=lambda *args: None,
                expected_job_sha256=None):
@@ -264,10 +309,10 @@ class TranslationService:
             job = self.jobs.load(identity)
             if expected_job_sha256 is not None and (
                     not isinstance(expected_job_sha256, str)
-                    or not re.fullmatch('[0-9a-f]{64}', expected_job_sha256)
-                    or sha256(canonical(job).encode('utf-8')).hexdigest() != expected_job_sha256):
-                raise PermissionError('The reviewed translation job changed before run. Inspect and approve it again.')
+                    or text_hash(canonical(job)) != expected_job_sha256):
+                raise PermissionError('The saved translation changed after review. Inspect it before an explicit run.')
             if job['status'] == 'complete':
+                self._receipt_integrity(job)
                 return self._summary(job)
             profile = self._binding(job)
             operations = self._operations(job)
@@ -318,7 +363,9 @@ class TranslationService:
                         row = {'index': index, 'source_sha256': text_hash(chunk), 'text': result['text'],
                             'translation_sha256': text_hash(result['text']), 'detected_source': result['detected_source'],
                             'operation_id': operation, 'request_hash': request.fingerprint(profile),
-                            'response_sha256': sha256(raw).hexdigest()}
+                            'response_sha256': sha256(raw).hexdigest(),
+                            'decoded_translation_sha256': translation_receipt_sha256(
+                                result['text'], result['detected_source'])}
                     else:
                         row = {'index': index, 'source_sha256': text_hash(chunk), 'text': chunk,
                             'translation_sha256': text_hash(chunk), 'detected_source': None,
@@ -334,15 +381,15 @@ class TranslationService:
                     try:
                         progress(index + 1, len(parts), 'Accepted translation chunks')
                     except Exception:
-                        # Observers cannot undo durable accepted output or
-                        # manufacture unresolved provider work.
+                        # Observation cannot undo accepted output or manufacture
+                        # unresolved provider work; control-flow exceptions remain.
                         pass
                 job['status'] = 'complete'
                 self.jobs.save(job)
             except BaseException as exc:
                 pending = job['pending']
-                # Source validation precedes request intent. Cancellation at
-                # that boundary has no uncertain remote work to reconcile.
+                # Source validation precedes intent; cancellation here has no
+                # uncertain provider operation to reconcile.
                 unsent = pending is None
                 if pending is not None and self._ledger_identity() == job['ledger_identity']:
                     row = self._operations(job).get(pending['operation_id'])
@@ -361,7 +408,9 @@ class TranslationService:
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise ValueError('The original provider ledger is unavailable; saved receipts remain inspectable offline.')
         return {'job': self._summary(job), 'operations': self.gateway.ledger.report(job['id']),
-                'qualification': 'local reservations and response hashes, not independently verified provider bills'}
+                'qualification': ('selected local endpoint with zero remote reservation; runtime not attested'
+                                  if job['schema'] in (LOCAL_SCHEMA, STRUCTURED_LOCAL_SCHEMA) else
+                                  'local reservations and response hashes, not independently verified provider bills')}
 
     def export(self, identity, output, *, cancelled=lambda: False):
         with self.jobs.lock(identity):
@@ -370,12 +419,13 @@ class TranslationService:
                 raise ValueError('Finish every translation chunk before exporting.')
             if cancelled():
                 raise InterruptedError('Translation export cancelled.')
+            receipt_integrity = self._receipt_integrity(job)
             target = local_path(output, must_exist=False)
             _filename(target.name)
             parent = local_path(target.parent)
             _destination(parent / ('.translation-location-check-' + uuid4().hex), self.root)
             target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
-            translated = ''.join(row['text'] for row in job['receipts'])
+            translated = _assemble_translation(job_parts(job)[0], job['receipts'])
             draft = NarrationDraft(job['source_text'], source_id='translation-source:' + job['source_sha256'])
             draft.replace_range(0, len(draft.text), translated,
                                 reason='Machine translation derivative; not a source quotation')
@@ -398,14 +448,16 @@ class TranslationService:
                 'source_is_immutable': True, 'quotation_authority': False,
                 'automated_translation_quality': 'not independently qualified',
                 'billed_cost': 'unknown; local amounts are reservations only',
-                'chunks': [{key: value for key, value in row.items() if key != 'text'} for row in job['receipts']],
+                'chunks': [dict({key: value for key, value in row.items() if key != 'text'},
+                                decoded_receipt_integrity=integrity)
+                           for row, integrity in zip(job['receipts'], receipt_integrity)],
                 'files': hashes}
             if is_advanced_job(job):
                 report.update(schema='carr-translation-export/2', glossary=job['glossary'])
             if job.get('structure') is not None:
                 report.update(schema='carr-translation-export/3', structure_sha256=structure_hash(job['structure']),
                     documents=len(job['structure']['documents']), structure_profile='exact-sections-and-heading-levels')
-            if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER:
+            if job['schema'] in (LOCAL_SCHEMA, STRUCTURED_LOCAL_SCHEMA):
                 report.update(schema='carr-translation-export/4',
                     local_runtime_identity='not attested by the local API',
                     local_protocol='LibreTranslate selected loopback origin; credentials forbidden',

@@ -1,6 +1,8 @@
 """Real file, crash and storage regressions; no speech-quality claims."""
 import errno
 from contextlib import contextmanager
+import hashlib
+import json
 import os
 from pathlib import Path
 import stat
@@ -114,62 +116,76 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
     source = tmp_path / 'input'
     source.write_bytes(b'old input')
     changed = False
+    denied = []
 
     def mutate():
         nonlocal changed
         if not changed:
             changed = True
-            source.write_bytes(b'new input')
+            try:
+                source.write_bytes(b'new input')
+            except PermissionError as exc:
+                if (os.name != 'nt' or exc.errno != errno.EACCES
+                        or getattr(exc, 'winerror', None) not in (None, 32)):
+                    raise
+                denied.append(exc.errno)
         return False
 
     if os.name == 'nt':
-        # A payload's retained native read handle prevents this write outright;
-        # timestamp comparisons alone can miss rapid same-size NTFS writes.
-        with pytest.raises(PermissionError) as error:
-            jobs.sha256_file(source, cancelled=mutate)
-        # pathlib uses the CRT; it maps a native sharing violation to EACCES
-        # without retaining winerror on CPython 3.11.
-        assert error.value.errno == errno.EACCES and error.value.winerror in (None, 32)
-        assert changed and source.read_bytes() == b'old input'
-        source.write_bytes(b'new input')  # The exceptional exit released it.
+        # A Windows write within the same timestamp tick must be prevented,
+        # not mistaken for unchanged input because its length is identical.
+        digest = jobs.sha256_file(source, cancelled=mutate)
+        assert denied == [errno.EACCES]
+        assert source.read_bytes() == b'old input'
+        assert digest == hashlib.sha256(b'old input').hexdigest()
+        source.write_bytes(b'new input')  # The verifier released its owned handle.
+        assert source.read_bytes() == b'new input'
     else:
         with pytest.raises(RuntimeError, match='changed'):
             jobs.sha256_file(source, cancelled=mutate)
+        assert changed and source.read_bytes() == b'new input'
 
 
-def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
-    source = tmp_path / 'input'
-    source.write_bytes(b'complete immutable input')
-    with jobs.verified_reader(source) as first:
-        with jobs.verified_reader(source) as second:
-            assert first.read() == second.read() == b'complete immutable input'
-        assert source.read_bytes() == b'complete immutable input'
-    source.write_bytes(b'after the read interval')
-    assert source.read_bytes() == b'after the read interval'
-
-
-def test_audio_payload_read_interval_rejects_or_blocks_a_real_child_write(tmp_path):
-    source = tmp_path / 'input'
+def test_verified_input_detects_or_prevents_an_independent_process_writer(tmp_path):
+    source = tmp_path / 'independent-input'
     source.write_bytes(b'old input')
-    command = [sys.executable, '-I', '-c',
-               'from pathlib import Path; import sys\n'
-               'try: Path(sys.argv[1]).write_bytes(b"new input")\n'
-               'except PermissionError as error: print("blocked", error.errno, error.winerror)\n', str(source)]
+    code = """
+import errno, json, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+result = {'before': path.read_bytes().decode('ascii')}
+try:
+    path.write_bytes(b'new input')
+except PermissionError as error:
+    result.update(denied=True, errno=error.errno, winerror=getattr(error, 'winerror', None))
+else:
+    result.update(denied=False)
+print(json.dumps(result))
+"""
 
-    def read_while_child_writes():
+    def inspect():
         with jobs.verified_reader(source) as stream:
-            child = subprocess.run(command, capture_output=True, text=True, timeout=10, check=True)
+            child = subprocess.run([sys.executable, '-B', '-c', code, str(source)],
+                                   capture_output=True, text=True, timeout=20, check=True)
+            observed = json.loads(child.stdout)
+            assert observed['before'] == 'old input'  # A second reader stays allowed.
             if os.name == 'nt':
-                assert child.stdout.strip() in ('blocked 13 None', 'blocked 13 32')
+                assert observed['denied'] is True
+                assert observed['errno'] == errno.EACCES
+                assert observed['winerror'] in (None, 32)
                 assert stream.read() == b'old input'
             else:
-                assert child.stdout == '' and source.read_bytes() == b'new input'
+                assert observed['denied'] is False
+                assert stream.read() == b'new input'
+
     if os.name == 'nt':
-        read_while_child_writes()
+        inspect()
+        assert source.read_bytes() == b'old input'
+        source.write_bytes(b'after close')
+        assert source.read_bytes() == b'after close'
     else:
         with pytest.raises(RuntimeError, match='changed'):
-            read_while_child_writes()
-    source.write_bytes(b'released after validation')
+            inspect()
 
 
 def test_streamed_concat_binds_inputs_to_preflight_identity(tmp_path):
@@ -274,18 +290,22 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     path.write_bytes(b'{}')
     original = jobs._open_json_file
     observed = []
+    growth = 1024 ** 2
 
     @contextmanager
-    def growing_reader(path, **kwargs):
-        with original(path, **kwargs) as stream:
+    def growing_reader(selected):
+        with original(selected) as stream:
             class Reader:
                 def fileno(self):
                     return stream.fileno()
 
                 def read(self, count):
                     observed.append(count)
-                    with Path(path).open('ab') as writer:
-                        writer.write(b' ' * (1024 ** 2))
+                    # JSON state uses the actual shared snapshot handle on both
+                    # platforms; a concurrent writer must reach this byte limit.
+                    with Path(selected).open('ab') as writer:
+                        writer.write(b' ' * growth)
+                    assert Path(selected).stat().st_size == 2 + growth
                     return stream.read(count)
             yield Reader()
 
@@ -293,6 +313,7 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     with pytest.raises(ValueError, match='too large'):
         jobs.read_json(path, limit=128)
     assert observed == [129]
+    assert path.stat().st_size == 2 + growth
 
 
 @pytest.mark.parametrize('content', ['{"key":1,"key":2}', '{"key":NaN}', '{"key":Infinity}'])
@@ -301,3 +322,14 @@ def test_ambiguous_json_is_rejected(tmp_path, content):
     path.write_text(content, encoding='utf-8')
     with pytest.raises(ValueError):
         jobs.read_json(path)
+
+
+def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
+    source = tmp_path / 'input'
+    source.write_bytes(b'complete immutable input')
+    with jobs.verified_reader(source) as first:
+        with jobs.verified_reader(source) as second:
+            assert first.read() == second.read() == b'complete immutable input'
+        assert source.read_bytes() == b'complete immutable input'
+    source.write_bytes(b'after the read interval')
+    assert source.read_bytes() == b'after the read interval'

@@ -205,3 +205,34 @@ def test_settlement_does_not_restart_timer_during_a_new_preview():
     ui['preview_transform'].side_effect = start_another
     ui['completed_preview'](('Proposed text', 1), None)
     ui['timer'].StartOnce.assert_not_called()
+
+
+def test_rejected_preview_thread_restores_autosave_and_keeps_unsaved_text(monkeypatch):
+    import ast
+    import inspect
+    import textwrap
+    from types import SimpleNamespace
+    from unittest.mock import Mock, call
+    tree = ast.parse(textwrap.dedent(inspect.getsource(subject.open_narration_editor)))
+    node = next(item for item in ast.walk(tree)
+                if isinstance(item, ast.FunctionDef) and item.name == 'pronunciation')
+    preview = PronunciationPreviewTask(dispatch=Mock(), completed=Mock())
+    state = dict(closed=False, pronunciation_language='', pronunciation_voice='',
+                 preview_snapshot=None)
+    controller = SimpleNamespace(guard=Mock(), pending_text='Unsaved reading copy',
+                                 project=SimpleNamespace(rules=(), id='owned-project'))
+    timer, say = Mock(), Mock()
+    namespace = dict(state=state, controller=controller, preview=preview, timer=timer,
+                     preview_controls=Mock(), capture=Mock(), dialogs=Mock(), dialog=Mock(), say=say)
+    module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
+    exec(compile(module, '<pronunciation-admission>', 'exec'), namespace)
+    def refused(_thread):
+        raise RuntimeError('Synthetic preview thread rejection')
+    monkeypatch.setattr(subject.threading.Thread, 'start', refused)
+    namespace['pronunciation']()
+    assert timer.mock_calls == [call.Stop(), call.StartOnce(1200)]
+    assert not preview.busy and preview.cancel.is_set()
+    assert controller.pending_text == 'Unsaved reading copy'
+    preview.completed.assert_not_called()
+    preview.dispatch.assert_not_called()
+    say.assert_called_once_with('Synthetic preview thread rejection')

@@ -101,7 +101,7 @@ class SaveCoordinator:
             return False
         self.busy = True
         pending = deque(self.participants.items())
-        # Keep failures by registration identity, not just the reusable key.
+        # Failures belong to a registration, not a reusable document key.
         saved, failures = [], {}
         stopped = False
         waiting = False
@@ -124,8 +124,6 @@ class SaveCoordinator:
                     failures[(key, participant)] = (participant.label, 'newer or unsaved edits are retained')
             observers, self._completion_observers = self._completion_observers, []
             self.busy = False
-            # A late stop cannot undo already confirmed durable writes.
-            # Keep cancellation when work remains or no write was confirmed.
             summary = SaveSummary(tuple(saved), tuple(failures.values()),
                                   stopped and (bool(failures) or not saved))
             try:
@@ -135,7 +133,7 @@ class SaveCoordinator:
                     observer(summary)
             # A late reply belongs to its original registration, not a new
             # document that happens to reuse the same key. Focus only a live
-            # failed registration after both completion and close observers.
+            # failed registration, rechecking after the completion callback.
             for key, participant in failures:
                 if participant is None or self.participants.get(key) is not participant:
                     continue

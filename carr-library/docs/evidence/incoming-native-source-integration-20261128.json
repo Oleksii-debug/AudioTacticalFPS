@@ -1,0 +1,3121 @@
+{
+  "schema": "carr.incoming-native-source-integration.v1",
+  "status": "READY_FOR_COMPOSITION_NOT_EXECUTED",
+  "base": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Current reader, general native UI, search, catalog/citation, extraction/conversion owners; shared application and other domains are composed separately.",
+  "decisions": [
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "base_blob": "1992a6d6e3d8bb319456e6a18f1231c8e9773be4",
+      "ours_blob": "b142011dac4414d794c90ac6707b5c23b233b09b",
+      "incoming_blob": "68f5da607f059542ac020edc9cc6037491f10728",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Current probe already keeps canonical strict root, exact UTF-8 payload equality, and diagnostic receipts; incoming removes those guards and replaces exact HTML equality with substring checks.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+      "base_blob": null,
+      "ours_blob": "77a34d7b94386f6c262a917a648442adaaf94e41",
+      "incoming_blob": "77a34d7b94386f6c262a917a648442adaaf94e41",
+      "decision": "retain_exact_shared_native_probe",
+      "basis": "Exact current/incoming Git blob; runtime results remain source-bound.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+      "base_blob": null,
+      "ours_blob": "84058ab564e8283c438f64901fbd30c2d47a2a4d",
+      "incoming_blob": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Incoming only removes exact check_names from the receipt; retain complete named population.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "base_blob": null,
+      "ours_blob": "a557792065076a34e3d05fc506525ed195a8d4fe",
+      "incoming_blob": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e",
+      "decision": "compose_incoming_live_recorded_playback_native_controls",
+      "reason": "Retains all old26/default and32/effect labels, authority/runtime/focus/PCM/cursor/cleanup checks; --playback-effects additionally exercises actual selected volume/pan PCM through the existing processor and composed original-time mapping. Incoming ten-button equality is rejected because the current assistant action is retained.",
+      "native_label_delta": 4,
+      "native_default_checks": 26,
+      "native_playback_effects_checks": 36,
+      "new_native_labels": [
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop releases independent playback PCM"
+      ],
+      "new_metrics": [
+        "actual_sapi_pcm.controlled_pcm_sha256",
+        "actual_sapi_pcm.controlled_frames"
+      ],
+      "active_oracle_update_required": [
+        "scripts/live_playback_acceptance_oracle.json",
+        "matching r7 native kind in scripts/v3_acceptance_oracles.json or the actual shared native oracle"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+      "base_blob": null,
+      "ours_blob": "e3ddad8e489e807baccd36e3adbe1f4e7d585b8f",
+      "incoming_blob": "3346863a11b1a2e0ebcef187021067892992fe44",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Keep actual selected FFmpeg pins,12 installed origins, before/after binding,180-second watchdog and cleanup-before-final-receipt; incoming removes them without adding user-facing coverage.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "base_blob": null,
+      "ours_blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+      "incoming_blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+      "decision": "retain_exact_shared_native_probe",
+      "basis": "Exact current/incoming Git blob; runtime results remain source-bound.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "base_blob": null,
+      "ours_blob": "d8f8909ebe1e11f2fccb917e9643a47e0982fa3a",
+      "incoming_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Keep isolated installed six-module hashes, current assistant and independent playback controls, passive backup/restore and exact label/metric receipts; incoming removes these controls and assumes obsolete10-button inventory.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "473d989a3af4a2c0fc81a44a49791355f05ebd11",
+      "decision": "adopt_incoming_native_probe_on_current_editor_owner",
+      "review": "capacity bounded SOURCE GO; actual controls, source/undo/save and session cleanup APIs match composed owners",
+      "dependencies": [
+        "payload8cc TranscriptionSession re-export",
+        "payload33f cleanup re-export and closed AudioBudget normalization"
+      ],
+      "limits": "NOT_RUN; native/Spylls language quality and manual NVDA not qualified",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+      "decision": "adopt_incoming_native_probe_on_current_editor_owner",
+      "review": "capacity bounded SOURCE GO; actual controls, source/undo/save and session cleanup APIs match composed owners",
+      "dependencies": [
+        "payload8cc TranscriptionSession re-export",
+        "payload33f cleanup re-export and closed AudioBudget normalization"
+      ],
+      "limits": "NOT_RUN; native/Spylls language quality and manual NVDA not qualified",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "base_blob": null,
+      "ours_blob": "c395b238c2ebc8aac7d98aa94a7028bb4b479439",
+      "incoming_blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Retain current installed-only owner, explicit same-item semantic Save identity and library-relative keymap backup path. Incoming optional source override is not needed by the current installed gate; all eight shortcuts/real Save/conflict/backup controls already remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/read_views.py",
+      "base_blob": "84b9a28698f3b65f69c880fc3a10de11cdb3c864",
+      "ours_blob": "741de693f305998afc7180b399bd5bf4c52d5ec6",
+      "incoming_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "decision": "combine_shared_selection_with_current_seek",
+      "adopted": [
+        "_selection shared authorization/filter API"
+      ],
+      "retained": [
+        "parameterized explicit after/edition identity predicates",
+        "existing indexed browse ordering, limits and metadata semantics"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+      "base_blob": "8fea042e38c4d4de9f7cb1f0a8d085f6a44ccaba",
+      "ours_blob": "912ae43318a5268cf9eb922ac511e235b5302ef3",
+      "incoming_blob": "912ae43318a5268cf9eb922ac511e235b5302ef3",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/csl.py",
+      "base_blob": "2c193f6c8778ea82d0bae76c4859e0f635598a08",
+      "ours_blob": "7145d04ef689a5b5d12955ceb1482c29c0d14de6",
+      "incoming_blob": "7145d04ef689a5b5d12955ceb1482c29c0d14de6",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/documents.py",
+      "base_blob": null,
+      "ours_blob": "3e6c352e3343ee14986a61fafc3aaffe450bf4b9",
+      "incoming_blob": "2b0615c354552cac13562652450f97612e86a2b2",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain Word CustomXML datastore properties, namespace-based retained-part discovery and shared XML serializer/validator; incoming otherwise contains the same contract.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+      "decision": "adopt_incoming_new_adapter",
+      "dependencies": [
+        "ingest/source_profiles.py",
+        "ingest/worker.py::isolated_render_file_fingerprint",
+        "application.py::_loaders"
+      ],
+      "retained": [
+        "exact sealed extraction and independent reviewed page identity",
+        "no parser/OCR agreement as approval"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+      "base_blob": "3bfbcbf14544c81bc17942183726c5c5f17f506c",
+      "ours_blob": "a5a33b1bdac9d01906e9a5ae5c6777b0d9da4394",
+      "incoming_blob": "661780d08b3cdf42e5f18ebe96f1197971566c4e",
+      "decision": "share_exact_raster_algorithm",
+      "adopted": [
+        "caller-held render_document_fingerprint for explicit large PDF"
+      ],
+      "retained": [
+        "current FileAsset acceptance and held context",
+        "all existing review identity/hash/reviewer gates"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/regeneration.py",
+      "base_blob": null,
+      "ours_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+      "incoming_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+      "base_blob": null,
+      "ours_blob": "fcceb3c45ec557bbb0e2bee415cd5440ca6cc775",
+      "incoming_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+      "decision": "adopt_incoming_hunks",
+      "adopted": [
+        "Bind cache to exact canonical profile configuration",
+        "Document the explicitly admitted large-profile bound"
+      ],
+      "dependencies": [
+        "ingest/streamed_text.py",
+        "ingest/source_profiles.py"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/__init__.py",
+      "base_blob": "1a8682019ba188a87b68f3b695231320ce7e32dd",
+      "ours_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+      "incoming_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "base_blob": null,
+      "ours_blob": "ece6a5c6c0cc05c380a47ae1be73e54bf629e226",
+      "incoming_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd",
+      "decision": "retain_qualified_current_owner",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "decision": "do_not_activate_parallel_generic_owner",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/capabilities.py",
+      "base_blob": null,
+      "ours_blob": "feaaa60cf6e6507619cb1c5857d3b44cf1a243da",
+      "incoming_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+      "decision": "retain_qualified_current_owner",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/formats.py",
+      "base_blob": "2f9a872ea655c7fdadc386ff9fd2a5d66166cf65",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/models.py",
+      "base_blob": "8b1a6611082e157f8b864ee004310ad89b473e60",
+      "ours_blob": "c65bafb0b229ed840697ce5228eafcdf6c2a93d3",
+      "incoming_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain explicit TXT codec and typed email-subject metadata; incoming would delete them.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/office.py",
+      "base_blob": null,
+      "ours_blob": "dcbcac43c08ecab48567427f2d3ea8816ad8a51f",
+      "incoming_blob": "20401b2193818a4e86ab4e859cab628ed0cdcfa0",
+      "decision": "retain_qualified_current_owner",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "retained_guards": [
+        "console soffice.com only on Windows",
+        "bounded short private stage/relative argv",
+        "transient disappearance with root identity refusal",
+        "PYTHONDONTWRITEBYTECODE",
+        "current process and runtime leases"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "base_blob": "63c754ef00bb1cd5e0dd56077078e5e1408d623c",
+      "ours_blob": "3f283ab3f26430156c1253252d556e6bde6999ac",
+      "incoming_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+      "decision": "merge_parent_held_inputs_into_qualified_current_service",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "retained_guards": [
+        "explicit TXT codecs and email subject provenance",
+        "current no-clobber publisher",
+        "Office disk/resource split",
+        "selected runtime integrity and complete reports"
+      ],
+      "execution": "NOT_RUN",
+      "adopted_contract": "Existing qualified runtime and private source readers stay held across the existing outer worker. No new converter/process/resource owner; all current TXT/email/Office/publication behavior retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "base_blob": "db0ef1a4e617f2001e2f78e0d073bb1b15f1baf1",
+      "ours_blob": "e12850d3c0d66fe2c2bd11a6a527210b51091aef",
+      "incoming_blob": "f095f56ad5352730a81471235362f1fcd3d535b8",
+      "decision": "retain_qualified_current_owner",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "retained_guards": [
+        "strict decoded plain-text type screening",
+        "text encoding provenance",
+        "MIME metadata",
+        "current per-format and selected-tool admission"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "base_blob": "2b198b0c24414d483c054f2f21c9dd5ebb81b649",
+      "ours_blob": "21fd297a9554ab70bac71cc22a86491183a0307e",
+      "incoming_blob": "a09bc00a438e14ee631978498884961e8e396f00",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain strict exact LibreOffice inert disabled print-region grammar and warning; generic hidden/active-body refusal remains.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_manager.py",
+      "base_blob": "4cdc67ffb0436e5fd9dd6304b76bfd375ae509ee",
+      "ours_blob": "55c8c158c898a948e4930e11ec33359f0f8eec01",
+      "incoming_blob": "55c8c158c898a948e4930e11ec33359f0f8eec01",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "base_blob": "09694edd4654025344e179276eaba8b8cb5c64af",
+      "ours_blob": "6ec75fa30d04303da85ffff37d56fa8c29aaf191",
+      "incoming_blob": "15233ebe533b6a7d25c4b9e0bb7d0dc38e17a43b",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Difference is import positioning only; keep current owner bytes.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_model_catalog.py",
+      "base_blob": "9cf184d758c2185aa31eb91d38ae1ab073191b20",
+      "ours_blob": "2e50c806140e0ee13b00091709497d31cbc99778",
+      "incoming_blob": "2e50c806140e0ee13b00091709497d31cbc99778",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_model_store.py",
+      "base_blob": "971c58ea5ed36ed2c57cb7840d19e64144f85854",
+      "ours_blob": "a77d6d5e3042c0f2ddd2b7b5b8831dc6d5e8a79d",
+      "incoming_blob": "a77d6d5e3042c0f2ddd2b7b5b8831dc6d5e8a79d",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "base_blob": "b94e0ae3d70f1221d3f46ca264c20faa2aaadc32",
+      "ours_blob": "3ae514b057dfd1ddf080cfda98b429692a8cbdb6",
+      "incoming_blob": "3ae514b057dfd1ddf080cfda98b429692a8cbdb6",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_process.py",
+      "base_blob": "87047f288f626ec161be979043aac431167fb890",
+      "ours_blob": "feeab7290f06927bbdf9021eff93ebb5ecd0b2c8",
+      "incoming_blob": "2a66ff43f7a307eee9b2854bc4490697df373270",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain explicit refusal when verified model-pack staging requests another tessdata directory.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+      "base_blob": "6612ca069be280f6d64f3a77633bdc9434da3c4f",
+      "ours_blob": "511e571ea2cecdba3882769be6364f2055f14f42",
+      "incoming_blob": "511e571ea2cecdba3882769be6364f2055f14f42",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "base_blob": "b57a0c5754045e8a78a025ee7916c83c38bff772",
+      "ours_blob": "b4b7876061e665457cb28a004ac7bebe69693356",
+      "incoming_blob": "59898013025d896862dbb14e3931ad88500a9014",
+      "decision": "factor_shared_held_document_body",
+      "retained": [
+        "FileAsset snapshot/original_stream/pdf_document ownership and cancelled API",
+        "all original extraction/config/visibility/OCR/error semantics",
+        "ordinary and explicit PDF maximum 1000 pages"
+      ],
+      "adopted": [
+        "incoming _extract_page_document API for FilePdfIngest; body exactly matches incoming and normalized current algorithm"
+      ],
+      "dependencies": [
+        "payload FilePdfIngest exact page/count/profile admission"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "base_blob": "1a09f372be59f0921c98c641c884cc7463288179",
+      "ours_blob": "0d9d9263ac6fc010f03c07a3db882fdfcbfaca8b",
+      "incoming_blob": "a1a9fd9b2c9ae0c61810f11aa5240d2e9c7e8450",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain streaming_pdf source identity in current runtime hash closure.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "base_blob": null,
+      "ours_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "incoming_blob": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "decision": "retain_identical_incoming_and_current_dependency",
+      "reason": "Exact shared blob3f18a718 retains current Windows stream ChangeTime query through the already-held descriptor; no path reopen, no extra process owner. Source-launch uses it for same-size/mtime write freshness.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/appearance.py",
+      "base_blob": null,
+      "ours_blob": "96e32996b76239281a7b7afa3d4220d667e6f8e3",
+      "incoming_blob": "96e32996b76239281a7b7afa3d4220d667e6f8e3",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "59ae04ed5efcb74542645ffcded2ea9aaddcaa92",
+      "decision": "adopt_incoming_exact",
+      "adopted": [
+        "bounded ordered ReadingDesk capture and fresh source/metadata revalidation",
+        "non-authorizing typed origin fragments for book/translation adapters"
+      ],
+      "retained": "one current ReadingDesk owner; no reader/store/runtime duplication",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ebook.py",
+      "base_blob": "014a056ddaaa2a671d09b169d3b6ea7f6ee59634",
+      "ours_blob": "2f6b6ee6003c30ef29e70fe22b93c8a7726fe7b4",
+      "incoming_blob": "014a056ddaaa2a671d09b169d3b6ea7f6ee59634",
+      "decision": "retain_current_guarded_owner_contract",
+      "reason": "Incoming removes current bounded EPUB continuation and exact scoped metadata snapshot/cursor checks; retain the current reader and its protected pagination cases.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "base_blob": null,
+      "ours_blob": "2d48622e5b60e1c570ab1c6ade0248c23ba0dc64",
+      "incoming_blob": "1bc88f5a9f821df8e749a75559757a0701d435fb",
+      "decision": "add_large_ordinal_and_inert_session_inventory",
+      "adopted": [
+        "MAX_SOURCE_ORDINAL65536 separate from MAX_POSITIONS10000",
+        "bounded typed session_paths/snapshot/guard functions for backup"
+      ],
+      "retained": [
+        "LegacySession exact metadata validation at saved revision",
+        "richer historical voice/rate/volume/cursor description",
+        "all provenance/mapping/history/source protections"
+      ],
+      "dependencies": [
+        "capacity backup session owner integration"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "base_blob": null,
+      "ours_blob": "ff77245356baa5e9a69f86b1c6ff9ed81999b67f",
+      "incoming_blob": "d46def0c23c50b2e3b1db9163b8d070b5cb0fe7d",
+      "decision": "merge_independent_controlled_pcm_with_existing_speech_authority",
+      "adopted": [
+        "incoming optional PlaybackControls/AudioBudget and controlled PCM owner",
+        "sticky invalid PCM and acknowledgement only after full cleanup",
+        "current original-utterance coordinates for added controlled PCM"
+      ],
+      "retained": [
+        "SpeechOperation trust admission and whole-book request owner",
+        "SpeechSettings punctuation and schema2 compatibility",
+        "sapi5-32 selected voice resolution",
+        "existing PlaybackRuntime pinned tempo/pitch API and synthesis metrics",
+        "captured PlaybackRuntime remains pinned during added independent PCM processing"
+      ],
+      "dependencies": [
+        "payload capture_types compatibility to current process owner",
+        "current playback_processing API"
+      ],
+      "time_mapping": "Composes measured original-synthesis→current primary-tempo→optional recorded-PCM endpoints. Any selected time stretch is labelled estimated; volume/pan alone retain sample-frame mapping. No word-alignment claim.",
+      "added_regressions": "Five real selected-FFmpeg primary/secondary playback combinations, including volume-only identity.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/media_overlay.py",
+      "base_blob": null,
+      "ours_blob": "0c6cf2444b599f00209f2e906e5d9d9eb7f1f075",
+      "incoming_blob": "6c280a9022a5f00bc1a58b2934c5602b3fd9afe8",
+      "decision": "retain_current_guarded_media_overlay",
+      "retained": [
+        "typed current CaptureBudget supported by merged playback_processing",
+        "current source-root/broker/process/cleanup guards",
+        "held stream plus native change-time validation",
+        "existing controlled playback APIs already present"
+      ],
+      "incoming_removed": "current isolation, no-clobber, process and native-stream safeguards",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "base_blob": null,
+      "ours_blob": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "incoming_blob": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "base_blob": null,
+      "ours_blob": "24848da175fff5d5cd260ecacf9854ed807e79b2",
+      "incoming_blob": "e9dcd5f7eb06120ca24e543133983980b1ded9ae",
+      "decision": "retain_current_preparation_history",
+      "retained": [
+        "NarrationProject v5 typed PreparationRecord",
+        "apply_preparation one explicit preview-to-revision binding",
+        "undo/redo and immutable original",
+        "incoming ordinary edit API already supported"
+      ],
+      "incoming_removed": "typed prepared derivative history and provenance; not adopted",
+      "execution": "NOT_RUN",
+      "automatic_merge_review": {
+        "blob": "e05724a821f40161a01341bc5084f6ebe3dfb4a6",
+        "decision": "do not add duplicate optional_present import; current already imports it",
+        "legitimate_behavior_lost": false
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/pacing.py",
+      "base_blob": null,
+      "ours_blob": "4a23ebe6d3a3bd70a502ff9fadbf98e02e47d8f9",
+      "incoming_blob": "4a23ebe6d3a3bd70a502ff9fadbf98e02e47d8f9",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+      "base_blob": null,
+      "ours_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+      "incoming_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/publication_state.py",
+      "base_blob": null,
+      "ours_blob": "4007b54c02c3dcfe08b8b7580b4da638b12c6f3e",
+      "incoming_blob": "4007b54c02c3dcfe08b8b7580b4da638b12c6f3e",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "base_blob": "0acd7f25fb17de24b434741ff3b7cf2c634a4c8a",
+      "ours_blob": "0acd7f25fb17de24b434741ff3b7cf2c634a4c8a",
+      "incoming_blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+      "decision": "adopt_incoming_exact",
+      "retained": "Our file was byte-identical to base; incoming additive behavior is selected.",
+      "dependencies": [
+        "ingest/source_profiles.py"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "base_blob": "1ffa53da163b74e06bf2fcf7f705fbfc479a5ca5",
+      "ours_blob": "45264b0e8367a8cd36c0fc5bee0bf6562e26c749",
+      "incoming_blob": "45264b0e8367a8cd36c0fc5bee0bf6562e26c749",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/source_file.py",
+      "base_blob": "1aa43a4360f3284b9c0abf13dd08d1a0a4c448ac",
+      "ours_blob": "1483c4ddbb6fde1446639c2e786da2fc86df61ad",
+      "incoming_blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1",
+      "decision": "merge_worker_native_handoff_into_current_file_owner",
+      "adopted": [
+        "incoming bounded resource admission for explicit profiled originals",
+        "held original/view readers through event-thread native handoff",
+        "current selection and catalog recheck after queue wait",
+        "streamed profiled source staging/no-replace publication"
+      ],
+      "retained": [
+        "ordinary FileAsset snapshot/copy path and cancellation",
+        "owned-inode-only failure cleanup; foreign replacements preserved",
+        "unlinked regular files and exact byte hashes",
+        "active-content external launch refusal"
+      ],
+      "corrected_during_merge": [
+        "profiled staged copy uses actual source suffix, including PDF",
+        "new stream stage cleanup uses current owned inode predicate"
+      ],
+      "dependencies": [
+        "root _selected(cancelled=...) and desktop source_launch dispatcher",
+        "payload catalog_profile and RetainedAssets support new profiles",
+        "capacity ResourceBroker current API"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "dc3606898c399b433b4064570186118920c94262",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "current NarrationController",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "f316130ff462e041ee3c570d7317ee4a71dad247",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "payload capture_process/capture_types aliases current process and cleanup owners",
+        "capacity/root optional pinned code-only Spylls packaging",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "payload capture_process/capture_types aliases current process and cleanup owners",
+        "capacity/root optional pinned code-only Spylls packaging",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "acbf7fd69c4ca2ba0e63b48bf774607d92338f6a",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "payload capture_process/capture_types aliases current process and cleanup owners",
+        "capacity/root optional pinned code-only Spylls packaging",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "base_blob": "c4608af444fbdb7a1b5c6feb32be82e8b19f3af5",
+      "ours_blob": "6ded800099f0a02574c5d45bd1f73265ca6ca409",
+      "incoming_blob": "f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain require_absent destination capture and fsynced prepared callback for existing durable publication owner; all incoming export guards already represented.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/topic_tree.py",
+      "base_blob": "a0e9fd2837eb31b8c9aa5a97ff1b9c01184586b2",
+      "ours_blob": "f3ae5e7189a5512d22d89ed916441a2d18b85c00",
+      "incoming_blob": "a0e9fd2837eb31b8c9aa5a97ff1b9c01184586b2",
+      "decision": "retain_current_guarded_owner_contract",
+      "reason": "Incoming removes the optional strict topic result limit required by current bounded assistant/tool consumers; retain it while default listing behavior remains compatible.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated_pages.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "64f2f5161bf9989eb5829d677ca2e6e713ee1696",
+      "decision": "retain_current_coherent_paged_owner",
+      "retained": [
+        "current PageHistory Previous/Next and bounded cursor history",
+        "source selection invalidation and fresh currentpage handle authority",
+        "current page/federation schemas"
+      ],
+      "incoming_mapped_to": "incoming numeric budgets implemented in current search.pagination and search.federated; alternate owner/cursor not activated",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "base_blob": "4f97c0bfc61156b090f40306f8590c4da9992cec",
+      "ours_blob": "301e096f4405070d63966b37ccf7e45f9e7a6fe4",
+      "incoming_blob": "b14abd43234a56e081d4e7d33e7dcf1a24de9a3e",
+      "decision": "merge_explicit_federated_budgets_into_current_owner",
+      "adopted": [
+        "strict library_budget1..20, default20",
+        "same normalized page/character policy as local owner"
+      ],
+      "retained": [
+        "current federated cursor/session/source action authority",
+        "current PageHistory and order",
+        "full selectedscope fingerprint",
+        "60s and metadata caps"
+      ],
+      "supersedes": [
+        "incoming parallel search.federated_pages cursor owner"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "base_blob": "810a814174d0daece99aef739911b078e6709710",
+      "ours_blob": "0b87be93ecb08cfd5a1fcd182420fe3b9d8f3927",
+      "incoming_blob": "810a814174d0daece99aef739911b078e6709710",
+      "decision": "match_existing_literal_hard_page_budget",
+      "retained": [
+        "MAX_PAGES20000 and MAX_CHARS5M",
+        "strict positive unique page IDs",
+        "ordinary search defaults and results unchanged"
+      ],
+      "adopted": [
+        "explicit paged source selection may reach same existing hard page bound"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "base_blob": null,
+      "ours_blob": "2441f3f8b4895309467d6e18fbe08152af4d38c5",
+      "incoming_blob": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+      "decision": "merge_explicit_numeric_search_policy",
+      "adopted": [
+        "strict explicit numeric page budget 1..20000",
+        "optional strict character_budget override"
+      ],
+      "retained": [
+        "ordinary default100",
+        "effective full policy in cursor fingerprint",
+        "ranked source windows <=100",
+        "5M character and60s operation limits",
+        "fullsource fingerprint and fresh current-page handles"
+      ],
+      "dependencies": [
+        "root LibraryApp.search_page forwards character_budget"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "base_blob": "5a526259eb764b2f2a940d491802c4f903344487",
+      "ours_blob": "462ba4f14f8154b7545f1a75a105763eab1e070d",
+      "incoming_blob": "5a526259eb764b2f2a940d491802c4f903344487",
+      "decision": "retain_current_guarded_owner_contract",
+      "reason": "Incoming removes the current page_ids allowlist used by bounded ranked source windows; retain the active thematic handoff and fixed per-request selected-page authority.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_actions.py",
+      "base_blob": "9311eb9f272f11dbd166681b3a34aea6d75c5138",
+      "ours_blob": "25b5afbd1d4ab8ad2cea521bcb043e2da748c954",
+      "incoming_blob": "25b5afbd1d4ab8ad2cea521bcb043e2da748c954",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "base_blob": "52b328714a72fb0d650789477c28082e33dc2647",
+      "ours_blob": "c64b4abdc9fcc758e2678af576b22823346cebce",
+      "incoming_blob": "c64b4abdc9fcc758e2678af576b22823346cebce",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_tools.py",
+      "base_blob": "2c0b20c8db64083fd45b35be276a213601045dce",
+      "ours_blob": "aac69e501226314d4280ca1d74ac866a79a11614",
+      "incoming_blob": "247a966a0fd8c6ef6b2d22819c01effd60ab7bc4",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain late library/topic authorization and cancellation before accepting worker result.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "base_blob": "9d15cee9c441cd8127733e4dbec93313ed411ab8",
+      "ours_blob": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78",
+      "incoming_blob": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+      "base_blob": "f61007a75fd87111466cbeffb7b8ffe511b97bf9",
+      "ours_blob": "ceb98bc67180ce5bedcd25d60fc08c39ebc473e5",
+      "incoming_blob": "ceb98bc67180ce5bedcd25d60fc08c39ebc473e5",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/catalog_tools_dialog.py",
+      "base_blob": "2cd9743e3e279c138fb4c655b11d3e1e9e52c973",
+      "ours_blob": "b13b457570bcc62e3e44972b8661d31079361ac3",
+      "incoming_blob": "b13b457570bcc62e3e44972b8661d31079361ac3",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "base_blob": "365f9ce02fea9e05524bdeae06069a27a1c698a3",
+      "ours_blob": "3a2962103876a75412bae8a3bbd967c2e45a1fa2",
+      "incoming_blob": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain current optional Word controls and same source-bound workbench.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "base_blob": "2fe71b6b3b7c46cef384d6fddb56997b30564e08",
+      "ours_blob": "2fe71b6b3b7c46cef384d6fddb56997b30564e08",
+      "incoming_blob": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+      "decision": "adopt_incoming_exact",
+      "retained": "Our file was byte-identical to base; incoming additive behavior is selected.",
+      "dependencies": [],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "base_blob": "5140395fbc211900a8dd9289877c6de4b3a96d44",
+      "ours_blob": "1043da325fb6b7de3c7855dcf468e20f351032aa",
+      "incoming_blob": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+      "decision": "combine_guarded_current_owner",
+      "adopted": [
+        "Validate completion callback",
+        "Route synchronous worker-start failure through existing failure completion"
+      ],
+      "retained": [
+        "Latch recovery disposal before timer flush",
+        "Unbind late timer handler",
+        "Current edit/source/recovery checks"
+      ],
+      "execution": "NOT_RUN",
+      "automatic_merge_blob": "6bda4cc496f60843a12f8bd97f3ef58f54763a8a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "base_blob": "3e6a2feb8ac385ff4cb7ec0ecbbb4e86a71b52ed",
+      "ours_blob": "a05b5f7d60df8abb0d03a7bf3bdf920562f5595e",
+      "incoming_blob": "32b7c945b56968750af0468ca063d9612cba2bd8",
+      "decision": "retain_explicit_qualified_runtime_choosers",
+      "reason": "Retain the current explicitly selected qualified converter families; root approved this intentional resolution on 2026-11-28. Incoming generic Calibre is not activated. This is user-format coverage through different current owners, not API or byte equivalence.",
+      "retained_owners": {
+        "calibre": "conversion/legacy.py + legacy_runtime.py, explicitly selected exact Calibre 9.19.0 for AZW/AZW3/LIT/MOBI/PRC/TCR, including PalmDoc TEXtREAd PRC",
+        "djvu": "qualified explicitly selected DjVuLibre embedded-text path",
+        "chm": "qualified explicitly selected 7-Zip inert help extraction, complete pinned70-member public-help census"
+      },
+      "incoming_alternative_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ebook_reader.py",
+      "base_blob": "1091b6359b90f85a094537e4f96f239785f37b92",
+      "ours_blob": "d42215174b7c764cda36b6a835bb0f7e7b01c193",
+      "incoming_blob": "1091b6359b90f85a094537e4f96f239785f37b92",
+      "decision": "retain_current_guarded_owner_contract",
+      "reason": "Incoming replaces current PageHistory-backed EPUB book listing with a single aggregate list; retain authorized paged selection and current-source section verification.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/export_destination.py",
+      "base_blob": "522e5fe297b5b28ced24ae51b981abe66747c4d7",
+      "ours_blob": "14ea86babd1426902c6fd2f09982e5b04147c544",
+      "incoming_blob": "14ea86babd1426902c6fd2f09982e5b04147c544",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "base_blob": "fbb6920a4eae81d9d5fbd4140530f6066681ba4d",
+      "ours_blob": "81b8b88bba516cfbe3629ecd2bb7a6e0f2a14664",
+      "incoming_blob": "0f0599735991baae6f55eacefe075074d90df513",
+      "decision": "retain_current_coherent_paged_owner",
+      "retained": [
+        "current PageHistory Previous/Next and bounded cursor history",
+        "source selection invalidation and fresh currentpage handle authority",
+        "current page/federation schemas"
+      ],
+      "incoming_mapped_to": "incoming numeric budgets implemented in current search.pagination and search.federated; alternate owner/cursor not activated",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "base_blob": "bde66d23bebe46a05a79e27418984bc5d612011c",
+      "ours_blob": "f757c8748ef273938992a1518f327012616d5ec1",
+      "incoming_blob": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99",
+      "decision": "merge_large_source_controls_into_current_scroll_owner",
+      "adopted": [
+        "explicit LargeTextProfile/PdfProfile selection and frozen byte/deadline controls",
+        "bounded first scan page and continuation criteria5000files/20000entries/600seconds",
+        "row identity preserved only within same batch",
+        "scan control enablement and saved successor reopen"
+      ],
+      "retained": [
+        "current two-axis ScrolledPanel240x200 minimum viewport/fixedfooter",
+        "current batch-v2 cursor/review_required/next_batch_id schema",
+        "default file/folder planning current paged owner",
+        "selectedroot/workspace/cancel/worker checks",
+        "old128MiB streamedTXT action"
+      ],
+      "dependencies": [
+        "payload source_profiles and ImportBatchStore.plan_page/continue_scan",
+        "root LibraryApp forwarding"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "base_blob": "cd455654455e872ba0792f14d07c27f65be23121",
+      "ours_blob": "58912be85954a059c680783ccda66769757ec491",
+      "incoming_blob": "51fa7c75e921d623f64d3a6c304d7c270aa8af0e",
+      "decision": "combine_guarded_keyboard_migration",
+      "adopted": [
+        "guarded canonical shortcuts migration",
+        "source_guard forwarding through apply_overrides"
+      ],
+      "retained": [
+        "fallback_unassigned class/global API",
+        "transactional rollback and existing semantic menu IDs",
+        "deferred closing-window guards",
+        "current KeymapStore CAS"
+      ],
+      "dependencies": [
+        "legacy_ui_preferences.py",
+        "keyboard_preferences.py::save(source_guard=...)"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "base_blob": "ba8a105cad8b021bd35625e005ffc01b1e8c578e",
+      "ours_blob": "69429f88081aa5195db6d517727ef188e6431d15",
+      "incoming_blob": "69429f88081aa5195db6d517727ef188e6431d15",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_assistant.py",
+      "base_blob": "c8e9e0ca148d929ead1b44f7cef17efbb76f6568",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "base_blob": null,
+      "ours_blob": "532cdf9c943d344be323916cd74da39508e50a2a",
+      "incoming_blob": "8e48c857eff3a02c5064199dcfc2a94e7d05308a",
+      "decision": "merge_additional_playback_controls_into_current_live_reader",
+      "adopted": [
+        "explicit additional gain/balance and bounded PCM criteria",
+        "play controlled PCM, source-coordinate seek and mapping notice",
+        "paused resume rechecks current owner and prepared PCM"
+      ],
+      "retained": [
+        "current punctuation and assistant controls/error reporting",
+        "trust_controller and SpeechOperation request admission",
+        "verified tempo/pitch availability and captured runtime",
+        "same event worker/progress/player/cleanup owners",
+        "whole-book request freezes all selected controls"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+      "base_blob": null,
+      "ours_blob": "d20cdc0cbd0cbaf9aeac013128f418174dc6ae1c",
+      "incoming_blob": "1dbd559a88c5a2873a6d00a8500ae6c5c05b52b8",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain current root inode/trust identity and actual worker operation_context/admission.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "base_blob": null,
+      "ours_blob": "da98eddc262c4fff582d742fc66a05b2985883d0",
+      "incoming_blob": "740bcb5c69e1f02d893fa52a363aadde6a1746e0",
+      "decision": "add_reviewed_spelling_and_finite_speech_forms",
+      "adopted": [
+        "incoming explicit review/apply/undo forms using current controller/executor",
+        "independent selected dictionary scope and finite language normalization"
+      ],
+      "retained": [
+        "existing PreparationRecord and apply_preparation UI",
+        "existing pronunciation preview worker and cancel owner",
+        "SaveCoordinator/draft/undo/appearance/pace and named controls",
+        "all existing callback indices and keys"
+      ],
+      "dependencies": [
+        "new reader.spellcheck/speech_normalization",
+        "new ui.spellcheck_dialog/speech_preparation"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "base_blob": null,
+      "ours_blob": "4252f9c353418f701bbc949cfdf9c583dcec0fdb",
+      "incoming_blob": "4252f9c353418f701bbc949cfdf9c583dcec0fdb",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_model_manager.py",
+      "base_blob": "8ef8d43aeddc1d65b745dc58cc8a2d1fcde80463",
+      "ours_blob": "d87272c912134074be2254b0fe34a9dd000783af",
+      "incoming_blob": "d87272c912134074be2254b0fe34a9dd000783af",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "base_blob": "c172e351ea910fddf9aebd99dc7c7cbf8a202738",
+      "ours_blob": "23872c178f45f6e8f5ba6d62dc3e1b0ae2bdc1ec",
+      "incoming_blob": "23872c178f45f6e8f5ba6d62dc3e1b0ae2bdc1ec",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_selection.py",
+      "base_blob": "d1eaabefb1ea68d7c1bb4c0211e168241fcd8858",
+      "ours_blob": "4b284b6991779e7a234926d65db036f78387de5d",
+      "incoming_blob": "4b284b6991779e7a234926d65db036f78387de5d",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/paced_reading.py",
+      "base_blob": null,
+      "ours_blob": "b5dc026cf03d068cf0028d110a10393a5f1de59e",
+      "incoming_blob": "b5dc026cf03d068cf0028d110a10393a5f1de59e",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "base_blob": null,
+      "ours_blob": "348cc35dd963e99d01659dc89a85bea1e95e299f",
+      "incoming_blob": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain existing Edit routing and current evidence draft recovery with semantic IDs.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "base_blob": null,
+      "ours_blob": "f2052f1fdfdfed44cf60d68a9a48ecc5922883b6",
+      "incoming_blob": "f2052f1fdfdfed44cf60d68a9a48ecc5922883b6",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "base_blob": "c15a3930c781743a307302b23fcddc99a616bb8e",
+      "ours_blob": "19a0d6fc34a32de00a77e6bf20f98f84250207be",
+      "incoming_blob": "b5781ed4613f0bf2de84c9db40c05c4ade9d5531",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Retain explicit current library trust_controller propagation.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_import.py",
+      "base_blob": null,
+      "ours_blob": "6c095787b5bc3cb2dcd739698e2392ac6da0fd11",
+      "incoming_blob": "192bbb2332a3f29cad86e0528a84b2678ce177cb",
+      "decision": "add_retained_session_discoverability",
+      "adopted": [
+        "incoming bounded locked session inventory and duplicate digest suppression",
+        "source-specific original path for selected retained session"
+      ],
+      "retained": [
+        "current expanded menu caption and keyboard registry",
+        "explicit historical session voice/rate/cursor wording",
+        "current selectedscope/aftermodal/sourceguard owners"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "base_blob": "20348348fadaba3a941031d2508c542e46a29fb9",
+      "ours_blob": "b678c3cd0b001b05a309d3b1e82e024967d1ee64",
+      "incoming_blob": "b678c3cd0b001b05a309d3b1e82e024967d1ee64",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_actions.py",
+      "base_blob": "813bdce720e5fde6570fc867f268b49ea5dfdde0",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "base_blob": "c109f48ccb561b25fc9f348dacc4688f734f2e6b",
+      "ours_blob": "92aab94e53df97d5aeabe62538ddebc71cfee09d",
+      "incoming_blob": "b255b86315f78c17dce26928424b8fea63c18587",
+      "decision": "retain_current_semantic_superset",
+      "reason": "Executable source equal; incoming delta changes comments only. Retain current exact registration/late cancellation logic.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_paging.py",
+      "base_blob": null,
+      "ours_blob": "f16b026c0ec71405e4f20e56a311bfd05a65df0d",
+      "incoming_blob": "f680e9185683e2bde85d7b89168d9a1b8be82858",
+      "decision": "retain_current_coherent_paged_owner",
+      "retained": [
+        "current PageHistory Previous/Next and bounded cursor history",
+        "source selection invalidation and fresh currentpage handle authority",
+        "current page/federation schemas"
+      ],
+      "incoming_mapped_to": "incoming numeric budgets implemented in current search.pagination and search.federated; alternate owner/cursor not activated",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/source_launch.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "97a8306412a39a67a52da671642c53e582811b8a",
+      "decision": "adopt_incoming_exact",
+      "retained": "one existing executor and event-thread handoff, no second process owner",
+      "adopted": "late queued callback expiration plus started-action settlement",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_dialog.py",
+      "base_blob": "41cbc65c773dcc51fee864295ec56906b1c4f50a",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "fcdca4662d1d4d0802d450a15e81ccb0f1543bf0",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "current NarrationController",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "6eb5d915682562fa2b16cfd300266aef2db66418",
+      "decision": "adopt_incoming_exact",
+      "integration_scope": "new explicit finite normalization or local spelling workflow; current narration controller owns all edits/undo/draft state",
+      "dependencies": [
+        "payload capture_process/capture_types aliases current process and cleanup owners",
+        "capacity/root optional pinned code-only Spylls packaging",
+        "payload TranscriptionSession current worker API"
+      ],
+      "review": "imports, public data/owner interfaces and lifecycle checked; whole new implementation inherited exactly from pinned incoming source; no runtime transfer",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog.py",
+      "base_blob": "418da4c9bf29098ebfc7fae933c43582beb7b953",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_cleanup.py",
+      "base_blob": "2f071d9d2762ef15f5f8ee3da2fcf25de165b15a",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/catalog/test_application_metadata_integrity.py",
+      "base_blob": "a745e7924ebf241b8529fc6494a253e5c2ce0513",
+      "ours_blob": "3a7fc211a96eaac4b7fa675f4e90e432b0f1536e",
+      "incoming_blob": "3a7fc211a96eaac4b7fa675f4e90e432b0f1536e",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_bibliography_workbench.py",
+      "base_blob": "2ddcfae919713b5bca0a39807cf0817b4abdd6a2",
+      "ours_blob": "6b44a472ed08bcfbf4d78db30d4035d7466c8d7d",
+      "incoming_blob": "6b44a472ed08bcfbf4d78db30d4035d7466c8d7d",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_csl_contexts.py",
+      "base_blob": null,
+      "ours_blob": "b5eaadb910034d91a437602781f8b9bf29ea528a",
+      "incoming_blob": "b5eaadb910034d91a437602781f8b9bf29ea528a",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_csl.py",
+      "base_blob": "aa228ad6b203506fdd1b970496f8ca6e192e4b63",
+      "ours_blob": "aa228ad6b203506fdd1b970496f8ca6e192e4b63",
+      "incoming_blob": "eab5b324ba623021a7fb20cb47fc22a85164d490",
+      "decision": "adopt_incoming_explicit_vendor_metadata_encoding",
+      "reason": "Only two text reads select UTF-8 explicitly; complete existing processor/version/resource/license assertions remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_documents.py",
+      "base_blob": null,
+      "ours_blob": "b996126bd92d7989b699f52d7064eada894b0294",
+      "incoming_blob": "b996126bd92d7989b699f52d7064eada894b0294",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_regeneration.py",
+      "base_blob": null,
+      "ours_blob": "0f6ae4698c4d908c9d24e07c68611c2c41ee10f4",
+      "incoming_blob": "0f6ae4698c4d908c9d24e07c68611c2c41ee10f4",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/citations/test_streamed_text_attestation.py",
+      "base_blob": null,
+      "ours_blob": "d044f474054fb39d0e1db074c317631dcaafde27",
+      "incoming_blob": "d044f474054fb39d0e1db074c317631dcaafde27",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/fixtures/ordered_slides.pptx",
+      "base_blob": "58b0d7cce78a50883ed4bcf1e73cbbcc40675d44",
+      "ours_blob": "58b0d7cce78a50883ed4bcf1e73cbbcc40675d44",
+      "incoming_blob": null,
+      "decision": "retain_current_bounded_native_fixture",
+      "reason": "Current Office/native conversion fixture remains selected by guarded current qualification. Incoming deletion supplies no replacement; preserve exact existing PPTX bytes.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "1ac7e029d2ff14817641a8922891bb29ed71facb",
+      "decision": "adapt_incoming_real_process_owner_regressions_to_qualified_adapter",
+      "new_cases": 11,
+      "retained_functions": 3,
+      "reason": "Current legacy._run inherits the same outer process family; only adapter import and required output/stage budget keywords differ. All completed-leader/diagnostic-cap/deadline child assertions and eight procfs-observation cases remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "decision": "adapt_incoming_boundaries_to_existing_qualified_owner",
+      "new_functions": 18,
+      "reason": "Retains explicit/no-implicit selection, inventory/hash/identity, invalid headers/output, source lineage, no-clobber, held reader mutation, environment/process/deadline/stage budgets and PalmDoc PRC behavior. Six Calibre families use the fixed9.19.0 wrapper; CHM/DjVu retain current dedicated native/header populations.",
+      "redistributed_contracts": [
+        {
+          "incoming": "test_actual_upstream_entrypoint_version_names_are_accepted",
+          "current": "tests/conversion/test_legacy_adapters.py::test_fixed_calibre_wrapper_enforces_private_io_and_no_network_or_programs[version_previous,version_newer,allowed_output]",
+          "difference": "The qualified wrapper checks the exact imported9.19.0 version; generic converter version-output acceptance is intentionally not activated."
+        },
+        {
+          "incoming": "test_fixed_plain_text_arguments_and_source_lineage_for_every_enabled_family[.chm,.djvu]",
+          "current": "existing test_legacy_adapters CHM member-lineage and test_legacy_adapters_native dedicated DjVu/CHM functions",
+          "difference": "Distinct qualified tools and source locators, no generic Calibre routing."
+        }
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion_ui.py",
+      "base_blob": null,
+      "ours_blob": "dd850846b6cf5798eee09b9c2441a0933eed721e",
+      "incoming_blob": "96d5ff5aa80573c69845975e1ea7a915cfb8c41f",
+      "decision": "adapt_incoming_explicit_picker_cases_to_separate_qualified_tools",
+      "new_cases": 6,
+      "incoming_new_cases": 3,
+      "reason": "Preserve cancel/no-job, exact service/broker propagation and ordinary TXT no-native-selection; exercise Calibre AZW3/PRC, DjVuLibre and 7-Zip separately.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion.py",
+      "base_blob": "e8cae855b1d64bc85fe06b945f840976f07c67a3",
+      "ours_blob": "24d6d8e1009d2fcd3eff729c36d721ef88ba783c",
+      "incoming_blob": "ba877b3a6b8cf5e67a57a09d83b2c6a2e84b9fac",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 1,
+        "removed": 1
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_native.py",
+      "base_blob": null,
+      "ours_blob": "c3e94b4878bb827059babf1739e3b5b2c35c8fb9",
+      "incoming_blob": "90d2b0b70e9ac74b600c47c6900efc1de6825684",
+      "decision": "retain_current_guarded_owner_fixture",
+      "reason": "Incoming removes fixed no-bytecode environment and actual parent-held-stage cancellation control. Preserve current real process ownership and original assertions.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_selection.py",
+      "base_blob": null,
+      "ours_blob": "2deaaba308ceccf28ccb6652055cf0d6523ed3a4",
+      "incoming_blob": "9ce6ac8f01821fe315f39c4a99d3cc80f89e1812",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 1,
+        "removed": 69
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters_native.py",
+      "base_blob": null,
+      "ours_blob": "7a36325add9bcf8c5bd29258846b83f33037ce4b",
+      "incoming_blob": "7a36325add9bcf8c5bd29258846b83f33037ce4b",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "base_blob": null,
+      "ours_blob": "e37fe9806c9b179a4332c845be01b36c397768e4",
+      "incoming_blob": "0d07412d22bc535a2e3348045e9d023969a14a2b",
+      "decision": "retain_case_identity_strengthen_qualified_selection_assertion",
+      "new_cases": 0,
+      "reason": "Current qualified MOBI selection now requires the exact explicit-selection state; incoming stricter behavior asserted under retained test identity.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_source_file.py",
+      "base_blob": "e8515978aaac2c423bc736d32f19478a6ee08508",
+      "ours_blob": "e8515978aaac2c423bc736d32f19478a6ee08508",
+      "incoming_blob": "102fabc29155d05800f95d305570dcb766aed601",
+      "decision": "merge_retained_existing_regressions",
+      "old_assertions": "all retained",
+      "delta": "same cancellation seam accepts keyword args",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_document_formats_xml.py",
+      "base_blob": "667cf97b6dcacc293b7b5145d2cf0a4142e32213",
+      "ours_blob": "c7328eb9c810e179bd6b9fa9759d1a48fd2767ae",
+      "incoming_blob": "c7328eb9c810e179bd6b9fa9759d1a48fd2767ae",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_language_manager.py",
+      "base_blob": "f9b0c33fa900323ebb5d1eac3402ecdfb59903ad",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_model_pack_manifest_identity.py",
+      "base_blob": "de554992d571b7a9819187b187c2b7d7d3b38cc4",
+      "ours_blob": "8b0e6495fd066ce23262365753d7ac529cd9b376",
+      "incoming_blob": null,
+      "decision": "retain_current_manifest_authority_regressions",
+      "reason": "Four actual current cases retain approved manifest/source binding, duplicate-key/non-finite refusal and oversized-manifest rejection. Incoming removes the module without replacement; current guarded installer remains the owner.",
+      "authored_cases": 4,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "base_blob": "03aa8c0cbb2602c85389a74aac09f5573e8474cb",
+      "ours_blob": "42afbd950d5ba03fd5807c86f857e697a725bc51",
+      "incoming_blob": "316cc12b14dc268e77bf4e71e3504b7a98ff42f9",
+      "decision": "adopt_automatic_current_plus_incoming_no_bytecode_controls",
+      "automatic_merge_blob": "8ee3727c5a5fb76e29885278b8008dfd31f86a87",
+      "new_cases": 0,
+      "reason": "Retains complete current script-inventory guards/tests; only two existing synthetic child commands add -B.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_model_cli.py",
+      "base_blob": "4fbc0b4585f4316b8d0e1c43bf8d00a3273c62ea",
+      "ours_blob": "d7e696bb932b00f1b754c1aa60606eb68661b620",
+      "incoming_blob": "d7e696bb932b00f1b754c1aa60606eb68661b620",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_model_ids.py",
+      "base_blob": null,
+      "ours_blob": "c50487506e17b5d5071ee6e335d978f0c96b3587",
+      "incoming_blob": "c50487506e17b5d5071ee6e335d978f0c96b3587",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_model_store.py",
+      "base_blob": "cd69f5d21808c0ff23fac72e37b26e907a2d3677",
+      "ours_blob": "d1db430a5798cf869feafb8fc517e01367f56424",
+      "incoming_blob": "d1db430a5798cf869feafb8fc517e01367f56424",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_packs.py",
+      "base_blob": null,
+      "ours_blob": "b4264d87cefc74f8ef06ee78814157b01ba622c7",
+      "incoming_blob": "b4264d87cefc74f8ef06ee78814157b01ba622c7",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_profile_union.py",
+      "base_blob": null,
+      "ours_blob": "e236f45f562d0ffae410f69964ad215ee01797d0",
+      "incoming_blob": "e236f45f562d0ffae410f69964ad215ee01797d0",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_runtime.py",
+      "base_blob": "92663ea86ef60da65b8af4a924ed16878b9b9622",
+      "ours_blob": "18b3225e588f081529be4f13c1d88323d03bf502",
+      "incoming_blob": "436e5f32bdd15714f6c63f14def024dad46ef1e5",
+      "decision": "retain_current_native_inventory_regression",
+      "reason": "Incoming deletes the current real Windows script-separator inventory regression and changes only equivalent timeout commentary elsewhere; current explicit90-second OCR fixture already matches incoming finite allowance.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/extract/test_runtime_identity.py",
+      "base_blob": "83676d8ff32a3e0de84b40963409ba2792c8a4c9",
+      "ours_blob": "0966e46b65db3bbac9e5f28db2760a1dca4c5a11",
+      "incoming_blob": "83676d8ff32a3e0de84b40963409ba2792c8a4c9",
+      "decision": "retain_current_unbundled_developer_authority_fixture",
+      "reason": "Incoming removes the explicit unbundled interpreter hierarchy seam; current fixture is necessary to test PATH/TESSDATA_PREFIX authority while a bundled installed OCR runtime correctly takes precedence. All corresponding incoming semantic cases remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_appearance.py",
+      "base_blob": null,
+      "ours_blob": "9ed3f9d5d702ef56e33387f84c7aae01c54834ec",
+      "incoming_blob": "9ed3f9d5d702ef56e33387f84c7aae01c54834ec",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_book_source.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "a837676af74c95cc2ba77eda004bc7fb87278468",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_ebook_contents.py",
+      "base_blob": "cdd01eb5e2d1be5b531a2a6d6c18172e2e2e7d67",
+      "ours_blob": "5b8ed45b74daa768ddf6ccee71d14c3f8c0764ca",
+      "incoming_blob": "5b8ed45b74daa768ddf6ccee71d14c3f8c0764ca",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_ebook_reader.py",
+      "base_blob": "39f3837d66bac1dc69ab9b2b05f9e31e6e1be849",
+      "ours_blob": "1f9e8be4bd03dfc15b55e4d76858d0e29f8f4e84",
+      "incoming_blob": "39f3837d66bac1dc69ab9b2b05f9e31e6e1be849",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 124
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_export_no_clobber.py",
+      "base_blob": "5d1b1e563ab3fe1304ac10f06d465053e8048828",
+      "ours_blob": "1452984a101ebe83e2b231cc2a8ebccd1c2cb7da",
+      "incoming_blob": "5d1b1e563ab3fe1304ac10f06d465053e8048828",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 2,
+        "removed": 3
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_export_reconciliation.py",
+      "base_blob": "d29682c151a0566d298116b8b422e412f8abd55f",
+      "ours_blob": "68428dc9279a0486c2a30208081116f8513d380b",
+      "incoming_blob": "d29682c151a0566d298116b8b422e412f8abd55f",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 1,
+        "removed": 8
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_legacy_reading_import.py",
+      "base_blob": null,
+      "ours_blob": "0db272e780f0508523a215ae48755be0f5f229a3",
+      "incoming_blob": "028ce0542cb890dca4753271f286cc5030326992",
+      "decision": "append_inert_session_regressions_to_current_type",
+      "old_module": "all existing content retained",
+      "incoming_cases": 17,
+      "adapted": "current LegacySession name and richer explicit passive history description",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_ffmpeg.py",
+      "base_blob": null,
+      "ours_blob": "6850459fbd958e87d7ba8166f22b83fe468ef3e8",
+      "incoming_blob": null,
+      "decision": "append_measured_composed_time_mapping_regressions",
+      "reason": "All three preexisting real tempo/pitch cases remain byte-exact; five actual selected-FFmpeg combinations verify primary and optional secondary endpoint mapping, explicit estimated timing, held readers, unchanged source/cursor semantics and settled cleanup. No acoustic accuracy or device claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "base_blob": null,
+      "ours_blob": "2a8ca3c7cd0ac4a5a45ab42919d4bf306c181681",
+      "incoming_blob": "6fc859fddc8dcaa0dd5393f6024afe1ea5c411f5",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 2,
+        "removed": 5
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_media_overlay.py",
+      "base_blob": null,
+      "ours_blob": "54cce53d9378c491413ef40c6e44d436ca4ac949",
+      "incoming_blob": "4c5283d86614ca4c31c815112a97bc2e3d54f99a",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 2,
+        "removed": 31
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration_text.py",
+      "base_blob": null,
+      "ours_blob": "9f41e3453b0776d95a2f4913860f5478acabaa69",
+      "incoming_blob": "9f41e3453b0776d95a2f4913860f5478acabaa69",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration.py",
+      "base_blob": null,
+      "ours_blob": "0aac2a70353f891031e0a6ff5a79b753a75462ea",
+      "incoming_blob": "0aac2a70353f891031e0a6ff5a79b753a75462ea",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_pacing.py",
+      "base_blob": null,
+      "ours_blob": "dde4a982b3c5e697ec0b3b6c56d9343c51fa6511",
+      "incoming_blob": "dde4a982b3c5e697ec0b3b6c56d9343c51fa6511",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_publication_state.py",
+      "base_blob": null,
+      "ours_blob": "b1b298095e3c6da25f1b26fbabbb86a1f46c33b6",
+      "incoming_blob": "54083234e04b0a7e57bd5814cba63b0908068289",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 2,
+        "removed": 5
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_reading_desk.py",
+      "base_blob": "a5fb0ad59712fc3dade02aeac3cb051ef01d63f4",
+      "ours_blob": "d30dbfcfba614c65c4c30da7ec7c65baa9c9b55d",
+      "incoming_blob": "3c7a66bec4a6f790ef535c2aba3c8e85150ea178",
+      "decision": "merge_current_cancellation_spies_with_typed_revision_fixture",
+      "new_cases": 0,
+      "reason": "Preserve current source resolver kwargs/cancellation; reuse actual retained extraction config in sparse-page fixture for incoming revision authority.",
+      "execution": "NOT_RUN",
+      "automatic_merge_blob": "5b3e39af5a892f049f27f40685fc3bbc46af411a"
+    },
+    {
+      "path": "carr-library/tests/reader/test_recorded_playback_controls.py",
+      "base_blob": null,
+      "ours_blob": "778b89e0177b2f9bd3a1ca0a6c7cfe7d81bbb797",
+      "incoming_blob": "778b89e0177b2f9bd3a1ca0a6c7cfe7d81bbb797",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Exact current and incoming Git tree identity; no semantic rewrite or fresh execution claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_scoped_pronunciation.py",
+      "base_blob": null,
+      "ours_blob": "fe5c1cf6d82208e06e4d25c453b7be1354be7732",
+      "incoming_blob": "03277144be1a704eb134922618a89bcf837da7a0",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 3,
+        "removed": 5
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_speech_normalization.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "f634c7beeadb37ed1ac6cc9a3f61d319cfb8cae2",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/reader/test_streamed_source_view.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "e84ae3610bbefc96fcf43f30d264b0a4ac810535",
+      "decision": "adopt_incoming_streamed_source_and_native_handoff_regressions",
+      "new_cases": 8,
+      "reason": "Actual65MiB retained text, publication flush retry, cancel/foreign destination/source mutation/hardlinks, ordinary bytes, real worker/event-thread held-reader handoff.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/research/test_academic_library.py",
+      "base_blob": "a510a349467903ba9b8818539fb393c3ef176c2c",
+      "ours_blob": "d2dd57fc804dfd64761f186afdafbab6ba9e4800",
+      "incoming_blob": "c17ec397160ed8edf1c1e6e922f61bbae5cedad1",
+      "decision": "retain_current_equivalent_test_order",
+      "reason": "The sole substantive-looking difference is an exact unchanged 97-line block moved to the module end; all duplicate-fanout limits, cancellation and stored-metadata validation assertions are already present.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/search/test_federated_pagination.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "c12be81ca07b62deb210ff70fe3467129803e616",
+      "decision": "adapt_incoming_federated_cases_to_current_page_owner",
+      "new_functions": 6,
+      "new_cases": 9,
+      "authority": "One nonempty current library page, fresh visible handles only.25 selected libraries remain reachable in order; no20-library aggregation assumption.",
+      "intentional_difference": "Retain root-approved60-second hard per-call deadline; test120/60.1/infinity refusal rather than activate incoming3600seconds.",
+      "retained": "All incoming scope/order/filter/root/cancel/archival/typed-callback coverage.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/search/test_search_pagination.py",
+      "base_blob": null,
+      "ours_blob": "0a2d5960ef7e6af6331a2cafb596d57b0ad16ab4",
+      "incoming_blob": null,
+      "decision": "append_explicit_policy_regressions",
+      "retained": "entire existing module byte prefix",
+      "added_function_count": 8,
+      "added_case_count": 23,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/search/test_source_pagination.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+      "decision": "adapt_incoming_source_pagination_cases_to_current_authority",
+      "new_functions": 11,
+      "new_cases": 20,
+      "adopted": "601-edition reachability,231matches,empty windows6modes,scope/cursor refusal5variants,cancel-retry,sourcehash,characterbound,typedcursor,presentationdedupe,brokenactiveidentity,pendingcatalog.",
+      "api_mapping": {
+        "scanned_segments": "difference of cumulative source_pages_examined, with exact final count",
+        "scope_editions": "total_editions",
+        "complete": "next_cursor is None"
+      },
+      "authority": "Copied every result while its page is current; former page handles are explicitly refused rather than retained across the whole traversal.",
+      "timeout_policy": "Current60-second maximum retained.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/__init__.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/_fixtures.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "0caaf4d3ac92ae01abbd06be9da1e95105ce6eda",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_handlers.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "91a2dfd948d87e35a94f75d38994ff8545698bc7",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_reader_hook.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "40580716fe247cb62968a9662bb2c5f52f2c0744",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_session.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "1f03be38576b917f7304e142d8ad7a53b340cc5f",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_spellcheck.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/federated_native_smoke.py",
+      "base_blob": "4240ebe61fa763de0fbbdd1648643833e3054bf6",
+      "ours_blob": "4240ebe61fa763de0fbbdd1648643833e3054bf6",
+      "incoming_blob": "4240ebe61fa763de0fbbdd1648643833e3054bf6",
+      "decision": "retain_reviewed_current_page_native_fixture",
+      "source_commit": "3149f07451c54460fd04f1ac76fb38589226ec76",
+      "source_blob": "da488e900f63cc22a55af4c49d6295dc5c7f8b29",
+      "retained": "11 labels and exact current PageHistory two-page union/navigation/source actions",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "base_blob": "4c1f899d2f61a59e7b3fcd3451e75186da3ff7dd",
+      "ours_blob": "b20f2962c4b2807eb761474f8da6900413cda538",
+      "incoming_blob": "f5859d555829e8186487811a16b26a020a1b79b8",
+      "decision": "compose_incoming_additional_academic_actions",
+      "reason": "Strengthens the existing label to require exactly one occurrence of all seven incoming Academic actions while retaining composed-menu access-key checks and allowing other legitimate registered actions; no original assertion removed.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_catalog_tools_smoke.py",
+      "base_blob": "0ce4eedaacd358ea3ebee21cd66f282db0e0043a",
+      "ours_blob": "53d29f8b4816238456c1c6375b79f193840d7063",
+      "incoming_blob": "53d29f8b4816238456c1c6375b79f193840d7063",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_document_formats_smoke.py",
+      "base_blob": "6e997f37ce6dc8b25a47171bca73f21e2e1ddf17",
+      "ours_blob": "40ba40266b5b8d2954563c60d965c61985b8257b",
+      "incoming_blob": "bea82feb59a19138b5d946a5a9950476c5928b46",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Keep current bounded unique owned-descendant Start lookup across the ScrolledPanel; incoming immediate body lookup is narrower but adds no behavior. All27 labels remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_drafts_smoke.py",
+      "base_blob": "a7ef69727a916a29028f6b7ecf0a4355674bbe46",
+      "ours_blob": "21e7e60e51bf03176022b28443b0c4f16c08acbf",
+      "incoming_blob": "a7ef69727a916a29028f6b7ecf0a4355674bbe46",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Keep current disposed-owner/timer/queued-checkpoint refusal after destruction; incoming deletes those assertions.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "base_blob": "a74e2ab5dc844d36bbf99085c76a1a03ec9e29c7",
+      "ours_blob": "baded3dff24d2974e9ba8bd6633b79a6d5e50985",
+      "incoming_blob": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea",
+      "decision": "compose_incoming_actual_tab_to_lower_action",
+      "reason": "Retains current default/minimum geometry, both-axis scroll, fixed footer, bottom-to-footer and return-to-top assertions, real import/reopen and90-second deadline. Adds incoming bounded actual Tab traversal from the collection control to Save report rather than replacing the lower-action focus check or adopting a horizontal-fit assumption.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+      "base_blob": "f801ae628d250573b2c230ebce31bb80152867c1",
+      "ours_blob": "a14da51e452274ad5fda7a5c0b16e2ec16396231",
+      "incoming_blob": "a14da51e452274ad5fda7a5c0b16e2ec16396231",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_library_workflow_smoke.py",
+      "base_blob": "0d0441392caf72eed0e0bc5a0735b041de685d30",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_progress_smoke.py",
+      "base_blob": "ce813fd48b64b9998f561217adcaa38f8fc874a2",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "base_blob": null,
+      "ours_blob": "74c167447d7fd980c024ce9bc77c319ea5e618a8",
+      "incoming_blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324",
+      "decision": "retain_current_stronger_native_owner_coverage",
+      "reason": "Keep current integrated Edit/recovery/SaveAll/native close probe with exact installed binding, stale/failed transaction controls, full named receipts and cleanup. Incoming is a smaller alternate implementation of the same save/close scenarios.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "base_blob": "0c655c919e019f914fffbeb49fc2ed05e6889073",
+      "ours_blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c",
+      "incoming_blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+      "decision": "adopt_incoming_native_large_source_probe",
+      "reason": "Real named profile controls, native focus/Tab, actual existing frame executor/import child, captured profile, retained original quote and owned close remain compatible with the composed ScrolledPanel and current-v2 request owner; no OS picker or manual NVDA claim.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+      "decision": "adapt_incoming_native_paging_to_current_owner",
+      "reason": "Retains the full 205-source three-page/previous/current-copy/native-Tab scenario and all 12 final checks, adapting only existing PageHistory/control names and exact current status text. Actual callback completion still precedes clipboard verification; no alternate navigation owner introduced.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "base_blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "ours_blob": "1035939697c06967cbc0de6fce58c10bb369192f",
+      "incoming_blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "decision": "adopt_incoming_bounded_focus_diagnostic",
+      "reason": "Only replaces the existing focus-equality assertion with the same strict equality plus actual control type/name diagnostic; native source-opening flow and delegated current federated helper remain unchanged.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "base_blob": null,
+      "ours_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "incoming_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_actions.py",
+      "base_blob": "fed9225d2689b116735a4adf1e57d0b8ccea6522",
+      "ours_blob": "5fa90888d27e9ebf135db83c4271c4cfb6605206",
+      "incoming_blob": "5fa90888d27e9ebf135db83c4271c4cfb6605206",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_export_handler.py",
+      "base_blob": "63320ade10dbfbf0553663193172f03dc25298a7",
+      "ours_blob": "0c92e25d3b8c57529fe10a581cab4128059573bb",
+      "incoming_blob": "0c92e25d3b8c57529fe10a581cab4128059573bb",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_library_dialog.py",
+      "base_blob": "56e179cbda725e91a8f4d64a717db3b73b1f50df",
+      "ours_blob": "0df527624964b19a7cf27b0e91c8a7ef7e23c169",
+      "incoming_blob": "0df527624964b19a7cf27b0e91c8a7ef7e23c169",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_tools.py",
+      "base_blob": "9b9ced0da6a344ea929d1512deb8355407f7fcb6",
+      "ours_blob": "ed360566d61334a22b63fbdb83ed4d6115310db8",
+      "incoming_blob": "3770cfa725a70e87390644ad78b838ac0a97a1cb",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 31
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_clips.py",
+      "base_blob": null,
+      "ours_blob": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399",
+      "incoming_blob": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "base_blob": null,
+      "ours_blob": "acf21b2a98ed9bfe761435e07c965c522aa9afa8",
+      "incoming_blob": "acf21b2a98ed9bfe761435e07c965c522aa9afa8",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "base_blob": null,
+      "ours_blob": "1abd049ae0dfa1b694b932aeccdda51972324741",
+      "incoming_blob": "1abd049ae0dfa1b694b932aeccdda51972324741",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_playback_controls.py",
+      "base_blob": null,
+      "ours_blob": "f402b07861a760cf8c5144bb0fd37088efc1e0f9",
+      "incoming_blob": "f402b07861a760cf8c5144bb0fd37088efc1e0f9",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_publication.py",
+      "base_blob": null,
+      "ours_blob": "ae838c6c6cef5df132f274fe4803ee200a717264",
+      "incoming_blob": "ae838c6c6cef5df132f274fe4803ee200a717264",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_catalog_tools_dialog.py",
+      "base_blob": "2af5b6f65af7e23cacbe209e17250a1f7c5bb5de",
+      "ours_blob": "90196bc3de3aee79c5d018f2f6163a5fea069bc5",
+      "incoming_blob": "90196bc3de3aee79c5d018f2f6163a5fea069bc5",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_citation_styles_jobs.py",
+      "base_blob": "ddbebfa79c8d3bda426cf32fac2cb15af8ac1221",
+      "ours_blob": "8dc471df58255378d2edb5be1d677c034c2255db",
+      "incoming_blob": "8dc471df58255378d2edb5be1d677c034c2255db",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_command_registry.py",
+      "base_blob": "50e42e73a7e07a9569ffec1c139520e610f6aedc",
+      "ours_blob": "50e42e73a7e07a9569ffec1c139520e610f6aedc",
+      "incoming_blob": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f",
+      "decision": "add_function_key_range_cases",
+      "old_cases_retained": true,
+      "intentional_boundary_change": "F13 is now accepted; malformed upper-bound case becomes F25. Three positive cases are added.",
+      "added_cases": 3,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_evidence_jobs.py",
+      "base_blob": "5ca28ab465e566dad9367b73ddb204b5671ca30d",
+      "ours_blob": "b3fd65427b680c79475395e33bc4b0c311fbb104",
+      "incoming_blob": "61ca56eae89d962a6ff339179bf5c725c0f601d7",
+      "decision": "merge_retained_existing_regressions",
+      "old_assertions": "all retained",
+      "delta": "29 added lines/2 source-worker rejection cases",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "base_blob": "7fe0eb959f496fcd6365b53d60e7ae7e72f3df62",
+      "ours_blob": "61f7fdd37282f91e36925b2fee3deb913d44e85f",
+      "incoming_blob": "e25b1cafa2f9bd77e83f8c858a7e4832c98d7e48",
+      "decision": "compose_current_menus_and_incoming_observer_regressions",
+      "retained": "All 66 current cases, actual imported-package AST, complete semantic/default-shortcut/mnemonic inventory, same-item trust idempotence, PageHistory, busy-root refusal and full selected import denominator.",
+      "adopted": "Real current book/media installers and their two commands; cancellation forwarded into PDF review; incoming nine observer cases adapted to shared reporter/finish_result/bind seams with actual seam-call assertions.",
+      "differences": "Transcription remains installed after the main inventory by DesktopFrame; no fictitious second incremental-backup command. Native tick failure preserves the completed receipt; a failed shared completion observer exposes unavailable progress and paused state.",
+      "case_additions": {
+        "test_progress_start_failure_does_not_cancel_actual_publication": 1,
+        "test_progress_completion_observer_failure_preserves_actual_publication": 2,
+        "test_progress_failure_observer_cannot_hide_actual_service_error": 2,
+        "test_progress_binding_failure_runs_operation_once_without_masking_result": 4
+      },
+      "dependencies": [
+        "root 66ac DesktopFrame shared current owner",
+        "capacity097 progress_view.run_observed",
+        "payload8ce book batch and final media-conversion installer"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_query_jobs.py",
+      "base_blob": "98aead2a73f2487a465dc466bcb408a38694f2a6",
+      "ours_blob": "a5060536267c856271f9b01525e73699419135e2",
+      "incoming_blob": "4d6baa4271946b492739f55f47b16cbd11bdc804",
+      "decision": "retain_current_guarded_owner_fixture",
+      "reason": "Incoming fixture assumes alternate SearchNavigation/SearchPage fields and three-argument error callback. Preserve current PageHistory/current-page authority and four-argument run_job contract used by composed root.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_result_modes.py",
+      "base_blob": "14e875614e019aeaa8322457aefa831296eb6e9c",
+      "ours_blob": "f8d81c3962350b3e7e811f929952d2cddcf9cd46",
+      "incoming_blob": "14e875614e019aeaa8322457aefa831296eb6e9c",
+      "decision": "retain_current_guarded_owner_fixture",
+      "reason": "Incoming fixture assumes alternate SearchNavigation/SearchPage fields and three-argument error callback. Preserve current PageHistory/current-page authority and four-argument run_job contract used by composed root.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ebook_reader.py",
+      "base_blob": "b901f849e8a88d0272ddba7cf4c5b6a53d538e59",
+      "ours_blob": "253d0d85c450b5fcc9faa7b8a8dd95080262b0cd",
+      "incoming_blob": "b901f849e8a88d0272ddba7cf4c5b6a53d538e59",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 4,
+        "removed": 56
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_evidence_draft_recovery.py",
+      "base_blob": "3c6818e63dd4ac51f7938d37f97c307b6405168b",
+      "ours_blob": "909dfdbe61d9154631a22733e35ee1ca799f4f3f",
+      "incoming_blob": "79edf0cfb20ecff4a1b1322bf7dc6d30c774a096",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 88
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_export_confirmation.py",
+      "base_blob": "62ed5adcd81d13a5253f870380ff21f7c6357d7a",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_export_destination_approval.py",
+      "base_blob": null,
+      "ours_blob": "0e047df3557f0374797b97bdde843f865923a1ed",
+      "incoming_blob": "0e047df3557f0374797b97bdde843f865923a1ed",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_labels.py",
+      "base_blob": "d17c390e775a71c1bb7e87cc0e094524c78f52fa",
+      "ours_blob": "6fd9bac9511999b39409c504ad1d8952bc51f13f",
+      "incoming_blob": "2ce01e58a045c02d27c30fd8d40188fad6d8875b",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 3,
+        "removed": 3
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_search.py",
+      "base_blob": "6dd97a295cbe1c00bb239fa8cbf4c2cc68085240",
+      "ours_blob": "b5ed49151d2b87d8089f74e1e2ebb3212f33b2f4",
+      "incoming_blob": "b5ed49151d2b87d8089f74e1e2ebb3212f33b2f4",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center.py",
+      "base_blob": "c2f9f5056e910c302b2e89c86beff119c1d1fbe4",
+      "ours_blob": "f9c8a7736aa163bc5f6165024a362890575be71f",
+      "incoming_blob": "e1891e6b773e1e4e80e77d601944b97ebc32e6d7",
+      "decision": "retain_current_guarded_owner_contract",
+      "reason": "Incoming only deletes four current continuation/refusal tests (46lines); retain every case alongside the new8 scan/page and9 large-source cases.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "446046deae47f01a7f8c50afa2abab3631b4bc6f",
+      "decision": "adapt_incoming_scan_regressions_to_current_v2_owner",
+      "retained": "all6 incoming test functions/8 cases; actual services/cancellation/stale selection exercised",
+      "adapted": [
+        "v2 previous_batch_id/next_batch_id/cursor field names",
+        "observe captured call budgets, because current schema does not invent persisted scan policy fields",
+        "include explicit directory-entry control"
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "base_blob": "481924034e2e01368759d7a72c43562b0e096bf0",
+      "ours_blob": "13a3dc0865c1619ad3c525f7c721284c852ca62f",
+      "incoming_blob": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+      "decision": "append_guarded_legacy_keymap_migration_cases",
+      "old_cases_retained": true,
+      "intentional_boundary_change": null,
+      "added_cases": 10,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_large_source_import.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "7cb72164a7de539a5896b90108dc45ad3532b98b",
+      "decision": "adopt_incoming_large_source_handler_regressions",
+      "actual_service": "new source-profile import on current worker",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "base_blob": null,
+      "ours_blob": "00507fe051bc6fdea0ad2dc11f78c485fe6ce4f3",
+      "incoming_blob": "05fa1e7990d018d13e074526973d117bbb0454af",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 1
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_overlay.py",
+      "base_blob": null,
+      "ours_blob": "5e3a3ff505a9423a16fbb82dbf26563173b59be2",
+      "incoming_blob": "0c395fc44e19d39dbe5f57f96da5f26905101744",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 35
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_narration_editor.py",
+      "base_blob": null,
+      "ours_blob": "cceb6ee8a105662cb2d9562aa04cf7151ff3aa1f",
+      "incoming_blob": "2241e497909dd9af974039bdf3db3575ec0b2c1a",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 6,
+        "removed": 6
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "base_blob": null,
+      "ours_blob": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634",
+      "incoming_blob": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_model_manager.py",
+      "base_blob": "1c3fa0d745c4ec18ec7275819f1c7397d4e21147",
+      "ours_blob": "522aa34b08bc57fa2bb57454444cdfdba4c3916b",
+      "incoming_blob": "522aa34b08bc57fa2bb57454444cdfdba4c3916b",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "base_blob": "0fe087da52253e58a3e8d04e9445f315d9c550e7",
+      "ours_blob": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a",
+      "incoming_blob": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_profile_options.py",
+      "base_blob": null,
+      "ours_blob": "0fe087da52253e58a3e8d04e9445f315d9c550e7",
+      "incoming_blob": "0fe087da52253e58a3e8d04e9445f315d9c550e7",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_selection.py",
+      "base_blob": "8de091502fd6385efdf1bcdcd60dd4f4e34effcd",
+      "ours_blob": "61b38491499b5254780d688b6e34e2b24960a293",
+      "incoming_blob": "87de06d5885a2ed0be79cbe340b897475d216177",
+      "decision": "adopt_incoming_no_bytecode_test_child",
+      "new_cases": 0,
+      "reason": "Only adds -B to controlled actual interpreter child; existing runtime and cancellation assertions retained.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_paced_reader_hooks.py",
+      "base_blob": null,
+      "ours_blob": "484f8b9adb38005a218ee0801ffa3416b65eef6a",
+      "incoming_blob": "05db5b1aa04d9e429b1f2d170cfff46f11339183",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 1,
+        "removed": 1
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_paced_reading.py",
+      "base_blob": null,
+      "ours_blob": "bf7534c850d605a41eb77095cf27c91d4aff84bd",
+      "incoming_blob": "bf7534c850d605a41eb77095cf27c91d4aff84bd",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_platform_modal_lifecycle.py",
+      "base_blob": "02f28a69643399c92e2f1200b6a94d3f54b95422",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "base_blob": null,
+      "ours_blob": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+      "incoming_blob": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_job_results.py",
+      "base_blob": "c76784303bdae80c922ab37ade1374d2537250c1",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_media_quiet.py",
+      "base_blob": "949dc5a10f98efd137e677d5f9ed0def7be870f4",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_panel_state.py",
+      "base_blob": "13a1fd87ed8ed86b836b887b3bb964469ff02fe3",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_voice_actions.py",
+      "base_blob": "1c61da3cf630c270c1c7c4804461acb124c47510",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_pronunciation_preview.py",
+      "base_blob": null,
+      "ours_blob": "52fc4ecaf813eb5344bed0b702be3fd2833fdd79",
+      "incoming_blob": "bb00a982f91b3dd8b9ba2e4a71e049909341052c",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 0,
+        "removed": 31
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_appearance.py",
+      "base_blob": null,
+      "ours_blob": "b8e5c2f07ec20565a4e02e3168b1cb6aceb09b50",
+      "incoming_blob": "ef4906b4e37bc801b712e1cf5e9f20bb249ca98e",
+      "decision": "retain_current_guarded_tests",
+      "reason": "Incoming differences remove current protected regression cases/assertions or substitute the alternate owner API; current complete cases remain. Incoming production behavior was reconciled through the current owners.",
+      "incoming_diff": {
+        "added": 1,
+        "removed": 1
+      },
+      "diff_reviewed": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_desk_actions.py",
+      "base_blob": "ceaa2ec6a6f3d8f1300e05c43a46ce712ffa159f",
+      "ours_blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+      "incoming_blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_import.py",
+      "base_blob": null,
+      "ours_blob": "f49c31d9bcb62b912d4e3e62e11e8169550d6690",
+      "incoming_blob": "32b726b41f90368422eb1ba234e8392a97a3f08b",
+      "decision": "append_incoming_passive_recovery_session_case",
+      "new_cases": 1,
+      "retained_prefix_exact": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all_current_drafts.py",
+      "base_blob": null,
+      "ours_blob": "c3ca05388704e699ec04ad44475fe108237e9df1",
+      "incoming_blob": "c3ca05388704e699ec04ad44475fe108237e9df1",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all.py",
+      "base_blob": "849fcdf2b0ad71d63be4a08ea1b044554f988881",
+      "ours_blob": "6757253dec78348cf27c4719cc3f034105ab935a",
+      "incoming_blob": "cc7ea54b8ee03212039674ef690af00ed6a67523",
+      "decision": "append_incoming_late_cancel_and_observer_registration_regressions",
+      "new_cases": 2,
+      "retained_prefix_exact": true,
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_paging.py",
+      "base_blob": null,
+      "ours_blob": "a87c9e3d46bf6d0e7adb3182faa6e2af619f5c28",
+      "incoming_blob": "283c892b7fadd1a3d34c5ef48b6c5a90c752c175",
+      "decision": "append_incoming_desktop_paging_contracts_to_current_page_history",
+      "new_cases": 6,
+      "old_module_prefix_retained": true,
+      "api_mapping": {
+        "SearchNavigation": "existing PageHistory: request/accept/page_number/current_cursor/previous, bounded by bytes",
+        "desktop_controls": "current previous_page_button/next_page_button",
+        "failure_callback": "current fourth positional callback"
+      },
+      "retained": "Actual205-source traversal/back/next/final scope, altered-original retry, options/library late callbacks; all old8 functions and parametercases remain.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_launch.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "14ca60fa836ef9761485727e5a1837b290e4227f",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_open_handler.py",
+      "base_blob": "51a6b47bec77e6f70fca013c13abb1c26d751e48",
+      "ours_blob": "51a6b47bec77e6f70fca013c13abb1c26d751e48",
+      "incoming_blob": "a6883c6c16ec27044f2431d74dd16cc72781461d",
+      "decision": "adapt_current_source_launch_tests_to_real_worker_native_handoff",
+      "reason": "Incoming real executor/call_on_ui replaces obsolete synchronous launch fixture; current selected identity/root/topic/cancel behavior is retained and extended through queued/native/late-completion seams. AST comes from actual imported package, including installed mode.",
+      "renamed_functions": {
+        "test_prepared_source_must_match_the_selected_historical_identity": "test_prepared_source_must_match_selected_historical_identity_before_validation",
+        "test_source_worker_does_not_read_native_selection_controls": "test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer"
+      },
+      "dependency": "root current desktop_app open_original handoff merge",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation_hooks.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "524f77a974b87cee35c345b8a9cf22f8b5a9b52c",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation.py",
+      "base_blob": null,
+      "ours_blob": null,
+      "incoming_blob": "506c212aac5a9ee82fd06a020598761b41cc812c",
+      "decision": "adopt_incoming_regressions_exact",
+      "new_module": true,
+      "dependency": "current merged reader/controllers and payload capture compatibility",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_streamed_import.py",
+      "base_blob": null,
+      "ours_blob": "f0eb1b83eba31b1b1757966109d7b6115d787e2f",
+      "incoming_blob": "f0eb1b83eba31b1b1757966109d7b6115d787e2f",
+      "decision": "retain_exact_shared_blob",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_keyboard_registration.py",
+      "base_blob": "49a5178e9627b1766eebc7485a3855f87bb443a3",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_progress_isolation.py",
+      "base_blob": "aa28e07dad812e94e4c5d2f53fb029fd308f3747",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_progress_results.py",
+      "base_blob": "54684fa708f027d8e7c5e456186ec2874f27b956",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_cleanup.py",
+      "base_blob": "c049febc50836ec8a827f6d4b3358a8a99aa7672",
+      "ours_blob": null,
+      "incoming_blob": null,
+      "decision": "retain_shared_absence",
+      "basis": "Current and incoming Git tree entries agree exactly; retained without rewriting.",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "pending_sources": [],
+  "changed_files": [
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "sha256": "dc041836825da8026af3475396b8a6e80eda4002bf6523a19d74f8cad029dec8"
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "sha256": "6456488cfc166e7f32d65aa4258133ae5316d4a75d349d7ff36ddb1940690c83"
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "sha256": "41cbd44b7e7365ce7d686ca1c7691ef66830930dc7c7c1fd40522fce78a94f1b"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/read_views.py",
+      "sha256": "7256f713bd91892d600e1a5b8ea0c0a6572ab59a829717777a85dba986cb889e"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+      "sha256": "4566dd3ec5df73429f69deeda192bdc336018d05e55784eb443cbd2c9aec7037"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+      "sha256": "8d0ffdf097b7d87d2d52664221a3428904c84f46fe946b20740fb60fe6943a42"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+      "sha256": "a4b5ea7fe158f90b2a06948a910f2e9fc4e75d8ea1d72c0a7238134906b218c2"
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "sha256": "801892cae4c7d0acf218d240787302dc84228bca3078c4e64690557a18c522b0"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "sha256": "9842ce37fdb5796db7aa22d70286dc7fc9b4440aeca2ff9d6f15c3461b5a416f"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "sha256": "2dc4c3a976cf6b9b6edd4ce70531804295c27991022ef85e38ce05e059c2fdac"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "sha256": "b3d6e323c09653e1a82fe08d069fb28d95cc49555455e06d4b80c8b769d899f6"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "sha256": "86b43968ee5a1ee0e97b55cd8fe7b2c57043bf600c8a451edd445dfe4859ed44"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "sha256": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/source_file.py",
+      "sha256": "c1c5db3b6d364e387479e31ce1edba311e92df1253f1e98e934fb5d04111f1a4"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "sha256": "1ac1843f3f68a7ea637e0f4127012af207dab79f0c1ff681d3747e37d8c6c50a"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "sha256": "9ed7a427665a72628ab59b1e999e2fc04479d5a8630bd73714bf2967c5d09f77"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "sha256": "d62d48f79252b203d0e27d671586c94424817404f56332914b29cd04fa155fd8"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+      "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "sha256": "e9b560004ccedce72827cd5c9703549b49284cc9ecd32bd4d80e54377101bd7a"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "sha256": "5bd7f6f4c19634004462715a0c003c081cc7f57f50c46d9e133c9e1f5ec0f3a7"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "sha256": "00df3aad77ff559f8ab684a10e25653429a49d640fa9b3462ee84623f664ffb4"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "sha256": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "sha256": "8b0e33beb3189374021dbf0719238ace209ad7f0e9d119637b6955b40c11d5fe"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "sha256": "3080a0dea34e185b5209a7f28940946fc6f5ff112d88357965abd4d0bdd8631f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "sha256": "2a438641997273fa5c5f69db209299519055274ceaf1d5cfeaa7014d7d2a69f1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "sha256": "4727269c4801a31cf1fff20ebecb318d200f5c9f42bc97605d436c699d83f02e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "sha256": "b3c882002f6294c07956937755d13643f4ae2afefc356f46e20ab0394def80e7"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_import.py",
+      "sha256": "685d0903a83cc4a853b1702d4305f63085a149a95435c1c6d96cda6b1d8403d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/source_launch.py",
+      "sha256": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "sha256": "ead6172f1974e0251c9d2d2a153d512c1f24fd82d18cb26469362986add36529"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+      "sha256": "b0e1b0c82a510f631add4ec1b5dfbfca16ff81cff4ce1ee77f4fa1514d03c72a"
+    },
+    {
+      "path": "carr-library/tests/citations/test_csl.py",
+      "sha256": "cb550135b3f257445594c131b77c4bbb5e50adfd0d7621f14d63ca4f10b890fe"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "sha256": "5e1cf1e9e130e5dda9163f32c421a332886255e344d60dd96199036270dc2dea"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "sha256": "5789e87c11a6419ae606a43a32b1855f370315b1f1b716824774066339fbd025"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion_ui.py",
+      "sha256": "21734186451dce316a335edd5a1d0a1bd9cabeefcd8128a73aa22640819ae464"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "sha256": "d823d95b7742595d132cc667639df716fb6d0aaf70b1f7f77b294eb6cf4ccc39"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_source_file.py",
+      "sha256": "64e3fb1cc7b75f2fab8ffad344b14d2e8239b36a589419dd26f9810e325f19a5"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "sha256": "d55ce1c40778435078ade1db3bf0bfe4857e44b96b1b717d43dceb7c6cbce693"
+    },
+    {
+      "path": "carr-library/tests/reader/test_book_source.py",
+      "sha256": "561445b25154b903d08b6bf8e77d5dc9a0e0dbba9a2dbdcef95aa00b8954985c"
+    },
+    {
+      "path": "carr-library/tests/reader/test_legacy_reading_import.py",
+      "sha256": "27ae9538b2e9e2773d2e6a5c26dcedb1ddfea1f50493e9733a3bdfd10ac98ab6"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "sha256": "3b80a18629cdb1818ef8cfab64f95c0b1d09c93ae070442d23c211f3e39d2119"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_ffmpeg.py",
+      "sha256": "661bc67a64213d964049280f5f6b4ab7092c9c5ea3b014af7f3cbd98f51b2576"
+    },
+    {
+      "path": "carr-library/tests/reader/test_reading_desk.py",
+      "sha256": "452c7ad4e2515262414cdbc11f5216500baba7a720be20b568b65080c538fb50"
+    },
+    {
+      "path": "carr-library/tests/reader/test_speech_normalization.py",
+      "sha256": "22bff817e93abd30297b41ffab53605810e63c674b0f606930b2d3673c933250"
+    },
+    {
+      "path": "carr-library/tests/reader/test_streamed_source_view.py",
+      "sha256": "6cf5a0a03cb92439825be4c82e5ea1cbe39abce6e3f17a4fa6a34b04e2199030"
+    },
+    {
+      "path": "carr-library/tests/search/test_federated_pagination.py",
+      "sha256": "55b5f205979feea7b4bb341807ab1b1882af502bfca1e55dd9557ae0ad4e4420"
+    },
+    {
+      "path": "carr-library/tests/search/test_search_pagination.py",
+      "sha256": "bd8b88a04e3b413b5bb12b8ff5fd59c49086a60beec33d8ad0931940c18892e0"
+    },
+    {
+      "path": "carr-library/tests/search/test_source_pagination.py",
+      "sha256": "b985c2bf3cf92c2413aa621b89a62b3e891b3d70184097f5f06ff7f2b632fea9"
+    },
+    {
+      "path": "carr-library/tests/spelling/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "carr-library/tests/spelling/_fixtures.py",
+      "sha256": "e026010dfafb8f402ff169aecc1d23cc4dd0d13c03dff575055fa3ef4322ba8a"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "sha256": "e60e5a217d383526eb0b3a5a16459d0440ba5f8305992d5844548c92feedeabf"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_handlers.py",
+      "sha256": "bd1f76f6c5a1ad1a5eea1d3278c8826824291403d63c12f982ca730661ef7e4d"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_reader_hook.py",
+      "sha256": "edeb56b90642d57abec7a568b7cd0202de2c47879b70af9a758cf722d7aa9efe"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_session.py",
+      "sha256": "1af155483e4126fa55ce0a06b16ab231dc2b5467d75eb6802da78650e5d21f6b"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_spellcheck.py",
+      "sha256": "9b5b3fc7af9234c01e890a2f41b60f93cf9942d55deb2d9157f4a25b04b8fad4"
+    },
+    {
+      "path": "carr-library/tests/ui/federated_native_smoke.py",
+      "sha256": "c0c826724c9f48cf90182b192b81dd7d11c570c0c946bbc1e101060fa49d52d9"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "sha256": "d76b58d410151a2399750fbbebd2fcc83521b59d415537bc34646d65b4a1d82d"
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "sha256": "4c0644c7d8e1fcbd7299085d1cc24f981c78d51d070802c38c04c140b5acb2a3"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "sha256": "bd731c768fbf0c8dee0a73b28e381db37e1d4d8c4e2f5f56cdcb91c8c1c4f08b"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "sha256": "634048a67c70eb44a2689ca68cbeb20c6eced8bb3f6d8ddba188ed1a0dfdb67a"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "sha256": "b723e1f6f9a3fcdf0757ca6a9191164e8810db5373f82dad6754cb35255494bf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_command_registry.py",
+      "sha256": "baac5b2506dea2af0f0953b18dd8102367f9a7663ce937cd0fcb0f2c87f1aff6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_evidence_jobs.py",
+      "sha256": "9a801684edd465757bfd41d5d953954dd99a90aaecae78eee6cb125a2316adb3"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "sha256": "4cb6936a770b0a0f470bf544c39c5925fb4d7e02bb7cf894c6c184b901550e27"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "sha256": "87a32561d80397471855e17d268115681af7f51cdf55f9bcb3c333a33a7b42fc"
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "sha256": "ee479a5c2ca4d36ccd0350d8d028d806039f0a0eb3832acfcba17da0420f9b3b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_large_source_import.py",
+      "sha256": "8d2119989fa6864c0955e83cd9a4a716eec09ddf490a48418cec6b3107227391"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_selection.py",
+      "sha256": "dbb728673cb0baf0e93a7a8360e9e4493c04a11769ff1e564859c1eb9574f0cc"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "sha256": "a200978c3738c28b6dfbedbbac17ac68da55dc6774bc6f6c83769b5405b1ed73"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_import.py",
+      "sha256": "319905a839f338f5436a0bff06a08c8622c943c007e6e2157d845d3cb4ed632e"
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all.py",
+      "sha256": "9454acb11c7311a9611981c318f1669d9febd5aab954e80c851b103a898fc588"
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_paging.py",
+      "sha256": "f63d738e6cc3ae77dfc14789e9dd8cb4abf071a0a0d837eb0235bdfcb246970a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_launch.py",
+      "sha256": "06cc23beda607bf9f090010f5c50d0d94243ee5ee28f64c4c28bf1cd93cb2ee3"
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_open_handler.py",
+      "sha256": "4e4aa1a707cb3b6d4838fd6f4141ec863e1bf09ee39266ac3b82d669e479ef25"
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation.py",
+      "sha256": "bfb028805e8a5b4db21a0b4ec000828466d03fc8f965592b1d437bcbd10e4e8c"
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation_hooks.py",
+      "sha256": "15922cb6828325e622cff264bb0cff9f6e9a60dcbe775ef7c61e362e66210c12"
+    }
+  ],
+  "limits": [
+    "Complete owned-domain source component; not a standalone complete repository integration.",
+    "Shared application/storage/backup/audio/assistant/ingest, packaging, gates and other incoming dispositions remain with named owners.",
+    "No Python syntax execution, collection, runtime, installed-wheel, native Windows, model/language, physical audio or manual NVDA qualification is claimed for these changed bytes.",
+    "Exact shared Git identities do not imply a fresh body review of every unchanged file.",
+    "Exploratory3149 PASS and prior source-specific failures remain historical evidence.",
+    "No branch, PR, workflow ref, runtime process or canonical branch is changed by this component."
+  ],
+  "checkpoint": 4,
+  "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "incoming_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "merge_base_context": {
+    "originally_compared_base": "e5c64a5245583f8f8b404a0f042f6ca438c24d7f",
+    "actual_best_bases": [
+      "e5c64a5245583f8f8b404a0f042f6ca438c24d7f",
+      "5355942a230b23458d96c195a8b0d85253d7b32a"
+    ],
+    "actual_census_run": 46141636134,
+    "actual_census_job": 140968642900,
+    "limitation": "Each original per-path base_blob names the explicitly compared e5 tree, not the unique effective merge base. The recursive merge used a virtual base; legitimate automatic hunks were reviewed by exact bytes."
+  },
+  "supersedes_source_checkpoint": "565a8be26a49cba0ea1161dbef3ad83e2d8f7e90",
+  "dependency_closure": [
+    {
+      "owner": "root",
+      "component": "66ac5d388591ca1d9b297fd6683a09bf4f56781b",
+      "contract": "Current LibraryApp/PageHistory/source-launch and finite numeric page policies; book/media menus; current reporter-owned DesktopFrame."
+    },
+    {
+      "owner": "capacity",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "contract": "Current KeymapStore CAS plus source_guard; legacy preference migration and progress run_observed."
+    },
+    {
+      "owner": "capacity",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "contract": "Current resource path/held lock and actual-host observer closure."
+    },
+    {
+      "owner": "payload",
+      "component": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "contract": "Explicit large-source profiles/shared PDF page helper; current batch-v2 scan cursor, review_required and saved child reopening."
+    },
+    {
+      "owner": "payload",
+      "component": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea",
+      "contract": "Existing v43 TranscriptionSession re-export for speech/spelling forms; one process/session owner."
+    },
+    {
+      "owner": "payload",
+      "component": "33f181c9ab3ac2e61547242eff485c97c41aa0ff",
+      "contract": "Closed exact AudioBudget-to-CaptureBudget normalization on existing processor and current cleanup re-export."
+    },
+    {
+      "owner": "payload",
+      "component": "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+      "contract": "BookPlan/BookStore source references agree with NarrationDraft/book_source; current export_destination cancellation is retained."
+    },
+    {
+      "owner": "payload",
+      "component": null,
+      "contract": "Final media_conversion installer/service must be composed before the real-menu fixture runs; no parallel processor or second top-level incremental-backup command."
+    }
+  ],
+  "important_retained_contracts": [
+    "Qualified CHM uses reviewed7-Zip; DjVu uses reviewed DjVuLibre. Six ordinary Calibre suffixes including PalmDoc PRC retain their qualified owner. Incoming generic CHM/DjVu Calibre activation is intentionally not adopted.",
+    "Import Center retains the two-axis viewport, fixed footer, bounded actual Tab focus and current batch-v2 metadata; explicit large-source/scan controls freeze finite values before dispatch.",
+    "Current source-page policy defaults100, explicit source budget at most20000, ranked windows at most100, character cap5000000 and timeout at most60 seconds; full policy fingerprint and current-page authority remain.",
+    "Narration typed PreparationRecord, original-source pinning, undo/redo, guarded Save All and existing appearance/pacing remain.",
+    "Office/TXT/EML/codecs/runtime/process protections and four current OCR manifest authority regressions are retained.",
+    "Incoming source-launch/large-ordinal/spelling/normalization/F24/preference behaviors use current owners rather than wholesale alternate schemas."
+  ],
+  "authored_test_deltas": {
+    "desktop_handlers": {
+      "old_cases": 66,
+      "added_cases": 9,
+      "new_cases": 75,
+      "added_functions": {
+        "test_progress_start_failure_does_not_cancel_actual_publication": 1,
+        "test_progress_completion_observer_failure_preserves_actual_publication": 2,
+        "test_progress_failure_observer_cannot_hide_actual_service_error": 2,
+        "test_progress_binding_failure_runs_operation_once_without_masking_result": 4
+      }
+    },
+    "live_playback_ffmpeg": {
+      "old_cases": 3,
+      "added_cases": 5,
+      "new_cases": 8,
+      "added_function": "test_original_time_mapping_composes_measured_utterance_and_recorded_playback"
+    },
+    "population_status": "Authored descriptions only. Root's actual source-bound collection must establish complete merged per-function multiplicities, including retained and adapted incoming modules."
+  },
+  "active_gate_impacts": {
+    "live_playback_native": {
+      "default_checks": 26,
+      "previous_effects_checks": 32,
+      "current_effects_checks": 36,
+      "added_labels": [
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop releases independent playback PCM"
+      ],
+      "added_metrics": [
+        "actual_sapi_pcm.controlled_pcm_sha256",
+        "actual_sapi_pcm.controlled_frames"
+      ],
+      "required_followup": "Update current live_playback_acceptance_oracle and strict r7/native configuration additively; do not rewrite historical receipts."
+    },
+    "source_and_installed": "Changed existing modules and new incoming modules require actual collection and current strict-oracle composition.",
+    "native_new": [
+      "scripts/windows_speech_preparation_smoke.py",
+      "scripts/windows_spellcheck_smoke.py",
+      "tests/ui/probe_large_source_import_native.py",
+      "tests/ui/probe_search_pages_native.py"
+    ],
+    "unchanged": "All existing document/search/federated/Import Center/Save All named labels remain; added assertions do not transfer runtime PASS."
+  },
+  "source_peer_reviews": [
+    {
+      "reviewer": "capacity",
+      "scope": "Calibre service retained runtime/source lease and two current-owner test modules at565a",
+      "result": "SOURCE_GO_NOT_EXECUTED"
+    },
+    {
+      "reviewer": "payload",
+      "scope": "ImportCenter and current-v2 large-source/scan tests at565a",
+      "result": "SOURCE_GO_NOT_EXECUTED"
+    },
+    {
+      "reviewer": "capacity",
+      "scope": "Speech/spelling native producers against explicit current session/cleanup dependencies",
+      "result": "SOURCE_GO_NOT_EXECUTED"
+    },
+    {
+      "reviewer": "native",
+      "scope": "Book/Studio three additive source-reference hunks at8ce against current NarrationDraft/book_source/export authority",
+      "result": "SOURCE_GO_NOT_EXECUTED"
+    }
+  ],
+  "exploratory_runtime": {
+    "source": "3149f07451c54460fd04f1ac76fb38589226ec76",
+    "proof_commit": "6d283c263bd66d4a1ee56b759ce50bfde3a8d836",
+    "run": 46139200714,
+    "job": 140968222243,
+    "result": "SUCCESS",
+    "limitation": "Actual26 copied native gates qualify only the unchanged87d1 application plus3149 paging fixture. No result transfers to incoming source integration."
+  }
+}

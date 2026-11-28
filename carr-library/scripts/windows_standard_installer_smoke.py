@@ -16,8 +16,9 @@ import subprocess
 import time
 
 from carr_library.audio.windows_job import JobProcess
+from carr_library.audio.windows_process import active_job_processes as _active_job_processes
 from carr_library.audio.cleanup import pending_cleanup
-from carr_library.audio.capture_types import AudioCleanupPending
+from carr_library.audio.cleanup import AudioCleanupPending
 
 REGISTRY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7421E0E1-9394-4A8D-8AF8-DAD3CF947D18}_is1'
 
@@ -43,9 +44,9 @@ def registry():
 
 def active_job_processes(child):
     """Use the exact shared owner's live handle, never PID enumeration."""
-    if not getattr(child, '_job', None):
+    if getattr(getattr(child, '_carr_job', None), 'handle', None) is None:
         raise RuntimeError('The native acceptance process has no live owned job.')
-    return child._active_processes()
+    return _active_job_processes(child)
 
 
 def wait_owned_tree(child, *, deadline):

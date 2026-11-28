@@ -1,5 +1,7 @@
 # Local microphone recording
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The current desktop reuses the PR149 recorder with the existing local FFmpeg
 resolver, WavePlayer, progress presenter, managed Studio documents and complete
 backup. It does not introduce another speech service or player.
@@ -37,7 +39,7 @@ retain that original asset even when they remove the directive.
 Completed originals use:
 
 - state/studio/recordings/<32-hex-id>.wav
-- state/studio/recordings/<32-hex-id>.json, exact carr-recording/1 receipt
+- state/studio/recordings/<32-hex-id>.json, an exact supported recording receipt (classic v1, current retake v2 or capture v3, or the separately validated legacy segmented-v2 shape)
 
 The receipt binds the selected device hash/name, the local FFmpeg hash, exact
 PCM hash/size/rate/channels/frames, UTC creation time, explicit limits and
@@ -60,7 +62,7 @@ a snapshot. Restore retains bytes without selecting an executable or microphone.
 
 ## Native ownership and resource admission
 
-The shared audio.windows_job.JobProcess attaches a private Windows Job Object
+The retained shared native process owner attaches a private Windows Job Object
 at process creation using JOB_LIST and an explicit standard-handle list.
 Descendants therefore belong to the job before any child instruction runs.
 There is no PID search, unowned launch window, machine-wide kill, shell or

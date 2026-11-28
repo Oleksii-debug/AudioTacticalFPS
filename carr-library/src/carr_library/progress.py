@@ -9,6 +9,7 @@ It has no wx, audio renderer, network, or speech-engine dependency.
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
 import json
 import math
 import os
@@ -24,6 +25,7 @@ from .ingest.writer_guard import exclusive_writer
 
 FILENAME = 'progress-preferences.json'
 MAX_BYTES = 16 * 1024
+MAX_UNITS = 10**15
 MODES = ('off', 'beep', 'speech', 'beep_speech')
 STATES = frozenset(('running', 'paused', 'complete', 'failed', 'cancelled'))
 TERMINAL = frozenset(('complete', 'failed', 'cancelled'))
@@ -98,21 +100,22 @@ def decode_preferences(raw):
     try:
         data = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
         if type(data) is dict and set(data) == {'version', 'preferences'}:
-            # The canonical common-v4 producer used this distinct envelope.
-            # Read its exact bytes without selecting or admitting a voice.
-            value = data['preferences']
-            if (type(data['version']) is not int or data['version'] != 1 or len(raw) > 8 * 1024
-                    or type(value) is not dict or set(value) != {
-                        'mode', 'interval_seconds', 'volume', 'muted',
+            # Canonical pre-convergence settings use a disjoint envelope and
+            # integer percentages. Reading is passive; only an explicit save
+            # rewrites them into the current schema. No voice is inferred.
+            expected = {'mode', 'interval_seconds', 'volume', 'muted',
                         'allow_background', 'quiet_during_media'}
-                    or type(value['volume']) is not int or not 0 <= value['volume'] <= 100
-                    or any(type(value[key]) is not bool for key in
-                           ('muted', 'allow_background', 'quiet_during_media'))):
+            values = data['preferences']
+            if (len(raw) > 8192 or type(data['version']) is not int or data['version'] != 1
+                    or type(values) is not dict or set(values) != expected):
                 raise ValueError('Unsupported canonical progress preferences format.')
-            _number(value['interval_seconds'], 1, 60, 'Canonical notification interval')
-            return ProgressPreferences(mode=value['mode'], interval_seconds=value['interval_seconds'],
-                volume=value['volume'] / 100, muted=value['muted'] or value['mode'] in ('speech', 'beep_speech'),
-                background=value['allow_background'], suppress_during_media=value['quiet_during_media'])
+            interval = _number(values['interval_seconds'], 1, 60, 'Canonical notification interval')
+            if type(values['volume']) is not int or not 0 <= values['volume'] <= 100:
+                raise ValueError('Canonical notification volume must be an integer from 0 to 100.')
+            return ProgressPreferences(mode=values['mode'], interval_seconds=interval,
+                volume=values['volume'] / 100, muted=values['muted'],
+                background=values['allow_background'],
+                suppress_during_media=values['quiet_during_media'])
         if (type(data) is not dict or set(data) != {'version', 'kind', 'preferences'}
                 or type(data['version']) is not int or data['version'] not in (1, 2)
                 or data['kind'] != 'carr-progress'
@@ -158,14 +161,14 @@ def _identity(info):
             info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def load_preferences(root):
+def _read_preference_bytes(root):
     path = _checked_path(Path(root) / FILENAME)
     try:
         before = path.lstat()
         descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
                              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     except FileNotFoundError:
-        return ProgressPreferences()
+        return None
     with os.fdopen(descriptor, 'rb') as stream:
         opened = os.fstat(stream.fileno())
         if (_identity(before) != _identity(opened) or not stat.S_ISREG(opened.st_mode)
@@ -177,14 +180,36 @@ def load_preferences(root):
     if (_identity(before) != _identity(after) or _identity(before) != _identity(path.lstat())
             or len(raw) != before.st_size):
         raise ValueError('Progress settings changed while reading.')
-    return decode_preferences(raw)
+    return raw
 
 
-def save_preferences(root, preferences, *, require_absent=False, source_guard=None):
+def preference_snapshot(root):
+    """Read the exact passive bytes and their optimistic concurrency token."""
+    raw = _read_preference_bytes(root)
+    return raw, None if raw is None else sha256(raw).hexdigest()
+
+
+def load_preferences(root):
+    raw, _ = preference_snapshot(root)
+    return ProgressPreferences() if raw is None else decode_preferences(raw)
+
+
+def save_preferences(root, preferences, *, expected_sha256=_UNSET,
+                     require_absent=False, source_guard=None):
     raw = encode_preferences(preferences)
+    if type(require_absent) is not bool:
+        raise ValueError('An absent-destination preference migration must be explicit.')
+    if (expected_sha256 is not _UNSET and expected_sha256 is not None
+            and (type(expected_sha256) is not str
+                 or re.fullmatch('[0-9a-f]{64}', expected_sha256) is None)):
+        raise ValueError('Saved progress settings could not be observed. Reopen settings before saving.')
     path = _checked_path(Path(root) / FILENAME)
     with exclusive_writer(path.parent), (source_guard if source_guard is not None else nullcontext()):
-        _checked_path(path)
+        _, current = preference_snapshot(path.parent)
+        if require_absent and current is not None:
+            raise FileExistsError('Current progress preferences already exist; migration will not replace them.')
+        if expected_sha256 is not _UNSET and current != expected_sha256:
+            raise ValueError('Progress preferences changed in another window. Reopen settings before saving.')
         temporary = None
         try:
             with NamedTemporaryFile(dir=path.parent, prefix='.progress-', suffix='.tmp', delete=False) as stream:
@@ -192,18 +217,39 @@ def save_preferences(root, preferences, *, require_absent=False, source_guard=No
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())  # Writable descriptor, including Windows.
-            _checked_path(path)
+            if preference_snapshot(path.parent)[1] != current:
+                raise ValueError('Progress preferences changed before saving. Reopen settings before saving.')
             if require_absent:
                 from .audio.jobs import publish_noreplace
-                publish_noreplace(temporary, path)
+                staged = temporary.lstat()
+                try:
+                    publish_noreplace(temporary, path)
+                except OSError:
+                    # A directory flush can fail after the no-replace move.
+                    # Acknowledge only this exact stage's verified publication.
+                    try:
+                        temporary.lstat()
+                    except FileNotFoundError:
+                        published = _checked_path(path).lstat()
+                        if ((published.st_dev, published.st_ino, published.st_size, published.st_mtime_ns)
+                                != (staged.st_dev, staged.st_ino, staged.st_size, staged.st_mtime_ns)
+                                or _read_preference_bytes(path.parent) != raw):
+                            raise
+                        temporary = None
+                    else:
+                        raise
             else:
                 os.replace(temporary, path)
+            temporary = None  # Publication committed; no later cleanup can target this old name.
             if hasattr(os, 'O_DIRECTORY'):
-                descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
                 try:
-                    os.fsync(descriptor)
-                finally:
-                    os.close(descriptor)
+                    descriptor = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+                    try:
+                        os.fsync(descriptor)
+                    finally:
+                        os.close(descriptor)
+                except OSError:
+                    pass  # The atomic preference publication already committed.
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
@@ -265,10 +311,11 @@ class ProgressEvent:
 
 
 def _counts(completed, total):
-    if type(completed) is not int or completed < 0:
-        raise ValueError('Completed work must be a nonnegative integer.')
-    if total is not None and (type(total) is not int or total < 0 or completed > total):
-        raise ValueError('Total work must be a nonnegative integer at least as large as completed work.')
+    if type(completed) is not int or not 0 <= completed <= MAX_UNITS:
+        raise ValueError('Completed work must be a nonnegative integer no greater than 10**15.')
+    if total is not None and (type(total) is not int or not completed <= total <= MAX_UNITS):
+        raise ValueError('Total work must be a nonnegative integer at least as large as '
+                         'completed work and no greater than 10**15.')
 
 
 class ProgressHub:

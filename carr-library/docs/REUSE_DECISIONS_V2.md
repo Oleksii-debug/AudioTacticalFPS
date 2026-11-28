@@ -1,30 +1,122 @@
 # Resonance — reuse decisions and component evidence
 
+> Reconciled integration note (2026-11-27): the adoption entries below retain their recorded source identities and historical results. Current ownership and explicit compatibility differences are documented in `validation/CANONICAL_ASSISTANT_PROVIDER_BACKUP_PROGRESS_DISPOSITION_20261127.md`, `validation/CANONICAL_SPEECH_TRANSCRIPTION_RECONCILIATION_20261127.md` and the current final reconciliation ledger. Historical native or model results do not qualify the composed head. Current local translation adapters use explicitly selected local profiles; actual selected-model inference and linguistic quality remain separate acceptance.
+
 Current review: 2026-11-27. This ledger supports the [technical specification](UNIVERSAL_SCOPE_V3_FINALIZATION.md); it is not a second product scope. Historical prototype evidence remains below with its original limitations. A candidate listed here is not automatically integrated, tested or approved for distribution.
 
 ## Selection rule
 
 Reuse canonical implementation → reconcile an existing reviewed PR → adopt a pinned upstream engine/library → implement only missing glue. The existing native UI, catalog, immutable citations, extraction, semantic search, voice/model manifests, FFmpeg production, provider gateway, assistant executor and backup producers remain the integration boundaries.
 
+### Reconciliation on 2026-11-27
+
+- [PR136](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/136), head
+  `9523886`: reuse the create-only export receipt/cleanup handling and reviewed
+  transcript timestamp validation/formatting. Its in-process faster-whisper
+  session and alternate audio job/model stack are not adopted: the current
+  architecture requires the supplied external worker and canonical durable jobs.
+- [PR137](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/137), commit
+  `cb966fc`: adopt its source authorization checks before and after the native
+  Save As chooser, with the real library authorization regression. Its later
+  commit `1601930fc672c7740e0f72715853b38a31a77e9c` adds retained source lineage
+  to portable reading copies, verifies each original slice and preserves legacy
+  projects without attaching them to a source merely by matching text.
+- [PR138](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/138), commit
+  `69f1eb359bbbdd0192c44a06b9e51c1822b6b0d5`: adopt only its three-file OCR
+  path-identity and streamed-mutation change onto the current canonical code.
+  Equivalent model directory paths retain their selected hash expectations;
+  no older branch-wide tree is substituted for the current application.
+- [PR145](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/145), commit
+  `93c09745a6a4dc3d498308d001f214d1ef10ba5c`: reuse portable state-manifest
+  validation before backup publication, including Unicode/case and
+  file/directory collisions. The combined source-lineage, backup and OCR
+  regressions passed 149 tests locally; installed Windows evidence is separate.
+- [PR139](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/139), commit
+  `74ee2073af2d67aad7bb1fa92e22d4a9627ba37f`: reuse its bounded import
+  cancellation/progress-observer handling and typed Studio interruption
+  classification. Completed imports remain completed, and a late stop request
+  does not conceal an independent publication error. Keep the current shared
+  resource admission and speech-progress implementations.
+- [PR143](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/143), reviewed
+  head `ab53b696241a9168b64096fd669cd9416945dcce`: adopt the captured export
+  destination/receipt contract and its eight native UI callers, including the
+  academic return-value compatibility correction. The same selection includes
+  commit `32772117ffb5fcdb972f66f62204585cebe658b8`'s guarded import watermark,
+  stopped-worker publication reconciliation and pending-backup validation
+  together; an existing/replayed or damaged revision cannot imply completion.
+  Reuse the bounded Windows state-replacement retry from `44821a0` without
+  replacing any other state protocol. No alternate ASR implementation or
+  branch-wide replacement is adopted.
+- [PR135](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/135) is an earlier
+  ASR-03-only preparation. The privately corrected supplied worker addresses
+  all four reviewed integrity findings; do not replace it with the narrower fix.
+- Shared runtime admission reuses `filelock`/native OS lock release and
+  `durable_state`, while the operation view reads existing typed checkpoints.
+  No alternate database, queue, inference engine or model downloader is added.
+- Progress speech reuses the canonical selected local-voice provider and WAV player;
+  it does not implement another synthesizer or write into rendered audio.
+- Integration of canonical `962297eef228870b6eaab3f46163124db8f5045c` retains
+  its explicitly selected voice, quiet/media isolation and accessible busy-time
+  commands, replacing the earlier duplicate UI-local speech worker. Portable
+  backup-name checks and canonical copied-content revalidation both remain.
+- Private ZIP refresh reuses the existing exact-source wheel, dependency lock,
+  sealed inventory and strict archive verifier. Directory and direct-ZIP
+  assembly share one validation/selection path, and the existing OCR source
+  companion is reverified instead of creating another large staging copy.
+
 Record exact source commit/release, binary/model hashes, license texts/notices, dependencies/assets, supported hardware/OS, chosen distribution profile and real acceptance results. A code license does not automatically license weights, voices, training/reference recordings, SoundFonts, citation styles or generated content. GPL/AGPL allow commercial use but may impose incompatible source/combination duties for a particular closed application; IPC and a “private” ZIP are not automatic exemptions. Resolve the affected package rather than blocking unrelated platform work.
 
-## Canonical history and current integration
+## Selective Advanced v3 adoption — 2026-11-27
 
-The [canonical 2026-11-27 reconciliation at e3cf74](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/e3cf74c243d4ef930b526b5648ca9003c0900057/carr-library/docs/REUSE_DECISIONS_V2.md)
-retains the historical PR136/137/138/139/143/145 selections, Advanced v3 and
-local-planning evidence at their own exact sources. Those recorded counts do
-not transfer to the current tree. The current platform keeps its shared service,
-resource, native publication and retained-input owners; the semantic convergence
-ledger records compatible corrections and explicit schema migration.
+Reuse the Advanced translation slice of [PR112 head
+`8bf411718548809793748ed01f458c79f3692e98`](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8bf411718548809793748ed01f458c79f3692e98),
+whose feature implementation originates in
+`20e275e5112566cd07c3aa56459bd8634240bc3e`. The broad donor branch is not merged.
+The reviewed slice extends `assistant/profiles.py`, `providers.py` and
+`translation.py`, the existing provider settings and translation dialog, and adds
+`assistant/translation_cli.py` with one main-entrypoint dispatch. Existing
+credential renewal is reused unchanged. No new SDK, model, provider queue,
+database or dependency is introduced. Existing source lineage, ASR, resource
+admission, rendering and export-approval implementations are retained.
 
-The merge preserves the current FULL FFmpeg runtime identity below, selected
-17/53 dependency profiles and managed installation lease. It does not replace
-them with the older canonical shared-FFmpeg/Node layout. Canonical named
-citation attribution is retained visibly in the normal desktop and checked by
-the existing native academic probe. New source and installed gates remain
-required for the composed result.
+The service performs plain-text NMT and applies an already existing glossary,
+using a manually supplied expiring OAuth token held in the OS vault. It verifies
+the exact numeric project, region, requested model and glossary in the response
+before publishing a derivative. This does not implement automatic ADC discovery
+or refresh, glossary creation, Cloud Storage batch translation, formatted
+document translation or local translation inference.
 
-## Current reuse map
+Evidence: the three integrated provider/Basic v2/Advanced v3 suites passed 122
+tests, including unchanged v2 credential-redaction and not-sent replay guards.
+The donor's [Windows run45929429163](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/45929429163),
+job140278375920, passed its separate Advanced native step23. Its broader workflow
+has unrelated failures and is not release acceptance. The required new
+`windows_translation_v3_smoke.py` uses installed wx controls and the actual
+Windows vault but synthetic HTTPS, confirmations and directory pickers; it must
+pass again for the exact integrated build. No live Google calls, upload of user
+text, charges, independent linguistic quality or NVDA listening acceptance are
+claimed. Google account/IAM, quota/billing and glossary rights remain explicit
+owner configuration and acceptance boundaries.
+
+Official REST/authentication references were checked on2026-11-27:
+[translateText](https://docs.cloud.google.com/translate/docs/reference/rest/v3/projects.locations/translateText),
+[supported-language request](https://docs.cloud.google.com/translate/docs/list-supported-languages),
+[authentication](https://docs.cloud.google.com/translate/docs/authentication).
+
+The same exact donor's local-model planning slice is selectively adopted in
+`assistant/llm.py`, `assistant/service.py`, the assistant dialog and only
+`assistant_main` in `studio/cli.py`. The canonical production service, broker and
+process handling are retained. Its existing lazy `.voices` property and inventory
+resolve on the dialog worker; donor `discover_voices`/`close` methods are not
+imported or called. Proposal, review and explicit execution stay separate, using
+the existing typed scope/parser and jobs. No model/server download or startup is
+added. The three integrated planning suites passed41 cases with actual local
+HTTP/CLI and synthetic model responses. The donor Windows job's native planning
+step19 and loopback step24 passed; `windows_local_planning_smoke.py` and the
+required suites must pass on the integrated build. This evidence does not
+establish a particular local model's planning quality, model rights or NVDA.
+
+## Recorded baseline reuse map
 
 | Area | Reuse decision | Rights / qualification boundary and primary source |
 |---|---|---|
@@ -35,43 +127,19 @@ required for the composed result.
 | Semantic retrieval | Keep existing FastEmbed/ONNX/MiniLM and bounded cache | FastEmbed Apache2; the selected MiniLM model card Apache2; coverage/quality require tests. sqlite-vec is MIT/Apache2 but add it only if it closes a measured gap. [FastEmbed](https://github.com/qdrant/fastembed), [model](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2), [sqlite-vec](https://github.com/asg017/sqlite-vec) |
 | Speech/cloning | Reuse SAPI and existing dordiai-voices/owner-engine adapters | Owner runtime, voice/reference rights and actual multilingual audio remain separate qualification. Do not create another training stack. |
 | Piper | Optional explicitly reviewed installed-engine adapter | Current OHF-Voice engine GPL-3.0-or-later; each voice has its own rights. Do not apply a legacy MIT assumption to current packages. [Licensing](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md) |
-| Playback/render/effects | Keep the selected adapter and its exact reviewed build; the integration and canonical snapshots below use distinct builds | License depends on configure flags and dependencies; complete corresponding-source/notices/replacement review. No nonfree build for redistribution. [Official guidance](https://ffmpeg.org/legal.html) |
+| Playback/render/effects | Keep existing FFmpeg adapter and exact reviewed shared build | License depends on configure flags and dependencies; complete corresponding-source/notices/replacement review. No nonfree build for redistribution. [Official guidance](https://ffmpeg.org/legal.html) |
 | Extra DSP | Pedalboard remains a candidate only if it fills a real missing effect/hosting need | GPLv3 and dependency terms require an explicit compatible integration decision. Existing FFmpeg effects should not be duplicated. [Upstream](https://github.com/spotify/pedalboard) |
 | Neural music | Evaluate ACE-Step as an isolated optional runtime through existing music jobs | Original ACE-Step and 1.5 have different code/checkpoint terms; 1.5 model card says MIT. Pin actual checkpoint/submodels and collect full notices; no blanket family clearance. [1.5 code](https://github.com/ace-step/ACE-Step-1.5), [model card](https://huggingface.co/ACE-Step/Ace-Step1.5) |
 | MusicGen | Retain optional adapter for terms-compatible use profiles | AudioCraft code MIT, released MusicGen weights CC-BY-NC4.0. Not the default unrestricted commercial-use pack. Real inference/quality remains separate. [AudioCraft](https://github.com/facebookresearch/audiocraft), [weights license](https://github.com/facebookresearch/audiocraft/blob/main/LICENSE_weights) |
 | MIDI | Review FluidSynth/Pretty MIDI where current MIDI path lacks a required capability | FluidSynth LGPL2.1, Pretty MIDI MIT; SoundFonts/dependencies separately licensed. Do not label the current simple synthesis fallback professional sound-library output. [FluidSynth](https://github.com/FluidSynth/fluidsynth), [Pretty MIDI](https://github.com/craffel/pretty-midi) |
 | Transcription | Adopt the supplied Whisper Transcribe headless worker after targeted corrections | Uses faster-whisper; retain model session and existing file-job protocol through a versioned adapter. Source review is in TRANSCRIPTION_INTEGRATION_REVIEW.md. [faster-whisper MIT](https://github.com/SYSTRAN/faster-whisper), [Whisper code/weights](https://github.com/openai/whisper); supplied wrapper/dependency/model distribution rights still need a complete record. |
-| Local agent | Keep current typed plans/executor, selected loopback proposal/review and named inert templates | No server/model startup or download is inferred from the client adapter. Synthetic HTTP results, selected-model quality and model rights remain separate. [llama.cpp](https://github.com/ggml-org/llama.cpp) |
-| Translation | Reuse current Google Basic v2/Advanced v3 and explicit numeric-loopback LibreTranslate clients through the same gateway and jobs | Account-authorized real calls, selected local models, coverage, linguistic quality and rights require their own evidence. Structured application batches do not imply Google Cloud Storage batch/document APIs or automatic credential discovery. [Authentication](https://docs.cloud.google.com/translate/docs/authentication), [languages](https://docs.cloud.google.com/translate/docs/languages) |
+| Local agent | Reuse the typed executor and selected loopback model proposal/review workflow; no runtime/model launch or download | Actual HTTP/native control fixtures use synthetic model responses. The selected installed server, model weights/rights and multilingual planning quality require separate acceptance. [llama.cpp](https://github.com/ggml-org/llama.cpp) |
+| Translation | Reuse Basic v2 and the selectively adopted Advanced v3 NMT extension through the existing gateway; independently qualify local engines | Basic v2 uses API keys; Advanced v3 uses explicitly entered expiring IAM/ADC-derived OAuth tokens and existing glossary resources. Automatic token refresh and document/batch translation remain outside that recorded slice; current local model adapters and their separate qualification are documented in LOCAL_TRANSLATION_ADAPTER.md. Coverage and costs differ by edition/model. [Authentication](https://docs.cloud.google.com/translate/docs/authentication), [languages](https://docs.cloud.google.com/translate/docs/languages) |
 | Bibliography | Preserve existing RIS/BibTeX/CSL-JSON and candidate citeproc-js/QuickJS integration | citeproc-js CPAL1.0/AGPL alternative and CSL styles/locales have distinct obligations. Verify accessible attribution/source in the shipped package; do not replace a working adapter solely because it is not MIT. [citeproc-js](https://github.com/Juris-M/citeproc-js) |
 | Larger applications | Use Zotero/calibre/Audacity and similar tools as interoperability/reference candidates where suitable | Do not embed a second GUI/database or copy an entire licensed application without an explicit integration/distribution decision. Existing standard-format interchange is preferable when it meets the task. |
 | Updates/security | Reuse reviewed signed-update/entitlement and credential contracts | Evaluate python-tuf/standard Windows tooling for actual gaps; signatures, key lifecycle, installer/runtime and data migration all require exact tests. No new cryptographic protocol. [TUF](https://theupdateframework.io/docs/security/) |
 
 These are decisions/research, not claims that all named optional engines are installed. No new model acquisition or inference occurred in this review.
-
-## Current unified integration
-
-Source `74ecde75c9ae5f4863e0122964de4cff35b89da0` uses the existing
-`audio.runtime` / `audio.ffmpeg` / `audio.production` boundaries. Its
-Windows runtime pin is **FFmpeg 9.1 full build**, archive SHA256
-`f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48`.
-This is the recorded GPL v3 static build, not the shared LGPL snapshot in the
-historical package finding below. The transfer-archive and managed-update target
-producers continue to refuse an uncleared audio payload. Do not substitute a
-different archive, license statement, dependency set or clearance flag merely
-to reconcile branch names.
-
-Actual installed Windows SAPI/FFmpeg, native Studio controls and the full audio
-workflow passed for this exact source. That result does not qualify owner-model
-inference, every language, physical audio devices or redistribution.
-The exact source, native result and still-open integration gates are recorded in
-[V3 integration evidence](V3_INTEGRATION_EVIDENCE_2026_11_27.md).
-
-The native installer/update integration reuses python-tuf, the existing protected
-anchor and Windows credential vault, shared process/installation ownership and
-the complete-backup validator. The two-installer A-to-B lane is separate from
-same-build Repair and from a portable package update. Its production signing
-authority, endpoint, Authenticode and deployment remain separately configured.
 
 ## Concrete packaged-component finding
 

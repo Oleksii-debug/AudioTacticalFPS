@@ -1,5 +1,7 @@
 # Historical ASR cache inclusion
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 Canonical PR196 at `a44fac04072389caa40e0d6e799b13797712f797` adds a manifest admission rule: optional recognition cache must not contradict `generated_audio_included`.
 
 The current implementation applies that rule in `backup_historical.validate_manifest`, using the reused `legacy_transcription_schema.is_cache_file` recognizer. State-v3, state-v4, common root-v4 and state/reader-v5 names are normalized before checking current worker and worker-history cache layouts. A false flag rejects cache entries; an absent flag still fails the existing exact historical-envelope requirement. This does not introduce another backup format or transcription service.

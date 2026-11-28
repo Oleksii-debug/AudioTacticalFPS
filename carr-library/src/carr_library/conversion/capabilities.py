@@ -3,12 +3,12 @@ from importlib.metadata import PackageNotFoundError, version
 
 from ..extract.document_formats import FORMAT_BY_SUFFIX, SUPPORTED_SUFFIXES
 from .office import OFFICE_SUFFIXES
-from .calibre import CALIBRE_SUFFIXES
+from .legacy import LEGACY_SUFFIXES, QUALIFIED_SUFFIXES, kind_for
 
 LEGACY = ('.azw', '.azw3', '.chm', '.djvu', '.doc', '.lit', '.mobi', '.pdb',
           '.prc', '.ppt', '.tcr', '.wpd', '.xls')
 IMAGES = ('.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp')
-CONVERSION_SUFFIXES = frozenset((*SUPPORTED_SUFFIXES, '.rtf', *IMAGES, *OFFICE_SUFFIXES, *CALIBRE_SUFFIXES))
+CONVERSION_SUFFIXES = frozenset((*SUPPORTED_SUFFIXES, '.rtf', *IMAGES, *OFFICE_SUFFIXES, *LEGACY_SUFFIXES))
 
 
 def _dependencies(suffix):
@@ -22,7 +22,7 @@ def _dependencies(suffix):
 
 
 def capabilities(*, pandoc_selected=False, image_ocr_selected=False, office_selected=False,
-                 calibre_selected=False):
+                 calibre_selected=False, djvu_selected=False, chm_selected=False):
     """Installed dependencies are not per-file fidelity or language qualification."""
     result = []
     reviewed_versions = {'python-docx': '1.2.0', 'defusedxml': '0.7.1'}
@@ -60,14 +60,21 @@ def capabilities(*, pandoc_selected=False, image_ocr_selected=False, office_sele
             installed=pillow, missing=[] if pillow else ['Pillow'],
             qualification='selected_runtime_requires_check' if image_ocr_selected else 'explicit_selection_required',
             limitation='Explicit OCR language/profile or verified model-pack selection is required. Every bounded image/TIFF frame becomes unverified reading text; printed pagination and exact layout are not invented.'))
+    legacy_selected = {'calibre': calibre_selected, 'djvu': djvu_selected, 'chm': chm_selected}
+    legacy_limits = {
+        'calibre': 'Qualification covers synthetic unprotected MOBI (including AZW/PRC extension aliases), AZW3/KF8, freely generated LIT and TCR with explicitly selected calibre 9.19.0. Its exact-version wrapper rejects other revisions, user plugins and protected-book handling. Plain reading text requires source review; arbitrary real books and other Palm database subtypes are not qualified.',
+        'djvu': 'Embedded UTF-8 text from standalone or bundled self-contained pages only. Indirect/shared-dictionary references and pages requiring OCR remain explicit errors.',
+        'chm': 'Qualified fixture scope is synthetic ITSF3 and the pinned 7-Zip 26.06 compressed public help on Windows, using an explicitly selected and rechecked 7-Zip installation. Bounded extraction to stdout and the existing inert HTML reader preserve raw/member identities. One strict UTF-8 TOC or declared stable filename order; no help viewer, scripts, ActiveX, network loading or arbitrary-help fidelity claim.',
+    }
     for suffix in LEGACY:
-        if suffix in CALIBRE_SUFFIXES:
-            result.append(dict(extension=suffix, available=bool(calibre_selected),
-                adapter='explicitly selected self-contained Calibre book reader', installed={}, missing=[],
-                qualification='selected_runtime_requires_check' if calibre_selected else 'explicit_selection_required',
-                limitation=('Unprotected books only, fixed plain UTF-8 output and a private configuration. '
-                    'DjVu requires an existing text layer; PRC requires Mobipocket or PalmDoc. '
-                    'No recipes, custom plugins, DRM removal, new OCR, exact layout or printed pagination are supplied.')))
+        if suffix in LEGACY_SUFFIXES:
+            kind = kind_for(suffix)
+            qualified = suffix in QUALIFIED_SUFFIXES
+            result.append(dict(extension=suffix, available=bool(qualified and legacy_selected[kind]),
+                adapter='explicitly selected ' + kind + ' reading adapter', installed={}, missing=[],
+                qualification=('selected_runtime_requires_check' if legacy_selected[kind] else 'explicit_selection_required')
+                              if qualified else 'native_fixture_not_qualified',
+                limitation=legacy_limits[kind]))
             continue
         if suffix in OFFICE_SUFFIXES:
             result.append(dict(extension=suffix, available=bool(office_selected),

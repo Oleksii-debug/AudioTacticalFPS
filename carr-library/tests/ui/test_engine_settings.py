@@ -5,8 +5,8 @@ from unittest.mock import Mock
 import sys
 
 from carr_library.ui import engine_settings as ui
-from carr_library.ui.transcription_dialog import TranscriptionSession
-from tests.ui.test_transcription_dialog import Control, Frame
+from carr_library.ui.transcription_v43_dialog import TranscriptionSession
+from tests.ui.test_transcription_v43_dialog import Control, Frame
 
 
 def view_fixture(tmp_path):
@@ -112,6 +112,40 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
 
 
 def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_path, monkeypatch):
+    from carr_library.audio import production
+    from carr_library import runtime_settings
+    from carr_library.ui.audio_studio import StudioController
+    library = tmp_path / 'library'
+    library.mkdir()
+    output = tmp_path / 'audio'
+    output.mkdir()
+    ffmpeg = tmp_path / 'ffmpeg-placeholder'
+    ffmpeg.write_text('Never executed in this handler test.', encoding='utf-8')
+    expected = object()
+    resolver = Mock(return_value=expected)
+    monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
+                        lambda root: SimpleNamespace(music_manifest=resolver))
+    registry = SimpleNamespace(voices=lambda: (), capabilities=lambda: ())
+    controller = StudioController(private_root=library, registry=registry, ffmpeg=ffmpeg)
+    controller.new('Retained source text.')
+    controller.configure(output_dir=output)
+    cancelled = lambda: False
+    def render(plan, folder, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver,
+               broker, operation_id):
+        from carr_library.operations import ResourceBroker
+        assert isinstance(broker, ResourceBroker)
+        assert operation_id == 'studio:' + controller.project_id
+        assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
+                                       cancelled=cancelled) is expected
+        target = folder / 'complete.wav'
+        target.write_bytes(b'Owned synthetic handler output; no quality assertion.')
+        return {'status': 'complete', 'output': str(target)}
+    monkeypatch.setattr(production, 'render_project', render)
+    controller.render(cancelled=cancelled)
+    resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+def test_studio_default_pipeline_resolves_music_only_through_local_profiles_exact_broker_binding(tmp_path, monkeypatch):
     from carr_library.audio import production
     from carr_library import runtime_settings
     from carr_library.operations import ResourceBroker

@@ -7,7 +7,7 @@ import pytest
 
 from carr_library.ui import legacy_transcription as ui
 from carr_library.transcription_receipt import DEFAULT_SETTINGS
-from tests.ui.test_transcription_dialog import view_fixture
+from tests.ui.test_transcription_v43_dialog import view_fixture
 
 
 def row():
@@ -163,3 +163,19 @@ def test_only_accepted_sources_are_offered_for_historical_reading(tmp_path, monk
     assert reader.call_args.kwargs['edited'] is False
     assert opened.call_args.args[2] is project
     assert view.service.calls == []
+
+
+def test_current_profile_identity_is_forwarded_to_historical_preparation(tmp_path, monkeypatch):
+    view, finish = view_fixture(tmp_path)
+    view.manifest_path = str(tmp_path / 'reviewed.json')
+    view.runtime_profile = ('1' * 32, 'a' * 64)
+    view._runtime_for = Mock(return_value=view.manifest_path)
+    choices(monkeypatch, 0, 0, 3, (0,))
+    monkeypatch.setattr(ui.recovery, 'jobs', Mock(return_value=(row(),)))
+    imported = Mock(return_value=prepared())
+    monkeypatch.setattr(ui.recovery, 'import_as_new', imported)
+    view.historical()
+    finish()
+    finish()
+    assert imported.call_args.kwargs['expected_manifest_sha256'] == 'a' * 64
+    assert view.service.calls == [] and view.current_job == 'c' * 32

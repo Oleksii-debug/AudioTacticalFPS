@@ -1,5 +1,7 @@
 # V3-07 large-source intake and corpus qualification plan
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 ## Status and source authority
 
 This is a design and acceptance map, not a statement that large-source intake

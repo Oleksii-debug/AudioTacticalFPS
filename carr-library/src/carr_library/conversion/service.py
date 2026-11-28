@@ -7,19 +7,24 @@ import os
 from pathlib import Path
 import re
 import shutil
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 from time import monotonic
 from uuid import uuid4
 
 from ..audio.jobs import (
-    checked_directory, regular_file, file_identity, verified_reader, publish_noreplace, read_json,
+    checked_directory, regular_file, file_identity, verified_reader, publish_new, publish_noreplace, read_json,
 )
 from ..audio.paths import filename_component
 from ..data_paths import guard_data_directory
 from ..extract.page_ocr import Config
 from ..ingest.worker import _invoke
-from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, capabilities
-from .models import ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable, MAX_REPORT_BYTES
+from .capabilities import CONVERSION_SUFFIXES, IMAGES, OFFICE_SUFFIXES, capabilities
+from .legacy import LEGACY_SUFFIXES, QUALIFIED_SUFFIXES, kind_for
+from .legacy_runtime import ToolSelection
+from .models import (
+    ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable, MAX_REPORT_BYTES,
+    email_subject_metadata, selected_text_encoding,
+)
 
 
 def _check(cancelled):
@@ -37,9 +42,21 @@ def _hash(path, cancelled, expected=None):
     return digest.hexdigest()
 
 
+def _office_workspace_parent():
+    """Use one checked short temporary root, never an alternate native runtime."""
+    parent = checked_directory(Path(gettempdir()))
+    # Leave room for the random directory and LibreOffice's internal profile
+    # files. URI escaping and fixed relative argv keep non-ASCII names out of
+    # native file arguments; this also avoids the observed long-profile path.
+    if len(str(parent).encode('utf-16-le')) // 2 > 96:
+        raise ConversionError('Choose a shorter local temporary directory for selected LibreOffice.')
+    return parent
+
+
 class ConversionService:
     def __init__(self, root, *, input_roots=(), budget=None, ocr_config=None,
-                 pandoc=None, image_ocr=False, office=None, calibre=None):
+                 pandoc=None, image_ocr=False, office=None, calibre=None, djvu=None, chm=None,
+                 legacy_preview=False):
         self.root = checked_directory(guard_data_directory(root, purpose='reading derivative output'))
         info = self.root.stat()
         self._root_identity = (info.st_dev, info.st_ino)
@@ -52,10 +69,14 @@ class ConversionService:
         if type(image_ocr) is not bool or image_ocr and ocr_config is None:
             raise ValueError('Raster OCR requires an explicit OCR configuration and selection.')
         self.image_ocr = image_ocr
+        if type(legacy_preview) is not bool:
+            raise TypeError('The explicit legacy fixture-preview option must be boolean.')
+        self.legacy_preview = legacy_preview
+        self.legacy_tools = {kind: None if value is None else ToolSelection.capture(value, kind)
+                             for kind, value in (('calibre', calibre), ('djvu', djvu), ('chm', chm))}
+
         from .office import OfficeSelection
         self.office = None if office is None else OfficeSelection.capture(office)
-        from .calibre import CalibreSelection
-        self.calibre = None if calibre is None else CalibreSelection.capture(calibre)
         self.pandoc = None
         self._pandoc_identity = None
         self._pandoc_parent_identity = None
@@ -88,7 +109,8 @@ class ConversionService:
 
     def capabilities(self):
         return capabilities(pandoc_selected=self.pandoc is not None, image_ocr_selected=self.image_ocr,
-                            office_selected=self.office is not None, calibre_selected=self.calibre is not None)
+                            office_selected=self.office is not None,
+                            **{kind + '_selected': value is not None for kind, value in self.legacy_tools.items()})
 
     def _input(self, value):
         path = Path(value).absolute()
@@ -120,64 +142,89 @@ class ConversionService:
             raise FileExistsError('The reading text or its provenance report already exists. Choose another name.')
         return path, receipt
 
-    def extract(self, source, output, *, cancelled=lambda: False, broker=None):
+    def extract(self, source, output, *, encoding=None, cancelled=lambda: False, broker=None):
         """Use the caller's current application broker when supplied.
 
         The desktop passes its one ResourceBroker; standalone callers keep the
         existing explicit output-root API. A lease outlives native cleanup and
         both publications, including failure paths.
         """
+        encoding = selected_text_encoding(encoding)
+        office_parent = (_office_workspace_parent() if os.name == 'nt'
+                         and Path(source).suffix.casefold() in OFFICE_SUFFIXES else None)
         if broker is None:
-            return self._extract(source, output, cancelled=cancelled)
+            return self._extract(source, output, encoding=encoding, cancelled=cancelled,
+                                 office_parent=office_parent)
         from ..operations import ResourceBroker, ResourceRequest, ResourceCancelled
         if not isinstance(broker, ResourceBroker):
             raise TypeError('Use the shared typed local resource coordinator.')
+        work_bytes = (2 * self.budget.max_source_bytes + self.budget.max_text_bytes
+                      + MAX_REPORT_BYTES + 64 * 1024**2)
         request = ResourceRequest(cpu_slots=broker.limits.cpu_slots,
             memory_bytes=3 * 1024**3, disk_path=self.root,
-            disk_bytes=2 * self.budget.max_source_bytes + self.budget.max_text_bytes
-                       + MAX_REPORT_BYTES + 64 * 1024**2)
+            disk_bytes=(self.budget.max_text_bytes + MAX_REPORT_BYTES
+                        if office_parent is not None else work_bytes),
+            additional_disks=((office_parent, work_bytes),) if office_parent is not None else ())
         try:
             with broker.reserve(request, operation_id='conversion:' + uuid4().hex,
                                 cancelled=cancelled, timeout=60) as lease:
-                return self._extract(source, output, cancelled=lease.cancelled)
+                return self._extract(source, output, encoding=encoding, cancelled=lease.cancelled,
+                                     office_parent=office_parent)
         except ResourceCancelled as error:
             raise InterruptedError('Document conversion cancelled before resource admission.') from error
 
-    def _extract(self, source, output, *, cancelled):
+    def _extract(self, source, output, *, encoding, cancelled, office_parent=None):
         if not callable(cancelled):
             raise ValueError('A conversion cancellation callback is required.')
         _check(cancelled)
         source, before = self._input(source)
         target, report_path = self._output(output)
         suffix = source.suffix.casefold()
+        if encoding is not None and suffix != '.txt':
+            raise ConversionError('An explicit text encoding applies only to plain .txt sources.')
         if suffix not in CONVERSION_SUFFIXES:
             raise ConversionUnavailable('This format is not enabled by the current document reader registry.')
+        if suffix in LEGACY_SUFFIXES:
+            if self.legacy_tools[kind_for(suffix)] is None:
+                raise ConversionUnavailable('Select the actual installed legacy-tool executable explicitly.')
+            if suffix not in QUALIFIED_SUFFIXES and not self.legacy_preview:
+                raise ConversionUnavailable('This legacy format has not passed the required native fixture qualification.')
         if suffix == '.rtf' and self.pandoc is None:
             raise ConversionUnavailable('Select an installed compatible Pandoc executable for RTF explicitly.')
-        from .office import OFFICE_SUFFIXES
         if suffix in OFFICE_SUFFIXES and self.office is None:
             raise ConversionUnavailable('Select the installed LibreOffice program executable for this format explicitly.')
-        if suffix in CALIBRE_SUFFIXES and self.calibre is None:
-            raise ConversionUnavailable('Select a complete installed Calibre ebook-convert executable explicitly.')
         if suffix in IMAGES and not self.image_ocr:
             raise ConversionUnavailable('Select OCR and its language/model configuration for raster images explicitly.')
         if source == target or source == report_path:
             raise ValueError('The original document must remain unchanged.')
         capability = next(row for row in self.capabilities() if row['extension'] == suffix)
-        if not capability['available']:
+        if not capability['available'] and not (suffix in LEGACY_SUFFIXES and self.legacy_preview):
             raise ConversionUnavailable('The existing reader dependencies are unavailable: ' +
                                         ', '.join(capability['missing']))
-        native_bytes = (self.budget.max_source_bytes + 64 * 1024**2
-                        if suffix in OFFICE_SUFFIXES or suffix in CALIBRE_SUFFIXES else 16 * 1024**2)
-        if shutil.disk_usage(target.parent).free < (
-                before.st_size + self.budget.max_text_bytes + MAX_REPORT_BYTES + native_bytes):
+        native_bytes = self.budget.max_source_bytes + 64 * 1024**2 if suffix in OFFICE_SUFFIXES or suffix in LEGACY_SUFFIXES else 16 * 1024**2
+        work_bytes = before.st_size + self.budget.max_text_bytes + MAX_REPORT_BYTES + native_bytes
+        publication_bytes = self.budget.max_text_bytes + MAX_REPORT_BYTES
+        target_bytes = work_bytes
+        if office_parent is not None:
+            office_parent = checked_directory(office_parent)
+            same_volume = office_parent.stat().st_dev == target.parent.stat().st_dev
+            target_bytes = publication_bytes + (work_bytes if same_volume else 0)
+            if shutil.disk_usage(office_parent).free < work_bytes:
+                raise ConversionError('Not enough free disk for the bounded native LibreOffice workspace.')
+        if shutil.disk_usage(target.parent).free < target_bytes:
             raise ConversionError('Not enough free disk for the bounded source, reading text and provenance.')
         source_identity = file_identity(before)
         started = monotonic()
-        with TemporaryDirectory(prefix='.carr-conversion-', dir=target.parent) as directory:
-            stage = Path(directory)
-            snapshot = stage / ('source' + suffix)
-            converted, details_path = stage / 'reading.txt', stage / 'details.json'
+        with ExitStack() as owned:
+            stage = Path(owned.enter_context(TemporaryDirectory(prefix='.carr-conversion-', dir=target.parent)))
+            worker_stage = stage
+            if office_parent is not None:
+                worker_stage = checked_directory(owned.enter_context(
+                    TemporaryDirectory(prefix='carr-office-', dir=office_parent)))
+                if len(str(worker_stage).encode('utf-16-le')) // 2 > 120:
+                    raise ConversionError('The native LibreOffice workspace exceeds its path budget.')
+            snapshot = worker_stage / ('source' + suffix)
+            converted, details_path = worker_stage / 'reading.txt', worker_stage / 'details.json'
             digest, count = sha256(), 0
             with verified_reader(source, expected_identity=source_identity) as read, snapshot.open('xb') as write:
                 while block := read.read(1024 * 1024):
@@ -195,7 +242,12 @@ class ConversionService:
             message = dict(action='convert', source=str(snapshot), output=str(converted),
                 report=str(details_path), sha256=source_hash, source_size=count,
                 budget=asdict(self.budget), ocr_config=asdict(self.ocr_config), timeout=self.budget.timeout)
-            if suffix == '.rtf':
+            if encoding is not None:
+                message['text_encoding'] = encoding
+            if suffix in LEGACY_SUFFIXES:
+                kind = kind_for(suffix)
+                message['adapter'] = dict(kind=kind, runtime=self.legacy_tools[kind].snapshot(stage, cancelled=cancelled))
+            elif suffix == '.rtf':
                 executable_info = regular_file(self.pandoc)
                 parent_info = checked_directory(self.pandoc.parent).stat()
                 if (executable_info.st_nlink != 1
@@ -210,27 +262,43 @@ class ConversionService:
                 message['adapter'] = dict(kind='raster-ocr')
             elif suffix in OFFICE_SUFFIXES:
                 message['adapter'] = dict(kind='libreoffice', runtime=self.office.snapshot(cancelled=cancelled))
-            elif suffix in CALIBRE_SUFFIXES:
-                message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))
-            with ExitStack() as readers:
-                if suffix in CALIBRE_SUFFIXES:
-                    # The current outer process owner settles the entire family
-                    # before these immutable source/core leases can be released.
-                    readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))
-                    readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))
-                result = _invoke(message, timeout=self.budget.timeout, cancelled=cancelled)
+            try:
+                with ExitStack() as native_inputs:
+                    if suffix in LEGACY_SUFFIXES:
+                        from .legacy_runtime import admitted_runtime
+                        native_inputs.enter_context(admitted_runtime(
+                            message['adapter']['runtime'], stage, kind_for(suffix),
+                            monotonic() + self.budget.timeout))
+                        native_inputs.enter_context(verified_reader(
+                            snapshot, expected_identity=file_identity(regular_file(snapshot))))
+                    result = _invoke(message,
+                        timeout=self.budget.timeout, cancelled=cancelled)
+            except Exception as error:
+                if suffix in OFFICE_SUFFIXES:
+                    from .office import progress_detail
+                    error.add_note(progress_detail(worker_stage))
+                raise
             _check(cancelled)
             if not isinstance(result, dict) or result.get('state') != 'complete':
                 state = result.get('state') if isinstance(result, dict) else None
+                detail = ''
+                if suffix in OFFICE_SUFFIXES:
+                    from .office import progress_detail
+                    detail = ' ' + progress_detail(worker_stage)
                 if state == 'cancelled':
                     raise InterruptedError('Document conversion stopped before publication.')
                 if state == 'timed_out':
-                    raise TimeoutError('Document conversion exceeded the selected time limit.')
-                raise ConversionError('The existing document reader could not produce a complete derivative. ' +
+                    raise TimeoutError('Document conversion exceeded the selected time limit.' + detail)
+                raise ConversionError('The existing document reader could not produce a complete derivative.' + detail + ' ' +
                                       str(result.get('message', '') if isinstance(result, dict) else '')[:2000])
             details = read_json(details_path, limit=MAX_REPORT_BYTES)
             expected = {'engine', 'separator', 'segments', 'warnings', 'source_sha256', 'source_size'}
+            if encoding is not None:
+                expected.add('source_encoding')
+            if suffix == '.eml':
+                expected.add('metadata')
             if (not isinstance(details, dict) or set(details) != expected
+                    or encoding is not None and details.get('source_encoding') != encoding
                     or details['source_sha256'] != source_hash or details['source_size'] != count
                     or not isinstance(details['engine'], str) or not 1 <= len(details['engine']) <= 200
                     or details['separator'] not in ('\f', '\n\n', '\n\f\n')
@@ -240,6 +308,7 @@ class ConversionService:
                     or len(details['warnings']) > 100
                     or any(not isinstance(item, str) or len(item) > 256 for item in details['warnings'])):
                 raise ConversionError('The conversion worker returned invalid provenance.')
+            metadata = email_subject_metadata(details['metadata']) if suffix == '.eml' else None
             text_info = regular_file(converted)
             if (text_info.st_nlink != 1 or not 0 < text_info.st_size <= self.budget.max_text_bytes
                     or result.get('text_bytes') != text_info.st_size
@@ -267,9 +336,21 @@ class ConversionService:
                 verified_for_quotation=False, original_modified=False,
                 printed_pages_reconstructed=False, elapsed_seconds=round(monotonic() - started, 3),
                 **{key: details[key] for key in ('engine', 'separator', 'segments', 'warnings')})
+            if encoding is not None:
+                report['source_encoding'] = encoding
+            if metadata is not None:
+                report['metadata'] = metadata
             encoded = (json.dumps(report, ensure_ascii=False, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
             if len(encoded) > MAX_REPORT_BYTES:
                 raise ConversionError('The final provenance report exceeds its byte budget.')
+            if worker_stage != stage:
+                # _invoke has settled the existing native family. Copy only
+                # verified text into the destination volume before final moves.
+                local_text = stage / 'reading.txt'
+                publish_new(converted, local_text, cancelled=cancelled,
+                            expected_identity=file_identity(text_info),
+                            expected_sha256=report['text_sha256'])
+                converted = local_text
             receipt = stage / 'provenance.json'
             with receipt.open('xb') as stream:
                 stream.write(encoded)
@@ -316,7 +397,8 @@ class ConversionService:
                 raise
         return ConversionResult(target, report, report_path)
 
-    def extract_many(self, sources, *, cancelled=lambda: False, progress=None, broker=None):
+    def extract_many(self, sources, *, encoding=None, cancelled=lambda: False, progress=None, broker=None):
+        encoding = selected_text_encoding(encoding)
         results = []
         for index, source in enumerate(sources, 1):
             if index > self.budget.max_files:
@@ -324,7 +406,8 @@ class ConversionService:
             _check(cancelled)
             source, _ = self._input(source)
             name = re.sub(r'[^\w .-]', '_', source.stem, flags=re.UNICODE).strip(' .')[:48] or 'document'
-            result = self.extract(source, f'{index:04d}-{name}-reading.txt', cancelled=cancelled, broker=broker)
+            result = self.extract(source, f'{index:04d}-{name}-reading.txt', encoding=encoding,
+                                  cancelled=cancelled, broker=broker)
             results.append(result)
             if progress is not None:
                 progress(index, result)

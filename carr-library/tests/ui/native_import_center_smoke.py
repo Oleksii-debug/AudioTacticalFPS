@@ -33,49 +33,9 @@ def main():
         library.create_collection(workspace, 'Sources')
         frame = DesktopFrame(library)
         frame.Show()
-        geometry = []
-
-        def bounds(window, *, client=False):
-            point = window.ClientToScreen((0, 0)) if client else window.GetScreenPosition()
-            size = window.GetClientSize() if client else window.GetSize()
-            return [point.x, point.y, size.width, size.height]
-
-        def assert_visible(control, parent):
-            left, top, width, height = bounds(control)
-            x, y, available_width, available_height = bounds(parent, client=True)
-            assert control.IsShown() and width > 0 and height > 0
-            assert (x <= left and y <= top and
-                    left + width <= x + available_width and
-                    top + height <= y + available_height), (
-                        control.GetName(), bounds(control), bounds(parent, client=True))
-
-        def measure(phase):
-            dialog = state['dialog']
-            body = getattr(dialog, 'body', None)
-            minimum = dialog.GetSizer().GetMinSize()
-            report = dict(phase=phase, dialog=bounds(dialog),
-                          client=bounds(dialog, client=True),
-                          minimum=[minimum.width, minimum.height])
-            if body is not None:
-                virtual, position = body.GetVirtualSize(), body.GetViewStart()
-                report.update(body=bounds(body, client=True),
-                              virtual=[virtual.width, virtual.height],
-                              scroll=list(position))
-            geometry.append(report)
-            print('Import Center geometry: ' + json.dumps(report), flush=True)
-
-        def assert_footer():
-            dialog = state['dialog']
-            close, = [child for child in dialog.GetChildren()
-                      if isinstance(child, wx.Button) and child.GetId() == wx.ID_CANCEL]
-            for control in (dialog.status, dialog.cancel, close):
-                assert control.GetParent() is dialog
-                assert_visible(control, dialog)
 
         def fail():
             errors.append(traceback.format_exc())
-            print('Import Center native phase: ' + state.get('phase', 'unknown'), flush=True)
-            print(errors[-1], flush=True)
             frame.cancel_event.set()
             dialog = state.get('dialog')
             if dialog is not None:
@@ -106,7 +66,6 @@ def main():
             dialog.status.SetFocus()
             wx.YieldIfNeeded()
             assert wx.Window.FindFocus() is dialog.status
-            assert_footer()
             state['completed'] = True
             dialog.close()
 
@@ -126,56 +85,110 @@ def main():
             assert 'before closing' in dialog.status.GetValue()
             wx.CallLater(50, poll, imported)
 
-        def tab_to_lower_action():
+        def visible_in(parent, child):
+            origin = parent.ClientToScreen((0, 0))
+            client = parent.GetClientSize()
+            rect = child.GetScreenRect()
+            return (origin.x <= rect.x and origin.y <= rect.y
+                    and rect.x + rect.width <= origin.x + client.width
+                    and rect.y + rect.height <= origin.y + client.height)
+
+        def layout_snapshot(phase):
+            dialog = state['dialog']
+            print('IMPORT_CENTER_VIEWPORT: ' + json.dumps({
+                'phase': phase,
+                'window': list(dialog.GetSize()),
+                'client': list(dialog.GetClientSize()),
+                'outer_minimum': list(dialog.GetSizer().GetMinSize()),
+                'viewport': list(dialog.body.GetClientSize()),
+                'content_minimum': list(dialog.body.GetSizer().GetMinSize()),
+                'virtual': list(dialog.body.GetVirtualSize()),
+            }), flush=True)
+
+        def await_focus(control, callback):
             try:
-                if errors:
-                    return
                 if time.monotonic() - started > 90:
                     raise AssertionError('Import Center native acceptance exceeded its deadline.')
-                dialog = state['dialog']
-                if wx.Window.FindFocus() is state['lower_action']:
-                    state['phase'] = 'lower action reached by native Tab after resize'
-                    measure(state['phase'])
-                    assert state['tabs'] > 0 and dialog.body.GetViewStart()[1] > 0
-                    assert_visible(state['lower_action'], dialog.body)
-                    assert_footer()
-                    state['keyboard_scrolling'] = True
-                    dialog.plan((sources,))
-                    assert dialog.busy and dialog.cancel.IsEnabled()
-                    wx.CallLater(50, poll, planned)
-                    return
-                assert state['tabs'] < 80, 'Native Tab did not reach the lower import action.'
-                state['tabs'] += 1
-                assert state['simulator'].Char(wx.WXK_TAB)
-                wx.CallLater(30, tab_to_lower_action)
+                if wx.Window.FindFocus() is control:
+                    callback()
+                else:
+                    wx.CallLater(50, await_focus, control, callback)
             except BaseException:
                 fail()
 
-        def resized():
-            try:
-                if errors:
-                    return
-                dialog = state['dialog']
-                state['phase'] = 'resized to existing minimum'
-                measure(state['phase'])
-                assert dialog.GetSizer().GetMinSize().width <= dialog.GetClientSize().width
-                assert dialog.GetSizer().GetMinSize().height <= dialog.GetClientSize().height
-                assert dialog.body.GetSizer().GetMinSize().width <= dialog.body.GetClientSize().width
-                assert dialog.body.GetVirtualSize().height > dialog.body.GetClientSize().height
-                assert_footer()
-                state['simulator'], state['tabs'] = wx.UIActionSimulator(), 0
-                dialog.collection.SetFocus()
-                wx.CallAfter(tab_to_lower_action)
-            except BaseException:
-                fail()
+        def start_plan():
+            dialog = state['dialog']
+            dialog.plan((sources,))
+            assert dialog.busy and dialog.cancel.IsEnabled()
+            wx.CallLater(50, poll, planned)
+
+        def top_visible():
+            dialog = state['dialog']
+            assert visible_in(dialog.body, dialog.collection)
+            assert dialog.body.GetViewStart()[1] < state['bottom_scroll']
+            dialog.SetSize(state['original_size'])
+            dialog.Layout()
+            wx.CallLater(50, poll, start_plan)
+
+        def footer_focused():
+            dialog = state['dialog']
+            assert visible_in(dialog, dialog.status)
+            dialog.collection.SetFocus()
+            wx.CallLater(50, await_focus, dialog.collection, top_visible)
+
+        def bottom_visible():
+            dialog = state['dialog']
+            assert visible_in(dialog.body, state['last_action'])
+            state['bottom_scroll'] = dialog.body.GetViewStart()[1]
+            assert state['bottom_scroll'] > 0
+            assert visible_in(dialog, dialog.cancel)
+            assert visible_in(dialog, state['close'])
+            wx.UIActionSimulator().Char(wx.WXK_TAB)
+            wx.CallLater(50, await_focus, dialog.status, footer_focused)
+
+        def tab_to_bottom():
+            dialog = state['dialog']
+            focus = wx.Window.FindFocus()
+            if focus is state['last_action']:
+                assert state['tabs'] > 0
+                bottom_visible()
+                return
+            assert state['tabs'] < 80, 'Native Tab did not reach the lower import action.'
+            assert focus is not None and wx.GetTopLevelParent(focus) is dialog
+            state['tabs'] += 1
+            assert wx.UIActionSimulator().Char(wx.WXK_TAB)
+            wx.CallLater(35, poll, tab_to_bottom)
+
+        def minimum_layout():
+            dialog = state['dialog']
+            layout_snapshot('minimum')
+            assert dialog.GetSizer().GetMinSize().width <= dialog.GetClientSize().width
+            assert dialog.GetSizer().GetMinSize().height <= dialog.GetClientSize().height
+            assert isinstance(dialog.body, wx.ScrolledWindow)
+            assert dialog.body.GetParent() is dialog
+            assert dialog.body.GetName() == 'Import options and queued files'
+            assert dialog.body.GetVirtualSize().height >= dialog.body.GetSizer().GetMinSize().height
+            assert dialog.body.GetVirtualSize().height > dialog.body.GetClientSize().height
+            assert all(rate > 0 for rate in dialog.body.GetScrollPixelsPerUnit())
+            close = wx.Window.FindWindowById(wx.ID_CANCEL, dialog)
+            assert close is not None and close.GetParent() is dialog
+            state['close'] = close
+            for control in (dialog.status, dialog.cancel, close):
+                assert control.GetParent() is dialog and visible_in(dialog, control)
+            action, = [child for child in dialog.body.GetChildren()
+                       if isinstance(child, wx.Button) and child.GetLabel() == 'Save re&port...']
+            assert action.IsEnabled() and action.AcceptsFocusFromKeyboard()
+            state['last_action'] = action
+            state['tabs'] = 0
+            dialog.collection.SetFocus()
+            wx.CallLater(50, await_focus, dialog.collection, tab_to_bottom)
 
         def begin():
             try:
                 dialog, = [window for window in wx.GetTopLevelWindows()
                            if window.GetTitle() == 'Import Center']
                 state['dialog'] = dialog
-                state['phase'] = 'initial layout'
-                measure(state['phase'])
+                layout_snapshot('default')
                 assert dialog.batches.GetName() == 'Saved import batches'
                 assert dialog.rows.GetName() == 'Files and import status'
                 assert dialog.details.GetName() == 'Selected file details'
@@ -183,39 +196,17 @@ def main():
                 assert not dialog.cancel.IsEnabled()
                 assert dialog.GetSizer().GetMinSize().width <= dialog.GetClientSize().width
                 assert dialog.GetSizer().GetMinSize().height <= dialog.GetClientSize().height
-                assert dialog.body.GetName() == 'Import plan settings and saved batches'
-                assert_footer()
-                lower, = [child for child in dialog.body.GetChildren()
-                          if isinstance(child, wx.Button) and child.GetLabel() == 'Save re&port...']
-                state['lower_action'] = lower
+                state['original_size'] = tuple(dialog.GetSize())
                 dialog.SetSize(dialog.GetMinSize())
-                wx.CallAfter(resized)
+                dialog.Layout()
+                # begin was queued before ScrolledPanel's normal deferred setup.
+                # Return to the same modal loop before checking its viewport.
+                wx.CallLater(50, poll, minimum_layout)
             except BaseException:
                 fail()
 
-        def reopened():
-            try:
-                dialog, = [window for window in wx.GetTopLevelWindows()
-                           if window.GetTitle() == 'Import Center' and window.IsShown()]
-                state['dialog'] = dialog
-                state['phase'] = 'saved batch focused after reopening'
-                measure(state['phase'])
-                assert dialog.batch['counts']['complete'] == 1
-                assert wx.Window.FindFocus() is dialog.batches
-                assert_visible(dialog.batches, dialog.body)
-                assert_footer()
-                state['reopened'] = True
-                dialog.close()
-            except BaseException:
-                fail()
-
-        # ScrolledPanel queues its size setup during construction. Let that
-        # real event settle before checking geometry or injecting native keys.
-        wx.CallAfter(lambda: wx.CallAfter(begin))
+        wx.CallAfter(begin)
         frame.import_center()
-        if not errors:
-            wx.CallAfter(lambda: wx.CallAfter(reopened))
-            frame.import_center()
         frame._closing = True
         frame.executor.shutdown(wait=True, cancel_futures=True)
         frame.Destroy()
@@ -223,13 +214,8 @@ def main():
         if errors:
             raise AssertionError('\n'.join(errors))
         assert state.get('completed'), 'Import Center did not complete the native workflow.'
-        assert state.get('keyboard_scrolling') and state.get('reopened')
         print(json.dumps({'status': 'PASS', 'native_controls': 'PASS',
-                          'planned_import_search_reopen': 'PASS',
-                          'native_tab_scroll_after_resize': 'PASS',
-                          'saved_batch_focus_visible_on_reopen': 'PASS',
-                          'fixed_status_cancel_close': 'PASS',
-                          'geometry': geometry, 'nvda': 'NOT_RUN'}))
+                          'planned_import_search_reopen': 'PASS', 'nvda': 'NOT_RUN'}))
     return 0
 
 

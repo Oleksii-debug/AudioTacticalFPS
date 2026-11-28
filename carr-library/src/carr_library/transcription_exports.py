@@ -91,7 +91,8 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                         captured = jobs.file_identity(regular(source))
                         target = stage.joinpath('files', *parts)
                         jobs.checked_directory(target.parent, create=True)
-                        jobs.publish_new(source, target, expected_identity=captured, cancelled=stopping)
+                        jobs.publish_new(source, target, expected_identity=captured,
+                                         expected_sha256=row['sha256'], cancelled=stopping)
                         if (regular(target).st_size != row['bytes']
                                 or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']):
                             raise ValueError('A transcript changed after its completion was checked.')

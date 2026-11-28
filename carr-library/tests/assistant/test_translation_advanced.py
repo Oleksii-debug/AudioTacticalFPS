@@ -1,9 +1,11 @@
 """Current translation jobs, backup and exports with synthetic Advanced v3 replies."""
+from contextlib import closing
 from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
 import socket
+import sqlite3
 from threading import Event
 
 import pytest
@@ -16,7 +18,9 @@ from carr_library.assistant.translation import TranslationService, language_appr
 from carr_library.assistant.translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, validate_language_cache, validate_translation_job)
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
-from carr_library.providers import BudgetLedger, ProfileStore, ProviderError, ProviderGateway, ProviderProfile
+from carr_library.providers import (
+    BudgetLedger, ProfileStore, ProviderError, ProviderGateway, ProviderProfile,
+    translation_receipt_sha256)
 from carr_library.reader.narration_text import NarrationDraft
 
 PARENT = 'projects/123456789/locations/us-central1'
@@ -185,6 +189,7 @@ def test_whitespace_has_no_false_model_or_glossary_receipt(ready):
     whitespace = value['receipts'][0]
     assert whitespace['text'] == ' ' * 4500 and whitespace['operation_id'] is None
     assert whitespace['reported_model'] is None and whitespace['glossary'] is None
+    assert 'decoded_translation_sha256' not in whitespace
     assert value['allocations'][0] is None and len(text_calls(transport)) == 1
 
 
@@ -241,6 +246,8 @@ def test_complete_backup_restore_exports_offline_and_pending_permission_stays_ol
     provenance = json.loads((export / 'translation-provenance.json').read_text(encoding='utf-8'))
     assert provenance['schema'] == 'carr-translation-export/2' and provenance['glossary'] == GLOSSARY
     assert not provenance['quotation_authority'] and provenance['source_is_immutable']
+    assert {row['decoded_receipt_integrity'] for row in provenance['chunks']} == {'archived-unverified'}
+    assert all(row['decoded_translation_sha256'] for row in provenance['chunks'])
     draft = NarrationDraft.from_dict(json.loads((export / 'translation.narration.json').read_text(encoding='utf-8')),
                                      source_text=original, source_id='translation-source:' + sha256(original.encode()).hexdigest())
     assert draft.text == translated and draft.undo() and draft.text == original
@@ -280,3 +287,43 @@ def test_basic_and_advanced_cache_names_keep_the_existing_shared_namespace(tmp_p
     with pytest.raises(ValueError, match='translation profile'):
         store.cache_path(unrelated)
     assert not expected.exists(), 'Choosing a cache path must not create a language inventory.'
+
+
+@pytest.mark.parametrize('change', ['rehash-text', 'rehash-language', 'drop-receipt-digest', 'drop-ledger-digest'])
+def test_advanced_decoded_result_cannot_diverge_from_live_ledger(ready, tmp_path, change):
+    _, service, selected, _, transport, _ = ready
+    identity = submit(service, selected)
+    assert service.resume(identity)['status'] == 'complete'
+    job = service.jobs.load(identity)
+    row = job['receipts'][0]
+    digest = translation_receipt_sha256(row['text'], row['detected_source'])
+    assert row['decoded_translation_sha256'] == digest
+    assert service.gateway.ledger.report(identity)[0]['decoded_translation_sha256'] == digest
+    live_export = tmp_path / 'live-export'
+    service.export(identity, live_export)
+    provenance = json.loads((live_export / 'translation-provenance.json').read_text(encoding='utf-8'))
+    assert {item['decoded_receipt_integrity'] for item in provenance['chunks']} == {'decoded-ledger-bound'}
+    if change == 'rehash-text':
+        row['text'] += ' altered'
+        row['translation_sha256'] = sha256(row['text'].encode()).hexdigest()
+        row['decoded_translation_sha256'] = translation_receipt_sha256(row['text'], row['detected_source'])
+    elif change == 'rehash-language':
+        row['detected_source'] = 'sl'
+        row['decoded_translation_sha256'] = translation_receipt_sha256(row['text'], row['detected_source'])
+    elif change == 'drop-receipt-digest':
+        row.pop('decoded_translation_sha256')
+    else:
+        with closing(sqlite3.connect(service.gateway.ledger.path)) as database, database:
+            database.execute('UPDATE operation SET decoded_translation_sha256=NULL WHERE id=?',
+                             (row['operation_id'],))
+    service.jobs.save(job)
+    before = service.jobs.path(identity).read_bytes()
+    calls = len(text_calls(transport))
+    with pytest.raises(PermissionError, match='ledger'):
+        service.resume(identity)
+    refused = tmp_path / 'refused-export'
+    with pytest.raises(PermissionError, match='ledger'):
+        service.export(identity, refused)
+    assert not refused.exists()
+    assert service.jobs.path(identity).read_bytes() == before
+    assert len(text_calls(transport)) == calls

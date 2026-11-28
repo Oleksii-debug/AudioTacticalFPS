@@ -13,7 +13,7 @@ from threading import Event, RLock
 from .models import JobReport, local_path
 from .schedule_model import (
     SCHEMA, MAX_ARMED, MAX_HORIZON, MAX_LATENESS_SECONDS,
-    ScheduleView, fingerprint, timestamp, utc, validate_schedule,
+    ScheduleView, fingerprint, timestamp, utc, validate_schedule, never_started,
 )
 
 
@@ -30,9 +30,7 @@ def _root_identity(root):
 
 
 def _never_started(record):
-    return (record['status'] == 'queued'
-            and all(step['status'] == 'pending' and not step['intent'] and step['result'] is None
-                    for step in record['steps']))
+    return never_started(record)
 
 
 class ScheduleManager:

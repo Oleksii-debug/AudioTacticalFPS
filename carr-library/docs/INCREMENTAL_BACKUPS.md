@@ -1,8 +1,6 @@
 # Incremental complete-library backups
 
-Open **Library → Incremental backup repository**. The same stable command
-(`library.incremental_backup`) is available through the existing keyboard
-registry and command palette.
+Open the existing **Library → Incremental snapshots** workspace and select its backup-repository actions. The current `library.incremental_snapshots` command and existing snapshot owner remain available through the keyboard registry and command palette. The added repository is an explicit separate format; an existing snapshot store is never reinterpreted.
 
 Initialize a new local folder outside the current library. Repositories contain
 readable backup data; the separate Portable snapshots workflow supports

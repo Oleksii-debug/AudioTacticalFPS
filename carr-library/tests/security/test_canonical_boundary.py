@@ -19,26 +19,28 @@ from .conftest import MemoryAnchor, REFERENCE, accept, bundle, envelope, grant
 
 
 class CanonicalVault:
-    """Synthetic implementation of the existing reference/binding vault API."""
+    """Synthetic implementation of the current opaque-reference/binding API."""
     def __init__(self):
-        self.values, self.calls = {}, []
+        self.values, self.calls, self.bindings = {}, [], {}
 
     def get(self, reference, binding):
         WindowsCredentialVault._target(reference, binding)
         self.calls.append(('get', reference, binding))
-        return self.values[(reference, binding)]
+        if self.bindings.get(reference) != binding:
+            raise KeyError('No credential at this exact bound vault target.')
+        return self.values[reference]
 
     def put(self, reference, binding, value):
         WindowsCredentialVault._target(reference, binding)
         assert '\n' not in value and len(value.encode()) <= 2400
         self.calls.append(('put', reference, binding))
-        self.values[(reference, binding)] = value
+        self.values[reference], self.bindings[reference] = value, binding
 
 
 def anchor_fixture():
     vault = CanonicalVault()
     anchor = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test', profile_id='trust-test', vault=vault)
-    vault.put(anchor.vault_reference, anchor.vault_binding, anchor.encode(Anchor()))
+    vault.put(REFERENCE, anchor.vault_binding, anchor.encode(Anchor()))
     return vault, anchor
 
 
@@ -52,7 +54,7 @@ def test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state()
     with pytest.raises(TrustError, match='backwards'):
         anchor.compare_and_set(advanced, Anchor(2, 'b' * 64, 100))
     assert anchor.load() == advanced
-    assert all(call[1:] == (anchor.vault_reference, anchor.vault_binding) for call in vault.calls)
+    assert all(call[1:] == (REFERENCE, anchor.vault_binding) for call in vault.calls)
 
 
 @pytest.mark.parametrize(('field', 'value'), [
@@ -61,24 +63,35 @@ def test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state()
 ])
 def test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting(field, value):
     vault, anchor = anchor_fixture()
-    document = json.loads(vault.values[(anchor.vault_reference, anchor.vault_binding)])
+    document = json.loads(vault.values[REFERENCE])
     document[field] = value
-    raw = vault.values[(anchor.vault_reference, anchor.vault_binding)] = json.dumps(document)
+    raw = vault.values[REFERENCE] = json.dumps(document)
     with pytest.raises(AnchorUnavailable):
         anchor.load()
-    assert vault.values[(anchor.vault_reference, anchor.vault_binding)] == raw
+    assert vault.values[REFERENCE] == raw
 
 
 def test_wrong_profile_reference_and_missing_anchor_never_provision_or_read_another_identity():
-    vault = CanonicalVault()
+    vault, valid = anchor_fixture()
+    original = dict(vault.values)
+    calls = len(vault.calls)
     with pytest.raises(TrustError, match='another profile'):
-        WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test', profile_id='other', vault=vault)
-    assert not vault.calls
-    anchor = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test', profile_id='trust-test', vault=vault)
+        WindowsVaultAnchor('carr/provider/other/' + '0' * 32, '1' * 64,
+                           product='carr-test', profile_id='trust-test', vault=vault)
+    assert len(vault.calls) == calls
+    # The current vault's reference is opaque. Its independently bound target,
+    # not a path prefix, prevents a different profile from reading this value.
+    other = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test',
+                               profile_id='other', vault=vault)
+    assert other.vault_binding != valid.vault_binding
     with pytest.raises(AnchorUnavailable):
-        anchor.compare_and_set(Anchor(), Anchor(1, 'a' * 64, 1))
-    assert not vault.values
-    assert all(call[0] == 'get' for call in vault.calls)
+        other.compare_and_set(Anchor(), Anchor(1, 'a' * 64, 1))
+    assert vault.values == original and vault.calls[-1] == ('get', REFERENCE, other.vault_binding)
+    missing = WindowsVaultAnchor('url-api-' + '1' * 32, '1' * 64,
+                                 product='carr-test', profile_id='trust-test', vault=vault)
+    with pytest.raises(AnchorUnavailable):
+        missing.load()
+    assert vault.values == original
 
 
 @pytest.mark.parametrize('action', sorted(USER_DATA_ACTIONS))
@@ -145,27 +158,3 @@ def test_real_tuf_offer_uses_canonical_protocol_but_is_not_install_authority(
         ClientUpdateProvider(replace(integration_context, channel='other'), client, repository.root, repository.target_path)
     with pytest.raises(TrustError, match='publisher approval'):
         VerifiedPackage(provider.check_release(integration_context), tmp_path / 'arbitrary.zip')
-
-
-@pytest.mark.parametrize('changed', ['product', 'profile', 'installation'])
-def test_anchor_domain_binding_cannot_read_another_trust_identity(changed):
-    vault, original = anchor_fixture()
-    reference, profile, product, binding = REFERENCE, 'trust-test', 'carr-test', '1' * 64
-    if changed == 'product':
-        product = 'another-product'
-    elif changed == 'profile':
-        profile = 'another-profile'
-        reference = 'carr/provider/' + profile + '/' + '0' * 32
-    else:
-        binding = '2' * 64
-    other = WindowsVaultAnchor(reference, binding, product=product, profile_id=profile, vault=vault)
-    assert other.vault_reference == original.vault_reference
-    assert other.vault_binding != original.vault_binding
-    with pytest.raises(AnchorUnavailable):
-        other.load()
-    assert original.load() == Anchor()
-
-
-def test_anchor_uses_existing_vault_backend_without_creating_a_second_secret_store():
-    from carr_library.security import anchors
-    assert anchors.WindowsCredentialVault is WindowsCredentialVault

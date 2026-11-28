@@ -281,12 +281,10 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
         def __init__(self):
             super().__init__(frame, title='Tasks and resources', size=(900, 740),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._native_id = self.GetId()
             # Native indices belong to the rows actually displayed, never the
             # controller's newly arrived replacement inventory.
             self._displayed_jobs = ()
-            # The Python wrapper returned during a native destructor need not
-            # be the original derived instance. Capture its stable native ID.
-            self._window_id = self.GetId()
             self.controller = controller_factory(frame, changed=self.render, dispatch=wx.CallAfter)
             self._shown_policy = None
             outer = wx.BoxSizer(wx.VERTICAL)
@@ -437,7 +435,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.EndModal(wx.ID_CLOSE)
 
         def destroyed(self, event):
-            if event.GetId() == self._window_id:
+            # The Python wrapper can already be detached during native parent
+            # deletion. Compare the identity captured while the window was live.
+            if event.GetId() == self._native_id:
                 self.controller.dispose()
             event.Skip()
 

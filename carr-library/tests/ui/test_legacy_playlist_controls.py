@@ -48,7 +48,7 @@ def test_review_confirmation_only_admits_worker_after_exact_native_choice(tmp_pa
     calls = []
     review = SimpleNamespace(description=lambda: 'Preserved recording review.')
     monkeypatch.setattr(module.service, 'import_reviewed',
-                        lambda chosen, cancelled: calls.append(chosen) or result)
+                        lambda chosen, cancelled, trust_controller=None: calls.append(chosen) or result)
     token = action._token()
     action._confirm(token, review)
     assert modal.destroyed and len(ui.jobs) == 1 and not calls
@@ -129,7 +129,7 @@ def test_real_worker_result_retains_identity_when_stale_native_callback_is_suppr
     action = module.LegacyQueueAction(ui)
     monkeypatch.setattr(module, 'review_dialog', lambda *args: Modal(ui))
     result = QueueImportResult('2' * 32, Path('/new/project.json'), 'a' * 64, 2)
-    def committed(review, cancelled):
+    def committed(review, cancelled, trust_controller=None):
         assert not cancelled()
         ui.parent.library = object()
         return result

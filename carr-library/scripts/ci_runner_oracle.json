@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "source_only": true,
+  "windows_cases": 65,
+  "linux_cases": 66,
+  "ci_counter": {
+    "tests.packaging.test_ci_check.CIEntrypointTests": {
+      "test_pass": 1,
+      "test_normal_fatal_handler_stays_enabled_without_scheduled_tracebacks": 1,
+      "test_offline_gate_blocks_connections_and_name_resolution": 1,
+      "test_failure_not_green": 1,
+      "test_empty_not_green": 1,
+      "test_skipped_not_green": 1,
+      "test_missing_suite_not_hidden_by_passing_suite": 1,
+      "test_inherited_pytest_addopts_cannot_turn_failure_green": 1,
+      "test_outside_tree_rejected": 1,
+      "test_explicit_nonstrict_xpass_not_green": 1,
+      "test_xfail_not_green": 1,
+      "test_mixed_pass_xpass_not_green": 1,
+      "test_inactive_xfail_marker_allows_pass": 1,
+      "test_parallel_workers_are_real_independent_processes": 1,
+      "test_parallel_missing_suite_cannot_hide_passing_suite": 1,
+      "test_parallel_skips_remain_failed_required_suites": 1,
+      "test_parallel_failures_remain_failed_required_suites": 1,
+      "test_worker_limit_is_explicit_and_bounded": 1,
+      "test_numeric_loopback_requires_the_explicit_fixture_path": 1,
+      "test_numeric_loopback_rejects_directory_and_lexical_aliases": 1,
+      "test_inherited_loopback_environment_does_not_change_default_offline_policy": 1,
+      "test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings": 1,
+      "test_transient_report_cleanup_permission_error_is_retried_before_pass": 1,
+      "test_persistent_report_cleanup_permission_error_is_named_and_never_passes": 1,
+      "test_report_cleanup_permission_error_preserves_original_timeout": 1,
+      "test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed": 1,
+      "test_posix_settlement_waits_for_owned_descendant_confirmation": 1
+    },
+    "tests.packaging.test_ci_check.RelocatedCIChildTests": {
+      "test_isolated_replay_loads_exact_sibling_helper_without_checkout_imports": 1,
+      "test_missing_exact_helper_cannot_fall_back_to_working_directory": 1
+    },
+    "tests.packaging.test_ci_check.AudioCIEntrypointTests": {
+      "test_normal_fatal_handler_stays_enabled_and_old_dump_option_cannot_win": 1,
+      "test_progress_and_deliberate_optional_skip_are_preserved": 1,
+      "test_inherited_addopts_cannot_turn_failure_into_collection_success": 1,
+      "test_configured_addopts_cannot_replace_execution": 1,
+      "test_inherited_plugin_selection_is_not_loaded": 1,
+      "test_xfail_and_explicit_nonstrict_xpass_cannot_be_green": 1,
+      "test_inactive_xfail_marker_allows_a_real_pass": 1,
+      "test_collection_only_cannot_claim_execution": 1,
+      "test_all_enabled_requested_long_cases_must_pass": 1,
+      "test_missing_enabled_long_case_is_not_hidden_by_other_passes": 1,
+      "test_skipped_enabled_long_case_is_not_hidden_by_other_passes": 1,
+      "test_explicit_deselection_cannot_hide_requested_long_case": 1,
+      "test_required_selection_binds_native_paths_and_exact_parameter_cases": 1
+    },
+    "tests.packaging.test_ci_check.CaseWatchdogTests": {
+      "test_real_short_timer_observes_an_active_child_without_private_data": 1,
+      "test_completed_case_cancels_its_real_timer": 1,
+      "test_stale_snapshot_and_old_finish_cannot_affect_the_new_case": 1,
+      "test_session_close_suppresses_an_inflight_snapshot": 1,
+      "test_diagnostic_capture_and_write_errors_do_not_raise_or_print_data": 1,
+      "test_disabling_scheduled_dump_keeps_arguments_and_end_of_options": 1
+    },
+    "tests.packaging.test_ci_check.CurrentOwnedSpoolTests": {
+      "test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup": 1,
+      "test_owned_runner_accepts_probe_directory_and_explicit_timeout": 1,
+      "test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence": 1,
+      "test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close": 1,
+      "test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup": 1,
+      "test_control_signals_propagate_only_after_real_spooled_child_quiescence": 1,
+      "test_actual_spool_close_errors_preserve_timeout_and_control_signals": 1,
+      "test_actual_spool_close_error_cannot_turn_success_into_a_pass": 1,
+      "test_unconfirmed_family_retains_actual_regular_spools_without_relay": 1
+    },
+    "tests.packaging.test_ci_check.InstalledIdentityTests": {
+      "test_declared_wheel_python_excludes_unshipped_developer_probe": 1,
+      "test_changed_shipped_python_is_rejected": 1,
+      "test_missing_shipped_python_is_rejected": 1,
+      "test_unexpected_installed_python_is_rejected": 1,
+      "test_source_shadowing_is_rejected": 1,
+      "test_missing_application_root_cannot_shrink_installed_verification": 1,
+      "test_installed_sync_caller_runs_real_origin_and_offline_child_contract": 1,
+      "test_installed_sync_caller_cannot_bypass_changed_installed_bytes": 1
+    }
+  },
+  "linux_fork_counter": {
+    "tests.operations.test_resource_fork": {
+      "test_forked_child_cannot_release_parent_reservation": 1
+    }
+  },
+  "required_pins": {
+    "pytest": "9.0.2",
+    "packaging": "26.4",
+    "filelock": "3.29.0",
+    "platformdirs": "4.10.0"
+  },
+  "scope": "Synthetic current runner and real fork ownership only; no product/installer qualification transfer.",
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "4ac14a739b1060b9e7df28f89fb00e5f5f7ea128",
+    "previous_current_population": {
+      "windows_cases": 48,
+      "linux_cases": 49
+    },
+    "current_population": {
+      "windows_cases": 65,
+      "linux_cases": 66
+    },
+    "changed_module_git_blobs": {
+      "tests/packaging/test_ci_check.py": "83fe1bc4fd7f96b12084effbd5bf33f819734efa"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {},
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "qualified_functions_sha256": "e43e010949719b5cc837dc6a7d4069a8b9419cc4e7a4da0ce1d5786f42368eee",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
+}

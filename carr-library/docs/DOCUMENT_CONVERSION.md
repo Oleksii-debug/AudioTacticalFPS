@@ -40,18 +40,23 @@ and PATH never select a converter. The worker verifies fixed IMPORT/EXPORT
 filter declarations, creates ODT/ODP/ODS in a private stage, then passes the
 result through the current guarded ODF reader. Other PDB families are refused.
 This implemented path does not qualify every selected LibreOffice build: the
-per-filter host evidence, including the outstanding XLS failure, is below.
+version-specific results and the remaining qualification work are recorded below.
 
-AZW/AZW3, CHM, text-layer DjVu, LIT, MOBI, PRC and TCR have explicitly selected
-Calibre adapters. The user selects the self-contained ebook-convert
-installation with its launcher, frozen Python core and Python runtime files.
-Conversion uses fixed UTF-8 plain-text options and a new private config,
-cache and temporary directory. The original is copied before execution.
-No converter, model, remote recipe, custom plugin or DRM removal is downloaded
-or supplied. DjVu without embedded text fails explicitly; this adapter does not
-invent OCR. PRC admits only the Mobipocket and PalmDoc header families. Native
-qualification for these eight adapters is still **NOT_RUN** at this source
-checkpoint because no compatible selected Calibre installation was available.
+AZW/AZW3, LIT, MOBI, PRC and TCR have explicitly selected calibre adapters;
+ordinary admission is qualified for the recorded unprotected synthetic
+format/container combinations with calibre 9.19.0. Self-contained DjVu embedded
+text is qualified with the pinned DjVuLibre 3.5.30-2 MSYS2 UCRT64 build. A missing
+DjVu text layer is an explicit error, not inferred OCR. These qualifications do
+not cover arbitrary books, other Palm subtypes, encrypted inputs or every build.
+
+The bounded CHM adapter uses explicitly selected 7-Zip and the current inert
+HTML reader. Ordinary admission is qualified at the exact recorded frozen
+source for synthetic ITSF3 and the pinned 7-Zip 26.06 compressed public help,
+including all 70 HTML-member checks. This does not qualify arbitrary active
+help content or every selected runtime build. See
+[Selected legacy document reading](LEGACY_DOCUMENT_CONVERSION.md) for exact
+runtime, container and execution evidence. No converter, model, remote service,
+decryption or DRM bypass is downloaded or supplied by the conversion action.
 
 Reading separators join ordered extracted records. The report preserves each
 record's exact output character interval and text hash, its logical locator,
@@ -83,7 +88,7 @@ raster input pass `image_ocr=True` together with an explicitly chosen existing
 an image or discovers and activates Pandoc from PATH. API callers retain the
 same explicit input and destination selection rules.
 
-For the selected legacy formats, pass
+For the selected Office formats, pass
 `office=Path('/explicit/LibreOffice/program/soffice')`. Selection captures the
 local installation directory and component identities without executing code.
 The queued job rechecks that selection, hashes its bounded component inventory,
@@ -93,12 +98,69 @@ The inventory includes the selected launcher, `soffice.bin`, Windows
 and the main/Writer/Calc/Impress registries. It does not claim to seal all native
 libraries, system fonts or the entire LibreOffice installation.
 
+For the qualified calibre or DjVu scopes, pass the explicit absolute
+`calibre=Path('/selected/calibre/ebook-convert.exe')` or
+`djvu=Path('/selected/djvulibre/djvutxt.exe')` to the same service. Their current
+selection inventory, companion checks and bounded worker remain mandatory.
+Supplying an executable does not enable an unqualified family or substitute a
+different version for a runtime-specific qualification.
+
 `extract_many(sources, cancelled=..., progress=...)` processes a finite selection
 sequentially. The progress callback receives `(completed_count, ConversionResult)`.
 Generated batch names have a bounded ordinal and source stem. Completed pairs
 remain available if a later source fails or the user cancels. Batches do not have
 a durable extraction/resume journal; use the existing import workflow when
 checkpoint recovery is required.
+
+## Email Subject in the source-bound report
+
+EML keeps the MIME reader's selected readable body separate from its headers
+and attachments. The conversion report now retains the already decoded Subject
+as `metadata.subject`, when the existing reader accepts it. This is one passive
+field, limited to 512 Unicode characters and valid UTF-8 without the reader's
+unsupported control characters. A missing or unusable Subject produces the
+exact empty `metadata` object; it does not discard an otherwise readable body.
+
+The isolated child derives this field from the same verified original bytes as
+the selected body. The parent accepts only that exact optional field and its
+bounds before publishing the text/report pair. Unknown metadata, invalid types,
+oversized fields and metadata on another source format are refused. The report
+still records the original SHA256/size and the warning that email headers are
+not authenticated.
+
+A Subject is never a path, an output filename, a catalog-title replacement or
+quotation verification. Batch filenames still derive from the selected source
+stem and ordinal. Plain-body selection, HTML alternative handling, attachment
+omission, no external resource fetching and immutable originals remain with the
+existing MIME reader. This restores the canonical derivative-report field;
+it does not change the separate library registration's explicitly selected
+title or its source-bound launch metadata.
+
+## Explicit encoding for legacy TXT
+
+Plain TXT keeps its strict UTF-8 default, including an optional UTF-8 BOM. It
+does not guess a legacy codec or silently retry a failed decode. API callers
+can restore an explicitly known encoding with
+`extract(source, "reading.txt", encoding="windows-1251")` or
+`extract_many(sources, encoding="windows-1251")`.
+
+The finite allowlist is `utf-8`, `utf-8-sig`, `utf-16`, `utf-16-le`,
+`utf-16-be`, `cp1251`/`windows-1251`, `cp1252`/`windows-1252`,
+`iso-8859-1`, and `ascii`. Names are case-insensitive and accept underscores
+in place of hyphens. The selected decoder is strict: malformed bytes, binary
+signatures and unsupported control characters fail without a published result.
+The option applies only to `.txt`; it cannot replace HTML/XML declarations,
+document adapters or the separate streamed UTF-8 import profile.
+
+The child receives the canonical codec in its exact request schema. The parent
+requires the same `source_encoding` in the returned provenance before
+publication; the final report retains that field alongside the original byte
+size and SHA256. The output is UTF-8, with the decoded CR/LF/form-feed sequence
+and ordered segment intervals preserved. Original bytes and filenames remain
+unchanged. Source, decoded-output, record and worker-time limits still apply.
+The desktop retains its existing conversion flow; this restores the explicit
+service and batch API without adding an implicit encoding guess or a new
+selection dialog.
 
 ## Resource and filesystem boundaries
 
@@ -148,6 +210,23 @@ contracts used here are LibreOffice's [command-line parameters](https://help.lib
 [Calc link-update configuration](https://github.com/LibreOffice/core/blob/master/officecfg/registry/schema/org/openoffice/Office/Calc.xcs),
 and [thread-pool concurrency preference](https://github.com/LibreOffice/core/blob/master/comphelper/source/misc/threadpool.cxx).
 
+On Windows, selected LibreOffice uses a short private native workspace under
+the checked local temporary root. The parent owns that directory before starting
+the existing worker; it remains alive until the same owner settles all native
+descendants. Fixed input/output names are relative to that native working
+directory and the private profile is passed as an escaped file URI. The selected
+runtime, immutable component readers and inactive-content settings are unchanged.
+
+The shared resource request reserves the native and publication directories
+atomically through its existing multi-volume disk policy. Standalone callers
+also check free space on both volumes. After worker settlement, the parent
+copies the bounded UTF-8 result into the destination volume using the existing
+identity- and SHA256-checked publisher. Final text/report moves therefore retain
+their same-filesystem no-replace boundary even when the native temporary folder
+is on another drive. Neither an output file nor the original is moved into a
+different application-owned namespace. A temporary root longer than 96 UTF-16
+units is rejected explicitly before native work.
+
 The facade copies a bounded selected source into a private local stage, hashes
 that copy, and checks the original identity/hash again before publication.
 Symlinks, reparse points, network paths, alternate streams, invalid portable
@@ -183,9 +262,57 @@ opens an explicit local-executable picker; the five selected legacy suffixes
 use a separate LibreOffice picker. Cancelling a required selection starts no
 worker and creates no derivative.
 
-## Verification status for this source candidate
+## Temporary Office stage checks
 
-On Linux/Python 3.12, the current source ran 60 cases with zero skips: 30 existing
+The selected Office child receives a fixed `PYTHONDONTWRITEBYTECODE=1` setting,
+after unselected Python environment configuration has been removed. Synthetic
+fixture creation uses the same setting. The complete runtime file inventory
+still rejects added, removed or changed files, including bytecode caches.
+
+The private stage census uses direct unfollowed metadata reads for transient
+entries. Missing descendants preserve their actual `FileNotFoundError`; root
+or ancestor disappearance, changed root identity, links, reparse points and
+wrong file types remain failures. File link count, total bytes, entry/depth
+limits, deadlines and the final root check remain enforced. No automatic
+retry or acceptance of a rejected live entry is added.
+
+The standalone Office gate separately requires all 28 selection/environment
+cases and all 12 stage-race cases from source and the isolated installed
+package, followed by the unchanged seven native cases in each mode. The
+[retained event evidence](evidence/office-stage-events-independent-read-20261127.json)
+and [source repair](evidence/office-transient-lstat-repair-20261127.json) distinguish
+observed temporary-file cleanup from the original unrecorded failing path.
+
+## Recorded Windows execution and current qualification
+
+Each result below belongs to its exact frozen source and selected runtime.
+Later source changes require their own gate; a component result does not mark
+the final composed application as tested.
+
+| Scope | Frozen source and actual execution | Evidence |
+| --- | --- | --- |
+| Selected RTF and English raster OCR | `955165132fd530d6c3deb0e5b4b48f66dde77963`, run `45992503530`: all six source and six isolated installed cases passed | [Recorded optional-tool results](evidence/optional-converter-observed-results-20261127.json) |
+| Ordinary DjVu embedded-text admission | `684cc8ddac569fdcf5d685b33302f570481ea6f8`, run `46024229261`: 163 portable and four native cases passed in each mode; exact raw artifact independently read | [DjVu qualification](evidence/djvu-native-qualification-20261127.json) |
+| Ordinary calibre admission for six tested suffixes | `08fb93a68ebbdb0c564a1e09b9960d2d718d020e`, run `46039340019`: 187 portable and nine native cases passed in each mode; exact raw artifact independently read | [Calibre ordinary-admission evidence](evidence/calibre-ordinary-admission-independent-read-20261127.json) |
+| Ordinary LibreOffice, including XLS | `f03f8791f100de41d5e24e060b15f36d879184b2`, run `46066912589`: all 40 portable and seven native cases passed per mode, with all 19,487 selected runtime files unchanged | [Independent ordinary Office proof](evidence/office-ordinary-admission-independent-read-20261127.json), exact four raw JUnit populations and installed wheel identity verified. The earlier [runtime-inventory failure](evidence/converters-print-layout-independent-read-20261127.json) and [transient-stage failure/diagnostics](evidence/office-stage-diagnostic-independent-read-20261127.json) remain recorded |
+| Ordinary CHM admission | `e5453076c9593219e2d851d8f96a7fa62680d219`, run `46058236666`: 236 portable and four native cases passed per mode, including complete 70-member census assertions | [Ordinary proof](evidence/chm-ordinary-admission-independent-read-20261127.json), independently read from the exact artifact; separate earlier [preview proof](evidence/chm-native-preview-independent-read-20261127.json) retained |
+
+These finite cases do not qualify arbitrary user documents, every OCR language,
+faithful page layout, printed pagination, quotation accuracy or manual
+screen-reader operation. The mandatory native populations are documented in
+[Optional converter qualification](OPTIONAL_CONVERTER_QUALIFICATION.md) and the
+separate legacy document guide.
+
+## Upstream historical evidence and initial R7 verification
+
+
+The initial R7 port brought selected adapters into the existing bounded PDF and
+import stack. At authoring, that exact port had not executed. The following
+older host observations belong to upstream commit
+`078d254bd4ab4dbe9de4ea80e1e26731cb8ac9e8`; their test counts and host results do
+not establish acceptance of this composition.
+
+On Linux/Python 3.12, that upstream source ran 60 cases with zero skips: 30 existing
 conversion cases, five portable UI cases, 19 selected-adapter boundary cases
 and six real optional-tool cases. The latter exercised installed Pandoc
 3.1.11.1 and local Tesseract: RTF, an external-field control, a small output
@@ -219,9 +346,10 @@ the test-only xlwt 1.3.0 writer, so it is not solely the LibreOffice fixture
 exporter. Observed outcomes were native exit 137 or `std::bad_alloc` under the
 existing 3 GiB address cap. One bounded diagnostic recorded 2,168,999,936 bytes
 RSS and 2,790,580,224 bytes virtual memory before failure. Limits were not
-raised and no derivative was published. A stable selected Windows LibreOffice
-run is still required, including XLS; this one development build does not prove
-that XLS is unsupported by other compatible runtimes. xlwt is not a product
+raised and no derivative was published. At that upstream checkpoint, a stable selected Windows LibreOffice
+run was still required, including XLS; that development build did not prove
+that XLS was unsupported by other compatible runtimes. The exact later
+Windows result is recorded in the current qualification table above. xlwt is not a product
 dependency and neither the 17- nor 53-package Windows lock was changed.
 
 Required strict gates:
@@ -249,99 +377,3 @@ rejections, copy cancellation, original mutation, no-overwrite races, receipt
 publication failures, batch retention and isolated dispatch validation. Mocked
 UI lifecycle and filesystem-failure cases are narrow boundary tests, not
 physical desktop or OCR language acceptance.
-
-
-## Selected Calibre book readers
-
-The existing service accepts one additional optional selection:
-
-~~~python
-service = ConversionService(
-    destination,
-    input_roots=(source,),
-    calibre=Path("/explicit/calibre/ebook-convert"),
-)
-result = service.extract(source, "reading-copy.txt")
-~~~
-
-On Windows select the actual installation's ebook-convert.exe, including the
-one inside the official portable installation. On Linux select the root
-ebook-convert of the official self-contained installation, not a PATH alias or
-a distribution wrapper. The checked layout has its fixed launcher, frozen
-Python archive and local Python shared library. Missing or changed components
-are an error. Installer/build/package dependency locks are unchanged.
-
-Selection captures these core file identities without running a program.
-Hashes are computed on the worker thread. The parent service then keeps the
-same existing immutable file readers open through the entire _invoke
-operation. That supervisor confirms its whole Windows Job/POSIX family stopped
-before these readers, the private source or resource admission can unwind.
-The adapter's child inherits that owner; it does not make another POSIX
-session. Core fingerprints are repeated inside the worker before and after
-conversion. This is an explicitly selected installation, not a new complete
-system-library seal or an operating-system sandbox.
-
-The child receives a fresh private Calibre configuration and cache, private
-home/temp paths, a fixed search path and fixed plain UTF-8 output arguments.
-User Calibre libraries/plugins, inherited Python hooks, remote recipes,
-credential/proxy environment and arbitrary converter options are not passed.
-Self-contained Calibre carries its built-in format plugins. The
-CALIBRE_IGNORE_CUSTOM_PLUGINS environment switch is also set for releases
-that implement it; this switch is **not** assumed to exist in 9.19.0, where the
-fresh private configuration and the self-contained runtime layout are the
-relevant controls. No optional external or decryption plugin is installed.
-
-Native output, diagnostics and all private intermediate files retain the
-existing byte, entry, depth, process and time allowances. In particular the
-64 MiB source, 32 MiB text, 120-second default worker and 3 GiB POSIX address
-limit are unchanged. A selected converter that cannot finish within these
-limits fails before publication. The current app broker still owns admission.
-One file/report pair is published through the same independent source-hash
-reading-derivative boundary; a batch keeps earlier completed pairs if a later
-input fails. Converted logical text does not become printed pagination or a
-verified quotation.
-
-Upstream interfaces inspected for this adapter:
-
-- [Calibre supported formats and the text-layer-only DjVu limitation](https://manual.calibre-ebook.com/faq.html#what-formats-does-calibre-support-conversion-to-from)
-- [The fixed ebook-convert command-line interface](https://manual.calibre-ebook.com/generated/en/ebook-convert.html)
-- [Calibre 9.19.0 TXT output implementation](https://github.com/kovidgoyal/calibre/blob/v9.19.0/src/calibre/ebooks/conversion/plugins/txt_output.py)
-- [Calibre 9.19.0 Windows core layout](https://github.com/kovidgoyal/calibre/blob/v9.19.0/bypy/windows/__main__.py)
-- [Calibre 9.19.0 Linux core layout](https://github.com/kovidgoyal/calibre/blob/v9.19.0/bypy/linux/__main__.py)
-- [Calibre built-in DjVu reader](https://github.com/kovidgoyal/calibre/blob/v9.19.0/src/calibre/ebooks/conversion/plugins/djvu_input.py)
-
-No Calibre source, executable, third-party book or modified dependency package
-is copied into the application by the adapter.
-
-### Qualification gates and present evidence
-
-The new selected-core, fixed-argument, header, bounded-stage, cancellation and
-UI tests are source-only **NOT_RUN** at this checkpoint. Synthetic components
-in the admission tests are never called a qualified engine.
-
-Required portable/installed source suites include
-tests/conversion/test_calibre_selection.py,
-tests/conversion/test_calibre_process_ownership.py,
-the current conversion/UI/selected-adapter suites and the existing ingest
-ownership/cancellation suites. The real-process test uses Python child
-fixtures to verify owner inheritance and descendant cleanup; it does not
-claim successful Calibre format conversion.
-
-Actual format qualification has a separate mandatory all-eight script:
-
-~~~text
-python -I scripts/calibre_conversion_acceptance.py --calibre <selected executable> --fixtures <public-fixture-inventory.json>
-~~~
-
-Run it against an installed wheel. The inventory has exact schema
-carr-calibre-fixtures/1 and one files row for each of .azw, .azw3, .chm,
-.djvu, .lit, .mobi, .prc, .tcr. Every row has exactly format, a
-relative local path, the fixture's lowercase sha256, and a nonempty list
-contains of exact expected text strings. Use only unprotected public
-synthetic fixtures, including Unicode assertions where the source format
-supports them. The script refuses missing formats, missing tools, mismatched
-bytes or failed expected text; it has no optional skip or simulated success.
-It preserves original bytes and records all eight output hashes plus the
-selected core hash. No inputs, books or runtime packages are uploaded by it.
-An all-eight PASS qualifies those exact supplied fixtures/runtime, not every
-document in a format. Scanned DjVu OCR remains separate and unqualified here.

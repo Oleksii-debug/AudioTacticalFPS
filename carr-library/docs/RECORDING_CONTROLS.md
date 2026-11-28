@@ -1,5 +1,7 @@
 # Explicit pause, resume and dry monitoring
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This extension reuses PR152 commit 196a430f4a4139727021efb7236489a75293fbf2's
 segmented recording and explicit output identity semantics. It keeps this
 application's RecordingService, private native process owner, resource broker,
@@ -16,14 +18,15 @@ retains the original stage, runtime reader, resource/device reservation and medi
 quiet holds until the same actual owner confirms quiescence.
 
 Paused wall time is omitted. The take permits at most 128 capture segments and
-one hour of total paused time in addition to its explicit recorded-time limit.
-Joining copies unchanged PCM frames under immutable native input readers. A
-version-2 recording receipt includes contiguous final-frame ranges and each
-range's PCM SHA-256. It does not imply sample-accurate synchronization across
+24 hours of total paused time in addition to its explicit recorded-time limit.
+Joining copies unchanged PCM frames under immutable native input readers. The current
+capture-v3 receipt includes contiguous final-frame ranges and each range's
+PCM SHA-256. The existing retake-v2 receipt and the disjoint legacy segmented-v2
+shape keep their own exact validators; neither is guessed from a partial record. It does not imply sample-accurate synchronization across
 hardware reopen boundaries; review the joins before editing or publishing.
 
 Version-1 receipt bytes and passive reading remain compatible. Typed backup
-validates version-2 ranges, retains exact final originals and preserves bounded
+validates the exact supported range contracts, retains exact final originals and preserves bounded
 opaque segment crash stages. Restoring a recording grants no device or runtime
 authority. Managed Studio copies preserve and recheck the same range receipts.
 

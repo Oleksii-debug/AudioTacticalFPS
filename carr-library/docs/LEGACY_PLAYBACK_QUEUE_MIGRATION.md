@@ -1,5 +1,9 @@
 # Canonical playback queue preservation and explicit migration
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
+Explicit legacy import targets the new project-specific queue owner. The current global queue remains separate and unchanged.
+
 This integration retains the canonical carr-playback-queue/1 data under
 state/speech/playback-queue.json and its declared
 state/studio/inputs/<sha256>.audio originals. It uses the existing managed

@@ -1,5 +1,7 @@
 # Retained local transcription from the command line
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This interface uses the same `TranscriptionService`, reviewed runtime manifest,
 machine-local engine profile registry, owned worker process, resource broker,
 portable job definition and completion verifier as the desktop.

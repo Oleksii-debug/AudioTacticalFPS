@@ -13,7 +13,9 @@ from pathlib import Path
 import stat
 from uuid import uuid4
 
-from ..catalog.intake import IntakeError, snapshot
+from ..catalog.intake import IntakeError
+from ..catalog.streaming_pdf import FileAsset, snapshot_original
+from ..ingest.streamed_text import TextSnapshot, inspect_text
 from ..citations.anchors import Identity, Locator
 from ..ingest.retained_assets import RetainedAssets, SUFFIXES
 from ..ingest.writer_guard import exclusive_writer
@@ -77,7 +79,7 @@ def _regular(path):
     return info
 
 
-def _original(app, db, workspace, ref, revision, *, cancelled=lambda: False):
+def _original(app, db, workspace, ref, revision, cancelled=lambda: False):
     _, identity, locator, _, metadata = app._selected(db, workspace, ref, revision, cancelled=cancelled)
     row = db.execute('SELECT a.mime,a.size FROM catalog_edition e '
         'JOIN catalog_asset a ON a.digest=e.asset WHERE e.workspace=? AND e.id=? AND e.asset=?',
@@ -89,13 +91,11 @@ def _original(app, db, workspace, ref, revision, *, cancelled=lambda: False):
     if assets != root / 'originals':
         raise ValueError('The original source directory changed.')
     profile = catalog_profile(db, identity.asset_sha256, row[0], row[1])
-    path = (RetainedAssets(assets).resolve(identity.asset_sha256)
-            if profile is None else RetainedAssets(assets).resolve(
-                identity.asset_sha256, profile=profile, cancelled=cancelled))
+    path = RetainedAssets(assets).resolve(identity.asset_sha256, profile=profile, cancelled=cancelled)
     if path.suffix != SUFFIXES[row[0]]:
         raise ValueError('The original source format changed.')
     if profile is None:
-        original = snapshot(assets, path.name)
+        original = snapshot_original(assets, path.name, cancelled=cancelled)
         _regular(path)
     else:
         info = _regular(path)
@@ -129,7 +129,7 @@ def _view_matches(directory, path, original, *, cancelled=lambda: False):
         return sha256_file(path, cancelled=cancelled,
                            expected_identity=file_identity(info)) == original.digest
     try:
-        copied = snapshot(directory, path.name)
+        copied = snapshot_original(directory, path.name, cancelled=cancelled)
     except IntakeError:
         # A viewer may have saved a different format. Preserve that regular file
         # and allow prepare_source_file to create a fresh exact copy elsewhere.
@@ -226,13 +226,29 @@ def prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None,
                                     authorized_topic=authorized_topic, cancelled=stopped)
 
 
+def _remove_owned_copy(path, owned):
+    """Leave foreign replacement bytes untouched during a failed copy."""
+    if not owned.st_ino:
+        return
+    try:
+        current = path.lstat()
+        if (stat.S_ISREG(current.st_mode) and current.st_nlink == 1
+                and not getattr(current, 'st_file_attributes', 0) & 0x400
+                and (current.st_dev, current.st_ino) == (owned.st_dev, owned.st_ino)):
+            path.unlink()
+    except OSError:
+        pass
+
+
 def _prepare_streamed_view(directory, path, original, cancelled):
     """Copy bounded chunks into an owned stage; publish only complete bytes."""
-    stage = directory / ('.view-stage-' + uuid4().hex + '.txt')
+    stage = directory / ('.view-stage-' + uuid4().hex + SUFFIXES[original.mime])
     created = False
+    owned = None
     try:
         with stage.open('xb') as output:
             created = True
+            owned = os.fstat(output.fileno())
             with verified_reader(original.path, expected_identity=original.identity) as incoming:
                 remaining = original.size
                 hashed = sha256()
@@ -255,8 +271,8 @@ def _prepare_streamed_view(directory, path, original, cancelled):
         # exception leaves a complete copy that a later retry rehashes/resyncs.
         publish_noreplace(stage, path, cancelled=cancelled)
     finally:
-        if created:
-            stage.unlink(missing_ok=True)
+        if created and owned is not None:
+            _remove_owned_copy(stage, owned)
 
 
 def _prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None,
@@ -292,20 +308,49 @@ def _prepare_source_file(app, workspace, ref, revision, *, authorized_topic=None
                 return SourceFile(path, identity, locator, ref, title, original.mime)
             # No hard links: an external editor must never gain the original inode.
             created = False
+            owned = None
             try:
-                with path.open('xb') as stream:
+                if isinstance(original, FileAsset):
+                    owned = original.copy_to(path, cancelled=cancelled)
                     created = True
-                    stream.write(original.data)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                if not _view_matches(directory, path, original):
+                elif isinstance(original, TextSnapshot):
+                    from ..audio.jobs import verified_reader
+                    source = app.assets_dir / (original.digest + SUFFIXES[original.mime])
+                    copied, hashed = 0, sha256()
+                    with verified_reader(source, expected_identity=original.identity) as incoming, path.open('xb') as stream:
+                        created = True
+                        owned = os.fstat(stream.fileno())
+                        while True:
+                            if cancelled():
+                                raise InterruptedError('Opening the original was cancelled.')
+                            block = incoming.read(min(1024 * 1024, original.size + 1 - copied))
+                            if not block:
+                                break
+                            copied += len(block)
+                            if copied > original.size:
+                                raise ValueError('The original grew during source viewing.')
+                            hashed.update(block)
+                            stream.write(block)
+                        if (copied != original.size or hashed.hexdigest() != original.digest
+                                or os.fstat(incoming.fileno()).st_nlink != 1):
+                            raise ValueError('The original changed during source viewing.')
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                else:
+                    with path.open('xb') as stream:
+                        created = True
+                        owned = os.fstat(stream.fileno())
+                        stream.write(original.data)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                if not _view_matches(directory, path, original, cancelled=cancelled):
                     raise ValueError('The source viewing copy could not be verified.')
                 if cancelled():
                     raise InterruptedError('Opening the original was cancelled.')
                 return SourceFile(path, identity, locator, ref, title, original.mime)
             except BaseException:
-                if created:
-                    path.unlink(missing_ok=True)
+                if created and owned is not None:
+                    _remove_owned_copy(path, owned)
                 raise
 
 

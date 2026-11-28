@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library import incremental_backup
+from carr_library import backup_repository as incremental_backup
 from carr_library.ui import incremental_backup_dialog as ui
 
 
@@ -172,23 +172,18 @@ def test_invalid_independent_token_fails_before_queue(frame, tmp_path, monkeypat
 
 
 def test_native_entry_registers_one_stable_shared_command(frame, monkeypatch):
-    events, registrations = [], []
-    item = SimpleNamespace()
-    menu = SimpleNamespace(Append=lambda identity, label: item)
-    frame.menu_bar = SimpleNamespace(FindMenu=lambda label: 0, GetMenu=lambda index: menu)
-    frame.Bind = lambda event, handler, selected: events.append((handler, selected))
-    monkeypatch.setitem(sys.modules, 'wx',
-                        SimpleNamespace(NOT_FOUND=-1, ID_ANY=-1, EVT_MENU=object()))
-    from carr_library.ui import keyboard_settings
-    monkeypatch.setattr(keyboard_settings, 'register_menu_command',
-                        lambda parent, spec, selected: registrations.append((parent, spec, selected)))
-    assert ui.install_incremental_backup(frame) is item
-    assert len(events) == len(registrations) == 1
-    assert registrations[0][1].command_id == 'library.incremental_backup'
     calls = []
-    monkeypatch.setattr(ui, 'show_incremental_backup', lambda parent, event: calls.append(parent))
-    events[0][0](None)
-    assert calls == [frame]
+    existing = lambda event=None: calls.append(event)
+    frame.incremental_snapshots = existing
+    def forbidden(*args, **kwargs):
+        pytest.fail('A second top-level backup command must not be registered.')
+    frame.menu_bar = SimpleNamespace(Append=forbidden, GetMenu=forbidden)
+    frame.Bind = forbidden
+    assert ui.COMMAND_ID == 'library.incremental_snapshots'
+    action = ui.install_incremental_backup(frame)
+    assert action is existing
+    action('native selection')
+    assert calls == ['native selection']
 
 
 def test_unknown_durability_and_cleanup_outcomes_remain_truthful():

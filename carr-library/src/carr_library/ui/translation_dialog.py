@@ -23,8 +23,11 @@ class TranslationController:
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None):
-        return (profile.fingerprint, value, source, target, parse_budget(budget), title, rate, glossary,
-                None if structure is None else structure_hash(structure))
+        amount = parse_budget(budget)
+        if profile.provider == LOCAL_TRANSLATION_PROVIDER and (amount != 0 or rate or glossary):
+            raise ValueError('Local translation requires a zero remote reservation, no price and no glossary.')
+        chosen = (profile.fingerprint, value, source, target, amount, title, rate, glossary)
+        return chosen if structure is None else chosen + (structure_hash(structure),)
 
     def preview(self, profile, value, source, target, budget, *, title='Translation', rate='', glossary='', structure=None):
         self.reviewed = None
@@ -330,8 +333,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                                         glossary=glossary.GetValue().strip(), structure=structured_source)
             result_view.ChangeValue('')
             report(json.dumps(result, ensure_ascii=False, indent=2) +
-                   '\n\nNo text sent. Translate asks permission for these exact data. '
-                   'This budget limits local reservations; provider billing is not guaranteed by this application.')
+                   '\n\nNo text sent. Translate asks permission for these exact data. ' +
+                   ('Local translation uses zero remote reservation.' if profile().local else
+                    'This budget limits local reservations; provider billing is not guaranteed by this application.'))
         except Exception as exc:
             controller.reviewed = None
             report(str(exc))
@@ -400,8 +404,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def new(event):
-        nonlocal current_job
+        nonlocal current_job, structured_source
         current_job = None
+        structured_source = None
         controller.reviewed = None
         budget.ChangeValue('')
         glossary.ChangeValue('')

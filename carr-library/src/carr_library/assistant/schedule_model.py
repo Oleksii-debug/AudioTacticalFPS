@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import re
 
-from .models import canonical, text
+from .models import Step, canonical, text
 
 
 SCHEMA = 'carr-assistant-schedule/1'
@@ -36,6 +36,28 @@ def timestamp(value):
 
 def fingerprint(value):
     return sha256(canonical(value).encode('utf-8')).hexdigest()
+
+
+def never_started(record):
+    """Pure eligibility after the ordinary job/intent validators have run."""
+    if record['status'] != 'queued':
+        return False
+    for index, (step, checkpoint) in enumerate(zip(record['plan']['steps'], record['steps'])):
+        if checkpoint['status'] != 'pending' or checkpoint['result'] is not None:
+            return False
+        if not checkpoint['intent']:
+            continue
+        if step['tool'] != 'audio.transcribe':
+            return False
+        # Current ASR jobs reserve a reviewed inert intent at submission. This
+        # is not a dispatch; every v1/v2 identity and flag is checked by its owner.
+        from uuid import NAMESPACE_URL, uuid5
+        from .transcription_tools import is_unstarted_intent
+        operation = uuid5(NAMESPACE_URL, 'carr-assistant:' + record['id'] + ':' + str(index)).hex
+        if not is_unstarted_intent(Step(step['tool'], step['arguments']),
+                checkpoint['intent'], record['plan']['scope'], operation_id=operation):
+            return False
+    return True
 
 
 def validate_schedule(value, record):
@@ -72,9 +94,7 @@ def validate_schedule(value, record):
         raise ValueError('The schedule event order is inconsistent.')
     state = value['state']
     if state == 'pending' and (started is not None or finished is not None
-            or record['status'] != 'queued'
-            or any(step['status'] != 'pending' or step['intent'] or step['result'] is not None
-                   for step in record['steps'])):
+            or not never_started(record)):
         raise ValueError('Only a never-started queued plan may have a pending schedule.')
     if state == 'dispatching' and (started is None or finished is not None or record['status'] != 'running'):
         raise ValueError('A dispatching schedule needs its durable running intent.')

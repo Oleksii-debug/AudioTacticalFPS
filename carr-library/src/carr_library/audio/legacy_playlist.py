@@ -167,7 +167,10 @@ def _source_lock(source, *, live):
 
 
 def _review(library_root, source_root, *, manifest_id=None, voice, language,
-            title, cancelled):
+            title, cancelled, trust_controller=None):
+    from ..security.admission import checked_controller, admit_new_operation
+    trust_controller = checked_controller(trust_controller)
+    admission = admit_new_operation(trust_controller, 'data.read')
     from ..backup_historical import DIRECTORY, _file_key, _manifest, source_inventory
     from ..operations import ResourceBroker, ResourceRequest
     from .ffmpeg import wav_info
@@ -239,15 +242,15 @@ def _review(library_root, source_root, *, manifest_id=None, voice, language,
 
 
 def review_root(library_root, selected_root, *, voice='sapi5', language='en-US',
-                title='Imported playback queue', cancelled=lambda: False):
+                title='Imported playback queue', cancelled=lambda: False, trust_controller=None):
     return _review(library_root, selected_root, voice=voice, language=language,
-                   title=title, cancelled=cancelled)
+                   title=title, cancelled=cancelled, trust_controller=trust_controller)
 
 
 def review_archive(library_root, manifest_sha256, *, voice='sapi5', language='en-US',
-                   title='Imported playback queue', cancelled=lambda: False):
+                   title='Imported playback queue', cancelled=lambda: False, trust_controller=None):
     return _review(library_root, None, manifest_id=manifest_sha256, voice=voice,
-                   language=language, title=title, cancelled=cancelled)
+                   language=language, title=title, cancelled=cancelled, trust_controller=trust_controller)
 
 
 def _guard(review, cancelled):
@@ -310,9 +313,12 @@ def _write(path, value):
     return sha256(raw).hexdigest()
 
 
-def import_reviewed(review, *, cancelled=lambda: False):
+def import_reviewed(review, *, cancelled=lambda: False, trust_controller=None):
+    from ..security.admission import checked_controller, admit_new_operation
+    trust_controller = checked_controller(trust_controller)
+    admission = admit_new_operation(trust_controller, 'data.read')
     from .managed import ManagedProjects
-    from .playlist import PlaylistStore
+    from .project_playlist import PlaylistStore
     from .playback_processing import PlaybackControls
     from ..operations import ResourceBroker, ResourceRequest
     if type(review) is not QueueImportReview:
@@ -342,7 +348,8 @@ def import_reviewed(review, *, cancelled=lambda: False):
                        provenance(review.raw, review.origin, project_id))
                 _sync_directory(staged_document.parent)
                 _sync_directory(staged_audio)
-            store = PlaylistStore(stage, project_id, resource_broker=broker)
+            store = PlaylistStore(stage, project_id, resource_broker=broker,
+                                  trust_controller=trust_controller)
             saved = store.review(cancelled=check)
             if queue['items']:
                 saved = store.append([row[1] for row in review.assets], review=saved,

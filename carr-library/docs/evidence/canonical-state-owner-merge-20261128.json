@@ -1,0 +1,112 @@
+{
+  "schema": "carr-canonical-state-owner-merge/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/security/credentials.py",
+      "blob": "12c1fca760e017fd9c25615cf9ed3b2bb5e73f2d",
+      "sha256": "4b421eb5270ad6f27620bc1452e4720d0156efcfbbd3215db0f1c3ec58ee0737",
+      "ours_blob": null,
+      "incoming_blob": "6c712c24c78b70e072fe4424c477677153338598"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/anchors.py",
+      "blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "sha256": "56219a0e7b5a88897fc508e137a224d6e4a22601433ccad6f7502e72e7c322cd",
+      "ours_blob": "3e5266d20c1b322706f4019164ea9258d54c44de",
+      "incoming_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/refresh.py",
+      "blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e",
+      "sha256": "f5e1888af66e3c9e4c8ddd34896dcbcefe8cd530066dc0f514f42668f3611a79",
+      "ours_blob": "727a18488740297bc6a3acd3fd9929c0f51d9ac0",
+      "incoming_blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e"
+    },
+    {
+      "path": "carr-library/tests/security/test_current_host_adoption.py",
+      "blob": "acb2adaae7ef43a460d84f13536ee8ac1b880d61",
+      "sha256": "cbc5d550c011c09f96adb385cc9430e9b48f02bc825fefb76eef74611b4b7d06",
+      "ours_blob": "60681bacd488f966e3e4478af3f251aba40b3925",
+      "incoming_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "blob": "a150ecfc017bee750934ad3003e7c8732f1709fd",
+      "sha256": "3ba15b1da795b6958419b0025e3f4f0fbb7b93625dc15fda2eda2dfb77b9f18d",
+      "ours_blob": "2c5dfc67a8c8b5162384f1b785fc74eb0b4f48bd",
+      "incoming_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "blob": "1a3727191a87c623ab45ead7710ebd315636f20f",
+      "sha256": "a1c0b498c4cd5c0a2567c7a02f800e5189acf3be374b709e23114d2fa257cc60",
+      "ours_blob": "9dd24a64f10f737551fe2742d094d4291b6ebe4a",
+      "incoming_blob": "a975835e8e4f28cbbe997a28be532973b0eae445"
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_view.py",
+      "blob": "70e5923d34865797f412c7648b679cdc832d764f",
+      "sha256": "e46045bd16557a7658b42bed1c2aea9f936cb20c3efca0199cbd20a39ef8e417",
+      "ours_blob": "f1b683759810ab5609e0aca05d694aed7ea8efba",
+      "incoming_blob": null
+    }
+  ],
+  "credential_contract": {
+    "old_reference": "url-api-<32 lowercase hexadecimal>",
+    "old_profile_maximum": 100,
+    "old_vault_binding": "byte-identical carr-trusted-client-anchor/version1",
+    "new_reference": "carr/provider/<same profile, maximum80 characters>/<32 lowercase hexadecimal>",
+    "new_vault_binding": "incoming carr-protected-anchor-vault-v1",
+    "migration_on_read": false,
+    "store": "existing WindowsCredentialVault"
+  },
+  "resource_contract": {
+    "original_namespace_guard": "unchanged raw _asset_path before lexical authority",
+    "observations": 3,
+    "descriptor_fork_release": "unchanged",
+    "retained_cases": 40,
+    "added_cases": 28,
+    "added_counter": {
+      "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+      "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+      "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+      "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+      "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+      "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+      "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+      "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+      "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1
+    }
+  },
+  "observer_contract": {
+    "desktop_component": "5a3b4d2c4606bc0d307824cd5181b5a34fc0d84b",
+    "desktop_blob": "9fd3725c7a27e4784f147fc589a8209307d249fb",
+    "progress_component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+    "added_counter": {
+      "test_failed_observer_start_still_returns_actual_host_result_once": 1,
+      "test_failed_busy_observer_restores_actual_host_controls_without_retry": 1,
+      "test_failed_new_start_never_reuses_or_finalizes_prior_host_reporter": 1
+    },
+    "native_claim": false
+  },
+  "credential_added_counter": {
+    "test_existing_anchor_reference_retains_exact_historical_vault_identity": 2,
+    "test_profile_qualified_anchor_uses_separate_binding_in_the_same_vault": 1,
+    "test_anchor_reference_formats_remain_closed_before_vault_access": 5
+  },
+  "added_case_total": 39,
+  "limits": [
+    "No local executor, test collection or runtime execution was available.",
+    "Existing current resource, trust and host test bodies are retained; new tests are additive.",
+    "Incoming parent-only resolver test's safety requirement is bound to the retained actual two-phase prefix-return regression, because caller spelling must still pass raw asset admission.",
+    "The actual host fixture compiles the installed current DesktopFrame methods with explicit headless native-control doubles. It is not a Windows UI qualification."
+  ],
+  "fixture_review": {
+    "reviewed_component": "84f74c548e1ecba69f4add7d66831ffa3b22ef92",
+    "correction": "Two added regular() spies now accept and forward the existing keyword-only directory flag; all leaf interleavings and assertions remain unchanged.",
+    "runtime": "NOT_RUN"
+  }
+}

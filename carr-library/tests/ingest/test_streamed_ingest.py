@@ -134,3 +134,11 @@ def test_new_active_revision_is_never_overwritten_by_stale_streamed_work(local):
     path.write_bytes(original)
     assert ingest.run('A', first, path.parent, path.name)['state'] == 'conflict'
     assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == second
+
+
+def test_start_cancellation_keeps_the_existing_journal_empty(local):
+    path, storage, ingest = local
+    with pytest.raises(InterruptedError, match='cancelled'):
+        ingest.start('A', 'edition', path.parent, path.name, cancelled=lambda: True)
+    assert ingest.db.execute('SELECT count(*) FROM job').fetchone()[0] == 0
+    assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0

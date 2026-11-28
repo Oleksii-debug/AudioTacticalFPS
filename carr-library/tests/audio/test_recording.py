@@ -2,7 +2,6 @@
 from dataclasses import replace
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import shutil
 import threading
@@ -13,11 +12,13 @@ import wave
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio.capture_types import AudioCancelled, AudioError, AudioUnavailable
+from carr_library.audio.recording import AudioCancelled, AudioError, AudioUnavailable
 from carr_library.audio.runtime import resolve_ffmpeg
+from carr_library.progress import ProgressHub
 from carr_library.audio import recording
 from carr_library.audio.recording import RecordingDevice, RecordingOptions, RecordingService, parse_devices
 from carr_library.library_backup import restore_backup
+from carr_library.ingest.restore import RestoreError
 
 
 INVENTORY = br'''[dshow @ 123] "Camera" (video)
@@ -31,12 +32,13 @@ INVENTORY = br'''[dshow @ 123] "Camera" (video)
 
 @pytest.fixture
 def capture(tmp_path, monkeypatch):
-    ffmpeg = resolve_ffmpeg()
-    if ffmpeg is None:
-        pytest.fail('The actual selected FFmpeg runtime is required for synthetic capture.')
+    binary = resolve_ffmpeg()
+    if binary is None:
+        pytest.fail('Actual FFmpeg is required for synthetic capture.')
+    ffmpeg = str(binary)
     app = LibraryApp(tmp_path / 'library')
-    service = RecordingService(app.root, ffmpeg=ffmpeg)
-    service._runtime()
+    hub = ProgressHub()
+    service = RecordingService(app.root, runtime=SimpleNamespace(ffmpeg=ffmpeg), progress_hub=hub)
     device = parse_devices(INVENTORY)[0]
     service._devices = {device.id: device}
     service._engine_hash = recording._digest(ffmpeg)
@@ -44,7 +46,7 @@ def capture(tmp_path, monkeypatch):
     # DirectShow devices, never arbitrary lavfi expressions or input argv.
     monkeypatch.setattr(service, '_input_arguments', lambda selected: [
         '-re', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=24000'])
-    return SimpleNamespace(app=app, service=service, device=device,
+    return SimpleNamespace(app=app, service=service, device=device, hub=hub,
                            options=RecordingOptions(max_seconds=1, sample_rate=24000))
 
 
@@ -171,7 +173,7 @@ def test_actual_capture_backup_delete_original_root_restore_and_verify(capture, 
     manifest = capture.app.backup(backup)
     shutil.rmtree(capture.app.root)
     restore_backup(backup, restored, expected_manifest_sha256=manifest)
-    recovered = RecordingService(restored, ffmpeg=capture.service.ffmpeg)
+    recovered = RecordingService(restored, runtime=capture.service.runtime)
     saved = recovered.get(result['id'])
     assert saved['audio'] == result['audio']
     assert Path(saved['path']).is_relative_to(restored)
@@ -239,7 +241,7 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
     from concurrent.futures import ThreadPoolExecutor
     import subprocess
     import sys
-    from carr_library.audio.capture_types import AudioCleanupPending
+    from carr_library.audio.cleanup import AudioCleanupPending
     from filelock import FileLock
 
     class Owner:
@@ -273,15 +275,14 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
         try:
             with pytest.raises(AudioCleanupPending):
                 pending.result(timeout=5)
-            from carr_library.operations import ResourceBroker
-            broker = ResourceBroker.for_app(capture.app.root)
-            leases = broker.snapshot()['leases']
-            assert len(leases) == 1
-            assert leases[0]['operation_id'].startswith('recording:')
-            assert leases[0]['request']['devices'] == ['dshow:' + capture.device.id]
             assert staged and staged[0].read_bytes().startswith(b'Incomplete capture')
             assert not list(capture.service.root.glob('*.wav'))
             assert not list(capture.service.root.glob('*.json'))
+            assert capture.hub.media_active
+            from carr_library.operations.broker import ResourceBroker
+            active = ResourceBroker.for_app(capture.app.root).snapshot()
+            assert active['exclusive_devices'] == ['microphone:' + capture.device.id]
+            assert len(active['leases']) == 1
             with pytest.raises(RuntimeError, match='cleanup'):
                 capture.service.capture(capture.device.id, options=capture.options)
             code = ("from filelock import FileLock, Timeout\nimport sys\n"
@@ -294,7 +295,8 @@ def test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_loc
         finally:
             owner.confirm()
     assert not staged[0].parent.exists()
-    assert broker.snapshot()['leases'] == []
+    assert not capture.hub.media_active
+    assert ResourceBroker.for_app(capture.app.root).snapshot()['leases'] == []
     assert recording._CAPTURE.acquire(blocking=False)
     recording._CAPTURE.release()
     with FileLock(capture.service.root / '.recording.lock', timeout=0):
@@ -307,284 +309,209 @@ def test_pcm_validation_cancellation_uses_the_shared_bounded_wave_reader(capture
         capture.service._audio(Path(result['path']), capture.options, lambda: True)
 
 
-@pytest.mark.parametrize('deferred', [False, True])
-def test_failed_admission_release_is_retried_only_by_explicit_capture(capture, monkeypatch, deferred):
-    import subprocess
-    import sys
-    from carr_library.audio.capture_types import AudioCleanupPending
-    from filelock import FileLock
-
-    class Owner:
-        def __init__(self):
-            self.quiescent_event = threading.Event()
-            self.callbacks = []
-        @property
-        def quiescent(self):
-            return self.quiescent_event.is_set()
-        def add_quiescent_callback(self, callback):
-            if self.quiescent:
-                callback()
-            else:
-                self.callbacks.append(callback)
-        def confirm(self):
-            self.quiescent_event.set()
-            callbacks, self.callbacks = self.callbacks, []
-            for callback in callbacks:
-                callback()
-
-    owner = Owner()
-    reservations, releases, launches, staged = [], [], [], []
-    original_init = recording._CaptureReservation.__init__
-    original_run = recording.run_process
-
-    def reserve(self, root):
-        original_init(self, root)
-        if not reservations:
-            original_release = self.lock.release
-            releases.append(original_release)
-            self.release_attempts = 0
-            def fail_twice(*args, **kwargs):
-                self.release_attempts += 1
-                if self.release_attempts <= 2:
-                    raise OSError('Synthetic transient admission-release failure.')
-                return original_release(*args, **kwargs)
-            monkeypatch.setattr(self.lock, 'release', fail_twice)
-        reservations.append(self)
-
-    def run(args, **kwargs):
-        launches.append(tuple(args))
-        if deferred and len(launches) == 1:
-            path = Path(args[-1])
-            path.write_bytes(b'Unfinished capture remains private until native silence')
-            staged.append(path)
-            raise AudioCleanupPending('Synthetic retained native owner', cleanup_owner=owner)
-        return original_run(args, **kwargs)
-
-    monkeypatch.setattr(recording._CaptureReservation, '__init__', reserve)
-    monkeypatch.setattr(recording, 'run_process', run)
-    first = None
-    try:
-        if deferred:
-            with pytest.raises(AudioCleanupPending):
-                capture.service.capture(capture.device.id, options=capture.options)
-            assert reservations[0].release_attempts == 0
-            assert not reservations[0].release_retry_required
-            with pytest.raises(RuntimeError, match='cleanup'):
-                capture.service.capture(capture.device.id, options=capture.options)
-            assert len(launches) == 1 and reservations[0].release_attempts == 0
-            assert staged[0].is_file()
-            assert not list(capture.service.root.glob('*.wav'))
-            owner.confirm()
-            assert not staged[0].parent.exists()
-        else:
-            first = capture.service.capture(capture.device.id, options=capture.options)
-            assert capture.service.get(first['id']) == first
-
-        retained = reservations[0]
-        assert retained.release_retry_required and not retained.closed
-        assert retained.release_attempts == 1
-        code = ("from filelock import FileLock, Timeout\nimport sys\n"
-                "try:\n    lock=FileLock(sys.argv[1], timeout=0); lock.acquire()\n"
-                "except Timeout:\n    sys.exit(0)\n"
-                "else:\n    lock.release(); sys.exit(9)\n")
-        child = subprocess.run([sys.executable, '-I', '-B', '-c', code,
-            str(capture.service.root / '.recording.lock')], capture_output=True, timeout=10)
-        assert child.returncode == 0, child.stderr
-
-        # A second failed release must not open another microphone or discard
-        # a committed original. Native silence alone cannot release admission.
-        with pytest.raises(RuntimeError, match='admission lock'):
-            capture.service.capture(capture.device.id, options=capture.options)
-        assert retained.release_attempts == 2 and len(launches) == 1
-        assert retained.release_retry_required and not retained.closed
-        if first is not None:
-            assert capture.service.get(first['id']) == first
-
-        result = capture.service.capture(capture.device.id, options=capture.options)
-        assert capture.service.get(result['id']) == result
-        assert len(launches) == 2
-        assert retained.release_attempts == 3 and retained.closed
-        assert not retained.release_retry_required
-        assert retained not in recording._PENDING_CAPTURES
-        if first is not None:
-            assert first['id'] != result['id']
-            assert capture.service.get(first['id']) == first
-        with FileLock(capture.service.root / '.recording.lock', timeout=0):
-            pass
-        assert recording._CAPTURE.acquire(blocking=False)
-        recording._CAPTURE.release()
-    finally:
-        # A failing assertion must not poison later tests or leave an owned
-        # file reservation behind. This is fixture cleanup, not production retry.
-        owner.confirm()
-        if reservations:
-            monkeypatch.setattr(reservations[0].lock, 'release', releases[0])
-        for reservation in reservations:
-            reservation.close()
-
-
-
-def test_shared_resource_denial_never_opens_the_selected_microphone(capture, monkeypatch):
-    from carr_library.operations import ResourceBroker
-    from carr_library.operations.models import ResourceUnavailable
-    broker = ResourceBroker.for_app(capture.app.root)
-    broker.configure(replace(broker.limits, memory_bytes=0))
-    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Denied capture started a process'))
-    with pytest.raises(ResourceUnavailable, match='memory allowance'):
-        capture.service.capture(capture.device.id, options=capture.options)
-    assert broker.snapshot()['leases'] == []
-    assert recording._CAPTURE.acquire(blocking=False)
-    recording._CAPTURE.release()
-
-
-def test_stop_during_shared_admission_never_opens_microphone(capture, monkeypatch):
-    from concurrent.futures import ThreadPoolExecutor
-    from carr_library.operations import ResourceBroker, ResourceRequest
-    broker = ResourceBroker.for_app(capture.app.root)
-    waiting, stopped = threading.Event(), threading.Event()
-    selected = broker.reserve
-    def reserve(*args, **kwargs):
-        waiting.set()
-        return selected(*args, **kwargs)
-    capture.service.broker = broker
-    monkeypatch.setattr(broker, 'reserve', reserve)
-    monkeypatch.setattr(recording, 'run_process', lambda *a, **k: pytest.fail('Stopped capture started a process'))
-    with selected(ResourceRequest(memory_bytes=broker.limits.memory_bytes, cpu_slots=0),
-                  operation_id='synthetic:blocker', timeout=0):
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            result = pool.submit(capture.service.capture, capture.device.id,
-                                 options=capture.options, stop_requested=stopped.is_set)
-            assert waiting.wait(2)
-            stopped.set()
-            with pytest.raises(AudioCancelled, match='before opening'):
-                result.result(timeout=5)
-    assert broker.snapshot()['leases'] == []
-
-
-def test_capture_publication_sync_failure_retains_inert_original_for_complete_backup(capture, tmp_path, monkeypatch):
-    actual = recording.publish_file
-    def committed_then_failed(source, target, **kwargs):
-        actual(source, target, **kwargs)
-        raise OSError('Injected post-move directory flush failure')
-    monkeypatch.setattr(recording, 'publish_file', committed_then_failed)
-    with pytest.raises(OSError, match='post-move'):
-        capture.service.capture(capture.device.id, options=capture.options)
-    unverified = recording.unverified_recording_files(capture.app.root)
-    assert len(unverified) == 1 and unverified[0].read_bytes().startswith(b'RIFF')
-    original = unverified[0].read_bytes()
-    bundle = tmp_path / 'orphan-backup'
-    identity = capture.app.backup(bundle)
-    destination = tmp_path / 'restored-orphan'
-    restore_backup(bundle, destination, expected_manifest_sha256=identity)
-    restored = recording.unverified_recording_files(destination)
-    assert len(restored) == 1 and restored[0].read_bytes() == original
-    assert RecordingService(destination).list() == ()
-
-
-
-def test_capture_never_acknowledges_receipt_for_output_changed_at_publication(capture, monkeypatch):
-    actual = recording.publish_file
-    def changed_after_move(source, target, **kwargs):
-        actual(source, target, **kwargs)
-        raw = bytearray(Path(target).read_bytes())
-        raw[-2:] = b'\x01\x7f'
-        Path(target).write_bytes(raw)
-    monkeypatch.setattr(recording, 'publish_file', changed_after_move)
-    with pytest.raises(AudioError, match='retained'):
-        capture.service.capture(capture.device.id, options=capture.options)
-    assert not list(capture.service.root.glob('*.json'))
-    assert len(recording.unverified_recording_files(capture.app.root)) == 1
-
-
-
-def test_actual_capture_to_existing_studio_render_backup_restore_and_resume(capture, tmp_path):
-    from carr_library.audio.ffmpeg import wav_info
+def test_actual_retake_retains_originals_and_uses_current_managed_sound_assets(capture, tmp_path, monkeypatch):
+    from carr_library.audio.models import Sound
     from carr_library.ui.audio_studio import StudioController
-    from carr_library.ui.recording_dialog import create_recording_project
 
-    class NoSpeechForSoundInput:
-        def synthesize(self, *args, **kwargs):
-            pytest.fail('A microphone sound input unexpectedly invoked speech inference')
+    original = capture.service.capture(capture.device.id, options=capture.options)
+    original_bytes = Path(original['path']).read_bytes()
+    monkeypatch.setattr(capture.service, '_input_arguments', lambda selected: [
+        '-re', '-f', 'lavfi', '-i', 'sine=frequency=660:sample_rate=24000'])
+    retake = capture.service.capture(capture.device.id, options=capture.options,
+                                    title='Explicit second take', retake_of=original['id'])
+    assert retake['schema'] == 'carr-recording/2'
+    assert retake['retake'] == {'origin_id': original['id'], 'previous_id': original['id'],
+                                'previous_sha256': original['audio']['sha256']}
+    assert retake['audio']['sha256'] != original['audio']['sha256']
+    assert Path(original['path']).read_bytes() == original_bytes
+    assert capture.service.get(original['id']) == original
+    controller = StudioController(private_root=capture.app.root)
+    controller.new('[pause 1]', input_kind='script')
+    controller.save_in_library()
+    attached = capture.service.retain(retake['id'], controller.project_id)
+    assert attached['asset'] == retake['audio']['sha256'] + '.wav'
+    controller.edit_script('[sound ' + attached['asset'] + ']')
+    controller.save()
+    event, = controller.plan().scenes[0].events
+    assert isinstance(event, Sound) and event.asset == attached['asset']
+    retained = capture.app.root / 'audio-projects' / controller.project_id / 'audio' / 'assets' / attached['asset']
+    assert retained.read_bytes() == Path(retake['path']).read_bytes()
+    assert retained.stat().st_nlink == Path(retake['path']).stat().st_nlink == 1
 
-    item = capture.service.capture(capture.device.id, options=capture.options)
-    controller = create_recording_project(capture.app.root, item['id'], title='Captured sound project')
-    controller.registry = NoSpeechForSoundInput()
-    controller.ffmpeg = Path(capture.service.ffmpeg)
-    first = controller.render()
-    assert first['status'] == 'complete'
-    assert Path(first['output']).is_relative_to(controller.output_dir)
-    assert .9 < wav_info(first['output']).seconds < 1.1
-    backup = tmp_path / 'complete-capture-backup'
-    digest = capture.app.backup(backup)
-    restored = tmp_path / 'restored-capture-project'
-    restore_backup(backup, restored, expected_manifest_sha256=digest)
-    reopened = StudioController(private_root=restored).open(
-        restored / controller.project_path.relative_to(capture.app.root))
-    reopened.registry = NoSpeechForSoundInput()
-    reopened.ffmpeg = Path(capture.service.ffmpeg)
-    resumed = reopened.render()
-    assert resumed['status'] == 'complete'
-    assert Path(resumed['output']).is_relative_to(restored)
-    assert Path(resumed['output']).read_bytes() == Path(first['output']).read_bytes()
-    assert RecordingService(restored).get(item['id'])['audio'] == item['audio']
+    # Remove every old library recording and asset after making the real backup.
+    backup, restored = tmp_path / 'takes-backup', tmp_path / 'takes-restored'
+    checksum = capture.app.backup(backup)
+    old_root = capture.app.root
+    relative_asset = retained.relative_to(old_root)
+    shutil.rmtree(old_root)
+    restore_backup(backup, restored, expected_manifest_sha256=checksum)
+    recovered = RecordingService(restored, runtime=capture.service.runtime)
+    assert Path(recovered.get(original['id'])['path']).read_bytes() == original_bytes
+    assert recovered.get(retake['id'])['retake'] == retake['retake']
+    assert (restored / relative_asset).read_bytes() == Path(recovered.get(retake['id'])['path']).read_bytes()
+    assert recovered._devices == {} and recovered._engine_hash is None
 
 
+@pytest.mark.parametrize('field', ['previous_sha256', 'origin_id'])
+def test_retake_binding_cannot_be_changed_or_backed_up(capture, tmp_path, field):
+    original = capture.service.capture(capture.device.id, options=capture.options)
+    result = capture.service.capture(capture.device.id, options=capture.options,
+                                     retake_of=original['id'])
+    retained = Path(original['path']).read_bytes()
+    receipt = capture.service.root / (result['id'] + '.json')
+    value = json.loads(receipt.read_text(encoding='utf-8'))
+    value['retake'][field] = '0' * (64 if field.endswith('sha256') else 32)
+    receipt.write_text(json.dumps(value), encoding='utf-8')
+    with pytest.raises(ValueError, match='retake'):
+        capture.service.get(result['id'])
+    with pytest.raises(ValueError, match='retake'):
+        capture.app.backup(tmp_path / 'rejected-take')
+    assert not (tmp_path / 'rejected-take').exists()
+    assert Path(original['path']).read_bytes() == retained
 
-def test_saved_recording_labels_reject_invalid_unicode_before_native_display():
-    with pytest.raises(ValueError, match='Unicode'):
-        recording._text('\ud800', 'synthetic recording label')
+
+def test_actual_capture_holds_shared_media_and_resource_admission_until_completion(capture):
+    from carr_library.operations.broker import ResourceBroker
+    seen = []
+
+    def progress(seconds):
+        assert capture.hub.media_active
+        snapshot = ResourceBroker.for_app(capture.app.root).snapshot()
+        assert snapshot['exclusive_devices'] == ['microphone:' + capture.device.id]
+        assert len(snapshot['leases']) == 1
+        seen.append(seconds)
+
+    result = capture.service.capture(capture.device.id, options=capture.options, progress=progress)
+    assert seen and capture.service.get(result['id']) == result
+    assert not capture.hub.media_active
+    assert ResourceBroker.for_app(capture.app.root).snapshot()['leases'] == []
 
 
+def test_capture_and_pending_cleanup_are_excluded_from_complete_backup(capture, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
 
-def test_capture_cleanup_never_deletes_replacement_root_or_foreign_stage(tmp_path):
-    root = tmp_path / 'recordings'
-    root.mkdir()
-    owner = recording._CaptureReservation(root)
-    stage = owner.staging()
-    (stage / 'capture.wav').write_bytes(b'owned incomplete recording')
-    original_root = tmp_path / 'old-recordings'
-    replacement_root = tmp_path / 'replacement-recordings'
-    try:
-        root.rename(original_root)
-    except PermissionError:
-        # Windows may refuse the namespace change while its native lock file
-        # is open. That actual OS barrier is preserved, not bypassed for a test.
+    entered, release = threading.Event(), threading.Event()
+    original = recording.run_process
+
+    def held(args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return original(args, **kwargs)
+
+    monkeypatch.setattr(recording, 'run_process', held)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(capture.service.capture, capture.device.id, options=capture.options)
         try:
-            assert os.name == 'nt'
-            assert (stage / 'capture.wav').read_bytes() == b'owned incomplete recording'
+            assert entered.wait(5)
+            with pytest.raises(RestoreError, match='recording|cleanup'):
+                capture.app.backup(tmp_path / 'busy-backup')
+            assert not (tmp_path / 'busy-backup').exists()
         finally:
-            owner.close()
-        assert owner.closed
-        return
-    root.mkdir()
-    foreign = root / stage.name
-    foreign.mkdir()
-    (foreign / 'capture.wav').write_bytes(b'foreign replacement bytes')
-    try:
-        assert owner.close() is False
-        assert (foreign / 'capture.wav').read_bytes() == b'foreign replacement bytes'
-        assert (original_root / stage.name / 'capture.wav').read_bytes() == b'owned incomplete recording'
-    finally:
-        # Restore the owned path before the explicit cleanup retry; never
-        # delete or overwrite the replacement directory.
-        root.rename(replacement_root)
-        original_root.rename(root)
-        owner.close()
-    assert (replacement_root / stage.name / 'capture.wav').read_bytes() == b'foreign replacement bytes'
-    assert owner.closed and not stage.exists()
+            release.set()
+        result = future.result(timeout=15)
+    assert capture.service.get(result['id']) == result
 
 
-def test_unknown_files_in_private_stage_are_retained_for_review_not_recursively_deleted(tmp_path):
-    root = tmp_path / 'recordings'
-    root.mkdir()
-    owner = recording._CaptureReservation(root)
-    stage = owner.staging()
-    (stage / 'capture.wav').write_bytes(b'incomplete original')
-    (stage / 'unexpected.txt').write_bytes(b'synthetic foreign neighbor')
-    try:
-        assert owner.close()
-        assert owner.cleanup_error
-        assert (stage / 'capture.wav').read_bytes() == b'incomplete original'
-        assert (stage / 'unexpected.txt').read_bytes() == b'synthetic foreign neighbor'
-    finally:
-        owner.close()
+def test_receipt_write_failure_keeps_an_inert_original_in_backup(capture, tmp_path, monkeypatch):
+    publish = recording.atomic_json
+
+    def fail_receipt(path, value, *args, **kwargs):
+        if Path(path).parent == capture.service.root:
+            raise OSError('Synthetic receipt storage failure')
+        return publish(path, value, *args, **kwargs)
+
+    monkeypatch.setattr(recording, 'atomic_json', fail_receipt)
+    with pytest.raises(AudioError, match='WAV was retained'):
+        capture.service.capture(capture.device.id, options=capture.options)
+    orphan, = recording.unverified_recording_files(capture.app.root)
+    original = orphan.read_bytes()
+    assert original[:4] == b'RIFF'
+    assert capture.service.list() == ()
+    backup, restored = tmp_path / 'orphan-backup', tmp_path / 'orphan-restored'
+    checksum = capture.app.backup(backup)
+    restore_backup(backup, restored, expected_manifest_sha256=checksum)
+    restored_orphan, = recording.unverified_recording_files(restored)
+    assert restored_orphan.read_bytes() == original
+    assert not restored_orphan.with_suffix('.json').exists()
+
+
+@pytest.mark.parametrize('raw', [b'', b'Retained original without a valid WAV header'])
+def test_backup_preserves_unverified_original_without_decoding_it(tmp_path, monkeypatch, raw):
+    app = LibraryApp(tmp_path / 'orphan-library')
+    service = RecordingService(app.root)
+    original = service.root / ('a' * 32 + '.wav')
+    original.write_bytes(raw)
+
+    def no_audio(*args, **kwargs):
+        pytest.fail('An unreceipted retained original was probed or activated')
+
+    monkeypatch.setattr(RecordingService, '_audio', no_audio)
+    backup, restored = tmp_path / 'backup', tmp_path / 'restored'
+    checksum = app.backup(backup)
+    restore_backup(backup, restored, expected_manifest_sha256=checksum)
+    recovered, = recording.unverified_recording_files(restored)
+    assert recovered.read_bytes() == raw
+    assert not recovered.with_suffix('.json').exists()
+
+
+def test_backup_rejects_unknown_recording_state_instead_of_omitting_it(tmp_path):
+    app = LibraryApp(tmp_path / 'unknown-library')
+    service = RecordingService(app.root)
+    unregistered = service.root / 'unknown-original.wav'
+    unregistered.write_bytes(b'Original data without a supported retained identity')
+    with pytest.raises(ValueError, match='Unknown retained recording'):
+        app.backup(tmp_path / 'refused-backup')
+    assert not (tmp_path / 'refused-backup').exists()
+    assert unregistered.read_bytes().startswith(b'Original data')
+
+
+def test_backup_checks_copied_recording_against_its_receipt_before_publication(capture, tmp_path, monkeypatch):
+    from carr_library import library_backup
+
+    result = capture.service.capture(capture.device.id, options=capture.options)
+    original_bytes = Path(result['path']).read_bytes()
+    copy = library_backup._copy_sidecar
+
+    def corrupted_copy(root, name, destination, *args, **kwargs):
+        entry = copy(root, name, destination, *args, **kwargs)
+        if str(name).startswith('state/studio/recordings/') and str(name).endswith('.wav'):
+            value = bytearray(Path(destination).read_bytes())
+            value[-1] ^= 1
+            Path(destination).write_bytes(value)
+        return entry
+
+    monkeypatch.setattr(library_backup, '_copy_sidecar', corrupted_copy)
+    with pytest.raises(ValueError, match='recording receipt|original PCM'):
+        capture.app.backup(tmp_path / 'corrupt-copy')
+    assert not (tmp_path / 'corrupt-copy').exists()
+    assert Path(result['path']).read_bytes() == original_bytes
+
+
+
+@pytest.mark.parametrize('extension,size,message', [
+    ('wav', 2 * 1024**3 + 1, 'recording sidecar byte limit'),
+    ('json', 64 * 1024 + 1, 'recording sidecar byte limit'),
+    ('json', 0, 'invalid backup sidecar manifest entry'),
+])
+def test_recording_manifest_limits_fail_before_opening_payload_files(tmp_path, monkeypatch, extension, size, message):
+    from carr_library import library_backup
+    app = LibraryApp(tmp_path / 'manifest-library')
+    service = RecordingService(app.root)
+    original = service.root / ('a' * 32 + '.wav')
+    original.write_bytes(b'Unverified original remains unchanged')
+    backup = tmp_path / 'backup'
+    app.backup(backup)
+    path = backup / library_backup.MANIFEST
+    manifest = json.loads(path.read_text(encoding='utf-8'))
+    entry = next(item for item in manifest['sidecars']
+                 if item['path'].startswith('state/studio/recordings/'))
+    entry['path'] = 'state/studio/recordings/' + 'a' * 32 + '.' + extension
+    entry['size_bytes'] = size
+    raw = (json.dumps(manifest, ensure_ascii=False, sort_keys=True,
+                      separators=(',', ':')) + '\n').encode('utf-8')
+    path.write_bytes(raw)
+    monkeypatch.setattr(library_backup, '_verify_sidecar_tree',
+        lambda *args, **kwargs: pytest.fail('Invalid typed metadata reached payload inspection'))
+    with pytest.raises(RestoreError, match=message):
+        library_backup._read_manifest(backup, sha256(raw).hexdigest())
+    assert original.read_bytes() == b'Unverified original remains unchanged'

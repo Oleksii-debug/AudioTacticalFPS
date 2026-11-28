@@ -167,7 +167,7 @@ def test_inclusive_global_deadline_rejects_after_verified_graph_before_native_de
     prepare, root, stage, broker, paths = environment
     clock, calls = [0.0], []
     monkeypatch.setattr(module, 'monotonic', lambda: clock[0])
-    monkeypatch.setattr(module, 'run_ffmpeg', lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr(module, 'run_process', lambda *args, **kwargs: calls.append(args))
     def report(message):
         if message.startswith('Decoding'):
             clock[0] = 3600.0
@@ -187,7 +187,7 @@ def test_tampered_embedded_audio_is_refused_before_any_native_decode(environment
                 data = data[:-1] + bytes([data[-1] ^ 1])
             outgoing.writestr(entry, data)
     calls = []
-    monkeypatch.setattr(module, 'run_ffmpeg', lambda *args, **kwargs: calls.append(args))
+    monkeypatch.setattr(module, 'run_process', lambda *args, **kwargs: calls.append(args))
     with pytest.raises(ValueError):
         prepare(kind, publication=tampered)
     assert calls == [] and list(stage.iterdir()) == [] and broker.snapshot()['leases'] == []
@@ -307,3 +307,32 @@ def test_zip_directory_read_without_count_is_bounded_before_allocation():
         module._DirectoryReader(BytesIO(b'x' * (1024**2 + 2))).read()
     with pytest.raises(ValueError):
         module._DirectoryReader(BytesIO(b'x')).read(1024**2 + 1)
+
+
+def test_owned_decode_cleanup_retains_stage_inputs_and_reservations_until_quiescent(environment, monkeypatch):
+    from carr_library.audio.cleanup import AudioCleanupPending
+    prepare, root, stage, broker, paths = environment
+    observed, command = [], []
+    class Owner:
+        def __init__(self):
+            self.quiescent_event = Event()
+        def close(self):
+            assert broker.snapshot()['leases']
+            encoded = Path(command[command.index('-i') + 1])
+            assert encoded.is_file() and len(list(stage.iterdir())) == 1
+            if os.name == 'nt':
+                with pytest.raises(OSError):
+                    with encoded.open('r+b'):
+                        pass
+            observed.append('settled while inputs and resources were retained')
+            self.quiescent_event.set()
+    owner = Owner()
+    def pending(args, **kwargs):
+        assert kwargs['owned_tree'] is True
+        command.extend(args)
+        raise AudioCleanupPending('Injected publication decoder cleanup wait', cleanup_owner=owner)
+    monkeypatch.setattr(module, 'run_process', pending)
+    with pytest.raises(AudioCleanupPending, match='decoder cleanup'):
+        prepare()
+    assert observed == ['settled while inputs and resources were retained']
+    assert broker.snapshot()['leases'] == [] and list(stage.iterdir()) == []

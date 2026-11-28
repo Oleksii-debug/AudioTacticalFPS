@@ -15,8 +15,11 @@ from tests.assistant.test_translation import ready, text_calls
 def invoke(service, capsys, *arguments):
     status = module.main(['--data-dir', str(service.root), *arguments],
                          service_factory=lambda root: service)
-    raw = capsys.readouterr().out
-    return status, json.loads(raw)
+    captured = capsys.readouterr()
+    # Preserve the existing CLI's stderr error contract. Successful receipts
+    # remain JSON; structured failure behavior is asserted through exit/status.
+    return status, (json.loads(captured.out) if captured.out else
+                    {'status': 'error', 'message': captured.err})
 
 
 def options(service, profile, tmp_path):
@@ -80,12 +83,12 @@ def test_language_refresh_requires_exact_separate_consent_and_no_text(ready, cap
     service, profile, vault, transport = ready
     count = len(transport.calls)
     status, cached = invoke(service, capsys, 'languages', '--profile', profile.id)
-    assert status == 0 and not cached['refreshed'] and len(transport.calls) == count
+    assert status == 0 and cached == list(service.languages(profile)) and len(transport.calls) == count
     status, refused = invoke(service, capsys, 'languages', '--profile', profile.id, '--refresh')
     assert status == 1 and len(transport.calls) == count
     status, refreshed = invoke(service, capsys, 'languages', '--profile', profile.id,
         '--refresh', '--allow-network', '--approve-profile', profile.fingerprint)
-    assert status == 0 and refreshed['refreshed'] and len(transport.calls) == count + 1
+    assert status == 0 and refreshed == list(service.languages(profile)) and len(transport.calls) == count + 1
     assert not text_calls(transport)
 
 

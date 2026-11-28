@@ -78,7 +78,8 @@ class LegacyQueueAction:
         if type(selected) is not int or not 0 <= selected <= len(choices):
             raise ValueError('Choose one listed queue or a canonical library folder.')
         options = dict(voice=owner.controller.voice, language=owner.controller.language,
-                       cancelled=lambda: self._cancelled(token))
+                       cancelled=lambda: self._cancelled(token),
+                       trust_controller=getattr(owner.controller, 'trust_controller', None))
         if selected == len(choices):
             dialog = wx.DirDialog(owner.dialog, 'Choose the canonical library containing the saved queue',
                                   style=wx.DD_DIR_MUST_EXIST)
@@ -115,7 +116,8 @@ class LegacyQueueAction:
             return
         def importing():
             try:
-                result = service.import_reviewed(review, cancelled=lambda: self._cancelled(token))
+                result = service.import_reviewed(review, cancelled=lambda: self._cancelled(token),
+                    trust_controller=getattr(owner.controller, 'trust_controller', None))
             except service.QueueImportCommittedError as error:
                 self.last_result = error.result
                 raise

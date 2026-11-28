@@ -7,7 +7,7 @@ import sqlite3
 import sys
 from threading import Event
 
-from . import incremental_backup as repository
+from . import backup_repository as repository
 from .backup_files import local_path, regular
 
 
@@ -69,8 +69,8 @@ def main(argv=None):
             root = local_path(args.data_dir, exists=True)
             regular(root, directory=True)
             regular(root / repository.library_backup.DATABASE)
-            from .application import LibraryApp
-            app = LibraryApp(root)
+            from .application import open_existing_library
+            app = open_existing_library(root)
             result = repository.create_snapshot(app, args.repository,
                 parent=args.parent_sha256, max_bytes=args.max_bytes, cancelled=stopped.is_set)
         elif args.command == 'list':

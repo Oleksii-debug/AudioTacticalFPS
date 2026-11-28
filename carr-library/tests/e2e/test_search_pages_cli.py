@@ -67,10 +67,9 @@ def collect(app, workspaces, **options):
     for _ in range(64):
         page = run_page(app, workspaces, cursor=cursor, **options)
         pages.append(page)
-        assert type(page['complete']) is bool
-        assert page['complete'] == (page['next_cursor'] is None)
-        assert page['selected_libraries'] == len(workspaces)
-        if page['complete']:
+        assert type(page['page_number']) is int and page['page_number'] == len(pages)
+        assert page['total_libraries'] == len(workspaces)
+        if page['next_cursor'] is None:
             return pages
         assert page['next_cursor'] != cursor, 'A successful page must make forward progress.'
         cursor = page['next_cursor']
@@ -90,8 +89,13 @@ def test_isolated_cli_reopens_and_reaches_every_retained_source_segment(tmp_path
     assert len(rows) == len({row['page'] for row in rows}) == 205
     assert {row['quote'] for row in rows} == set(texts)
     assert all(row['workspace'] == workspace and row['verified'] for row in rows)
-    assert len(pages) >= 6 and all(page['scanned_segments'] <= 41 for page in pages)
-    assert all('window' in page['ordering'] for page in pages)
+    # The retained PageHistory owner exposes cumulative source progress rather
+    # than the incoming per-window field. Its deltas retain the exact 41-row
+    # work bound, including a repeated partially consumed result batch.
+    examined = [0, *(page['source_pages_examined'] for page in pages)]
+    assert len(pages) >= 6 and examined[-1] == 205
+    assert all(0 <= after - before <= 41 for before, after in zip(examined, examined[1:]))
+    assert all('batch' in page['ordering'] and 'never a global score' in page['ordering'] for page in pages)
     assert before == {path.name: sha256(path.read_bytes()).hexdigest() for path in app.assets_dir.glob('*.txt')}
 
 
@@ -107,7 +111,7 @@ def test_cli_pages_all_twenty_five_explicitly_selected_libraries(tmp_path):
     groups = [group for page in pages for group in page['libraries']]
     assert [group['id'] for group in groups] == order
     assert all(len(group['results']) == 1 for group in groups)
-    assert all(page['scanned_libraries'] <= 7 for page in pages)
+    assert all(1 <= len(page['libraries']) <= 7 for page in pages)
 
 
 def test_cli_empty_window_is_continuable_and_never_false_completion(tmp_path):
@@ -115,8 +119,8 @@ def test_cli_empty_window_is_continuable_and_never_false_completion(tmp_path):
     workspace = app.create_workspace('Sparse source')
     assert app.add_text(workspace, 'Sparse', 'Unrelated one.\fUnrelated two.\fRailway at the end.')['state'] == 'complete'
     pages = collect(app, [workspace], search_page_sources=1)
-    assert not pages[0]['complete'] and not pages[0]['libraries'][0]['results']
-    assert not pages[1]['complete'] and not pages[1]['libraries'][0]['results']
+    assert pages[0]['next_cursor'] is not None and not pages[0]['libraries'][0]['results']
+    assert pages[1]['next_cursor'] is not None and not pages[1]['libraries'][0]['results']
     rows = [row for page in pages for group in page['libraries'] for row in group['results']]
     assert [row['quote'] for row in rows] == ['Railway at the end.']
 

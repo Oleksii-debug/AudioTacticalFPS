@@ -132,6 +132,25 @@ def drive_editor(wx, show_editor, frame, plan, action, record):
         state['ready'] = None
 
 
+
+def installed_identity(names):
+    """Bind the actual isolated installed modules used by this native probe."""
+    import hashlib
+    import importlib
+    from pathlib import Path
+    if not sys.flags.isolated:
+        raise RuntimeError('Run the native installed probe with Python -I.')
+    prefix = Path(sys.prefix).resolve(strict=True)
+    result = {}
+    for name in names:
+        module = importlib.import_module(name)
+        path = Path(module.__file__).resolve(strict=True)
+        if not path.is_relative_to(prefix) or 'site-packages' not in {part.casefold() for part in path.parts}:
+            raise RuntimeError('Native probe resolved outside the selected installed package: ' + name)
+        result[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    return result
+
+
 def main():
     if sys.platform != 'win32':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows wx is required.'}))
@@ -140,6 +159,9 @@ def main():
     from carr_library.audio.production import parse_script
     from carr_library.ui.audio_clips import show_clip_editor
 
+    identity = installed_identity(["carr_library.audio.clips","carr_library.audio.clip_consolidation","carr_library.audio.clip_audio","carr_library.audio.models","carr_library.audio.production","carr_library.ui.audio_clips"])
+    if wx.Platform != '__WXMSW__':
+        raise RuntimeError('Native Windows wx controls are required.')
     application = wx.App(False)
     native_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(native_loop)
@@ -159,16 +181,18 @@ def main():
         for action in ('edit', 'move', 'duration', 'remove', 'preview',
                        'copy', 'cut', 'paste', 'split', 'join', 'consolidate', 'cancel'):
             drive_editor(wx, show_clip_editor, frame, plan, action, record)
-        print(json.dumps({'status': 'PASS', 'checks': checks,
-                          'actual_pcm_processing': 'SEPARATE_STRICT_SUITE',
-                          'native_file_picker': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
-                          'playback_device_acceptance': 'NOT_RUN'}), flush=True)
-        return 0
     finally:
         frame.Destroy()
         application.ProcessPendingEvents()
         native_loop.ProcessIdle()
         application.Yield()
+    print(json.dumps({'status': 'PASS', 'checks': checks,
+                      'installed_mode': True, 'isolated': True, 'module_origins': identity,
+                      'native_controls': 'PASS', 'native_cleanup': 'PASS',
+                      'actual_pcm_processing': 'SEPARATE_STRICT_SUITE',
+                      'native_file_picker': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
+                      'playback_device_acceptance': 'NOT_RUN'}), flush=True)
+    return 0
 
 
 if __name__ == '__main__':

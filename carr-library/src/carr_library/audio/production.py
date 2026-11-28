@@ -1,10 +1,12 @@
 """Typed script-to-audio orchestration with durable, independently cached steps."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import asdict, replace
 import hashlib
 import inspect
 import json
+import math
 import os
 from pathlib import Path
 import shlex
@@ -16,7 +18,7 @@ import uuid
 from . import ffmpeg as audio
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
 from .models import (Clip, Effect, Line, MusicCue, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
 
@@ -47,7 +49,10 @@ duration is optional (remaining source). Pan is -1 to 1; gain is -60 to +12 dB.
 Up to 32 local PCM WAV/RF64 clips per chapter. Ambience/music duck under foreground.
 
 Plain lines use Narrator. Put local PCM WAV effects in the project's assets
-folder. Use [music off] for a dry scene. Supported role settings: voice,
+folder. Use [music off] for a dry scene. Music accepts optional key=F# (the
+finite C, C#, D, D#, E, F, F#, G, G#, A, A#, B tonics); without it the existing
+mood-selected C major/A minor remains. Hopeful is a supported major mood.
+Supported role settings: voice,
 language, pan (-1 to 1, left/center/right), rate (-10 to 10), pitch (-10 to
 10), volume (0 to 1). Unsupported voice controls fail explicitly.
 [effect Narrator highpass frequency=80]
@@ -173,7 +178,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     if parts[1:] == ['off']:
                         music = None
                     else:
-                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'))
+                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest', 'key'))
                         for key in ('tempo', 'seed'):
                             if key in p:
                                 p[key] = int(p[key])
@@ -382,6 +387,54 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
+class _CompletedOutputInvalid(ValueError):
+    """A hash-consistent completion claim must not trigger fresh production."""
+
+
+def _completed_media(path, stream, size):
+    """Inspect retained media without activating a decoder, runtime or voice."""
+    suffix = path.suffix.lower()
+    if suffix == '.wav':
+        try:
+            # The outer verified reader remains held during this second
+            # bounded PCM inspection, excluding writers on Windows.
+            return audio.wav_info(path)
+        except ValueError as error:
+            raise _CompletedOutputInvalid(
+                'A completed production contains invalid PCM audio. '
+                'Its existing files were kept; review the saved production.') from error
+    if suffix[1:] not in audio.FORMATS:
+        return None
+    header = stream.read(32)
+    valid = False
+    if suffix == '.flac':
+        valid = size >= 42 and header.startswith(b'fLaC')
+    elif suffix == '.mp3':
+        valid = size >= 10 and (header.startswith(b'ID3') or
+            len(header) >= 2 and header[0] == 0xff and header[1] & 0xe0 == 0xe0)
+    elif suffix in ('.ogg', '.opus'):
+        valid = size >= 27 and header.startswith(b'OggS\x00')
+    elif suffix in ('.m4a', '.m4b'):
+        valid = (size >= 16 and header[4:8] == b'ftyp'
+                 and 8 <= int.from_bytes(header[:4], 'big') <= size)
+    elif suffix == '.aiff':
+        valid = size >= 12 and header[:4] == b'FORM' and header[8:12] in (b'AIFF', b'AIFC')
+    elif suffix == '.wma':
+        valid = size >= 30 and header.startswith(bytes.fromhex('3026b2758e66cf11a6d900aa0062ce6c'))
+    elif suffix == '.aac':
+        # The existing encoder selects ADTS explicitly. Check only its bounded
+        # sync/layer/frame header, never claim a full decode or audio quality.
+        # https://ffmpeg.org/doxygen/trunk/adts__header_8c_source.html
+        if len(header) >= 7 and header[0] == 0xff and header[1] & 0xf6 == 0xf0:
+            frame_bytes = ((header[3] & 3) << 11) | (header[4] << 3) | (header[5] >> 5)
+            valid = 7 <= frame_bytes <= size and ((header[2] >> 2) & 15) < 13
+    if not valid:
+        raise _CompletedOutputInvalid(
+            'A completed production does not match its declared audio container. '
+            'Its existing files were kept; review the saved production.')
+    return None
+
+
 def _verified_output(directory, run_key, cancelled):
     marker = directory / 'complete.json'
     if not marker.exists():
@@ -390,14 +443,24 @@ def _verified_output(directory, run_key, cancelled):
         result = _read_json(marker)
         if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
             return None
-        names = set()
+        names, pcm = set(), {}
         for record in result['files']:
+            check_cancelled(cancelled)
             name = record['name']
             if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
                 return None
             path = directory / name
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+            identity = file_identity(regular_file(path))
+            if identity[2] != record['size']:
                 return None
+            # Keep the same immutable input handle over checksum and media
+            # inspection. A format check must not open replacement bytes.
+            with verified_reader(path, expected_identity=identity) as stream:
+                if sha256_file(path, cancelled=cancelled, expected_identity=identity) != record['sha256']:
+                    return None
+                info = _completed_media(path, stream, record['size'])
+            if info is not None:
+                pcm[name] = info
             if name in names:
                 return None
             names.add(name)
@@ -407,7 +470,31 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if 'subtitles.srt' not in names:
             return None
+        # The current producer always retains its PCM master, including when
+        # the selected public output is encoded. Bind measured metadata to
+        # actual samples before returning a completed result from old bytes.
+        master = pcm.get('master.wav')
+        if (master is None or master.channels != 2
+                or result['output_name'] not in {'master.' + value for value in audio.FORMATS}
+                or type(result.get('frames')) is not int or result['frames'] != master.frames
+                or type(result.get('sample_rate')) is not int or result['sample_rate'] != master.rate
+                or type(result.get('duration_seconds')) not in (int, float)
+                or result['duration_seconds'] != master.seconds):
+            raise _CompletedOutputInvalid(
+                'The completed production metadata differs from its actual PCM master. '
+                'Its existing files were kept; review the saved production.')
+        for name in result['stem_names']:
+            info = pcm.get(name)
+            if info is None or (info.frames, info.rate, info.channels) != (
+                    master.frames, master.rate, master.channels):
+                raise _CompletedOutputInvalid(
+                    'A completed stem differs from the measured programme. '
+                    'Its existing files were kept; review the saved production.')
         return result
+    except _CompletedOutputInvalid:
+        # A forged/resealed completion is not a cache miss. Refuse before
+        # fresh-operation admission, quarantine, synthesis or encoding.
+        raise
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
         return None
 
@@ -417,6 +504,290 @@ def _public_result(result, directory):
             'manifest': str(directory / 'complete.json'),
             'subtitles': str(directory / 'subtitles.srt'),
             'stems': [str(directory / name) for name in result['stem_names']]}
+
+
+
+_SILENCE_REPORT_SCHEMA = 'carr-completed-silence-inspection/1'
+_SILENCE_CONTEXT_RECORDS = 100000
+_SILENCE_ANNOTATIONS = ('authored_pause_overlap_frames', 'spoken_line_overlap_frames',
+                        'declared_music_clip_overlap_frames')
+
+
+def _silence_hash(value):
+    if type(value) is not str or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+        raise ValueError('Silence inspection requires an exact lowercase SHA256 binding.')
+    return value
+
+
+def _silence_context(timeline, completion, rate, frames, cancelled):
+    """Bounded recorded context; absence never means music or intent is known."""
+    if (type(timeline) is not dict
+            or type(timeline.get('schema_version')) is not int
+            or timeline['schema_version'] not in (1, 2, 3)
+            or type(timeline.get('sample_rate')) is not int or timeline['sample_rate'] != rate
+            or timeline.get('source_sha256') != completion['source_sha256']
+            or timeline.get('chapters') != completion.get('chapters')):
+        raise ValueError('The completed timeline does not match this production.')
+    chapters, scenes = timeline.get('chapters'), timeline.get('scenes')
+    if (type(chapters) is not list or type(scenes) is not list or not chapters
+            or len(chapters) != len(scenes) or len(chapters) > _SILENCE_CONTEXT_RECORDS):
+        raise ValueError('The completed timeline has invalid chapter context.')
+    ranges = {name: [] for name in _SILENCE_ANNOTATIONS}
+    records, position, identities = 0, 0, set()
+
+    def record():
+        nonlocal records
+        records += 1
+        if records > _SILENCE_CONTEXT_RECORDS:
+            raise ValueError('The completed timeline exceeds the inspection context budget.')
+        check_cancelled(cancelled)
+
+    def count(value, *, positive=False):
+        if type(value) is not int or value < (1 if positive else 0) or value > frames:
+            raise ValueError('The completed timeline has invalid frame context.')
+        return value
+
+    for chapter, scene in zip(chapters, scenes):
+        record()
+        if type(chapter) is not dict or type(scene) is not dict:
+            raise ValueError('The completed timeline has invalid scene context.')
+        identity = chapter.get('id')
+        if (type(identity) is not str or not 1 <= len(identity) <= 256
+                or identity in identities or scene.get('scene_id') != identity
+                or type(chapter.get('sample_rate')) is not int or chapter['sample_rate'] != rate):
+            raise ValueError('The completed timeline has inconsistent scene identities.')
+        identities.add(identity)
+        start, end = count(chapter.get('start_frame')), count(chapter.get('end_frame'), positive=True)
+        if start != position or end <= start:
+            raise ValueError('The completed timeline is not a consecutive frame partition.')
+        local_frames, local_end = end - start, 0
+        events, clips = scene.get('events'), scene.get('clips', [])
+        if type(events) is not list or type(clips) is not list:
+            raise ValueError('The completed timeline has invalid event context.')
+        for event in events:
+            record()
+            if type(event) is not dict or event.get('kind') not in ('line', 'pause', 'sound'):
+                raise ValueError('The completed timeline has unknown event context.')
+            at, length = count(event.get('start_frame')), count(event.get('frames'), positive=True)
+            if at != local_end or at + length > local_frames:
+                raise ValueError('The completed timeline event exceeds its chapter.')
+            if event['kind'] in ('pause', 'line'):
+                key = _SILENCE_ANNOTATIONS[0 if event['kind'] == 'pause' else 1]
+                ranges[key].append((start + at, start + at + length))
+            local_end = at + length
+        for clip in clips:
+            record()
+            if type(clip) is not dict or clip.get('track') not in ('sfx', 'ambience', 'music', 'microphone'):
+                raise ValueError('The completed timeline has unknown clip context.')
+            at, length = count(clip.get('start_frame')), count(clip.get('frames'), positive=True)
+            if at + length > local_frames:
+                raise ValueError('The completed timeline clip exceeds its chapter.')
+            if clip['track'] == 'music':
+                ranges[_SILENCE_ANNOTATIONS[2]].append((start + at, start + at + length))
+        position = end
+    if position != frames:
+        raise ValueError('The completed timeline does not cover the retained master.')
+
+    # Merge once, then sweep each disjoint finding in order. Neither a long
+    # interval nor many events can expand its fixed-size numeric annotations.
+    for name, values in ranges.items():
+        merged = []
+        for start, end in sorted(values):
+            check_cancelled(cancelled)
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+            else:
+                merged.append((start, end))
+        ranges[name] = merged
+    return ranges
+
+
+def _annotate_silence(intervals, ranges, rate, cancelled):
+    cursors = {key: 0 for key in ranges}
+    for interval in intervals:
+        check_cancelled(cancelled)
+        start, end = interval['start_frame'], interval['end_frame']
+        annotations = {}
+        for key, values in ranges.items():
+            cursor = cursors[key]
+            while cursor < len(values) and values[cursor][1] <= start:
+                cursor += 1
+            cursors[key] = cursor
+            overlap = 0
+            while cursor < len(values) and values[cursor][0] < end:
+                check_cancelled(cancelled)
+                at, to = values[cursor]
+                overlap += max(0, min(end, to) - max(start, at))
+                cursor += 1
+            annotations[key] = overlap
+        interval.update(start_seconds=start / rate, end_seconds=end / rate,
+                        duration_seconds=(end - start) / rate, annotations=annotations)
+
+
+def inspect_completed_silence(manifest_path, *, threshold_dbfs, minimum_seconds,
+                              expected_run_key=None, cancelled=lambda: False,
+                              on_status=lambda message: None, max_intervals=1000):
+    """Read an existing completion and return bounded, warning-only PCM findings.
+
+    Never render, repair, acquire a voice/model, alter a receipt, or change cache
+    identity. Source/plan hashes are recorded provenance, not new authority to
+    read an original. All selected file owners settle before a result is returned.
+    """
+    audio._silence_criteria(threshold_dbfs, minimum_seconds, max_intervals)
+    if expected_run_key is not None:
+        _silence_hash(expected_run_key)
+    check_cancelled(cancelled)
+    selected = Path(manifest_path)
+    if selected.name != 'complete.json':
+        raise ValueError('Select the existing production complete.json manifest.')
+    directory = checked_directory(selected.parent)
+    directory_info = directory.stat()
+    directory_identity = (directory_info.st_dev, directory_info.st_ino)
+    manifest = directory / 'complete.json'
+    with ExitStack() as owners:
+        identities = {}
+        for name in ('complete.json', 'master.wav', 'timeline.json'):
+            path = directory / name
+            info = regular_file(path)
+            if name.endswith('.json') and (info.st_nlink != 1 or info.st_size > 16 * 1024 ** 2):
+                raise ValueError('Inspection JSON must fit the existing 16 MiB unaliased reader budget.')
+            identities[name] = file_identity(info)
+            owners.enter_context(verified_reader(path, expected_identity=identities[name]))
+        completion_sha256 = sha256_file(manifest, cancelled=cancelled,
+                                        expected_identity=identities['complete.json'])
+        completion = _read_json(manifest)
+        if type(completion) is not dict:
+            raise ValueError('Select a current completed production manifest.')
+        run_key = _silence_hash(completion.get('run_key'))
+        _silence_hash(completion.get('source_sha256'))
+        _silence_hash(completion.get('plan_sha256'))
+        if expected_run_key is not None and run_key != expected_run_key:
+            raise ValueError('The selected completed production run changed.')
+        on_status('Verifying the retained completed production before inspection.')
+        verified = _verified_output(directory, run_key, cancelled)
+        if verified is None or verified != completion:
+            raise ValueError('The selected completed production no longer verifies.')
+        records = {row['name']: row for row in completion['files']}
+        if 'master.wav' not in records or 'timeline.json' not in records:
+            raise ValueError('The completed production has no retained PCM/timeline pair.')
+        master_sha256 = _silence_hash(records['master.wav'].get('sha256'))
+        timeline_sha256 = _silence_hash(records['timeline.json'].get('sha256'))
+        timeline_path = directory / 'timeline.json'
+        if sha256_file(timeline_path, cancelled=cancelled,
+                       expected_identity=identities['timeline.json']) != timeline_sha256:
+            raise RuntimeError('The retained timeline changed before silence inspection.')
+        timeline = _read_json(timeline_path)
+        context = _silence_context(timeline, completion, completion['sample_rate'],
+                                   completion['frames'], cancelled)
+        measured = audio.measure_silence(directory / 'master.wav',
+            threshold_dbfs=threshold_dbfs, minimum_seconds=minimum_seconds,
+            max_intervals=max_intervals, cancelled=cancelled, on_status=on_status,
+            expected_sha256=master_sha256, expected_identity=identities['master.wav'])
+        _annotate_silence(measured['intervals'], context, measured['sample_rate'], cancelled)
+        report = {
+            'schema': _SILENCE_REPORT_SCHEMA, 'status': 'complete',
+            'review_status': 'warnings' if measured['interval_count'] else 'no-matching-intervals',
+            'run_key': run_key, 'source_sha256': completion['source_sha256'],
+            'plan_sha256': completion['plan_sha256'], 'completion_sha256': completion_sha256,
+            'master_sha256': measured.pop('sha256'), 'timeline_sha256': timeline_sha256,
+            **measured,
+            'context': {
+                'annotation_mode': 'aggregate-overlap-frames',
+                'background_music': 'not-recorded-in-timeline',
+                'merged_range_counts': {key: len(value) for key, value in context.items()},
+            },
+            'limitations': [
+                'Amplitude/duration criteria are user-selected inspection settings, not quality targets.',
+                'Findings require listening review; they never invalidate or modify this production.',
+                'Recorded pause/line/music-clip overlaps do not prove acoustic content or intended silence.',
+                'Background scene music is not recorded in this timeline and is not inferred.',
+                'Recorded source and plan hashes do not revalidate external originals or speech accuracy.',
+            ],
+        }
+        # The master was rehashed by the complete streaming scan. Its original
+        # verified handle stays held through these final metadata checks and
+        # report construction; native change-time/identity checks run on exit.
+        for name, checksum in (('complete.json', completion_sha256), ('timeline.json', timeline_sha256)):
+            if sha256_file(directory / name, cancelled=cancelled,
+                           expected_identity=identities[name]) != checksum:
+                raise RuntimeError('The completed inspection source changed while it was read.')
+        check_cancelled(cancelled)
+    checked = checked_directory(directory)
+    directory_info = checked.stat()
+    if (directory_info.st_dev, directory_info.st_ino) != directory_identity:
+        raise RuntimeError('The completed production directory changed during inspection.')
+    check_cancelled(cancelled)
+    return report
+
+
+def completed_silence_report_text(report):
+    """Format bounded numeric findings without copying source text or paths."""
+    if type(report) is not dict or report.get('schema') != _SILENCE_REPORT_SCHEMA or report.get('status') != 'complete':
+        raise ValueError('Expected a completed silence inspection report.')
+    for key in ('run_key', 'source_sha256', 'plan_sha256', 'completion_sha256', 'master_sha256', 'timeline_sha256'):
+        _silence_hash(report.get(key))
+    criteria, intervals = report.get('criteria'), report.get('intervals')
+    if type(criteria) is not dict or type(intervals) is not list:
+        raise ValueError('Invalid silence inspection criteria or intervals.')
+    threshold, seconds, maximum = audio._silence_criteria(
+        criteria.get('threshold_dbfs'), criteria.get('minimum_seconds'), report.get('max_intervals'))
+    rate, frames = report.get('sample_rate'), report.get('frames')
+    if (type(rate) is not int or not 8000 <= rate <= 192000
+            or type(frames) is not int or not 1 <= frames < 2 ** 63
+            or type(report.get('channels')) is not int or report['channels'] not in (1, 2)
+            or len(intervals) > maximum):
+        raise ValueError('Invalid silence inspection PCM bounds.')
+    counts = [report.get(key) for key in ('interval_count', 'retained_interval_count',
+                                         'omitted_interval_count', 'qualifying_frames')]
+    if (any(type(value) is not int or value < 0 for value in counts)
+            or counts[1] != len(intervals) or counts[0] != counts[1] + counts[2]
+            or counts[3] > frames or counts[0] > frames):
+        raise ValueError('Invalid silence inspection counts.')
+    minimum_frames = audio._silence_minimum_frames(seconds, rate)
+    if (type(criteria.get('minimum_frames')) is not int or criteria['minimum_frames'] != minimum_frames
+            or type(criteria.get('threshold_pcm16')) is not int
+            or criteria.get('threshold_pcm16') != math.floor(32768 * 10 ** (threshold / 20))
+            or criteria.get('channel_rule') != 'every-channel-at-or-below'
+            or criteria.get('frame_bounds') != 'start-inclusive-end-exclusive'):
+        raise ValueError('The silence inspection criteria do not match its numeric bounds.')
+    lines = [
+        'Completed audio: silence inspection',
+        'Review warnings only. These findings do not fail or change the completed production.',
+        f'Criteria: every channel at or below {threshold:g} dBFS '
+        f'({criteria["threshold_pcm16"]} PCM16 magnitude), for at least {seconds:g} seconds '
+        f'({minimum_frames} frames).',
+        f'PCM: {frames} frames at {rate} Hz; {report["channels"]} channels.',
+        f'Matching intervals: {counts[0]}; shown: {counts[1]}; omitted: {counts[2]}. '
+        f'Qualifying frames, including omitted intervals: {counts[3]}.',
+        'Ranges use inclusive start and exclusive end frames.',
+        'Recorded context is overlap only, not proof of intended silence. Background scene music is unknown.',
+        'Run: ' + report['run_key'],
+        'Recorded source SHA256: ' + report['source_sha256'],
+        'Recorded plan SHA256: ' + report['plan_sha256'],
+        'Completion SHA256: ' + report['completion_sha256'],
+        'Master SHA256: ' + report['master_sha256'],
+        'Timeline SHA256: ' + report['timeline_sha256'],
+    ]
+    previous, retained_frames = 0, 0
+    for index, interval in enumerate(intervals, 1):
+        if type(interval) is not dict:
+            raise ValueError('Invalid silence inspection interval.')
+        start, end, length = (interval.get(key) for key in ('start_frame', 'end_frame', 'frames'))
+        annotations = interval.get('annotations')
+        if (any(type(value) is not int for value in (start, end, length))
+                or start < previous or not start < end <= frames or length != end - start
+                or length < minimum_frames or type(annotations) is not dict
+                or set(annotations) != set(_SILENCE_ANNOTATIONS)
+                or any(type(value) is not int or not 0 <= value <= length for value in annotations.values())):
+            raise ValueError('Invalid silence inspection interval context.')
+        lines.append(f'{index}. Frames [{start}, {end}); {start / rate:.6f}–{end / rate:.6f} seconds; '
+                     f'{length} frames. Recorded overlaps: pause {annotations[_SILENCE_ANNOTATIONS[0]]}, '
+                     f'spoken line {annotations[_SILENCE_ANNOTATIONS[1]]}, '
+                     f'music clip {annotations[_SILENCE_ANNOTATIONS[2]]} frames.')
+        previous, retained_frames = end, retained_frames + length
+    if retained_frames > counts[3] or (counts[2] == 0 and retained_frames != counts[3]):
+        raise ValueError('The retained silence intervals do not match their frame count.')
+    return '\n'.join(lines) + '\n'
 
 
 def _production_music_manifest(root, reference, engine_name, *, resolver, cancelled):
@@ -434,7 +805,7 @@ def _production_music_manifest(root, reference, engine_name, *, resolver, cancel
 
 def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False,
                    on_status=lambda message: None, music_manifest_resolver=None,
-                   broker=None, operation_id=None, source_guard=None):
+                   broker=None, operation_id=None, trust_controller=None, source_guard=None):
     """Render actual local audio and checkpoints; successful chunks survive errors.
 
     The desktop supplies its shared library broker. Standalone callers can pass
@@ -446,7 +817,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Choose a configured local speech engine.')
     if source_guard is not None and not callable(source_guard):
         raise ValueError('Use an explicit callable source guard.')
-    source_guard = source_guard or (lambda: None)
+    source_guard = (lambda: None) if source_guard is None else source_guard
     check_cancelled(cancelled)
     source_guard()
     root = checked_directory(project_dir, create=True)
@@ -455,11 +826,20 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         if broker is None:
             return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
                                   on_status=on_status, music_manifest_resolver=music_manifest_resolver,
-                                  source_guard=source_guard)
+                                  trust_controller=trust_controller, source_guard=source_guard)
         from ..operations import ResourceBroker, ResourceCancelled, ResourceConflict
         from ..operations.admission import production_request
         if not isinstance(broker, ResourceBroker):
             raise TypeError('Use the shared typed local resource coordinator.')
+        if os.path.lexists(root / 'renders'):
+            # Recompute the exact current plan/input/runtime identity and verify
+            # every completed artifact before asking for fresh-work capacity.
+            previous = _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
+                cancelled=cancelled, on_status=on_status,
+                music_manifest_resolver=music_manifest_resolver,
+                trust_controller=trust_controller, existing_only=True, source_guard=source_guard)
+            if previous is not None:
+                return previous
         models, devices, sounds = {}, [], {}
         for scene in plan.scenes:
             cue = scene.music
@@ -496,18 +876,54 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
-                    music_manifest_resolver=admitted_music, source_guard=source_guard)
+                    music_manifest_resolver=admitted_music, trust_controller=trust_controller,
+                    source_guard=source_guard)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
+def _seal_completed_speech(cache, key, source, *, provenance):
+    """Finish only a returned speech chunk before acknowledging a late stop.
+
+    The selected engine has returned from its owned native work. The existing
+    cache still checks PCM framing, source identity, SHA256, copy and quotas.
+    Deferral applies only to that private cache transaction, for at most five
+    seconds after the first observed cancellation at its bounded I/O checks.
+    It never starts an engine or permits the next processing step.
+    """
+    # A returned private engine output must not be an alias of foreign bytes.
+    # Refuse it before temporarily deferring cancellation or creating a receipt.
+    if regular_file(source).st_nlink != 1:
+        raise ValueError('Returned speech output must be an independent unaliased file.')
+    requested = cache.cancelled
+    deadline = None
+
+    def settling_cancelled():
+        nonlocal deadline
+        stopped = requested()
+        if stopped and deadline is None:
+            deadline = time.monotonic() + 5.0
+        return deadline is not None and time.monotonic() >= deadline
+
+    # This cache instance belongs to the current project-locked render. No
+    # global cancellation callback or other operation's lease is replaced.
+    cache.cancelled = settling_cancelled
+    try:
+        cache.reserve(0)
+        return cache.seal(key, source, provenance=provenance)
+    finally:
+        cache.cancelled = requested
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
-                   source_guard=lambda: None):
+                   trust_controller=None, existing_only=False, source_guard=lambda: None):
     check_cancelled(cancelled)
     source_guard()
-    cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
-                       budget_root=root)
-    cache.reserve(0)
+    cache = None
+    if not existing_only:
+        cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
+                           budget_root=root)
+        cache.reserve(0)
     requested_cancelled, last_budget_check = cancelled, 0.0
 
     def guarded_cancelled():
@@ -520,7 +936,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             cache.reserve(0)
         return False
 
-    cancelled = guarded_cancelled
+    if not existing_only:
+        cancelled = guarded_cancelled
     roles = {role.name: role for role in plan.roles}
     identities = {}
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
@@ -572,7 +989,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
     run_key = digest(run_settings)
-    renders = checked_directory(root / 'renders', create=True)
+    renders = checked_directory(root / 'renders', create=not existing_only)
     output_dir = renders / run_key
     if output_dir.is_symlink():
         raise ValueError('Unsafe existing output directory.')
@@ -599,6 +1016,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+    if existing_only:
+        return None
+    from ..security.admission import admit_new_operation
+    authorization = admit_new_operation(trust_controller, 'audio.render')
+    # Exact completed outputs above remain readable without a new grant. Keep
+    # this immutable admission throughout synthesis; no expiry polling occurs.
+    if output_dir.exists():
         quarantine = checked_directory(root / 'quarantine', create=True)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
@@ -630,7 +1054,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         raise RuntimeError('A cached audio input changed before its dependent step was sealed.')
                 return identities
 
-            def cached(settings, create, *, provenance=None, estimate=0, companions=(), dependencies=()):
+            def cached(settings, create, *, provenance=None, estimate=0, companions=(), dependencies=(),
+                       completed_speech=False):
                 key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
                 ready = cache.get(key)
                 if ready is not None:
@@ -643,10 +1068,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     stage.unlink()
                 try:
                     create(stage)
-                    check_cancelled(cancelled)
-                    verify_dependencies(dependencies, identities)
-                    cache.reserve(0)
-                    result = cache.seal(key, stage, provenance=provenance, companions=companions)
+                    if completed_speech:
+                        if companions or dependencies or settings.get('kind') != 'speech':
+                            raise RuntimeError('Only a returned raw speech chunk can defer cache cancellation.')
+                        # Only the raw selected-engine speech call uses this
+                        # boundary; no companions or dependent render start.
+                        result = _seal_completed_speech(cache, key, stage, provenance=provenance)
+                    else:
+                        check_cancelled(cancelled)
+                        verify_dependencies(dependencies, identities)
+                        cache.reserve(0)
+                        result = cache.seal(key, stage, provenance=provenance, companions=companions)
                     checkpoint('Completed and saved an audio step.')
                     return result
                 finally:
@@ -681,7 +1113,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             raw, raw_info = cached(speech_settings,
                                 lambda path, content=piece, r=role: engine.synthesize(content, path, voice=r.voice,
                                     language=r.language, rate=r.rate, pitch=r.pitch, volume=r.volume, cancelled=cancelled),
-                                provenance={'kind': 'speech', 'engine': identities[role.name], 'text_sha256': hashlib.sha256(piece.encode('utf-8')).hexdigest()})
+                                provenance={'kind': 'speech', 'engine': identities[role.name], 'text_sha256': hashlib.sha256(piece.encode('utf-8')).hexdigest()},
+                                completed_speech=True)
                             processed = cached({'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in role.effects], 'processor': processor},
                                 lambda path, source=raw, r=role: audio.process_voice(source, path, ffmpeg=ffmpeg,
@@ -781,7 +1214,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 if scene.music is not None:
                     from .music import generate_music
                     cue = scene.music
-                    settings = {'kind': 'music', 'cue': asdict(cue), 'rate': plan.sample_rate,
+                    settings = {'kind': 'music', 'cue': cue.to_dict(), 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
                     music_key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
@@ -819,13 +1252,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 mood=cue.mood, tempo=cue.tempo, seed=cue.seed, engine=cue.engine,
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
-                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used))
+                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
+                                **({'key': cue.key} if cue.key is not None else {}))
                         publish_new(generated, path, cancelled=cancelled)
                         for suffix in companions:
                             publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)
 
                     music_file, music_info = cached(settings, create_music,
-                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': asdict(cue),
+                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': cue.to_dict(),
                                     'model': music_identities.get(cue.model_manifest)},
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))

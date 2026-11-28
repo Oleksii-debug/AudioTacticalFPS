@@ -93,6 +93,73 @@ def test_linked_asset_is_rejected(tmp_path):
         local_path(linked)
 
 
+def test_local_path_checks_each_component_with_one_lstat(tmp_path, monkeypatch):
+    from collections import Counter
+
+    asset = tmp_path / 'runtime' / 'package' / 'model.bin'
+    asset.parent.mkdir(parents=True)
+    asset.write_bytes(b'synthetic asset')
+    expected = asset.resolve()
+    calls = Counter()
+    original_lstat = Path.lstat
+
+    def counted_lstat(path, *args, **kwargs):
+        calls[path] += 1
+        return original_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', counted_lstat)
+    assert local_path(asset) == expected
+    assert calls == Counter({part: 1 for part in (asset, *asset.parents)})
+
+
+@pytest.mark.parametrize('component', ['asset', 'parent'])
+@pytest.mark.parametrize('kind', ['symlink', 'reparse'])
+def test_local_path_rejects_links_from_the_component_stat(tmp_path, monkeypatch, component, kind):
+    import stat
+    from types import SimpleNamespace
+
+    asset = tmp_path / 'runtime' / 'model.bin'
+    asset.parent.mkdir()
+    asset.write_bytes(b'synthetic asset')
+    selected = asset if component == 'asset' else asset.parent
+    original_lstat = Path.lstat
+
+    def linked_lstat(path, *args, **kwargs):
+        info = original_lstat(path, *args, **kwargs)
+        if path == selected:
+            return SimpleNamespace(
+                st_mode=stat.S_IFLNK if kind == 'symlink' else info.st_mode,
+                st_file_attributes=(0 if kind == 'symlink' else
+                                    getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)),
+            )
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', linked_lstat)
+    message = 'Linked paths' if kind == 'symlink' else 'Reparse points'
+    with pytest.raises(ModelManifestError, match=message):
+        local_path(asset)
+
+
+def test_local_path_still_requires_existence_after_component_checks(tmp_path, monkeypatch):
+    asset = tmp_path / 'model.bin'
+    asset.write_bytes(b'synthetic asset')
+    original_lstat = Path.lstat
+    removed = False
+
+    def remove_after_stat(path, *args, **kwargs):
+        nonlocal removed
+        info = original_lstat(path, *args, **kwargs)
+        if path == asset and not removed:
+            removed = True
+            asset.unlink()
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', remove_after_stat)
+    with pytest.raises(FileNotFoundError):
+        local_path(asset)
+    assert removed
+
+
 def test_manifest_byte_budget_and_cancellation(tmp_path):
     model = LocalModelManifest.load(manifest(tmp_path))
     with pytest.raises(ModelManifestError, match='budget'):
@@ -125,14 +192,14 @@ def test_worker_environment_excludes_host_credentials(monkeypatch):
 
 
 def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_property):
-    """Real regular files and hashes, not weights or a model-inference claim."""
+    """Cover the measured 32,881-file runtime using only synthetic regular files."""
     import time
 
     started = time.perf_counter()
     empty_digest = hashlib.sha256(b'').hexdigest()
     names = ['state_dict.bin', 'compression_state_dict.bin']
     prefix = 'runtime/lib/python3.11/site-packages/synthetic_dependency_fixture/modules'
-    names.extend(f'{prefix}/module_{number:05}.py' for number in range(10701))
+    names.extend(f'{prefix}/module_{number:05}.py' for number in range(32879))
     for name in names:
         asset = tmp_path / name
         asset.parent.mkdir(parents=True, exist_ok=True)
@@ -150,7 +217,7 @@ def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_pr
     before_verify = time.perf_counter()
     report = model.verify(require_complete=True)
     verify_seconds = time.perf_counter() - before_verify
-    assert report['files'] == 10703 and report['bytes'] == 0
+    assert report['files'] == 32881 and report['bytes'] == 0
     assert model.asset(names[-1]) == tmp_path / names[-1]
     with pytest.raises(ModelManifestError, match='relative paths'):
         model.asset('../outside.py')
@@ -207,3 +274,97 @@ def test_complete_inventory_can_be_cancelled_before_hashing_assets(tmp_path):
     with pytest.raises(InterruptedError, match='verification cancelled'):
         model.verify(require_complete=True, cancelled=cancelled)
     assert calls == 4
+
+
+@pytest.mark.parametrize('phase', ['open', 'iteration'])
+def test_complete_inventory_refuses_unreadable_subtree_without_hashing_assets(tmp_path, monkeypatch, phase):
+    from carr_library.audio import model_manifest as module
+
+    model = LocalModelManifest.load(manifest(tmp_path))
+    hidden = tmp_path / 'private-subtree'
+    hidden.mkdir()
+    (hidden / 'unreviewed.PY').write_bytes(b'# synthetic unlisted code')
+    native_scandir = module.os.scandir
+    closed = []
+    visited = []
+
+    class FailingEntries:
+        def __init__(self, path):
+            self.entries = native_scandir(path)
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.entries.close()
+            closed.append(True)
+        def __iter__(self):
+            return self
+        def __next__(self):
+            raise PermissionError('synthetic-private-enumeration-detail')
+
+    def scan(path):
+        visited.append(Path(path))
+        if Path(path) == hidden:
+            if phase == 'open':
+                raise PermissionError('synthetic-private-enumeration-detail')
+            return FailingEntries(path)
+        return native_scandir(path)
+
+    monkeypatch.setattr(module.os, 'scandir', scan)
+    actual_digest = module._digest_snapshot
+    digests = []
+    def digest(path, **kwargs):
+        digests.append(Path(path))
+        return actual_digest(path, **kwargs)
+    monkeypatch.setattr(module, '_digest_snapshot', digest)
+    with pytest.raises(ModelManifestError, match='inventory is unreadable or incomplete') as failed:
+        model.verify(require_complete=True)
+    assert hidden in visited
+    assert digests == [model.path]
+    assert closed == ([True] if phase == 'iteration' else [])
+    assert 'synthetic-private-enumeration-detail' not in str(failed.value)
+    assert (tmp_path / 'voice.onnx').read_bytes() == b'synthetic non-model test fixture'
+
+
+def test_complete_inventory_rejects_nonregular_entry_from_filesystem_metadata(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import stat
+    from carr_library.audio import model_manifest as module
+
+    model = LocalModelManifest.load(manifest(tmp_path))
+    entry = tmp_path / 'special-entry'
+    entry.write_bytes(b'controlled filesystem metadata fixture')
+    original_stat = Path.stat
+
+    def special(path, *args, **kwargs):
+        if path == entry:
+            return SimpleNamespace(st_mode=stat.S_IFIFO, st_size=0)
+        return original_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'stat', special)
+    with pytest.raises(ModelManifestError, match='regular files and directories'):
+        model.verify(require_complete=True)
+
+
+def test_inventory_cancellation_remains_interrupted_and_closes_the_iterator(tmp_path, monkeypatch):
+    from carr_library.audio import model_manifest as module
+
+    for number in range(3):
+        (tmp_path / f'entry-{number}').mkdir()
+    native_scandir = module.os.scandir
+    closed = []
+    class Entries:
+        def __init__(self, path):
+            self.entries = native_scandir(path)
+        def __enter__(self):
+            return self.entries
+        def __exit__(self, *args):
+            self.entries.close()
+            closed.append(True)
+    monkeypatch.setattr(module.os, 'scandir', Entries)
+    iterator = module._local_inventory(tmp_path, cancelled=lambda: bool(closed))
+    first, info = next(iterator)
+    assert first.parent == tmp_path and first.is_dir()
+    iterator.close()
+    assert closed == [True]
+    with pytest.raises(InterruptedError, match='verification cancelled'):
+        list(module._local_inventory(tmp_path, cancelled=lambda: True))

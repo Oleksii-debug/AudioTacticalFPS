@@ -10,12 +10,11 @@ from carr_library.assistant import service as service_module
 def bounded_job(tmp_path, monkeypatch):
     app = LibraryApp(tmp_path / 'library')
     service = AssistantService(app)
-    clock = [1_000_000_000]
-    # Keep the old float-clock path deterministic too: this fixture reproduced
-    # the actual Windows failure before the integer-deadline correction.
-    monkeypatch.setattr(service_module, 'monotonic', lambda: clock[0] / 1_000_000_000,
-                        raising=False)
-    monkeypatch.setattr(service_module, 'perf_counter_ns', lambda: clock[0], raising=False)
+    clock = [1_000_000_000_000.0]
+    # Keep the current high-resolution monotonic patch seam. At this finite
+    # magnitude a positive 1e-12-second budget is below one float ULP and must
+    # expire inclusively before mutation even when the clock has not advanced.
+    monkeypatch.setattr(service_module, 'monotonic', lambda: clock[0])
 
     def submit(seconds, *, list_after=False):
         steps = (Step('library.create', {'name': 'Bounded library'}),)
@@ -44,7 +43,7 @@ def test_exact_deadline_before_dispatch_expires_inclusively(bounded_job, monkeyp
     def settle_running(record):
         save(record)
         if record['status'] == 'running':
-            clock[0] = 2_000_000_000
+            clock[0] = 1_000_000_000_001.0
 
     monkeypatch.setattr(service.store, 'save', settle_running)
     result = service.run(identity)
@@ -68,7 +67,7 @@ def test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation(bounded_jo
 
     def progress(done, total, phase):
         if phase == 'library.create':
-            clock[0] = 2_000_000_000
+            clock[0] = 1_000_000_000_001.0
 
     result = service.run(identity, progress=progress)
     assert result.status == 'paused' and result.completed == 0
@@ -83,7 +82,7 @@ def test_completed_step_is_retained_and_resumed_without_duplicate_mutation(bound
     def complete_then_expire(step, *args, **kwargs):
         result = execute(step, *args, **kwargs)
         if step.tool == 'library.create':
-            clock[0] += 1_000_000_000
+            clock[0] += 1.0
         return result
 
     monkeypatch.setattr(service, '_execute', complete_then_expire)

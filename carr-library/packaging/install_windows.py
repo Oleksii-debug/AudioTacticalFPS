@@ -70,21 +70,6 @@ def verify(root, *, manifest_bytes=None):
                 "CheckInstallation.cmd", "README.txt"}
     if not expected.issubset(files) or not any(p.startswith("wheelhouse/") for p in files):
         raise ValueError("incomplete installation bundle")
-    launcher_files = {"ResearchLibrary.exe", "native-launcher-build.json"}
-    launcher = manifest.get("bundled_launcher", False)
-    if type(launcher) is not bool:
-        raise ValueError("invalid native launcher installation flag")
-    if launcher:
-        commit = manifest.get("source_commit")
-        if (not manifest.get("bundled_python") or not launcher_files.issubset(files)
-                or not isinstance(commit, str) or len(commit) != 40
-                or any(character not in "0123456789abcdef" for character in commit)):
-            raise ValueError("incomplete native launcher installation inventory")
-    elif launcher_files.intersection(files) or any(os.path.lexists(root / name) for name in launcher_files):
-        raise ValueError("unannounced native launcher files")
-    if any(path.name.casefold() in {name.casefold() for name in launcher_files}
-           and path.name not in launcher_files for path in root.iterdir()):
-        raise ValueError("ambiguous native launcher paths")
     for name, digest in files.items():
         relative = PurePosixPath(name)
         if (relative.is_absolute() or ".." in relative.parts or "\\" in name
@@ -148,6 +133,27 @@ def verify(root, *, manifest_bytes=None):
             raise ValueError("unexpected or missing native runtime file")
     elif os.path.lexists(native) or expected_native:
         raise ValueError("unannounced native runtime files")
+    launcher_files = {"ResearchLibrary.exe", "native-launcher-build.json"}
+    included_launcher = manifest.get("bundled_native_launcher", manifest.get("bundled_launcher", False))
+    if ("bundled_native_launcher" in manifest and "bundled_launcher" in manifest
+            and manifest["bundled_native_launcher"] != manifest["bundled_launcher"]):
+        raise ValueError("native launcher flags disagree")
+    if "bundled_launcher" in manifest and type(manifest["bundled_launcher"]) is not bool:
+        raise ValueError("invalid native launcher installation flag")
+    if type(included_launcher) is not bool:
+        raise ValueError("invalid native launcher installation flag")
+    if included_launcher:
+        commit = manifest.get("source_commit")
+        if (not isinstance(commit, str) or len(commit) != 40
+                or any(character not in "0123456789abcdef" for character in commit)):
+            raise ValueError("incomplete native launcher installation source identity")
+        if not manifest.get("bundled_python") or not launcher_files.issubset(files):
+            raise ValueError("native launcher requires bundled Python and complete build evidence")
+    elif launcher_files.intersection(files) or any(os.path.lexists(root / name) for name in launcher_files):
+        raise ValueError("unannounced native launcher files")
+    if any(path.name.casefold() in {name.casefold() for name in launcher_files}
+           and path.name not in launcher_files for path in root.iterdir()):
+        raise ValueError("ambiguous native launcher paths")
     audio = root / "audio-runtime"
     included = manifest.get("bundled_audio_runtime", False)
     expected_audio = {p for p in files if p.startswith("audio-runtime/")}
@@ -204,7 +210,7 @@ def main():
                    check=True, env=bootstrap_environment, cwd=destination)
     subprocess.run([str(executable), "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated", "--disable-pip-version-check",
                     "install", "--no-index", "--only-binary=:all:", "--require-hashes",
-                    "--no-cache-dir", "--find-links", str(root / "wheelhouse"),
+                    "--no-cache-dir", "--no-compile", "--find-links", str(root / "wheelhouse"),
                     "-r", str(root / "install.lock")], check=True, env=environment)
     subprocess.run([str(executable), "-I", "-B", "-X", "utf8", "-m",
                     "carr_library.native_checks", "--bundle-root", str(root)],

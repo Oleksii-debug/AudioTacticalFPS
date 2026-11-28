@@ -20,22 +20,6 @@ def wait_until(predicate):
     assert predicate()
 
 
-def current_after_worker(store, worker):
-    observed = []
-    def observe():
-        if worker.running:
-            return False
-        try:
-            current = store.current()
-        except BusyError:
-            # The live periodic host may begin another read after running=False.
-            return False
-        observed.append(current)
-        return True
-    wait_until(observe)
-    return observed[0]
-
-
 def test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt_in(
         tmp_path, signer, policy, clock):
     store = EntitlementStore(tmp_path / 'client', policy, MemoryAnchor(), clock=clock)
@@ -49,6 +33,19 @@ def test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt
             called.set()
             return envelope(signer, grant(clock, sequence=request.after_sequence + 1, request_nonce=request.nonce))
     worker = RefreshWorker(store, Provider(), REFERENCE, profile_id='trust-test', clock=clock)
+
+    def renewed(sequence):
+        # A live periodic host can start another trust read immediately after
+        # running becomes false. Observe the signed state inside the bounded
+        # wait; only ordinary lock contention is retryable by this fixture.
+        if worker.running:
+            return False
+        try:
+            current = store.current()
+        except BusyError:
+            return False
+        return current is not None and current.sequence == sequence
+
     disabled = IdleRenewalHost(worker)
     disabled.set_idle(True)
     assert not disabled.start() and disabled._thread is None
@@ -59,16 +56,20 @@ def test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt
         assert not called.wait(.05)  # An active user job has not signalled idle.
         host.set_idle(True)
         assert called.wait(1)
-        assert current_after_worker(store, worker).sequence == 2
+        wait_until(lambda: renewed(2))
+        assert len(calls) == 1
         assert calls[0][1] != threading.get_ident()
         assert calls[0][0].credential_profile_id == 'trust-test'
+        assert calls[0][0].credential_reference == REFERENCE
         called.clear()
         clock.now += 7 * 86400
         assert called.wait(1)  # The periodic host checks without another UI action.
-        assert current_after_worker(store, worker).sequence == 3 and len(calls) == 2
+        wait_until(lambda: renewed(3))
+        assert len(calls) == 2
     finally:
         host.close()
     assert not host._thread.is_alive() and not worker.running
+    assert store.current().sequence == 3
 
 
 def test_blocked_vault_check_does_not_block_data_save_or_shutdown_and_cannot_launch_late(
@@ -128,8 +129,8 @@ def test_missing_or_withdrawn_canonical_renewal_capability_never_calls_transport
         worker.tick(manual=True)
     with pytest.raises(TrustError, match='signed-renewal provider'):
         RefreshWorker(store, object(), REFERENCE, profile_id='trust-test', clock=clock)
-    with pytest.raises(PermissionError, match='another provider profile'):
-        RefreshWorker(store, Provider(), REFERENCE, profile_id='other', clock=clock)
+    with pytest.raises(TrustError, match='profile identity'):
+        RefreshWorker(store, Provider(), REFERENCE, profile_id='invalid/profile', clock=clock)
     assert not calls and not worker.running
 
 

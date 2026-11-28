@@ -155,6 +155,7 @@ def window(tmp_path):
     value.cancelled = Event()
     value.future = value.media_request = None
     value.progress = None
+    value.trust_controller, value.operation = None, None
     value.device = SimpleNamespace(GetSelection=lambda: 0)
     value.device_ids = [None]
     value.closed = value.close_pending = value.playing = value.through_book = False

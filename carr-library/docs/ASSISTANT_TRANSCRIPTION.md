@@ -1,111 +1,63 @@
-# Current assistant transcription step
+# Reviewed assistant transcription on the current supplied-worker owner
 
-The canonical assistant's `audio.transcribe` behavior is implemented through
-the existing supplied-worker supervisor, retained transcription jobs, shared
-resource broker and new-only transcript exporter. There is no additional ASR
-engine, private worker source, model downloader or credential authority.
+The `audio.transcribe` tool uses the existing supplied transcription service, worker supervisor, resource broker and exclusive transcript exporter. The selected machine profile is constructor authority. A plan cannot introduce a runtime manifest, executable, model download, credential or arbitrary endpoint.
 
-## Explicit reviewed plan
+## Select the runtime separately
 
-Use a typed assistant JSON plan, with the normal selected input/output folders:
+In the existing transcription workspace, review the local manifest and save the explicit registration. In the assistant, select that current enabled supplied-transcription profile before Preview or Run. The CLI exposes the same boundary through `assistant --list-transcription-profiles` and `assistant --transcription-profile PROFILE_ID`. Foreground scheduled execution uses its own explicit `--transcription-profile` selection.
+
+The profile must still pass current runtime, model, language, task, device and rights checks. A historical saved path is never current activation permission. No private worker, model, recording or transcript is added to the public repository.
+
+## Typed step
+
+A step supplies an explicit source path, its SHA-256, one new output directory name and supported transcription settings:
 
 ```json
 {
-  "schema": "carr-assistant-plan/1",
-  "steps": [{
-    "tool": "audio.transcribe",
-    "arguments": {
-      "path": "C:/Selected/recording.wav",
-      "name": "Transcript",
-      "runtime_manifest": "C:/Reviewed/runtime/manifest.json",
-      "runtime_manifest_sha256": "REPLACE_WITH_THE_EXACT_REVIEWED_64_CHARACTER_SHA256",
-      "settings": {
-        "output_mode": "separate",
-        "task": "transcribe",
-        "translation_target": "en",
-        "language": "uk",
-        "model": "small",
-        "device": "cpu",
-        "compute_type": "int8",
-        "beam_size": 1,
-        "parallel_files": 1,
-        "vad_filter": true,
-        "include_headers": false,
-        "output_txt": true,
-        "output_srt": true,
-        "output_vtt": false,
-        "output_json": true,
-        "multilingual": false,
-        "condition_on_previous_text": true
-      }
+  "tool": "audio.transcribe",
+  "arguments": {
+    "path": "C:/Selected/recording.wav",
+    "source_sha256": "REPLACE_WITH_THE_ACTUAL_64_HEX_SOURCE_DIGEST",
+    "name": "Transcript",
+    "settings": {
+      "output_mode": "separate",
+      "task": "transcribe",
+      "translation_target": "en",
+      "language": "uk",
+      "model": "small",
+      "device": "cpu",
+      "compute_type": "int8",
+      "beam_size": 1,
+      "parallel_files": 1,
+      "vad_filter": true,
+      "include_headers": false,
+      "output_txt": true,
+      "output_srt": true,
+      "output_vtt": false,
+      "output_json": true,
+      "multilingual": false,
+      "condition_on_previous_text": true
     }
-  }],
-  "summary": "One explicitly selected local input and exact reviewed runtime."
+  }
 }
 ```
 
-The displayed placeholder is intentionally invalid. Copy an actual admitted
-manifest hash and the explicit settings supported by that installed local
-runtime. Every one of the current seventeen settings is required, so a saved
-template never silently acquires new defaults. The supplied-runtime manifest
-still requires the existing local inventory, accepted rights/trusted weights
-and language/device/task declarations. This step does not grant those rights.
+The digest placeholder is intentionally invalid. The settings are an example, not a claim that the chosen local profile supplies that model or language. The existing settings validator resolves and validates the complete settings record. Source and export locations must remain inside the separately approved assistant input/output roots and outside private library internals. The output file budget includes each selected format and its provenance receipt.
 
-One file is admitted per step. Multiple files can be separate reviewed steps;
-the existing transcription dialog/CLI continues to own larger folder jobs.
-The file and output names stay inside the assistant's selected scope. The file
-budget includes the export receipt; output bytes are checked before export.
+Preview validates the reviewed source, current profile and output constraints. An inert template or local-model proposal still requires the current scope, Preview and a separate Run action. Multiple inputs can be separate reviewed steps; the existing transcription dialog and `transcription` CLI continue to own folder jobs.
 
-The normal assistant Preview/Submit/Run and named inert template flows work
-without another command dispatcher. A loaded template still requires current
-scope and a separate explicit approval. Saved executable paths remain inert
-after library restoration, and the original assistant job cannot resume in a
-different library root.
+## Saved intent and recovery
 
-## Commit and recovery boundaries
+The current journal recognizes two exact formats. Legacy `carr-assistant-transcription/1` remains readable with its original ambiguity refusals. New `carr-assistant-transcription/2` reserves one deterministic job identity before preparation. It does not reinterpret a legacy record by guessing its fields.
 
-Before preparation, the assistant persists a deterministic job ID, selected
-source hash/size, exact manifest/model hashes, captured settings and destination.
-The current supervisor accepts that optional ID only as a new, exclusive job
-name. An already prepared job is reused only after its owned definition,
-source provenance and retained input hashes match the saved intent exactly.
-Different existing jobs are visible conflicts; no directory is overwritten.
+A newly reserved identity can be prepared only as a new job. Recovery may acknowledge the same never-started prepared job only when its owned directory, title, source provenance, single retained input, runtime and settings match the saved intent. The exact prepared definition digest is checked again before worker dispatch. Unaccepted or ambiguous inference is not automatically repeated.
 
-The exact prepared definition digest is rechecked under the supervisor's native
-guards before its normal worker launch. Cancellation uses the same owned child,
-worker lock, resource lease and segment/cache protocol as the existing ASR UI.
-The existing native/CLI stop signal also reaches Preview's runtime inventory.
-Shared reader/copy cancellation enters the assistant's durable Paused state
-through the same checked InterruptedError contract.
+Exports use a new complete directory. Completion and resume require the accepted transcript receipt and exact published content; a similarly named output is not adopted. Source or definition changes require review. Cancellation and process cleanup use the existing supplied-worker owner rather than a second process stack.
 
-A successful execution is reverified through the current completion receipt.
-Claimed complete state with a missing or changed receipt fails instead of
-silently starting a new inference. The expected transcript export receipt is
-saved before publication. A crash after the final directory move can therefore
-recover the exact existing export, verify every declared byte and directory,
-and retry directory durability without overwriting it or running ASR again.
+An inert prepared transcription step can be scheduled before execution. The eligibility check is a pure exact-record validation; listing, arming and backup do not open profiles, runtimes or input files. A scheduled run still needs an explicitly selected current profile.
 
-Completed assistant steps recheck both the retained ASR completion and the
-independent exported files. They need neither the external runtime nor the
-original external recording. Complete backup validates the owned transcription
-definition/receipt against the assistant intent while leaving external paths
-unopened; the current transcription producer retains the actual inputs/cache.
+## Backup and qualification
 
-## Evidence boundary
+Complete backup retains validated historical intent and accepted derivatives. Restoring data does not recreate runtime registrations or execution permission. Completed accepted text can be inspected without repeating inference; a moved or restored job cannot borrow its former library authority.
 
-The new source suite is
-`tests/assistant/test_transcription_tool.py`. It uses the already established
-harmless isolated CLI protocol peer, real retained inputs, actual publication,
-current receipts and complete backup. It exercises prepare/intent crashes,
-cancellation, exact-definition refusal, export acknowledgement loss, runtime-free
-completion checks, output tampering, budgets, inert templates and restoration.
-The CLI acknowledgement uses ASCII-escaped JSON that decodes to exact Unicode
-paths even on cp1252 consoles. Bounded progress diagnostics are observational;
-a disconnected diagnostic stream cannot turn a committed operation into failure.
-The source suite exercises the actual CLI commit/reopen with strict cp1252
-streams and injects write/flush failures after real completion.
-
-These newly authored cases are **NOT_RUN** during the current executor outage.
-They do not qualify the private supplied worker, model accuracy, a language,
-CUDA, physical hardware or native Windows behavior. Existing private-worker and
-native ASR evidence remain separate and retain their original source identities.
+The retained suites are `tests/assistant/test_transcription_tools.py`, `test_transcription_recovery.py`, `test_transcription_cli.py` and the added intent/scheduling regressions, together with the actual supplied-service and native profile-owner tests. Synthetic protocol tests do not qualify real acoustic accuracy, private models or language coverage. Current exact-source execution evidence is recorded separately from this behavioral guide.

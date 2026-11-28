@@ -14,6 +14,8 @@ import re
 import stat
 import tempfile
 
+from ..audio.jobs import checked_directory, verified_reader
+
 
 class TrustError(ValueError):
     pass
@@ -50,7 +52,10 @@ def directory(path, *, create=False) -> Path:
         return directory(path)
     if not path.is_dir():
         raise TrustError('Local directory does not exist.')
-    return path
+    try:
+        return checked_directory(path)
+    except (ValueError, RuntimeError) as error:
+        raise TrustError('Use an ordinary local directory without links or mapped network paths.') from error
 
 
 def file_info(path):
@@ -73,14 +78,17 @@ def read_bytes(path, maximum=65536) -> bytes:
     before = file_info(path)
     if before.st_size > maximum:
         raise TrustError('Document exceeds its size budget.')
-    fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-    with os.fdopen(fd, 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if _identity(opened) != _identity(before):
-            raise TrustError('Local file changed while opening.')
-        raw = stream.read(maximum + 1)
-        if len(raw) > maximum or _identity(os.fstat(stream.fileno())) != _identity(before):
-            raise TrustError('Local file changed or exceeded its size budget.')
+    try:
+        # The current host's verified reader denies native write/delete sharing
+        # and validates both descriptor and pathname identity on every exit.
+        with verified_reader(path) as stream:
+            if _identity(os.fstat(stream.fileno())) != _identity(before):
+                raise TrustError('Local file changed while opening.')
+            raw = stream.read(maximum + 1)
+            if len(raw) > maximum:
+                raise TrustError('Local file changed or exceeded its size budget.')
+    except (ValueError, RuntimeError) as error:
+        raise TrustError('Local file changed or could not be verified.') from error
     if _identity(file_info(path)) != _identity(before):
         raise TrustError('Local file changed while reading.')
     return raw

@@ -1,19 +1,20 @@
 """Named, inert typed workflows; scope and execution approval are never saved."""
 from contextlib import contextmanager
 from dataclasses import dataclass
-from pathlib import Path
-import tempfile
 from hashlib import sha256
 import json
 import os
+from pathlib import Path
 import re
 from uuid import uuid4
 
-from ..audio.jobs import (read_json as _read_json, publish_noreplace, replace_json_file)
-from ..backup_files import local_path, optional_present, regular, sync_directory
+from ..audio import jobs as audio_state
+from ..audio.model_manifest import local_path as asset_path
+from ..backup_files import optional_present
+from ..durable_state import atomic_json, encode, sync_directory
 from ..ingest.writer_guard import exclusive_writer
-from .state import state_write_guard, _native_guard
 from .models import Plan, SCHEMA, Step, canonical, text
+from .state import state_write_guard, _native_guard
 
 SCHEMA_TEMPLATE = 'carr-assistant-template/1'
 MAX_TEMPLATES = 256
@@ -22,6 +23,72 @@ MAX_TEMPLATE_BYTES = 8 * 1024 * 1024
 MAX_COLLECTION_BYTES = 64 * 1024 * 1024
 PREFIX = 'state/assistant/templates/'
 _ID = re.compile(r'[0-9a-f]{32}\Z')
+
+_TEMPORARY = re.compile(r'\.pending-[a-z0-9_]{8}\Z')
+
+
+def local_path(value, *, root=None, exists=False):
+    """Use the current reviewed local-asset path boundary for inert settings."""
+    path = asset_path(value, must_exist=exists)
+    if root is not None and not path.is_relative_to(audio_state.checked_directory(root)):
+        raise ValueError('Workflow settings must remain in the selected library.')
+    return path
+
+
+def regular(path):
+    info = audio_state.regular_file(path)
+    if info.st_nlink != 1:
+        raise ValueError('Workflow settings require regular local files without links.')
+    return info
+
+
+def read_json(path, *, maximum=MAX_TEMPLATE_BYTES):
+    path = local_path(path, exists=True)
+    regular(path)
+    return audio_state.read_json(path, limit=maximum)
+
+
+def is_state_path(relative):
+    if not isinstance(relative, str) or not relative.startswith(PREFIX):
+        return False
+    name = relative[len(PREFIX):]
+    return name.endswith('.json') and _ID.fullmatch(name[:-5]) is not None
+
+
+def state_paths(library_root, *, cancelled=lambda: False):
+    """Inventory exact named records under the current assistant publication lock."""
+    root = audio_state.checked_directory(library_root)
+    folder = root
+    for component in PREFIX.rstrip('/').split('/'):
+        folder = folder / component
+        if not optional_present(folder):
+            return ()
+        audio_state.checked_directory(folder)
+    found, total, count = [], 0, 0
+    with os.scandir(folder) as entries:
+        for entry in entries:
+            _check_cancelled(cancelled)
+            count += 1
+            if count > MAX_TEMPLATES * 2 + 16:
+                raise ValueError('The workflow collection exceeds its bounded entry count.')
+            path = Path(entry.path)
+            info = regular(path)
+            if path.name == '.workflow-templates.lock':
+                if info.st_size > 1:
+                    raise ValueError('Invalid workflow template lock file.')
+                continue
+            if _TEMPORARY.fullmatch(path.name):
+                continue
+            relative = path.relative_to(root).as_posix()
+            if not is_state_path(relative):
+                raise ValueError('A workflow template has an unexpected filename.')
+            if not 0 < info.st_size <= MAX_TEMPLATE_BYTES:
+                raise ValueError('The workflow template exceeds its 8 MiB record budget.')
+            total += info.st_size
+            found.append(path)
+            if len(found) > MAX_TEMPLATES or total > MAX_COLLECTION_BYTES:
+                raise ValueError('Workflow templates exceed 256 records or 64 MiB.')
+    return tuple(sorted(found))
 
 
 def checked_draft(value):
@@ -32,14 +99,18 @@ def checked_draft(value):
         raise ValueError('A workflow draft needs its schema, summary and 1 to 128 typed steps.')
     text(value['summary'], 'workflow summary', maximum=16384, empty=True)
     from .validation import validate_arguments as _check_arguments
-    steps, encoded_bytes = [], len(value['summary'].encode('utf-8'))
+    steps = []
+    used = len(encode({'schema': SCHEMA, 'steps': [], 'summary': value['summary']}))
     for row in value['steps']:
         if type(row) is not dict or set(row) != {'tool', 'arguments'}:
             raise ValueError('A workflow step needs only its allowed tool and arguments.')
         step = Step(row['tool'], row['arguments'])
         _check_arguments(step)
-        encoded_bytes += len(encode(step.to_dict()))
-        if encoded_bytes > MAX_TEMPLATE_BYTES:
+        if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+            from .topic_tools import validate_reference
+            validate_reference(step, steps, len(steps))
+        used += len(canonical(step.to_dict()).encode('utf-8')) + int(bool(steps))
+        if used > MAX_TEMPLATE_BYTES:
             raise ValueError('The workflow draft exceeds its 8 MiB record budget.')
         steps.append(step)
     result = {'schema': SCHEMA, 'steps': [step.to_dict() for step in steps],
@@ -125,7 +196,14 @@ def combine_instructions(values):
         raise ValueError('Choose one or more saved workflow templates.')
     steps = []
     for value in values:
-        steps.extend(value.draft['steps'])
+        offset = len(steps)
+        for row in value.draft['steps']:
+            if row['tool'] in ('topic.create', 'topic.export'):
+                key = 'parent' if row['tool'] == 'topic.create' else 'topic'
+                reference = row['arguments'].get(key)
+                if reference is not None and reference.startswith('@'):
+                    row['arguments'][key] = '@' + str(offset + int(reference[1:]))
+            steps.append(row)
         if len(steps) > MAX_TEMPLATE_STEPS:
             raise ValueError('The selected workflow batch exceeds 128 steps.')
     summary = '\n'.join(value.name for value in values)
@@ -154,6 +232,21 @@ def validate_template_collection(entries):
                 raise ValueError('Workflow templates exceed 256 records or 64 MiB.')
 
 
+def validate_copied_templates(copied_state_root, entries, *, cancelled=lambda: False):
+    """Validate a legacy state snapshot only on its already copied local files."""
+    selected = [{**entry, 'filename': 'state/' + entry['filename']} for entry in entries
+                if entry['filename'].startswith('assistant/templates/')]
+    validate_template_collection(selected)
+    if not selected:
+        return
+    copied_state_root = local_path(copied_state_root, exists=True)
+    for entry in selected:
+        _check_cancelled(cancelled)
+        path = local_path(copied_state_root / entry['filename'][6:],
+                          root=copied_state_root, exists=True)
+        validate_saved_template(entry['filename'], read_json(path, maximum=MAX_TEMPLATE_BYTES))
+
+
 class TemplateChangeCommittedError(OSError):
     """A change is present, but its final durability could not be confirmed."""
     def __init__(self, operation, template):
@@ -170,44 +263,39 @@ def _check_cancelled(cancelled):
 
 class WorkflowTemplateStore:
     def __init__(self, library_root):
-        self.library_root = local_path(library_root, exists=True)
-        info = regular(self.library_root, directory=True)
-        self.root_identity = info.st_dev, info.st_ino
-        self.directory = self.library_root / 'state' / 'assistant'
-        self.root = local_path(self.directory / 'templates', root=self.library_root)
+        self.library_root = audio_state.checked_directory(library_root)
+        info = self.library_root.stat()
+        self._root_identity = info.st_dev, info.st_ino
+        self.root = local_path(self.library_root / 'state' / 'assistant' / 'templates',
+                               root=self.library_root)
 
-    def _current(self):
-        root = local_path(self.library_root, exists=True)
-        info = regular(root, directory=True)
-        if (info.st_dev, info.st_ino) != self.root_identity:
-            raise ValueError('The workflow library changed. Open its current templates again.')
+    def _check_root(self):
+        info = audio_state.checked_directory(self.library_root).stat()
+        if (info.st_dev, info.st_ino) != self._root_identity:
+            raise ValueError('The workflow library changed. Reopen the assistant settings.')
 
     @contextmanager
-    def _writer(self):
-        # The same application writer and assistant state guard own these
-        # settings. Retain the donor's exact native template lock as well.
-        self._current()
+    def _write_guard(self, *, cancelled=lambda: False):
+        _check_cancelled(cancelled)
+        self._check_root()
+        # Same application-writer then assistant publication-lock order as
+        # JobStore and complete backups. Templates never acquire a job lease.
         with exclusive_writer(self.library_root):
-            for path in (self.library_root / 'state', self.directory):
-                if not optional_present(path):
-                    path.mkdir(mode=0o700)
-                    sync_directory(path.parent)
-                regular(path, directory=True)
-            with state_write_guard(self.directory):
-                if not optional_present(self.root):
-                    self.root.mkdir(mode=0o700)
-                    sync_directory(self.root.parent)
-                regular(self.root, directory=True)
+            self._check_root()
+            directory = audio_state.checked_directory(self.root.parent, create=True)
+            with state_write_guard(directory):
+                self._check_root()
+                audio_state.checked_directory(self.root, create=True)
                 with template_snapshot_guard(self.library_root, writing=True):
-                    self._current()
+                    _check_cancelled(cancelled)
                     yield
-                    self._current()
+                    self._check_root()
 
     def _path(self, identity):
+        self._check_root()
         if not isinstance(identity, str) or not _ID.fullmatch(identity):
             raise ValueError('Choose an existing workflow template identity.')
         # Reads do not implicitly create the template directory.
-        self._current()
         return local_path(self.root / (identity + '.json'), root=self.library_root)
 
     def get(self, identity):
@@ -218,17 +306,20 @@ class WorkflowTemplateStore:
         return value
 
     def list(self, *, cancelled=lambda: False):
-        self._current()
-        values, size = [], 0
-        for path in template_paths(self.library_root, cancelled=cancelled):
-            _check_cancelled(cancelled)
-            value = self.get(path.stem)
-            size += max(len(encode(value.to_dict())), regular(path).st_size)
-            if size > MAX_COLLECTION_BYTES:
-                raise ValueError('Workflow templates exceed 256 records or 64 MiB.')
-            values.append(value)
-        self._current()
         _check_cancelled(cancelled)
+        self._check_root()
+        values, size, names = [], 0, set()
+        for path in state_paths(self.library_root, cancelled=cancelled):
+            _check_cancelled(cancelled)
+            identity = path.name[:-5]
+            value = self.get(identity)
+            if value.name.casefold() in names:
+                raise ValueError('Saved workflow templates must have distinct names.')
+            names.add(value.name.casefold())
+            size += max(len(encode(value.to_dict())), regular(self._path(identity)).st_size)
+            if size > MAX_COLLECTION_BYTES:
+                raise ValueError('The workflow collection exceeds 64 MiB.')
+            values.append(value)
         return tuple(sorted(values, key=lambda value: (value.name.casefold(), value.id)))
 
     def save(self, name, draft, *, previous=None, cancelled=lambda: False):
@@ -241,7 +332,7 @@ class WorkflowTemplateStore:
             checked['summary'], previous.revision + 1 if previous else 1)
         committed = False
         try:
-            with self._writer():
+            with self._write_guard(cancelled=cancelled):
                 existing = self.list(cancelled=cancelled)
                 if previous is not None:
                     current = self.get(previous.id)
@@ -259,7 +350,7 @@ class WorkflowTemplateStore:
                 path = self._path(value.id)
                 _check_cancelled(cancelled)
                 try:
-                    atomic_json(path, value.to_dict(), replace=previous is not None, cancelled=cancelled)
+                    atomic_json(path, value.to_dict(), replace=previous is not None)
                 except FileExistsError:
                     # A create-only competitor is never this attempt's receipt,
                     # even when its payload happens to be byte-for-byte equal.
@@ -287,7 +378,7 @@ class WorkflowTemplateStore:
             raise ValueError('Review the exact workflow before removing it.')
         committed = False
         try:
-            with self._writer():
+            with self._write_guard(cancelled=cancelled):
                 if self.get(previous.id).fingerprint != previous.fingerprint:
                     raise ValueError('This workflow changed after review. Reload it before removal.')
                 path = self._path(previous.id)
@@ -302,8 +393,7 @@ class WorkflowTemplateStore:
 
     def read_import(self, path):
         """Read one inert candidate before choosing its local name; never save it."""
-        self._current()
-        return WorkflowTemplate.from_dict(read_json(local_path(path, exists=True), maximum=MAX_TEMPLATE_BYTES))
+        return WorkflowTemplate.from_dict(read_json(path, maximum=MAX_TEMPLATE_BYTES))
 
     def import_file(self, path, *, name=None, cancelled=lambda: False):
         _check_cancelled(cancelled)
@@ -320,99 +410,17 @@ class WorkflowTemplateStore:
         return json.dumps(current.to_dict(), ensure_ascii=False, indent=2, allow_nan=False) + '\n'
 
 
-def encode(value):
-    raw = (canonical(value) + '\n').encode('utf-8')
-    if len(raw) > MAX_TEMPLATE_BYTES:
-        raise ValueError('The workflow template exceeds its 8 MiB record budget.')
-    return raw
-
-
-def read_json(path, *, maximum=MAX_TEMPLATE_BYTES):
-    regular(path)
-    return _read_json(path, limit=maximum)
-
-
-def atomic_json(path, value, *, replace=False, cancelled=lambda: False):
-    """Use the current atomic JSON publisher; never link or unlink a target."""
-    path = local_path(path)
-    regular(path.parent, directory=True)
-    if optional_present(path):
-        regular(path)
-        if not replace:
-            raise FileExistsError(path)
-    payload = encode(value)
-    _check_cancelled(cancelled)
-    descriptor, name = tempfile.mkstemp(prefix='.pending-', dir=path.parent)
-    stage = Path(name)
-    try:
-        with os.fdopen(descriptor, 'wb') as stream:
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        _check_cancelled(cancelled)
-        if replace:
-            regular(path)
-            replace_json_file(stage, path)
-            sync_directory(path.parent)
-        else:
-            publish_noreplace(stage, path, cancelled=cancelled)
-    finally:
-        stage.unlink(missing_ok=True)
-
-
-def is_template_path(relative):
-    return (isinstance(relative, str) and relative.startswith(PREFIX)
-            and re.fullmatch(r'[0-9a-f]{32}\.json', relative[len(PREFIX):]) is not None)
-
-
-def template_paths(library_root, *, cancelled=lambda: False):
-    """Complete bounded inventory; only the donor lock and private stages are ignored."""
-    root = local_path(library_root, exists=True)
-    folder = local_path(root / PREFIX.rstrip('/'), root=root)
-    if not optional_present(folder):
-        return ()
-    regular(folder, directory=True)
-    paths, total = [], 0
-    transient = re.compile(r'\.pending-[A-Za-z0-9_-]{8,32}\Z')
-    with os.scandir(folder) as entries:
-        for count, entry in enumerate(entries, 1):
-            _check_cancelled(cancelled)
-            if count > MAX_TEMPLATES * 2 + 16:
-                raise ValueError('Workflow template entries exceed the finite inventory budget.')
-            path = Path(entry.path)
-            info = regular(path)
-            if path.name == '.workflow-templates.lock':
-                if info.st_size > 1:
-                    raise ValueError('Invalid workflow template lock file.')
-                continue
-            if transient.fullmatch(path.name):
-                if info.st_size > MAX_TEMPLATE_BYTES:
-                    raise ValueError('A pending workflow template exceeds its byte budget.')
-                continue
-            relative = path.relative_to(root).as_posix()
-            if not is_template_path(relative):
-                raise ValueError('A workflow template has an unexpected filename.')
-            if not 0 < info.st_size <= MAX_TEMPLATE_BYTES:
-                raise ValueError('The workflow template exceeds its 8 MiB record budget.')
-            total += info.st_size
-            if len(paths) >= MAX_TEMPLATES or total > MAX_COLLECTION_BYTES:
-                raise ValueError('Workflow templates exceed 256 records or 64 MiB.')
-            paths.append(path)
-    _check_cancelled(cancelled)
-    return tuple(sorted(paths))
-
-
 @contextmanager
 def template_snapshot_guard(library_root, *, writing=False):
-    """Call under the current assistant state guard; legacy same-name writers conflict."""
-    root = local_path(library_root, exists=True)
+    """Honor the exact legacy lock under the current application/state guards."""
+    root = audio_state.checked_directory(library_root)
     folder = local_path(root / PREFIX.rstrip('/'), root=root)
     if not optional_present(folder):
         if writing:
             raise ValueError('The selected workflow directory is unavailable.')
         yield
         return
-    regular(folder, directory=True)
+    audio_state.checked_directory(folder)
     lock = folder / '.workflow-templates.lock'
     if optional_present(lock) and regular(lock).st_size > 1:
         raise ValueError('Invalid workflow template lock file.')

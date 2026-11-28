@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from time import perf_counter_ns
+from time import perf_counter as monotonic
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from .models import JobReport, Plan, Scope, canonical, local_path, text
@@ -42,7 +42,8 @@ def _plain(value):
 
 
 class AssistantService:
-    def __init__(self, app, *, state_dir=None, production=None, validation_cancelled=lambda: False):
+    def __init__(self, app, *, state_dir=None, production=None, interactive=None, transcription=None,
+                 validation_cancelled=lambda: False):
         if not callable(validation_cancelled):
             raise TypeError('Plan validation needs a callable cancellation signal.')
         self.validation_cancelled = validation_cancelled
@@ -52,14 +53,17 @@ class AssistantService:
             raise ValueError('Assistant state must use this library\'s managed state/assistant directory.')
         self.store = JobStore(managed, writer_root=app.root)
         self.production = production
-
-    def workflow_templates(self):
-        """Current named inert settings; loading never carries execution scope."""
-        from .templates import WorkflowTemplateStore
-        return WorkflowTemplateStore(self.app.root)
+        self.interactive = interactive
+        self.transcription = transcription
 
     def preview(self, instruction, scope):
         plan = preview(instruction, scope)
+        if any(step.tool == 'audio.transcribe' for step in plan.steps):
+            from .models import Step
+            from .transcription_tools import _settings
+            plan = Plan(scope, tuple(Step(step.tool, {**step.arguments,
+                'settings': _settings(step.arguments)}) if step.tool == 'audio.transcribe'
+                else step for step in plan.steps), plan.summary)
         self.validate(plan)
         return plan
 
@@ -82,24 +86,38 @@ class AssistantService:
                 if i != 0:
                     raise ValueError('Create a new library as the first step.')
                 workspace = '<new>'
-            if (step.tool not in ('library.create', 'library.list', 'library.backup', 'audio.produce', 'audio.transcribe')
-                    and step.tool not in INDEPENDENT_TOOLS and not workspace):
+            if step.tool not in ('library.create', 'library.list', 'library.backup', 'audio.produce',
+                                 'document.convert', 'audio.effects', 'audio.transcribe') and (
+                    step.tool not in INDEPENDENT_TOOLS and not workspace):
                 raise PermissionError('Choose a library before this operation.')
             if step.tool in LOCAL_TOOLS:
                 validate_admission(self, step, plan.scope)
-            if step.tool == 'audio.transcribe':
-                from .transcription import validate_admission as validate_transcription
-                validate_transcription(self, step, plan.scope)
             if step.tool.startswith('library.import'):
                 path = plan.scope.input(step.arguments['path'])
                 if step.tool.endswith('_folder') != path.is_dir():
                     raise ValueError('The selected input does not match the import operation.')
+            if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+                from .topic_tools import validate_live
+                validate_live(self.app, step, plan.scope, workspace, plan.steps, i)
             if step.tool in ('library.extract', 'library.backup'):
                 target = plan.scope.output(step.arguments['name'])
                 if target.exists():
                     raise FileExistsError('The selected output already exists; choose another name.')
             if step.tool == 'library.backup' and not plan.scope.allow_full_backup:
                 raise PermissionError('Complete backup includes all libraries; enable that explicit permission first.')
+            if step.tool in ('document.convert', 'audio.effects'):
+                from .derived_tools import validate_live
+                validate_live(step, plan.scope, self.app.root)
+            if step.tool in ('reader.control', 'player.control'):
+                from .interactive_tools import validate_saved_scope
+                validate_saved_scope(step, plan.scope.to_dict(), str(self.app.root))
+                if self.interactive is None:
+                    raise PermissionError('Open the assistant from the selected native reader to approve this command.')
+                self.interactive.validate_step(step, plan.scope)
+            if step.tool == 'audio.transcribe':
+                from .transcription_tools import review_step
+                review_step(self.app, step, plan.scope, self.transcription,
+                            cancelled=self.validation_cancelled)
             if step.tool == 'audio.produce':
                 if plan.scope.output_root is None:
                     raise PermissionError('Choose the audio output directory.')
@@ -107,6 +125,10 @@ class AssistantService:
                     raise RuntimeError('The audio production runtime is not configured.')
                 if callable(getattr(self.production, 'plan', None)):
                     self.production.plan(step.arguments, max_bytes=plan.scope.max_bytes)
+        from .topic_tools import validate_plan_outputs
+        validate_plan_outputs(plan)
+        from .transcription_tools import validate_plan_outputs as validate_transcription_outputs
+        validate_transcription_outputs(plan)
         if self.validation_cancelled():
             raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         return plan
@@ -119,6 +141,13 @@ class AssistantService:
                   'status': 'queued', 'message': '', 'workspace': plan.scope.workspace_id,
                   'steps': [{'status': 'pending', 'intent': {}, 'result': None, 'message': ''}
                             for _ in plan.steps]}
+        for index, step in enumerate(plan.steps):
+            if step.tool == 'audio.transcribe':
+                from .transcription_tools import initial_intent
+                operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + identity + ':' + str(index)).hex
+                record['steps'][index]['intent'] = initial_intent(
+                    self.app, step, plan.scope, self.transcription, operation_id,
+                    cancelled=self.validation_cancelled)
         self.store.save(record)
         return identity
 
@@ -178,6 +207,11 @@ class AssistantService:
                     'Saved job is damaged or unavailable; it was not run. ' + str(exc)[:1000]))
         return tuple(reports)
 
+    def workflow_templates(self):
+        """Open inert named drafts; no scope, model or execution is approved."""
+        from .templates import WorkflowTemplateStore
+        return WorkflowTemplateStore(self.app.root)
+
     def review_instruction(self, identity):
         """Copy saved steps into an unapproved draft, without transferring scope.
 
@@ -223,7 +257,7 @@ class AssistantService:
             records.append({'path': str(path), 'size': size, 'sha256': _hash_file(path, cancelled)})
         return records
 
-    def _verify_completed(self, result, scope, cancelled, *, checkpoint=None):
+    def _verify_completed(self, result, scope, cancelled):
         if not isinstance(result, dict):
             raise ValueError('Completed tool result is damaged.')
         before = result.get('artifacts', [])
@@ -236,37 +270,40 @@ class AssistantService:
                 raise PermissionError('The completed backup is outside the approved output directory.')
             verify_backup_receipt(directory, result['backup_receipt'], max_bytes=scope.max_bytes,
                                   max_files=scope.max_files, cancelled=cancelled)
-        if checkpoint is not None and 'transcription_export' in checkpoint['intent']:
-            from .transcription import verify_completed
-            verify_completed(self, checkpoint['intent'], result, scope, cancelled)
 
     def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None):
         with self.store.lock(identity):
             record, plan = self._load(identity)
             from .scheduling import prepare_run, settle_run
             prepare_run(self, record, _schedule_ticket)
-            # Integer high-resolution time avoids a same-tick admission on
-            # Windows and float rounding of very small explicit budgets. Round
-            # down: a sub-nanosecond allowance cannot authorize a new step.
-            numerator, denominator = plan.scope.max_seconds.as_integer_ratio()
-            deadline = perf_counter_ns() + numerator * 1_000_000_000 // denominator
+            # Python 3.11 Windows monotonic uses a coarse tick counter. Keep
+            # this patch seam, but use the high-resolution monotonic counter.
+            # A positive limit smaller than this float's precision expires at
+            # the initial instant instead of admitting an expired first step.
+            deadline = monotonic() + plan.scope.max_seconds
             def stopped():
                 return (bool(cancelled()) or self.store.control(identity) != 'run'
-                        or perf_counter_ns() >= deadline)
+                        or monotonic() >= deadline)
             def persist():
                 self.store.save(record)
             if record['status'] == 'complete' and record.get('schedule', {}).get('state') == 'complete':
-                # A completed one-shot schedule is historical evidence. Verify
-                # current output bytes under this same job lock without first
-                # publishing an impossible running-job/complete-schedule pair.
-                # Failure is an explicit verification error, never a new run.
-                for checkpoint in record['steps']:
+                # A completed one-shot slot is retained evidence. Revalidate
+                # every ordinary completed-step contract without publishing a
+                # running job paired with a completed schedule.
+                for index, (step, checkpoint) in enumerate(zip(plan.steps, record['steps'])):
                     if stopped():
                         raise InterruptedError('Completed schedule verification stopped; the saved result is retained.')
                     if record['workspace']:
                         with self.app.read(record['workspace']):
                             pass
-                    self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
+                    if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+                        from .topic_tools import verify_completed
+                        verify_completed(self.app, step, plan.scope, record, checkpoint, stopped, index)
+                    if step.tool == 'audio.transcribe':
+                        from .transcription_tools import verify_completed
+                        verify_completed(self.app, step, plan.scope, checkpoint['intent'],
+                                         checkpoint['result'], cancelled=stopped)
+                    self._verify_completed(checkpoint['result'], plan.scope, stopped)
                 if progress:
                     progress(len(plan.steps), len(plan.steps), 'complete')
                 return self._report(record)
@@ -282,7 +319,14 @@ class AssistantService:
                             pass
                     if checkpoint['status'] == 'complete':
                         try:
-                            self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
+                            if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+                                from .topic_tools import verify_completed
+                                verify_completed(self.app, step, plan.scope, record, checkpoint, stopped, index)
+                            if step.tool == 'audio.transcribe':
+                                from .transcription_tools import verify_completed
+                                verify_completed(self.app, step, plan.scope, checkpoint['intent'],
+                                                 checkpoint['result'], cancelled=stopped)
+                            self._verify_completed(checkpoint['result'], plan.scope, stopped)
                         except Exception:
                             checkpoint['status'] = 'failed'
                             raise
@@ -298,12 +342,26 @@ class AssistantService:
                     result = _plain(result)
                     if not isinstance(result, dict):
                         raise RuntimeError('Tool returned an invalid result.')
-                    result['artifacts'] = self._artifacts(result, plan.scope, stopped)
+                    if step.tool in ('document.convert', 'audio.effects'):
+                        from .derived_tools import validate_result
+                        validate_result(step, result, plan.scope.to_dict(), checkpoint['intent'])
+                        # Publication is complete. Preserve that outcome if Stop
+                        # arrives while the final artifact hashes are checked.
+                        result['artifacts'] = self._artifacts(result, plan.scope, lambda: False)
+                    elif step.tool in ('topic.export', 'audio.transcribe'):
+                        # Existing publisher returned a committed file; a late Stop
+                        # cannot turn that publication into a retry.
+                        result['artifacts'] = self._artifacts(result, plan.scope, lambda: False)
+                    else:
+                        result['artifacts'] = self._artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
                     checkpoint['status'] = 'complete'
                     persist()
                 record['status'] = 'complete'
-                record['message'] = 'All selected operations completed and returned artifacts were verified.'
+                record['message'] = (
+                    'All reviewed commands completed. A playback-start receipt confirms initiation, not completion of a book.'
+                    if any(step.tool in ('reader.control', 'player.control') for step in plan.steps)
+                    else 'All selected operations completed and returned artifacts were verified.')
             except InterruptedError as exc:
                 command = self.store.control(identity)
                 record['status'] = 'cancelled' if command == 'cancel' else 'paused'
@@ -367,11 +425,45 @@ class AssistantService:
         args = step.arguments
         workspace = record['workspace']
         intent = checkpoint['intent']
-        if step.tool == 'audio.transcribe':
-            from .transcription import execute
-            return execute(self, step, scope, record, checkpoint, persist, cancelled, progress, index)
         if step.tool in LOCAL_TOOLS:
             return execute_local(self, step, scope, workspace=workspace, cancelled=cancelled)
+        if step.tool == 'audio.transcribe':
+            from .transcription_tools import execute
+            operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + record['id'] + ':' + str(index)).hex
+            def transcription_progress(message):
+                if progress:
+                    progress(index, len(record['steps']), message)
+            return execute(self.app, self.transcription, step, scope, intent, persist,
+                           operation_id=operation_id, cancelled=cancelled, progress=transcription_progress)
+        if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+            from .topic_tools import execute
+            return execute(self.app, step, scope, record, checkpoint, persist, cancelled, index)
+        if step.tool in ('document.convert', 'audio.effects'):
+            from .derived_tools import execute
+            operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + record['id'] + ':' + str(index)).hex
+            def derivative_progress(message):
+                if progress:
+                    progress(index, len(record['steps']), message)
+            return execute(step, scope, self.app.root, intent, persist, operation_id=operation_id,
+                           cancelled=cancelled, progress=derivative_progress)
+        if step.tool in ('reader.control', 'player.control'):
+            from .interactive_tools import validate_result
+            if intent:
+                raise PermissionError('This native command may already have been dispatched. Review the current reader and submit a new plan; it will not be replayed.')
+            if self.interactive is None:
+                raise PermissionError('The selected native reader is unavailable. Open its assistant and review a new plan.')
+            self.interactive.validate_step(step, scope)
+            if cancelled():
+                raise InterruptedError('The native command stopped before dispatch.')
+            operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + record['id'] + ':' + str(index)).hex
+            intent['interactive_dispatch'] = operation_id
+            persist()  # A crash after this point never silently replays a command.
+            def interactive_progress(message):
+                if progress:
+                    progress(index, len(record['steps']), message)
+            result = self.interactive.execute_step(step, scope, operation_id=operation_id,
+                                                   cancelled=cancelled, progress=interactive_progress)
+            return validate_result(step, result, scope.to_dict(), intent)
         if step.tool == 'library.create':
             from ..application import _name
             from ..catalog.membership import _metadata
@@ -429,8 +521,12 @@ class AssistantService:
             return {'batch_id': intent['batch'], 'counts': batch['counts'],
                     'editions': [r['edition_id'] for r in batch['rows'] if r['state'] == 'complete']}
         if step.tool == 'library.search':
-            return {'results': _plain(self.app.search(workspace, cancelled=cancelled,
-                                                      timeout=min(60.0, scope.max_seconds), **args)),
+            page = self.app.search_page(workspace, cancelled=cancelled,
+                timeout=min(60.0, scope.max_seconds), **args)
+            return {'results': _plain(page.results), 'next_cursor': page.next_cursor,
+                    'page_number': page.page_number, 'ordering': page.ordering,
+                    'source_pages_examined': page.source_pages_examined,
+                    'total_source_pages': page.total_source_pages,
                     'notice': 'Search excerpts retain source verification status; assistant output does not approve quotations.'}
         if step.tool == 'library.extract':
             from ..reader.reading_desk import ReadingDesk
@@ -512,7 +608,17 @@ class AssistantService:
             def production_progress(message):
                 if progress:
                     progress(index, len(record['steps']), message)
-            result = self.production(settings, local_path(scope.output_root), cancelled, production_progress)
+            from ..security.admission import operation_context, admitted_operation
+            from .production import LocalProduction
+            authority = getattr(self.app, 'trust_controller', None)
+            with operation_context(authority):
+                if isinstance(self.production, LocalProduction) and self.production._default_renderer:
+                    # The actual renderer first verifies a completed-output
+                    # replay, then admits only a new synthesis operation.
+                    result = self.production(settings, local_path(scope.output_root), cancelled, production_progress)
+                else:
+                    with admitted_operation(authority, 'audio.render'):
+                        result = self.production(settings, local_path(scope.output_root), cancelled, production_progress)
             if not isinstance(result, dict) or not result.get('artifacts'):
                 raise RuntimeError('Audio production did not return completed audio artifacts.')
             return result

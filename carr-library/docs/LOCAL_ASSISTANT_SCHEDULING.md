@@ -1,5 +1,7 @@
 # Optional foreground scheduling of reviewed local assistant jobs
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The existing local assistant can save a concrete UTC start window for a reviewed,
 never-started job. Saving a time does not execute or arm it. In the native assistant,
 open **Local schedules**, read the exact plan, scope, plan hash and time window,
@@ -7,7 +9,7 @@ then choose **Arm selected for this window**. Up to 32 concrete jobs can be arme
 in the open window. The same current assistant executor and progress view perform
 at most one due job at a time.
 
-**Disarm this window**, Pause during a scheduled action, closing the assistant,
+**Disarm this window** also cancels a queued or completed-but-unapplied re-arming review. Pause during a scheduled action, closing the assistant,
 a changed library identity, or UTC clock rollback removes the live arming.
 There is no operating-system task, startup hook, service, daemon, remote trigger
 or periodic automatic replay. For repeated work, explicitly approve separate
@@ -121,3 +123,6 @@ This candidate was prepared while the executor was unavailable. New source tests
 installed gates and native acceptance are **NOT_RUN** until their corresponding
 exact source candidate is executed. No OS scheduler or unattended restart
 qualification is claimed.
+
+
+Prepared-but-never-dispatched transcription intents may be eligible through their exact v1/v2 validator. This check does not open source paths or profiles. A foreground scheduled transcription run still requires a current explicitly selected transcription profile; saved schedule metadata cannot supply that authority.

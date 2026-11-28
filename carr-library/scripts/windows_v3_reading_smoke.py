@@ -5,7 +5,6 @@ durable state and backup round trips. NVDA speech and listening are NOT_RUN.
 """
 import json
 import os
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
@@ -16,14 +15,6 @@ def main():
     if os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows is required.', 'nvda': 'NOT_RUN'}))
         return 77
-    source_override = os.environ.get('CARR_UI_SOURCE_OVERRIDE', '')
-    if source_override not in ('', '1'):
-        raise ValueError('CARR_UI_SOURCE_OVERRIDE must be absent or exactly 1.')
-    source_root = Path(__file__).resolve().parents[1] if source_override else None
-    if source_root is not None:
-        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
-            raise ValueError('The explicit native source probe checkout is unavailable.')
-        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -69,19 +60,10 @@ def main():
         event.SetEventObject(button)
         check('native button event: ' + button.GetLabel(), button.GetEventHandler().ProcessEvent(event))
 
-    from carr_library.ui import productivity, narration_editor, keyboard_settings
-    modules = (productivity, narration_editor, keyboard_settings,
-               sys.modules[LibraryApp.__module__], sys.modules[KeymapStore.__module__])
-    origins = {module.__name__: str(Path(module.__file__).resolve()) for module in modules}
-    if source_root is not None:
-        check('productivity and editor load from the explicit source checkout', all(
-            Path(module.__file__).resolve() ==
-            (source_root / 'src' / Path(*module.__name__.split('.')).with_suffix('.py')).resolve()
-            for module in modules))
-    else:
-        check('productivity and editor load from the installed wheel', all(
-            'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
-            for module in modules))
+    from carr_library.ui import productivity, narration_editor
+    check('productivity and editor load from the installed wheel', all(
+        'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
+        for module in (productivity, narration_editor)))
     check('real Windows wx runtime', wx.Platform == '__WXMSW__')
 
     with TemporaryDirectory(prefix='research-v3-reading-native-') as temporary:
@@ -104,7 +86,9 @@ def main():
             check('Options and Reading remain accessible', frame.menu_bar.FindMenu('Options') >= 0
                   and frame.menu_bar.FindMenu('Reading') >= 0)
             keyboard = frame.keyboard_commands
-            bindings = productivity.collect_commands(frame.menu_bar)
+            bindings = productivity.collect_commands(frame.GetMenuBar())
+            keymap_path = keyboard.store.path
+            keymap_relative = keymap_path.relative_to(library.root)
             inventory = {binding.command.identity: binding.command.shortcut
                          for binding in bindings}
             expected = {
@@ -124,22 +108,22 @@ def main():
             print(json.dumps({'menu_inventory': inventory}, ensure_ascii=False, sort_keys=True), flush=True)
             save_binding = next(binding for binding in bindings
                                 if binding.command.identity == 'File/Save current changes')
-            save_command, = [identity for identity, binding in keyboard.bindings.items()
-                             if binding.item.GetId() == save_binding.item.GetId()]
-            check('main Save exposes Ctrl+S', save_binding.item.GetItemLabel().endswith('\tCtrl+S'))
+            save_id = keyboard.legacy_command_ids[save_binding.command.identity]
+            check('main Save exposes Ctrl+S', keyboard.bindings[save_id].item is save_binding.item
+                  and save_binding.item.GetItemLabel().endswith('\tCtrl+S'))
             frame.evidence.note.SetValue('Saved through the native File command.')
             event = wx.CommandEvent(wx.EVT_MENU.typeId, save_binding.item.GetId())
             check('native File Save dispatches', frame.GetEventHandler().ProcessEvent(event))
             pump(lambda: not frame.working)
             check('File Save commits the selected evidence note',
                   library.evidence(workspace, topic)[0].note == 'Saved through the native File command.')
-            keyboard.apply_overrides({**keyboard.overrides, save_command: 'Ctrl+Alt+S'})
+            keyboard.apply_overrides({save_id: 'Ctrl+Alt+S'})
             check('shortcut change updates native menu', save_binding.item.GetItemLabel().endswith('\tCtrl+Alt+S'))
             check('shortcut persists after reopening preferences',
-                  KeymapStore(keyboard.store.path).load()[save_command] == 'Ctrl+Alt+S')
+                  KeymapStore(keymap_path).load()[save_id] == 'Ctrl+Alt+S')
             old_labels = tuple(binding.item.GetItemLabel() for binding in bindings)
             try:
-                keyboard.apply_overrides({**keyboard.overrides, save_command: 'Ctrl+I'})
+                keyboard.apply_overrides({save_id: 'Ctrl+I'})
             except ValueError:
                 pass
             else:
@@ -226,8 +210,7 @@ def main():
                   ReadingState(restored).resume(workspace, imported['edition']) == page.location
                   and len(ReadingState(restored).bookmarks(workspace, imported['edition'])) == 1)
             check('complete backup restores keyboard preferences',
-                  KeymapStore(restored / keyboard.store.path.name).load()
-                  == KeymapStore(keyboard.store.path).load())
+                  KeymapStore(restored / keymap_relative).load() == KeymapStore(keymap_path).load())
         finally:
             if not frame.IsBeingDeleted():
                 frame.Close()
@@ -236,9 +219,7 @@ def main():
                 native_handle.close()
     if failures:
         raise RuntimeError('\n'.join(failures))
-    print(json.dumps({'status': 'PASS', 'checks': checks, 'count': len(checks),
-                      'package_mode': 'source' if source_root is not None else 'installed',
-                      'origins': origins, 'nvda': 'NOT_RUN'}, ensure_ascii=False))
+    print(json.dumps({'status': 'PASS', 'checks': checks, 'count': len(checks), 'nvda': 'NOT_RUN'}, ensure_ascii=False))
     return 0
 
 

@@ -128,7 +128,8 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                     if stopping():
                         raise InterruptedError('Book export cancelled during bounded copy.')
                     publish_new(source / row['name'], stage / row['name'],
-                                cancelled=stopping, expected_identity=file_identity(regular_file(source / row['name'])))
+                                cancelled=stopping, expected_identity=file_identity(regular_file(source / row['name'])),
+                                expected_sha256=row['sha256'])
                 from .jobs import atomic_json
                 atomic_json(stage / 'complete.json', receipt)
                 atomic_json(stage / 'book-source.json', provenance)

@@ -8,8 +8,8 @@ The previous sealed application package is not replaced by this source change.
 ## Desktop workflow
 
 Open **Audio > Audio Studio** or open the selected book as a narration copy.
-The Studio uses named native controls and three pages: Script, Preparation and
-Production. Enter text, select an installed local voice, select an output folder,
+The Studio uses named native controls and four pages: Script, Preparation,
+Production and Playback. Enter text, select an installed local voice, select an output folder,
 preview the production plan, then choose **Render / resume**. Work runs outside
 the UI thread; Cancel preserves accepted checkpoints. Status and errors are
 readable text. Ctrl+S saves, Ctrl+Shift+S saves under a new name. Autosave preserves
@@ -34,6 +34,64 @@ cache, generated audio, MIDI and manifests in a checksummed ZIP64 snapshot.
 the output location. Stop a running render before backing it up. This snapshot
 is separate from the research-library backup and from installed model/voice
 assets. API keys, executable runtimes and unrelated private files are excluded.
+
+## Role voices and final output controls
+
+Choose **Structured production script** in **Text interpretation** before using
+these forms. Imported reading copies initially use **Literal narration**; switching
+interpretation is an explicit decision because structured mode reads role and
+other production directions.
+
+On the Script page, choose **Edit roles and voices**. The **Production role**
+list selects one existing role. Choose its exact installed voice and then a
+language advertised by that voice. The form preserves the full language code;
+it does not silently select another region or the first voice in the list.
+A saved voice that is advertised as unavailable stays visible. An ID marked
+**not in the current list** remains unchanged too; it may be a retained engine
+alias rather than proof that the engine cannot render it. Changing that role
+requires an explicit advertised voice/language choice.
+
+The named controls use the current production settings:
+
+- **Pan** runs from -1 (left) through 0 (centre) to 1 (right).
+- **Speech rate** and **Speech pitch** use the selected engine's -10 to 10 scale.
+  A control absent from that voice's advertised capabilities is disabled at its
+  default. An inherited nondefault value remains visible so it can be reset
+  explicitly. This pitch control is separate from the audio effect measured in
+  semitones.
+- **Speech volume** is 0 to 100 percent.
+- **Final role gain** is -120 to 24 dB with an explicit enable checkbox. It edits
+  an existing final gain effect or adds that effect at the end. Earlier effects
+  retain their order and settings; use **Role and master effect chains** for
+  other chain changes.
+
+On the Production page, **Final format and stems** opens the same form with
+focus on **Final audio format**. Choose WAV, FLAC, MP3, Opus, M4A, M4B, AIFF, Ogg,
+AAC or WMA, then set **Export separate role and background stems**. Existing
+sample rate, disk budget and master processing are retained. Codec availability
+is checked by the current production workflow. Output-only changes can retain
+an unavailable or unlisted role unchanged; they do not select a replacement.
+
+**Apply role and output changes** makes one undoable edit to the current draft.
+**Cancel role and output changes**, Escape or closing the form discards its
+pending edits. On the Preparation page, **Undo preparation edit** and
+**Redo preparation edit** undo or restore the accepted form edit as one action.
+If the current draft, project or selected runtime changes while the form is
+open, Apply refuses the stale form; review the current project again.
+
+After Apply, use **Save all open drafts** or Ctrl+S to save the project, then
+**Preview plan** to review the changed roles and output before
+**Render / resume**. Accepted changes invalidate the old render result and the
+displayed preview. The immutable original, existing project format and managed
+backup remain the same. The form itself starts no rendering.
+
+The dedicated automated form qualification uses actual Windows wx controls in
+addition to source and isolated installed regressions. Its current source-bound
+status is recorded in
+[Studio role/output validation](validation/STUDIO_ROLE_OUTPUT_CONTROLS_20261127.md);
+the exact `aee11f99c4be0da3aa257ac7722923d768220e7f` [Windows run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46067792077)
+passed all211 source,211 isolated installed and39 native form checks. This form
+change makes no model-quality, physical-playback or manual NVDA claim.
 
 ## Explicit script directions
 
@@ -70,6 +128,62 @@ checksums and measured peak/loudness. Word timing is not inferred. Compressed
 exports depend on codecs in the explicitly installed FFmpeg build. DSP uses
 typed numeric presets for EQ, filters, gate, dynamics, denoise, delay and music
 ducking. A numerical level measurement does not establish listening quality.
+
+## Inspecting long silences in completed audio
+
+On the **Production** page, choose **Inspect completed audio** after the selected
+project has a completed render. Reopening its saved project can select the same
+retained run from the journal in its current output folder. The saved source and
+production plan must still match that completion. Pending native text/settings
+edits must be saved or reverted first. Inspection does not launch a speech model,
+render again, trim silence, repair a cache or change the completed audio.
+
+The owned criteria dialog has named **Inspection threshold in dBFS** and
+**Inspection minimum duration in seconds** controls. The initial values, -50 dBFS
+and 3 seconds, are editable examples of review criteria, not recommended quality
+targets. The threshold accepts -120 through 0 dBFS; duration must be above zero
+and at most 86,400 seconds. A span qualifies only when every PCM channel stays at
+or below the selected absolute amplitude for the selected duration. Frame bounds
+are start-inclusive and end-exclusive.
+
+Choose **Inspect using these criteria** to run the retained-file verification and
+scan on the existing Studio worker. **Cancel inspection setup** starts no work.
+**Cancel studio operation** stops an active scan through the existing owner.
+Changing the current library/project or closing its owner prevents a late report
+from replacing current work. The previous completed-render result stays intact.
+
+The read-only report shows criteria, exact run/source/plan/file hashes, interval
+counts and bounded frame/time findings. It retains at most 1,000 interval rows;
+additional matching intervals remain included in the aggregate count and are
+explicitly reported as omitted rows. Recorded authored-pause, spoken-line and
+music-clip overlaps provide context only. Background scene music is marked
+unknown because the retained timeline does not record that context. A matching
+span is a review warning: it is not evidence of a defect, intended silence,
+speech accuracy or acceptable listening quality.
+
+**Copy inspection report** copies the complete displayed report. **Export
+inspection report** uses the existing destination review and replacement
+approval. It then closes the report window and rechecks the completion manifest,
+PCM master and timeline on the Studio worker while holding their verified
+readers through publication. A changed retained file requires a new inspection.
+The destination must be outside the production output, project and original
+source files. A previously absent filename stays create-only if another writer
+creates it after approval. A completed export with a late cleanup problem is
+reported as saved with a visible warning.
+
+The command line uses the same inspection service:
+
+```powershell
+research-library --audio-inspect-silence "C:\Audio\Project\renders\RUN_KEY\complete.json" --audio-silence-threshold-dbfs -50 --audio-silence-minimum-seconds 3
+```
+
+Replace `RUN_KEY` with the actual selected completed-run directory. Both criteria
+are required. Optional `--audio-silence-run-key` binds an expected lowercase SHA256
+run key, and `--audio-silence-max-intervals` selects a row limit from 1 through
+1,000. The CLI prints the typed report on stdout and progress on stderr; Ctrl+C
+reports cancellation and exits with code 130. It does not select a runtime or
+export a file. Native control automation and synthetic PCM verification remain
+separate from manual NVDA, physical playback and acoustic-quality acceptance.
 
 ## Local engines and large jobs
 
@@ -157,9 +271,8 @@ Manager. `scripts/windows_audio_smoke.py` keeps manual NVDA, physical keyboard,
 device playback, native-speaker assessment and neural inference separate from
 automated success. CI does not call commercial APIs or publish generated audio.
 
-Full V3 acceptance still requires the remaining specification: complete
-Balabolka workflow parity, all optional formats, multilingual OCR model manager,
-language-specific prosody quality, microphone/device controls, full effects and
-player parity, CSL/Word/synchronization, large-library scale benchmarks, general
-local LLM tool planning, real optional models and independent manual Windows/NVDA
-acceptance. This implemented audio slice is not a claim that all V3 gates are done.
+The requirement-by-requirement integration and qualification state is maintained
+in [V3_RELEASE_READINESS.md](V3_RELEASE_READINESS.md). That record separates
+implemented controls and exact automated runs from real voice/model quality,
+physical audio devices, manual Windows/NVDA acceptance and distribution rights.
+This audio slice does not declare the complete platform qualified.

@@ -29,8 +29,7 @@ MAX_SESSION_SNAPSHOT_BYTES = 64 * 1024 * 1024
 MAX_CHARACTERS = 2_000_000
 MAX_EDITS = 500
 MAX_POSITIONS = 10000
-# Selected slice count stays bounded; absolute positions can name a later
-# fragment of an explicitly admitted large source. Database binding is required.
+# Slice count is bounded independently from an explicitly admitted source ordinal.
 MAX_SOURCE_ORDINAL = 65536
 _MAX_RUNS = MAX_POSITIONS * 2 + MAX_EDITS * 2
 _DIGEST = re.compile(r'[0-9a-f]{64}')
@@ -260,13 +259,28 @@ def _replay(source, anchor, edits, selected, cancelled):
 
 
 @dataclass(frozen=True)
-class RecoveredSession:
-    """Inert historical presentation data; never a live voice/runtime selection."""
+class LegacySession:
+    """Historical observations only; never current voice or playback authority."""
     voice_id: str
     rate: int
     volume: int
     cursor: int
-    audio_seconds: float
+    audio_seconds: float | int
+
+
+def _session_metadata(value, saved_length):
+    voice = _text(value['voice_id'], 'historical voice identity', maximum=2048)
+    if type(value['rate']) is not int or not -10 <= value['rate'] <= 10:
+        raise ValueError('Invalid historical reader rate.')
+    if type(value['volume']) is not int or not 0 <= value['volume'] <= 100:
+        raise ValueError('Invalid historical reader volume.')
+    if type(value['cursor']) is not int or not 0 <= value['cursor'] <= saved_length:
+        raise ValueError('The historical reader cursor is outside its saved revision.')
+    seconds = value['audio_seconds']
+    if (type(seconds) not in (int, float) or not 0 <= seconds <= 31_536_000
+            or not math.isfinite(seconds)):
+        raise ValueError('Invalid historical playback position.')
+    return LegacySession(voice, value['rate'], value['volume'], value['cursor'], seconds)
 
 
 @dataclass(frozen=True)
@@ -281,7 +295,7 @@ class LegacySnapshot:
     saved_revision: int
     selected_revision: int
     runs: tuple[MappedRun, ...]
-    session: RecoveredSession | None = None
+    session: LegacySession | None = None
 
     @property
     def text(self):
@@ -311,23 +325,13 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
         value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique, parse_constant=constant)
         session = None
         if type(value) is dict and value.get('schema') == 'carr.reader-session.v1':
-            session_fields = {'schema', 'document', 'voice_id', 'rate', 'volume', 'cursor', 'audio_seconds'}
-            if set(value) != session_fields or type(value['document']) is not dict:
-                raise ValueError('Invalid canonical reader-session envelope.')
-            voice = _text(value['voice_id'], 'historical session voice', maximum=2048)
-            if (type(value['rate']) is not int or not -10 <= value['rate'] <= 10
-                    or type(value['volume']) is not int or not 0 <= value['volume'] <= 100
-                    or type(value['cursor']) is not int or value['cursor'] < 0
-                    or type(value['audio_seconds']) not in (int, float)
-                    or not math.isfinite(value['audio_seconds'])
-                    or not 0 <= value['audio_seconds'] <= 31_536_000):
-                raise ValueError('Invalid canonical reader-session presentation state.')
-            session = RecoveredSession(voice, value['rate'], value['volume'],
-                                       value['cursor'], value['audio_seconds'])
-            value = value['document']
+            if set(value) != {'schema', 'document', 'voice_id', 'rate', 'volume',
+                              'cursor', 'audio_seconds'}:
+                raise ValueError('Unsupported historical reader-session fields.')
+            session, value = value, value['document']
         fields = {'schema', 'title', 'source_text', 'source_sha256', 'edits', 'revision'}
         if type(value) is not dict or value.get('schema') not in ('carr.reading-copy.v1', 'carr.reading-copy.v2'):
-            raise ValueError('Choose a canonical reading-copy v1 or v2 JSON file.')
+            raise ValueError('Choose a canonical reading-copy v1/v2 or reader-session v1 JSON file.')
         version2 = value['schema'] == 'carr.reading-copy.v2'
         if version2:
             extras = set(value) - fields
@@ -366,9 +370,12 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
         edits = tuple(edits)
         runs = _replay(source, anchor, edits, selected, cancelled)
         if session is not None:
-            saved_runs = runs if selected == saved else _replay(source, anchor, edits, saved, cancelled)
-            if session.cursor > sum(len(run.text) for run in saved_runs):
-                raise ValueError('The historical reader-session cursor is outside its saved revision.')
+            # The saved cursor belongs to the envelope's saved revision, even
+            # when the user reviews a different undo/redo revision. All edits
+            # have already been checked against their exact preceding text.
+            saved_length = len(source) + sum(
+                len(edit.replacement) - (edit.end - edit.start) for edit in edits[:saved])
+            session = _session_metadata(session, saved_length)
         return LegacySnapshot(raw, sha256(raw).hexdigest(), title, source,
                               value['source_sha256'], anchor, edits, saved, selected, runs, session)
     except (UnicodeError, RecursionError, KeyError, TypeError) as exc:
@@ -640,16 +647,20 @@ def project_from_snapshot(snapshot, *, title, original_path=None):
 def history_description(snapshot):
     anchor = snapshot.source_anchor
     lines = [snapshot.title, 'Historical revision: ' + str(snapshot.selected_revision),
-             'Saved cursor: ' + str(snapshot.saved_revision),
+             'Saved history revision: ' + str(snapshot.saved_revision),
              'Complete history: ' + str(len(snapshot.edits)) + ' edits',
              'Original file SHA256: ' + snapshot.archive_sha256,
              'Quotation authority: none. Captured verification flags remain historical data.']
     if snapshot.session is not None:
-        session = snapshot.session
-        lines.extend(('Retained reader-session envelope: exact original bytes are kept.',
-            'Historical text cursor: ' + str(session.cursor),
-            'Historical audio position in seconds: ' + str(session.audio_seconds),
-            'Saved voice/rate/volume are inert. Select current playback settings explicitly.'))
+        saved = snapshot.session
+        lines.extend((
+            'Historical reader-session settings: review only; not applied to current reading.',
+            'Saved voice identity: ' + json.dumps(saved.voice_id, ensure_ascii=False),
+            'Saved rate: ' + str(saved.rate) + '; volume: ' + str(saved.volume) + '.',
+            'Saved character cursor at history revision ' + str(snapshot.saved_revision)
+                + ': ' + str(saved.cursor) + '.',
+            'Historical audio position: ' + str(saved.audio_seconds) + ' seconds.',
+            'No audio is retained by this envelope. Playback and current voice selection remain explicit.'))
     if anchor is not None:
         lines.extend(('Library: ' + anchor.workspace, 'Edition: ' + anchor.edition,
                       'Source revision: ' + anchor.revision,

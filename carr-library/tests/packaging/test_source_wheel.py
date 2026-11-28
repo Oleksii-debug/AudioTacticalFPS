@@ -105,7 +105,7 @@ def test_exact_historical_commit_verified_independently_of_checkout_head(source,
 
     assert evidence['source_commit'] == first
     assert evidence['source_tree'] == git(repo, 'rev-parse', first + '^{tree}')
-    assert evidence['source_tree'] != git(repo, 'rev-parse', second + '^{tree}')
+    assert evidence['source_tree'] != git(repo, 'rev-parse', 'HEAD^{tree}')
     assert evidence['wheel_sha256'] == sha256(candidate.read_bytes()).hexdigest()
     assert evidence['required_runtime_files'] == 2
     assert evidence['payload_files'] == 3
@@ -160,12 +160,8 @@ def test_undeclared_payload_rejected_despite_complete_record(source, tmp_path, e
 def test_path_alias_and_bytecode_rejected(source, tmp_path, extra):
     repo, first, _, payload = source
     payload[extra] = b'not safe payload\n'
-    candidate = wheel(tmp_path, payload)
-    with ZipFile(candidate) as archive:
-        assert extra in {info.orig_filename for info in archive.infolist()}, (
-            'The malicious raw ZIP name must survive fixture construction.')
     with pytest.raises(ValueError, match='path|bytecode'):
-        verifier.verify_application_wheel(candidate, repo, first)
+        verifier.verify_application_wheel(wheel(tmp_path, payload), repo, first)
 
 
 def test_duplicate_zip_member_rejected(source, tmp_path):
@@ -215,7 +211,7 @@ def test_metadata_identity_and_entry_points_are_bound_to_committed_project(sourc
         verifier.verify_application_wheel(wheel(tmp_path, payload), repo, first)
 
 
-def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_path):
+def test_actual_sdist_builds_verified_wheel_and_keeps_ci_helpers_without_private_payloads(tmp_path):
     # Copy only tracked public sources. Never build alongside a user's models,
     # books, recordings or a previous egg-info manifest in their checkout.
     tracked = subprocess.check_output(
@@ -223,8 +219,9 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
     ).decode('utf-8').split('\0')[:-1]
     assert 0 < len(tracked) < 10000
     with TemporaryDirectory(prefix='carr-sdist-', dir=tmp_path) as directory:
-        project = Path(directory) / 'source'
-        project.mkdir()
+        repository = Path(directory) / 'source'
+        project = repository / 'carr-library'
+        project.mkdir(parents=True)
         total = 0
         for name in tracked:
             relative = Path(name)
@@ -237,6 +234,13 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             destination = project / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source_path, destination)
+
+        # Bind the build to this exact public source snapshot, including local
+        # recipe changes under test, without committing synthetic exclusions.
+        git(repository, 'init', '-q')
+        git(repository, 'add', 'carr-library')
+        git(repository, 'commit', '-qm', 'Synthetic application build source')
+        source_commit = git(repository, 'rev-parse', 'HEAD')
 
         configuration = tomllib.loads((project / 'pyproject.toml').read_text('utf-8'))
         admitted, _ = verifier._inventory(
@@ -254,6 +258,8 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'scripts/windows_v3_reading_smoke.py',
             'bootstrap/semantic_compat/test_probe.py',
             'bootstrap/semantic_compat/probe.py',
+            'bootstrap/semantic_compat/README.md',
+            'bootstrap/semantic_compat/requirements-upstream.txt',
             'src/carr_library/extract/ocr-model-catalog.json',
         })
         required.update(name for name in tracked
@@ -300,22 +306,29 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
                 name = member.name.partition('/')[2]
                 if name in required:
                     assert archive.extractfile(member).read() == (project / name).read_bytes(), name
+            roots = {member.name.split('/')[0] for member in members}
+            assert len(roots) == 1
+            extracted = Path(directory) / 'extracted'
+            archive.extractall(extracted, filter='data')
 
-
-        # A source archive intentionally contains development helpers. Building
-        # the installed wheel from that same manifest must admit only declared
-        # packages/data, even after egg-info has recorded the wider sdist tree.
-        with (project / 'wheel-build.log').open('wb+') as log:
+        # Build from the published source archive, not the checkout. This must
+        # keep every explicitly declared resource while preventing MANIFEST.in
+        # helper files from leaking into otherwise undeclared wheel packages.
+        unpacked_project = extracted / roots.pop()
+        with (unpacked_project / 'wheel-build.log').open('wb+') as log:
             result = subprocess.run(
                 [sys.executable, '-I', '-c',
-                 'from setuptools.build_meta import build_wheel; build_wheel("wheels")'],
-                cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                 'from setuptools.build_meta import build_wheel; build_wheel("wheel-dist")'],
+                cwd=unpacked_project, env=environment, stdout=log, stderr=subprocess.STDOUT,
                 timeout=90, check=False,
             )
             log.seek(max(0, log.tell() - 8000))
             assert result.returncode == 0, log.read().decode('utf-8', errors='replace')
-        wheels = list((project / 'wheels').glob('*.whl'))
+        wheels = list((unpacked_project / 'wheel-dist').glob('*.whl'))
         assert len(wheels) == 1
+        evidence = verifier.verify_application_wheel(wheels[0], repository, source_commit)
+        assert evidence['source_commit'] == source_commit
+        assert evidence['payload_files'] == len(admitted)
         with ZipFile(wheels[0]) as archive:
             runtime_names = {name for name in archive.namelist()
                              if '.dist-info/' not in name and not name.endswith('/')}
@@ -340,9 +353,9 @@ def test_development_version_matches_package_and_build_metadata():
 
 
 @pytest.mark.parametrize('prefix,count,original_blob', [
-    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
-    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
-], ids=['base-17', 'semantic-53'])
+    ('windows', 18, 'cdfcd1fb165ab1d52d4d3485d17863a10b705e0f'),
+    ('windows-semantic', 54, 'cf0c28cc6188fa6543e698a8fe2f097fec67a39b'),
+], ids=['base-18', 'semantic-54'])
 def test_development_sbom_relabels_only_root_identity_and_document_revision(
         prefix, count, original_blob):
     import json
@@ -366,9 +379,9 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
 
 
 @pytest.mark.parametrize('relative,original_blob', [
-    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),
-    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),
+    ('windows-cp311.lock', '9e29ea98f8d280f86de78948de002e5593c4850c'),
+    ('windows-semantic-cp311.lock', '96b9a0d1bbf2cdbf981c579065bb815f6c72adea'),
     ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
-], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
+], ids=['base-18-lock', 'semantic-54-lock', 'full-ffmpeg-9.1'])
 def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
     assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

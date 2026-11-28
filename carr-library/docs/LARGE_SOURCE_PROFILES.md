@@ -1,5 +1,7 @@
 # Explicit large original TXT and PDF profiles
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This adds a named, finite source profile to the current original store, import
 request, isolated process owner, journal, catalog publisher and complete backup.
 It does not change the default 64 MiB intake or the existing 128 MiB streamed

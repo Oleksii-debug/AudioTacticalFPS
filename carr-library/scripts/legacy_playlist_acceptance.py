@@ -74,7 +74,8 @@ def main(argv=None):
     required = estimate_disk_bytes(args.mib * MIB)
     import carr_library
     from carr_library.application import LibraryApp, open_existing_library
-    from carr_library.audio import legacy_playlist, legacy_playlist_state, playlist
+    from carr_library.audio import legacy_playlist, legacy_playlist_state
+    from carr_library.audio import project_playlist as playlist
     from carr_library.audio.playback_processing import PlaybackControls
     from carr_library.backup_historical import DIRECTORY
     from carr_library.library_backup import create_backup, restore_backup, verify_backup

@@ -1,5 +1,7 @@
 # Optional typed backup roots
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This application adopts the lookup correction from canonical commit
 `924ae83316a3cf9482aaf2ec51a6e6a5adb614c3` through its existing typed producers.
 It does not install the alternate canonical backup engine or change any manifest

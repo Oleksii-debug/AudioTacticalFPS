@@ -1,0 +1,484 @@
+{
+  "schema": "carr-canonical-backup-owner-composition/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "One current complete-library backup/restore owner; additive explicit capacity and passive typed namespaces. Existing application, source identities, opaque historical data and current tests remain authoritative.",
+  "resolutions": [
+    "Retain current schemas 2 through 5 and default budgets. Admit the named large-source-v1 profile only through explicit complete schema 6 and pending schema 4; no larger budget is inferred from content.",
+    "Preserve current source revalidation, no-clobber publication, passive historical restore, SQLite schema checks, live-journal recovery ownership, result-to-original binding, reader/source scope and all current audio/provider/assistant/translation/transcription guards.",
+    "Retain the two current transcription namespaces and their distinct existing validators. Incoming supplied-worker backup cases map to supplied_transcription_backup; no replacement of the legacy/current engine adapter.",
+    "Add current media-job and book-plan namespace inventories under their actual existing snapshot guards, compare inventory before/after, validate copied stages and restore through the same passive services.",
+    "Keep one recording_backup dispatcher over state/studio/recordings. Retain current retake graph validation and add the shared closed incoming segment verifier and inert crash-stage bytes; no receipt-free PCM is declared successful or activated.",
+    "Admit at most 128 named recording segments plus capture.wav and part.wav per stage, within 30000 files, 10000 recording identities, 2 GiB per WAV and 32 GiB recording aggregate. Preserve the existing accepted private-stage prefix and exact transient metadata exclusions.",
+    "Use current assistant root writer plus state_write_guard for template snapshots. Do not create or reacquire a second template/application lock.",
+    "Retain current batch-v2 cursor schema. Require each saved predecessor and every extant or explicitly acknowledged successor to satisfy validate_saved_scan_successor; absence of a merely preallocated next ID remains valid.",
+    "Restored unscanned roots remain inactive. The six incoming scan-backup cases use current cursor/review_required fields, explicit per-call page budget, and the actual parent-acknowledgement write seam; no weakened archive, cancellation, lock or external-scan assertion.",
+    "Preserve current generic/opaque historical name and byte guards while adding precise incoming canonical preferences/session/book/queue records. Malformed or denied optional roots remain hard typed RestoreError with original cause.",
+    "Retain all current test identities/counts in changed modules, including all supplied-ASR profiles and real source tamper/replay cases. Incoming deleted current-only test modules remain unchanged outside this component."
+  ],
+  "dependencies": {
+    "root_application": "5a3b4d2c4606bc0d307824cd5181b5a34fc0d84b",
+    "shared_state": [
+      "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "00924ff3abebbb6ff594b97decf745e55b4ce1aa"
+    ],
+    "sqlite_sync": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+    "native_reader": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+    "large_source": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+    "scan_successor": {
+      "commit": "436f75ee984dd92ae8e992cb869ccc1e84c5d9c9",
+      "batches_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76",
+      "api": "validate_saved_scan_successor(parent, child)"
+    },
+    "media": "13aeaa33a4c963cc30c86a1e9ed071c0c94553d0",
+    "books": "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+    "recording": "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb",
+    "assistant_transcription": "914df13c7c5d6fb55a297e1ccbbc8c9fa105d0ed",
+    "legacy_playlist": {
+      "status": "SOURCE_COMPONENT_PENDING",
+      "contract": "Payload-owned explicit legacy queue adapters must provide legacy_playlist_state and review_archive/import_reviewed; old current queue is not declared equivalent by name."
+    },
+    "repository_dependency_note": "These final library/pending source hashes supersede the preliminary same_merge_required_sources values recorded by repository component 951816d926a73701e0c24ddb51cc7cbe4d5d42e1. That earlier checkpoint remains historical; its repository code is unchanged."
+  },
+  "files": {
+    "carr-library/src/carr_library/library_backup.py": {
+      "before_git_blob": "d89f91ba63904cc052fdd6d7ffd3853f267bc61e",
+      "incoming_git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "after_git_blob": "9dff42fe9ff685705243b5727c97c28897091dde",
+      "sha256": "ce3c9f8cbfaed2c67d469438727ce4bbd763add86d7111da42413fc38bab138c"
+    },
+    "carr-library/src/carr_library/backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "after_git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+    },
+    "carr-library/src/carr_library/pending_backup.py": {
+      "before_git_blob": "40dc27d9e22a86ba8a714a981bf2d5048dedc913",
+      "incoming_git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "after_git_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+      "sha256": "69d9c7f7efb9686e3f3ae34398614d4463379daa0876c48071c0237854196c80"
+    },
+    "carr-library/src/carr_library/recording_backup.py": {
+      "before_git_blob": "571a19a0592b074dd0f626f04465aa3d4f00d72f",
+      "incoming_git_blob": null,
+      "after_git_blob": "7e2f9c71ca103d4ab2caec13fec15f979bed251a",
+      "sha256": "caf242fad35ae0e27872ef00ed1ff30dd53d69874f864cdc59bbb2d5ad9b5ce2"
+    },
+    "carr-library/src/carr_library/backup_historical.py": {
+      "before_git_blob": "042df6d693567d867b0dee15f0b988743216b8fd",
+      "incoming_git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "after_git_blob": "daebb38206f10bfcf427409a867789253618ea2b",
+      "sha256": "b60cc63ada82ac73544ac0915e0783a4cb6e7296a53938156583f2b55dfe9cfe"
+    },
+    "carr-library/src/carr_library/backup_legacy_state.py": {
+      "before_git_blob": "3c779aecea200867073fec098f85bc448d267400",
+      "incoming_git_blob": "86503944ff2b4e39756895594e5eee6956caee4f",
+      "after_git_blob": "628d69707b1feeeacded9d673f06b8cc84586bf1",
+      "sha256": "1f0d2718e1e380566cad1795d726fc47ff97a69e679703f64d6b829f9b918deb"
+    },
+    "carr-library/src/carr_library/ui/backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "c0ac6fcd6c5260f9a27bdf9a4e08307fb17af5ab",
+      "after_git_blob": "c0ac6fcd6c5260f9a27bdf9a4e08307fb17af5ab",
+      "sha256": "1fa9ab3d2ee77921e23cbc34cc7a443fcb073a8ec0f0de6259a8d039fdc01e0f"
+    },
+    "carr-library/tests/ui/test_backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "after_git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "sha256": "ec08a79f84c83ef66d887295a0564fc546b4c5335832a7dbdd67a73c4bd25d2a"
+    },
+    "carr-library/tests/storage/test_backup_pending_integration.py": {
+      "before_git_blob": "cbaa49d5cb275493f59beeb1c19b589f0474f468",
+      "incoming_git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "after_git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "sha256": "9c5840007b5a590d9374f1bc637236f3e9ea66b6d734fc41319b66c16b143969"
+    },
+    "carr-library/tests/storage/test_legacy_reading_backup.py": {
+      "before_git_blob": "bf02711c4fe53aa7c256d900514af47d582925f1",
+      "incoming_git_blob": "5ae1c644de41d5cd3129719e6d164b0b880ad0a4",
+      "after_git_blob": "b0216d6df4c234dea59bacf9a012e19fca030c7b",
+      "sha256": "347acfdb85e5fdee071fc6ae1aeb51bf1408f8a71161f824a6ce6734a5a453d5"
+    },
+    "carr-library/tests/storage/test_supplied_transcription_backup.py": {
+      "before_git_blob": "d709aeb18199c8107c2140148c6d4e282b84d2fb",
+      "incoming_git_blob": null,
+      "after_git_blob": "bafaf6dbf67b37df4a408ecffeada91cf26d457e",
+      "sha256": "3c1a327dcfbed463846645575e4a24dac623c27f375fdb60a07467056aad6e12"
+    },
+    "carr-library/tests/storage/test_pending_backup.py": {
+      "before_git_blob": "db182166ee69f0a126718d1e09fc3db1b93331f0",
+      "incoming_git_blob": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+      "after_git_blob": "d8100fae029c9a49dd1d68614d0cfa5e61c7fd56",
+      "sha256": "6c77f7f742276c1af809e2360ab69699ddc3179386bb82b722342e161df91fe6"
+    },
+    "carr-library/tests/storage/test_book_audio_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "after_git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "sha256": "6aa4ef1de39b6e268f12dd58ecb2d55ddfae4f260517fb4e6a4f2e2dc11026e7"
+    },
+    "carr-library/tests/storage/test_canonical_common_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "after_git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "sha256": "817cb63f9ff845d2f3d1d1b6ed7fc08063e77c4f91dd9f6aefb8f840fcfff161"
+    },
+    "carr-library/tests/storage/test_legacy_playlist_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "after_git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "sha256": "4bb517003f757207f81893ae996accb3484b46f075760bf56ea7c5cdf78dc486"
+    },
+    "carr-library/tests/storage/test_large_source_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "after_git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "sha256": "2fc97314daa2f2a886d5452908e7849e9df08b2fcba7a8b1a64eb683bcb861a5"
+    },
+    "carr-library/tests/storage/test_optional_backup_roots.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "9b0e6e2b148e7741f36fd2291f9193f9898f7478",
+      "after_git_blob": "c5b3a50cf17e38271d5df194e628eed0861b431d",
+      "sha256": "f4351d2abdadb2c3e8c59aac5a3e62a44cca53e82890d525170ee29d339b0345"
+    },
+    "carr-library/tests/storage/test_recording_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "25cf9745eeee2448f435fc3efa30567861882d8e",
+      "after_git_blob": "494c3733327b8d28be25f03e1df4a842980aea53",
+      "sha256": "f868fdd18f59cb3e62fdfb263b5e045740c637942578c9cf412ce3de879f9768"
+    },
+    "carr-library/tests/storage/test_media_conversion_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "after_git_blob": "43ecb2a1a11bcbdf96d3819172e724987a649e01",
+      "sha256": "829fad5d6946dbfdc57a972267c30acdaaf7185430357607b42f417667637951"
+    },
+    "carr-library/tests/storage/test_legacy_state_portability.py": {
+      "before_git_blob": "79f4a579e64ea25acc84e2e16af5892118a67dfd",
+      "incoming_git_blob": "99be6e5353809bafd93a2546272285f99628400b",
+      "after_git_blob": "3a7670435a71d425f2720855ea3b04dfeaa4a9f0",
+      "sha256": "c94e2df149addead2660a69e345b3754e844173bf219f1b0ad4d36e7be6389b3"
+    },
+    "carr-library/tests/storage/test_legacy_transcription_recovery.py": {
+      "before_git_blob": "0eac43ab32532884bb60378d2e12963b5ca73078",
+      "incoming_git_blob": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+      "after_git_blob": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+      "sha256": "cc684de8c30639f5cf63d09c888aa879bb1949f422858e49079dedb1b0125953"
+    },
+    "carr-library/tests/storage/test_scan_pages_backup.py": {
+      "before_git_blob": null,
+      "incoming_git_blob": "57230fd83962d5a6145c8021ac65d8cba6856837",
+      "after_git_blob": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+      "sha256": "70eaf48b3916be851db39b984ac78a60cecd282fc6381a21dd3deaa7ecc3ac55"
+    }
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "declared_modules": 15,
+    "declared_cases": 461,
+    "retained_cases": 140,
+    "added_cases": 321,
+    "modules": {
+      "carr-library/tests/ui/test_backup_capacity.py": {
+        "counter": {
+          "test_selected_contract_or_cancel_is_explicit": 3,
+          "test_invalid_selection_cannot_invent_backup_admission": 3
+        },
+        "declared_cases": 6,
+        "retained_cases": 0,
+        "added_cases": 6,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_backup_pending_integration.py": {
+        "counter": {
+          "test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up": 1,
+          "test_current_html_queue_uses_canonical_retained_format_registry": 1,
+          "test_verify_only_copies_private_journal_and_cannot_create_source_wal": 1,
+          "test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes": 1,
+          "test_pending_import_writer_cannot_change_queue_during_snapshot": 1,
+          "test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing": 1,
+          "test_missing_pinned_queue_source_refuses_complete_backup": 1,
+          "test_interrupted_pending_publication_keeps_restore_incomplete": 1,
+          "test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup": 2,
+          "test_historical_and_current_manifest_families_cannot_be_blended": 2,
+          "test_inert_history_payload_requires_inner_provenance_even_with_new_outer_hash": 1,
+          "test_ancestor_aliases_cannot_be_hidden_before_component_validation": 3
+        },
+        "declared_cases": 16,
+        "retained_cases": 16,
+        "added_cases": 0,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_legacy_reading_backup.py": {
+        "counter": {
+          "test_historical_positions_survive_actual_backup_restore_and_rebackup": 1,
+          "test_old_project_format_survives_beside_imported_provenance": 1,
+          "test_missing_history_fails_before_backup_publication": 1,
+          "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1,
+          "test_project_origin_must_match_retained_selected_revision": 1,
+          "test_source_bytes_are_reauthenticated_before_historical_activation": 1,
+          "test_archived_workspace_is_retained_but_not_silently_activated": 1,
+          "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
+          "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1,
+          "test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import": 1,
+          "test_active_canonical_reader_writer_prevents_complete_backup": 1,
+          "test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup": 4,
+          "test_new_canonical_session_during_copy_prevents_partial_complete_snapshot": 1
+        },
+        "declared_cases": 16,
+        "retained_cases": 9,
+        "added_cases": 7,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_supplied_transcription_backup.py": {
+        "counter": {
+          "test_prepared_job_survives_lost_original_restore_and_rebackup": 1,
+          "test_complete_output_is_readable_after_relocation_without_runtime_or_original": 2,
+          "test_current_and_historical_execution_bytes_are_preserved_without_reactivation": 1,
+          "test_only_valid_intent_staging_and_owned_link_pair_are_copied": 2,
+          "test_external_hardlink_alias_cannot_enter_an_archive": 1,
+          "test_missing_or_foreign_intent_stage_fails_before_publication": 1,
+          "test_inference_content_and_engine_bindings_are_checked": 1,
+          "test_saved_completion_rejects_changed_binding_or_data": 7,
+          "test_saved_completion_cannot_follow_foreign_absolute_or_relative_output": 1,
+          "test_unregistered_preparation_or_input_is_not_silently_omitted": 1,
+          "test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup": 1,
+          "test_native_lock_name_is_one_checked_local_basename": 4,
+          "test_actual_independent_worker_lock_blocks_complete_backup": 1,
+          "test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words": 1,
+          "test_managed_inference_group_is_bound_to_historical_input_root": 1,
+          "test_nested_owner_named_json_output_is_retained_as_data": 1,
+          "test_all_three_explicit_profiles_share_one_typed_complete_backup": 1
+        },
+        "declared_cases": 28,
+        "retained_cases": 28,
+        "added_cases": 0,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_pending_backup.py": {
+        "counter": {
+          "test_actual_partial_import_restores_original_and_resumes_same_job": 1,
+          "test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt": 1,
+          "test_malformed_publication_candidate_cannot_enter_backup": 5,
+          "test_planned_batch_without_requests_captures_external_bytes_and_duplicates": 1,
+          "test_prepared_request_and_running_batch_remain_bound_after_restore": 1,
+          "test_missing_or_replaced_planned_source_never_makes_complete_backup": 4,
+          "test_empty_pending_component_and_no_unreferenced_retained_bytes": 1,
+          "test_journal_tampering_rejected_before_restore_publication": 7,
+          "test_component_tampering_and_source_retargeting_rejected": 7,
+          "test_backup_never_follows_symlinked_journal_ancestor": 1,
+          "test_cancelled_snapshot_and_restore_are_explicit": 1,
+          "test_noncanonical_and_duplicate_json_are_not_accepted": 1,
+          "test_manifest_limits_and_exact_source_bindings": 1,
+          "test_journal_online_backup_includes_committed_wal": 1,
+          "test_completed_docx_request_cannot_rebind_its_published_source": 3,
+          "test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot": 1,
+          "test_complete_backup_recovers_only_committed_crashed_import_state": 2,
+          "test_archive_journal_verifier_does_not_recover_or_modify_hot_database": 1,
+          "test_live_journal_recovery_holds_actual_root_request_and_batch_guards": 1,
+          "test_live_recovery_cancellation_never_publishes_a_partial_backup": 2,
+          "test_live_recovery_admits_selected_journal_byte_limit_before_writable_open": 1,
+          "test_live_recovery_does_not_admit_an_unknown_committed_schema": 1
+        },
+        "declared_cases": 45,
+        "retained_cases": 33,
+        "added_cases": 12,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_book_audio_backup.py": {
+        "counter": {
+          "test_pending_book_parts_restore_rebackup_and_require_fresh_output_review": 1,
+          "test_historical_workspace_can_backup_but_cannot_run_until_current_authorization": 1,
+          "test_actual_native_book_lock_refuses_snapshot_without_modifying_plan": 1,
+          "test_forged_source_metadata_rehashed_envelope_still_fails_historical_db_binding": 1,
+          "test_unknown_durable_neighbor_and_missing_plan_fail_closed": 1,
+          "test_book_review_retry_resyncs_identical_committed_record": 1,
+          "test_inventory_does_not_materialize_an_unbounded_base_directory": 1,
+          "test_historical_page_raw_bytes_are_checked_even_if_digest_is_unchanged": 1
+        },
+        "declared_cases": 8,
+        "retained_cases": 0,
+        "added_cases": 8,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_canonical_common_backup.py": {
+        "counter": {
+          "test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state": 4,
+          "test_empty_common_v4_inventory_is_a_valid_checked_snapshot": 1,
+          "test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database": 2,
+          "test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes": 2,
+          "test_common_manifest_cannot_mix_authorities_or_hide_foreign_names": 7,
+          "test_declared_foreign_bytes_are_still_hash_checked": 2,
+          "test_restore_budget_counts_both_live_readers_and_exact_original_archive": 2,
+          "test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps": 1,
+          "test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent": 1,
+          "test_distinct_canonical_progress_schema_is_exact_and_bounded": 11,
+          "test_canonical_progress_mapping_preserves_choices_without_admitting_voice": 4
+        },
+        "declared_cases": 37,
+        "retained_cases": 0,
+        "added_cases": 37,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_legacy_playlist_backup.py": {
+        "counter": {
+          "test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup": 4,
+          "test_historical_queue_rejects_missing_or_changed_media": 4,
+          "test_queue_schema_limits_precede_item_construction": 1,
+          "test_queue_bad_passive_fields_never_become_device_or_cursor_authority": 6,
+          "test_queue_duplicate_json_fields_and_traversal_fail_before_path_use": 1,
+          "test_declared_large_input_allowance_is_conditional_on_exact_queue_references": 1,
+          "test_cancelled_queue_hash_never_acknowledges_or_rewrites_original": 1,
+          "test_standalone_pcm_verification_refuses_actual_close_boundary_rewrite": 1,
+          "test_standalone_pcm_rechecks_bytes_when_final_metadata_pin_is_unchanged": 1,
+          "test_standalone_pcm_second_content_pass_remains_cancellable": 1
+        },
+        "declared_cases": 21,
+        "retained_cases": 0,
+        "added_cases": 21,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_large_source_backup.py": {
+        "counter": {
+          "test_large_v6_real_restore_resume_keeps_exact_owned_source": 3,
+          "test_explicit_v6_with_no_pending_component_has_exact_empty_sidecar_layout": 1,
+          "test_default_backup_shapes_and_limits_are_not_widened": 1,
+          "test_large_request_requires_its_explicit_backup_profile_even_when_fixture_is_small": 1,
+          "test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract": 5,
+          "test_snapshot_cancellation_after_sqlite_progress_keeps_no_final_database": 1,
+          "test_snapshot_selected_byte_limit_never_publishes_partial_database": 1,
+          "test_owned_retained_link_recovery_finishes_only_its_proven_twin": 1,
+          "test_foreign_retained_alias_is_preserved_and_refused": 1,
+          "test_prepared_pdf_restores_exact_original_and_current_page_parser": 1,
+          "test_retained_recovery_streams_inventory_and_refuses_extra_stage_children": 1
+        },
+        "declared_cases": 17,
+        "retained_cases": 0,
+        "added_cases": 17,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_optional_backup_roots.py": {
+        "counter": {
+          "test_complete_backup_refuses_denied_optional_producer_lookup": 26,
+          "test_genuine_absent_and_empty_optional_roots_remain_valid_roundtrip": 1,
+          "test_a_root_disappearing_after_presence_cannot_be_silently_omitted": 1,
+          "test_non_directory_ancestor_is_an_error_not_absence": 1,
+          "test_windows_missing_descendant_mapping_does_not_hide_file_parent": 1,
+          "test_dangling_link_metadata_is_present_then_rejected_by_existing_regular_guard": 1,
+          "test_unregistered_local_engine_profile_is_still_never_collected": 1,
+          "test_failed_pending_publication_enumeration_never_marks_complete": 2
+        },
+        "declared_cases": 34,
+        "retained_cases": 0,
+        "added_cases": 34,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_recording_backup.py": {
+        "counter": {
+          "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+          "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+          "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+          "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+          "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+          "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+          "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1,
+          "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+          "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+          "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1
+        },
+        "declared_cases": 13,
+        "retained_cases": 0,
+        "added_cases": 13,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_media_conversion_backup.py": {
+        "counter": {
+          "test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost": 1,
+          "test_partial_snapshot_keeps_completed_output_and_only_encodes_pending_item": 1,
+          "test_complete_restore_and_rebackup_are_offline_and_preserve_exact_receipts": 1,
+          "test_snapshot_never_owns_or_copies_a_live_native_job_lock": 1,
+          "test_invalid_media_namespace_is_refused_before_backup_publication": 7,
+          "test_denied_optional_namespace_lookup_is_never_silently_omitted": 1,
+          "test_snapshot_ignores_only_unacknowledged_exact_staging_and_refuses_linked_stage": 1,
+          "test_stale_control_is_retained_as_data_and_cannot_cancel_a_new_restored_run": 1,
+          "test_snapshot_guard_matches_actual_project_lock_without_exporting_native_lock_bytes": 1,
+          "test_only_exact_current_native_lock_locations_are_excluded": 5
+        },
+        "declared_cases": 20,
+        "retained_cases": 0,
+        "added_cases": 20,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_legacy_state_portability.py": {
+        "counter": {
+          "test_invalid_legacy_names_are_refused_before_any_filesystem_read": 20,
+          "test_legacy_aliases_and_file_directory_conflicts_precede_destination_creation": 6,
+          "test_ordinary_unicode_and_exact_shared_ancestors_remain_valid": 1,
+          "test_actual_historical_unicode_copy_keeps_exact_original_and_streamed_bytes": 1,
+          "test_full_legacy_restore_dispatch_rejects_portability_before_missing_payload_or_publish": 4,
+          "test_historical_depth_preserves_legacy_recovery_without_relaxing_typed_state": 1,
+          "test_historical_depth_still_has_a_finite_portable_character_budget": 2,
+          "test_historical_manifest_keeps_unicode_siblings_and_exact_byte_budgets": 1,
+          "test_portable_historical_state_restores_and_rebacks_exact_inert_bytes": 1,
+          "test_invalid_historical_manifest_is_rejected_without_restore_publication": 1
+        },
+        "declared_cases": 38,
+        "retained_cases": 30,
+        "added_cases": 8,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_legacy_transcription_recovery.py": {
+        "counter": {
+          "test_live_canonical_sources_restore_only_as_inert_history_and_rebackup": 2,
+          "test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime": 1,
+          "test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion": 1,
+          "test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup": 4,
+          "test_authenticated_archive_cannot_forge_the_source_receipt_binding": 1,
+          "test_current_preparation_refuses_missing_runtime_before_publishing_new_job": 1,
+          "test_cancellation_during_original_materialization_removes_only_owned_stage": 1,
+          "test_late_stop_after_actual_prepare_returns_created_job_and_inert_link": 1,
+          "test_post_archive_move_sync_failure_retries_the_matching_durable_directory": 1,
+          "test_actual_other_process_canonical_lock_refuses_backup_without_copying": 1,
+          "test_transcription_extension_does_not_raise_other_historical_limits": 6,
+          "test_large_old_job_requires_an_explicit_current_size_subset_before_copy": 1,
+          "test_actual_prepare_commit_survives_a_following_definition_read_failure": 1,
+          "test_known_interrupted_archive_staging_never_hides_verified_jobs": 1,
+          "test_stale_running_label_is_retained_but_never_becomes_a_current_job": 1,
+          "test_opaque_archived_source_still_requires_its_inner_receipt_hash": 1,
+          "test_archived_asr_exception_does_not_admit_non_pcm_managed_audio": 1,
+          "test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope": 128,
+          "test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion": 2
+        },
+        "declared_cases": 156,
+        "retained_cases": 24,
+        "added_cases": 132,
+        "old_function_counter_preserved": true
+      },
+      "carr-library/tests/storage/test_scan_pages_backup.py": {
+        "counter": {
+          "test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor": 1,
+          "test_orphan_successor_from_interrupted_parent_link_is_backed_up_and_recovered": 1,
+          "test_backup_refuses_a_live_real_scan_page_lock": 1,
+          "test_complete_backup_refuses_missing_linked_successor": 1,
+          "test_declared_scan_summary_is_revalidated_against_hashed_batch_records": 1,
+          "test_cancelled_scan_backup_publishes_no_archive_and_preserves_plan": 1
+        },
+        "declared_cases": 6,
+        "retained_cases": 0,
+        "added_cases": 6,
+        "old_function_counter_preserved": true
+      }
+    },
+    "constant_resolution": "The optional-root matrix is the exact 13 literal ROOTS entries times the two declared exception classes. Counts are source declarations, not collected/executed results."
+  },
+  "limits": [
+    "This unreferenced component requires the exact composed dependencies, including the not-yet-finalized legacy queue adapter. It is not a standalone qualified application.",
+    "No local executor was available; no syntax, collection, native, backup roundtrip or performance result is claimed.",
+    "No external root, microphone, runtime, model or device is activated by passive backup verification.",
+    "No ref, PR, workflow, cancellation or release action was performed."
+  ]
+}

@@ -9,6 +9,7 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..reader.media_overlay import OverlaySession, ReadingBudget, prepare_overlay
 from ..reader.publication_state import PublicationPositions
+from ..security.admission import admit_new_operation, operation_context
 
 
 def choice_window(rows, index, size=200):
@@ -29,6 +30,9 @@ class MediaOverlayDialog:
             raise ValueError('A callable reader observer is required.')
         self.frame, self.library = frame, frame.library
         self.root = checked_directory(self.library.root)
+        root_info = self.root.stat()
+        self.root_identity = (root_info.st_dev, root_info.st_ino)
+        self.trust_controller = getattr(self.library, 'trust_controller', None)
         self.on_ready = on_ready
         self.guard()
         import wx
@@ -71,7 +75,11 @@ class MediaOverlayDialog:
             raise
 
     def guard(self):
-        if self.frame.library is not self.library or getattr(self.frame, '_closing', False):
+        current = checked_directory(self.library.root).stat()
+        if (self.frame.library is not self.library or getattr(self.frame, '_closing', False)
+                or checked_directory(self.library.root) != self.root
+                or (current.st_dev, current.st_ino) != self.root_identity
+                or getattr(self.library, 'trust_controller', None) is not self.trust_controller):
             raise ValueError('The library changed or is closing. Open recorded reading again.')
 
     def _build(self):
@@ -192,7 +200,15 @@ class MediaOverlayDialog:
     def _work(self, action, done, *, dispose=None, control=False, failed=None):
         if self.closed or self.future is not None:
             return False
-        future = self.executor.submit(action)
+        def authorized():
+            if control:
+                # Native cleanup remains available after the data window closes.
+                return action()
+            with operation_context(self.trust_controller):
+                self.guard()
+                admit_new_operation(self.trust_controller, 'data.read')
+                return action()
+        future = self.executor.submit(authorized)
         self.future = future
         self._enable()
 

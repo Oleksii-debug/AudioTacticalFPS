@@ -1,4 +1,20 @@
-# Universal Research Library
+# Resonance — run and install
+
+For current menus, shortcuts and installation choices, start with
+[START_UK.txt](START_UK.txt). The [current requirement/evidence matrix](V3_RELEASE_READINESS.md)
+separates the integrated development build from model, human-accessibility and
+distribution qualification.
+
+If your supplied artifact is `Resonance-Setup-….exe`, run that standard
+installer, follow its named native controls and subsequently launch the Start
+menu entry. Save open work and close the previous application before an ordinary
+manual update. User libraries remain separate from program generations. The
+[standard-update contract](STANDARD_SIGNED_UPDATES.md) describes explicit
+maintenance, managed activation, recovery and their exact qualification limits.
+
+The archive instructions below are the supported compatibility installation
+path for an artifact supplied with `Install.cmd`; they are not instructions to
+unpack or run an Inno setup as an archive.
 
 An offline desktop research library with separate workspaces, books and
 collections, literal and thematic search, source context, saved evidence, notes,
@@ -11,7 +27,7 @@ The prepared Windows bundle is for your private installation. Its Microsoft
 runtime terms are included; publishing or redistributing that binary package
 requires the applicable Microsoft redistribution grant.
 
-## Windows offline package
+## Windows offline archive package
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
@@ -53,23 +69,31 @@ library data and backup/restore destinations inside that folder, including paths
 that resolve there through an alias or junction. Existing saved library locations
 use the same check. Choose a separate location for your research and backups.
 
+### Prepare local audio separately
+
+The package also includes `SetupLocalAudio.cmd`. Open it to read the exact
+FFmpeg archive version, download address, size, checksum and proposed local
+destination. This first step only shows a plan. Obtain that archive separately,
+then run the command with your chosen archive and library location:
+
+```console
+SetupLocalAudio.cmd --archive "C:\Downloads\ffmpeg-pinned.zip" --destination "C:\LocalRuntimes\audio-new" --library-root "C:\Research\Library" --interactive
+```
+
+Read the plan and type `YES` to prepare and verify the runtime. Choose a new
+folder outside the application and your library. Preparation checks the archive,
+the extracted files and the actual Windows executables. After success, select
+the printed FFmpeg and FFprobe paths in the library's engine settings. This
+command does not change those settings automatically. Keep research data in its
+existing location. See [local audio preparation](LOCAL_AUDIO_SETUP.md) in the
+source documentation for the non-interactive command and evidence boundaries.
+
 To uninstall, close the application and check your selected library, backup and
 export locations first. Earlier builds may have allowed research or backups
 inside the extracted program folder. Copy any such personal files to a separate
 location and verify the copy before deleting that program folder. Never delete
 a folder containing your only research copy. The application does not silently
 move existing data. The installer refuses to replace an existing environment.
-
-## Optional local audio setup
-
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
 ## Installation from a source checkout
 
@@ -211,12 +235,9 @@ be restored into a new folder and upgraded on opening.
 
 Choose **Library, Back up all libraries** to save all libraries, including archived ones,
 their registered originals, immutable source revisions, research evidence,
-notes, topics, tags, saved queries and academic references. Current typed backups
-include saved page bookmarks and resume positions, managed reading/audio state
-and retained pending-import recovery. Normal populated libraries use format 5;
-the explicitly selected large-source profile uses format 6. Simpler libraries
-may retain an earlier supported shape. If a component is absent, its exact
-manifest declares that absence; restore does not invent missing work.
+notes, topics, tags, saved queries and academic references. Backup format 3 also
+includes the existing page bookmarks and resume positions in `reading-state.json`.
+If no reading state has been saved, the manifest records its absence explicitly.
 
 The database and reading state are captured under the same library writer lock.
 Each included file is bound by size and SHA256, and saved reading places are
@@ -233,15 +254,10 @@ does not overwrite or merge an existing library. Formats 1 and 2 remain
 compatible but do not contain reading state. Their separately exported reading
 bookmarks can be imported after restoring the matching library.
 
-The typed producers also preserve managed Audio Studio projects and queues,
-reading copies, supported settings, assistant jobs/templates, translation and
-transcription recovery, and retained import journals. Restore validates each
-schema, exact bytes and source references before publishing a new destination.
-Historical state stays inert until explicitly reviewed. Machine-local engine
-installations, model weights, vault credentials and arbitrary neighboring files
-remain separate. See [complete backups](COMPLETE_BACKUP.md) for exact supported
-layouts and [legacy queue migration](LEGACY_PLAYBACK_QUEUE_MIGRATION.md) for
-explicit import into the current player.
+This format includes only its documented database, original files and reading
+sidecar. It does not collect arbitrary settings, API credentials, audio projects,
+generated audio, model files or pending import journals. Those V3 recovery
+components require their own implemented and validated formats.
 
 ## Review the source catalog
 
@@ -447,7 +463,7 @@ x64 and CPython 3.11. A native Windows test is still required before release.
 ```console
 python -m build
 python -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.11 --implementation cp --abi cp311 --require-hashes -r packaging/windows-cp311.lock -d wheelhouse
-python packaging/build_windows_bundle.py --wheel dist/universal_research_library-0.2.0.dev3-py3-none-any.whl --wheelhouse wheelhouse --lock packaging/windows-cp311.lock --output dist/windows-offline
+python packaging/build_windows_bundle.py --wheel dist/universal_research_library-0.2.0.dev2-py3-none-any.whl --wheelhouse wheelhouse --lock packaging/windows-cp311.lock --output dist/windows-offline
 ```
 
 For the complete package add `--python-archive path-to-pinned-python.tar.gz`.

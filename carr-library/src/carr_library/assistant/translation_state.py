@@ -9,18 +9,18 @@ from datetime import datetime
 from hashlib import sha256
 import os
 from pathlib import Path, PureWindowsPath
-from ..backup_files import optional_present
 import re
 
+from ..backup_files import optional_present
 from .models import canonical, local_path, text
 from .state import (atomic_json, now, read_bytes, read_json, regular,
                     snapshot_job_guard, state_write_guard, _job_guard)
 from .validation import decode_state_json
 from ..ingest.writer_guard import exclusive_writer
 from ..providers import (GoogleTranslationRequest, JobApproval, ProviderProfile,
-                         GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS,
-                         LOCAL_TRANSLATION_PROVIDER, decode_translation_response,
-                         google_v3_parent, translation_request)
+                         GOOGLE_TRANSLATION_ENDPOINT, decode_translation_response,
+                         TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER, google_v3_parent, translation_request,
+                         translation_receipt_sha256)
 
 DIRECTORY = 'state/translation'
 MAX_JOBS = 1000
@@ -33,15 +33,18 @@ MAX_OUTPUT_CHARACTERS = 8_000_000
 SCHEMA = 'carr-translation-job/1'
 CACHE_SCHEMA = 'carr-translation-languages/1'
 ADVANCED_SCHEMA = 'carr-translation-job/2'
+LOCAL_SCHEMA = 'carr-translation-local-job/1'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
-LOCAL_SCHEMA = 'carr-translation-job/4'
+STRUCTURED_LOCAL_SCHEMA = 'carr-translation-job/4'
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
 _CACHE = re.compile(r'languages-([a-zA-Z0-9_-]{1,100})\.json')
+_SCOPE = re.compile(r'scope-([0-9a-f]{32})\.json')
+MAX_SCOPES = 100
 _TRANSIENT = re.compile(
     r'(?:\.state\.lock|[0-9a-f]{32}\.lock|'
-    r'\.(?:[0-9a-f]{32}|languages-[a-zA-Z0-9_-]{1,100})\.json\.[0-9a-f]{32}\.tmp)')
+    r'\.(?:[0-9a-f]{32}|scope-[0-9a-f]{32}|languages-[a-zA-Z0-9_-]{1,100})\.json\.[0-9a-f]{32}\.tmp)')
 _HEX = re.compile(r'[0-9a-f]{64}')
 _LANGUAGE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}')
 _ADVANCED_LANGUAGE = re.compile(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}')
@@ -131,8 +134,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') == LOCAL_SCHEMA
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA)
+    local = value.get('schema') in (LOCAL_SCHEMA, STRUCTURED_LOCAL_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, STRUCTURED_LOCAL_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -141,7 +144,8 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA)
+    if (set(value) != keys or value['schema'] not in (
+            SCHEMA, ADVANCED_SCHEMA, LOCAL_SCHEMA, STRUCTURED_SCHEMA, STRUCTURED_LOCAL_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -174,7 +178,7 @@ def validate_translation_job(value, *, identity=None):
         raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
-        raise ValueError('Basic v2 does not support an Advanced glossary.')
+        raise ValueError('Only Advanced v3 supports a translation glossary.')
     requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
                 for part, remote in zip(parts, mask) if remote]
     approval = approval_from_dict(value['approval'])
@@ -182,7 +186,7 @@ def validate_translation_job(value, *, identity=None):
             or approval.request_hashes != tuple(request.fingerprint(profile) for request in requests)
             or approval.max_calls != len(requests) or approval.currency != 'USD'
             or approval.mode != ('LOCAL_ONLY' if local else 'APPROVED_REMOTE')
-            or approval.allow_loopback is not local or local and approval.budget_micros != 0):
+            or approval.allow_loopback is not local or (local and approval.budget_micros != 0)):
         raise ValueError('Translation approval does not match the exact profile, source, languages and call count.')
     if (type(value['allocations']) is not list
             or any(item is not None and type(item) is not int for item in value['allocations'])
@@ -197,7 +201,9 @@ def validate_translation_job(value, *, identity=None):
     if advanced:
         receipt_keys.update(('reported_model', 'glossary'))
     for index, row in enumerate(receipts):
-        if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
+        if (type(row) is not dict
+                or set(row) not in (receipt_keys, receipt_keys | {'decoded_translation_sha256'})
+                or type(row['index']) is not int or row['index'] != index):
             raise ValueError('Invalid translation receipt order.')
         translated = text(row['text'], 'accepted translation text', maximum=200000, empty=True)
         if (row['source_sha256'] != text_hash(parts[index])
@@ -217,14 +223,22 @@ def validate_translation_job(value, *, identity=None):
             if row['detected_source'] is not None and (
                     not isinstance(row['detected_source'], str) or not language_pattern.fullmatch(row['detected_source'])):
                 raise ValueError('Invalid detected source language.')
+            if local and ((value['source_language'] == 'auto') != (row['detected_source'] is not None)):
+                raise ValueError('The local receipt must match the explicitly selected detection mode.')
+            if 'decoded_translation_sha256' in row:
+                _hash(row['decoded_translation_sha256'])
+                if row['decoded_translation_sha256'] != translation_receipt_sha256(
+                        translated, row['detected_source']):
+                    raise ValueError('An accepted decoded translation failed its content check.')
             if advanced and (row['reported_model'] != google_v3_parent(profile.endpoint) + '/models/' + profile.model
                              or row['glossary'] != glossary):
                 raise ValueError('The saved Advanced v3 result does not match its selected model and glossary.')
-        elif (translated != parts[index] or any(row[key] is not None for key in (
-                'detected_source', 'operation_id', 'request_hash', 'response_sha256'))):
+        elif (translated != parts[index] or 'decoded_translation_sha256' in row
+              or any(row[key] is not None for key in (
+                  'detected_source', 'operation_id', 'request_hash', 'response_sha256'))):
             raise ValueError('Whitespace and literal structure must be preserved without a provider request.')
         elif advanced and (row['reported_model'] is not None or row['glossary'] is not None):
-            raise ValueError('Whitespace cannot claim an Advanced v3 provider result.')
+            raise ValueError('Literal structure cannot claim an Advanced v3 provider result.')
     pending = value['pending']
     if pending is not None:
         if (type(pending) is not dict or set(pending) != {'index', 'operation_id'}
@@ -259,7 +273,7 @@ def validate_language_cache(value, *, profile_id=None):
         _hash(value[field])
     if local:
         from .translation_local import validate_languages
-        # Shape validation does not discover or start a historical endpoint.
+        # Validate an inert historical declaration without contacting its origin.
         ProviderProfile(value['profile_id'], 'Historical local language inventory',
             LOCAL_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
         parsed = validate_languages(value['languages'])
@@ -288,19 +302,28 @@ def is_state_path(relative):
     if not isinstance(relative, str) or not relative.startswith(DIRECTORY + '/'):
         return False
     name = relative[len(DIRECTORY) + 1:]
-    return bool(_JOB.fullmatch(name) or _CACHE.fullmatch(name))
+    return bool(_JOB.fullmatch(name) or _CACHE.fullmatch(name) or _SCOPE.fullmatch(name))
 
 
 def state_limit(relative):
     if not is_state_path(relative):
         raise ValueError('Unsupported translation backup sidecar.')
-    return MAX_CACHE_BYTES if _CACHE.fullmatch(relative.rsplit('/', 1)[-1]) else MAX_JOB_BYTES
+    name = relative.rsplit('/', 1)[-1]
+    if _SCOPE.fullmatch(name):
+        from .translation_scope_state import MAX_SCOPE_BYTES
+        return MAX_SCOPE_BYTES
+    return MAX_CACHE_BYTES if _CACHE.fullmatch(name) else MAX_JOB_BYTES
 
 
 def validate_state_document(name, raw):
     if not isinstance(raw, bytes):
         raise ValueError('Translation checkpoint bytes are required.')
-    job, cache = _JOB.fullmatch(name), _CACHE.fullmatch(name)
+    job, cache, scope = _JOB.fullmatch(name), _CACHE.fullmatch(name), _SCOPE.fullmatch(name)
+    if scope:
+        from .translation_scope_state import MAX_SCOPE_BYTES, validate_scope_plan
+        if not 0 < len(raw) <= MAX_SCOPE_BYTES:
+            raise ValueError('Invalid scoped translation checkpoint size.')
+        return validate_scope_plan(decode_state_json(raw), identity=scope[1])
     if not (job or cache) or not 0 < len(raw) <= (MAX_JOB_BYTES if job else MAX_CACHE_BYTES):
         raise ValueError('Invalid translation checkpoint filename or size.')
     value = decode_state_json(raw)
@@ -319,12 +342,12 @@ def state_paths(root, *, cancelled=lambda: False):
         local_path(folder)
         if not folder.is_dir():
             raise ValueError('Translation state needs ordinary local directories.')
-    paths, jobs, caches, size = [], 0, 0, 0
+    paths, jobs, caches, scopes, size = [], 0, 0, 0, 0
     with os.scandir(folder) as entries:
         for count, entry in enumerate(entries, 1):
             if cancelled():
                 raise InterruptedError('Translation snapshot cancelled.')
-            if count > (MAX_JOBS + MAX_CACHES) * 4 + 16:
+            if count > (MAX_JOBS + MAX_CACHES + MAX_SCOPES) * 4 + 16:
                 raise ValueError('Translation checkpoint directory exceeds its entry budget.')
             path = Path(entry.path)
             info = regular(path)
@@ -335,8 +358,9 @@ def state_paths(root, *, cancelled=lambda: False):
                 raise ValueError('Unexpected or oversized translation checkpoint.')
             jobs += bool(_JOB.fullmatch(entry.name))
             caches += bool(_CACHE.fullmatch(entry.name))
+            scopes += bool(_SCOPE.fullmatch(entry.name))
             size += info.st_size
-            if jobs > MAX_JOBS or caches > MAX_CACHES or size > MAX_SNAPSHOT_BYTES:
+            if jobs > MAX_JOBS or caches > MAX_CACHES or scopes > MAX_SCOPES or size > MAX_SNAPSHOT_BYTES:
                 raise ValueError('Translation checkpoints exceed their snapshot budget.')
             paths.append(path)
     return tuple(sorted(paths))
@@ -353,19 +377,32 @@ def snapshot_guard(root):
     with state_write_guard(directory), ExitStack() as stack:
         paths = state_paths(root)
         for path in paths:
-            if _JOB.fullmatch(path.name):
-                stack.enter_context(snapshot_job_guard(directory, path.stem))
+            match = _JOB.fullmatch(path.name) or _SCOPE.fullmatch(path.name)
+            if match:
+                stack.enter_context(snapshot_job_guard(directory, match[1]))
         yield
 
 
 def validate_state_tree(db, root, *, cancelled=lambda: False):
-    """Validate plain selected text and exact historical structured lineage."""
+    """Selected/scoped snapshots grant no database quotation or remote authority."""
     from .translation_structure import validate_historical_sources
+    scopes = []
     for path in state_paths(root, cancelled=cancelled):
         relative = path.relative_to(root).as_posix()
         value = validate_state_document(path.name, read_bytes(path, maximum=state_limit(relative)))
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, STRUCTURED_LOCAL_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
+        if _SCOPE.fullmatch(path.name):
+            scopes.append(value)
+    if scopes:
+        from .translation_scope_state import validate_scope_links
+        def load_child(identity):
+            path = Path(root) / DIRECTORY / (identity + '.json')
+            return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
+        for value in scopes:
+            if cancelled():
+                raise InterruptedError('Translation snapshot cancelled.')
+            validate_scope_links(value, load_child)
 
 
 class TranslationStore:
@@ -385,7 +422,7 @@ class TranslationStore:
 
     def cache_path(self, profile):
         if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
-            raise ValueError('Choose a Google Basic v2 or Advanced v3 translation profile.')
+            raise ValueError('Choose an installed translation adapter and an explicit translation profile.')
         return self.directory / ('languages-' + profile.id + '.json')
 
     def load(self, identity):
@@ -415,7 +452,8 @@ class TranslationStore:
                 raise ValueError('Translation checkpoints exceed their snapshot budget.')
             jobs = sum(bool(_JOB.fullmatch(item.name)) for item in new_inventory) + bool(_JOB.fullmatch(path.name))
             caches = sum(bool(_CACHE.fullmatch(item.name)) for item in new_inventory) + bool(_CACHE.fullmatch(path.name))
-            if jobs > MAX_JOBS or caches > MAX_CACHES:
+            scopes = sum(bool(_SCOPE.fullmatch(item.name)) for item in new_inventory) + bool(_SCOPE.fullmatch(path.name))
+            if jobs > MAX_JOBS or caches > MAX_CACHES or scopes > MAX_SCOPES:
                 raise ValueError('Too many saved translation checkpoints.')
             atomic_json(path, value)
 

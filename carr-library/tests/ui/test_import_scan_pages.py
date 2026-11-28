@@ -42,12 +42,13 @@ def center(tmp_path):
     view.recursive = Control(True)
     view.ocr_config = Config()
     view.scan_files, view.scan_timeout = Control(2), Control(60)
+    view.scan_entries = Control(20000)
     view.batches, view.rows = Control(), Control()
     view.details, view.status = Control(), Control()
     view.cancel, view.continue_folder = Control(), Control()
     view.cancel.Disable()
     view.continue_folder.Disable()
-    view.mutable = [view.collection, view.recursive, view.scan_files, view.scan_timeout,
+    view.mutable = [view.collection, view.recursive, view.scan_files, view.scan_timeout, view.scan_entries,
                     view.batches, view.continue_folder]
     view.jobs = []
     view.frame = SimpleNamespace(library=app, working=False, cancel_event=Event(), book=None)
@@ -78,6 +79,7 @@ def first_page(view):
 
 
 def test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker(center):
+    center.library.plan_import_batch_page = Mock(wraps=center.library.plan_import_batch_page)
     center.plan((center.selected_root,), paged=True)
     assert center.busy and center.frame.working
     assert not (center.library.root / 'import-batches').exists()
@@ -86,11 +88,13 @@ def test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker(
     center.scan_timeout.SetValue(120)
     center.recursive.SetValue(False)
     result = settle(center)
-    assert result['scan']['file_budget'] == 2 and result['scan']['timeout'] == 60
+    _, options = center.library.plan_import_batch_page.call_args
+    assert options['file_budget'] == 2 and options['timeout'] == 60
+    assert options['entry_budget'] == 20000
     assert result['recursive'] is True and result['total'] == 2
     assert center.batch['batch_id'] == result['batch_id']
     assert center.continue_folder.enabled and not center.busy
-    assert 'More entries may remain' in center.status.GetValue()
+    assert 'More selected sources remain' in center.status.GetValue()
 
 
 def test_continue_uses_captured_page_and_preserves_predecessor_while_opening_successor(center):
@@ -98,14 +102,14 @@ def test_continue_uses_captured_page_and_preserves_predecessor_while_opening_suc
     center.continue_scan()
     assert center.busy and not center.continue_folder.enabled
     child = settle(center)
-    assert child['scan']['previous_batch'] == first['batch_id']
+    assert child['scan']['previous_batch_id'] == first['batch_id']
     assert center.batch['batch_id'] == child['batch_id']
     saved = center.library.import_batch(center.workspace, first['batch_id'])
-    assert saved['scan']['next_batch'] == child['batch_id']
+    assert saved['scan']['next_batch_id'] == child['batch_id']
     assert saved['rows'] == first['rows']
     center.continue_scan()
     final = settle(center)
-    assert final['total'] == 1 and final['scan']['next_cursor'] is None
+    assert final['total'] == 1 and final['scan']['cursor'] is None
     assert not center.continue_folder.enabled
     assert 'scan complete' in center.status.GetValue()
 

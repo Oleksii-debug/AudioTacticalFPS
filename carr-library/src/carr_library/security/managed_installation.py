@@ -20,7 +20,7 @@ from .. import managed_installation as protocol
 from ._files import (TrustError, atomic_write, component, directory, file_info, json_bytes,
                      json_value, locked, read_bytes, sync_directory)
 from .anchors import Anchor
-from .installation import UpdateTransaction, WindowsBundleAdapter, unpack
+from .installation import UpdateTransaction, WindowsBundleAdapter, _verify_release_payload, unpack
 from .updates import Release, require_verified_package, _cancel
 from .windows_registration import WindowsRegistration, validate_snapshot
 
@@ -61,7 +61,7 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
               'release_status', 'authenticode_verified', 'windows_installation_verified',
               'nvda_verified', 'setup_sha256', 'setup_bytes', 'toolchain', 'managed_upgrade_protocol'}
     helpers = {'maintenance.py', 'installation_lease.py', 'bundle_verifier.py',
-               'windows_job.py', 'cleanup.py', 'capture_types.py', 'managed_installation.py'}
+               'windows_process.py', 'windows_job.py', 'cleanup.py', 'managed_installation.py'}
     if (type(value) is not dict or set(value) != fields
             or type(value['schema']) is not int or value['schema'] != 1
             or value['status'] != 'BUILT_NOT_INSTALLED'
@@ -209,9 +209,31 @@ class WindowsManagedSetupAdapter:
             raise TrustError('The authenticated standard setup did not complete.')
         _cancel(cancelled)
 
+    def _health_application(self, program, release, expected_manifest):
+        # App-slot authority was checked by health(); this read-only payload
+        # verifier grants no portable replacement or activation permission.
+        raw = _verify_release_payload(program, release, self.bundle.verify_bundle)
+        if _sha(raw) != expected_manifest:
+            raise TrustError('The managed application manifest changed before its health check.')
+        python = program / '.venv' / 'Scripts' / 'python.exe'
+        file_info(python)
+        file_info(program / '.venv' / '.installation-complete')
+        for arguments in (
+                ['-m', 'carr_library.native_checks', '--bundle-root', str(program)],
+                ['-m', 'carr_library', '--self-test'],
+                ['-c', "from importlib.metadata import version; import sys; sys.exit(version('universal-research-library') != sys.argv[1])",
+                 release.version]):
+            if self.bundle._run_owned([python, '-I', '-B', '-X', 'utf8', *arguments],
+                    root=program, timeout=min(180, self.timeout)):
+                return False
+        return True
+
     def health(self, root, stage, release):
         self.health_failure = None
+        root = directory(root)
         receipt = setup_receipt(stage, release)
+        marker_before = self.maintenance.marker(root)
+        registration_before = self.registration.snapshot(root)
         owned = self.maintenance.owned(root, receipt['bundle_manifest_sha256'],
                                        receipt['setup_sha256'], allow_updating=True)
         if self.maintenance.inventory(root / 'app') != (owned['files'], owned['directories']):
@@ -225,9 +247,15 @@ class WindowsManagedSetupAdapter:
         if not self.registration.health(root, release):
             self.health_failure = getattr(self.registration, 'health_failure', None) or 'registration'
             return False
-        if not self.bundle.health(root / 'app', release):
+        if not self._health_application(root / 'app', release, receipt['bundle_manifest_sha256']):
             self.health_failure = 'installed-application-checks'
             return False
+        if (self.maintenance.marker(root) != marker_before
+                or self.maintenance.owned(root, receipt['bundle_manifest_sha256'],
+                    receipt['setup_sha256'], allow_updating=True) != owned
+                or self.maintenance.inventory(root / 'app') != (owned['files'], owned['directories'])
+                or self.registration.snapshot(root) != registration_before):
+            raise TrustError('The managed installation changed during its health check.')
         return True
 
     def restore(self, root, proof_file, proof_sha256, wrapper_sha256, owner):
@@ -359,7 +387,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
     def apply(self, package, *, cancelled=lambda: False):
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
-        require_verified_package(package)
+        require_verified_package(package, policy=self.policy)
         release = package.release
         if (release.product, release.channel, release.data_schema) != (
                 self.policy.product, self.policy.channel, self.policy.data_schema):

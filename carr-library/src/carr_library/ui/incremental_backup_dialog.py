@@ -6,7 +6,7 @@ object and root remain authoritative across queued work and late callbacks.
 from datetime import datetime
 from pathlib import Path
 
-from .. import incremental_backup as repository
+from .. import backup_repository as repository
 
 ACTIONS = (
     ('init', 'Initialize a new local repository'),
@@ -16,7 +16,7 @@ ACTIONS = (
     ('materialize', 'Export a snapshot as an ordinary full backup'),
     ('restore', 'Restore a snapshot to a new library folder'),
 )
-COMMAND_ID = 'library.incremental_backup'
+COMMAND_ID = 'library.incremental_snapshots'
 
 
 def _directory(frame, title):
@@ -203,14 +203,8 @@ def show_incremental_backup(frame, event=None):
 
 
 def install_incremental_backup(frame):
-    import wx
-    from .command_registry import CommandSpec
-    from .keyboard_settings import register_menu_command
-    index = frame.menu_bar.FindMenu('Library')
-    if index == wx.NOT_FOUND:
-        raise ValueError('The Library menu is required for incremental backups.')
-    menu = frame.menu_bar.GetMenu(index)
-    item = menu.Append(wx.ID_ANY, 'Incremental backup repository...')
-    frame.Bind(wx.EVT_MENU, lambda event: show_incremental_backup(frame, event), item)
-    register_menu_command(frame, CommandSpec(COMMAND_ID, 'Incremental backup repository', 'main', ''), item)
-    return item
+    """Compatibility installer: reuse the one current snapshots command."""
+    action = getattr(frame, 'incremental_snapshots', None)
+    if not callable(action):
+        raise RuntimeError('The current desktop snapshots action must own this entry.')
+    return action

@@ -111,6 +111,53 @@ def test_actual_partial_import_restores_original_and_resumes_same_job(app, tmp_p
     assert restored.resume_import(workspace, request['request_id'])['id'] == final['id']
 
 
+def test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt(app, tmp_path):
+    from carr_library.ingest.worker import run_request, _store
+
+    workspace = app.create_workspace('Committed child')
+    source = _source(tmp_path)
+    result = run_request(app.root, workspace, source, _metadata(), Config())
+    assert result['state'] == 'complete'
+    request = load_request(app.root, result['request_id'])
+    assert request['publication_candidate']['revision'] == result['id']
+    request['state'] = 'running'
+    request.pop('result')
+    _store(app.root, result['request_id'], request)
+    backup, metadata = _snapshot(app, tmp_path)
+    source.unlink()
+    restored, _ = _restore(backup, metadata, tmp_path)
+    rebound = load_request(restored.root, result['request_id'])
+    assert 'attempt' not in rebound and 'publication_candidate' not in rebound
+    assert rebound['state'] == 'running'
+    completed = restored.resume_import(workspace, result['request_id'])
+    assert completed['state'] == 'complete' and completed['id'] == result['id']
+    with restored.read(workspace) as db:
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
+        assert db.execute('SELECT count(*) FROM page').fetchone()[0] == 3
+
+
+@pytest.mark.parametrize('field', ('attempt', 'revision', 'sha256', 'completed', 'manifest'))
+def test_malformed_publication_candidate_cannot_enter_backup(app, tmp_path, field):
+    from carr_library.ingest.worker import run_request, _store
+
+    workspace = app.create_workspace('Candidate validation')
+    source = _source(tmp_path)
+    result = run_request(app.root, workspace, source, _metadata(), Config())
+    assert result['state'] == 'complete'
+    request = load_request(app.root, result['request_id'])
+    if field == 'manifest':
+        request['publication_candidate'][field]['sha256'] = '0' * 64
+    elif field == 'completed':
+        request['publication_candidate'][field] = True
+    elif field == 'attempt':
+        request['publication_candidate'][field] = uuid4().hex
+    else:
+        request['publication_candidate'][field] = 'not-a-hash'
+    _store(app.root, result['request_id'], request)
+    with pytest.raises(ValueError, match='publication candidate|foreign source'):
+        _snapshot(app, tmp_path)
+
+
 def test_planned_batch_without_requests_captures_external_bytes_and_duplicates(app, tmp_path):
     workspace = app.create_workspace('Planned library')
     first = _source(tmp_path, 'a.txt', 'First retained planned source.')
@@ -316,51 +363,6 @@ def test_journal_online_backup_includes_committed_wal(app, tmp_path):
         assert journal.execute('SELECT error FROM job').fetchone()[0] == 'committed_wal_evidence'
 
 
-def test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt(app, tmp_path):
-    from carr_library.ingest.worker import run_request, _store
-
-    workspace = app.create_workspace('Committed child')
-    source = _source(tmp_path)
-    result = run_request(app.root, workspace, source, _metadata(), Config())
-    assert result['state'] == 'complete'
-    request = load_request(app.root, result['request_id'])
-    assert request['publication_candidate']['revision'] == result['id']
-    request['state'] = 'running'
-    request.pop('result')
-    _store(app.root, result['request_id'], request)
-    backup, metadata = _snapshot(app, tmp_path)
-    source.unlink()
-    restored, _ = _restore(backup, metadata, tmp_path)
-    rebound = load_request(restored.root, result['request_id'])
-    assert 'attempt' not in rebound and 'publication_candidate' not in rebound
-    assert rebound['state'] == 'running'
-    completed = restored.resume_import(workspace, result['request_id'])
-    assert completed['state'] == 'complete' and completed['id'] == result['id']
-    with restored.read(workspace) as db:
-        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
-        assert db.execute('SELECT count(*) FROM page').fetchone()[0] == 3
-
-
-@pytest.mark.parametrize('field', ('attempt', 'revision', 'sha256', 'completed', 'manifest'))
-def test_malformed_publication_candidate_cannot_enter_backup(app, tmp_path, field):
-    from carr_library.ingest.worker import run_request, _store
-
-    workspace = app.create_workspace('Candidate validation')
-    source = _source(tmp_path)
-    result = run_request(app.root, workspace, source, _metadata(), Config())
-    assert result['state'] == 'complete'
-    request = load_request(app.root, result['request_id'])
-    if field == 'manifest':
-        request['publication_candidate'][field]['sha256'] = '0' * 64
-    elif field == 'completed':
-        request['publication_candidate'][field] = True
-    elif field == 'attempt':
-        request['publication_candidate'][field] = uuid4().hex
-    else:
-        request['publication_candidate'][field] = 'not-a-hash'
-    _store(app.root, result['request_id'], request)
-    with pytest.raises(ValueError, match='publication candidate|foreign source'):
-        _snapshot(app, tmp_path)
 
 
 @pytest.mark.parametrize('change', ['source', 'result', 'missing-source'])

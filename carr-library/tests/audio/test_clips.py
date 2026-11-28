@@ -355,3 +355,41 @@ def test_opening_a_saved_project_clears_the_session_clipboard(tmp_path):
     assert controller._clip_clipboard is not None
     controller.open(project)
     assert controller._clip_clipboard is None
+
+
+@pytest.mark.parametrize('available', [None, 0, -1, True, float('nan')],
+                         ids=['unmeasured', 'empty', 'negative', 'boolean', 'nonfinite'])
+def test_clip_resource_admission_requires_positive_measured_source_duration(tmp_path, available):
+    from carr_library.operations import ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import production_request
+    plan = parse_script('[clip source.wav id=c1 trim_start=.1 duration=.2]')
+    measured = {} if available is None else {'source.wav': available}
+    with pytest.raises(ResourceUnavailable, match='Measure'):
+        production_request(plan, tmp_path, ResourceLimits(), sound_seconds=measured)
+
+
+def test_clip_resource_admission_rejects_trim_outside_measured_source(tmp_path):
+    from carr_library.operations import ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import production_request
+    plan = parse_script('[clip source.wav id=c1 trim_start=2 duration=.2]')
+    with pytest.raises(ResourceUnavailable, match='selection'):
+        production_request(plan, tmp_path, ResourceLimits(), sound_seconds={'source.wav': 1})
+
+
+def test_clip_resource_admission_reserves_tail_stems_and_master_intermediates(tmp_path):
+    from carr_library.operations import ResourceLimits
+    from carr_library.operations.admission import production_request
+    script = ('[output sample_rate=8000 stems=false]\n'
+              '[clip source.wav id=c1 start=2 duration=.2 track=microphone]\n'
+              '[clip source.wav id=c2 start=1 duration=.2 track=ambience]')
+    plan = parse_script(script)
+    def reservation(value):
+        return production_request(value, tmp_path, ResourceLimits(), sound_seconds={'source.wav': 1})
+    base = reservation(plan)
+    longer = reservation(parse_script(script + '\n[duration 4]'))
+    stems = reservation(replace(plan, export_stems=True))
+    mastered = reservation(parse_script('[master mix=.5]\n[master-effect gain gain_db=-6]\n' + script))
+    assert longer.disk_bytes > base.disk_bytes
+    assert stems.disk_bytes > base.disk_bytes
+    assert mastered.disk_bytes > base.disk_bytes
+    assert base.disk_path == longer.disk_path == stems.disk_path == mastered.disk_path == tmp_path

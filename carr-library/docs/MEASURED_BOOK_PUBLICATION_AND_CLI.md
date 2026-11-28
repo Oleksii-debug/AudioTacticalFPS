@@ -1,5 +1,7 @@
 # Measured book parts and headless book batches
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 This extends the existing BookAudioService, BookBatchService and
 PublicationService. It does not introduce another voice runtime, audio
 renderer, job store, player or backup format.

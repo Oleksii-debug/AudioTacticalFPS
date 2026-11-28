@@ -1,0 +1,113 @@
+{
+  "schema": "carr.translation-current-owner-composition.v1",
+  "status": "SOURCE_DRAFT_NOT_EXECUTED",
+  "base": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "schemas": {
+    "plain": "carr-translation-job/1",
+    "advanced": "carr-translation-job/2",
+    "plain_local": "carr-translation-local-job/1",
+    "structured": "carr-translation-job/3",
+    "structured_local": "carr-translation-job/4"
+  },
+  "decisions": [
+    "Keep existing providers.py, runtime_settings.py, ui/api_connections.py, ui/engine_settings.py and all current translation-scope owners. Preserve recursive credential leakage guards and independent decoded response ledger binding.",
+    "Add exact bounded document/chapter/range and Markdown structure capture through the shared retained-source owner; never infer schema identity from overlapping shapes.",
+    "Retain plain-local default, old scope files/locks/count limits and all current original receipt validators. New structured local selection is explicit.",
+    "Preserve current paid/uncertain request reconciliation, original source path authority and completed derivative inspection. Validate current retained sources before commit and before each new request.",
+    "Use old source-whitespace reconstruction for ordinary exports and for structured section chunk joins without rewriting accepted provider receipts.",
+    "Keep existing CLI workspace/scoped and plain-input routes. Add --selection, --structured, --markdown and explicit --part. Keep stderr failure contract; successful JSON is ASCII-safe. A committed queue ID survives subsequent inspection failure.",
+    "Keep current UI local zero-cost rules and 8-field plain selection identity. Add structured 9-field identity, cancellable shared-worker submission, exact source selection and committed-ID reporting.",
+    "Keep all current translation/advanced/gateway/loopback/UI test populations; add structure, historical backup, current decoded-ledger tamper, whitespace joins, native controller and explicit structured-local coverage."
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "sha256": "e98e8aefe92f0203e63f3d66d18a3c5a0603c603eeb931277c776ac184c7b874",
+      "utf8_bytes": 29651
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha256": "63b3af98c89215c4baefc801813e277f5c9a7e354bdee09ea326cd42585bc052",
+      "utf8_bytes": 24825
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "sha256": "4f085ed3b59b7fb22cbda7c0cda0df34d2b488d804b7d2baf2968e4cf9bdbe12",
+      "utf8_bytes": 18597
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "sha256": "0ec9820fc5ce624d4d59deb76bc4763d4007aaab1fe089ffa1a9c065ec64b140",
+      "utf8_bytes": 17768
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "sha256": "955eb20f7d5bc33e0966ec5a0eff82e671a440567651be4b01e628722f75f56c",
+      "utf8_bytes": 27423
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_sources.py",
+      "sha256": "91c9da7212b8e4b0927595db3a3965115d50ab0bba15eb3529e09e331f53cdae",
+      "utf8_bytes": 11504
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_structure.py",
+      "sha256": "7be45e40632e679e2c9a15059e63b59967e78f03e8acb25f3f363c7c7189aa43",
+      "utf8_bytes": 16773
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "sha256": "2b2092db6c1a7a1daf45a2c742db65fd8745d199a15e9ccc85a64240f9f16b1a",
+      "utf8_bytes": 13139
+    },
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "sha256": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+      "utf8_bytes": 4767
+    },
+    {
+      "path": "carr-library/tests/test_translation_cli.py",
+      "sha256": "e2af6d869d04c8a6151139c2ccf5c3fcf535c6c77cc273ca35c9f823cd4985e0",
+      "utf8_bytes": 9181
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections.py",
+      "sha256": "8e9ded8ba736afa7f7d21832b73a78abc6dfd98e7284b82f31f30874c5782a84",
+      "utf8_bytes": 7113
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "sha256": "f70b7cc19cab9bcfbb6b5f7b880d721b3c2f8780f8f4f2c7f5ec37ce3ea15eb7",
+      "utf8_bytes": 28901
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "sha256": "b88de0ef1895560d445d1963e96945fb476fecd8ddb336c723f9dbd640528533",
+      "utf8_bytes": 8902
+    }
+  ],
+  "dependencies": {
+    "core": "66ac5d388591ca1d9b297fd6683a09bf4f56781b",
+    "native": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+    "book": "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+    "assistant": "9e7c698c48aec39974f21516fd7d0e757c6c539b",
+    "backup": "c45f8b07a998aef8423f9307de197e3df51b7bfd"
+  },
+  "tests": {
+    "new_modules": [
+      "tests/assistant/test_translation_structure.py",
+      "tests/ui/test_translation_structure.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/test_translation_cli.py"
+    ],
+    "modified_modules": [
+      "tests/loopback/test_translation_local_adapter.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_engine_settings.py"
+    ],
+    "population_status": "Actual collection pending; no execution or platform acceptance claimed."
+  },
+  "runtime": "NOT_RUN",
+  "full_platform_status": "NOT_QUALIFIED"
+}

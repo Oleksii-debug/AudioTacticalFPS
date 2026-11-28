@@ -13,7 +13,7 @@ import wave
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio import media_conversion as store, media_worker as worker
+from carr_library.audio import media_service as store, media_worker as worker
 from carr_library.audio.capture_process import run_process
 from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
 from carr_library.audio.jobs import atomic_json, read_json
@@ -323,3 +323,99 @@ def test_export_carries_the_parent_selected_before_a_later_native_confirmation(e
         service.export(job_id, parent / 'new-export', parent_identity=approved)
     assert not list(parent.iterdir())
     assert service.verify(job_id)['status'] == 'complete'
+
+
+@pytest.mark.parametrize('operation', ['inspect', 'run'])
+def test_current_host_refusal_precedes_new_media_runtime_or_state(environment, monkeypatch, operation):
+    _, service, source, broker = environment
+    job_id = prepared(environment) if operation == 'run' else None
+    if job_id is not None:
+        # The existing project-lock marker is an intentional passive namespace.
+        with store.project_lock(service.root / job_id):
+            pass
+    before = {path.relative_to(service.library_root).as_posix(): path.read_bytes()
+              for path in service.library_root.rglob('*') if path.is_file()}
+    calls = []
+    def refuse(controller, action):
+        calls.append((controller, action))
+        raise PermissionError('Synthetic current host refusal')
+    monkeypatch.setattr(store, 'admit_new_operation', refuse)
+    monkeypatch.setattr(worker, 'run_process',
+                        lambda *a, **k: pytest.fail('Refused work started a native processor.'))
+    with pytest.raises(PermissionError, match='current host'):
+        service.inspect([source]) if operation == 'inspect' else service.run(job_id)
+    after = {path.relative_to(service.library_root).as_posix(): path.read_bytes()
+             for path in service.library_root.rglob('*') if path.is_file()}
+    assert after == before and calls == [(service.trust_controller, 'audio.render')]
+    assert broker.snapshot()['leases'] == []
+
+
+def test_verified_completed_media_replay_needs_no_new_authority_capacity_or_runtime(environment, monkeypatch):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    expected = service.run(job_id)
+    before = {path.relative_to(service.root).as_posix(): path.read_bytes()
+              for path in service.root.rglob('*') if path.is_file()}
+    def forbidden(*args, **kwargs):
+        pytest.fail('Verified completed media replay tried to acquire a new execution capability.')
+    monkeypatch.setattr(store, 'admit_new_operation', forbidden)
+    monkeypatch.setattr(service, '_admission', forbidden)
+    monkeypatch.setattr(worker, 'run_process', forbidden)
+    service.ffmpeg = '/unavailable/ffmpeg'
+    assert service.run(job_id) == expected
+    after = {path.relative_to(service.root).as_posix(): path.read_bytes()
+             for path in service.root.rglob('*') if path.is_file()}
+    assert before == after and broker.snapshot()['leases'] == []
+
+
+def test_media_original_copy_passes_exact_reviewed_hash_before_publication(environment, monkeypatch):
+    _, service, original, _ = environment
+    selected = service.inspect([original])[0]
+    actual = store.publish_new
+    calls = []
+    def checked(source, target, **options):
+        calls.append((Path(source), options.get('expected_identity'), options.get('expected_sha256')))
+        return actual(source, target, **options)
+    monkeypatch.setattr(store, 'publish_new', checked)
+    identity = service.prepare([MediaChoice(selected, selected.streams[0].index)])
+    assert calls == [(original, selected.file_identity, selected.sha256)]
+    assert service.definition(identity)['inputs'][0]['sha256'] == selected.sha256
+
+
+def test_media_export_rejects_copy_time_hash_change_without_publishing(environment, monkeypatch, tmp_path):
+    _, service, _, _ = environment
+    identity = prepared(environment)
+    service.run(identity)
+    receipt = service.verify(identity)['outputs'][0]
+    source = service.root / identity / 'results/000001' / receipt['path']
+    actual = store.publish_new
+    seen = []
+    def changed(source_path, target, **options):
+        assert Path(source_path) == source
+        assert options['expected_sha256'] == receipt['sha256']
+        seen.append(True)
+        value = bytearray(source.read_bytes())
+        value[-1] ^= 1
+        source.write_bytes(value)
+        return actual(source_path, target, **options)
+    monkeypatch.setattr(store, 'publish_new', changed)
+    destination = tmp_path / 'never-published-export'
+    with pytest.raises((ValueError, RuntimeError)):
+        service.export(identity, destination)
+    assert seen == [True] and not destination.exists()
+    assert not list(tmp_path.glob('.media-export-*'))
+    assert source.is_file()  # Failure never deletes a retained result.
+
+
+def test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners(environment):
+    from carr_library.audio import media_conversion
+    _, service, _, _ = environment
+    identity = prepared(environment)
+    assert media_conversion.MediaConversionService is MediaConversionService
+    definition = media_conversion.read_definition(service.root / identity)
+    assert definition == service.definition(identity)
+    assert media_conversion.verified_results(service.root / identity, definition) == ()
+    assert callable(media_conversion.runtime_identity)
+    assert callable(media_conversion.decode)
+    assert callable(media_conversion.encode_native)
+    assert callable(media_conversion.verify_encoded)

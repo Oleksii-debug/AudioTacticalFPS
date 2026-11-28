@@ -155,7 +155,7 @@ def _parser():
 
 
 @installed_entrypoint()
-def main(argv=None):
+def main(argv=None, *, trust_controller=None):
     parser = _parser()
     args = parser.parse_args(argv)
     try:
@@ -184,7 +184,8 @@ def main(argv=None):
     candidate_plans, candidate_batch = [], None
     try:
         with _cancellation() as cancelled:
-            library = open_existing_library(args.data_dir, cancelled=cancelled)
+            library = open_existing_library(args.data_dir, cancelled=cancelled,
+                                            trust_controller=trust_controller)
             books = BookAudioService(library, args.workspace, ffmpeg=args.ffmpeg)
             groups = BookBatchService(books)
             def check():

@@ -106,6 +106,25 @@ def drive_metadata(wx, show_options, frame, book_format, record, *, cancel=False
         state['ready'] = None
 
 
+
+def installed_identity(names):
+    """Bind the actual isolated installed modules used by this native probe."""
+    import hashlib
+    import importlib
+    from pathlib import Path
+    if not sys.flags.isolated:
+        raise RuntimeError('Run the native installed probe with Python -I.')
+    prefix = Path(sys.prefix).resolve(strict=True)
+    result = {}
+    for name in names:
+        module = importlib.import_module(name)
+        path = Path(module.__file__).resolve(strict=True)
+        if not path.is_relative_to(prefix) or 'site-packages' not in {part.casefold() for part in path.parts}:
+            raise RuntimeError('Native probe resolved outside the selected installed package: ' + name)
+        result[name] = {'path': str(path), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    return result
+
+
 def main():
     if sys.platform != 'win32':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows wx is required.'}))
@@ -113,6 +132,9 @@ def main():
     import wx
     from carr_library.ui.audio_publication import show_publication_options
 
+    identity = installed_identity(["carr_library.audio.publishing","carr_library.audio.daisy","carr_library.ui.audio_publication"])
+    if wx.Platform != '__WXMSW__':
+        raise RuntimeError('Native Windows wx controls are required.')
     application = wx.App(False)
     native_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(native_loop)
@@ -130,6 +152,7 @@ def main():
         drive_metadata(wx, show_publication_options, frame, 'daisy-2.02', record)
         drive_metadata(wx, show_publication_options, frame, 'epub', record, cancel=True)
         print(json.dumps({'status': 'PASS', 'native_metadata_controls': 'PASS', 'checks': checks,
+                          'installed_mode': True, 'isolated': True, 'module_origins': identity,
                           'full_file_picker_flow': 'NOT_RUN', 'manual_nvda': 'NOT_RUN',
                           'third_party_reader_interoperability': 'NOT_RUN'}), flush=True)
     finally:

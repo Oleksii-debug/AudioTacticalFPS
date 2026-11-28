@@ -44,11 +44,12 @@ from ..installation_lease import installed_entrypoint
 
 
 @installed_entrypoint
-def main(argv=None):
+def main(argv=None, *, trust_controller=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
     if arguments[:1] == ['schedule']:
         from .schedule_cli import main as schedule_main
-        return schedule_main(arguments[1:])
+        return schedule_main(arguments[1:],
+            **({'trust_controller': trust_controller} if trust_controller is not None else {}))
     from .planner import HELP
     parser = argparse.ArgumentParser(
         description='Scoped local assistant: preview first; explicit --run executes',
@@ -58,10 +59,16 @@ def main(argv=None):
     source.add_argument('--instructions', type=Path)
     source.add_argument('--resume')
     source.add_argument('--jobs', action='store_true', help='List saved jobs without executing them')
+    source.add_argument('--templates', nargs=argparse.REMAINDER, metavar='COMMAND',
+        help='Named settings: list/load/save/update/rename/remove/import/export/rebind; never executes')
     source.add_argument('--list-local-profiles', action='store_true',
                         help='List configured local chat profiles without contacting them')
     parser.add_argument('--local-profile',
         help='Explicit saved profile ID for one proposal only; review its JSON before a separate --run')
+    source.add_argument('--list-transcription-profiles', action='store_true',
+                        help='List current local supplied-whisper registrations without activating them')
+    parser.add_argument('--transcription-profile',
+                        help='Explicit enabled local supplied-whisper profile ID for transcription Preview/Run')
     parser.add_argument('--workspace')
     parser.add_argument('--input-root', action='append', type=Path, default=[])
     parser.add_argument('--output-root', type=Path)
@@ -74,15 +81,21 @@ def main(argv=None):
     execution = parser.add_mutually_exclusive_group()
     execution.add_argument('--run', action='store_true')
     execution.add_argument('--queue', action='store_true',
-        help='Approve and save this exact local plan without running it; a later explicit schedule or Run is separate')
+        help='Approve and save these exact reviewed instructions without executing them; scheduling and Run remain separate')
     args = parser.parse_args(arguments)
     if args.queue and (args.instructions is None or args.local_profile is not None):
-        parser.error('--queue requires reviewed instructions and cannot queue an unreviewed local-model proposal.')
+        parser.error('--queue requires reviewed instructions and cannot queue an unreviewed model proposal.')
     if args.local_profile is not None and (args.instructions is None or args.run):
         parser.error('--local-profile requires --instructions and cannot combine with --run. '
                      'Review the proposal in a separate invocation before execution.')
-    if (args.jobs or args.list_local_profiles) and args.run:
-        parser.error('Listing saved jobs or profiles never runs an operation.')
+    if args.transcription_profile is not None and args.instructions is None and args.resume is None:
+        parser.error('--transcription-profile requires --instructions or --resume.')
+    if (args.jobs or args.list_local_profiles or args.list_transcription_profiles or args.templates is not None) and args.run:
+        parser.error('Listing or changing named settings never runs an operation.')
+    if args.templates is not None and any((args.workspace, args.input_root, args.output_root,
+            args.allow_create, args.allow_full_backup, *(value is not None for value in
+                (args.max_bytes, args.max_files, args.max_steps, args.max_seconds)))):
+        parser.error('Choose fresh scope after --templates rebind. Other template actions store no permissions.')
     if args.resume and any((args.workspace, args.input_root, args.output_root, args.allow_create,
             args.allow_full_backup, *(value is not None for value in
                 (args.max_bytes, args.max_files, args.max_steps, args.max_seconds)))):
@@ -107,13 +120,28 @@ def main(argv=None):
                 raise ValueError('Instruction file exceeds its byte budget.')
             instruction = text(raw.decode('utf-8-sig'), 'assistant instruction',
                                maximum=64 * 1024 if args.local_profile is not None else maximum)
-        app = LibraryApp(_data_directory(args.data_dir))
+        app = LibraryApp(_data_directory(args.data_dir),
+                         **({'trust_controller': trust_controller} if trust_controller is not None else {}))
         production = LocalProduction(app.root, cancelled=stopped.is_set)
-        service = AssistantService(app, production=production, validation_cancelled=stopped.is_set)
-        if args.list_local_profiles:
+        transcription = None
+        if args.transcription_profile is not None:
+            from .transcription_tools import SelectedTranscription
+            transcription = SelectedTranscription(app, args.transcription_profile, current=lambda: not stopped.is_set())
+            _message('Selected local transcription profile: ' + transcription.profile.name + '; '
+                     + transcription.profile.id + '; manifest SHA-256 ' + transcription.profile.manifest_sha256)
+        service = AssistantService(app, production=production, validation_cancelled=stopped.is_set,
+            **({'transcription': transcription} if transcription is not None else {}))
+        if args.templates is not None:
+            from .template_cli import run_templates
+            result = run_templates(args.templates, service, cancelled=stopped.is_set)
+        elif args.list_local_profiles:
             result = [{'id': row.id, 'name': row.name, 'endpoint': row.endpoint, 'model': row.model}
                       for row in ProfileStore(app.root / 'api-connections.json').profiles()
                       if row.local and row.provider == 'openai-compatible' and row.capabilities == ('llm',)]
+        elif args.list_transcription_profiles:
+            from ..runtime_settings import EngineProfileStore
+            result = [asdict(row) for row in EngineProfileStore(app.root).snapshot().profiles
+                      if row.engine == 'supplied-whisper']
         elif args.jobs:
             result = [asdict(row) for row in service.jobs()]
         elif args.resume:
@@ -143,9 +171,8 @@ def main(argv=None):
                 if stopped.is_set():
                     raise InterruptedError('Assistant stopped before saving its reviewed plan.')
                 identity = service.submit(plan)
-                from .schedule_model import fingerprint
                 result = {'status': 'queued', 'id': identity, 'plan': plan.to_dict(),
-                          'plan_sha256': fingerprint(plan.to_dict()), 'execution_started': False}
+                          'plan_sha256': plan.digest, 'execution_started': False}
             elif args.run:
                 if stopped.is_set():
                     raise InterruptedError('Assistant stopped before submitting its reviewed plan.')

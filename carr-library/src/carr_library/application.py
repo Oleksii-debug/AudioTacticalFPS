@@ -83,8 +83,8 @@ def _name(value):
 
 class _SearchBudget:
     """One cooperative deadline, including source loading and verification."""
-    def __init__(self, timeout, cancelled, *, maximum=60.0):
-        if (type(timeout) not in (int, float) or not 0 < timeout <= maximum
+    def __init__(self, timeout, cancelled):
+        if (type(timeout) not in (int, float) or not 0 < timeout <= 60
                 or not callable(cancelled)):
             raise ValueError('Invalid search operation budget.')
         self.timeout = timeout
@@ -154,7 +154,9 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, trust_controller=None):
+        from .security.admission import checked_controller
+        self.trust_controller = checked_controller(trust_controller)
         self.root = guard_data_directory(data_dir)
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
@@ -206,7 +208,8 @@ class LibraryApp:
                 db.execute('PRAGMA recursive_triggers=ON')
                 db.execute('PRAGMA query_only=ON')
                 db.execute('BEGIN')
-                if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
+                if (db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION
+                        or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION)):
                     raise ValueError('The library schema has changed.')
                 if workspace is not None:
                     self._authorize(db, workspace)
@@ -230,8 +233,8 @@ class LibraryApp:
                     yield storage.db
 
     @contextmanager
-    def _search_read(self, workspace, timeout, cancelled, *, maximum=60.0):
-        budget = _SearchBudget(timeout, cancelled, maximum=maximum)
+    def _search_read(self, workspace, timeout, cancelled):
+        budget = _SearchBudget(timeout, cancelled)
         budget.check()
         try:
             with self.read(workspace, budget=budget) as db:
@@ -537,7 +540,7 @@ class LibraryApp:
     def import_file(self, workspace, path, *, title=None, authors=(), language=None,
                     edition=None, volume=None, collections=(), work_id=None,
                     edition_id=None, cancelled=lambda: False, config=None, timeout=120.0,
-                    source_profile=None):
+                    pdf_max_bytes=None, source_profile=None):
         """Isolate document parsing; retain the exact strict UTF-8 TXT path inline."""
         from .extract.page_ocr import Config
         if not isinstance(authors, (tuple, list)) or len(authors) > 100:
@@ -548,6 +551,8 @@ class LibraryApp:
         if source_profile is not None:
             from .ingest.source_profiles import profile_from_value
             source_profile = profile_from_value(source_profile)
+            if pdf_max_bytes is not None:
+                raise ValueError('An explicit source profile cannot also use a PDF byte allowance.')
             if path.suffix.casefold() != source_profile.suffix:
                 raise ValueError('The selected source format differs from its explicit profile.')
         metadata = dict(title=title, authors=tuple(authors), language=language,
@@ -558,8 +563,10 @@ class LibraryApp:
             with self.read(workspace):
                 pass
             return run_request(self.root, workspace, path, metadata, config or Config(),
-                               cancelled=cancelled, timeout=timeout, source_profile=source_profile)
-        return self._import_file(workspace, path, **metadata, cancelled=cancelled, config=config)
+                               cancelled=cancelled, timeout=timeout, pdf_max_bytes=pdf_max_bytes,
+                               source_profile=source_profile)
+        return self._import_file(workspace, path, **metadata, cancelled=cancelled, config=config,
+                                 pdf_max_bytes=pdf_max_bytes)
 
     def resume_import(self, workspace, request_id, *, cancelled=lambda: False, timeout=120.0):
         """Resume a durable native import from retained bytes and its existing job."""
@@ -589,11 +596,11 @@ class LibraryApp:
             return tuple(rows)
 
     def plan_import_batch(self, workspace, paths, *, collections=(), recursive=True,
-                          config=None, cancelled=lambda: False):
+                          config=None, cancelled=lambda: False, paged=False):
         """Inspect selected files and persist a resumable private import queue."""
         from .ingest.batches import ImportBatchStore
         return ImportBatchStore(self).plan(workspace, paths, collections=collections,
-            recursive=recursive, config=config, cancelled=cancelled)
+            recursive=recursive, config=config, cancelled=cancelled, paged=paged)
 
     def plan_import_batch_page(self, workspace, paths, *, collections=(), recursive=True,
                                config=None, file_budget=5000, entry_budget=20000,
@@ -606,10 +613,13 @@ class LibraryApp:
 
     def continue_import_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
                              timeout=None, cancelled=lambda: False):
-        """Open/create the next explicit scan page, preserving saved predecessors."""
+        """Keep the existing continuation and override only explicit page budgets."""
         from .ingest.batches import ImportBatchStore
+        options = {name: value for name, value in (
+            ('file_budget', file_budget), ('entry_budget', entry_budget), ('timeout', timeout))
+            if value is not None}
         return ImportBatchStore(self).continue_scan(workspace, batch_id,
-            file_budget=file_budget, entry_budget=entry_budget, timeout=timeout, cancelled=cancelled)
+            cancelled=cancelled, **options)
 
     def import_batches(self, workspace):
         from .ingest.batches import ImportBatchStore
@@ -641,13 +651,14 @@ class LibraryApp:
         from .ingest.worker import confirm_review
         with self.read(workspace):
             return confirm_review(self.root, workspace, request_id, reviewer,
-                                  confirmed=confirmed, expected_checksum=expected_checksum, cancelled=cancelled)
+                                  confirmed=confirmed, expected_checksum=expected_checksum,
+                                  cancelled=cancelled)
 
     def _import_file(self, workspace, path, *, title=None, authors=(), language=None,
                      edition=None, volume=None, collections=(), work_id=None,
                      edition_id=None, cancelled=lambda: False, config=None,
                      _request_id=None, _resume_job=None, _expected_manifest=None,
-                     _publication_attempt=None, _source_profile=None):
+                     _publication_attempt=None, pdf_max_bytes=None, _source_profile=None):
         """Retain original bytes and reuse resumable ingest with atomic publication.
 
         A completed TXT import is independently verified against original bytes.
@@ -661,16 +672,21 @@ class LibraryApp:
             catalog = Catalog(db, workspace)
             for collection in collections:
                 catalog._active_collection(collection)
+        from .catalog.streaming_pdf import FileAsset, MAX_PDF_BYTES, snapshot_original
+        pdf_limit = MAX_PDF_BYTES if pdf_max_bytes is None else pdf_max_bytes
         profile = None
         if _source_profile is not None:
             from .ingest.source_profiles import inspect_source, profile_from_value
             profile = profile_from_value(_source_profile)
+            if pdf_max_bytes is not None:
+                raise ValueError('An explicit source profile cannot also use a PDF byte allowance.')
             asset = inspect_source(path, profile, cancelled=cancelled)
         elif _expected_manifest is None:
-            asset = snapshot(path.parent, path.name)
+            asset = snapshot_original(path.parent, path.name, pdf_max_bytes=pdf_limit,
+                                      cancelled=cancelled)
         else:
             from .ingest.batch_scan import planned_snapshot
-            asset = planned_snapshot(path)
+            asset = planned_snapshot(path, pdf_max_bytes=pdf_limit, cancelled=cancelled)
         if _expected_manifest is not None and asset.manifest() != _expected_manifest:
             raise ValueError('Source changed after import planning; plan this file again.')
         record = Registration(work_id or uuid4().hex, edition_id or uuid4().hex,
@@ -686,7 +702,9 @@ class LibraryApp:
                     retained = self.assets.retain_file(path, asset.mime, asset.digest, asset.size,
                         profile=profile, expected_identity=asset.identity, cancelled=cancelled)
                 else:
-                    retained = self.assets.retain(asset.data, asset.mime, asset.digest)
+                    retained = (self.assets.retain_file(asset, cancelled=cancelled)
+                                if isinstance(asset, FileAsset) else
+                                self.assets.retain(asset.data, asset.mime, asset.digest))
                 from .ingest.worker import (RuntimeBoundIngest, load_reviews, record_progress,
                                             record_publication_candidate)
                 record_progress(self.root, _request_id, asset_sha256=asset.digest)
@@ -747,7 +765,10 @@ class LibraryApp:
                                            FORMAT_BY_MIME[asset.mime].limitations if asset.mime in EXTENDED_MIMES else '')}
                 engine = RuntimeBoundIngest if asset.mime == 'application/pdf' else Ingest
                 extra = (dict(reviews=load_reviews(self.root, _request_id),
-                              review_asset=retained if profile is not None else asset.data)
+                              review_asset=(retained if profile is not None else
+                                            FileAsset.capture(retained, cancelled=cancelled,
+                                            expected_manifest=asset.manifest())
+                                            if isinstance(asset, FileAsset) else asset.data))
                          if asset.mime == 'application/pdf' else {})
                 if profile is not None:
                     from .ingest.source_profiles import PdfProfile
@@ -769,10 +790,16 @@ class LibraryApp:
                         if previous['state'] in ('failed', 'cancelled', 'quarantined'):
                             ingest.retry(workspace, job)
                     else:
-                        job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name, settings,
-                                           **({'cancelled': cancelled} if profile is not None else {}))
+                        options = (dict(pdf_max_bytes=pdf_limit, cancelled=cancelled)
+                                   if isinstance(asset, FileAsset) and profile is None else
+                                   dict(cancelled=cancelled) if profile is not None else {})
+                        job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name,
+                                           settings, **options)
                     record_progress(self.root, _request_id, job=job)
-                    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+                    options = (dict(pdf_max_bytes=pdf_limit)
+                               if isinstance(asset, FileAsset) and profile is None else {})
+                    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings,
+                                        cancelled=cancelled, **options)
                     if result['state'] in ('complete', 'superseded'):
                         # A terminal journal state is not proof of publication.
                         # Validate the sealed source and active/result identity
@@ -879,9 +906,8 @@ class LibraryApp:
         if checked_assets is not None and key in checked_assets:
             return checked_assets[key], mime, size
         # Existing retention resolution checks regular-file/link rules, the
-        # 64 MiB size bound, and the complete original-byte SHA256.
-        path = (self.assets.resolve(identity.asset_sha256) if profile is None else
-                self.assets.resolve(identity.asset_sha256, profile=profile, cancelled=cancelled))
+        # format-specific byte budget, and the complete original-byte SHA256.
+        path = self.assets.resolve(identity.asset_sha256, profile=profile, cancelled=cancelled)
         if path.suffix != SUFFIXES[mime] or path.stat().st_size != size:
             raise ValueError('The original source differs from its catalog manifest.')
         if cancelled():
@@ -901,8 +927,16 @@ class LibraryApp:
             raise InterruptedError('Source verification cancelled.')
         return original.data
 
+    def _asset_original(self, db, workspace, identity, *, cancelled=lambda: False):
+        from .catalog.streaming_pdf import FileAsset, snapshot_original
+        path, mime, size = self._retained_source(db, workspace, identity, cancelled=cancelled)
+        original = snapshot_original(self.assets_dir, path.name, cancelled=cancelled)
+        if (original.digest, original.mime, original.size) != (identity.asset_sha256, mime, size):
+            raise ValueError('The original source differs from its catalog manifest.')
+        return original if isinstance(original, FileAsset) else original.data
+
     def _loaders(self, db, workspace, *, cancelled=lambda: False):
-        resolve_asset = lambda identity: self._asset_bytes(db, workspace, identity, cancelled=cancelled)
+        resolve_asset = lambda identity: self._asset_original(db, workspace, identity, cancelled=cancelled)
         text = strict_text_attestor(db, workspace, resolve_asset)
         from .citations.streamed_text_attestation import streamed_text_attestor
         streamed_paths = {}
@@ -1023,9 +1057,8 @@ class LibraryApp:
             else:
                 hits = literal.search(db, workspace, query, edition_ids=tuple(allowed),
                                       mode=mode, limit=limit, timeout=budget.remaining(), cancelled=budget.stopped)
-            results, selections = self._materialize_search(
-                db, workspace, hits, budget, query=query, mode=mode,
-                collection=collection, result_mode=result_mode)
+            results, selections, _ = self._search_hits(db, workspace, query, hits,
+                collection=collection, mode=mode, result_mode=result_mode, budget=budget)
         # A stopped or failed operation must neither publish partial selections
         # nor evict selections belonging to the previous completed search.
         self._selections.update(selections)
@@ -1033,58 +1066,15 @@ class LibraryApp:
             del self._selections[next(iter(self._selections))]
         return tuple(results)
 
-    def search_page(self, workspace, query, *, cursor=None, mode='phrase', collection=None,
-                    title=None, author=None, language=None, edition=None, limit=100,
-                    page_budget=500, character_budget=5_000_000, timeout=60.0,
-                    cancelled=lambda: False, authorized_topic=None, on_status=None,
-                    result_mode=None):
-        """A resumable, bounded page; a cursor never grants source permissions.
-
-        Literal matches follow source order. Thematic/semantic scores are local
-        to each at-most-``limit``-segment candidate window. An empty page with a
-        continuation means more sources remain, not that the whole query had
-        no matches. Each request owns a fresh read transaction and deadline.
-        """
-        from .search.pagination import SearchPage, candidates, decode_cursor, encode_cursor, query_binding
-        if result_mode not in (None, 'short', 'thematic'):
-            raise ValueError('Choose Short quotations or Thematic excerpts.')
-        if on_status is not None and not callable(on_status):
-            raise ValueError('Search status callback must be callable.')
-        filters = dict(collection=collection, title=title, author=author, language=language, edition=edition)
-        options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
-        with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
-            if authorized_topic is not None:
-                TopicTree(db, workspace)._visible(authorized_topic)
-            from .catalog.read_views import _selection
-            _selection(Catalog(db, workspace), **filters)
-            binding = query_binding(self.root, self.database, workspace, query, options)
-            previous = decode_cursor(cursor) if cursor is not None else None
-            hits, continuation, scanned, count = candidates(db, workspace, query,
-                binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
-                page_budget=page_budget, character_budget=character_budget, budget=budget,
-                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status)
-            results, selections = self._materialize_search(db, workspace, hits, budget,
-                query=query, mode=mode, collection=collection, result_mode=result_mode,
-                previous_display=previous['display'] if previous else None)
-            if continuation is not None and results:
-                last = selections[results[-1].ref]
-                continuation['display'] = [last.edition, last.revision, last.ordinal, last.start, last.end]
-            next_cursor = encode_cursor(continuation) if continuation is not None else None
-        self._selections.update(selections)
-        while len(self._selections) > 2000:
-            del self._selections[next(iter(self._selections))]
-        ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
-                    else 'Source windows in edition/segment order; relevance is local to each window.')
-        return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
-
-    def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
-                            collection, result_mode, previous_display=None):
+    def _search_hits(self, db, workspace, query, hits, *, collection, mode,
+                     result_mode, budget, previous_span=None):
         # Catalog selection, active source selection, and metadata materialization
         # all share this read transaction. No cached edition filters cross snapshots.
         loader, metadata, attestor = self._loaders(db, workspace, cancelled=budget.stopped)
         results = []
         selections = {}
-        shown = {tuple(previous_display)} if previous_display is not None else set()
+        shown = {tuple(previous_span)} if previous_span is not None else set()
+        last_span = previous_span
         checked_assets = {}
         for hit in hits:
             budget.check()
@@ -1122,10 +1112,23 @@ class LibraryApp:
             reason = hit.get('reason', 'literal source match')
             if mode == 'semantic' and self.semantic_ranker is None:
                 reason = 'Semantic model unavailable; using lexical thematic search.'
+            last_span = (selected.edition, selected.revision, selected.ordinal, selected.start, selected.end)
             results.append(SearchResult(workspace, ref, identity.revision, identity.edition_id,
                 meta.title, meta.author or 'Unknown author', meta.edition or '', locator.display(),
                 raw[selected.start:selected.end], citation, verified, reason))
-        return results, selections
+        return results, selections, last_span
+
+    def search_page(self, workspace, query, *, mode='phrase', collection=None, title=None,
+                    author=None, language=None, edition=None, limit=100, timeout=60.0,
+                    cancelled=lambda: False, authorized_topic=None, on_status=None,
+                    result_mode=None, cursor=None, page_budget=None, character_budget=None):
+        """One bounded source/result page; its cursor continues the same scope."""
+        from .search.pagination import search_page
+        return search_page(self, workspace, query, mode=mode, collection=collection,
+            title=title, author=author, language=language, edition=edition, limit=limit,
+            timeout=timeout, cancelled=cancelled, authorized_topic=authorized_topic,
+            on_status=on_status, result_mode=result_mode, cursor=cursor,
+            page_budget=page_budget, character_budget=character_budget)
 
     def _anchor(self, db, workspace, ref, revision, *, cancelled=lambda: False):
         selected, identity, locator, raw, metadata = self._selected(
@@ -1275,11 +1278,13 @@ class LibraryApp:
             if isinstance(profile, PdfProfile):
                 from .ingest.worker import isolated_render_file_fingerprint
                 original = self._retained_source(db, workspace, identity, cancelled=cancelled)[0]
-                renderer, fingerprint = isolated_render_file_fingerprint(original, locator.index, profile,
-                    expected_digest=identity.asset_sha256, cancelled=cancelled)
+                renderer, fingerprint = isolated_render_file_fingerprint(
+                    original, locator.index, profile, expected_digest=identity.asset_sha256,
+                    cancelled=cancelled)
             else:
-                data = self._asset_bytes(db, workspace, identity, cancelled=cancelled)
-                renderer, fingerprint = isolated_render_fingerprint(data, locator.index, cancelled=cancelled)
+                data = self._asset_original(db, workspace, identity, cancelled=cancelled)
+                renderer, fingerprint = isolated_render_fingerprint(
+                    data, locator.index, cancelled=cancelled)
             raw_hash = sha256(raw.encode('utf-8')).hexdigest()
         check()
         with self.write(workspace) as db:
@@ -1288,7 +1293,8 @@ class LibraryApp:
                 TopicTree(db, workspace)._visible(authorized_topic)
             if cancelled():
                 raise InterruptedError('PDF page review cancelled.')
-            _, current, current_loc, current_raw, _ = self._selected(db, workspace, ref, revision, cancelled=cancelled)
+            _, current, current_loc, current_raw, _ = self._selected(
+                db, workspace, ref, revision, cancelled=cancelled)
             if (current, current_loc, current_raw) != (identity, locator, raw):
                 raise ValueError('The source changed during review.')
             previous = db.execute('SELECT raw_sha256,render_sha256,renderer,reviewer,active '
@@ -1350,14 +1356,17 @@ class LibraryApp:
             return SavedTopicQueries(SavedEvidenceStore(db, workspace, load, metadata)).run(
                 topic, identity, timeout=budget.remaining(), cancelled=budget.stopped)
 
+    def transcription(self, workspace):
+        from .transcription import TranscriptionService
+        return TranscriptionService(self, workspace)
+
     def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False):
         from .library_backup import create_backup
         return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)
 
 
-
-
-def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
+def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,
+                          trust_controller=None):
     """Bind the current reader services without creating or migrating a library.
 
     Construction performs only local path and read-only schema checks. Explicit
@@ -1378,6 +1387,8 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
         raise ValueError('The existing research database cannot be an alias.')
     assets_dir = checked_directory(root / 'originals')
     app = LibraryApp.__new__(LibraryApp)
+    from .security.admission import checked_controller
+    app.trust_controller = checked_controller(trust_controller)
     app.root, app.database, app.assets_dir = root, database, assets_dir
     app.assets = RetainedAssets(assets_dir)
     app.semantic_ranker = app.semantic_cache = None

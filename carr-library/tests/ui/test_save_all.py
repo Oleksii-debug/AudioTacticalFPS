@@ -1,5 +1,6 @@
 """Real draft completion, failure and re-entry contracts for Save All."""
 import pytest
+
 from carr_library.ui.save_all import SaveCoordinator, SaveResult
 
 
@@ -427,7 +428,6 @@ def test_focus_skips_replaced_registration_and_unavailable_target():
     assert summaries[0].remaining == (('First note', 'first failed'), ('Second note', 'second failed'),
                                      ('Third note', 'third failed'))
     assert focused == ['third']
-
 
 def test_late_cancel_after_durable_save_still_settles_pending_close(tmp_path):
     from types import SimpleNamespace

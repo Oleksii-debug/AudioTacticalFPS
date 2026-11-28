@@ -42,7 +42,7 @@ def clip_window(clip, info, sample_rate):
 
 
 def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda: False,
-                 expected_identity=None):
+                 expected_identity=None, runner=None):
     source, output = Path(source).absolute(), audio._destination(output)
     identity = file_identity(regular_file(source))
     if expected_identity is not None and identity != expected_identity:
@@ -74,7 +74,7 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
             filters.extend(('alimiter=limit=0.95:level=0:latency=1',
                             f'apad=whole_len={window.frames}', f'atrim=end_sample={window.frames}'))
             check_cancelled(cancelled)
-            audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+            (runner or audio.run_ffmpeg)(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
                 '-af', ','.join(filters), *audio._wav_arguments(target, sample_rate)], cancelled=cancelled)
             actual = audio.wav_info(target)
             if (actual.frames, actual.rate, actual.channels) != (window.frames, sample_rate, 2):

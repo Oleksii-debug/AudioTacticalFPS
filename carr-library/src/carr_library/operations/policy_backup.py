@@ -7,6 +7,7 @@ from ..backup_files import optional_present
 import re
 import time
 
+from ..backup_files import optional_present
 from ._state import local_path, regular
 from .models import ResourceLimits, ResourceStateError
 

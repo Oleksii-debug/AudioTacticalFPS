@@ -70,20 +70,56 @@ def file_identity(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+def _open_verified_input(path):
+    """Keep Windows input bytes stable, independently of timestamp precision.
+
+    Unlike replaceable worker status, a verified audio input must not accept a
+    concurrent writer. Other readers remain allowed. The native handle becomes
+    the Python stream's sole owned descriptor and is closed on every failure.
+    """
+    if os.name != 'nt':
+        return Path(path).open('rb')
+    from ctypes import wintypes
+    import msvcrt
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+    # GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, normal/no-reparse-follow.
+    # Omit write/delete sharing rather than assuming an mtime tick occurred.
+    handle = create(str(path), 0x80000000, 0x1, None, 3, 0x80 | 0x00200000, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        close(handle)
+        raise
+    try:
+        return os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
 @contextmanager
 def verified_reader(path, *, expected_identity=None):
     from ..native_file_metadata import stream_change_time
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
         raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    with _open_payload_file(Path(path)) as stream:
+    with _open_verified_input(path) as stream:
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
         yield stream
-        if (stream_change_time(stream) != native_before
-                or file_identity(os.fstat(stream.fileno())) != before
-                or file_identity(regular_file(path)) != before):
+        if (file_identity(os.fstat(stream.fileno())) != before
+                or file_identity(regular_file(path)) != before
+                or stream_change_time(stream) != native_before):
             raise RuntimeError('An audio input changed while it was being read. Restart the production.')
 
 
@@ -133,31 +169,32 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
 
 
 def _open_json_file(path):
-    """Share deletion with the atomic publisher while retaining one snapshot."""
+    """Read one snapshot without blocking another process's atomic replacement."""
     if os.name != 'nt':
         return path.open('rb')
-    # GENERIC_READ; FILE_SHARE_READ | WRITE | DELETE. No write/delete access.
-    descriptor = _windows_descriptor(path, 0x80000000)
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    # GENERIC_READ; FILE_SHARE_READ | WRITE | DELETE; OPEN_EXISTING;
+    # FILE_FLAG_OPEN_REPARSE_POINT. No delete-on-close or write access is given.
+    handle = create(str(path), 0x80000000, 0x7, None, 3, 0x00200000, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
     try:
-        return os.fdopen(descriptor, 'rb')
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
     except BaseException:
-        os.close(descriptor)
+        close(handle)
         raise
-
-
-def _open_payload_file(path):
-    """Hold immutable audio bytes against Windows writers and renames.
-
-    Native metadata alone cannot prove that a same-size write did not occur:
-    filesystem timestamps may be deferred or have insufficient resolution.
-    Keep ordinary shared readers, but refuse existing and subsequent writers
-    for the complete validation/read interval. JSON snapshots intentionally use
-    their separate atomic-publication sharing contract above.
-    """
-    if os.name != 'nt':
-        return path.open('rb')
-    descriptor = _windows_descriptor(path, 0x80000000, share=0x1)
     try:
+        os.set_inheritable(descriptor, False)
         return os.fdopen(descriptor, 'rb')
     except BaseException:
         os.close(descriptor)
@@ -252,6 +289,16 @@ def _replacement_identity(info):
     return (*file_identity(info), info.st_mode, info.st_nlink)
 
 
+def _close_json_descriptor(descriptor, *, committed):
+    """Never mask a primary error or reclassify a committed publication."""
+    failing = sys.exc_info()[0] is not None
+    try:
+        os.close(descriptor)
+    except OSError:
+        if not committed and not failing:
+            raise
+
+
 def _replace_json_windows(source, destination, source_identity, directory_identity, unchanged):
     """Use one native rename, retaining the source and destination-directory handles."""
     import msvcrt
@@ -264,6 +311,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
     # Traverse/read attributes; do not share directory deletion. Keep this pin
     # and its identity checks even though the Win32 request uses an absolute path.
     directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
+    published = False
     try:
         directory_info = os.fstat(directory_fd)
         if (not stat.S_ISDIR(directory_info.st_mode)
@@ -299,6 +347,7 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
             # open destinations even when their readers share deletion.
             # Microsoft contract: https://learn.microsoft.com/windows-hardware/
             # drivers/ddi/ntifs/ns-ntifs-_file_rename_information
+            sys.audit('os.rename', os.fspath(source), os.fspath(destination), -1, -1)
             if not rename(msvcrt.get_osfhandle(source_fd), 22,
                           ctypes.byref(request), ctypes.sizeof(request)):
                 error = ctypes.get_last_error()
@@ -314,10 +363,11 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
                     exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
                                  'the unchanged atomic fallback also failed.')
                     raise
+            published = True
         finally:
-            os.close(source_fd)
+            _close_json_descriptor(source_fd, committed=published)
     finally:
-        os.close(directory_fd)
+        _close_json_descriptor(directory_fd, committed=published)
 
 
 def replace_json_file(source, destination):
@@ -327,9 +377,13 @@ def replace_json_file(source, destination):
     This function does not grant overwrite authority or remove a destination
     before publication. Read-only, linked and replaced inputs remain errors.
     """
-    source, destination = Path(source).absolute(), Path(destination).absolute()
+    source, destination = Path(source), Path(destination)
+    source_parent = checked_directory(source.parent)
     parent = checked_directory(destination.parent)
-    if source == destination or source.parent != parent or destination.parent != parent:
+    filename_component(source.name)
+    filename_component(destination.name)
+    source, destination = source_parent / source.name, parent / destination.name
+    if source == destination or source_parent != parent:
         raise ValueError('JSON staging and destination must share one local directory.')
     source_info = regular_file(source)
     if source_info.st_nlink != 1:
@@ -370,6 +424,11 @@ def replace_json_file(source, destination):
         raise ValueError('JSON publication identity changed during replacement.')
 
 
+def _replace_state_file(source, destination):
+    """Compatibility entrypoint for the same checked JSON publisher."""
+    return replace_json_file(source, destination)
+
+
 def atomic_json(path, value):
     path = Path(path)
     parent = checked_directory(path.parent)
@@ -382,7 +441,7 @@ def atomic_json(path, value):
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        replace_json_file(name, path)
+        _replace_state_file(name, path)
         _sync_directory(parent)
     finally:
         if os.path.exists(name):
@@ -396,10 +455,8 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
     including for empty destination directories. No hardlink aliases remain
     after a crash. A directory-sync error can occur after the move succeeds.
     """
-    if not callable(cancelled):
-        raise ValueError('An audio publication cancellation callback is required.')
-    check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
+    check_cancelled(cancelled)
     checked_directory(source.parent)
     checked_directory(destination.parent)
     if source.is_dir():
@@ -411,10 +468,10 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         # writable; immutable/read-only inputs use publish_new's private copy.
         with source.open('r+b') as stream:
             os.fsync(stream.fileno())
-    # A flush can block while the user requests Stop. This is the final
-    # pre-commit check; after the move succeeds, the output is published.
-    check_cancelled(cancelled)
+    # The last flush can block. Cancellation stops only before the atomic
+    # move; once it succeeds, finish the committed outcome without rechecking.
     if os.name == 'nt':
+        check_cancelled(cancelled)
         os.rename(source, destination)
     elif sys.platform.startswith('linux'):
         library = ctypes.CDLL(None, use_errno=True)
@@ -423,6 +480,7 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
             raise RuntimeError('This runtime does not support atomic no-replace publication.')
         rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
         rename.restype = ctypes.c_int
+        check_cancelled(cancelled)
         if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1):
             error = ctypes.get_errno()
             raise OSError(error, os.strerror(error), str(destination))
@@ -433,12 +491,19 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         _sync_directory(source.parent)
 
 
-def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None):
+def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None,
+                expected_sha256=None):
     """Publish an independent, durable copy without altering a source or output.
 
     Copy in bounded blocks to a private writable stage. Exporting a cache chunk
     must not leave a shared inode that an editor can modify through the export.
+    A supplied receipt digest is checked against the bytes actually copied before
+    the destination can become visible, closing the verification-to-copy gap.
     """
+    if expected_sha256 is not None and (type(expected_sha256) is not str
+            or len(expected_sha256) != 64 or any(c not in '0123456789abcdef' for c in expected_sha256)):
+        raise ValueError('The expected audio publication digest is invalid.')
+    copied = hashlib.sha256() if expected_sha256 is not None else None
     source, destination = Path(source), Path(destination)
     parent = checked_directory(destination.parent)
     if destination.exists() or destination.is_symlink():
@@ -455,7 +520,11 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                     if not block:
                         raise RuntimeError('An audio input was truncated during publication.')
                     target.write(block)
+                    if copied is not None:
+                        copied.update(block)
                     remaining -= len(block)
+            if copied is not None and copied.hexdigest() != expected_sha256:
+                raise ValueError('Copied audio bytes differ from the expected publication digest.')
             target.flush()
             os.fsync(target.fileno())
         check_cancelled(cancelled)
@@ -625,7 +694,8 @@ class ChunkCache:
                 publish_new(path, self.root / name, cancelled=self.cancelled, expected_identity=identity)
                 published.append(self.root / name)
             check_cancelled(self.cancelled)
-            publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
+            publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity,
+                        expected_sha256=checksum)
             published.append(target)
             check_cancelled(self.cancelled)
             atomic_json(self.root / (key + '.json'), metadata)

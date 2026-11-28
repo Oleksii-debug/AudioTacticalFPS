@@ -1,0 +1,120 @@
+{
+  "schema": "carr-canonical-state-preferences-merge/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Additive source-guard migration and observer-safe exactly-once worker binding; no references or workflows changed.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/keyboard_preferences.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+      "sha256": "60dae28c3b7e82ea5f96933c602b4318e408229b73f61cebe6d31e14abe165cd",
+      "resolution": {
+        "strategy": "current CAS plus incoming optional source_guard; no current condition removed",
+        "base": "6d2b28b2a5c9704d0b4ea99ffb107d0937523aa4",
+        "incoming": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/progress.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06f12017a7f7c75f5e85483e3d2bb39c2b3868f5",
+      "sha256": "d450ccb715ef271b47cfd9eed8f18848691bb6bf52a1c85e0151eb4d1cfe7314",
+      "resolution": {
+        "strategy": "retain current CAS, bounded units, passive decoding and committed-save semantics; add guarded absent-only migration and120second preferences",
+        "base": "f5443f7591dbc5598aa1d70c9cc26319e81c01d2",
+        "incoming": "5d4faf5ede53bec754ea6c7c535218c000f80f0c"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/legacy_ui_preferences.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f9c1006eefac6101d78913e1443e57e68d8f879",
+      "sha256": "12a7c61ac3bcfe345126db04b2d58e3734c1a41cbc2d658cbe66eacf9f4ad495",
+      "resolution": {
+        "strategy": "incoming new exact owner/test; depends on additive existing CAS APIs",
+        "base": null,
+        "incoming": "4f9c1006eefac6101d78913e1443e57e68d8f879"
+      }
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_ui_preferences.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb68f6adfc372de7eae4b3b275e3a67a5acfb5d5",
+      "sha256": "787d439b0d1355db6bc99f1003c3a3799d23d7e024b5145e5db4aad306c53506",
+      "resolution": {
+        "strategy": "incoming new exact owner/test; depends on additive existing CAS APIs",
+        "base": null,
+        "incoming": "41724c41bcecfeef5b284a8b6663815cdc5dfff2",
+        "added_functions_after_incoming": 1
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_view.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f00edcc821baa91e31fa9da6bf667adf313656c",
+      "sha256": "d6df61adfcaf410b03da8b2866cfdce6c63c363b059664c692204462aff046b8",
+      "resolution": {
+        "strategy": "exactly-once current worker result; shield observer bind/exit errors; retain current Future finalization API",
+        "base": "ea35f204220d6e8b4d19414773295d7813fda5d2",
+        "incoming": null
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_shared_progress.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c927d03b7823db1c01c3726735d2a1c749731e2",
+      "sha256": "add132b40da10dac8c6a400acbdf0029618df1569db5a463469838de9474b27c",
+      "resolution": {
+        "strategy": "all current cases retained; four new exactly-once observer boundary cases, one with two control subtests",
+        "base": "57ae94bb50fb5ac9591227768e52fe4159444544",
+        "incoming": "42de23fb0c4d5b852574018b42bf54438817408d",
+        "added_functions": 4
+      }
+    }
+  ],
+  "test_additions": {
+    "legacy": {
+      "retained_incoming_cases": 36,
+      "added_boundary_cases": 1,
+      "total": 37,
+      "counter": {
+        "test_progress_migrates_full_interval_and_flags_but_never_selects_a_voice": 4,
+        "test_current_progress_is_authoritative_even_when_old_file_is_malformed": 1,
+        "test_invalid_progress_is_never_activated_or_erased": 8,
+        "test_progress_schema_is_bounded_unique_finite_utf8": 6,
+        "test_shortcut_shape_is_checked_without_current_command_activation": 8,
+        "test_canonical_progress_mutation_during_migration_does_not_publish": 1,
+        "test_late_current_progress_file_is_never_overwritten": 1,
+        "test_foreign_hardlinked_preference_is_rejected_without_activation": 2,
+        "test_symlinked_ui_ancestor_is_not_read": 1,
+        "test_migration_and_backup_obey_actual_canonical_native_writer_lock": 2,
+        "test_complete_backup_restores_exact_canonical_and_current_bytes_without_activation": 1,
+        "test_malformed_canonical_preferences_cannot_be_called_complete_backup": 1,
+        "test_absent_only_migration_acknowledges_exact_commit_after_directory_sync_error": 1
+      }
+    },
+    "shared_progress": {
+      "retained_current_tests_byte_for_byte": true,
+      "added_functions": 4,
+      "additional_control_subtests": 2
+    }
+  },
+  "dependencies": [
+    "Incoming legacy UI preference backup inventory must be integrated before the complete backup cases execute.",
+    "Current keyboard manager must forward the optional source_guard; no new store is introduced.",
+    "The current operation progress presenter will invoke passive migration while retaining CAS and the shared hub."
+  ],
+  "limits": [
+    "No local Python executor or runtime test execution is claimed.",
+    "Current source/test and namespace preservation are source-reviewed only.",
+    "Progress observers do not authorize or retry work; domain results and errors remain authoritative."
+  ]
+}

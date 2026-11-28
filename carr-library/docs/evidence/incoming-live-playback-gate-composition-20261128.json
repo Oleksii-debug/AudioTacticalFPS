@@ -1,0 +1,56 @@
+{
+  "schema": "carr.incoming-live-playback-gate-composition/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "requires_source_component": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+  "changes": {
+    "source_and_installed_cases": {
+      "before": 121,
+      "after": 126,
+      "only_added_function": {
+        "tests.reader.test_live_playback_ffmpeg::test_original_time_mapping_composes_measured_utterance_and_recorded_playback": 5
+      }
+    },
+    "native_effects": {
+      "before": 32,
+      "after": 36,
+      "default_unchanged": 26,
+      "added_labels": [
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop releases independent playback PCM"
+      ]
+    },
+    "added_origins": [
+      "carr_library.audio.playback_processing",
+      "carr_library.audio.capture_types"
+    ],
+    "added_metrics": {
+      "positive": "actual_sapi_pcm.controlled_frames",
+      "sha256": "actual_sapi_pcm.controlled_pcm_sha256"
+    },
+    "other_r7_kinds_preserved": 20
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/live_playback_acceptance_oracle.json",
+      "sha256": "8dfa44314384bbb937f4d961e48aa6a53ef076525da3feedcd1bcc52872c657b"
+    },
+    {
+      "path": "carr-library/scripts/live_playback_gate_oracle.json",
+      "sha256": "33178ed4a55e607c33279a49074c7a20ba44860571eb20aba71007f7bc944dae"
+    },
+    {
+      "path": "carr-library/scripts/r7_native_oracles.json",
+      "sha256": "0810b01b5b6952a59c634f38fce9c00997fadbbcacc6455bd8e00a7a32fee6ba"
+    }
+  ],
+  "limits": [
+    "All original live/source functions and native labels retained exactly; no old entry removed or multiplicity decreased.",
+    "Five new real-FFmpeg cases are authored only; final collection/runtime is pending.",
+    "The20 other r7 families, default live26, qualification fields, existing runtime hash constraints and all other acceptance fields remain unchanged.",
+    "This updates active gates only; historical evidence is not rewritten.",
+    "No refs, runs, application sources or permissions changed."
+  ]
+}

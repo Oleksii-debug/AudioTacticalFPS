@@ -118,7 +118,7 @@ def import_canonical_project(dialog, event=None):
             path = import_reviewed(proposal, cancelled=dialog.cancelled.is_set)
             replacement = StudioController(private_root=original_root, registry=original.registry,
                 parser=original.parser, renderer=original.renderer, ffmpeg=original.ffmpeg,
-                loading_budget=original.loading_budget)
+                loading_budget=original.loading_budget, trust_controller=original.trust_controller)
             replacement._owns_registry = original._owns_registry
             return replacement.open(path)
 

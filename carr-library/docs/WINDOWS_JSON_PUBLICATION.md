@@ -1,5 +1,7 @@
 # Atomic JSON publication with retained Windows readers
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The Windows reader in `audio.jobs` opens bounded JSON snapshots with
 `FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE`. That sharing mode alone
 does not make Python's `os.replace` suitable for replacing an open destination:

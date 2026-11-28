@@ -1,487 +1,503 @@
-"""Durable inert PCM queue inside the current managed Audio Studio project.
+"""Retained PCM playlists over the existing WavePlayer and typed backup contract.
 
-The current WavePlayer remains the only player. Queue reads and writes never
-open a device, select historical devices, arm timers, or contact a service.
+Adapted from PR152's passive playlist review model. Saved data grants no device,
+external path, automatic playback or worker authority. Only explicit review and
+Play use the current owned player.
 """
+from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
-import tempfile
-from time import monotonic
+import time
+from uuid import uuid4
 
+from ..backup_files import local_path, regular, optional_present, sync_directory
+from ..durable_state import atomic_json, encode, state_lock
+from ..ingest.writer_guard import exclusive_writer
+from ..operations import ResourceBroker, ResourceRequest
 from .ffmpeg import wav_info
-from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, regular_file, verified_reader, replace_json_file, _sync_directory)
-from .managed import ManagedProjects
-from .playback_processing import PlaybackControls
-from ..reader.narration_text import decode_json
-from ..backup_files import optional_present
-from ..native_file_metadata import stream_change_time
+from .jobs import file_identity, publish_new, publish_noreplace, regular_file, verified_reader
 
-NAME = 'playback-queue.json'
-SCHEMA = 'carr-managed-playback-queue/1'
-MAX_ITEMS, MAX_FILE_BYTES, MAX_TOTAL_BYTES = 256, 4 * 1024**3, 32 * 1024**3
-MAX_STATE_BYTES, MAX_SECONDS = 2 * 1024**2, 120
-HEX = re.compile('[0-9a-f]{64}')
+DIRECTORY = 'playback-queue'
+NAME = DIRECTORY + '/queue.json'
+SCHEMA = 'carr-retained-playback-queue/1'
+MAX_ITEMS = 256
+MAX_FILE_BYTES = 4 * 1024**3
+MAX_TOTAL_BYTES = 32 * 1024**3
+MAX_STATE_BYTES = 2 * 1024**2
+MAX_REVIEW_SECONDS = 120
+_ASSET = re.compile(r'playback-queue/media/([0-9a-f]{64})\.wav\Z')
 
 
-def _stamp(path):
+def _check(cancelled, deadline=None):
+    if cancelled():
+        raise InterruptedError('Playlist work was cancelled; retained originals are unchanged.')
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError('Playlist review exceeded two minutes; select fewer recordings.')
+
+
+def _independent(path):
     info = regular_file(path)
     if info.st_nlink != 1:
-        raise ValueError('A retained queue file cannot be a hard link.')
-    identity = file_identity(info)
-    # Windows stat ctime is creation time in the supported runtime. Use the
-    # same native ChangeTime authority as the payload/snapshot readers.
-    with verified_reader(path, expected_identity=identity) as stream:
-        native = stream_change_time(stream)
-    return identity + (native,)
+        raise ValueError('Retained playback data and selected inputs must not be hard links.')
+    return info
 
 
-def _directory_identity(path):
-    info = checked_directory(path).stat()
-    return info.st_dev, info.st_ino
-
-
-def _check_stage(path, parent_identity, stamp):
-    if _directory_identity(path.parent) != parent_identity:
-        raise ValueError('The owned playback stage directory changed.')
-    if _stamp(path) != stamp:
-        raise ValueError('The owned playback staging file changed.')
-    if _directory_identity(path.parent) != parent_identity:
-        raise ValueError('The owned playback stage directory changed.')
-
-
-def _seal_stage(path, parent_identity, owner, size, expected_sha256, cancelled):
-    """Check actual staged bytes once, then bind final checks to native identity."""
-    check_cancelled(cancelled)
-    if _directory_identity(path.parent) != parent_identity:
-        raise ValueError('The owned playback stage directory changed.')
-    stamp = _stamp(path)
-    if stamp[:2] != owner or stamp[2] != size:
-        raise ValueError('The owned playback staging file changed.')
-    digest, remaining = sha256(), size
-    with verified_reader(path, expected_identity=stamp[:5]) as stream:
-        while remaining:
-            check_cancelled(cancelled)
-            block = stream.read(min(1024 * 1024, remaining))
-            if not block:
-                raise ValueError('The owned playback staging file was truncated.')
-            remaining -= len(block)
-            digest.update(block)
-        if stream.read(1):
-            raise ValueError('The owned playback staging file grew.')
-        check_cancelled(cancelled)
-    if digest.hexdigest() != expected_sha256:
-        raise ValueError('The owned playback staging bytes changed.')
-    _check_stage(path, parent_identity, stamp)
-    return stamp
-
-
-def _remove_owned_stage(path, parent_identity, owner):
-    """Never unlink a replacement name or follow a retargeted parent on cleanup."""
-    try:
-        if _directory_identity(path.parent) != parent_identity:
-            return
-        info = regular_file(path)
-        if info.st_nlink != 1 or (info.st_dev, info.st_ino) != owner:
-            return
-        if _directory_identity(path.parent) != parent_identity:
-            return
-    except (OSError, ValueError, RuntimeError):
-        return
-    path.unlink(missing_ok=True)
-
-
-def _check(cancelled):
-    deadline = monotonic() + MAX_SECONDS
-    def check():
-        check_cancelled(cancelled)
-        if monotonic() >= deadline:
-            raise TimeoutError('Queue review exceeded its two-minute allowance. Select fewer recordings.')
-        return False
-    return check
-
-
-def _read(path):
-    if not optional_present(path):
-        return None, None
-    stamp = _stamp(path)
-    if stamp[2] > MAX_STATE_BYTES:
-        raise ValueError('The saved playback queue exceeds its metadata allowance.')
-    with verified_reader(path) as stream:
-        data = stream.read(MAX_STATE_BYTES + 1)
-    if len(data) > MAX_STATE_BYTES or _stamp(path) != stamp:
-        raise ValueError('The saved playback queue changed during its bounded read.')
-    return decode_json(data), sha256(data).hexdigest()
+def _label(value):
+    if (type(value) is not str or not 1 <= len(value) <= 256 or not value.strip()
+            or any(ord(c) < 32 or 127 <= ord(c) < 160 or 0xD800 <= ord(c) <= 0xDFFF for c in value)):
+        raise ValueError('Use a playlist label of 1 to 256 printable characters.')
 
 
 @dataclass(frozen=True)
-class QueueItem:
-    asset: str
+class PlaylistItem:
+    path: Path
+    identity: tuple
+    sha256: str
+    frames: int
+    sample_rate: int
+    channels: int
+    label: str
+
+    def __post_init__(self):
+        if (not isinstance(self.path, Path) or type(self.identity) is not tuple or len(self.identity) != 5
+                or any(type(value) is not int for value in self.identity)
+                or not 44 < self.identity[2] <= MAX_FILE_BYTES
+                or type(self.sha256) is not str or re.fullmatch('[0-9a-f]{64}', self.sha256) is None
+                or type(self.frames) is not int or self.frames <= 0
+                or type(self.sample_rate) is not int or not 8000 <= self.sample_rate <= 192000
+                or type(self.channels) is not int or self.channels not in (1, 2)
+                or self.frames * self.channels * 2 > self.identity[2] - 44):
+            raise ValueError('Use an exact bounded reviewed PCM identity.')
+        _label(self.label)
+
+    @property
+    def duration_seconds(self):
+        return self.frames / self.sample_rate
+
+
+def _hash_stream(stream, size, cancelled, deadline=None):
+    digest, count = sha256(), 0
+    while block := stream.read(min(1024 * 1024, size + 1 - count)):
+        _check(cancelled, deadline)
+        count += len(block)
+        if count > size:
+            raise ValueError('A playlist input grew during verification.')
+        digest.update(block)
+    _check(cancelled, deadline)
+    if count != size:
+        raise ValueError('A playlist input was truncated during verification.')
+    return digest.hexdigest()
+
+
+def prepare_playlist(paths, *, cancelled=lambda: False):
+    """Review explicit PCM16 RIFF/RF64 inputs using the existing verified reader."""
+    if type(paths) not in (list, tuple) or not 1 <= len(paths) <= MAX_ITEMS:
+        raise ValueError('Select from 1 to 256 local PCM WAV or RF64 recordings.')
+    deadline, total, result = time.monotonic() + MAX_REVIEW_SECONDS, 0, []
+    for selected in paths:
+        _check(cancelled, deadline)
+        path = local_path(selected, exists=True)
+        before = _independent(path)
+        if not 0 < before.st_size <= MAX_FILE_BYTES:
+            raise ValueError('A playlist recording must be nonempty and at most 4 GiB.')
+        total += before.st_size
+        if total > MAX_TOTAL_BYTES:
+            raise ValueError('The playlist exceeds its 32 GiB review budget.')
+        _label(path.name)
+        identity = file_identity(before)
+        with verified_reader(path, expected_identity=identity) as stream:
+            info = wav_info(path)
+            digest = _hash_stream(stream, before.st_size, cancelled, deadline)
+        if file_identity(_independent(path)) != identity:
+            raise ValueError('Selected PCM identity changed after review.')
+        result.append(PlaylistItem(path, identity, digest, info.frames, info.rate, info.channels, path.name))
+    _check(cancelled, deadline)
+    return tuple(result)
+
+
+@dataclass(frozen=True)
+class SavedPlaylistItem:
+    filename: str
     label: str
     sha256: str
-    bytes: int
+    size_bytes: int
     frames: int
     sample_rate: int
     channels: int
 
+    def __post_init__(self):
+        match = _ASSET.fullmatch(self.filename) if type(self.filename) is str else None
+        if match is None or type(self.sha256) is not str or match[1] != self.sha256:
+            raise ValueError('A saved queue can reference only its exact retained PCM identity.')
+        _label(self.label)
+        if (type(self.size_bytes) is not int or not 44 < self.size_bytes <= MAX_FILE_BYTES
+                or type(self.frames) is not int or not 1 <= self.frames <= MAX_FILE_BYTES
+                or type(self.sample_rate) is not int or not 8000 <= self.sample_rate <= 192000
+                or type(self.channels) is not int or self.channels not in (1, 2)
+                or self.frames * self.channels * 2 > self.size_bytes - 44):
+            raise ValueError('Invalid retained PCM dimensions or byte budget.')
+
+    @classmethod
+    def from_dict(cls, value):
+        if type(value) is not dict or set(value) != set(cls.__dataclass_fields__):
+            raise ValueError('Unknown or missing saved playlist item fields.')
+        return cls(**value)
+
+    @classmethod
+    def reviewed(cls, root, item):
+        if type(item) is not PlaylistItem:
+            raise ValueError('Use the actual reviewed retained PCM item.')
+        path = local_path(item.path, root=root, exists=True)
+        info = _independent(path)
+        if file_identity(info) != item.identity:
+            raise ValueError('Retained playlist media changed after review.')
+        return cls(path.relative_to(root).as_posix(), item.label, item.sha256,
+                   info.st_size, item.frames, item.sample_rate, item.channels)
+
 
 @dataclass(frozen=True)
-class QueueState:
-    project_id: str
-    items: tuple = ()
+class SavedPlaylist:
+    items: tuple[SavedPlaylistItem, ...] = ()
     index: int | None = None
-    frame: int | None = None
-    accuracy: str = 'not_started'
-    controls: PlaybackControls = PlaybackControls()
+    frame: int = 0
+    skips: tuple[float, float] = (10, 30)
+    accuracy: str = 'manual'
 
-    def payload(self):
-        return {'schema': SCHEMA, 'project_id': self.project_id,
-                'items': [asdict(item) for item in self.items],
-                'cursor': {'index': self.index, 'frame': self.frame, 'accuracy': self.accuracy},
-                'controls': asdict(self.controls)}
+    def __post_init__(self):
+        if (type(self.items) is not tuple or len(self.items) > MAX_ITEMS
+                or any(type(item) is not SavedPlaylistItem for item in self.items)
+                or sum(item.size_bytes for item in self.items) > MAX_TOTAL_BYTES):
+            raise ValueError('Invalid saved playlist order or byte budget.')
+        if self.index is not None and (type(self.index) is not int or not 0 <= self.index < len(self.items)):
+            raise ValueError('Saved selection is outside the playlist.')
+        if (type(self.frame) is not int or self.frame < 0
+                or self.index is None and self.frame != 0
+                or self.index is not None and self.frame > self.items[self.index].frames):
+            raise ValueError('Saved cursor is outside its exact original PCM frames.')
+        if self.accuracy not in ('manual', 'driver_reported', 'completed_buffers'):
+            raise ValueError('Saved cursor must be manual or reported by the actual PCM owner.')
+        if (type(self.skips) is not tuple or len(self.skips) != 2
+                or any(type(value) not in (int, float) or not math.isfinite(value)
+                       or not .1 <= value <= 600 for value in self.skips)):
+            raise ValueError('Playlist skips must be finite values from 0.1 to 600 seconds.')
+
+    def to_dict(self):
+        return dict(schema=SCHEMA, items=[asdict(item) for item in self.items],
+                    index=self.index, frame=self.frame, skips=list(self.skips), accuracy=self.accuracy)
+
+    @classmethod
+    def from_dict(cls, value):
+        if (type(value) is not dict or set(value) != {'schema', 'items', 'index', 'frame', 'skips', 'accuracy'}
+                or value['schema'] != SCHEMA or type(value['items']) is not list
+                or len(value['items']) > MAX_ITEMS or type(value['skips']) is not list):
+            raise ValueError('Unsupported saved playback queue; existing bytes were preserved.')
+        return cls(tuple(SavedPlaylistItem.from_dict(row) for row in value['items']),
+                   value['index'], value['frame'], tuple(value['skips']), value['accuracy'])
+
+    def review(self, root, *, cancelled=lambda: False):
+        """Open only confined retained media after an explicit review action."""
+        root = local_path(root, exists=True)
+        if not self.items:
+            return ()
+        checked = prepare_playlist(tuple(local_path(root / row.filename, root=root, exists=True)
+                                         for row in self.items), cancelled=cancelled)
+        result = []
+        for saved, item in zip(self.items, checked):
+            item = replace(item, label=saved.label)
+            if SavedPlaylistItem.reviewed(root, item) != saved:
+                raise ValueError('Saved playlist media changed; it was not admitted.')
+            result.append(item)
+        return tuple(result)
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate saved playlist field.')
+        result[key] = value
+    return result
+
+
+def decode_playlist(raw):
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_STATE_BYTES:
+        raise ValueError('Saved playlist exceeds its bounded state allowance.')
+    return SavedPlaylist.from_dict(json.loads(raw, object_pairs_hook=_unique,
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite playlist value.'))))
+
+
+def _load(path):
+    if not optional_present(path):
+        return None, None
+    info = _independent(path)
+    if not 0 < info.st_size <= MAX_STATE_BYTES:
+        raise ValueError('Saved playlist exceeds its bounded state allowance.')
+    with verified_reader(path, expected_identity=file_identity(info)) as stream:
+        raw = stream.read(MAX_STATE_BYTES + 1)
+        if len(raw) != info.st_size:
+            raise ValueError('The saved playlist changed during reading.')
+    return decode_playlist(raw), sha256(raw).hexdigest()
+
+
+@contextmanager
+def snapshot_guard(root):
+    """Borrow the outer application writer; use the same namespace lock as saving."""
+    base = local_path(Path(root) / DIRECTORY, root=root)
+    if not optional_present(base):
+        yield
+        return
+    regular(base, directory=True)
+    with state_lock(base, 'queue'):
+        yield
+
+
+def state_paths(root, *, cancelled=lambda: False):
+    root = local_path(root, exists=True)
+    base = root / DIRECTORY
+    if not optional_present(base):
+        return ()
+    local_path(base, root=root, exists=True)
+    regular(base, directory=True)
+    result, count, total, media_count = [], 0, 0, 0
+    with os.scandir(base) as children:
+        top = []
+        for entry in children:
+            if len(top) >= MAX_ITEMS + 3:
+                raise ValueError('Unknown playback queue namespace.')
+            top.append(Path(entry.path))
+    for path in top:
+        _check(cancelled)
+        if path.name == '.queue.lock':
+            _independent(path)
+            continue
+        if re.fullmatch(r'\.pending-[A-Za-z0-9_-]{8}', path.name):
+            if _independent(path).st_size > MAX_STATE_BYTES:
+                raise ValueError('Interrupted playlist state exceeds its allowance.')
+            continue
+        if path.name == 'queue.json':
+            info = _independent(path)
+            if not 0 < info.st_size <= MAX_STATE_BYTES:
+                raise ValueError('Saved playlist exceeds its state allowance.')
+            result.append(path)
+            continue
+        if path.name != 'media':
+            raise ValueError('Unknown playback queue member.')
+        regular(path, directory=True)
+        with os.scandir(path) as media:
+            for entry in media:
+                _check(cancelled)
+                count += 1
+                if count > MAX_ITEMS * 2:
+                    raise ValueError('Too many retained playback media entries.')
+                selected = Path(entry.path)
+                info = _independent(selected)
+                total += info.st_size
+                if not 0 <= info.st_size <= MAX_FILE_BYTES or total > MAX_TOTAL_BYTES:
+                    raise ValueError('Retained playlist media exceeds its byte allowance.')
+                if re.fullmatch(r'\.(?:publish-[A-Za-z0-9_-]{8}|capture-[0-9a-f]{32})', entry.name):
+                    continue  # A private interrupted copy is not a completed retained item.
+                if _ASSET.fullmatch(selected.relative_to(root).as_posix()) is None:
+                    raise ValueError('Unknown retained playback media.')
+                media_count += 1
+                if not 0 < info.st_size <= MAX_FILE_BYTES or media_count > MAX_ITEMS:
+                    raise ValueError('Retained playlist media exceeds its count or byte allowance.')
+                result.append(selected)
+    return tuple(sorted(result))
+
+
+def validate_state_tree(root, *, cancelled=lambda: False):
+    """Authenticate the producer's actual PCM and the passive queue references."""
+    root = local_path(root, exists=True)
+    inventory = state_paths(root, cancelled=cancelled)
+    expected = {}
+    deadline = None  # Complete-backup caller supplies its own cancellation/budget.
+    for path in inventory:
+        _check(cancelled)
+        if path.name == 'queue.json':
+            continue
+        info = _independent(path)
+        with verified_reader(path, expected_identity=file_identity(info)) as stream:
+            wave = wav_info(path)
+            digest = _hash_stream(stream, info.st_size, cancelled, deadline)
+        if digest != path.stem:
+            raise ValueError('Retained playback media hash differs from its exact identity.')
+        expected[path.relative_to(root).as_posix()] = (digest, info.st_size, wave.frames, wave.rate, wave.channels)
+    saved, _ = _load(root / NAME)
+    if saved is not None:
+        for row in saved.items:
+            if expected.get(row.filename) != (row.sha256, row.size_bytes, row.frames, row.sample_rate, row.channels):
+                raise ValueError('Saved playlist references missing or changed retained audio.')
+    return saved
+
+
+def is_state_path(name):
+    return name == NAME or type(name) is str and _ASSET.fullmatch(name) is not None
+
+
+def state_limit(name):
+    if name == NAME:
+        return MAX_STATE_BYTES
+    if type(name) is str and _ASSET.fullmatch(name):
+        return MAX_FILE_BYTES
+    raise ValueError('Unknown playback queue state file.')
+
+
+
+def _recover_private_stages(root, *, cancelled):
+    """Caller holds writer and namespace lock; only unpublished owned files qualify."""
+    state_paths(root, cancelled=cancelled)  # Refuse unknown or aliased members first.
+    base = Path(root) / DIRECTORY
+    changed = []
+    for directory, pattern in ((base, r'\.pending-[A-Za-z0-9_-]{8}'),
+                               (base / 'media', r'\.(?:publish-[A-Za-z0-9_-]{8}|capture-[0-9a-f]{32})')):
+        if not optional_present(directory):
+            continue
+        with os.scandir(directory) as entries:
+            paths = []
+            for entry in entries:
+                if len(paths) >= MAX_ITEMS * 2 + 3:
+                    raise ValueError('Interrupted playlist staging exceeds its bounded inventory.')
+                paths.append(Path(entry.path))
+        for path in paths:
+            _check(cancelled)
+            if re.fullmatch(pattern, path.name):
+                _independent(path)
+                path.unlink()
+                if directory not in changed:
+                    changed.append(directory)
+    for directory in changed:
+        sync_directory(directory)
+
+
+def retain_playlist(root, items, *, cancelled=lambda: False):
+    """Publish independent verified PCM copies through the existing audio publisher."""
+    root = local_path(root, exists=True)
+    root_info = regular(root, directory=True)
+    root_identity = root_info.st_dev, root_info.st_ino
+    if (type(items) not in (tuple, list) or not 1 <= len(items) <= MAX_ITEMS
+            or any(type(item) is not PlaylistItem for item in items)
+            or sum(item.identity[2] for item in items) > MAX_TOTAL_BYTES):
+        raise ValueError('Retain an explicit bounded reviewed playlist.')
+    deadline = time.monotonic() + MAX_REVIEW_SECONDS
+    def stopped():
+        info = regular(local_path(root, exists=True), directory=True)
+        if (info.st_dev, info.st_ino) != root_identity:
+            raise ValueError('The library changed during playlist retention.')
+        _check(cancelled, deadline)
+        return False
+    request = ResourceRequest(cpu_slots=1, memory_bytes=4 * 1024**2, disk_path=root,
+                              disk_bytes=sum(item.identity[2] for item in items) + 16 * 1024**2)
+    broker = ResourceBroker.for_app(root, cancelled=stopped)
+    with broker.reserve(request, operation_id='document:' + uuid4().hex, cancelled=stopped, timeout=60) as lease:
+        def check():
+            stopped()
+            lease.checkpoint()
+            return False
+        with exclusive_writer(root):
+            base = local_path(root / DIRECTORY, root=root)
+            base.mkdir(mode=0o700, exist_ok=True)
+            with snapshot_guard(root):
+                media = local_path(base / 'media', root=root)
+                media.mkdir(mode=0o700, exist_ok=True)
+                _recover_private_stages(root, cancelled=check)
+                current = state_paths(root, cancelled=check)
+                retained = {path.name: _independent(path).st_size for path in current if path.parent == media}
+                total = sum(retained.values())
+                result = []
+                for item in items:
+                    check()
+                    target = media / (item.sha256 + '.wav')
+                    if file_identity(_independent(item.path)) != item.identity:
+                        raise ValueError('A selected playlist source changed after its review.')
+                    if not optional_present(target):
+                        if len(retained) >= MAX_ITEMS or total + item.identity[2] > MAX_TOTAL_BYTES:
+                            raise ValueError('The retained playback media allowance is full.')
+                        stage = media / ('.capture-' + uuid4().hex)
+                        try:
+                            publish_new(item.path, stage, cancelled=check, expected_identity=item.identity)
+                            captured, = prepare_playlist((stage,), cancelled=check)
+                            if (captured.sha256, captured.frames, captured.sample_rate, captured.channels) != (
+                                    item.sha256, item.frames, item.sample_rate, item.channels):
+                                raise ValueError('Selected PCM changed during independent capture.')
+                            publish_noreplace(stage, target, cancelled=check)
+                        finally:
+                            stage.unlink(missing_ok=True)
+                        retained[target.name] = item.identity[2]
+                        total += item.identity[2]
+                    actual, = prepare_playlist((target,), cancelled=check)
+                    if (actual.sha256, actual.frames, actual.sample_rate, actual.channels) != (
+                            item.sha256, item.frames, item.sample_rate, item.channels):
+                        raise ValueError('A retained playlist copy differs from its reviewed original.')
+                    result.append(replace(actual, label=item.label))
+                check()
+                sync_directory(media)
+                sync_directory(base)
+                return tuple(result)
 
 
 @dataclass(frozen=True)
-class QueueReview:
-    owner: object
-    state: QueueState
-    digest: str | None
-    pins: tuple
-
-
-class QueueChangeCommittedError(OSError):
-    """Exact published queue state survives a later durability/cleanup error."""
-    def __init__(self, review):
-        self.review = review
-        self.durability_confirmed = False
-        super().__init__('The playback queue checkpoint is present, but final durability '
-                         'or cleanup was not confirmed. The published state is retained; '
-                         'restore and review it before further playback changes.')
-
-
-def parse_queue(value, project_id):
-    if (type(value) is not dict or set(value) != {'schema', 'project_id', 'items', 'cursor', 'controls'}
-            or value['schema'] != SCHEMA or value['project_id'] != project_id
-            or not isinstance(project_id, str) or not re.fullmatch('[0-9a-f]{32}', project_id)):
-        raise ValueError('The playback queue is invalid or belongs to another project.')
-    rows = value['items']
-    if type(rows) is not list or len(rows) > MAX_ITEMS:
-        raise ValueError('A saved queue supports at most 256 recordings.')
-    items, total = [], 0
-    for row in rows:
-        if (type(row) is not dict or set(row) != set(QueueItem.__dataclass_fields__)
-                or type(row['sha256']) is not str or not HEX.fullmatch(row['sha256'])
-                or row['asset'] != row['sha256'] + '.wav'
-                or type(row['label']) is not str or not 1 <= len(row['label']) <= 256
-                or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in row['label'])
-                or type(row['bytes']) is not int or not 44 <= row['bytes'] <= MAX_FILE_BYTES
-                or type(row['frames']) is not int or not 1 <= row['frames'] <= MAX_FILE_BYTES // 2
-                or type(row['sample_rate']) is not int or not 1 <= row['sample_rate'] <= 384000
-                or type(row['channels']) is not int or row['channels'] not in (1, 2)
-                or row['frames'] * row['channels'] * 2 > row['bytes']):
-            raise ValueError('Invalid retained PCM playback item.')
-        total += row['bytes']
-        items.append(QueueItem(**row))
-    if total > MAX_TOTAL_BYTES:
-        raise ValueError('The playback queue exceeds its 32 GiB review allowance.')
-    cursor, controls = value['cursor'], value['controls']
-    if (type(cursor) is not dict or set(cursor) != {'index', 'frame', 'accuracy'}
-            or type(controls) is not dict or set(controls) != set(PlaybackControls.__dataclass_fields__)):
-        raise ValueError('Invalid saved playback settings.')
-    index, frame, accuracy = cursor['index'], cursor['frame'], cursor['accuracy']
-    if index is not None and (type(index) is not int or not 0 <= index < len(items)):
-        raise ValueError('The saved playback selection is outside the queue.')
-    if accuracy not in ('not_started', 'driver_reported', 'completed_buffers', 'external_player', 'historical_cursor'):
-        raise ValueError('Invalid saved playback position evidence.')
-    if (frame is not None and (type(frame) is not int or index is None
-            or not 0 <= frame <= items[index].frames)
-            or frame is None and accuracy in ('driver_reported', 'completed_buffers', 'historical_cursor')
-            or frame is not None and accuracy in ('not_started', 'external_player')
-            or index is None and (frame is not None or accuracy != 'not_started')):
-        raise ValueError('The saved cursor must retain its actual position evidence.')
-    return QueueState(project_id, tuple(items), index, frame, accuracy, PlaybackControls(**controls))
-
-
-def verify_items(audio, state, *, cancelled=lambda: False):
-    """Used by the existing project/full backup validators and explicit review."""
-    audio = checked_directory(audio)
-    pins = []
-    for item in state.items:
-        check_cancelled(cancelled)
-        path = audio / 'assets' / item.asset
-        stamp = _stamp(path)
-        if stamp[2] != item.bytes:
-            raise ValueError('A retained playlist recording changed size.')
-        digest = sha256()
-        with verified_reader(path) as stream:
-            info = wav_info(path)
-            while block := stream.read(1024 * 1024):
-                check_cancelled(cancelled)
-                digest.update(block)
-            check_cancelled(cancelled)
-        if (digest.hexdigest() != item.sha256 or _stamp(path) != stamp
-                or (info.frames, info.rate, info.channels) !=
-                   (item.frames, item.sample_rate, item.channels)):
-            raise ValueError('A retained playlist recording failed its PCM receipt.')
-        pins.append((item.asset, stamp))
-    return tuple(pins)
-
-
-def inspect_queue(audio, project_id, *, cancelled=lambda: False):
-    value, digest = _read(Path(audio) / NAME)
-    if value is None:
-        return None
-    state = parse_queue(value, project_id)
-    verify_items(audio, state, cancelled=cancelled)
-    return state
+class SaveReceipt:
+    token: str
+    saved: SavedPlaylist
+    confirmed: bool = True
+    warning: str | None = None
 
 
 class PlaylistStore:
-    """Reuse managed draft/native audio locks; never replace an unknown queue."""
-    def __init__(self, library_root, project_id, *, resource_broker=None):
-        self.managed = ManagedProjects(library_root)
-        # Session-only owner dependency for an explicitly staged import. It is
-        # never read from queue/project JSON or restored historical paths.
-        self._resource_broker = resource_broker
-        self.project_id = project_id
-        self.root, self.document, self.audio = self.managed.paths(project_id)
-        self.path = self.audio / NAME
-        self._root_identity = None
+    """One CAS snapshot under the same writer/namespace order as complete backup."""
+    def __init__(self, root):
+        self.root = local_path(root, exists=True)
+        info = regular(self.root, directory=True)
+        self.identity = info.st_dev, info.st_ino
+        self.path = self.root / NAME
 
-    def _bound(self):
-        checked_directory(self.managed.library)
-        identity = self.managed.library.stat()
-        current = identity.st_dev, identity.st_ino
-        if self._root_identity is None:
-            self._root_identity = current
-        elif current != self._root_identity:
-            raise ValueError('The queue library changed. Reopen the saved project.')
-        regular_file(self.document)
+    def guard(self):
+        info = regular(local_path(self.root, exists=True), directory=True)
+        if (info.st_dev, info.st_ino) != self.identity:
+            raise ValueError('The playback library folder changed.')
+        local_path(self.path, root=self.root)
 
-    def _review(self, cancelled):
-        self._bound()
-        value, digest = _read(self.path)
-        state = QueueState(self.project_id) if value is None else parse_queue(value, self.project_id)
-        pins = verify_items(self.audio, state, cancelled=cancelled)
-        return QueueReview(self, state, digest, pins)
+    def load(self):
+        self.guard()
+        value = _load(self.path)
+        self.guard()
+        return value
 
-    def review(self, *, cancelled=lambda: False):
-        check = _check(cancelled)
-        with self.managed.writer(self.project_id), project_lock(self.audio):
-            return self._review(check)
-
-    def _validate_review(self, review):
-        self._bound()
-        if type(review) is not QueueReview or review.owner is not self:
-            raise ValueError('Review the saved queue in this exact project first.')
-        state = parse_queue(review.state.payload(), self.project_id)
-        if tuple((item.asset, _stamp(self.audio / 'assets' / item.asset)) for item in state.items) != review.pins:
-            raise ValueError('A reviewed playlist recording changed. Restore and review the queue again.')
-        if _read(self.path)[1] != review.digest:
-            raise ValueError('The saved queue changed in another window. Restore its current version first.')
-
-    def _write(self, review, state, cancelled, *, expected_pins=None):
-        self._validate_review(review)
-        parse_queue(state.payload(), self.project_id)
-        data = (json.dumps(state.payload(), ensure_ascii=False, sort_keys=True,
-                           separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
-        if len(data) > MAX_STATE_BYTES:
-            raise ValueError('Queue metadata exceeds its bounded save allowance.')
-        parent_identity = _directory_identity(self.audio)
-        descriptor, name = tempfile.mkstemp(prefix='.queue-', dir=self.audio)
-        stage = Path(name)
-        created = os.fstat(descriptor)
-        owner = created.st_dev, created.st_ino
-        published = None
-        staged_identity = None
-        candidate = None
-        try:
-            try:
-                with os.fdopen(descriptor, 'wb') as stream:
-                    stream.write(data)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                checksum = sha256(data).hexdigest()
-                staged_identity = _seal_stage(stage, parent_identity, owner,
-                                              len(data), checksum, cancelled)
-                self._validate_review(review)
-                pins = (tuple((item.asset, _stamp(self.audio / 'assets' / item.asset))
-                              for item in state.items)
-                        if expected_pins is None else expected_pins)
-                candidate = QueueReview(self, state, checksum, pins)
-                def before_commit():
-                    check_cancelled(cancelled)
-                    self._validate_review(review)
-                    _check_stage(stage, parent_identity, staged_identity)
-                    if tuple((item.asset, _stamp(self.audio / 'assets' / item.asset))
-                             for item in candidate.state.items) != candidate.pins:
-                        raise ValueError('A retained playlist recording changed before queue publication.')
-                    return False
-                if review.digest is None:
-                    publish_noreplace(stage, self.path, cancelled=before_commit)
-                else:
-                    before_commit()
-                    replace_json_file(stage, self.path)
-                    published = candidate
-                    _sync_directory(self.audio)
-                published = candidate
-            finally:
-                _remove_owned_stage(stage, parent_identity, owner)
-        except Exception as error:
-            if published is None and staged_identity is not None and candidate is not None:
+    def save(self, value, *, expected_token, cancelled=lambda: False):
+        if type(value) is not SavedPlaylist:
+            raise ValueError('Use a validated saved playlist.')
+        raw = encode(value.to_dict())
+        decode_playlist(raw)
+        expected = sha256(raw).hexdigest()
+        self.guard()
+        with exclusive_writer(self.root):
+            base = local_path(self.root / DIRECTORY, root=self.root)
+            base.mkdir(mode=0o700, exist_ok=True)
+            with snapshot_guard(self.root):
+                self.guard()
+                _recover_private_stages(self.root, cancelled=cancelled)
+                _, token = self.load()
+                if token != expected_token:
+                    raise ValueError('Another window changed the saved queue; reload before replacing it.')
+                value.review(self.root, cancelled=cancelled)
+                _check(cancelled)
+                self.guard()
                 try:
-                    # Confirm this attempt's own inode, not merely equal bytes.
-                    # A changed parent or equal-byte create-only competitor is
-                    # not this attempt's committed queue.
-                    if _directory_identity(self.audio) != parent_identity:
-                        raise ValueError('The owned playback stage directory changed.')
-                    value, checksum = _read(self.path)
-                    if (_stamp(self.path)[:2] == owner
-                            and checksum == sha256(data).hexdigest()
-                            and parse_queue(value, self.project_id) == state):
-                        published = candidate
-                except (OSError, ValueError, RuntimeError):
-                    pass
-            if published is not None:
-                raise QueueChangeCommittedError(published) from error
-            raise
-        return published
-
-    def checkpoint(self, review, *, index=None, frame=None, accuracy='not_started',
-                   controls=None, clear=False, cancelled=lambda: False):
-        published = None
-        try:
-            with self.managed.writer(self.project_id), project_lock(self.audio):
-                self._validate_review(review)
-                if type(clear) is not bool:
-                    raise ValueError('Queue reset must be explicit.')
-                state = replace(review.state, items=() if clear else review.state.items,
-                                index=index, frame=frame, accuracy=accuracy,
-                                controls=review.state.controls if controls is None else controls)
-                published = self._write(review, state, cancelled)
-        except QueueChangeCommittedError:
-            raise
-        except Exception as error:
-            if published is not None:
-                raise QueueChangeCommittedError(published) from error
-            raise
-        return published
-
-    def append(self, paths, *, review=None, labels=None, expected_sha256s=None,
-               cancelled=lambda: False):
-        if type(paths) not in (tuple, list) or not 1 <= len(paths) <= MAX_ITEMS:
-            raise ValueError('Select from one to 256 local PCM recordings.')
-        if labels is not None and (type(labels) not in (tuple, list)
-                or len(labels) != len(paths) or any(type(label) is not str
-                    or not 1 <= len(label) <= 256
-                    or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in label)
-                    for label in labels)):
-            raise ValueError('Provide one bounded plain-text label for each recording.')
-        labels = None if labels is None else tuple(labels)
-        if expected_sha256s is not None and (type(expected_sha256s) not in (tuple, list)
-                or len(expected_sha256s) != len(paths)
-                or any(type(value) is not str or not HEX.fullmatch(value) for value in expected_sha256s)):
-            raise ValueError('Provide one exact reviewed SHA-256 for each recording.')
-        expected_sha256s = None if expected_sha256s is None else tuple(expected_sha256s)
-        paths = tuple(paths)
-        check = _check(cancelled)
-        from ..operations import ResourceBroker, ResourceRequest
-        published = None
-        try:
-            with self.managed.writer(self.project_id), project_lock(self.audio):
-                current = self._review(check) if review is None else review
-                self._validate_review(current)
-                if len(current.state.items) + len(paths) > MAX_ITEMS:
-                    raise ValueError('The playback queue supports at most 256 recordings.')
-                checked_directory(self.audio / 'assets', create=True)
-                sources = tuple(Path(path).absolute() for path in paths)
-                sizes = [_stamp(path)[2] for path in sources]
-                if any(not 44 <= size <= MAX_FILE_BYTES for size in sizes):
-                    raise ValueError('A queue recording must be nonempty PCM and at most 4 GiB.')
-                if sum(sizes) + sum(item.bytes for item in current.state.items) > MAX_TOTAL_BYTES:
-                    raise ValueError('The queue exceeds its 32 GiB review allowance.')
-                broker = (self._resource_broker if self._resource_broker is not None else
-                          ResourceBroker.for_app(self.managed.library, cancelled=check))
-                request = ResourceRequest(cpu_slots=1, memory_bytes=8 * 1024**2,
-                                          disk_bytes=sum(sizes), disk_path=self.audio)
-                items = list(current.state.items)
-                with broker.reserve(request, operation_id='playback-queue:' + self.project_id,
-                                    cancelled=check, timeout=30, run_timeout=MAX_SECONDS):
-                    for source_index, (source, size) in enumerate(zip(sources, sizes)):
-                        check()
-                        identity = _stamp(source)
-                        parent_identity = _directory_identity(self.audio / 'assets')
-                        descriptor, name = tempfile.mkstemp(prefix='.queue-input-', dir=self.audio / 'assets')
-                        stage = Path(name)
-                        created = os.fstat(descriptor)
-                        owner = created.st_dev, created.st_ino
-                        try:
-                            digest = sha256()
-                            count = 0
-                            with os.fdopen(descriptor, 'wb') as target:
-                                with verified_reader(source) as stream:
-                                    info = wav_info(source)
-                                    while block := stream.read(1024 * 1024):
-                                        check()
-                                        count += len(block)
-                                        if count > size:
-                                            raise ValueError('A queue input grew during its verified copy.')
-                                        target.write(block)
-                                        digest.update(block)
-                                if _stamp(source) != identity or count != size or info.frames < 1:
-                                    raise ValueError('A queue input changed or has no complete PCM frames.')
-                                target.flush()
-                                os.fsync(target.fileno())
-                            check()
-                            fingerprint = digest.hexdigest()
-                            staged_identity = _seal_stage(stage, parent_identity, owner,
-                                                          size, fingerprint, check)
-                            if expected_sha256s is not None and fingerprint != expected_sha256s[source_index]:
-                                raise ValueError('A selected recording differs from its reviewed SHA-256.')
-                            asset = fingerprint + '.wav'
-                            label = source.name[:240] if labels is None else labels[source_index]
-                            item = QueueItem(asset, label, fingerprint, size, info.frames, info.rate, info.channels)
-                            parse_queue(replace(current.state, items=(item,), index=None, frame=None,
-                                                accuracy='not_started').payload(), self.project_id)
-                            destination = self.audio / 'assets' / asset
-                            def before_asset_commit():
-                                check()
-                                _check_stage(stage, parent_identity, staged_identity)
-                                return False
-                            before_asset_commit()
-                            if optional_present(destination):
-                                verify_items(self.audio, replace(current.state, items=(item,)), cancelled=check)
-                                # A previous move may have succeeded before its
-                                # directory flush failed. Confirm the retained
-                                # entry now before a queue can reference it.
-                                _sync_directory(destination.parent)
-                            else:
-                                publish_noreplace(stage, destination, cancelled=before_asset_commit)
-                            items.append(item)
-                        finally:
-                            _remove_owned_stage(stage, parent_identity, owner)
-                    check()
-                    state = replace(current.state, items=tuple(items))
-                    # An earlier new asset can change while a later input is
-                    # copied. Verify those actual bytes once at append admission,
-                    # then preserve the resulting native pins through the final
-                    # metadata callback. Ordinary cursor saves do not rehash PCM.
-                    added = replace(state, items=state.items[len(current.state.items):],
-                                    index=None, frame=None, accuracy='not_started')
-                    pins = current.pins + verify_items(self.audio, added, cancelled=check)
-                    published = self._write(current, state, check, expected_pins=pins)
-        except QueueChangeCommittedError:
-            raise
-        except Exception as error:
-            if published is not None:
-                raise QueueChangeCommittedError(published) from error
-            raise
-        return published
-
-    def paths(self, review):
-        self._validate_review(review)
-        return tuple(self.audio / 'assets' / item.asset for item in review.state.items)
+                    atomic_json(self.path, value.to_dict(), replace=token is not None)
+                except Exception:
+                    # Publication can commit before a final directory flush fails.
+                    # Preserve the acknowledged durable data and make retry explicit.
+                    actual, actual_token = self.load()
+                    if actual == value and actual_token == expected:
+                        return SaveReceipt(expected, value, False, 'The queue was written; retry Save to confirm the final directory flush.')
+                    raise
+                actual, actual_token = self.load()
+                if actual != value or actual_token != expected:
+                    raise ValueError('The saved playlist could not be confirmed after publication.')
+                self.guard()
+                return SaveReceipt(expected, value)

@@ -1,0 +1,74 @@
+{
+  "schema": "carr-source-integration-evidence/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "component": "Versioned published import-scan successor acknowledgement",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "prerequisite_component": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+  "prerequisite_batches_blob": "6598ab00b121e481f2701980d66db39c16ea6bcc",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before_87d1_blob": "8a1c06ab0828ee4519511d62c2c0ab1e2c7b9f82",
+      "after_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76",
+      "sha256": "023386e10fd9e6143a5873112ebc99cc8206e23d623948870adb690976462eb4"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_scan_continuation.py",
+      "before_87d1_blob": "ae708fa4c5bfee4f032a3c8465120dcf7b028fc7",
+      "after_blob": "6fe53082a8f4edb7dbd053680319d0eb3d31ee29",
+      "sha256": "2083c0845df975fd7e1abb3d0bc41ae7464798eb82892dabc75315fee599a86e"
+    }
+  ],
+  "contract": {
+    "record_version": 2,
+    "extension": "scan.published_successor",
+    "exact_keys": [
+      "version",
+      "batch_id",
+      "request_sha256"
+    ],
+    "version": 1,
+    "legacy_absence": "Unknown/unacknowledged publication; reads preserve existing bytes and never synthesize acknowledgement.",
+    "publication": "Only after a child has been published and exact saved relation verified, synchronize its directory and persist the acknowledgement under the existing parent lock.",
+    "replay": "An exact verified saved child can be reopened before the restored-review barrier; its bytes are not scanned or rewritten.",
+    "missing_acknowledged_child": "Refused before any external scan or recreation.",
+    "pure_relation": "validate_saved_scan_successor(parent, child) requires both v2 schemas and the exact next/previous IDs, workspace, data_dir, roots, recursive flag, collections, config, and computed request digest; no external access.",
+    "review_required": "Still prevents every new external traversal after restore.",
+    "budgets": "Existing explicit per-call file/entry/timeout bounds are unchanged and are not persisted."
+  },
+  "preserved": {
+    "old_test_prefix": true,
+    "old_cases": 9,
+    "unpaged_v1_schema": true,
+    "old_v2_absence_read": true,
+    "legacy_cancel_and_lost_child_reply": true,
+    "worker_request_owners_unchanged": true
+  },
+  "tests": {
+    "module": "tests.e2e.test_import_scan_continuation",
+    "old_cases": 9,
+    "added_cases": 23,
+    "total_cases": 32,
+    "added_function_counter": {
+      "test_legacy_scan_read_preserves_absent_publication_acknowledgement": 1,
+      "test_scan_child_reply_recovery_preserves_one_published_child": 2,
+      "test_review_required_scan_reopens_only_its_verified_saved_child": 2,
+      "test_missing_acknowledged_scan_child_is_not_recreated": 2,
+      "test_saved_scan_acknowledgement_has_one_closed_versioned_shape": 7,
+      "test_passive_scan_successor_relation_refuses_foreign_saved_binding": 8,
+      "test_cancelled_saved_child_reopen_does_not_acknowledge_or_mutate": 1
+    },
+    "execution": "NOT_RUN"
+  },
+  "source_delta": {
+    "against_prerequisite_hunks": 3,
+    "inverse_reconstructs_prerequisite": true
+  },
+  "limits": [
+    "The acknowledgement is not inferred from a preallocated next_batch_id.",
+    "A crash after child publication but before parent acknowledgement retains the defined unacknowledged state; an extant exact child can be recovered, but absence is not retroactive proof of publication.",
+    "The top-level backup owner must require and verify every explicitly acknowledged child through the same pure relation validator; that adapter belongs to the separately composed capacity component.",
+    "No CI, runtime, backup roundtrip or canonical promotion is claimed."
+  ]
+}

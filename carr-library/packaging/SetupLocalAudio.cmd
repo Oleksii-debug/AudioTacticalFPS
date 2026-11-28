@@ -1,17 +1,14 @@
 @echo off
 setlocal
-if not exist "%~dp0.venv\Scripts\python.exe" (
-  echo Run Install.cmd in this folder first.
-  pause
-  exit /b 1
-)
-if not exist "%~dp0.venv\.installation-complete" (
-  echo Installation is incomplete. Finish the reviewed install or Repair first.
-  pause
-  exit /b 1
-)
-"%~dp0.venv\Scripts\python.exe" -I -B -X utf8 "%~dp0tools\audio-setup\setup_local_audio.py" --interactive %*
-set "CARR_AUDIO_SETUP_EXIT=%ERRORLEVEL%"
-if not "%CARR_AUDIO_SETUP_EXIT%"=="0" echo Local audio setup did not complete. The details are shown above.
-pause
-exit /b %CARR_AUDIO_SETUP_EXIT%
+chcp 65001 >nul
+if not exist "%~dp0.venv\Scripts\python.exe" goto not_installed
+if not exist "%~dp0.venv\.installation-complete" goto not_installed
+"%~dp0.venv\Scripts\python.exe" -I -B -X utf8 "%~dp0tools\audio-setup\setup_local_audio.py" %*
+set "audio_setup_status=%ERRORLEVEL%"
+echo.
+echo The default command prints a plan only. Use --archive and --interactive for a local file.
+echo Use --interactive without --archive to review a fixed download, or --download for explicit unattended setup.
+exit /b %audio_setup_status%
+:not_installed
+echo Complete the application installation before running this local setup tool.
+exit /b 1

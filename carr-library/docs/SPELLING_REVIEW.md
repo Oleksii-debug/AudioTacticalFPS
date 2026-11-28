@@ -1,5 +1,7 @@
 # Explicit spelling review in the current reading editor
 
+> Composition note, 2026-11-28: this guide is reconciled with the current owners. Any source-specific test results quoted below remain historical and do not qualify a new binary. Use the exact-source delivery and execution record for current acceptance.
+
 The reading-copy editor offers **Review spelling…**. The user selects a local,
 same-basename Hunspell .aff/.dic pair, reviews the current selection or the whole
 reading copy, previews one suggestion and applies it explicitly. Applying a

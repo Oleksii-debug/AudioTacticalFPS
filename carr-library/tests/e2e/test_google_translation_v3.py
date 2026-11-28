@@ -17,7 +17,7 @@ from carr_library.providers import (
     BudgetLedger, DirectTransport, GoogleAdvancedTranslationRequest, GoogleTranslationRequest,
     JobApproval, ProfileStore, ProviderError, ProviderGateway, ProviderProfile,
     GOOGLE_TRANSLATION_ENDPOINT, decode_translation_response, google_oauth_credential,
-    google_oauth_token, google_v3_parent, translation_request)
+    google_oauth_token, google_v3_parent, translation_request, translation_receipt_sha256)
 
 PARENT = 'projects/123456789/locations/us-central1'
 ENDPOINT = 'https://translation.googleapis.com/v3/' + PARENT
@@ -234,7 +234,10 @@ def test_text_uses_exact_model_glossary_and_literal_entities(ready):
     assert result == {'text': 'Похідний текст &amp; ', 'detected_source': None,
                       'reported_model': MODEL, 'glossary': GLOSSARY}
     assert 'X-goog-api-key' not in headers and TOKEN not in body.decode()
-    assert ledger.report('a' * 32)[0]['output_sha256'] == sha256(raw).hexdigest()
+    receipt = ledger.report('a' * 32)[0]
+    assert receipt['output_sha256'] == sha256(raw).hexdigest()
+    assert receipt['decoded_translation_sha256'] == translation_receipt_sha256(
+        result['text'], result['detected_source'])
 
 
 @pytest.mark.parametrize('case', ['local-only', 'different-glossary', 'different-region', 'basic-request'])
@@ -303,7 +306,8 @@ def test_unverified_result_is_uncertain_and_never_retried(ready, case):
     permit = approval(selected, request)
     with pytest.raises(ProviderError):
         gateway.perform(selected, request, approval=permit, operation_id='text', estimated_micros=50)
-    assert ledger.report(permit.job_id)[0]['state'] == 'uncertain'
+    row = ledger.report(permit.job_id)[0]
+    assert row['state'] == 'uncertain' and row['decoded_translation_sha256'] is None
     with pytest.raises(ProviderError, match='already recorded'):
         gateway.perform(selected, request, approval=permit, operation_id='text', estimated_micros=50)
     assert len(transport.calls) == 1

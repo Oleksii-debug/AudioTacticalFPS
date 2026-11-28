@@ -11,7 +11,7 @@ import pytest
 from carr_library.application import LibraryApp, open_existing_library
 from carr_library.audio import legacy_playlist as migration
 from carr_library.audio.legacy_playlist_state import NAME, PROVENANCE_NAME, provenance_assets
-from carr_library.audio.playlist import PlaylistStore
+from carr_library.audio.project_playlist import PlaylistStore
 from carr_library.audio.playback_processing import PlaybackControls
 from carr_library.audio.backup import backup_project, restore_project
 from carr_library.library_backup import create_backup, restore_backup, verify_backup

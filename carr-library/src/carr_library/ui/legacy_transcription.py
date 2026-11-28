@@ -100,7 +100,7 @@ def _prepare(view, selected, reference):
         raise ValueError('Choose New job before preparing a historical source selection.')
     if not view.manifest_path:
         raise ValueError('Choose a current reviewed runtime manifest and current settings before preparing historical sources.')
-    from .transcription_dialog import settings_from_controls
+    from .transcription_v43_dialog import settings_from_controls
     settings = settings_from_controls(view.fields)
     manifest, profile = view.manifest_path, view.runtime_profile
     title = view.title.GetValue()
@@ -118,7 +118,8 @@ def _prepare(view, selected, reference):
     def work():
         current_manifest = view._runtime_for(manifest, profile)
         return recovery.import_as_new(view.service, reference, identities, current_manifest, settings,
-                                      title=title, cancelled=view.session.stopped)
+                                      title=title, expected_manifest_sha256=profile[1] if profile else None,
+                                      cancelled=view.session.stopped)
     def prepared(result):
         view.session.guard()
         if result['definition'] is None:
