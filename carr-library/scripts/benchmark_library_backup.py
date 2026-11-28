@@ -643,7 +643,7 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
             times["source_oracle_seconds"] = time.perf_counter()-began
             _require_phase(directory, policy, estimate, "create", reserve_bytes, phase_admissions)
             began = time.perf_counter()
-            checksum = source.backup(archive, capacity_profile=policy["capacity_profile"],
+            checksum = library_backup.create_backup(source, archive, capacity_profile=policy["capacity_profile"],
                 max_sidecar_files=policy["max_sidecar_files"],
                 max_sidecar_bytes=policy["max_sidecar_bytes"], cancelled=stopped)
             times["backup_seconds"] = time.perf_counter()-began
@@ -663,7 +663,7 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
                 and verified["capacity_profile"] == policy["capacity_profile"],
                      "The real verifier did not accept the selected current research format.")
             # The verifier's manifest is evidence only. Its values never enter
-            # policy construction, which completed before source.backup above.
+            # policy construction, which completed before create_backup above.
             del verified
             deadline.check()
             _require_phase(directory, policy, estimate, "restore", reserve_bytes, phase_admissions)
