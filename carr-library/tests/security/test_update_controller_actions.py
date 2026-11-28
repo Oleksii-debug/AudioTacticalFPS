@@ -10,7 +10,7 @@ from carr_library.delivery_contract import IntegrationContext
 from carr_library.security.controller import TrustController, configured_update_controller
 from carr_library.security._files import TrustError, json_bytes
 from carr_library.security.updates import LocalRepositoryClient
-from carr_library.security.update_handoff import OwnerUpdateConfiguration
+from carr_library.security.update_handoff import ConfiguredRepositoryClient, OwnerUpdateConfiguration
 from carr_library.security.update_runtime import UpdateHostProvisioning
 
 from .test_update_handoff import configuration
@@ -39,7 +39,8 @@ def test_explicit_current_library_obtains_only_actual_tuf_package_capability(con
     package = controller.download_review(repository.root, release)
     assert package.release == release
     assert package.path.read_bytes() == b'Exact synthetic signed target; never execute.'
-    assert type(controller.updates) is LocalRepositoryClient
+    assert type(controller.updates) is ConfiguredRepositoryClient
+    assert type(controller.updates.local) is LocalRepositoryClient and controller.updates.online is None
     assert controller.handoff is not None and controller.provisioning is None
     assert controller.update_library.root == configuration.library
     assert not (configuration.work / 'handoffs').exists()
@@ -77,7 +78,8 @@ def test_explicit_preparation_changes_only_this_controller_to_verified_apply_ser
     result = controller.prepare_update_host()
     assert len(calls) == 2 and result['status'] == 'PREPARED'
     assert controller.provisioning is None and controller.handoff is not None
-    assert type(controller.updates) is LocalRepositoryClient
+    assert type(controller.updates) is ConfiguredRepositoryClient
+    assert type(controller.updates.local) is LocalRepositoryClient and controller.updates.online is None
     assert controller.updates.policy == policy and controller.target == target
     assert controller.handoff.configuration.sha256 == result['configuration_sha256']
     assert controller.update_library is recipe.fixture_library
@@ -101,17 +103,17 @@ def test_update_check_outage_preserves_reading_permission_and_starts_no_apply(co
 
 @pytest.mark.parametrize('kind', ['prepared', 'recipe'])
 @pytest.mark.parametrize('field', ['endpoint', 'tls_ca_pem'])
-def test_local_apply_never_reinterprets_network_configuration(request, kind, field):
+def test_owner_configuration_refuses_insecure_site_or_unbound_tls_trust(request, kind, field):
     # Each variant owns only its intended runtime; the two fixtures deliberately
     # use the same private destination name and must not coexist in one case.
     selected = request.getfixturevalue('configuration' if kind == 'prepared' else 'recipe')
     value = json.loads(selected.raw)
-    value['repository'][field] = ('https://synthetic.invalid/updates/' if field == 'endpoint'
+    value['repository'][field] = ('http://synthetic.invalid/updates/' if field == 'endpoint'
                                   else 'Unreviewed trust material')
     raw = json_bytes(value)
     selected.path.write_bytes(raw)
     loader = OwnerUpdateConfiguration if kind == 'prepared' else UpdateHostProvisioning
-    with pytest.raises(TrustError, match='only a selected offline repository'):
+    with pytest.raises(TrustError, match='Invalid (configured HTTPS repository|explicit update transport configuration)'):
         loader(selected.path, sha256(raw).hexdigest())
     assert not (selected.work / 'handoffs').exists()
     if kind == 'recipe':

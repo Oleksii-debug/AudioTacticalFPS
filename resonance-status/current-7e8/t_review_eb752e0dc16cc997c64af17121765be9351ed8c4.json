@@ -1,0 +1,33 @@
+{
+  "schema": "carr.voice-profile-backup-test-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "path": "carr-library/tests/audio/test_voice_profile_backup.py",
+  "blob": "c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04",
+  "cases": 8,
+  "functions": 4,
+  "names": [
+    "test_complete_backup_preserves_source_reviews_and_restores_dormant_until_explicit_rebind",
+    "test_restore_preserves_reference_withdrawal_and_revoked_or_deleted_profile_refusal",
+    "test_actual_live_voice_or_reference_owner_prevents_complete_backup_until_released",
+    "test_same_size_restored_mtime_change_after_validation_never_publishes_backup"
+  ],
+  "dependencies": {
+    "store": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "backup_adapter": "61814e49934ef6683b87b17b037cc5edc5f83990",
+    "complete_backup": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+    "fixture": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd"
+  },
+  "review": [
+    "Both current standard and large-source create/verify/restore APIs are called with actual LibraryApp and sealed synthetic inputs. Source index/data/runtime and input backup remain byte-preserved.",
+    "Actual current package operations happen only during fixture preparation; scoped forbidden run_process ensures backup/verify/restore cannot start a model or helper.",
+    "Restored positive records require actual new local registration with exact same manifest digest, explicit same-reference review, prepared review and activation. Old receipt retains prior runtime ID only as provenance; current registration ID differs.",
+    "Revoked reference and revoked/deleted profile states remain refused after restore; later local registration cannot reactivate them.",
+    "Actual native reference/profile locks block complete backup, then allow it only after release. No mocked lock or timeout success.",
+    "Actual same-size WAV/NPY mutation after source validation and before original sidecar copier preserves mtime but must refuse complete output; native identities/copied-stage receipt validation cover Windows ChangeTime and POSIX ctime."
+  ],
+  "limitations": [
+    "Read source and APIs only. No local parser, pytest, native audio, Windows, private model or runtime execution is claimed.",
+    "These tests use the declared synthetic interpreter mapping to execute exact supplied public pure package APIs; they do not qualify an acoustic model."
+  ],
+  "reviewer": "locate_project"
+}

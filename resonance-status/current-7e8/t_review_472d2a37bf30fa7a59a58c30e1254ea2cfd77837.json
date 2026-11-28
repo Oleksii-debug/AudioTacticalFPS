@@ -1,0 +1,184 @@
+{
+  "schema": "carr-current-calibre-live-stage-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "reviewed_component": "d1f028c05c430ba22ba8dbf1560fa2b7302d98c6",
+  "scope": "Independent source, fixture, current-owner API, diagnostic-phase and finite gate closure review. No source or ref edits.",
+  "concrete_blockers": [],
+  "source_paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+      "after": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "bytes": 21059,
+      "sha256": "abd1d4647b175231f621b4bb1f96836620ff6fac0b41bf3ae985d9e86f606677",
+      "declared_operations": 4,
+      "declared_forward_exact": true,
+      "declared_inverse_exact": true,
+      "independently_derived_context_hunks": 3,
+      "independent_forward_exact": true,
+      "independent_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "before": "7e28a5918f66e38c23d63fbdd522cc3841e4454e",
+      "after": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "bytes": 24852,
+      "sha256": "8f0f8608b55b2055140b95dc82f930105795c8b6b8304fef7c4ff68d5c50dfc6",
+      "declared_operations": 1,
+      "declared_forward_exact": true,
+      "declared_inverse_exact": true,
+      "independently_derived_context_hunks": 1,
+      "independent_forward_exact": true,
+      "independent_inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "2592764b6cbcf450a3c669d8f7694d34e5f36ea9",
+      "after": "29929f2ce3176355318455bd015d540f823287c1",
+      "bytes": 42750,
+      "sha256": "0c76210b5f76537860791a9de8c946575b8a92ce909988ad7f6bb258ccdbbe2a",
+      "declared_operations": 3,
+      "declared_forward_exact": true,
+      "declared_inverse_exact": true,
+      "independently_derived_context_hunks": 3,
+      "independent_forward_exact": true,
+      "independent_inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "25c0898f0907408437a6a955f05243439844bb5e",
+      "after": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+      "bytes": 54289,
+      "sha256": "3423e32e08e5df5527c2ef3cd02f7a8f3c3c42f6e6c8d95d2f39b6e20c184e8d",
+      "declared_operations": 9,
+      "declared_forward_exact": true,
+      "declared_inverse_exact": true,
+      "independently_derived_context_hunks": 4,
+      "independent_forward_exact": true,
+      "independent_inverse_exact": true
+    }
+  ],
+  "actual_failure": {
+    "receipt": "4b9d47e98f57a0fa958ba1a2a9001efc028f244e",
+    "source_head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "assessment": "The source caller mismatch is established. The closed S native report exposes the service wrapper ValueError, not its inner failing line; this review does not claim the mismatch is the sole actual cause.",
+    "original_result": "FAIL; preserved. No result transfer to the candidate."
+  },
+  "current_dependencies": {
+    "office": "789b362329970564229bc9dc669c57059953c28a",
+    "office_regressions": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+    "conversion_service": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+    "ingest_worker": "96318bf135f8df81028323c0dbcd4685827c8cef",
+    "native_process_owner": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "capture_process": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+  },
+  "findings": [
+    "Calibre forwards its live keyword to the existing Office traversal. Prelaunch and final audits retain the default strict policy. The root remains strict in both modes; only independently rechecked disappearance can be optional while live, and type, link, reparse, permission, reappearance, depth, count, byte and root-identity refusals remain.",
+    "Live output checks call the existing Office _stage_file and suppress only FileNotFoundError. Existing native metadata ownership and size limits remain; no broad OSError or ValueError suppression was introduced.",
+    "The selected converter leader is explicitly waited before a fresh strict stage audit. This is not a complete-family assertion: the unchanged outer ingest._invoke retains the actual owned process and _stop settlement, while the conversion service retains selected-runtime and private-input leases across that boundary.",
+    "The reviewed private-input FILE_READ_ATTRIBUTES 0x80/FILE_SHARE_READ guard and the entire calibre_records final-output validation are byte-identical. Original source copying, hash/identity checks, cancellation, operation deadline and finally cleanup are unchanged.",
+    "The diagnostic derives live state solely from an actually constructed diagnostic_chm owner whose handles and streams are not yet settled. It is strict before construction and after actual observer.settle. Actual stop_owned_process is invoked before leaving the private-input lease, so its final callback cannot adopt an assumed time-based phase.",
+    "The regression append uses a real waiting child, release file, actual filesystem removal and actual metadata observations. It retains subprocess.Popen globally by replacing only the converter module's namespace. Permission refusal preserves the exact original exception; strict-after-exit exercises an actual checked_directory refusal. Streams, process exit, root identity and retained source bytes are asserted.",
+    "Workflow changes are only three exact pins, one appended function name, the ownership count 22 to 26, and four aggregate 115 to 119 declarations. All execution lines, whole 600-second controls, job/step caps, process/native limits, firewall behavior, full source/installed proofs and failure requirements are unchanged."
+  ],
+  "byte_invariants": {
+    "private_input_and_runtime_prefix_exact": true,
+    "calibre_records_suffix_exact": true,
+    "old_complete_test_prefix_exact": true,
+    "protected_workflow_execution_lines_identical": true,
+    "protected_workflow_execution_line_count": 89,
+    "declaration_exclusion": "Only the separately reviewed pins and names JSON declarations are excluded from the execution-line comparison."
+  },
+  "inventory": {
+    "old_ownership_prefix": {
+      "cases": 22,
+      "functions": 8,
+      "complete_bytes_preserved": true
+    },
+    "added_ownership_function": "test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child",
+    "added_cases": [
+      "live-directory",
+      "live-output",
+      "live-permission",
+      "strict-after-exit"
+    ],
+    "final_ownership": {
+      "cases": 26,
+      "functions": 9
+    },
+    "ordinary_modules": [
+      {
+        "path": "tests/conversion/test_calibre_selection.py",
+        "sha": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+        "cases": 71,
+        "functions": 21,
+        "names_match": true,
+        "whole_expected": 71
+      },
+      {
+        "path": "tests/conversion/test_calibre_process_ownership.py",
+        "sha": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+        "cases": 26,
+        "functions": 9,
+        "names_match": true,
+        "whole_expected": 26
+      },
+      {
+        "path": "tests/conversion/test_selected_adapters.py",
+        "sha": "82f5102e58283ce70729a60086cbb6125c67fac6",
+        "cases": 22,
+        "functions": 10,
+        "names_match": true,
+        "whole_expected": 22
+      }
+    ],
+    "ordinary_wholes": 3,
+    "ordinary_cases_per_mode": 119,
+    "ordinary_functions": 40,
+    "native_module_inventory": {
+      "path": "tests/conversion/test_selected_adapters_native.py",
+      "sha": "7a36325add9bcf8c5bd29258846b83f33037ce4b",
+      "cases": 6,
+      "functions": 5,
+      "names_match": true,
+      "whole_expected": null
+    },
+    "pandoc_contract": "The unchanged exact three native Pandoc nodes run separately in each mode; the six-case native module inventory is not represented as a whole-module execution.",
+    "calibre_contract": {
+      "formats": 8,
+      "checks": 24,
+      "owners": 14,
+      "origins": 30
+    },
+    "workflow_pins": 39,
+    "changed_workflow_pins": 3,
+    "helper_pin_audit": {
+      "total": 30,
+      "changes": [
+        {
+          "name": "carr_library.conversion.calibre",
+          "before": {
+            "relative": "carr_library/conversion/calibre.py",
+            "git_blob": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d"
+          },
+          "after": {
+            "relative": "carr_library/conversion/calibre.py",
+            "git_blob": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed"
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "complete_declared_operations": 17,
+    "complete_declared_forward_and_inverse": true,
+    "independent_context_hunks_forward_and_inverse": true,
+    "exact_source_blob_readbacks": true,
+    "exact_utf8_sizes_and_sha256": true,
+    "actual_function_names_and_parametrized_multiplicities": true,
+    "parser_pytest_native_execution": "NOT_RUN",
+    "refs_changed": false,
+    "remaining_qualification": "Actual composed-head ordinary 119 source/installed, separate native Pandoc controls and all eight selected Calibre formats remain required."
+  }
+}

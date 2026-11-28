@@ -526,11 +526,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                        budget_root=root)
     cache.reserve(0)
     requested_cancelled, last_budget_check = cancelled, 0.0
+    managed_voice_guards = []
 
     def guarded_cancelled():
         nonlocal last_budget_check
         if requested_cancelled():
             return True
+        for guard in managed_voice_guards:
+            guard.check()
         now = time.monotonic()
         if now - last_budget_check >= 0.25:
             last_budget_check = now
@@ -556,6 +559,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 identities[role.name] = identify(role.voice, cancelled=cancelled)
         else:
             identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}
+        factory = getattr(engine, 'publication_guard', None)
+        if callable(factory):
+            guard = factory(role.voice, identities[role.name], cancelled=requested_cancelled)
+            if guard is not None:
+                managed_voice_guards.append(guard)
         check_cancelled(cancelled)
     processor = audio.ffmpeg_identity(ffmpeg, cancelled=cancelled)
     assets, asset_identities = {}, {}
@@ -598,8 +606,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             raise ValueError('The output destination is not a directory.')
         previous = _verified_output(output_dir, run_key, cancelled)
         if previous:
+            for guard in managed_voice_guards:
+                guard.verify_final()
             source_guard()
             check_cancelled(cancelled)
+            for guard in managed_voice_guards:
+                guard.final_check()
             # The run key above was recomputed from this exact typed plan,
             # current input identities and engines before accepting old audio.
             # Only that successful resume may bind a legacy completion marker.
@@ -1019,10 +1031,18 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             atomic_json(staged_output / 'complete.json', result)
             check_cancelled(cancelled)
             cache.reserve(0)
+            for guard in managed_voice_guards:
+                guard.verify_final()
             def publication_guard():
                 if cancelled():
                     return True
                 source_guard()
+                if managed_voice_guards:
+                    if cancelled():
+                        return True
+                    for guard in managed_voice_guards:
+                        guard.final_check()
+                    return False
                 return bool(cancelled())
             publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])

@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = json.loads(r'''{"name":"libreoffice","version":"26.8.3.1","upstream_commit":"861effc5289d539f15c4c18d1ba8579ffd78728b","filename":"LibreOffice_26.8.3_Win_x86-64.msi","url":"https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi","maximum_bytes":536870912,"sha256":"0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94","hash_authority":"Microsoft winget-pkgs commit eb172399c084b8b1e06a868d026405291a0cfe37; exact official vendor URL","source":{"git":"https://github.com/LibreOffice/core","commit":"861effc5289d539f15c4c18d1ba8579ffd78728b","tag":"libreoffice-26.8.3.1"},"license":"MPL-2.0 / LGPL-3.0-or-later as applicable; installed LICENSE and third-party notices remain authoritative"}''')
-CI_BLOB = 'a384145f94331dc4571c3c7c59c625618f91e62c'
+CI_BLOB = '4d083f01560f9a90d409a8d1d78e00a664b08751'
 DONOR_LOCK_BLOB = 'c5822c7ff56d5139da911ea153a8fdcd626d70dd'
 MAXIMUM_DOWNLOAD = 512 * 1024**2
 MAXIMUM_EXTRACTED = 4 * 1024**3

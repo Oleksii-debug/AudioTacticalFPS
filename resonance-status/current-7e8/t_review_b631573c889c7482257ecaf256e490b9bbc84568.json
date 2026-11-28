@@ -1,0 +1,130 @@
+{
+  "schema": "carr-current-voice-domain-fixture-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "base": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "component": "571a90230a8a900855971358cd55ff53e10807e0",
+  "paths": [
+    {
+      "path": "carr-library/tests/audio/test_voice_profiles.py",
+      "git_blob": "36866ef4244c45e18635ca0551893adb60163d95",
+      "sha256": "87dcae6f08f4962ff49be084c26d00c58ac57ef3e742cafbbee45b1a39f3f04f",
+      "bytes": 33748
+    },
+    {
+      "path": "carr-library/tests/audio/voice_profile_fixture.py",
+      "git_blob": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "sha256": "40e39a7965005151daf3cea0840651b0388c17cec655e7e8b491ee9373bf3c3c",
+      "bytes": 97576
+    }
+  ],
+  "source_bindings": {
+    "voice_profiles_final": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "dordiai_packages": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+    "runtime_settings": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+    "current_jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "capture_process": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+  },
+  "inventory": {
+    "cases": 67,
+    "function_count": 27,
+    "functions": {
+      "test_reference_retains_exact_pcm_permission_and_unreviewed_state": 2,
+      "test_invalid_consent_never_retains_a_reference": 6,
+      "test_invalid_pcm_geometry_is_refused_before_retention": 6,
+      "test_reference_review_requires_the_exact_displayed_sample": 3,
+      "test_actual_package_preparation_review_activation_are_distinct": 3,
+      "test_missing_genuine_prepared_asset_stays_waiting_without_child": 2,
+      "test_prepared_npy_is_real_bounded_finite_data_and_never_pickle": 8,
+      "test_observed_npy_versions_are_copied_exactly_through_supplied_api": 3,
+      "test_unreviewed_reference_and_duplicate_versions_never_gain_authority": 1,
+      "test_real_metadata_compare_and_swap_retains_external_update": 1,
+      "test_actual_hardlinks_are_rejected_without_reading_alias_authority": 2,
+      "test_failed_import_is_indexed_unreviewed_and_explicitly_removable": 1,
+      "test_first_save_respects_actual_library_and_namespace_writers": 1,
+      "test_original_cancellation_prevents_retention_and_releases_actual_locks": 2,
+      "test_live_lease_prevents_deletion_but_revocation_stops_the_owner": 1,
+      "test_reference_revocation_stops_every_bound_version_and_cannot_be_reviewed_away": 1,
+      "test_pcm_polling_uses_small_authority_checks_and_finalization_rechecks_assets": 1,
+      "test_returning_observer_cannot_publish_changed_assets_or_admission": 6,
+      "test_package_pending_owner_keeps_real_readers_until_quiescent_and_preserves_error": 1,
+      "test_request_replaced_by_returning_cleanup_observer_is_retained": 1,
+      "test_interrupted_version_deletion_requires_exact_inspection_and_keeps_unknown_bytes": 1,
+      "test_export_is_explicit_encrypted_create_only_custom_data": 2,
+      "test_strict_index_identity_does_not_coerce_metadata_types": 6,
+      "test_protected_reference_roundtrip_requires_new_local_consent_and_review": 1,
+      "test_protected_reference_failure_retains_source_and_grants_no_local_permission": 3,
+      "test_protected_profile_import_remains_candidate_with_new_local_reference": 1,
+      "test_real_reference_preview_lease_blocks_deletion_until_owner_releases": 1
+    },
+    "companions": [
+      "tests/audio/voice_profile_fixture.py"
+    ]
+  },
+  "supplied_pure_api": [
+    {
+      "name": "language_iso_aliases.json",
+      "sha": "431a3327fe2e1b8f6fdd16a3b1989b45050e8177",
+      "sha256": "f47233320a9a6a8dc578e7f1488f3c3a1a38117f7c7287b69256ae280ed7938e",
+      "bytes": 3048,
+      "match": true
+    },
+    {
+      "name": "voice_packages.py",
+      "sha": "2abe2a50bcf58aea423764ef15acc04538ee2f9b",
+      "sha256": "9af25b73977fd91b8147fcb9abf90d6897122d77458e57131e2c1ece95794a20",
+      "bytes": 25023,
+      "match": true
+    },
+    {
+      "name": "voice_assets.py",
+      "sha": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+      "sha256": "27e8da00fbe4bc55314ff93e8362a9add21be0701d506f46fe2340e15ec6d153",
+      "bytes": 11203,
+      "match": true
+    },
+    {
+      "name": "voice_policy.py",
+      "sha": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+      "sha256": "a4440452751b66ed7500b23031fc4590c57dc74e76bcc95fc452d4a79382887f",
+      "bytes": 2049,
+      "match": true
+    },
+    {
+      "name": "language_catalog.py",
+      "sha": "ee6faebefb7fdd955ce13621656bfa4678156707",
+      "sha256": "e4b8bdf5a785210f79d31c72596fc297325e47132149302c669bab11e756846c",
+      "bytes": 36411,
+      "match": true
+    },
+    {
+      "name": "language_codes.py",
+      "sha": "1a86ca3cea4ab731a6a8a4979c7f729a1cb518ee",
+      "sha256": "c622589170fa0964b889531673e55c00e2ee530892c680cd37b21c5b0587a365",
+      "bytes": 2576,
+      "match": true
+    }
+  ],
+  "checks": [
+    "Read all 27 test functions and their literal parameter matrices; independently derived 67 cases, agreeing exactly with the submitted named inventory.",
+    "Fetched all six exact supplied source/data blobs independently from the supplied repository; their embedded text and SHA256 values match exactly.",
+    "Inspected actual current store snapshot/writer/index CAS, PCM/reference admission, review/revocation, native reference/profile leases, preparation/request cleanup, final-use verification, exact deletion inventory and protected transfer signatures used by the fixtures.",
+    "Real package subprocesses preserve fixed request hash/-I/-B/current run_process owned_tree and 600-second package allowance. Only the clearly labelled interpreter-marker selection redirects to the test interpreter; acoustic model-presence bytes are never executed.",
+    "Real NPY headers/data, finite PCM, hardlinks, same-size/mtime-restored mutations, real index replacement and returning-observer changes exercise current refusal boundaries.",
+    "Controlled cleanup pending errors retain the actual verified input readers until their owner event settles, preserve the original error through an interrupted cleanup observation, and release exact request/lease ownership.",
+    "Encrypted reference/profile transfer tests bind actual current crypto/archive APIs, preserve originals and demand new recipient consent/review; no old state or process owner is reintroduced."
+  ],
+  "scope": {
+    "registry23": "Separate root peer; not included in this 67-case verdict.",
+    "source_product": "Root-owned source review remains separate.",
+    "not_run": [
+      "Python compilation or collection",
+      "pytest",
+      "installed or native runtime acceptance",
+      "acoustic inference",
+      "physical microphone/playback",
+      "speaker identity or permission authentication",
+      "NVDA"
+    ]
+  }
+}

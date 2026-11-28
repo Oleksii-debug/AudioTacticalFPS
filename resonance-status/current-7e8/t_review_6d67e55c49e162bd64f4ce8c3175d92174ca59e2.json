@@ -1,0 +1,1826 @@
+{
+  "schema": "carr-current-automatic-ocr-packaging/1",
+  "status": "STATIC_NOT_RUN_PENDING_INDEPENDENT_PACKAGING_REVIEW",
+  "base": {
+    "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a"
+  },
+  "purpose": "Admit only the reviewed offline classifier in current core/semantic packaging and preserve the separate immutable-A and current-B trusted-profile identities.",
+  "source_component_peer": "88982214c200192dad327acab0a3a8050b4ec55b",
+  "upstream_packaging_review": "c2252e6dd72c8dfb366da5a0e40bf1f5034e80e2",
+  "upstream_packaging_inverse": "08d08ca602983de98fd32fb0ab85ea3ad8fa6671",
+  "files": [
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "before": "5e906b9500636d4e580609b50af7c486de8058a0",
+      "after": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "sha256": "f09864758a1e494bee0304d6847b163dd0d2bcfb0e842ba36f54f87386b26ec2",
+      "bytes": 34469,
+      "hunks": [
+        {
+          "start": 419,
+          "removed": [],
+          "added": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 419,
+          "removed": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 419,
+          "removed": [],
+          "added": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 419,
+          "removed": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "before": "a756376c28b24fa1d3090362ba30709c90231663",
+      "after": "14586ed37f3efe6b7921d03fabcd238d49d6cee0",
+      "sha256": "2261e52eca9fdf68adb699e3f7b929e968cfceb8fd2138006de1859fbce128ac",
+      "bytes": 233,
+      "hunks": [
+        {
+          "start": 12,
+          "removed": [],
+          "added": [
+            "py3langid==0.4.0"
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 12,
+          "removed": [
+            "py3langid==0.4.0"
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 12,
+          "removed": [],
+          "added": [
+            "py3langid==0.4.0"
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 12,
+          "removed": [
+            "py3langid==0.4.0"
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "before": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "after": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+      "sha256": "ef761ad55e1087a1c9f04e58556a15f87943fef3e11fecf1b3fae445ec0e7a6c",
+      "bytes": 11929,
+      "hunks": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 4,"
+          ],
+          "added": [
+            "  \"version\": 5,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [],
+          "added": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0.\""
+          ]
+        },
+        {
+          "start": 347,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ]
+        },
+        {
+          "start": 401,
+          "removed": [
+            "        \"cryptography-3@50.0.2\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ]
+        },
+        {
+          "start": 436,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-4@2.4.6\"",
+            "      ]"
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 5,"
+          ],
+          "added": [
+            "  \"version\": 4,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 351,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 443,
+          "removed": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\""
+          ]
+        },
+        {
+          "start": 479,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-4@2.4.6\"",
+            "      ]"
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 4,"
+          ],
+          "added": [
+            "  \"version\": 5,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [],
+          "added": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0.\""
+          ]
+        },
+        {
+          "start": 347,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ]
+        },
+        {
+          "start": 401,
+          "removed": [
+            "        \"cryptography-3@50.0.2\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ]
+        },
+        {
+          "start": 436,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-4@2.4.6\"",
+            "      ]"
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 5,"
+          ],
+          "added": [
+            "  \"version\": 4,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 351,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 443,
+          "removed": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\""
+          ]
+        },
+        {
+          "start": 479,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-4@2.4.6\"",
+            "      ]"
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "before": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+      "after": "3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea",
+      "sha256": "a437fd63254ce1909950d456be14b943eb1f5d146811b3fc3bf52922317da829",
+      "bytes": 97151,
+      "hunks": [
+        {
+          "start": 1185,
+          "removed": [],
+          "added": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 1185,
+          "removed": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 1185,
+          "removed": [],
+          "added": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 1185,
+          "removed": [
+            "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+            "py3langid==0.4.0 \\",
+            "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "before": "f311cc7652ad42252c0c4be734db275caebbb7d7",
+      "after": "bbe78200129e1f9405494846efab7ff2a574d5d4",
+      "sha256": "3d147a774bb009e996567525ca891c8b2051a55fc1fa52db2f56d09b2a5544e8",
+      "bytes": 326,
+      "hunks": [
+        {
+          "start": 17,
+          "removed": [],
+          "added": [
+            "py3langid==0.4.0"
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 17,
+          "removed": [
+            "py3langid==0.4.0"
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 17,
+          "removed": [],
+          "added": [
+            "py3langid==0.4.0"
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 17,
+          "removed": [
+            "py3langid==0.4.0"
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "before": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "after": "64a9b441c065460c32abb00a4105ae98d8061339",
+      "sha256": "57f4b3cb11ff3fc508f59fa103ac5b55cca0017dfe9bf75eed146b2f8930f2fb",
+      "bytes": 27912,
+      "hunks": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 4,"
+          ],
+          "added": [
+            "  \"version\": 5,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [],
+          "added": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0.\""
+          ]
+        },
+        {
+          "start": 815,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ]
+        },
+        {
+          "start": 1092,
+          "removed": [
+            "        \"cryptography-3@50.0.2\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ]
+        },
+        {
+          "start": 1133,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-23@2.3.5\"",
+            "      ]"
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 5,"
+          ],
+          "added": [
+            "  \"version\": 4,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 819,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 1134,
+          "removed": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\""
+          ]
+        },
+        {
+          "start": 1176,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-23@2.3.5\"",
+            "      ]"
+          ],
+          "added": []
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 4,"
+          ],
+          "added": [
+            "  \"version\": 5,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [],
+          "added": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0.\""
+          ]
+        },
+        {
+          "start": 815,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ]
+        },
+        {
+          "start": 1092,
+          "removed": [
+            "        \"cryptography-3@50.0.2\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ]
+        },
+        {
+          "start": 1133,
+          "removed": [],
+          "added": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-23@2.3.5\"",
+            "      ]"
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 3,
+          "removed": [
+            "  \"version\": 5,"
+          ],
+          "added": [
+            "  \"version\": 4,"
+          ]
+        },
+        {
+          "start": 34,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:automatic-ocr-language-addition\",",
+            "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 819,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"py3langid@0.4.0\",",
+            "      \"name\": \"py3langid\",",
+            "      \"version\": \"0.4.0\",",
+            "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"BSD-3-Clause\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:artifact\",",
+            "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:artifact:size_bytes\",",
+            "          \"value\": \"4600605\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:upstream:commit\",",
+            "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:model:sha256\",",
+            "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 1134,
+          "removed": [
+            "        \"cryptography-3@50.0.2\",",
+            "        \"py3langid@0.4.0\""
+          ],
+          "added": [
+            "        \"cryptography-3@50.0.2\""
+          ]
+        },
+        {
+          "start": 1176,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"py3langid@0.4.0\",",
+            "      \"dependsOn\": [",
+            "        \"numpy-23@2.3.5\"",
+            "      ]"
+          ],
+          "added": []
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "before": "d28e52824345bc950a9d20de0071a721946c3169",
+      "after": "1364b02facdb8339cb2001d22520ca265c22bfba",
+      "sha256": "eb5d88023f80fe875319d715b8ec58c66f93683dec04d217ebf33e28ef417387",
+      "bytes": 21150,
+      "hunks": [
+        {
+          "start": 355,
+          "removed": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\"))):"
+          ],
+          "added": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+          ]
+        }
+      ],
+      "inverse_hunks": [
+        {
+          "start": 355,
+          "removed": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+          ],
+          "added": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\"))):"
+          ]
+        }
+      ],
+      "readback_exact": true,
+      "operation_kind": "exact_line_hunks",
+      "forward": [
+        {
+          "start": 355,
+          "removed": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\"))):"
+          ],
+          "added": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+          ]
+        }
+      ],
+      "inverse": [
+        {
+          "start": 355,
+          "removed": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+          ],
+          "added": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\"))):"
+          ]
+        }
+      ],
+      "historical_hunks_sha256_exact": true,
+      "inverse_coordinates": "After-image zero-based line positions; simultaneous ordered hunks."
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "before": "45be7cff4484f50bf999f56b3e244416d3311236",
+      "after": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "sha256": "8cd42e7780705ac28f306cd75c134cd82e608d6075d7ec742cc08e91fa8bbf9b",
+      "bytes": 3976,
+      "readback_exact": true,
+      "operation_kind": "literal_unique_sequential",
+      "forward": [
+        {
+          "before": "  \"src/carr_library/extract/TESSDATA_BEST_LICENSE\",\n",
+          "after": "  \"src/carr_library/extract/TESSDATA_BEST_LICENSE\",\n  \"src/carr_library/extract/PY3LANGID_LICENSE\",\n"
+        },
+        {
+          "before": "desktop = [\"wxPython==4.2.4\"]\n",
+          "after": "desktop = [\"wxPython==4.2.4\"]\nocr-language-detection = [\"py3langid==0.4.0\"]\n"
+        },
+        {
+          "before": "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]",
+          "after": "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"ocr-language-detector.json\", \"PY3LANGID_LICENSE\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]"
+        }
+      ],
+      "inverse": [
+        {
+          "before": "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"ocr-language-detector.json\", \"PY3LANGID_LICENSE\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]",
+          "after": "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]"
+        },
+        {
+          "before": "desktop = [\"wxPython==4.2.4\"]\nocr-language-detection = [\"py3langid==0.4.0\"]\n",
+          "after": "desktop = [\"wxPython==4.2.4\"]\n"
+        },
+        {
+          "before": "  \"src/carr_library/extract/TESSDATA_BEST_LICENSE\",\n  \"src/carr_library/extract/PY3LANGID_LICENSE\",\n",
+          "after": "  \"src/carr_library/extract/TESSDATA_BEST_LICENSE\",\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/add_trusted_client.py",
+      "before": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+      "after": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+      "sha256": "726a1640a9448e9fa51349a7c35776f71225532060aea67eee5f3908f45ab511",
+      "bytes": 10995,
+      "readback_exact": true,
+      "operation_kind": "literal_unique_sequential",
+      "forward": [
+        {
+          "before": "\"windows-cp311.lock\": \"5e906b9500636d4e580609b50af7c486de8058a0\"",
+          "after": "\"windows-cp311.lock\": \"65722ba0a6eae3a2beb8adabaca93817a9c0db26\""
+        },
+        {
+          "before": "if (len(core) != 17 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3\n            or len(merged) != 20):\n        raise ValueError(\"The exact current core17/trusted6 union is required.\")",
+          "after": "if (len(core) != 18 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3\n            or len(merged) != 21):\n        raise ValueError(\"The exact current core18/trusted6 union is required.\")"
+        },
+        {
+          "before": "or len(components) != 20 or len(set(pairs)) != 20",
+          "after": "or len(components) != 21 or len(set(pairs)) != 21"
+        },
+        {
+          "before": "or len(set(refs)) != 20):\n        raise ValueError(\"The exact current twenty-component SBOM is required.\")",
+          "after": "or len(set(refs)) != 21):\n        raise ValueError(\"The exact current twenty-one-component SBOM is required.\")"
+        },
+        {
+          "before": "type(graph) is not list or len(graph) != 20",
+          "after": "type(graph) is not list or len(graph) != 21"
+        },
+        {
+          "before": "\"dependencies\": 20, \"trusted_dependencies\": 6,",
+          "after": "\"dependencies\": 21, \"trusted_dependencies\": 6,"
+        }
+      ],
+      "inverse": [
+        {
+          "before": "\"dependencies\": 21, \"trusted_dependencies\": 6,",
+          "after": "\"dependencies\": 20, \"trusted_dependencies\": 6,"
+        },
+        {
+          "before": "type(graph) is not list or len(graph) != 21",
+          "after": "type(graph) is not list or len(graph) != 20"
+        },
+        {
+          "before": "or len(set(refs)) != 21):\n        raise ValueError(\"The exact current twenty-one-component SBOM is required.\")",
+          "after": "or len(set(refs)) != 20):\n        raise ValueError(\"The exact current twenty-component SBOM is required.\")"
+        },
+        {
+          "before": "or len(components) != 21 or len(set(pairs)) != 21",
+          "after": "or len(components) != 20 or len(set(pairs)) != 20"
+        },
+        {
+          "before": "if (len(core) != 18 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3\n            or len(merged) != 21):\n        raise ValueError(\"The exact current core18/trusted6 union is required.\")",
+          "after": "if (len(core) != 17 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3\n            or len(merged) != 20):\n        raise ValueError(\"The exact current core17/trusted6 union is required.\")"
+        },
+        {
+          "before": "\"windows-cp311.lock\": \"65722ba0a6eae3a2beb8adabaca93817a9c0db26\"",
+          "after": "\"windows-cp311.lock\": \"5e906b9500636d4e580609b50af7c486de8058a0\""
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_trusted_profile.py",
+      "before": "81e2ec4edb1de7c2784d41b1133420b9291c6d23",
+      "after": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+      "sha256": "50c13e9a3b25eb64809cb789b8355d4b0c48ca69095598441dfd889276e16427",
+      "bytes": 15183,
+      "readback_exact": true,
+      "operation_kind": "literal_unique_sequential",
+      "forward": [
+        {
+          "before": "core = [\"base\" + str(i) for i in range(14)] + shared",
+          "after": "core = [\"base\" + str(i) for i in range(15)] + shared"
+        },
+        {
+          "before": "assert result[\"dependencies\"] == 20 and result[\"trusted_dependencies\"] == 6",
+          "after": "assert result[\"dependencies\"] == 21 and result[\"trusted_dependencies\"] == 6"
+        }
+      ],
+      "inverse": [
+        {
+          "before": "assert result[\"dependencies\"] == 21 and result[\"trusted_dependencies\"] == 6",
+          "after": "assert result[\"dependencies\"] == 20 and result[\"trusted_dependencies\"] == 6"
+        },
+        {
+          "before": "core = [\"base\" + str(i) for i in range(15)] + shared",
+          "after": "core = [\"base\" + str(i) for i in range(14)] + shared"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "before": "fb9a1135d9884a46b32c8ba42df4c4be3501b45f",
+      "after": "b553ac331cbd9d740ad3cf1a18c5fb548e470b1f",
+      "sha256": "f3743b1c1f7d87fd990509b1932a90724123400f03adb0ee7480679d3c65ec6f",
+      "bytes": 63873,
+      "readback_exact": true,
+      "operation_kind": "literal_unique_sequential",
+      "forward": [
+        {
+          "before": "runtime_profile='Exact current core17 + trusted6 with3 equal overlaps =20 wheels, original Python and native DLLs; no model/audio/Node payload'",
+          "after": "runtime_profile='Immutable A core17/trusted20; current B core18/trusted21; each uses its own source helper, original Python and native DLLs; B adds only the pinned bundled language classifier; no separately acquired engine, voice, embedding, audio or Node payload'"
+        },
+        {
+          "before": "          # The current B adapter seals both independently verified generic bundles.\n          # A remains immutable; its actual installed update-source checks stay strict.\n          $trustedProfileTool = Join-Path $env:GITHUB_WORKSPACE 'source-b/carr-library/packaging/add_trusted_client.py'\n          foreach ($label in @('a', 'b')) {\n            $source = Join-Path $env:GITHUB_WORKSPACE ('source-' + $label + '/carr-library')",
+          "after": "          # Each exact source seals its own independently verified generic bundle.\n          # Immutable A retains its core17/trusted20 helper; current B requires18/21.\n          foreach ($label in @('a', 'b')) {\n            $source = Join-Path $env:GITHUB_WORKSPACE ('source-' + $label + '/carr-library')\n            $trustedProfileTool = Join-Path $source 'packaging/add_trusted_client.py'"
+        },
+        {
+          "before": "          import json, pathlib, runpy, subprocess, sys\n          expected, build = sys.argv[1], pathlib.Path(sys.argv[2])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n",
+          "after": "          import json, os, pathlib, runpy, subprocess, sys\n          expected, build = sys.argv[1], pathlib.Path(sys.argv[2])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n          assert expected in {os.environ['CARR_CONFIGURED_SOURCE_A'], os.environ['CARR_CONFIGURED_SOURCE_B']}\n          core_count, profile_count = (17, 20) if expected == os.environ['CARR_CONFIGURED_SOURCE_A'] else (18, 21)\n"
+        },
+        {
+          "before": "          assert len(core) == 17 and len(trust) == 6\n",
+          "after": "          assert len(core) == core_count and len(trust) == 6\n"
+        },
+        {
+          "before": "          assert len(merged) == 20\n",
+          "after": "          assert len(merged) == profile_count\n"
+        },
+        {
+          "before": "          print('PASS: exact current core17 + trusted6 yields20 locked wheels; shared hashes are intersected.')",
+          "after": "          print(f'PASS: exact source core{core_count} + trusted6 yields{profile_count} locked wheels; shared hashes are intersected.')"
+        },
+        {
+          "before": "          import json, pathlib, runpy, subprocess, sys\n          from zipfile import ZipFile",
+          "after": "          import json, os, pathlib, runpy, subprocess, sys\n          from zipfile import ZipFile"
+        },
+        {
+          "before": "          wheelhouse, expected, output, build = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n",
+          "after": "          wheelhouse, expected, output, build = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n          assert expected in {os.environ['CARR_CONFIGURED_SOURCE_A'], os.environ['CARR_CONFIGURED_SOURCE_B']}\n          core_count, profile_count = (17, 20) if expected == os.environ['CARR_CONFIGURED_SOURCE_A'] else (18, 21)\n"
+        },
+        {
+          "before": "          assert len(core) == 17 and len(trust) == 6 and len(pins) == 20",
+          "after": "          assert len(core) == core_count and len(trust) == 6 and len(pins) == profile_count"
+        },
+        {
+          "before": "          assert len(bom['components']) == 17",
+          "after": "          assert len(bom['components']) == core_count"
+        },
+        {
+          "before": "          assert len(refs) == len(set(refs.values())) == 20",
+          "after": "          assert len(refs) == len(set(refs.values())) == profile_count"
+        },
+        {
+          "before": "              'value':'Current core17 plus reviewed signed-client dependencies; fixed20 wheel METADATA graph, no model or audio payload.'})",
+          "after": "              'value':f'Exact source core{core_count} plus reviewed signed-client dependencies; fixed{profile_count} wheel METADATA graph; B includes only its pinned bundled language classifier, with no separately acquired engine, voice, embedding or audio payload.'})"
+        },
+        {
+          "before": "              derived_sbom_sha256=sha256(sbom_raw).hexdigest(),dependency_count=20,\n              model_audio_payloads='NOT_ACQUIRED',trusted_profile='Exact current core17 plus trusted6 with3 shared Windows identities')",
+          "after": "              derived_sbom_sha256=sha256(sbom_raw).hexdigest(),dependency_count=profile_count,\n              model_audio_payloads='No separately acquired engine, voice, embedding or audio payload; current B includes its pinned bundled language classifier',\n              trusted_profile=f'Exact source core{core_count} plus trusted6 with3 shared Windows identities')"
+        },
+        {
+          "before": "          print(json.dumps({'status':'PASS','source_commit':expected,'dependency_count':20},sort_keys=True),flush=True)",
+          "after": "          print(json.dumps({'status':'PASS','source_commit':expected,'dependency_count':profile_count},sort_keys=True),flush=True)"
+        },
+        {
+          "before": "              # Current generic builder validates the exact private20 lock and\n              # matching current SBOM against these already verified wheels.\n              # No engine/model, OCR, audio or Node payload is acquired or added.",
+          "after": "              # Each source builder validates its exact private20(A)/21(B) lock\n              # and matching SBOM against these already verified wheels.\n              # B's classifier is bundled in its pinned wheel; no separate engine,\n              # voice, embedding, OCR engine, audio or Node payload is acquired."
+        },
+        {
+          "before": "5e906b9500636d4e580609b50af7c486de8058a0",
+          "after": "65722ba0a6eae3a2beb8adabaca93817a9c0db26"
+        },
+        {
+          "before": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+          "after": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c"
+        },
+        {
+          "before": "45be7cff4484f50bf999f56b3e244416d3311236",
+          "after": "9fa2e14353e829e69ca6f68296fd935815966ec2"
+        },
+        {
+          "before": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+          "after": "151cf99ef7373f068c0eec12e53d9e5998382ef2"
+        },
+        {
+          "before": "81e2ec4edb1de7c2784d41b1133420b9291c6d23",
+          "after": "39b86afbac165f87b9445cf5b7ec8ddce019d34c"
+        }
+      ],
+      "inverse": [
+        {
+          "before": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+          "after": "81e2ec4edb1de7c2784d41b1133420b9291c6d23"
+        },
+        {
+          "before": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+          "after": "ce17bcacd59601fd9a71ef4dcb05971254672aba"
+        },
+        {
+          "before": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+          "after": "45be7cff4484f50bf999f56b3e244416d3311236"
+        },
+        {
+          "before": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+          "after": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592"
+        },
+        {
+          "before": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+          "after": "5e906b9500636d4e580609b50af7c486de8058a0"
+        },
+        {
+          "before": "              # Each source builder validates its exact private20(A)/21(B) lock\n              # and matching SBOM against these already verified wheels.\n              # B's classifier is bundled in its pinned wheel; no separate engine,\n              # voice, embedding, OCR engine, audio or Node payload is acquired.",
+          "after": "              # Current generic builder validates the exact private20 lock and\n              # matching current SBOM against these already verified wheels.\n              # No engine/model, OCR, audio or Node payload is acquired or added."
+        },
+        {
+          "before": "          print(json.dumps({'status':'PASS','source_commit':expected,'dependency_count':profile_count},sort_keys=True),flush=True)",
+          "after": "          print(json.dumps({'status':'PASS','source_commit':expected,'dependency_count':20},sort_keys=True),flush=True)"
+        },
+        {
+          "before": "              derived_sbom_sha256=sha256(sbom_raw).hexdigest(),dependency_count=profile_count,\n              model_audio_payloads='No separately acquired engine, voice, embedding or audio payload; current B includes its pinned bundled language classifier',\n              trusted_profile=f'Exact source core{core_count} plus trusted6 with3 shared Windows identities')",
+          "after": "              derived_sbom_sha256=sha256(sbom_raw).hexdigest(),dependency_count=20,\n              model_audio_payloads='NOT_ACQUIRED',trusted_profile='Exact current core17 plus trusted6 with3 shared Windows identities')"
+        },
+        {
+          "before": "              'value':f'Exact source core{core_count} plus reviewed signed-client dependencies; fixed{profile_count} wheel METADATA graph; B includes only its pinned bundled language classifier, with no separately acquired engine, voice, embedding or audio payload.'})",
+          "after": "              'value':'Current core17 plus reviewed signed-client dependencies; fixed20 wheel METADATA graph, no model or audio payload.'})"
+        },
+        {
+          "before": "          assert len(refs) == len(set(refs.values())) == profile_count",
+          "after": "          assert len(refs) == len(set(refs.values())) == 20"
+        },
+        {
+          "before": "          assert len(bom['components']) == core_count",
+          "after": "          assert len(bom['components']) == 17"
+        },
+        {
+          "before": "          assert len(core) == core_count and len(trust) == 6 and len(pins) == profile_count",
+          "after": "          assert len(core) == 17 and len(trust) == 6 and len(pins) == 20"
+        },
+        {
+          "before": "          wheelhouse, expected, output, build = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n          assert expected in {os.environ['CARR_CONFIGURED_SOURCE_A'], os.environ['CARR_CONFIGURED_SOURCE_B']}\n          core_count, profile_count = (17, 20) if expected == os.environ['CARR_CONFIGURED_SOURCE_A'] else (18, 21)\n",
+          "after": "          wheelhouse, expected, output, build = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3]), pathlib.Path(sys.argv[4])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n"
+        },
+        {
+          "before": "          import json, os, pathlib, runpy, subprocess, sys\n          from zipfile import ZipFile",
+          "after": "          import json, pathlib, runpy, subprocess, sys\n          from zipfile import ZipFile"
+        },
+        {
+          "before": "          print(f'PASS: exact source core{core_count} + trusted6 yields{profile_count} locked wheels; shared hashes are intersected.')",
+          "after": "          print('PASS: exact current core17 + trusted6 yields20 locked wheels; shared hashes are intersected.')"
+        },
+        {
+          "before": "          assert len(merged) == profile_count\n",
+          "after": "          assert len(merged) == 20\n"
+        },
+        {
+          "before": "          assert len(core) == core_count and len(trust) == 6\n",
+          "after": "          assert len(core) == 17 and len(trust) == 6\n"
+        },
+        {
+          "before": "          import json, os, pathlib, runpy, subprocess, sys\n          expected, build = sys.argv[1], pathlib.Path(sys.argv[2])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n          assert expected in {os.environ['CARR_CONFIGURED_SOURCE_A'], os.environ['CARR_CONFIGURED_SOURCE_B']}\n          core_count, profile_count = (17, 20) if expected == os.environ['CARR_CONFIGURED_SOURCE_A'] else (18, 21)\n",
+          "after": "          import json, pathlib, runpy, subprocess, sys\n          expected, build = sys.argv[1], pathlib.Path(sys.argv[2])\n          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == expected\n"
+        },
+        {
+          "before": "          # Each exact source seals its own independently verified generic bundle.\n          # Immutable A retains its core17/trusted20 helper; current B requires18/21.\n          foreach ($label in @('a', 'b')) {\n            $source = Join-Path $env:GITHUB_WORKSPACE ('source-' + $label + '/carr-library')\n            $trustedProfileTool = Join-Path $source 'packaging/add_trusted_client.py'",
+          "after": "          # The current B adapter seals both independently verified generic bundles.\n          # A remains immutable; its actual installed update-source checks stay strict.\n          $trustedProfileTool = Join-Path $env:GITHUB_WORKSPACE 'source-b/carr-library/packaging/add_trusted_client.py'\n          foreach ($label in @('a', 'b')) {\n            $source = Join-Path $env:GITHUB_WORKSPACE ('source-' + $label + '/carr-library')"
+        },
+        {
+          "before": "runtime_profile='Immutable A core17/trusted20; current B core18/trusted21; each uses its own source helper, original Python and native DLLs; B adds only the pinned bundled language classifier; no separately acquired engine, voice, embedding, audio or Node payload'",
+          "after": "runtime_profile='Exact current core17 + trusted6 with3 equal overlaps =20 wheels, original Python and native DLLs; no model/audio/Node payload'"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+      "before": null,
+      "after": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12",
+      "sha256": "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c",
+      "bytes": 1676,
+      "readback_exact": true,
+      "source": "Exact reviewed py3langid 0.4.0 notice; no content adaptation."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_automatic_ocr_inventory.py",
+      "before": null,
+      "after": "ababfc35de4548ea57d17a331b57d63f0b282b4a",
+      "sha256": "e0e496c356f40c0894fb7e806c6464f4395e99860673b5bf5dbee15b82fb4a33",
+      "bytes": 3513,
+      "readback_exact": true,
+      "adapted_from": "977b09fbc5cc34fbf34fdb46a0cafa201ae097e0",
+      "forward": [
+        {
+          "before": "(\"windows\", \"2.4.6\", 19), (\"windows-semantic\", \"2.3.5\", 55)",
+          "after": "(\"windows\", \"2.4.6\", 18), (\"windows-semantic\", \"2.3.5\", 54)"
+        }
+      ],
+      "inverse": [
+        {
+          "before": "(\"windows\", \"2.4.6\", 18), (\"windows-semantic\", \"2.3.5\", 54)",
+          "after": "(\"windows\", \"2.4.6\", 19), (\"windows-semantic\", \"2.3.5\", 55)"
+        }
+      ],
+      "case_count": 3,
+      "function_count": 2
+    }
+  ],
+  "dependency_inventory": {
+    "core": {
+      "defusedxml": "0.7.1",
+      "filelock": "3.29.0",
+      "lxml": "6.1.3",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "typing-extensions": "4.16.0",
+      "wxpython": "4.2.4",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "quickjs-ng": "0.18.0.2",
+      "cryptography": "50.0.2",
+      "cffi": "2.1.1",
+      "pycparser": "3.12",
+      "py3langid": "0.4.0"
+    },
+    "semantic": {
+      "defusedxml": "0.7.1",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "colorama": "0.4.6",
+      "fastembed": "0.9.1",
+      "filelock": "3.29.0",
+      "flatbuffers": "25.12.19",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "huggingface-hub": "1.16.1",
+      "idna": "3.20",
+      "loguru": "0.7.3",
+      "lxml": "6.1.3",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "mmh3": "5.3.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "protobuf": "7.36.2",
+      "py-rust-stemmers": "0.1.8",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "pygments": "2.21.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "pyyaml": "6.0.4",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.70.1",
+      "typer": "0.29.3",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "urllib3": "2.8.0",
+      "win32-setctime": "1.2.1",
+      "wxpython": "4.2.4",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "quickjs-ng": "0.18.0.2",
+      "cryptography": "50.0.2",
+      "cffi": "2.1.1",
+      "pycparser": "3.12",
+      "py3langid": "0.4.0"
+    },
+    "trusted": {
+      "cffi": "2.1.1",
+      "cryptography": "50.0.2",
+      "pycparser": "3.12",
+      "securesystemslib": "1.6.0",
+      "tuf": "7.0.1",
+      "urllib3": "2.8.0"
+    },
+    "overlap": [
+      "cryptography",
+      "cffi",
+      "pycparser"
+    ],
+    "union": {
+      "defusedxml": "0.7.1",
+      "filelock": "3.29.0",
+      "lxml": "6.1.3",
+      "numpy": "2.4.6",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "typing-extensions": "4.16.0",
+      "wxpython": "4.2.4",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "quickjs-ng": "0.18.0.2",
+      "cryptography": "50.0.2",
+      "cffi": "2.1.1",
+      "pycparser": "3.12",
+      "py3langid": "0.4.0",
+      "securesystemslib": "1.6.0",
+      "tuf": "7.0.1",
+      "urllib3": "2.8.0"
+    },
+    "core_count": 18,
+    "semantic_count": 54,
+    "trusted_count": 6,
+    "overlap_count": 3,
+    "trusted_union_count": 21,
+    "unchanged_numpy": {
+      "core": "2.4.6",
+      "semantic": "2.3.5"
+    },
+    "added_only": "py3langid==0.4.0"
+  },
+  "inventory_fixture": {
+    "whole": "tests/packaging/test_automatic_ocr_inventory.py",
+    "count": 3,
+    "functions": [
+      "test_exact_detector_inventory_preserves_each_reviewed_numpy_profile",
+      "test_actual_installed_detector_model_code_and_notice_match_reviewed_admission"
+    ],
+    "historical_expected": "PR212 late fixture declares19/55 after unrelated dependency edits.",
+    "current_expected": "18/54 matches this exact minimal current lock union; all actual model/code/notice/hash assertions remain byte-identical."
+  },
+  "immutable_a": {
+    "commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "helper": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+    "core_count": 17,
+    "trusted_union_count": 20,
+    "policy": "Use only A's helper from A's verified checkout; no A source/ref/build mutation."
+  },
+  "current_b": {
+    "helper": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+    "core_count": 18,
+    "trusted_union_count": 21,
+    "policy": "Use B's own verified helper; bind closed17/20 versus18/21 branch to the exact source commit."
+  },
+  "native_apply": {
+    "workflow": "b553ac331cbd9d740ad3cf1a18c5fb548e470b1f",
+    "preimage": "fb9a1135d9884a46b32c8ba42df4c4be3501b45f",
+    "operations": 20,
+    "pins": 62,
+    "pin_rows": [
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "pin": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+        "expected": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "pin": "76f89c293248411365cfa468011db10d9822502f",
+        "expected": "76f89c293248411365cfa468011db10d9822502f"
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "pin": "478de248451d59a44b35784eb808fb2974f0af67",
+        "expected": "478de248451d59a44b35784eb808fb2974f0af67"
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "pin": "2c25df88854cc0645906349650976fab1304f0b8",
+        "expected": "2c25df88854cc0645906349650976fab1304f0b8"
+      },
+      {
+        "path": "carr-library/packaging/install_windows.py",
+        "pin": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+        "expected": "e3e7dacdf7cabb8041813525d3749a7572c114ea"
+      },
+      {
+        "path": "carr-library/packaging/add_native_runtime.py",
+        "pin": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+        "expected": "f294be258b79774ab7ebcc1dc8fdad3c39194cea"
+      },
+      {
+        "path": "carr-library/packaging/prepare_native_runtime.py",
+        "pin": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+        "expected": "ecb65fdbadf8ef8528df4532a01afc3c9e970047"
+      },
+      {
+        "path": "carr-library/packaging/windows-python.json",
+        "pin": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+        "expected": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+      },
+      {
+        "path": "carr-library/packaging/native-runtime/source-lock.json",
+        "pin": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+        "expected": "f6452ed7bd1c13da81b04835edf546038e4ee1b6"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/toolchain.lock.json",
+        "pin": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+        "expected": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/build_launcher.py",
+        "pin": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+        "expected": "beb1c95f9ec999be261bda1c38593a4f849525d0"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_pe.py",
+        "pin": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+        "expected": "6dc2708791108b9ebf4656e3f8480945e337d10b"
+      },
+      {
+        "path": "carr-library/packaging/native-launcher/probe_windows.py",
+        "pin": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+        "expected": "8c27c4d79a411a5c550e114d8978e0d08746ee76"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/build_setup.py",
+        "pin": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+        "expected": "7546c3c8b2601a5099143ab1d2231a3c02fd704b"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/create_update_target.py",
+        "pin": "347846c571030fb30ee809562985ab643c644b6b",
+        "expected": "347846c571030fb30ee809562985ab643c644b6b"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "pin": "61ce446587afc47802c7a375f5623aad69def497",
+        "expected": "61ce446587afc47802c7a375f5623aad69def497"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+        "pin": "8222437089386c87599299d45bf4ea2ce84f2db9",
+        "expected": "8222437089386c87599299d45bf4ea2ce84f2db9"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+        "pin": "5092ad9c032b5b497f00b841295263a997534f9c",
+        "expected": "5092ad9c032b5b497f00b841295263a997534f9c"
+      },
+      {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "pin": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+        "expected": "65722ba0a6eae3a2beb8adabaca93817a9c0db26"
+      },
+      {
+        "path": "carr-library/packaging/windows-sbom.cdx.json",
+        "pin": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+        "expected": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c"
+      },
+      {
+        "path": "carr-library/packaging/trusted-client.lock",
+        "pin": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+        "expected": "6c4b48ac09572dc259d62d0d801057ab47c04583"
+      },
+      {
+        "path": "carr-library/packaging/trusted-client-dependencies.json",
+        "pin": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+        "expected": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+      },
+      {
+        "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+        "pin": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+        "expected": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a"
+      },
+      {
+        "path": "carr-library/scripts/windows_current_apply_smoke.py",
+        "pin": "8b71074df8237828cdf8b7ae0660b304c84bf689",
+        "expected": "8b71074df8237828cdf8b7ae0660b304c84bf689"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_handoff.py",
+        "pin": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+        "expected": "fdbd16befe62b9159e5baa534541a39c2232ee01"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_host.py",
+        "pin": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+        "expected": "89a0454817929af0c52c8fb47625a8dd47b1be99"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_runtime.py",
+        "pin": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+        "expected": "391f0a7758f25ad3be6df4b57bd9986157f28a8c"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "pin": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+        "expected": "0bf7f70b7ada567e372c308bb51c4110052ca2f0"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/trust_status.py",
+        "pin": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+        "expected": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "pin": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+        "expected": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e"
+      },
+      {
+        "path": "carr-library/src/carr_library/__main__.py",
+        "pin": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+        "expected": "d8db83376901f82b05354124f8cd1f1d90adbf19"
+      },
+      {
+        "path": "carr-library/src/carr_library/installation_lease.py",
+        "pin": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+        "expected": "0114cc74398d3846d64babf8eb8cf3996b46e99d"
+      },
+      {
+        "path": "carr-library/src/carr_library/managed_installation.py",
+        "pin": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+        "expected": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "pin": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "expected": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/cleanup.py",
+        "pin": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "expected": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "pin": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "expected": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "pin": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+        "expected": "9fa2e14353e829e69ca6f68296fd935815966ec2"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/_files.py",
+        "pin": "eecd5c75f606741d3457ed8aef57f86556230538",
+        "expected": "eecd5c75f606741d3457ed8aef57f86556230538"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/anchors.py",
+        "pin": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+        "expected": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/credentials.py",
+        "pin": "6c712c24c78b70e072fe4424c477677153338598",
+        "expected": "6c712c24c78b70e072fe4424c477677153338598"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/boundary.py",
+        "pin": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+        "expected": "fcc03e8fd9eb754a1991925ce9711016ec14ea39"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/installation.py",
+        "pin": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+        "expected": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/managed_installation.py",
+        "pin": "65131da37888860f9027c48dac752da32c8c21e4",
+        "expected": "65131da37888860f9027c48dac752da32c8c21e4"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/updates.py",
+        "pin": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+        "expected": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/windows_registration.py",
+        "pin": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+        "expected": "26c0438eaeb094d67d6f4de2006785d059ffe9c4"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "pin": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "expected": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "pin": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "expected": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "pin": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+        "expected": "9e2cb3346ff5439e35427bb1ba46236d093fe53d"
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "pin": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "expected": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/_state.py",
+        "pin": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+        "expected": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b"
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "pin": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "expected": "2445a40f97cdb45bd590e64da415a18fae31ce54"
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_files.py",
+        "pin": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+        "expected": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972"
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_capacity.py",
+        "pin": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "expected": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/policy_backup.py",
+        "pin": "2eb505330a6367fc549de26cf86e095b0ed77785",
+        "expected": "2eb505330a6367fc549de26cf86e095b0ed77785"
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "pin": "2473a3be26faec5f85e307d5920d396d0953db16",
+        "expected": "2473a3be26faec5f85e307d5920d396d0953db16"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/save_all.py",
+        "pin": "b255b86315f78c17dce26928424b8fea63c18587",
+        "expected": "b255b86315f78c17dce26928424b8fea63c18587"
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "pin": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "expected": "acc61b61d195a3894bf1cc7e67a17694c65bf899"
+      },
+      {
+        "path": "carr-library/src/carr_library/native_runtime.py",
+        "pin": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f",
+        "expected": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f"
+      },
+      {
+        "path": "carr-library/packaging/add_trusted_client.py",
+        "pin": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+        "expected": "151cf99ef7373f068c0eec12e53d9e5998382ef2"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_trusted_profile.py",
+        "pin": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+        "expected": "39b86afbac165f87b9445cf5b7ec8ddce019d34c"
+      },
+      {
+        "path": "carr-library/src/carr_library/native_checks.py",
+        "pin": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+        "expected": "625592586297b8b8d10dba1d4c5db0730b26b06e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_native_checks.py",
+        "pin": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+        "expected": "7f34ff51f41599b1dec55b5930e11b938cab1e55"
+      }
+    ],
+    "unchanged": [
+      "UI15 plus parent10 plus20 loaded origins",
+      "original150-minute UI step and270-minute job",
+      "original family5400/UI2700/native cleanup bounds",
+      "all source/whole-wheel/compiled-transaction identity checks",
+      "all firewall rules, restoration,40-output retention",
+      "original dependency hash intersections and METADATA graph closure, including unchanged21-iteration safety bound"
+    ]
+  },
+  "unchanged_native_health": {
+    "source": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+    "test": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+    "reason": "These actual optional-profile health owners contain no changed dependency-count assumption."
+  },
+  "exclusions": [
+    "No transplantation of historical completion/main/capacity workflows",
+    "Current Word and semantic-index extras remain byte-identical",
+    "No separately acquired OCR/voice/ASR/embedding engine or Node payload in native Apply bundle",
+    "No runtime/TIFF/linguistic/native qualification inferred; focused current OCR gate follows",
+    "Root will compose later HTTPS/locale/voice source pins sequentially, outside this S-plus-OCR pin closure"
+  ],
+  "supersedes_unpublished_metadata": "ad91818ee40c256967489ad31b5c85c3c5a65708",
+  "metadata_correction": "Corrected inverse line-hunk positions to after-image coordinates and independently reconstructed every full preimage; all13 live blobs remain unchanged."
+}

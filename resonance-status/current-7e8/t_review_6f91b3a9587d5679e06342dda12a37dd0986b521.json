@@ -1,0 +1,265 @@
+{
+  "schema": "carr-current-voice-fixture-component/2",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "paths": [
+    {
+      "path": "carr-library/tests/audio/voice_profile_fixture.py",
+      "before": null,
+      "after": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "bytes": 97576,
+      "sha256": "40e39a7965005151daf3cea0840651b0388c17cec655e7e8b491ee9373bf3c3c"
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profiles.py",
+      "before": null,
+      "after": "36866ef4244c45e18635ca0551893adb60163d95",
+      "bytes": 33748,
+      "sha256": "87dcae6f08f4962ff49be084c26d00c58ac57ef3e742cafbbee45b1a39f3f04f",
+      "whole": {
+        "cases": 67,
+        "function_count": 27,
+        "functions": {
+          "test_reference_retains_exact_pcm_permission_and_unreviewed_state": 2,
+          "test_invalid_consent_never_retains_a_reference": 6,
+          "test_invalid_pcm_geometry_is_refused_before_retention": 6,
+          "test_reference_review_requires_the_exact_displayed_sample": 3,
+          "test_actual_package_preparation_review_activation_are_distinct": 3,
+          "test_missing_genuine_prepared_asset_stays_waiting_without_child": 2,
+          "test_prepared_npy_is_real_bounded_finite_data_and_never_pickle": 8,
+          "test_observed_npy_versions_are_copied_exactly_through_supplied_api": 3,
+          "test_unreviewed_reference_and_duplicate_versions_never_gain_authority": 1,
+          "test_real_metadata_compare_and_swap_retains_external_update": 1,
+          "test_actual_hardlinks_are_rejected_without_reading_alias_authority": 2,
+          "test_failed_import_is_indexed_unreviewed_and_explicitly_removable": 1,
+          "test_first_save_respects_actual_library_and_namespace_writers": 1,
+          "test_original_cancellation_prevents_retention_and_releases_actual_locks": 2,
+          "test_live_lease_prevents_deletion_but_revocation_stops_the_owner": 1,
+          "test_reference_revocation_stops_every_bound_version_and_cannot_be_reviewed_away": 1,
+          "test_pcm_polling_uses_small_authority_checks_and_finalization_rechecks_assets": 1,
+          "test_returning_observer_cannot_publish_changed_assets_or_admission": 6,
+          "test_package_pending_owner_keeps_real_readers_until_quiescent_and_preserves_error": 1,
+          "test_request_replaced_by_returning_cleanup_observer_is_retained": 1,
+          "test_interrupted_version_deletion_requires_exact_inspection_and_keeps_unknown_bytes": 1,
+          "test_export_is_explicit_encrypted_create_only_custom_data": 2,
+          "test_strict_index_identity_does_not_coerce_metadata_types": 6,
+          "test_protected_reference_roundtrip_requires_new_local_consent_and_review": 1,
+          "test_protected_reference_failure_retains_source_and_grants_no_local_permission": 3,
+          "test_protected_profile_import_remains_candidate_with_new_local_reference": 1,
+          "test_real_reference_preview_lease_blocks_deletion_until_owner_releases": 1
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "before": null,
+      "after": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+      "bytes": 14356,
+      "sha256": "5c6c7d9421d255cce562819f39cd9d9500f4e5924a3332228d4338d9cd481dd3",
+      "whole": {
+        "cases": 23,
+        "function_count": 11,
+        "functions": {
+          "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources": 3,
+          "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine": 4,
+          "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation": 1,
+          "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state": 1,
+          "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm": 5,
+          "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer": 1,
+          "test_exact_selected_language_refuses_before_any_acoustic_worker": 1,
+          "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward": 1,
+          "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority": 3,
+          "test_owner_cancellation_retains_original_exception_and_never_publishes": 2,
+          "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move": 1
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_production.py",
+      "before": null,
+      "after": "c12fd79e732ca5fe7a6abbc15026fada2cba52ba",
+      "bytes": 7747,
+      "sha256": "ecf85fad7abb8de7269d0eaaf203253ca92716ba7a3754696600074b09fd8954",
+      "whole": {
+        "cases": 3,
+        "function_count": 3,
+        "functions": {
+          "test_real_production_publishes_and_reuses_current_authorized_managed_pcm": 1,
+          "test_initial_render_publication_refuses_reference_revocation_by_returning_observer": 1,
+          "test_cached_render_refuses_last_returning_observer_asset_substitution": 1
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_backup.py",
+      "before": null,
+      "after": "c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04",
+      "bytes": 12148,
+      "sha256": "e6f417b49260c9e86910b1cd43df47c0142d2c27bf17409ad2f1b9a20e9a1861",
+      "whole": {
+        "cases": 8,
+        "function_count": 4,
+        "functions": {
+          "test_complete_backup_preserves_source_reviews_and_restores_dormant_until_explicit_rebind": 2,
+          "test_restore_preserves_reference_withdrawal_and_revoked_or_deleted_profile_refusal": 2,
+          "test_actual_live_voice_or_reference_owner_prevents_complete_backup_until_released": 2,
+          "test_same_size_restored_mtime_change_after_validation_never_publishes_backup": 2
+        }
+      }
+    }
+  ],
+  "source_bindings": {
+    "src/carr_library/audio/voice_profiles.py": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "src/carr_library/audio/dordiai_packages.py": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+    "src/carr_library/audio/dordiai_discovery.py": "2e981b8aafc267a78954fa1b85d13086cb14b8e0",
+    "src/carr_library/audio/engines.py": "22a22ee5e8198a494fad4bdd6542fb80245ba773",
+    "src/carr_library/runtime_settings.py": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+    "src/carr_library/audio/voice_profile_backup.py": "61814e49934ef6683b87b17b037cc5edc5f83990",
+    "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+    "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9"
+  },
+  "existing_dependencies": {
+    "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+    "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+    "src/carr_library/operations/_locks.py": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+    "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+    "src/carr_library/operations/models.py": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+    "src/carr_library/sync/archive.py": "5b57e8e412d4cd48b8e6a7a438c126099e5bb394",
+    "src/carr_library/sync/crypto.py": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf"
+  },
+  "supplied_pure_api": {
+    "repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+    "commit": "a1c73a5747bc86eb11f0c037120442e0c2593e91",
+    "directory": "dordiai-voices/source/0.12.2/kx47Runtime",
+    "files": [
+      {
+        "name": "voice_packages.py",
+        "git_blob": "2abe2a50bcf58aea423764ef15acc04538ee2f9b",
+        "sha256": "9af25b73977fd91b8147fcb9abf90d6897122d77458e57131e2c1ece95794a20"
+      },
+      {
+        "name": "voice_assets.py",
+        "git_blob": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+        "sha256": "27e8da00fbe4bc55314ff93e8362a9add21be0701d506f46fe2340e15ec6d153"
+      },
+      {
+        "name": "voice_policy.py",
+        "git_blob": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+        "sha256": "a4440452751b66ed7500b23031fc4590c57dc74e76bcc95fc452d4a79382887f"
+      },
+      {
+        "name": "language_catalog.py",
+        "git_blob": "ee6faebefb7fdd955ce13621656bfa4678156707",
+        "sha256": "e4b8bdf5a785210f79d31c72596fc297325e47132149302c669bab11e756846c"
+      },
+      {
+        "name": "language_codes.py",
+        "git_blob": "1a86ca3cea4ab731a6a8a4979c7f729a1cb518ee",
+        "sha256": "c622589170fa0964b889531673e55c00e2ee530892c680cd37b21c5b0587a365"
+      },
+      {
+        "name": "language_iso_aliases.json",
+        "git_blob": "431a3327fe2e1b8f6fdd16a3b1989b45050e8177",
+        "sha256": "f47233320a9a6a8dc578e7f1488f3c3a1a38117f7c7287b69256ae280ed7938e"
+      }
+    ],
+    "staging": "Exact text/data embedded in the inert fixture, with Git-blob SHA1 and SHA256 asserted before temp writes. No download/acquisition step. language_codes imports the exact supplied language_iso_aliases JSON.",
+    "execution": "Only exact three data package APIs and real language metadata discovery run. Explicit interpreter-marker redirect changes only the argv executable to current test Python; fixed -I/-B child, current run_process/owned_tree/request hashes/readers/cleanup remain. Acoustic worker raises if invoked; model-presence markers never execute."
+  },
+  "inventory": {
+    "whole_modules": 4,
+    "cases": 101,
+    "function_count": 45,
+    "fixture_companions": [
+      "tests/audio/voice_profile_fixture.py"
+    ],
+    "additional_runtime": [
+      "cryptography via existing sync.crypto",
+      "reviewed filelock3.29.0 native backend",
+      "real admitted FFmpeg for production3 only"
+    ],
+    "ffmpeg": {
+      "required_by": [
+        "tests/audio/test_voice_profile_production.py"
+      ],
+      "policy": "Real admitted FFmpeg required. The whole asserts availability; it does not skip. Acoustic engine output is synthetic PCM while production rendering/cache/publication remain real."
+    },
+    "model_inference": "NOT_RUN",
+    "whole_timeout_seconds": 600,
+    "acoustic_inference": "NOT_RUN",
+    "installed_prerequisites": "Root-owned focused gate must retain all four whole modules and the exact shared fixture; execute source and isolated installed routes on both supported OS."
+  },
+  "inverse": {
+    "fixture_successor": {
+      "before": "27b3fb75b5e68879ccb1874b61d2263d7b74fb9e",
+      "after": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "operations": [
+        "Insert only the exact supplied language_iso_aliases JSON tuple in SUPPLIED.",
+        "Change the provenance header from five source files to six pure source/data files."
+      ]
+    },
+    "five_paths": "All five paths are NEW relative to S. Removing only these exact five additions restores S for this test component. Product owners and Git refs are not changed by this component.",
+    "backup_fixture_review_successor": {
+      "before": "90535902a5caacc2705fce6eb51b3d72af0f8257",
+      "after": "c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04",
+      "operations": [
+        {
+          "old": "        assert not any(\"manifest_path\" in raw.decode(\"utf-8\", errors=\"ignore\") for raw in archived.values())\n",
+          "new": "        assert f.runtimes.path.relative_to(f.library).as_posix() not in names\n"
+        },
+        {
+          "old": "        f.store.delete(row[\"id\"], row[\"version\"])\n",
+          "new": "        f.store.delete(row[\"id\"], row[\"version\"], acknowledged=True)\n"
+        }
+      ],
+      "inverse": "Apply these operations in reverse order, replacing new with old exactly once, to recover the prior draft."
+    }
+  },
+  "coverage": [
+    "Actual PCM geometry, exact transcript/permission, passive unreviewed imports, malformed consent/PCM/NPY and exact finite NPY1/2/3 copies.",
+    "Actual supplied package prepare/install/activate, immutable receipt/hash/inventory, current runtime registration and distinct review/activation.",
+    "Real index CAS, hardlink refusal, cooperative writer/native profile/reference lease refusal and release, active revocation/current version binding.",
+    "Real returning-observer asset/reference/runtime changes before preparation/review/activation or final publication refuse; changed private request remains.",
+    "Controlled pending-owner exception asserts real readers stay open until quiescence and original error survives; this control does not fabricate a child qualification.",
+    "Actual protected profile/reference encryption/import, exact archive/custom data and new local consent/review; create-only destinations.",
+    "Real managed discovery with disclosed synthetic resource-presence data, missing backend/language refusal, cached passive list versus fresh action authority; real no-replace PCM publication uses an explicitly controlled producer.",
+    "Actual render_project and FFmpeg publish authorized managed PCM, preserve exact completed cache/output on resume, and refuse reference withdrawal or returning-observer same-size/restored-mtime asset substitution before final authority.",
+    "Actual complete-library standard and large-source backup/readonly verification/restore keep source and backup unchanged; restored positive admissions are dormant until explicit matching local runtime registration/reference review/profile review/activation, while withdrawn/deleted states stay refused.",
+    "Actual live profile/reference owners block complete backup. Same-size/restored-mtime private data mutation between validation and real sidecar copy prevents publication; no complete manifest is fabricated."
+  ],
+  "validation": {
+    "performed": [
+      "Exact full create/readback for all five file blobs; all original 90 cases and shared fixture bytes remain unchanged.",
+      "All 45 top-level test names and literal parameter multiplicities enumerated; four whole totals 67+23+3+8=101.",
+      "Independent source/API fixture peers closed for domain67/shared, registry23/production3 and backup8; peer scopes remain explicit.",
+      "All six supplied pure source/data blobs independently fetched and matched exact embedded text/SHA256 by both domain and root peers."
+    ],
+    "not_run": [
+      "Python AST/collection or pytest",
+      "native voice model inference",
+      "physical microphone/playback",
+      "NVDA",
+      "real voice quality/consent authentication"
+    ]
+  },
+  "supersedes": "571a90230a8a900855971358cd55ff53e10807e0",
+  "product_component": "9e2544cb30520157470693096f92a2b59ebfa6db",
+  "product_peer": "eea065d436a06211c7b82c8f45168e85065d681c",
+  "peers": {
+    "domain67_shared": "b631573c889c7482257ecaf256e490b9bbc84568",
+    "registry23_production3": "43a0fabe8ed79b37406545d5cd4121cac5aac2f1",
+    "backup8": "eb752e0dc16cc997c64af17121765be9351ed8c4"
+  },
+  "not_claimed": [
+    "No pytest, AST collection, runtime, installed or native execution has occurred for these new fixtures at authoring time.",
+    "Actual package child tests execute supplied pure data APIs under an explicitly synthetic interpreter redirect. They do not execute or qualify an acoustic model.",
+    "No speaker identity, consent authenticity, language quality, physical recording/playback or NVDA qualification.",
+    "CI source/installed strict zero-fail/zero-skip verdicts remain required; immutable peer records do not transfer earlier runtime evidence."
+  ]
+}

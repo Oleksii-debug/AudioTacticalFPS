@@ -1,0 +1,32 @@
+{
+  "schema": "carr.current-apply-graph-root-peer/1",
+  "status": "STATIC_ACCEPTED_NOT_RUN",
+  "component": "6d8188376c86e26c227b6c1e44022fcfaa12365e",
+  "proof": {
+    "path": ".github/workflows/carr-canonical-apply-native.yml",
+    "before": "b553ac331cbd9d740ad3cf1a18c5fb548e470b1f",
+    "after": "7b519c32848588171c86d6ef10774d8e7b4ca447",
+    "sha256": "40c2e7127c8daff987f9398bf54a1b56336ad973054377429c65fd2dcf966198",
+    "bytes": 63926,
+    "operation": {
+      "before": "          bom['dependencies'].append({'ref':root_ref,'dependsOn':sorted(refs.values())})",
+      "after": "          assert len(bom['dependencies']) == profile_count\n          assert {row['ref'] for row in bom['dependencies']} == set(refs.values())"
+    },
+    "inverse": {
+      "before": "          assert len(bom['dependencies']) == profile_count\n          assert {row['ref'] for row in bom['dependencies']} == set(refs.values())",
+      "after": "          bom['dependencies'].append({'ref':root_ref,'dependsOn':sorted(refs.values())})"
+    },
+    "readback_exact": true,
+    "readback": true,
+    "fullInverse": true
+  },
+  "actual_failure": {
+    "head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "run": 46163128314,
+    "job": 141034665837,
+    "stage": "A trusted bundle resealing before B install",
+    "message": "ValueError: The trusted SBOM dependency graph is incomplete."
+  },
+  "independent_review": "Read actual failed closed stdout and exact builder2c25 plus immutable A ce17 and current B151 helpers. Producer added one surplus application-root dependency row; helpers require precisely admitted wheel component nodes. One producer correction preserves metadata application root, every actual Requires-Dist edge, strict helpers and existing owners/budgets. Exact forward/inverse and readback verified.",
+  "execution": "Required configured Apply native cycle remains FAILED on S; successor must execute actual Windows A-to-B cycle."
+}

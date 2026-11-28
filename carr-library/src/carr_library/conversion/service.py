@@ -16,7 +16,7 @@ from ..audio.jobs import (
 )
 from ..audio.paths import filename_component
 from ..data_paths import guard_data_directory
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_dict
 from ..ingest.worker import _invoke
 from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, capabilities
 from .models import ConversionBudget, ConversionError, ConversionResult, ConversionUnavailable, MAX_REPORT_BYTES
@@ -194,7 +194,7 @@ class ConversionService:
             source_hash = digest.hexdigest()
             message = dict(action='convert', source=str(snapshot), output=str(converted),
                 report=str(details_path), sha256=source_hash, source_size=count,
-                budget=asdict(self.budget), ocr_config=asdict(self.ocr_config), timeout=self.budget.timeout)
+                budget=asdict(self.budget), ocr_config=config_dict(self.ocr_config), timeout=self.budget.timeout)
             if suffix == '.rtf':
                 executable_info = regular_file(self.pandoc)
                 parent_info = checked_directory(self.pandoc.parent).stat()
@@ -214,10 +214,14 @@ class ConversionService:
                 message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))
             with ExitStack() as readers:
                 if suffix in CALIBRE_SUFFIXES:
+                    from .calibre import private_input_lease
                     # The current outer process owner settles the entire family
                     # before these immutable source/core leases can be released.
                     readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))
-                    readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))
+                    readers.enter_context(private_input_lease(snapshot,
+                        expected_identity=file_identity(regular_file(snapshot)),
+                        expected_sha256=source_hash, maximum_bytes=self.budget.max_source_bytes,
+                        cancelled=cancelled))
                 result = _invoke(message, timeout=self.budget.timeout, cancelled=cancelled)
             _check(cancelled)
             if not isinstance(result, dict) or result.get('state') != 'complete':

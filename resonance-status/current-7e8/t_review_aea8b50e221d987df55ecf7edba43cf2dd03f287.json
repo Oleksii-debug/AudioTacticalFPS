@@ -1,0 +1,99 @@
+{
+  "schema": "carr.current-voice-native-component/1",
+  "status": "STATIC_NOT_RUN",
+  "source_component": "9e2544cb30520157470693096f92a2b59ebfa6db",
+  "path": "carr-library/scripts/windows_voice_profiles_smoke.py",
+  "before": null,
+  "after": "293285d0f4f02f051331b57f6458d74ef35515e9",
+  "preliminary": "dcb5e00d3edfb7c2f5fa0f0950c027ae49857f22",
+  "preliminary_delta": [
+    {
+      "before": "    settled = destroyed = cleaned = False\n",
+      "after": "    settled = destroyed = cleaned = False\n    private_identity = None\n"
+    },
+    {
+      "before": "        checked_directory(private)\n        library",
+      "after": "        checked_directory(private)\n        info = private.lstat()\n        private_identity = (info.st_dev, info.st_ino)\n        library"
+    },
+    {
+      "before": "                shutil.rmtree(private)\n",
+      "after": "                info = checked_directory(private).lstat()\n                if (info.st_dev, info.st_ino) != private_identity:\n                    raise ValueError('The private native fixture root changed; foreign data was retained.')\n                shutil.rmtree(private)\n"
+    }
+  ],
+  "checks": [
+    "current installed module origins are exact and outside checkout",
+    "current Tools contains one enabled voice manager command",
+    "real empty manager belongs to the current host",
+    "all seventeen native actions have exact accessible names and unique mnemonics",
+    "empty manager defaults to Close and does not create voice state",
+    "real keyboard Close destroys the empty owned manager",
+    "synthetic reference uses the actual retained PCM and permission store",
+    "synthetic pending profile remains unadmitted and has no runtime registration",
+    "reopened manager shows actual reference and pending version",
+    "real reference list receives keyboard focus and selection",
+    "reference verification runs through the current shared worker",
+    "reference permission question belongs to the current manager",
+    "actual reference question focuses No by default",
+    "real default No leaves reference review and all retained bytes unchanged",
+    "real profile list receives keyboard focus and selection",
+    "voice activation question belongs to the current manager",
+    "actual activation question focuses No by default",
+    "real default No leaves the pending profile unadmitted",
+    "protected export form contains two native masked passphrase controls",
+    "protected export form defaults to Cancel without starting a transfer",
+    "real Escape destroys the owned export form without writes",
+    "real keyboard Close destroys the populated owned manager",
+    "source bytes and current research selection remain unchanged",
+    "actual shared executor settles before host destruction",
+    "actual host destruction and private fixture cleanup complete"
+  ],
+  "origins": [
+    "carr_library.application",
+    "carr_library.ui.desktop_app",
+    "carr_library.ui.engine_settings",
+    "carr_library.ui.voice_profiles",
+    "carr_library.ui.transcription_dialog",
+    "carr_library.audio.voice_profiles",
+    "carr_library.audio.jobs",
+    "carr_library.audio.player",
+    "carr_library.runtime_settings",
+    "carr_library.ui.operation_progress"
+  ],
+  "cli": [
+    "--native",
+    "--timeout",
+    "120",
+    "--report",
+    "ABSOLUTE_NEW_REPORT_PATH"
+  ],
+  "limits": {
+    "flow_seconds": 120,
+    "cleanup_barrier_seconds": 15,
+    "parent_seconds": 180,
+    "report_bytes": 65536
+  },
+  "qualification": {
+    "acoustic_engine": "NOT_RUN",
+    "microphone": "NOT_RUN",
+    "playback_output": "NOT_RUN",
+    "private_model": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "speaker_identity": "NOT_QUALIFIED",
+    "native_file_pickers": "NOT_RUN",
+    "encrypted_transfer": "SEPARATE_PORTABLE_TESTS"
+  },
+  "dependencies": {
+    "host": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "ui": "fb6ddb93bfae5d027998913edf58955f1a5cc82c",
+    "entry": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+    "store": "aa89c0fa479fc12b1994e5396f0cd130a630e4df"
+  },
+  "cleanup": "Real shared executor barrier/shutdown then exact HWND destruction; private root dev/ino must still match before removal. Failed settlement retains fixture directory. Existing current OperationProgress.close and actual notifications.quiescent also precede host destruction.",
+  "previous": "82f0d6204429eae7bd2a8c6a49b78c5132d57f63",
+  "final_owner_delta": [
+    {
+      "before": "        if frame is not None and settled:\n            try:\n                frame.Destroy()\n",
+      "after": "        if frame is not None and settled:\n            try:\n                progress = getattr(frame, 'operation_progress', None)\n                if progress is not None:\n                    progress.close()\n                    if not progress.notifications.quiescent:\n                        raise RuntimeError('The current progress owner has not confirmed silence; fixtures are retained.')\n                frame.Destroy()\n"
+    }
+  ]
+}

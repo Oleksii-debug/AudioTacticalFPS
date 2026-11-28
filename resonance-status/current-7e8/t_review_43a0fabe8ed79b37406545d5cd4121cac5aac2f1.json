@@ -1,0 +1,93 @@
+{
+  "schema": "carr.current-voice-root-fixture-peer/1",
+  "status": "STATIC_ACCEPTED_NOT_RUN",
+  "parent": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "source_component": "9e2544cb30520157470693096f92a2b59ebfa6db",
+  "source_peer": "eea065d436a06211c7b82c8f45168e85065d681c",
+  "registry": {
+    "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+    "sha": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+    "bytes": 14356,
+    "sha256": "5c6c7d9421d255cce562819f39cd9d9500f4e5924a3332228d4338d9cd481dd3",
+    "names": {
+      "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources": 3,
+      "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine": 4,
+      "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation": 1,
+      "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state": 1,
+      "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm": 5,
+      "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer": 1,
+      "test_exact_selected_language_refuses_before_any_acoustic_worker": 1,
+      "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward": 1,
+      "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority": 3,
+      "test_owner_cancellation_retains_original_exception_and_never_publishes": 2,
+      "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move": 1
+    },
+    "reviewedCases": 23,
+    "reviewedFunctions": 11,
+    "liveAcoustic": "NOT_RUN",
+    "suppliedFixture": [
+      {
+        "name": "language_iso_aliases.json",
+        "git_blob": "431a3327fe2e1b8f6fdd16a3b1989b45050e8177",
+        "sha256": "f47233320a9a6a8dc578e7f1488f3c3a1a38117f7c7287b69256ae280ed7938e",
+        "bytes": 3048
+      },
+      {
+        "name": "voice_packages.py",
+        "git_blob": "2abe2a50bcf58aea423764ef15acc04538ee2f9b",
+        "sha256": "9af25b73977fd91b8147fcb9abf90d6897122d77458e57131e2c1ece95794a20",
+        "bytes": 25023
+      },
+      {
+        "name": "voice_assets.py",
+        "git_blob": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+        "sha256": "27e8da00fbe4bc55314ff93e8362a9add21be0701d506f46fe2340e15ec6d153",
+        "bytes": 11203
+      },
+      {
+        "name": "voice_policy.py",
+        "git_blob": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+        "sha256": "a4440452751b66ed7500b23031fc4590c57dc74e76bcc95fc452d4a79382887f",
+        "bytes": 2049
+      },
+      {
+        "name": "language_catalog.py",
+        "git_blob": "ee6faebefb7fdd955ce13621656bfa4678156707",
+        "sha256": "e4b8bdf5a785210f79d31c72596fc297325e47132149302c669bab11e756846c",
+        "bytes": 36411
+      },
+      {
+        "name": "language_codes.py",
+        "git_blob": "1a86ca3cea4ab731a6a8a4979c7f729a1cb518ee",
+        "sha256": "c622589170fa0964b889531673e55c00e2ee530892c680cd37b21c5b0587a365",
+        "bytes": 2576
+      }
+    ]
+  },
+  "production": {
+    "path": "carr-library/tests/audio/test_voice_profile_production.py",
+    "sha": "c12fd79e732ca5fe7a6abbc15026fada2cba52ba",
+    "bytes": 7747,
+    "sha256": "ecf85fad7abb8de7269d0eaaf203253ca92716ba7a3754696600074b09fd8954",
+    "reviewedCases": 3,
+    "reviewedFunctions": 3,
+    "names": [
+      "test_real_production_publishes_and_reuses_current_authorized_managed_pcm",
+      "test_initial_render_publication_refuses_reference_revocation_by_returning_observer",
+      "test_cached_render_refuses_last_returning_observer_asset_substitution"
+    ],
+    "qualification": "STATIC_NOT_RUN; final acoustic writer is synthetic, actual production/registry/FFmpeg paths are required by fixture"
+  },
+  "review": {
+    "registry": "All11 full functions and23 cases read against current final store/discovery/engine/publication APIs, exact cached version authority, same-bytes native replacements, small PCM checks and final callback revalidation.",
+    "production": "All3 functions read against actual production.render_project, current VoiceRegistry, parse_script/default output naming, journal/cache semantics, cancellation and final publication guards. Only final Dordiai acoustic output is synthetic PCM. Real FFmpeg is required, not skipped.",
+    "fixture": "All6 embedded public runtime files fetched independently at commit a1c73a5747bc86eb11f0c037120442e0c2593e91 and matched exact original UTF8 text and SHA256. Actual -I/-B public subprocess owner is retained.",
+    "execution": "No local executor is available. Both Windows and Linux source/installed strict whole execution must be obtained in CI. No claim of private model, speaker identity, microphone, playback or NVDA qualification."
+  },
+  "constraints": {
+    "portable_whole_timeout_seconds": 600,
+    "strict_zero_fail_zero_skip": true,
+    "private_models": "NOT_RUN",
+    "whole_repeats_per_mode": 26
+  }
+}

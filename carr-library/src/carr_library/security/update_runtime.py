@@ -132,10 +132,14 @@ class UpdateHostProvisioning:
         if type(repository) is not dict or set(repository) != {'endpoint', 'target', 'tls_ca_pem', 'timeout'}:
             raise TrustError('Invalid explicit update repository.')
         relative_path(repository['target'])
-        if repository['endpoint'] is not None or repository['tls_ca_pem'] is not None:
-            raise TrustError('This explicit Apply integration accepts only a selected offline repository.')
-        if type(repository['timeout']) is not int or not 1 <= repository['timeout'] <= 3600:
-            raise TrustError('Invalid explicit offline update selection budget.')
+        if repository['endpoint'] is not None:
+            from .update_http_worker import _endpoint
+            _endpoint(repository['endpoint'])
+        if (type(repository['timeout']) is not int or not 1 <= repository['timeout'] <= 3600
+                or repository['tls_ca_pem'] is not None and
+                (repository['endpoint'] is None or type(repository['tls_ca_pem']) is not str
+                 or not 1 <= len(repository['tls_ca_pem']) <= 16384)):
+            raise TrustError('Invalid explicit update transport configuration.')
         from .anchors import WindowsVaultAnchor
         anchor = value['anchor']
         if type(anchor) is not dict or set(anchor) != {'reference', 'binding', 'profile_id'}:

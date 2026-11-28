@@ -6,7 +6,7 @@ uninstaller, a fixed per-user registration and three Start-menu shortcuts.
 Replacing only `app` cannot update or recover that complete installation.
 
 `security.managed_installation.ManagedUpdateTransaction` uses the existing
-offline TUF client, complete-library backup, protected Windows vault anchor and
+TUF client, complete-library backup, protected Windows vault anchor and
 shared owned-process runner. It does not configure a publisher, trust root,
 endpoint, renewal policy or signing key. The client review dialog prepares a verified package and offers a separate,
 explicit Apply action when an independently configured external maintenance
@@ -15,13 +15,14 @@ outside the program and research directories. It never stops an unrelated
 application or job.
 
 
-## Configure the explicit offline Apply flow
+## Configure the explicit signed-update flow
 
-The current integration accepts a selected local, signed repository. It does
-not discover an endpoint, perform background update checks, or turn a URL into
-an updater policy. Both the owner configuration and its independently supplied
-SHA256 are required. An unavailable update configuration leaves reading, saving,
-export, backups and recovery available.
+The current integration accepts a selected local, signed repository and an
+optional owner-configured HTTPS repository. The same independent TUF publisher
+policy authenticates both routes. The application discovers no endpoint and
+supplies no publisher keys. Both the owner configuration and its independently
+supplied SHA256 are required. An unavailable update configuration leaves reading,
+saving, export, backups and recovery available.
 
 Launch the desktop through its verified installed Python entrypoint when
 supplying these arguments:
@@ -48,17 +49,84 @@ The owner supplies one of two bounded, data-only JSON documents:
 
 The publisher policy contains its independent TUF bootstrap bytes and digest,
 product, channel, current build, data schema, package/unpacked byte limits and
-file limit. The repository object has the exact target name, a finite timeout,
-and `endpoint: null` and `tls_ca_pem: null`. Non-null transport fields are
-refused by this local integration. The anchor object contains only its protected
-reference, binding and profile ID; it does not contain a credential or create a
-new authority. A missing Windows vault anchor must be resolved by the owner
-through the existing provisioning policy.
+file limit. The repository object has the exact target name and an integer
+`timeout` from 1 through 3600 seconds. Keep `endpoint: null` and
+`tls_ca_pem: null` for offline-only selection. An online configuration supplies
+one explicit HTTPS base URL ending in `/`; user information, query strings,
+fragments, path aliases and redirects are refused. Optional `tls_ca_pem` is a
+bounded, explicitly supplied CA certificate, permitted only with that endpoint.
+An omitted CA uses the platform TLS trust store. TLS and TUF are separate checks:
+a valid TLS connection never grants publisher authority or verifies a package.
+
+Each check or download has one original absolute transfer deadline across its
+metadata requests, target bytes and resume attempt. A redirect, malformed
+response, unexpected encoding, failed certificate or changed target is a
+refusal, with no fallback to another site. The anchor object contains only its
+protected reference, binding and profile ID; it does not contain a credential or
+create a new authority. A missing Windows vault anchor must be resolved by the
+owner through the existing provisioning policy.
 
 Program, research library, recovery work and external runtime must be separate.
 Recovery work must share the installation filesystem. The owner document and
 external runtime manifest stay outside every managed payload, so replacing the
 application or retaining a failed attempt cannot rewrite its authority.
+
+### Manual checks and optional idle metadata checks
+
+Checks remain manual by default. **Allow idle signed-update checks** requires
+an explicit confirmation whose default is No. Consent is saved against the exact
+selected configuration digest. It must be reviewed again after the preparation
+recipe becomes a different prepared-host configuration. Invalid or stale saved
+consent leaves checks manual.
+
+An enabled timer uses the desktop's existing serial worker only while the host
+is idle, at most once an hour, with its original 60-second outer allowance.
+It rereads the saved consent and current configuration before contact and at
+the existing cancellation checkpoints. It reads signed metadata only: it cannot
+download a target, Apply an update, close work, open a review dialog or move
+focus. An available release becomes a readable status for later manual review.
+License renewal has its separate existing consent and provider.
+
+### Pause, resume and discard a damaged retained download
+
+**Cancel current operation** stops the owned transfer and keeps only an
+unverified private prefix. Choosing **Download or resume verified package**
+again reviews current signed metadata, resumes the same target where the server
+supports the requested byte range, and verifies the complete signed length and
+hash before publication. A server that returns a full body starts that
+unverified prefix over. A 100-percent byte count alone is not success; measured
+progress stays below completed until the verified package receipt returns.
+
+A damaged full-length prefix can fail the whole-target TUF hash check again on
+every retry. Repeating Download does not repair or authenticate those bytes.
+The application deliberately does not delete retained material automatically.
+There is no discard button in this integration. Use this narrow manual recovery:
+
+1. Cancel the current operation, wait for its owned process to settle, and close
+   the application. Do not remove files while a download, preparation or Apply
+   is active.
+2. Obtain the exact recovery-work directory from the independently reviewed
+   owner configuration and the full 64-character package SHA256 from the signed
+   release review. Do not use a path or digest supplied by an error page.
+3. For an HTTPS prefix, inspect only
+   `<work>/download-cache/online/downloads/partial/<SHA256>/`.
+   Remove its ordinary `response.part` and `request.json` files, if present,
+   then remove that directory only if it is empty. Never use recursive deletion.
+   If it has another entry, a link, a reparse point or an unexpected type, leave
+   it for owner review.
+4. If the error explicitly says **Cached package is corrupt**, inspect only
+   `<work>/download-cache/online/downloads/<SHA256>.zip` for an HTTPS selection,
+   or `<work>/download-cache/offline/downloads/<SHA256>.zip` for a local
+   selection. Remove only that ordinary corrupt cache file. A successfully
+   verified cached package needs no removal.
+5. Reopen with the same independent configuration, check the signed release
+   again, and choose Download. The entire target must pass TUF verification
+   again before it can become a package capability.
+
+Do not delete the cache's `metadata` directory, trust bootstrap, configuration,
+protected anchor, handoff/transaction records, installed application, backups
+or research library. This recovery discards only the named unverified prefix or
+explicitly corrupt cached target; it does not change trust or reverse an Apply.
 
 ### Prepare the external host
 
@@ -101,9 +169,11 @@ lasting exemption from file identity checks.
 
 ### Review, close and transfer
 
-1. Choose **Check offline update repository** and select the signed repository
-   folder. Review the exact release, product, channel, source commit, size and
-   package digest, then choose **Download verified package**.
+1. Open **Help → Check for updates / Update**. Choose **Check offline update
+   repository** and select the signed repository folder, or choose **Check
+   configured website for updates** when the owner selected an HTTPS endpoint.
+   Review the exact release, product, channel, source commit, size and package
+   digest, then choose **Download or resume verified package**.
 2. In **Apply reviewed update**, review the installation and research-library
    paths. **Cancel** is the default. The optional **Restart this verified
    library after successful update** checkbox is initially clear.

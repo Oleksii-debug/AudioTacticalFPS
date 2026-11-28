@@ -219,5 +219,22 @@ def install_engine_settings_actions(frame):
     item = menu.Append(wx.ID_ANY, 'Local engine &profiles...')
     frame.Bind(wx.EVT_MENU, action, item)
     register_menu_command(frame, CommandSpec('engines.local', 'Local engine profiles', 'main'), item)
+    from .voice_profiles import COMMAND_ID, show_voice_profiles
+    def voice_profiles(event=None):
+        if getattr(frame, '_closing', False):
+            return
+        if getattr(frame, 'working', False):
+            frame.report('Finish or stop the current operation before opening voice profiles.')
+            return
+        try:
+            return show_voice_profiles(frame)
+        except Exception as error:
+            if not getattr(frame, '_closing', False):
+                frame.report('Voice profiles could not open: ' + _error_text(error))
+    voice_item = menu.Append(wx.ID_ANY, 'Consented &voice references and profiles...')
+    frame.Bind(wx.EVT_MENU, voice_profiles, voice_item)
+    register_menu_command(frame, CommandSpec(COMMAND_ID,
+        'Consented voice references and profiles', 'main'), voice_item)
+    frame.voice_profile_actions = voice_profiles
     frame.engine_settings_actions = action
     return action

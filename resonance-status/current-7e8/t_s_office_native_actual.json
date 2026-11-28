@@ -1,0 +1,239 @@
+{
+  "schema": "carr-current-office-native-actual/1",
+  "status": "PASS_SCOPED",
+  "source_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "source_tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+  "checkout": {
+    "kind": "direct_commit",
+    "observed_full_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "evidence": [
+      "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "HEAD is now at 5dd4e25 feat(carr): finish resumable scoped search with current native and model acceptance",
+      "5dd4e257bb67639da6fc178e66db3745bd609f97"
+    ]
+  },
+  "run": 46163129857,
+  "job": 141034670461,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163129857/job/141034670461",
+  "platform": "windows-2022",
+  "attempt": 1,
+  "started_at": "2026-11-28T16:59:34Z",
+  "completed_at": "2026-11-28T17:04:12Z",
+  "job_conclusion": "success",
+  "closed_log": {
+    "sha256": "2dfea509c0b1c08fb64ddc8f64cb7a6ea830f222c1b8efd796adda268ef1dd24",
+    "bytes": 90741
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-regressions.yml",
+    "sha": "c381e20afbcdae8735ca6ea2e213f22d2dfb91b9"
+  },
+  "reviewed_source": {
+    "pins": {
+      "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+      "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "scripts/current_office_acceptance.py": "c4a5ea12932521e3b07a8ecc2a4076217dd7a2a9",
+      "scripts/prepare_current_office_runtime.py": "564ef966574c941058d995623a3fcc07f5e0f00f",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/conversion/office.py": "789b362329970564229bc9dc669c57059953c28a",
+      "src/carr_library/extract/document_formats_xml.py": "c7325055e72a2eee4961fb4644eb9d0ec1ed77ab",
+      "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "tests/audio/test_capture_ownership.py": "da772baa8345117b1db94c14b83a2ef8d8385974",
+      "tests/conversion/test_office_selection.py": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "tests/extract/test_odf_empty_page_variants.py": "e91bd8b09bd74fefcd20db4bbaea6ccb0656268c",
+      "tests/search/test_literal_unicode_memory.py": "d14ad96454e8131437e17e42d20108394546c0bb"
+    },
+    "required_functions": {
+      "tests/audio/test_capture_ownership.py": [
+        "test_real_owned_stop_delivers_only_fixed_quit_command",
+        "test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget",
+        "test_ambient_ffreport_is_removed_without_mutating_selected_environment",
+        "test_runner_retains_failed_cleanup_and_delivers_quiescence_callback",
+        "test_retained_state_lock_releases_only_after_cross_thread_quiescence",
+        "test_failed_native_cleanup_keeps_unconfirmed_job_handle",
+        "test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child",
+        "test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job",
+        "test_exit_racing_termination_still_requires_a_bounded_signaled_handle",
+        "test_owned_handle_survives_accounting_removal_and_a_timed_out_wait",
+        "test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks",
+        "test_reader_thread_admission_failure_still_reaps_actual_child",
+        "test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment",
+        "test_shared_owner_discard_mode_requires_no_drain_thread_on_windows",
+        "test_shared_owner_rejects_implicit_or_unowned_standard_handles",
+        "test_explicit_streams_keep_caller_ownership_and_require_readonly_input",
+        "test_native_shared_owner_uses_only_explicit_caller_streams",
+        "test_shared_owner_never_combines_interactive_and_file_input",
+        "test_watcher_accepts_confirmed_directory_disappearance_with_actual_child",
+        "test_watcher_preserves_original_open_errors_and_refuses_reappeared_names",
+        "test_watcher_refuses_missing_names_below_actual_unsafe_ancestor_replacements",
+        "test_watcher_rechecks_absence_after_actual_ancestor_validation",
+        "test_watcher_disappearance_confirmation_preserves_fresh_metadata_refusal",
+        "test_watcher_does_not_suppress_errors_from_an_opened_directory_iterator",
+        "test_watcher_keeps_staging_quotas_after_actual_directory_disappearance",
+        "test_watcher_keeps_original_control_failure_and_retires_actual_child"
+      ],
+      "tests/conversion/test_office_selection.py": [
+        "test_selected_inventory_checks_fixed_installed_filter_without_executing",
+        "test_queued_selection_refuses_new_authority_before_worker",
+        "test_snapshot_rechecks_earlier_component_after_last_hash",
+        "test_worker_admission_refuses_changed_or_incomplete_inventory",
+        "test_fixed_adapter_rejects_false_format_before_runtime_admission",
+        "test_expired_deadline_never_spawns_a_native_process",
+        "test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration",
+        "test_staging_budget_and_lookup_failures_cannot_report_complete",
+        "test_profile_is_per_operation_and_disables_active_content_and_external_updates",
+        "test_live_office_staging_observes_actual_held_files_without_cached_size",
+        "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals",
+        "test_live_office_metadata_errors_propagate_once_and_close_owned_handles",
+        "test_live_office_staging_rechecks_actual_root_and_parent_identity",
+        "test_live_office_staging_keeps_existing_finite_budgets",
+        "test_office_run_retains_strict_audit_after_actual_native_child_exit",
+        "test_live_stage_directory_disappearance_requires_actual_missing_metadata",
+        "test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals",
+        "test_live_stage_missing_confirmation_preserves_actual_lookup_errors",
+        "test_live_stage_disappearance_rechecks_the_current_existing_ancestor",
+        "test_missing_stage_root_is_never_an_optional_transient_directory",
+        "test_reappeared_stage_directory_cannot_reuse_an_earlier_absence",
+        "test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit",
+        "test_live_stage_handles_real_nested_ancestor_removal_after_its_first_stat",
+        "test_live_nested_ancestor_normalization_keeps_exact_other_refusal_objects",
+        "test_reappeared_nested_ancestor_cannot_reuse_its_confirmed_absence"
+      ],
+      "tests/extract/test_odf_empty_page_variants.py": [
+        "test_real_empty_disabled_variants_preserve_visible_source_and_review_status",
+        "test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused",
+        "test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception",
+        "test_same_empty_tag_cannot_bypass_the_declared_style_ancestry",
+        "test_empty_style_variants_never_admit_actual_hidden_or_active_body_content",
+        "test_populated_regular_header_or_footer_is_never_an_empty_exception",
+        "test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry",
+        "test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant",
+        "test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning",
+        "test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals"
+      ],
+      "tests/search/test_literal_unicode_memory.py": [
+        "test_long_unicode_native_trigram_preserves_source_exact_spans",
+        "test_compact_unicode_mapping_matches_existing_cluster_oracle",
+        "test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster",
+        "test_long_unicode_mapping_cancels_during_cluster_scan",
+        "test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation",
+        "test_real_app_long_unicode_copy_context_and_scope",
+        "test_bulk_ascii_runs_match_all_boundaries",
+        "test_bulk_ascii_runs_keep_checkpoints_and_bounded_work",
+        "test_bulk_ascii_runs_keep_mark_cluster_edges",
+        "test_bulk_ascii_runs_keep_validation_and_stop",
+        "test_ascii_runs_keep_current_pagination_source_authority_and_cleanup"
+      ]
+    },
+    "status": "PASS"
+  },
+  "runtime": {
+    "schema": "carr-current-office-runtime/1",
+    "status": "PASS",
+    "scope": "Pinned public CI acquisition only; conversion acceptance remains NOT_RUN.",
+    "runtime": {
+      "name": "libreoffice",
+      "version": "26.8.3.1",
+      "upstream_commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "filename": "LibreOffice_26.8.3_Win_x86-64.msi",
+      "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+      "maximum_bytes": 536870912,
+      "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+      "hash_authority": "Microsoft winget-pkgs commit eb172399c084b8b1e06a868d026405291a0cfe37; exact official vendor URL",
+      "source": {
+        "git": "https://github.com/LibreOffice/core",
+        "commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+        "tag": "libreoffice-26.8.3.1"
+      },
+      "license": "MPL-2.0 / LGPL-3.0-or-later as applicable; installed LICENSE and third-party notices remain authoritative"
+    },
+    "donor_lock_git_blob": "c5822c7ff56d5139da911ea153a8fdcd626d70dd",
+    "cleanup_helper_git_blob": "a384145f94331dc4571c3c7c59c625618f91e62c",
+    "root": "D:\\a\\_temp\\carr-current-office-46163129857-1",
+    "root_identity": [
+      951406649,
+      562949953424015
+    ],
+    "selected": "D:\\a\\_temp\\carr-current-office-46163129857-1\\expanded\\program\\soffice.com",
+    "archive": {
+      "bytes": 376311808,
+      "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
+    },
+    "expanded_entries": 21038,
+    "expanded_bytes": 1603968965
+  },
+  "completed_native_reports": [
+    {
+      "line": 572,
+      "value": {
+        "checks": 20,
+        "formats": 5,
+        "mode": "source",
+        "report_sha256": "320aaaecbc9a13f76b5352590d4085e72b1dda5f0d7793f79450cdf86c724df1",
+        "result": "PASS"
+      }
+    },
+    {
+      "line": 659,
+      "value": {
+        "checks": 20,
+        "formats": 5,
+        "mode": "installed",
+        "report_sha256": "33f8b0345045a235d2792d4628bd35d201aa86253530c661c4b48c84a0511b8d",
+        "result": "PASS"
+      }
+    }
+  ],
+  "completed_owner_source_proofs": [
+    {
+      "line": 573,
+      "value": {
+        "status": "PASS",
+        "mode": "source",
+        "current_owner_quiet": true,
+        "source_unchanged": true,
+        "report_sha256": "320aaaecbc9a13f76b5352590d4085e72b1dda5f0d7793f79450cdf86c724df1"
+      }
+    },
+    {
+      "line": 660,
+      "value": {
+        "status": "PASS",
+        "mode": "installed",
+        "current_owner_quiet": true,
+        "source_unchanged": true,
+        "report_sha256": "33f8b0345045a235d2792d4628bd35d201aa86253530c661c4b48c84a0511b8d"
+      }
+    }
+  ],
+  "strict_lines": [],
+  "artifact": {
+    "id": 15272408583,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3MjQwODU4Mw==",
+    "name": "carr-current-office-native-5dd4e257bb67639da6fc178e66db3745bd609f97-1",
+    "size_in_bytes": 20572,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15272408583",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15272408583/zip",
+    "expired": false,
+    "digest": "sha256:381ac5569b86c3569d8981f4463f6ecb1683dea93b409aada0ac427a1f0ebd2f",
+    "created_at": "2026-11-28T17:04:07Z",
+    "updated_at": "2026-11-28T17:04:07Z",
+    "expires_at": "2026-12-05T17:04:07Z",
+    "workflow_run": {
+      "id": 46163129857,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-fixes-20261128-5a9e",
+      "head_sha": "5dd4e257bb67639da6fc178e66db3745bd609f97"
+    }
+  },
+  "scope": "Actual selected LibreOffice source and installed five-format paths on S passed, including current owner quiescence and unchanged-source checks. Portable Office/mapper/capture suite jobs for this run remain queued and are not qualified by this receipt. General Office fidelity, arbitrary user documents, physical keyboard/NVDA and audio are not claimed.",
+  "qualifications": {
+    "portable_source_installed": "PENDING_SEPARATE_JOBS",
+    "office_gui": "NOT_RUN",
+    "arbitrary_document_fidelity": "NOT_QUALIFIED",
+    "nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN"
+  }
+}

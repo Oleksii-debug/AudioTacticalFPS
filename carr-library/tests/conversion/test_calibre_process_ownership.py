@@ -194,3 +194,379 @@ def test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit(
     else:
         assert _alive(pid) is expected
     assert calls == [(pid, 0), (pid, 0)]
+
+
+# These controls exercise actual native file sharing and existing process
+# ownership. Synthetic bytes are not evidence of a valid or qualified CHM.
+_NATIVE_READER = r"""
+import ctypes, hashlib, json, os, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+if os.name == 'nt':
+    from ctypes import wintypes
+    import msvcrt
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                      ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    handle = create(str(path), 0x80000000, 0, None, 3, 0x00200000, None)
+    if handle == ctypes.c_void_p(-1).value:
+        error = ctypes.get_last_error()
+        sys.stdout.buffer.write(json.dumps({'winerror': error}).encode('ascii'))
+        raise SystemExit(3)
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        close(handle)
+        raise
+    with os.fdopen(descriptor, 'rb') as stream:
+        data = stream.read()
+else:
+    data = path.read_bytes()
+sys.stdout.buffer.write(json.dumps({
+    'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+    'native_exclusive_read': os.name == 'nt', 'pid': os.getpid(),
+}).encode('ascii'))
+"""
+
+
+def _exclusive_reader(path, *, allow_failure=False):
+    import json
+    try:
+        result = run_process(
+            [str(Path(sys.executable).resolve()), '-I', '-B', '-c', _NATIVE_READER, str(path)],
+            owned_tree=True, cwd=path.parent, watch=(path.parent,), allow_failure=allow_failure,
+            budget=AudioBudget(timeout=15, max_log_bytes=64 * 1024,
+                               max_output_bytes=2 * 1024 * 1024))
+    except AudioCleanupPending as pending:
+        wait_for_cleanup(pending)
+        raise
+    return result, json.loads(result.stdout)
+
+
+def _private_input(tmp_path):
+    from hashlib import sha256
+    from carr_library.audio.jobs import file_identity, regular_file
+    source = tmp_path / 'source.chm'
+    raw = b'ITSF' + b'Synthetic native file-sharing control.\n' * 4
+    source.write_bytes(raw)
+    options = dict(expected_identity=file_identity(regular_file(source)),
+                   expected_sha256=sha256(raw).hexdigest(), maximum_bytes=len(raw))
+    return source, raw, options
+
+
+def _denied_native_access(path, access):
+    """Observe exact Windows sharing denial, without changing the selected file."""
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                      ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    handle = create(str(path), access, 7, None, 3, 0x00200000, None)
+    if handle != ctypes.c_void_p(-1).value:
+        try:
+            pytest.fail('The private native input admitted write/delete access.')
+        finally:
+            assert close(handle)
+    assert ctypes.get_last_error() == 32  # ERROR_SHARING_VIOLATION, not a path/ACL guess.
+
+
+def test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete(tmp_path):
+    from carr_library.audio.jobs import verified_reader
+    from carr_library.conversion.calibre import private_input_lease
+    source, raw, options = _private_input(tmp_path)
+    if os.name == 'nt':
+        with verified_reader(source, expected_identity=options['expected_identity']):
+            failed, evidence = _exclusive_reader(source, allow_failure=True)
+        assert failed.returncode == 3 and evidence == {'winerror': 32}
+    with private_input_lease(source, **options):
+        result, evidence = _exclusive_reader(source)
+        assert result.returncode == 0 and evidence['bytes'] == len(raw)
+        assert evidence['sha256'] == options['expected_sha256']
+        assert evidence['native_exclusive_read'] is (os.name == 'nt')
+        assert not _alive(evidence['pid'])
+        if os.name == 'nt':
+            _denied_native_access(source, 0x40000000)  # GENERIC_WRITE
+            _denied_native_access(source, 0x00010000)  # DELETE, also required for rename.
+    assert source.read_bytes() == raw
+    with source.open('r+b') as stream:
+        assert stream.read() == raw  # Actual writer succeeds only after the native guard settles.
+
+
+@pytest.mark.parametrize('mutation', ['write-and-restore', 'same-bytes-replacement'])
+def test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held(
+        tmp_path, mutation):
+    from carr_library.conversion.calibre import private_input_lease
+    from carr_library.conversion.models import ConversionError
+    source, raw, options = _private_input(tmp_path)
+    original = source.stat()
+    replacement = source.with_name('replacement.chm')
+    replacement.write_bytes(raw)
+    attempts = []
+
+    def change():
+        try:
+            if mutation == 'write-and-restore':
+                with source.open('r+b') as stream:
+                    stream.write(b'X' * len(raw))
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                    stream.seek(0)
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))
+            else:
+                os.replace(replacement, source)
+        except PermissionError as denied:
+            assert os.name == 'nt' and denied.errno == errno.EACCES
+            assert getattr(denied, 'winerror', None) in (None, 5, 32)
+            attempts.append('native-denial')
+        else:
+            attempts.append('changed')
+
+    if os.name == 'nt':
+        with private_input_lease(source, **options):
+            change()
+        assert attempts == ['native-denial']
+    else:
+        with pytest.raises((ConversionError, RuntimeError)):
+            with private_input_lease(source, **options):
+                change()
+        assert attempts == ['changed']
+    assert source.read_bytes() == raw
+    replacement.unlink(missing_ok=True)
+    with source.open('r+b') as stream:
+        assert stream.read() == raw
+
+
+@pytest.mark.parametrize('fault', ['hash', 'size', 'identity', 'hardlink', 'directory'])
+def test_private_input_rejects_unbound_or_aliased_actual_files_before_yield(tmp_path, fault):
+    from carr_library.audio.jobs import file_identity, regular_file
+    from carr_library.conversion.calibre import private_input_lease
+    source, raw, options = _private_input(tmp_path)
+    alias = tmp_path / 'alias.chm'
+    if fault == 'hash':
+        options['expected_sha256'] = 'f' * 64
+    elif fault == 'size':
+        options['maximum_bytes'] = len(raw) - 1
+    elif fault == 'identity':
+        alias.write_bytes(raw)
+        os.replace(alias, source)
+    elif fault == 'hardlink':
+        os.link(source, alias)
+        options['expected_identity'] = file_identity(regular_file(source))
+    else:
+        source.unlink()
+        source.mkdir()
+    yielded = []
+    with pytest.raises((ValueError, RuntimeError)):
+        with private_input_lease(source, **options):
+            yielded.append(True)
+    assert yielded == []
+    if source.is_file():
+        assert source.read_bytes() == raw
+    if alias.exists():
+        assert alias.read_bytes() == raw and source.stat().st_nlink == 2
+
+
+@pytest.mark.parametrize('stop', ['true', 'original-exception'])
+def test_private_input_preserves_final_cancellation_and_releases_real_handles(tmp_path, stop):
+    from carr_library.conversion.calibre import private_input_lease
+    source, raw, options = _private_input(tmp_path)
+    completed = []
+    original = InterruptedError('Original caller cancellation object')
+
+    def cancelled():
+        if completed:
+            if stop == 'original-exception':
+                raise original
+            return True
+        return False
+
+    with pytest.raises(InterruptedError) as error:
+        with private_input_lease(source, **options, cancelled=cancelled):
+            completed.append(True)
+    if stop == 'original-exception':
+        assert error.value is original
+    else:
+        assert 'Selected book conversion cancelled' in str(error.value)
+    assert completed == [True] and source.read_bytes() == raw
+    with source.open('r+b') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def test_actual_service_holds_private_native_guard_until_existing_owner_returns(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from carr_library.conversion import ConversionError, ConversionService, service
+    from tests.conversion.test_calibre_selection import installed, header
+    executable = installed(tmp_path)
+    original = tmp_path / 'original.chm'
+    raw = header('.chm')
+    original.write_bytes(raw)
+    output = tmp_path / 'reading'
+    output.mkdir()
+    observations = []
+
+    def actual_native_probe(message, **kwargs):
+        private = Path(message['source'])
+        assert private != original and message['sha256'] == sha256(raw).hexdigest()
+        result, evidence = _exclusive_reader(private)
+        assert result.returncode == 0 and evidence['sha256'] == message['sha256']
+        if os.name == 'nt':
+            _denied_native_access(private, 0x40000000)
+            _denied_native_access(executable, 0x40000000)
+        observations.append((private, evidence['pid']))
+        # This controlled worker tests sharing/ownership only, never document fidelity.
+        return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}
+
+    monkeypatch.setattr(service, '_invoke', actual_native_probe)
+    with pytest.raises(ConversionError, match='Synthetic native sharing control finished'):
+        ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')
+    assert len(observations) == 1 and not observations[0][0].exists()
+    assert not _alive(observations[0][1])
+    assert original.read_bytes() == raw and list(output.iterdir()) == []
+    with executable.open('r+b') as stream:
+        assert stream.read()
+
+
+@pytest.mark.parametrize('boundary', [
+    'live-directory', 'live-output', 'live-permission', 'strict-after-exit',
+])
+def test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child(
+        tmp_path, monkeypatch, boundary):
+    import subprocess
+    import time
+    from types import SimpleNamespace
+    from carr_library.audio import jobs
+    from carr_library.conversion import calibre, office
+
+    stage = tmp_path / 'owned-live-stage'
+    stage.mkdir()
+    source, output = stage / 'source', stage / 'calibre-reading.txt'
+    source.write_bytes(b'Unchanged retained source.')
+    output.write_bytes(b'Controlled derivative.')
+    transient, final_transient = stage / 'transient', stage / 'final-transient'
+    transient.mkdir()
+    release = stage / 'release'
+    original_root = stage.stat().st_dev, stage.stat().st_ino
+    children, streams, phases, released, changes, actual_errors = [], [], [], [], [], []
+    permission = PermissionError(errno.EACCES, 'Original live metadata refusal')
+    real_popen, real_usage = subprocess.Popen, office._stage_usage
+    real_checked, real_regular = office.checked_directory, office.regular_file
+    real_descriptor = jobs._windows_descriptor
+    code = (
+        'from pathlib import Path; import sys,time\n'
+        'release=Path(sys.argv[1]); deadline=time.monotonic()+15\n'
+        'while not release.exists():\n'
+        ' if time.monotonic()>=deadline: raise RuntimeError("Parent did not finish live observation")\n'
+        ' time.sleep(.005)\n'
+        "sys.stdout.buffer.write(b'released\\n')\n"
+    )
+
+    def spawn(*args, **options):
+        child = real_popen(*args, **options)
+        children.append(child)
+        streams.extend(options[name] for name in ('stdout', 'stderr'))
+        assert options['stdin'] == subprocess.DEVNULL
+        return child
+
+    def checked(path, **options):
+        selected = Path(path).absolute()
+        if children and children[0].poll() is None and selected == transient:
+            if boundary == 'live-permission':
+                raise permission
+            if boundary == 'live-directory' and not changes:
+                transient.rmdir()
+                changes.append('directory')
+        if (boundary == 'strict-after-exit' and released
+                and selected == final_transient and not changes):
+            final_transient.rmdir()
+            changes.append('final-directory')
+        try:
+            return real_checked(path, **options)
+        except ValueError as error:
+            if selected in (transient, final_transient):
+                actual_errors.append(error)
+            raise
+
+    def remove_output(path):
+        text = str(path)
+        if text.startswith('\\\\?\\'):
+            text = text[4:]
+        if (boundary == 'live-output' and children and children[0].poll() is None
+                and Path(text).absolute() == output and not changes):
+            output.unlink()
+            changes.append('output')
+
+    def regular(path):
+        remove_output(path)
+        return real_regular(path)
+
+    def descriptor(path, access, **options):
+        remove_output(path)
+        return real_descriptor(path, access, **options)
+
+    def usage(root, maximum, deadline, *, live=False):
+        phases.append(dict(live=live, started=bool(children),
+                           exited=bool(children) and children[0].poll() is not None))
+        result = real_usage(root, maximum, deadline, live=live)
+        if children and not released:
+            release.write_bytes(b'Parent completed the real live observation.')
+            assert children[0].wait(timeout=10) == 0
+            released.append(True)
+            if boundary == 'strict-after-exit':
+                final_transient.mkdir()
+        return result
+
+    # Preserve the real global Popen class and any cached Windows subclass bases.
+    monkeypatch.setattr(calibre, 'subprocess', SimpleNamespace(**{
+        **vars(subprocess), 'Popen': spawn}))
+    monkeypatch.setattr(office, '_stage_usage', usage)
+    monkeypatch.setattr(office, 'checked_directory', checked)
+    monkeypatch.setattr(office, 'regular_file', regular)
+    monkeypatch.setattr(calibre, 'regular_file', regular)
+    monkeypatch.setattr(jobs, '_windows_descriptor', descriptor)
+    try:
+        args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', code, str(release)]
+        options = dict(environment=calibre._environment(stage, Path(sys.executable).resolve().parent),
+                       output=output, output_limit=1024, stage_limit=4096)
+        if boundary == 'live-permission':
+            with pytest.raises(PermissionError) as caught:
+                calibre._run(args, stage, time.monotonic() + 20, **options)
+            assert caught.value is permission and released == []
+        elif boundary == 'strict-after-exit':
+            with pytest.raises(ValueError) as caught:
+                calibre._run(args, stage, time.monotonic() + 20, **options)
+            assert caught.value is actual_errors[-1]
+            assert caught.value.args == ('The project directory does not exist.',)
+            assert changes == ['final-directory'] and released == [True]
+            assert phases[-1] == dict(live=False, started=True, exited=True)
+        else:
+            raw, warnings = calibre._run(args, stage, time.monotonic() + 20, **options)
+            assert raw == b'released\n' and warnings is False
+            assert changes == [boundary.removeprefix('live-')] and released == [True]
+            assert phases[-1] == dict(live=False, started=True, exited=True)
+            if boundary == 'live-directory':
+                assert actual_errors and not transient.exists()
+            else:
+                assert not output.exists()
+        assert phases[0] == dict(live=False, started=False, exited=False)
+        assert any(row['live'] and row['started'] for row in phases)
+        assert len(children) == 1 and children[0].poll() is not None
+        assert not _alive(children[0].pid)
+        assert len(streams) == 2 and all(stream.closed for stream in streams)
+        assert source.read_bytes() == b'Unchanged retained source.'
+        assert (stage.stat().st_dev, stage.stat().st_ino) == original_root
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.kill()
+            child.wait()

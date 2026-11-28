@@ -89,7 +89,7 @@ def test_close_waits_for_cancelled_verification_before_releasing_modal(tmp_path)
 
 
 def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install(tmp_path, monkeypatch):
-    from carr_library.ui import keyboard_settings
+    from carr_library.ui import keyboard_settings, voice_profiles
     menu = SimpleNamespace(items=[])
     def append(identifier, caption):
         item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)
@@ -99,16 +99,21 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,
         GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())
     monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))
-    registered, show = Mock(), Mock()
+    registered, show, voice_show = Mock(), Mock(), Mock()
     monkeypatch.setattr(keyboard_settings, 'register_menu_command', registered)
     monkeypatch.setattr(ui, 'show_engine_settings', show)
+    monkeypatch.setattr(voice_profiles, 'show_voice_profiles', voice_show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 1
-    assert registered.call_args.args[1].command_id == 'engines.local'
+    assert len(menu.items) == registered.call_count == 2
+    assert [call.args[1].command_id for call in registered.call_args_list] == [
+        'engines.local', 'engines.voice_profiles']
     show.assert_not_called()
+    voice_show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
+    frame.voice_profile_actions()
+    voice_show.assert_called_once_with(frame)
 
 
 def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_path, monkeypatch):

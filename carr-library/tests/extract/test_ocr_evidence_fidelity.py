@@ -2,7 +2,6 @@
 from hashlib import sha256
 from pathlib import Path
 import shutil
-import subprocess
 from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageFont
@@ -10,6 +9,8 @@ import pytest
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
+from carr_library.extract import page_ocr
+from carr_library.extract.ocr_runtime import OcrRuntime
 from carr_library.extract.page_ocr import extract_page
 
 
@@ -66,9 +67,11 @@ TSV_HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop
 def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monkeypatch, invalid_row):
     path = scanned_page(tmp_path, "Railway bridge")
     tsv = TSV_HEADER + "5\t1\t1\t1\t1\t1\t20\t20\t100\t30\t90\tRailway\n" + invalid_row
-    monkeypatch.setattr(shutil, "which", lambda _: "tesseract")
+    monkeypatch.setattr(page_ocr, "discover_ocr_runtime",
+                        lambda *args, **kwargs: OcrRuntime("tesseract"))
 
-    def output(args, **kwargs):
+    def output(runtime, args, *, remaining):
+        remaining()
         if "--version" in args:
             return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
         base = Path(args[2])
@@ -76,7 +79,7 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monk
         base.with_suffix(".tsv").write_bytes(tsv.encode("utf-8"))
         return SimpleNamespace(stdout=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(page_ocr, "run_ocr", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert result["raw_text"] == result["provenance"]["ocr_text"] == "Railway bridge\n"
@@ -87,9 +90,11 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monk
 
 def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):
     path = scanned_page(tmp_path, "Railway bridge")
-    monkeypatch.setattr(shutil, "which", lambda _: "tesseract")
+    monkeypatch.setattr(page_ocr, "discover_ocr_runtime",
+                        lambda *args, **kwargs: OcrRuntime("tesseract"))
 
-    def output(args, **kwargs):
+    def output(runtime, args, *, remaining):
+        remaining()
         if "--version" in args:
             return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
         base = Path(args[2])
@@ -98,8 +103,34 @@ def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):
             stream.truncate(16 * 1024 * 1024 + 1)
         return SimpleNamespace(stdout=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(page_ocr, "run_ocr", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert "ocr_output_limit" in result["warnings"]
     assert result["blocks"] == []
+
+
+@pytest.mark.parametrize('raw,rows', [
+    ('Railway bridge', ['Railway', 'different']),
+    ('Railway bridge', ['bridge', 'Railway']),
+    ('Railway bridge', ['Railway', 'bridge', 'extra']),
+    ('Railway bridge', ['Railway']),
+    ('"Railway" bridge', ['Railway', 'bridge']),
+], ids=['different-word', 'different-order', 'extra-word', 'missing-word', 'literal-punctuation'])
+def test_matching_layout_does_not_erase_text_disagreement(raw, rows):
+    from carr_library.extract.page_ocr import _matching_ocr_blocks
+    tsv = TSV_HEADER + ''.join(
+        f'5\t1\t1\t1\t1\t{index}\t20\t20\t100\t30\t90\t{word}\n'
+        for index, word in enumerate(rows, 1))
+    with pytest.raises(ValueError, match='disagree'):
+        _matching_ocr_blocks(tsv, (1200, 300), raw)
+
+
+def test_matching_layout_ignores_only_spacing_and_preserves_duplicate_refusal():
+    from carr_library.extract.page_ocr import _matching_ocr_blocks
+    first = '5\t1\t1\t1\t1\t1\t20\t20\t100\t30\t90\tRailway\n'
+    second = '5\t1\t1\t1\t1\t2\t140\t20\t100\t30\t90\tbridge\n'
+    blocks = _matching_ocr_blocks(TSV_HEADER + first + second, (1200, 300), 'Railway \n bridge')
+    assert [row['text'] for row in blocks] == ['Railway', 'bridge']
+    with pytest.raises(ValueError, match='invalid OCR layout'):
+        _matching_ocr_blocks(TSV_HEADER + first + first, (1200, 300), 'Railway Railway')

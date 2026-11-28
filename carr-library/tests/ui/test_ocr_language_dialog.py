@@ -43,6 +43,7 @@ def dialog(monkeypatch, tmp_path):
     view.result = None
     view.filter, view.available, view.chosen = Control(), Control(), Control()
     view.profile, view.orientation, view.presets = Control(selection=0), Control(False), Control()
+    view.automatic = Control(False)
     view.status, view.ok, view.rescan_button = Control(), Control(), Control()
     view.preset_root = tmp_path
     view.EndModal = Mock()
@@ -387,3 +388,60 @@ def test_manager_entrypoint_uses_the_shared_official_model_manager(dialog, monke
     dialog.manage_models()
     manager.assert_called_once_with(dialog)
     assert dialog.busy and dialog.executor.submit.call_count == 1
+
+
+def test_explicit_automatic_choice_retains_model_order_and_all_limits(dialog):
+    before = dialog.initial
+    dialog.selected_codes = ['ukr', 'eng']
+    dialog.automatic.SetValue(True)
+    dialog.accept()
+    assert dialog.result == replace(before, languages='ukr+eng', automatic_languages=True)
+    assert before.automatic_languages is False
+    assert not (dialog.preset_root / FILENAME).exists()
+    dialog.EndModal.assert_called_once_with(1)
+
+
+def test_legacy_preset_is_an_explicit_manual_override(dialog):
+    store_preset(dialog.preset_root, 'Manual Ukrainian', Config(languages='ukr'))
+    dialog._presets()
+    dialog.automatic.SetValue(True)
+    dialog.presets.selection = next(i for i, row in enumerate(dialog.preset_items)
+                                   if row[2] == 'Manual Ukrainian')
+    dialog.apply_preset()
+    assert dialog.automatic.GetValue() is False
+    assert dialog.current_config() == replace(dialog.initial, languages='ukr')
+
+
+@pytest.mark.parametrize('cancelled', [False, True])
+def test_automatic_managed_preset_waits_for_fresh_inventory_and_preserves_cancel(dialog, cancelled):
+    store_preset(dialog.preset_root, 'Automatic Best',
+                 Config(languages='ukr+eng', model_profile='best', automatic_languages=True))
+    dialog._presets()
+    dialog.presets.selection = next(i for i, row in enumerate(dialog.preset_items)
+                                   if row[2] == 'Automatic Best')
+    original = dialog.catalog
+    dialog.apply_preset()
+    assert dialog.busy and not dialog.automatic.enabled
+    assert dialog.automatic.GetValue() is False
+    dialog.future.set_result(LanguageCatalog(('ukr', 'eng'), integrity='verified_managed_profile',
+                                            model_profile='best'))
+    if cancelled:
+        dialog.cancel_event.set()
+    dialog.pending.pop(0)()
+    assert dialog.automatic.enabled
+    if cancelled:
+        assert dialog.catalog is original and dialog.automatic.GetValue() is False
+        assert dialog.current_config() == dialog.initial
+    else:
+        assert dialog.automatic.GetValue() is True
+        assert dialog.current_config() == replace(dialog.initial, languages='ukr+eng',
+                                                  model_profile='best', automatic_languages=True)
+
+
+def test_automatic_choice_cannot_accept_a_missing_selected_model(dialog):
+    dialog.selected_codes = ['eng', 'deu']
+    dialog.automatic.SetValue(True)
+    dialog.accept()
+    assert dialog.result is None
+    assert 'not installed' in dialog.status.GetValue()
+    dialog.EndModal.assert_not_called()

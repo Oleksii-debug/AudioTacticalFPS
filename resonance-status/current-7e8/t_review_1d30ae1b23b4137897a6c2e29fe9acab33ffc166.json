@@ -1,0 +1,385 @@
+{
+  "schema": "carr-current-interface-native-gate-component/1",
+  "status": "STATIC_REVIEW_PENDING",
+  "base_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "source_component": "e575b53046066bc9578731bb1121ce4fa5151973",
+  "paths": [
+    {
+      "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+      "before": "a14da51e452274ad5fda7a5c0b16e2ec16396231",
+      "after": "fa7d49083832645a46465c2df0e4bc0475eb1c5f",
+      "sha256": "bc0f5ffe0efda7926fe75031bd8c03ebf642d76aba10e484272398b361bf78ed",
+      "bytes": 27800,
+      "operations": [
+        {
+          "before": "    import carr_library.ui.keyboard_settings as keyboard_module\n",
+          "after": "    import carr_library.ui.keyboard_settings as keyboard_module\n    import carr_library.interface_localization as locale_module\n    import carr_library.ui.interface_language as locale_ui_module\n"
+        },
+        {
+          "before": "               (application_module, preferences_module, desktop_module, keyboard_module)}",
+          "after": "               (application_module, preferences_module, desktop_module, keyboard_module,\n                locale_module, locale_ui_module)}"
+        },
+        {
+          "before": "                        settings.search.SetValue(test_caption)\n",
+          "after": "                        action_labels = [child.GetLabel() for child in settings.dialog.GetChildren()\n                                         if isinstance(child, wx.Button) and '&' in child.GetLabel()]\n                        check('actual keyboard actions keep distinct English mnemonics including both reset controls',\n                              action_labels == ['&Assign shortcut', 'Reset se&lected', 'Reset all &defaults',\n                                                '&Import keymap...', '&Export keymap...', '&Save']\n                              and len({label.split('&', 1)[1][0].lower() for label in action_labels}) == 6)\n                        settings.search.SetValue(test_caption)\n"
+        },
+        {
+          "before": "            check('all keyboard workflows preserve the original data root, source, saved note, and unsaved draft',\n                  preserved())\n",
+          "after": "            # Exercise the current Options command itself. Native menu-event\n            # dispatch enters the production modal; every action inside it is\n            # an actual focused Space key through the existing simulator.\n            locale_path = library.root / locale_module.PREFERENCE_FILENAME\n            locale_keymap = keymap.read_bytes()\n            check('interface preference starts absent and its stable native command is available',\n                  not locale_path.exists() and manager.available('options.interface_language'))\n            options = next(frame.GetMenuBar().GetMenu(index)\n                           for index in range(frame.GetMenuBar().GetMenuCount())\n                           if frame.GetMenuBar().GetMenuLabel(index).replace('&', '') == 'Options')\n            locale_items = [item for item in options.GetMenuItems()\n                            if item.GetItemLabel().split('\\t', 1)[0].replace('&', '') == 'Interface language...']\n            check('Options contains one genuine named interface-language action',\n                  len(locale_items) == 1 and locale_items[0].IsEnabled()\n                  and locale_items[0].GetItemLabel().split('\\t', 1)[0] == '&Interface language...')\n\n            def locale_session(operation):\n                captured, errors = [], []\n                def edit_locale():\n                    dialog = None\n                    try:\n                        dialogs = [window for window in wx.GetTopLevelWindows()\n                                   if isinstance(window, wx.Dialog) and window.GetTitle() == 'Interface language'\n                                   and window.GetParent() == frame and window.IsModal()]\n                        if len(dialogs) != 1:\n                            raise AssertionError('The current Options action did not open its one owned locale form.')\n                        dialog, = dialogs\n                        captured.append(dialog)\n                        selection = next(child for child in dialog.GetChildren()\n                                         if child.GetName() == 'Interface language for the next window')\n                        status = next(child for child in dialog.GetChildren()\n                                      if child.GetName() == 'Interface language status')\n                        labels = [child.GetLabel() for child in dialog.GetChildren()\n                                  if isinstance(child, wx.Button)]\n                        check('real locale form has English-only native controls and four unique action mnemonics',\n                              isinstance(selection, wx.Choice) and isinstance(status, wx.TextCtrl)\n                              and selection.GetCount() == 1 and selection.GetSelection() == 0\n                              and selection.GetString(0) == 'English (current complete default)'\n                              and labels == ['&Review local pack...', 'Reset to &English',\n                                             '&Save preference', '&Close']\n                              and len({label.split('&', 1)[1][0].lower() for label in labels}) == 4)\n                        check('real locale form defaults to Close without changing its preference',\n                              dialog.GetDefaultItem() == button(dialog, identifier=wx.ID_CANCEL))\n                        operation(dialog, selection, status)\n                        if dialog.IsShown():\n                            raise AssertionError('Native locale action did not close its owned modal.')\n                    except BaseException as error:\n                        errors.append(error)\n                    finally:\n                        if dialog is not None and dialog.IsModal() and dialog.IsShown():\n                            dialog.EndModal(wx.ID_CANCEL)\n\n                wx.CallAfter(edit_locale)\n                event = wx.CommandEvent(wx.EVT_MENU.typeId, locale_items[0].GetId())\n                dispatched = frame.GetEventHandler().ProcessEvent(event)\n                settle()\n                if errors:\n                    raise errors[0]\n                healthy()\n                check('current Options locale handler returns after destroying its native modal',\n                      dispatched and len(captured) == 1\n                      and not any(isinstance(window, wx.Dialog)\n                                  and window.GetTitle() == 'Interface language'\n                                  and window.GetParent() == frame\n                                  for window in wx.GetTopLevelWindows()))\n                check('native locale actions preserve keymap and complete unsaved source context',\n                      keymap.read_bytes() == locale_keymap and preserved())\n\n            def close_locale(dialog, selection, status):\n                check('opening locale form is read-only and states the English default',\n                      not locale_path.exists()\n                      and status.GetValue() == locale_module.MESSAGES.text('locale.default'))\n                activate(button(dialog, identifier=wx.ID_CANCEL))\n\n            locale_session(close_locale)\n            check('actual native Close leaves the interface preference absent', not locale_path.exists())\n\n            def save_locale(dialog, selection, status):\n                activate(button(dialog, caption='Save preference'))\n                selected = locale_module.InterfacePreferenceStore(library.root).load()\n                check('actual native Save publishes the exact built-in English preference',\n                      selected == locale_module.preference_for_pack(locale_module.english_pack())\n                      and status.GetValue() == locale_module.MESSAGES.text('locale.saved')\n                      and dialog.IsModal())\n                activate(button(dialog, identifier=wx.ID_CANCEL))\n\n            locale_session(save_locale)\n            saved_locale = locale_path.read_bytes()\n            saved_stamp = locale_path.stat().st_mtime_ns\n\n            def reset_locale(dialog, selection, status):\n                check('reopened native locale form reads the actual saved English preference',\n                      status.GetValue() == locale_module.MESSAGES.text('locale.active'))\n                activate(button(dialog, caption='Reset to English'))\n                check('native English reset is a true no-op for the existing exact preference',\n                      locale_path.read_bytes() == saved_locale\n                      and locale_path.stat().st_mtime_ns == saved_stamp\n                      and status.GetValue() == locale_module.MESSAGES.text('locale.saved'))\n                activate(button(dialog, identifier=wx.ID_CANCEL))\n\n            locale_session(reset_locale)\n            check('all keyboard workflows preserve the original data root, source, saved note, and unsaved draft',\n                  preserved())\n"
+        },
+        {
+          "before": "            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'wx': wx.version(),",
+          "after": "            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'check_names': checks, 'wx': wx.version(),"
+        },
+        {
+          "before": "                              'source_override': str(source) if source is not None else None,\n                              'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)",
+          "after": "                              'source_override': str(source) if source is not None else None,\n                              'interface_non_english': 'NOT_IMPLEMENTED', 'native_pack_file_picker': 'NOT_RUN',\n                              'linguistic_quality': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)"
+        }
+      ],
+      "forward_inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-interface.yml",
+      "before": null,
+      "after": "f8906b00c5a36b3b8fc3c451abb7bd62319fc289",
+      "sha256": "cf042da37359cd1d5cac70d8fd196a29ef871a6855b96c8931868edbd44e0c22",
+      "bytes": 31209,
+      "seed_path": ".github/workflows/carr-canonical-language.yml",
+      "seed_sha": "84cbe3c04e5a176246104581533f5b53a7262d3a",
+      "operations": [
+        {
+          "before": "name: CARR current language evidence regressions",
+          "after": "name: CARR current English interface foundation",
+          "count": 1
+        },
+        {
+          "before": "canonical-language",
+          "after": "canonical-interface",
+          "count": 20
+        },
+        {
+          "before": "current language evidence source 160 and installed 160",
+          "after": "interface foundation source 187 and installed 187",
+          "count": 1
+        },
+        {
+          "before": "    timeout-minutes: 150",
+          "after": "    timeout-minutes: 160",
+          "count": 1
+        },
+        {
+          "before": "    # + 2 verification + 3 retention = 145 minutes, with 5 minutes job reserve.",
+          "after": "    # + 2 verification + 4 native + 2 native verification + 3 retention = 151 minutes.\n    # The 160-minute job has 9 minutes reserve; Linux omits both native steps.\n    # Native Windows retains the current 120-second flow and 180-second owned parent.",
+          "count": 1
+        },
+        {
+          "before": "{\"src/carr_library/language_qualification/evidence.py\":\"5985ded77c2ce8ecc77c2c86a6771c4024b2bf06\",\"src/carr_library/language_qualification/backup.py\":\"52a87f1e91e7750fd7bfe458761d4d9ea35ddac7\",\"src/carr_library/language_qualification/catalog.py\":\"4bcab32d9b2539c64a9e7d7045a8767858fa4e7c\",\"src/carr_library/ui/language_matrix.py\":\"caa0375c92f82682b0056c026d358a7e0c390716\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"tests/language_qualification/test_evidence.py\":\"b95dfb9ffe2a4bbcd2aac69c392931881382a14d\",\"tests/language_qualification/test_evidence_backup.py\":\"9ba06b4748dfce5ddfaee2970897df1b0eb925b7\",\"tests/language_qualification/test_evidence_ui.py\":\"e4b0fb6b4d6dda1e63b07c42c41dc6196d8abd30\",\"tests/language_qualification/evidence_fixture.py\":\"72944369f7304650e8742f97372d41415e3e35da\",\"tests/language_qualification/test_catalog.py\":\"df1151479d9e5e81178d04f0e4cac02dea210141\",\"tests/language_qualification/test_ui.py\":\"11364b15ab8b24a8c07cd75729c2620c3239a23c\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"45be7cff4484f50bf999f56b3e244416d3311236\",\"src/carr_library/language_qualification/__init__.py\":\"9a6572a3c1a7e46d859d6cb8242c65880b02f285\",\"src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md\":\"caea8c5a8a5698971d75a565cba9a5a9c00b411f\",\"src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md\":\"8081b24c7c33eff578e7896052d4221cfff8c684\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/engines.py\":\"b2d86c5235f3169a859d93780f3e43e589a4816c\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/ui/desktop_app.py\":\"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e\",\"src/carr_library/ui/audio_studio.py\":\"2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9\",\"src/carr_library/application.py\":\"2473a3be26faec5f85e307d5920d396d0953db16\",\"src/carr_library/runtime_settings.py\":\"7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7\"}",
+          "after": "{\"src/carr_library/interface_localization.py\":\"62507b80b83d2cd2076d61dda3aa3a0705bb245d\",\"src/carr_library/ui/interface_language.py\":\"a0089db566e634f402ce69d00f04772df14dd4ea\",\"src/carr_library/ui/keyboard_settings.py\":\"566efb1dd5e2468fb10a02180d16923aa05fe56a\",\"src/carr_library/library_backup.py\":\"99c73597f0c024a19804281bf56c113d0cf38319\",\"tests/test_interface_localization.py\":\"09fb452312f2be8b0c9e02ac158f4f68d6a079b3\",\"tests/ui/test_interface_language.py\":\"7fa808b414e02de1e14eae2a0b5189bb3a24b791\",\"tests/storage/test_keyboard_preferences.py\":\"a2b12f19dc58974ce56d70d8262ac077ba1ce3d0\",\"tests/ui/test_keyboard_manager.py\":\"25e0dca02fa1a7d91b6039c2e54be71a13c9ec30\",\"tests/storage/test_library_backup.py\":\"42dfa25881b5385e0c90a116d8d3052a2323d8df\",\"tests/ui/native_keyboard_settings_smoke.py\":\"fa7d49083832645a46465c2df0e4bc0475eb1c5f\",\"scripts/ci_check.py\":\"4d083f01560f9a90d409a8d1d78e00a664b08751\",\"pyproject.toml\":\"45be7cff4484f50bf999f56b3e244416d3311236\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"src/carr_library/language_qualification/catalog.py\":\"4bcab32d9b2539c64a9e7d7045a8767858fa4e7c\",\"src/carr_library/language_qualification/__init__.py\":\"9a6572a3c1a7e46d859d6cb8242c65880b02f285\",\"src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md\":\"caea8c5a8a5698971d75a565cba9a5a9c00b411f\",\"src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md\":\"8081b24c7c33eff578e7896052d4221cfff8c684\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/keyboard_preferences.py\":\"c1356f198030e5acbb68ccaa7ccd784eb3ab68a4\",\"src/carr_library/ui/command_registry.py\":\"77f02048ba8348deea271b8b13e6b18a7d1e99cc\",\"src/carr_library/ui/builtin_keyboard_commands.py\":\"3d1e5a6c7e394a4896a9701afb77ff917a5d3e78\",\"src/carr_library/application.py\":\"2473a3be26faec5f85e307d5920d396d0953db16\",\"src/carr_library/ui/desktop_app.py\":\"8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e\",\"src/carr_library/preferences.py\":\"cc60a9d30c5b3d9d89490036c06534520f95dea6\",\"src/carr_library/keybindings.py\":\"cdf57b3cb0466e2cd02636fb343aa33b5db9a74d\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/incremental_backup.py\":\"e16835c93efb97776b82c58d89f17a724318a93a\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/progress.py\":\"5d4faf5ede53bec754ea6c7c535218c000f80f0c\",\"src/carr_library/runtime_settings.py\":\"7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7\"}",
+          "count": 1
+        },
+        {
+          "before": "{\"tests/language_qualification/test_catalog.py\":[\"test_exact_pinned_source_bytes_and_135_stable_unique_entries\",\"test_geographic_order_and_overlaps_are_preserved_without_double_counting\",\"test_source_lines_reconstruct_every_selected_geographic_row\",\"test_ambiguous_groups_named_standards_and_ndebele_remain_distinct\",\"test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified\",\"test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent\",\"test_search_uses_unicode_names_countries_and_fixed_region\",\"test_tampered_selection_or_audit_is_rejected\",\"test_structural_tags_preserve_script_region_variants_and_extensions\",\"test_unsafe_or_malformed_tags_are_rejected\",\"test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name\",\"test_partial_group_resource_does_not_qualify_every_variety\",\"test_binding_is_explicit_and_cannot_be_a_verification_certificate\",\"test_catalog_and_matrix_do_not_launch_processes_or_discover_resources\",\"test_current_multilingual_registry_preserves_exact_tags_and_unavailable_voices\"],\"tests/language_qualification/test_ui.py\":[\"test_initial_view_and_filters_never_discover_voices\",\"test_all_22_capabilities_full_source_labels_and_geography_are_readable\",\"test_filter_preserves_canonical_order_and_preferred_selection_when_hidden\",\"test_inventory_counts_stay_separate_and_never_infer_language_bindings\",\"test_explicit_refresh_schedules_configured_registry_on_existing_frame_worker\",\"test_cancelled_enumeration_retains_previous_inventory\",\"test_changed_library_or_busy_frame_cannot_apply_an_old_inventory\",\"test_existing_registry_notice_records_are_readable_without_language_inference\"],\"tests/language_qualification/test_evidence.py\":[\"test_passive_import_and_zero_default_never_execute_or_accept_reviews\",\"test_import_refuses_forged_or_ambiguous_observation_shapes\",\"test_import_uses_strict_real_json_snapshot_decoder\",\"test_review_binds_complete_observation_and_explicit_distinct_provenance\",\"test_scoped_assessment_never_upgrades_partial_failed_or_unexecuted_tests\",\"test_all_twenty_two_capabilities_require_one_exact_selected_context_and_scope\",\"test_real_token_cas_and_noop_preserve_files_and_detect_same_revision_changes\",\"test_real_directory_substitution_is_not_silently_adopted\",\"test_linked_or_nonregular_evidence_is_refused_without_modification\",\"test_original_cancellation_objects_leave_real_state_and_cleanup_unchanged\",\"test_final_callback_cannot_replace_state_or_scope_before_actual_publication\",\"test_visible_late_commit_is_reported_without_repeating_or_erasing_it\",\"test_review_history_preserves_all_prior_rejections_and_revocations\",\"test_collection_bounds_refuse_before_unbounded_history_processing\",\"test_current_native_writer_owners_refuse_mutation_until_released\",\"test_current_json_publication_value_error_retains_the_actual_commit\",\"test_current_multilingual_voices_do_not_change_recorded_review_authority\"],\"tests/language_qualification/test_evidence_backup.py\":[\"test_real_backups_preserve_history_but_restored_positive_reviews_are_dormant\",\"test_resigned_invalid_typed_evidence_cannot_be_restored\",\"test_unknown_reserved_namespace_cannot_be_omitted_or_copied_opaquely\",\"test_portable_case_alias_is_rejected_before_looking_for_copied_state\",\"test_cancelled_dormancy_preparation_preserves_exact_copied_bytes_and_exception\",\"test_only_exact_writer_temporaries_are_excluded_from_passive_backup\",\"test_current_manifest_binding_refuses_resigned_size_or_digest_changes\",\"test_current_backup_refuses_a_live_case_alias_instead_of_omitting_evidence\",\"test_absent_namespace_first_save_cannot_cross_the_current_backup_writer\"],\"tests/language_qualification/test_evidence_ui.py\":[\"test_controller_requires_explicit_configuration_and_retains_exact_review_details\",\"test_worker_and_result_callbacks_reject_current_library_changes\",\"test_controller_snapshot_cannot_overwrite_a_concurrent_actual_review\",\"test_report_is_create_only_passive_and_never_roundtrips_as_approval\",\"test_cancelled_report_preserves_original_exception_and_creates_nothing\",\"test_report_rechecks_actual_state_after_the_last_callback\",\"test_actual_native_review_callback_uses_live_fields_and_bound_selected_record\",\"test_native_callback_never_publishes_unconfirmed_or_stale_review\",\"test_native_import_requires_explicit_yes_and_stays_passive\",\"test_late_committed_failure_retains_receipt_without_applying_old_library\",\"test_current_failure_preserves_original_error_and_only_applies_actual_commit\",\"test_late_success_retains_exact_result_without_delivering_it_to_changed_library\",\"test_current_engine_voice_inventory_preserves_passive_selected_evidence\"]}",
+          "after": "{\"tests/test_interface_localization.py\":[\"test_stdlib_english_boundary_substitutes_user_data_after_message_selection\",\"test_complete_candidate_cannot_claim_application_activation_or_change_saved_choice\",\"test_incomplete_or_ambiguous_pack_is_refused_before_any_activation\",\"test_candidate_admission_uses_actual_bounded_plain_file\",\"test_actual_preference_first_read_save_reopen_and_noop\",\"test_actual_competing_file_change_cannot_be_overwritten\",\"test_original_cancellation_before_publication_preserves_file_and_owned_stage\",\"test_real_root_replacement_or_native_denial_retains_ownership\",\"test_preference_load_rejects_actual_unsafe_shape_without_modification\",\"test_existing_library_writer_blocks_preference_save\",\"test_original_publication_error_reports_actual_committed_state\",\"test_actual_complete_backup_and_restore_preserve_passive_request_and_originals\",\"test_resigned_invalid_locale_sidecar_is_refused_by_actual_restore\",\"test_actual_backup_blocks_first_preference_save_and_retains_absence\",\"test_returning_observer_cannot_publish_changed_stage_or_remove_a_new_owner\",\"test_unavailable_pack_identity_is_passive_but_fabricated_catalog_identity_is_refused\"],\"tests/ui/test_interface_language.py\":[\"test_actual_registry_preserves_old_bindings_and_registers_locale_before_caption_changes\",\"test_current_keyboard_constructor_uses_messages_and_distinct_english_mnemonics\",\"test_locale_form_defaults_to_close_and_only_offers_active_english\",\"test_actual_save_reopen_and_passive_candidate_review_do_not_change_keymap_or_source\",\"test_scope_revocation_after_native_file_choice_prevents_candidate_admission\",\"test_current_save_refuses_revoked_scope_without_writing_either_root\",\"test_competing_preference_is_preserved_by_real_handler_cas\",\"test_destroyed_status_and_parent_cannot_replace_scope_failure_or_write\",\"test_partial_native_constructor_failure_destroys_only_its_owned_dialog\",\"test_restored_unavailable_request_is_explicit_english_and_preserved_until_save\"],\"tests/storage/test_keyboard_preferences.py\":[\"test_first_run_is_read_only_and_save_roundtrips\",\"test_corrupt_settings_are_never_overwritten_by_load\",\"test_oversized_binding_population_is_rejected\",\"test_invalid_save_never_changes_disk_or_caller_mapping\",\"test_io_failure_before_commit_preserves_previous_file_and_removes_temporary\",\"test_other_window_edit_is_reported_without_losing_newer_settings\",\"test_external_deletion_is_not_silently_recreated\",\"test_directory_and_symlink_targets_are_refused\",\"test_known_version_file_still_requires_registry_validation\",\"test_corrupt_load_still_detects_external_change_before_explicit_repair\",\"test_explicit_repair_of_unchanged_corrupt_file_is_possible\",\"test_hard_link_settings_and_lock_are_rejected_without_touching_original\",\"test_windows_reparse_attribute_is_rejected_even_without_posix_symlink\",\"test_backup_validator_preserves_inert_future_commands_but_requires_bounded_strict_bytes\",\"test_external_edit_during_temporary_write_is_preserved\"],\"tests/ui/test_keyboard_manager.py\":[\"test_keymap_export_keeps_file_changed_during_validation\",\"test_apply_and_reopen_preserve_semantic_bindings_and_menu_display\",\"test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged\",\"test_native_parser_failure_happens_before_any_change\",\"test_storage_failure_does_not_change_live_or_saved_bindings\",\"test_native_apply_failure_on_first_save_does_not_create_a_settings_file\",\"test_native_apply_failure_cannot_commit_then_require_a_second_disk_write\",\"test_rejected_extension_registration_does_not_leave_partial_command_or_binding\",\"test_explicit_late_command_registration_is_discoverable_and_rebindable\",\"test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults\",\"test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write\",\"test_unknown_menu_shortcut_is_a_real_conflict\",\"test_disabled_native_item_or_parent_is_unavailable\",\"test_root_change_loads_the_new_folders_map_without_overwriting_either\",\"test_invalid_import_keeps_draft_live_map_and_persisted_settings\",\"test_valid_import_is_only_a_draft_until_save\",\"test_settings_open_before_root_change_cannot_save_into_new_library\",\"test_pending_saved_module_map_activates_only_after_all_command_ids_are_known\",\"test_native_registration_failure_rolls_back_registry_bindings_and_active_profile\",\"test_failed_registration_cannot_partly_activate_a_pending_saved_map\",\"test_inserted_top_level_menu_does_not_change_enablement_of_registered_command\",\"test_registration_queued_before_installation_preserves_saved_module_profile\",\"test_legacy_menu_map_migrates_once_without_changing_original\",\"test_incompatible_legacy_map_preserves_bytes_and_current_defaults\",\"test_canonical_menu_preferences_migrate_by_current_path_and_original_default\",\"test_incompatible_canonical_shortcuts_preserve_defaults_and_source\",\"test_migration_rechecks_canonical_source_under_its_native_lock\",\"test_canonical_migration_does_not_overwrite_late_current_settings\",\"test_two_older_formats_require_review_instead_of_guessing_which_to_keep\",\"test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity\",\"test_change_library_migrates_canonical_map_and_keeps_original\"],\"tests/storage/test_library_backup.py\":[\"test_full_backup_restores_independent_libraries_and_immutable_research\",\"test_backup_copies_only_registered_assets\",\"test_corrupt_or_incomplete_backup_never_publishes_restore\",\"test_no_overwrite_and_no_nested_destination\",\"test_interrupted_publication_is_explicitly_unopenable\",\"test_v4_exact_reading_and_audio_drafts_roundtrip\",\"test_backup_refuses_active_project_writers_before_database_snapshot\",\"test_copy_holds_draft_narration_and_renderer_locks\",\"test_noncooperating_changes_abort_before_publication\",\"test_sidecar_budgets_fail_before_snapshot_and_restore\",\"test_bad_sidecars_rejected_before_writable_storage\",\"test_untrusted_manifest_cannot_publish_external_or_private_paths\",\"test_windows_path_aliases_rejected_before_publication\",\"test_external_hardlinked_audio_never_enters_backup\",\"test_unicode_audio_aliases_cannot_merge_on_restore\",\"test_linked_project_parent_is_never_traversed\",\"test_streamed_audio_copy_can_cancel_without_publication\",\"test_sidecar_publication_interruption_keeps_completion_marker_absent\"]}",
+          "count": 1
+        },
+        {
+          "before": "          python -m pip install '.[test]'",
+          "after": "          if [ \"$RUNNER_OS\" = 'Windows' ]; then\n            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock\n          fi\n          python -m pip install '.[test]'",
+          "count": 1
+        },
+        {
+          "before": "source suites and 160 cases",
+          "after": "source suites and 187 cases",
+          "count": 1
+        },
+        {
+          "before": "installed suites and 160 cases",
+          "after": "installed suites and 187 cases",
+          "count": 1
+        },
+        {
+          "before": "Require 160 cases per mode",
+          "after": "Require 187 cases per mode",
+          "count": 1
+        },
+        {
+          "before": "tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_evidence.py tests/language_qualification/test_evidence_backup.py tests/language_qualification/test_evidence_ui.py",
+          "after": "tests/test_interface_localization.py tests/ui/test_interface_language.py tests/storage/test_keyboard_preferences.py tests/ui/test_keyboard_manager.py tests/storage/test_library_backup.py",
+          "count": 2
+        },
+        {
+          "before": "{\"tests/language_qualification/test_catalog.py\":32,\"tests/language_qualification/test_ui.py\":8,\"tests/language_qualification/test_evidence.py\":59,\"tests/language_qualification/test_evidence_backup.py\":31,\"tests/language_qualification/test_evidence_ui.py\":30}",
+          "after": "{\"tests/test_interface_localization.py\":57,\"tests/ui/test_interface_language.py\":16,\"tests/storage/test_keyboard_preferences.py\":32,\"tests/ui/test_keyboard_manager.py\":44,\"tests/storage/test_library_backup.py\":38}",
+          "count": 1
+        },
+        {
+          "before": "sum(expected.values()) == 160",
+          "after": "sum(expected.values()) == 187",
+          "count": 1
+        },
+        {
+          "before": "                            'native_ui': 'NOT_RUN', 'language_quality': 'NOT_RUN',\n                            'reviewer_authentication': 'NOT_PROVIDED', 'current_device_qualification': 'NOT_RUN',\n                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))",
+          "after": "                            'native_ui': 'SEPARATE_WINDOWS_STEP', 'non_english_activation': 'REFUSED',\n                            'application_message_migration': 'INCOMPLETE', 'language_quality': 'NOT_RUN',\n                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))",
+          "count": 1
+        },
+        {
+          "before": "      - if: always()\n        uses: actions/upload-artifact@",
+          "after": "      - name: Exercise the installed native keyboard and interface-language forms\n        id: native\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && matrix.os == 'windows-2022' }}\n        timeout-minutes: 4\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' 2>&1 | tee canonical-interface-results/native.txt\n          import importlib.util, os, pathlib, sys\n          root = pathlib.Path.cwd().resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('current_interface_ci', root / 'scripts/ci_check.py')\n          ci = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(ci)\n          child = ci.INSTALLED_IDENTITY + r'''\n          import pathlib, runpy, sys\n          import carr_library, bootstrap\n          root = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          probe = pathlib.Path(sys.argv[2]).resolve(strict=True)\n          selected = {'carr_library': pathlib.Path(carr_library.__file__).resolve().parent,\n                      'bootstrap': pathlib.Path(bootstrap.__file__).resolve().parent}\n          verify_packaged_python(root, selected)\n          failure = None\n          try:\n              sys.argv = [str(probe), '--native', '--timeout', '120']\n              runpy.run_path(str(probe), run_name='__main__')\n          except SystemExit as error:\n              if error.code not in (None, 0):\n                  failure = error\n          except BaseException as error:\n              failure = error\n          try:\n              verify_packaged_python(root, selected)\n          except BaseException as proof_error:\n              if failure is None:\n                  failure = proof_error\n              else:\n                  failure.add_note('Post-native package identity also failed: ' + type(proof_error).__name__)\n          if failure is not None:\n              raise failure\n          '''\n          compile(child, '<current-interface-native>', 'exec')\n          result = ci._run_test_process([sys.executable, '-I', '-B', '-X', 'utf8', '-c', child,\n                                        str(root), str(root / 'tests/ui/native_keyboard_settings_smoke.py')],\n                                       env=dict(os.environ), cwd=root, timeout=180)\n          if result:\n              raise SystemExit(result)\n          PY\n\n      - name: Require the complete native receipt and unchanged source after it\n        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && matrix.os == 'windows-2022' }}\n        timeout-minutes: 2\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY' | tee canonical-interface-results/native-verdict.json\n          from collections import Counter\n          import hashlib, json, pathlib, re, tomllib\n          import carr_library\n          root = pathlib.Path.cwd().resolve(strict=True)\n          before = json.loads((root / 'canonical-interface-results/before-source.json').read_text(encoding='utf-8'))\n          raw = (root / 'canonical-interface-results/native.txt').read_bytes()\n          assert 0 < len(raw) <= 16 * 1024**2\n          text = raw.decode('utf-8', 'strict')\n          def closed_pairs(rows):\n              result = {}\n              for key, value in rows:\n                  if key in result:\n                      raise ValueError('Duplicate native receipt key')\n                  result[key] = value\n              return result\n          def bad_constant(value):\n              raise ValueError('Non-finite native receipt value')\n          records = [json.loads(line, object_pairs_hook=closed_pairs, parse_constant=bad_constant)\n                     for line in text.splitlines() if line.startswith('{')]\n          assert len(records) == 1, 'Require the one actual completed keyboard receipt'\n          report, = records\n          assert set(report) == {'status', 'checks', 'check_names', 'wx', 'platform', 'origins',\n                                 'native_key_backend', 'settings_controls', 'source_override',\n                                 'interface_non_english', 'native_pack_file_picker', 'linguistic_quality', 'nvda'}\n          expected = json.loads(r'''{\"production DesktopFrame opens the synthetic evidence topic\":1,\"probe starts with a real unsaved research note\":1,\"application and keyboard modules load from the installed distribution\":1,\"extension command uses the production stable-ID registry\":1,\"actual default shortcut dispatches the current native menu handler\":1,\"settings use named native controls in a real modal dialog\":5,\"actual keyboard actions keep distinct English mnemonics including both reset controls\":5,\"native Assign edits a draft before persistence\":1,\"native Save closes the settings dialog successfully\":1,\"saved native settings persist a semantic command ID and update the menu\":1,\"saving keyboard settings preserves the complete unsaved research note\":1,\"old native menu accelerator stops after remapping\":1,\"new native menu accelerator dispatches exactly once\":1,\"actual shortcut cannot dispatch a disabled native menu item\":1,\"cancel probe chooses an available integrated shortcut\":1,\"cancel probe has an unapplied native settings draft\":1,\"actual Escape cancels the native settings dialog\":1,\"Cancel preserves the saved keymap bytes and active binding\":1,\"Cancel preserves the complete unsaved evidence note\":1,\"conflicting shortcut remains in the open native settings dialog\":1,\"failed native Save preserves the previous file, binding, source, and note\":1,\"rejected settings can be cancelled without publication\":1,\"native settings support explicit unassignment\":1,\"unassigned native accelerator no longer dispatches\":1,\"native launcher finds an available command with no assigned shortcut\":1,\"native launcher invokes the original current menu handler\":1,\"native reset selects the original command shortcut\":1,\"native settings save the reset shortcut\":1,\"reset removes the previously custom native accelerator\":1,\"reset restores the original native accelerator\":1,\"native Ctrl+A still selects editable note text\":1,\"interface preference starts absent and its stable native command is available\":1,\"Options contains one genuine named interface-language action\":1,\"real locale form has English-only native controls and four unique action mnemonics\":3,\"real locale form defaults to Close without changing its preference\":3,\"current Options locale handler returns after destroying its native modal\":3,\"native locale actions preserve keymap and complete unsaved source context\":3,\"opening locale form is read-only and states the English default\":1,\"actual native Close leaves the interface preference absent\":1,\"actual native Save publishes the exact built-in English preference\":1,\"reopened native locale form reads the actual saved English preference\":1,\"native English reset is a true no-op for the existing exact preference\":1,\"all keyboard workflows preserve the original data root, source, saved note, and unsaved draft\":1}''')\n          assert len(expected) == 43 and sum(expected.values()) == 59\n          assert report['status'] == 'PASS' and report['platform'] == 'Windows'\n          assert type(report['checks']) is int and report['checks'] == 59\n          assert type(report['check_names']) is list and Counter(report['check_names']) == Counter(expected)\n          pass_labels = re.findall(r'^PASS: (.*?)\\r?$', text, re.M)\n          assert [label for label in pass_labels if not label.startswith(\n              'isolated installed package bytes match ')] == report['check_names']\n          identities = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\\d+) declared Python files\\r?$', text, re.M)\n          assert len(identities) == 2 and all(int(value) == before['declared_python_count'] for value in identities)\n          expected_origins = {\n              'carr_library.application': 'application.py',\n              'carr_library.keyboard_preferences': 'keyboard_preferences.py',\n              'carr_library.ui.desktop_app': 'ui/desktop_app.py',\n              'carr_library.ui.keyboard_settings': 'ui/keyboard_settings.py',\n              'carr_library.interface_localization': 'interface_localization.py',\n              'carr_library.ui.interface_language': 'ui/interface_language.py'}\n          installed = pathlib.Path(carr_library.__file__).resolve(strict=True).parent\n          assert not installed.is_relative_to(root)\n          assert set(report['origins']) == set(expected_origins)\n          for name, relative in expected_origins.items():\n              assert pathlib.Path(report['origins'][name]).resolve(strict=True) == installed / relative, name\n          assert report['source_override'] is None and report['native_key_backend'] == 'wx.UIActionSimulator'\n          assert report['settings_controls'] == 'native; command filter and shortcut text supplied by probe'\n          assert report['interface_non_english'] == 'NOT_IMPLEMENTED'\n          assert all(report[name] == 'NOT_RUN' for name in ('native_pack_file_picker', 'linguistic_quality', 'nvda'))\n          for name, expected_blob in before['pins'].items():\n              data = pathlib.Path(name).read_bytes()\n              assert hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\\0' + data).hexdigest() == expected_blob, name\n          def declared_source():\n              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))\n              declared = config['tool']['setuptools']['packages']\n              assert type(declared) is list and declared and len(declared) == len(set(declared))\n              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)\n              result = {}\n              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n                  source = pathlib.Path(relative)\n                  for package in declared:\n                      if package != name and not package.startswith(name + '.'):\n                          continue\n                      directory = source.joinpath(*package.split('.')[1:])\n                      assert directory.is_dir(), package\n                      for path in directory.glob('*.py'):\n                          assert path.is_file() and not path.is_symlink(), path\n                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()\n              assert result\n              return result\n          assert declared_source() == before['packaged_source'], 'Source changed during the native keyboard flow'\n          print(json.dumps({'status': 'PASS', 'native_unique_checks': 43, 'native_check_occurrences': 59,\n                            'native_origins': report['origins'], 'declared_python_count': before['declared_python_count'],\n                            'source_unchanged': True, 'native_key_backend': report['native_key_backend'],\n                            'flow_seconds': 120, 'parent_seconds': 180,\n                            'non_english_activation': 'REFUSED', 'linguistic_quality': 'NOT_RUN',\n                            'native_pack_file_picker': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',\n                            'nvda': 'NOT_RUN'}, sort_keys=True))\n          PY\n      - if: always()\n        uses: actions/upload-artifact@",
+          "count": 1
+        },
+        {
+          "before": "            carr-library/canonical-interface-results/verdict.json\n",
+          "after": "            carr-library/canonical-interface-results/verdict.json\n            carr-library/canonical-interface-results/native.txt\n            carr-library/canonical-interface-results/native-verdict.json\n",
+          "count": 1
+        }
+      ],
+      "seed_inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "contracts": {
+    "whole_modules": 5,
+    "cases_per_mode": 187,
+    "functions": 90,
+    "suites": {
+      "tests/test_interface_localization.py": {
+        "test_stdlib_english_boundary_substitutes_user_data_after_message_selection": 3,
+        "test_complete_candidate_cannot_claim_application_activation_or_change_saved_choice": 2,
+        "test_incomplete_or_ambiguous_pack_is_refused_before_any_activation": 14,
+        "test_candidate_admission_uses_actual_bounded_plain_file": 3,
+        "test_actual_preference_first_read_save_reopen_and_noop": 1,
+        "test_actual_competing_file_change_cannot_be_overwritten": 3,
+        "test_original_cancellation_before_publication_preserves_file_and_owned_stage": 4,
+        "test_real_root_replacement_or_native_denial_retains_ownership": 1,
+        "test_preference_load_rejects_actual_unsafe_shape_without_modification": 2,
+        "test_existing_library_writer_blocks_preference_save": 1,
+        "test_original_publication_error_reports_actual_committed_state": 2,
+        "test_actual_complete_backup_and_restore_preserve_passive_request_and_originals": 4,
+        "test_resigned_invalid_locale_sidecar_is_refused_by_actual_restore": 8,
+        "test_actual_backup_blocks_first_preference_save_and_retains_absence": 1,
+        "test_returning_observer_cannot_publish_changed_stage_or_remove_a_new_owner": 6,
+        "test_unavailable_pack_identity_is_passive_but_fabricated_catalog_identity_is_refused": 2
+      },
+      "tests/ui/test_interface_language.py": {
+        "test_actual_registry_preserves_old_bindings_and_registers_locale_before_caption_changes": 1,
+        "test_current_keyboard_constructor_uses_messages_and_distinct_english_mnemonics": 1,
+        "test_locale_form_defaults_to_close_and_only_offers_active_english": 1,
+        "test_actual_save_reopen_and_passive_candidate_review_do_not_change_keymap_or_source": 1,
+        "test_scope_revocation_after_native_file_choice_prevents_candidate_admission": 5,
+        "test_current_save_refuses_revoked_scope_without_writing_either_root": 3,
+        "test_competing_preference_is_preserved_by_real_handler_cas": 1,
+        "test_destroyed_status_and_parent_cannot_replace_scope_failure_or_write": 1,
+        "test_partial_native_constructor_failure_destroys_only_its_owned_dialog": 1,
+        "test_restored_unavailable_request_is_explicit_english_and_preserved_until_save": 1
+      },
+      "tests/storage/test_keyboard_preferences.py": {
+        "test_first_run_is_read_only_and_save_roundtrips": 1,
+        "test_corrupt_settings_are_never_overwritten_by_load": 17,
+        "test_oversized_binding_population_is_rejected": 1,
+        "test_invalid_save_never_changes_disk_or_caller_mapping": 1,
+        "test_io_failure_before_commit_preserves_previous_file_and_removes_temporary": 2,
+        "test_other_window_edit_is_reported_without_losing_newer_settings": 1,
+        "test_external_deletion_is_not_silently_recreated": 1,
+        "test_directory_and_symlink_targets_are_refused": 1,
+        "test_known_version_file_still_requires_registry_validation": 1,
+        "test_corrupt_load_still_detects_external_change_before_explicit_repair": 1,
+        "test_explicit_repair_of_unchanged_corrupt_file_is_possible": 1,
+        "test_hard_link_settings_and_lock_are_rejected_without_touching_original": 1,
+        "test_windows_reparse_attribute_is_rejected_even_without_posix_symlink": 1,
+        "test_backup_validator_preserves_inert_future_commands_but_requires_bounded_strict_bytes": 1,
+        "test_external_edit_during_temporary_write_is_preserved": 1
+      },
+      "tests/ui/test_keyboard_manager.py": {
+        "test_keymap_export_keeps_file_changed_during_validation": 2,
+        "test_apply_and_reopen_preserve_semantic_bindings_and_menu_display": 1,
+        "test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged": 4,
+        "test_native_parser_failure_happens_before_any_change": 1,
+        "test_storage_failure_does_not_change_live_or_saved_bindings": 1,
+        "test_native_apply_failure_on_first_save_does_not_create_a_settings_file": 1,
+        "test_native_apply_failure_cannot_commit_then_require_a_second_disk_write": 1,
+        "test_rejected_extension_registration_does_not_leave_partial_command_or_binding": 3,
+        "test_explicit_late_command_registration_is_discoverable_and_rebindable": 1,
+        "test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults": 1,
+        "test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write": 1,
+        "test_unknown_menu_shortcut_is_a_real_conflict": 1,
+        "test_disabled_native_item_or_parent_is_unavailable": 1,
+        "test_root_change_loads_the_new_folders_map_without_overwriting_either": 1,
+        "test_invalid_import_keeps_draft_live_map_and_persisted_settings": 4,
+        "test_valid_import_is_only_a_draft_until_save": 1,
+        "test_settings_open_before_root_change_cannot_save_into_new_library": 1,
+        "test_pending_saved_module_map_activates_only_after_all_command_ids_are_known": 1,
+        "test_native_registration_failure_rolls_back_registry_bindings_and_active_profile": 1,
+        "test_failed_registration_cannot_partly_activate_a_pending_saved_map": 1,
+        "test_inserted_top_level_menu_does_not_change_enablement_of_registered_command": 1,
+        "test_registration_queued_before_installation_preserves_saved_module_profile": 1,
+        "test_legacy_menu_map_migrates_once_without_changing_original": 1,
+        "test_incompatible_legacy_map_preserves_bytes_and_current_defaults": 2,
+        "test_canonical_menu_preferences_migrate_by_current_path_and_original_default": 1,
+        "test_incompatible_canonical_shortcuts_preserve_defaults_and_source": 4,
+        "test_migration_rechecks_canonical_source_under_its_native_lock": 1,
+        "test_canonical_migration_does_not_overwrite_late_current_settings": 1,
+        "test_two_older_formats_require_review_instead_of_guessing_which_to_keep": 1,
+        "test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity": 1,
+        "test_change_library_migrates_canonical_map_and_keeps_original": 1
+      },
+      "tests/storage/test_library_backup.py": {
+        "test_full_backup_restores_independent_libraries_and_immutable_research": 1,
+        "test_backup_copies_only_registered_assets": 1,
+        "test_corrupt_or_incomplete_backup_never_publishes_restore": 5,
+        "test_no_overwrite_and_no_nested_destination": 1,
+        "test_interrupted_publication_is_explicitly_unopenable": 1,
+        "test_v4_exact_reading_and_audio_drafts_roundtrip": 1,
+        "test_backup_refuses_active_project_writers_before_database_snapshot": 2,
+        "test_copy_holds_draft_narration_and_renderer_locks": 1,
+        "test_noncooperating_changes_abort_before_publication": 3,
+        "test_sidecar_budgets_fail_before_snapshot_and_restore": 2,
+        "test_bad_sidecars_rejected_before_writable_storage": 5,
+        "test_untrusted_manifest_cannot_publish_external_or_private_paths": 6,
+        "test_windows_path_aliases_rejected_before_publication": 1,
+        "test_external_hardlinked_audio_never_enters_backup": 1,
+        "test_unicode_audio_aliases_cannot_merge_on_restore": 1,
+        "test_linked_project_parent_is_never_traversed": 2,
+        "test_streamed_audio_copy_can_cancel_without_publication": 2,
+        "test_sidecar_publication_interruption_keeps_completion_marker_absent": 2
+      }
+    },
+    "required_fixture_companions": [
+      "tests/ui/test_keyboard_manager.py"
+    ],
+    "source_pins": {
+      "src/carr_library/interface_localization.py": "62507b80b83d2cd2076d61dda3aa3a0705bb245d",
+      "src/carr_library/ui/interface_language.py": "a0089db566e634f402ce69d00f04772df14dd4ea",
+      "src/carr_library/ui/keyboard_settings.py": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+      "src/carr_library/library_backup.py": "99c73597f0c024a19804281bf56c113d0cf38319",
+      "tests/test_interface_localization.py": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+      "tests/ui/test_interface_language.py": "7fa808b414e02de1e14eae2a0b5189bb3a24b791",
+      "tests/storage/test_keyboard_preferences.py": "a2b12f19dc58974ce56d70d8262ac077ba1ce3d0",
+      "tests/ui/test_keyboard_manager.py": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+      "tests/storage/test_library_backup.py": "42dfa25881b5385e0c90a116d8d3052a2323d8df",
+      "tests/ui/native_keyboard_settings_smoke.py": "fa7d49083832645a46465c2df0e4bc0475eb1c5f",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+      "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+      "src/carr_library/language_qualification/catalog.py": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c",
+      "src/carr_library/language_qualification/__init__.py": "9a6572a3c1a7e46d859d6cb8242c65880b02f285",
+      "src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md": "caea8c5a8a5698971d75a565cba9a5a9c00b411f",
+      "src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md": "8081b24c7c33eff578e7896052d4221cfff8c684",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/keyboard_preferences.py": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+      "src/carr_library/ui/command_registry.py": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+      "src/carr_library/ui/builtin_keyboard_commands.py": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/preferences.py": "cc60a9d30c5b3d9d89490036c06534520f95dea6",
+      "src/carr_library/keybindings.py": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/progress.py": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+      "src/carr_library/runtime_settings.py": "7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7"
+    },
+    "declared_package_identity": "Dynamic complete explicit pyproject package inventory before and after each installed child; no hardcoded file count.",
+    "native": {
+      "unique": 43,
+      "occurrences": 59,
+      "checks": {
+        "production DesktopFrame opens the synthetic evidence topic": 1,
+        "probe starts with a real unsaved research note": 1,
+        "application and keyboard modules load from the installed distribution": 1,
+        "extension command uses the production stable-ID registry": 1,
+        "actual default shortcut dispatches the current native menu handler": 1,
+        "settings use named native controls in a real modal dialog": 5,
+        "actual keyboard actions keep distinct English mnemonics including both reset controls": 5,
+        "native Assign edits a draft before persistence": 1,
+        "native Save closes the settings dialog successfully": 1,
+        "saved native settings persist a semantic command ID and update the menu": 1,
+        "saving keyboard settings preserves the complete unsaved research note": 1,
+        "old native menu accelerator stops after remapping": 1,
+        "new native menu accelerator dispatches exactly once": 1,
+        "actual shortcut cannot dispatch a disabled native menu item": 1,
+        "cancel probe chooses an available integrated shortcut": 1,
+        "cancel probe has an unapplied native settings draft": 1,
+        "actual Escape cancels the native settings dialog": 1,
+        "Cancel preserves the saved keymap bytes and active binding": 1,
+        "Cancel preserves the complete unsaved evidence note": 1,
+        "conflicting shortcut remains in the open native settings dialog": 1,
+        "failed native Save preserves the previous file, binding, source, and note": 1,
+        "rejected settings can be cancelled without publication": 1,
+        "native settings support explicit unassignment": 1,
+        "unassigned native accelerator no longer dispatches": 1,
+        "native launcher finds an available command with no assigned shortcut": 1,
+        "native launcher invokes the original current menu handler": 1,
+        "native reset selects the original command shortcut": 1,
+        "native settings save the reset shortcut": 1,
+        "reset removes the previously custom native accelerator": 1,
+        "reset restores the original native accelerator": 1,
+        "native Ctrl+A still selects editable note text": 1,
+        "interface preference starts absent and its stable native command is available": 1,
+        "Options contains one genuine named interface-language action": 1,
+        "real locale form has English-only native controls and four unique action mnemonics": 3,
+        "real locale form defaults to Close without changing its preference": 3,
+        "current Options locale handler returns after destroying its native modal": 3,
+        "native locale actions preserve keymap and complete unsaved source context": 3,
+        "opening locale form is read-only and states the English default": 1,
+        "actual native Close leaves the interface preference absent": 1,
+        "actual native Save publishes the exact built-in English preference": 1,
+        "reopened native locale form reads the actual saved English preference": 1,
+        "native English reset is a true no-op for the existing exact preference": 1,
+        "all keyboard workflows preserve the original data root, source, saved note, and unsaved draft": 1
+      },
+      "origins": {
+        "carr_library.application": "application.py",
+        "carr_library.keyboard_preferences": "keyboard_preferences.py",
+        "carr_library.ui.desktop_app": "ui/desktop_app.py",
+        "carr_library.ui.keyboard_settings": "ui/keyboard_settings.py",
+        "carr_library.interface_localization": "interface_localization.py",
+        "carr_library.ui.interface_language": "ui/interface_language.py"
+      },
+      "original_31_checks_retained": true,
+      "actual_menu_dispatch": "Current native Options event handler; actions use original wx.UIActionSimulator focused Space.",
+      "passive_qualifiers": {
+        "non_english_ui": "NOT_IMPLEMENTED",
+        "native_pack_file_picker": "NOT_RUN",
+        "linguistic_quality": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    }
+  },
+  "bounds": {
+    "whole_seconds": 600,
+    "whole_jobs": 1,
+    "source_step_minutes": 55,
+    "installed_step_minutes": 55,
+    "native_flow_seconds": 120,
+    "native_cli_maximum_seconds": 170,
+    "native_parent_seconds": 180,
+    "native_step_minutes": 4,
+    "native_verifier_minutes": 2,
+    "job_minutes": 160,
+    "declared_step_sum_minutes": 151,
+    "native_log_bytes": 16777216
+  },
+  "isolation": {
+    "helper_sha": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+    "helper_run_test_process_body_equals_S": true,
+    "offline_required_suites": true,
+    "native_before_after_full_declared_package": true,
+    "source_before_after_all_pins_and_full_declared_python": true,
+    "strict_zero_skips": true,
+    "retained_outputs": 9
+  },
+  "peer_requests": {
+    "native": "Locate",
+    "workflow": "Root",
+    "inventory": "Available independent current-API reviewer"
+  },
+  "execution": "NOT_RUN"
+}

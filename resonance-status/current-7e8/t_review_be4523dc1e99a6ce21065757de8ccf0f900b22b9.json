@@ -1,0 +1,66 @@
+{
+  "schema": "carr-current-voice-manager-fixture-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "candidate_component": "55ed35e8b7691f9f3d7640d68b0d0c035dc0b93f",
+  "path": "carr-library/tests/ui/test_voice_profiles.py",
+  "sha": "d15b3908bebbc94968b88300eea70a1bc263b1c1",
+  "whole": {
+    "cases": 44,
+    "function_count": 21,
+    "functions": {
+      "test_constructor_uses_current_store_named_controls_and_close_default": 1,
+      "test_actual_form_defaults_cancel_and_clears_passphrase": 3,
+      "test_actual_modal_rechecks_current_library_and_index_before_return": 6,
+      "test_actual_same_path_library_replacement_is_refused_after_modal": 1,
+      "test_import_captures_real_consent_and_pcm_before_shared_worker": 1,
+      "test_declined_reference_import_preserves_source_and_never_submits": 1,
+      "test_reference_review_requires_the_second_explicit_action": 2,
+      "test_real_profile_handlers_separate_pending_prepare_review_and_activation": 3,
+      "test_enable_cannot_bypass_real_prepared_version_review": 1,
+      "test_revoke_and_exact_deletion_handlers_preserve_original_and_tombstones": 2,
+      "test_protected_transfer_handlers_keep_new_recipient_permission_inactive": 2,
+      "test_export_passphrase_failure_never_submits_or_opens_destination": 2,
+      "test_record_handler_uses_only_the_explicit_current_saved_recording": 2,
+      "test_queued_operation_rechecks_plain_current_authority_before_store_call": 4,
+      "test_actual_finished_worker_waits_for_ui_delivery_and_discards_stale_result": 3,
+      "test_original_store_error_survives_actual_worker_and_keeps_the_manager_open": 1,
+      "test_preview_holds_exact_reference_and_releases_real_lease_after_output": 3,
+      "test_preview_pending_output_retains_reader_quiet_and_lease_until_real_cleanup": 1,
+      "test_listen_uses_existing_progress_quiet_request_and_stop_revokes_wait": 2,
+      "test_registered_manager_command_refuses_busy_or_closed_host": 2,
+      "test_constructor_failure_destroys_its_owned_dialog": 1
+    }
+  },
+  "fixture_companions": {
+    "tests/audio/voice_profile_fixture.py": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd"
+  },
+  "source_bindings": {
+    "src/carr_library/ui/voice_profiles.py": "fb6ddb93bfae5d027998913edf58955f1a5cc82c",
+    "src/carr_library/ui/engine_settings.py": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+    "src/carr_library/audio/voice_profiles.py": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+    "src/carr_library/audio/dordiai_packages.py": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+    "src/carr_library/runtime_settings.py": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+    "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+    "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "src/carr_library/ui/operation_progress.py": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+    "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+  },
+  "checks": [
+    "Read the complete 978-line fixture against final manager fb6d, store aa89, current session, DesktopFrame.run_job/_finish_job_controls, OperationProgress, audio CleanupOwner and RecordingService receipt/get APIs.",
+    "Actual class AST loading uses the current source/installed module origin, unchanged run_job/Future callbacks and one real ThreadPoolExecutor. Creating-thread inert control assertions and same-worker barriers match real callback ordering.",
+    "Real reference import/review, named pending/prepared/reviewed/active states, current supplied package subprocesses, revoke/deletion and protected recipient-local consent calls match exact final keyword signatures and result types.",
+    "Actual PCM recording declaration conforms to the existing typed schema and uses real get/_audio validation; no microphone or acoustic-worker execution is asserted.",
+    "Modal current-library/index and native-denial/replacement guards preserve current errors; queued scope changes, cancellation, Close and suppressed late delivery use the real TranscriptionSession.",
+    "Preview tests retain actual input readers and reference leases through controlled output cleanup; pending cleanup uses the current real retained CleanupOwner and waits for callback settlement before reacquiring the lease.",
+    "All 21 exact top-level test names match the declared literal parametrization map (44 cases); only the pinned shared fixture4362 is imported as a test companion."
+  ],
+  "limitations": [
+    "Read-only static peer; no Python AST compilation, pytest or native execution performed here.",
+    "Synthetic PCM/NPY and public package-API fixtures are not an acoustic-engine, model-quality, physical recording/playback or NVDA result.",
+    "The same-head source/isolated-installed/native gate remains required."
+  ],
+  "source_edits": false,
+  "ref_changes": false
+}

@@ -1,6 +1,5 @@
 """Finite-profile and actual source/parser contracts; no large-size qualification here."""
 from contextlib import closing
-from dataclasses import asdict
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -9,7 +8,7 @@ import os
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest.file_pdf import _BoundedReader, MAX_READ_BYTES, inspect_pdf, open_pdf
 from carr_library.ingest.source_profiles import (
     LargeTextProfile, PdfProfile, profile_from_value, profile_from_config, is_large)
@@ -65,7 +64,7 @@ def test_explicit_profile_roundtrip_is_exact_and_old_shape_unchanged(profile):
         settings = profile.configuration(Config(), {}, pypdf='pinned-test', pdfium='pinned-test')
         assert profile_from_config(settings) == profile
         with pytest.raises(ValueError):
-            profile_from_config({**settings, 'config': {**asdict(Config()), 'shell': 'unsafe'}})
+            profile_from_config({**settings, 'config': {**config_dict(Config()), 'shell': 'unsafe'}})
 
 
 def test_absolute_source_ordinal_is_separate_from_selected_position_count():

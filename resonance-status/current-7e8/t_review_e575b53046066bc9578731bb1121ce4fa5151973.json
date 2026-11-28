@@ -1,0 +1,422 @@
+{
+  "schema": "carr-current-interface-foundation-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "base_tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/interface_localization.py",
+      "before": null,
+      "after": "62507b80b83d2cd2076d61dda3aa3a0705bb245d",
+      "sha256": "af170cc007bff6afa4506fd192853f02e2d76450742d2c82f14c5e0fd3b7c3fb",
+      "bytes": 25537,
+      "operations": [],
+      "inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/interface_language.py",
+      "before": null,
+      "after": "a0089db566e634f402ce69d00f04772df14dd4ea",
+      "sha256": "7755e86dc8118d7aa99589af6f1d18aa1c6450857568df9182b36b11f5a12009",
+      "bytes": 6730,
+      "operations": [],
+      "inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "before": "51fa7c75e921d623f64d3a6c304d7c270aa8af0e",
+      "after": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+      "sha256": "f8362a6f2fff740bbf42af7638a21f144a23d8f4986a53689957c4b2e91e50c5",
+      "bytes": 31372,
+      "operations": [
+        {
+          "before": "from ..keyboard_preferences import KeymapStore",
+          "after": "from ..keyboard_preferences import KeymapStore\nfrom ..interface_localization import (InterfacePreferenceStore, MESSAGES,\n    resolve_preference)"
+        },
+        {
+          "before": "CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}",
+          "after": "CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}\nCONTEXT_MESSAGE_KEYS = {'main': 'context.main', 'reader': 'context.reader'}"
+        },
+        {
+          "before": "        self._pending_saved = None\n        self._load()",
+          "after": "        self._pending_saved = None\n        self._load_locale()\n        self._load()"
+        },
+        {
+          "before": "    def _load(self):",
+          "after": "    def text(self, key, **values):\n        return self.messages.text(key, **values)\n\n    def _load_locale(self):\n        self.messages, self.locale_notice = MESSAGES, ''\n        self.locale_store = None\n        if self.store is not None:\n            try:\n                self.locale_store = InterfacePreferenceStore(self.store.path.parent)\n                self.messages, self.locale_notice = resolve_preference(self.locale_store.load())\n            except (ValueError, OSError, RuntimeError) as exc:\n                self.locale_notice = MESSAGES.text('locale.invalid', error=str(exc))\n\n    def _load(self):"
+        },
+        {
+          "before": "        self.store = KeymapStore(Path(root) / 'keyboard-shortcuts.json')\n        self._load()",
+          "after": "        self.store = KeymapStore(Path(root) / 'keyboard-shortcuts.json')\n        self._load_locale()\n        self._load()"
+        },
+        {
+          "before": "            wx.CallAfter(self.frame.report, self.load_notice)\n\n    def register_menu_command",
+          "after": "            wx.CallAfter(self.frame.report, self.load_notice)\n        if self.locale_notice and self.frame is not None:\n            import wx\n            wx.CallAfter(self.frame.report, self.locale_notice)\n\n    def register_menu_command"
+        },
+        {
+          "before": "'Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.'",
+          "after": "self.text('help.navigation')"
+        },
+        {
+          "before": "'Use Options, Find a command to search commands by name and run the selected action.'",
+          "after": "self.text('help.launcher')"
+        },
+        {
+          "before": "'Options, Keyboard shortcuts edits separate Main window and Reading Desk bindings.'",
+          "after": "self.text('help.keyboard')"
+        },
+        {
+          "before": "'These shortcuts work inside this application. Your usual text-editing and screen-reader keys remain available.'",
+          "after": "self.text('help.scope')"
+        },
+        {
+          "before": "'Current Main window shortcuts:'",
+          "after": "self.text('help.main')"
+        },
+        {
+          "before": "'Within the Reading Desk, open Reader keyboard guide for its current contextual bindings.'",
+          "after": "self.text('help.reader')"
+        },
+        {
+          "before": "'Choose a library or research topic before running scoped actions. The original handlers still check access and selections.'",
+          "after": "self.text('help.selections')"
+        },
+        {
+          "before": "'Library, Import Center manages files, folders and resumable import queues.'",
+          "after": "self.text('help.import')"
+        },
+        {
+          "before": "'Academic library manages references, reading progress, tags and notes. Bibliography exports references.'",
+          "after": "self.text('help.academic')"
+        },
+        {
+          "before": "'Research Search Center searches only the libraries you explicitly select.'",
+          "after": "self.text('help.search')"
+        },
+        {
+          "before": "'Original source text stays read-only. Put your commentary in Evidence and Notes.'",
+          "after": "self.text('help.originals')"
+        },
+        {
+          "before": "'Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.'",
+          "after": "self.text('help.quotations')"
+        },
+        {
+          "before": "lines.append(f'{self.shortcut(command.command_id) or \"Not assigned\"}: {command.label}')",
+          "after": "lines.append(self.text('help.row', shortcut=self.shortcut(command.command_id)\n                    or self.text('common.unassigned'), label=command.label))"
+        },
+        {
+          "before": "title='Keyboard shortcuts'",
+          "after": "title=manager.text('keyboard.title')"
+        },
+        {
+          "before": "'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '\n            'Changes take effect only when you choose Save.'",
+          "after": "manager.text('keyboard.explanation')"
+        },
+        {
+          "before": "label='Command context'",
+          "after": "label=manager.text('keyboard.context')"
+        },
+        {
+          "before": "self.context.SetName('Command context')",
+          "after": "self.context.SetName(manager.text('keyboard.context'))"
+        },
+        {
+          "before": "label='Filter commands'",
+          "after": "label=manager.text('keyboard.filter')"
+        },
+        {
+          "before": "self.search.SetName('Filter keyboard commands')",
+          "after": "self.search.SetName(manager.text('keyboard.filter_name'))"
+        },
+        {
+          "before": "self.commands.SetName('Commands and their current shortcuts')",
+          "after": "self.commands.SetName(manager.text('keyboard.commands_name'))"
+        },
+        {
+          "before": "label='Shortcut for selected command'",
+          "after": "label=manager.text('keyboard.shortcut')"
+        },
+        {
+          "before": "self.shortcut.SetName('Shortcut for selected command; leave empty to unassign')",
+          "after": "self.shortcut.SetName(manager.text('keyboard.shortcut_name'))"
+        },
+        {
+          "before": "('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected)",
+          "after": "(manager.text('keyboard.assign'), self.assign), (manager.text('keyboard.reset_selected'), self.reset_selected)"
+        },
+        {
+          "before": "('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map)",
+          "after": "(manager.text('keyboard.reset_all'), self.reset_all), (manager.text('keyboard.import'), self.import_map)"
+        },
+        {
+          "before": "('&Export keymap...', self.export_map)",
+          "after": "(manager.text('keyboard.export'), self.export_map)"
+        },
+        {
+          "before": "self.status.SetName('Keyboard settings status')",
+          "after": "self.status.SetName(manager.text('keyboard.status_name'))"
+        },
+        {
+          "before": "wx.Button(self.dialog, wx.ID_OK, '&Save')",
+          "after": "wx.Button(self.dialog, wx.ID_OK, manager.text('common.save'))"
+        },
+        {
+          "before": "wx.Button(self.dialog, wx.ID_CANCEL, 'Cancel')",
+          "after": "wx.Button(self.dialog, wx.ID_CANCEL, manager.text('common.cancel'))"
+        },
+        {
+          "before": "self.commands.Set([f'{command.label} — '\n                           f'{self.manager.registry.shortcut(command.command_id, self.draft) or \"Not assigned\"}'\n                           for command in self.rows])",
+          "after": "self.commands.Set([self.manager.text('keyboard.row', label=command.label,\n                           shortcut=self.manager.registry.shortcut(command.command_id, self.draft)\n                           or self.manager.text('common.unassigned')) for command in self.rows])"
+        },
+        {
+          "before": "raise ValueError('Choose a command first.')",
+          "after": "raise ValueError(self.manager.text('keyboard.choose_command'))"
+        },
+        {
+          "before": "self._message('Shortcut assigned in this draft. Choose Save to apply the changes.')",
+          "after": "self._message(self.manager.text('keyboard.assigned'))"
+        },
+        {
+          "before": "self._message('Default restored for this command in the draft. Choose Save to apply.')",
+          "after": "self._message(self.manager.text('keyboard.selected_reset'))"
+        },
+        {
+          "before": "self._message('All default shortcuts are selected in this draft. Choose Save to apply.')",
+          "after": "self._message(self.manager.text('keyboard.all_reset'))"
+        },
+        {
+          "before": "wx.FileDialog(self.dialog, 'Import keyboard shortcuts',",
+          "after": "wx.FileDialog(self.dialog, self.manager.text('keyboard.import_title'),"
+        },
+        {
+          "before": "wx.FileDialog(self.dialog, 'Export keyboard shortcuts',",
+          "after": "wx.FileDialog(self.dialog, self.manager.text('keyboard.export_title'),"
+        },
+        {
+          "before": "self._message('Keymap imported into the draft. Review it and choose Save to apply.')",
+          "after": "self._message(self.manager.text('keyboard.imported'))"
+        },
+        {
+          "before": "self._message('Keymap not imported; the current draft was kept. ' + str(exc))",
+          "after": "self._message(self.manager.text('keyboard.import_failed', error=str(exc)))"
+        },
+        {
+          "before": "self._message('The draft keymap was exported. Application shortcuts change only after Save.')",
+          "after": "self._message(self.manager.text('keyboard.exported'))"
+        },
+        {
+          "before": "self._message('Keymap not exported. ' + str(exc))",
+          "after": "self._message(self.manager.text('keyboard.export_failed', error=str(exc)))"
+        },
+        {
+          "before": "self._message('The active library folder changed. Close and reopen keyboard settings.')",
+          "after": "self._message(self.manager.text('keyboard.root_changed'))"
+        },
+        {
+          "before": "self._message('Shortcuts were not saved. ' + str(exc))",
+          "after": "self._message(self.manager.text('keyboard.save_failed', error=str(exc)))"
+        },
+        {
+          "before": "title='Find a command'",
+          "after": "title=manager.text('launcher.title')"
+        },
+        {
+          "before": "label='Search commands. Use Tab to choose a result, then Run command.'",
+          "after": "label=manager.text('launcher.explanation')"
+        },
+        {
+          "before": "search.SetName('Search commands by name')",
+          "after": "search.SetName(manager.text('launcher.search_name'))"
+        },
+        {
+          "before": "results.SetName('Matching commands and shortcuts')",
+          "after": "results.SetName(manager.text('launcher.results_name'))"
+        },
+        {
+          "before": "status.SetName('Command availability')",
+          "after": "status.SetName(manager.text('launcher.status_name'))"
+        },
+        {
+          "before": "wx.Button(dialog, wx.ID_OK, '&Run command')",
+          "after": "wx.Button(dialog, wx.ID_OK, manager.text('launcher.run'))"
+        },
+        {
+          "before": "wx.Button(dialog, wx.ID_CANCEL, 'Cancel')",
+          "after": "wx.Button(dialog, wx.ID_CANCEL, manager.text('common.cancel'))"
+        },
+        {
+          "before": "status.ChangeValue('Ready to run.' if can_run else 'This command is unavailable in the current view.')",
+          "after": "status.ChangeValue(manager.text('launcher.ready' if can_run else 'launcher.unavailable'))"
+        },
+        {
+          "before": "results.Set([f'{command.label} — {manager.shortcut(command.command_id) or \"Not assigned\"}'\n                     + ('' if enabled.get(command.command_id) else ' — unavailable') for command in rows])",
+          "after": "results.Set([manager.text('keyboard.row', label=command.label,\n                     shortcut=manager.shortcut(command.command_id) or manager.text('common.unassigned'))\n                     + ('' if enabled.get(command.command_id) else manager.text('launcher.unavailable_suffix'))\n                     for command in rows])"
+        },
+        {
+          "before": "    commands = menu.Append(wx.ID_ANY, '&Find a command...\\tCtrl+Shift+P')\n    settings = menu.Append(wx.ID_ANY, '&Keyboard shortcuts...\\tCtrl+Alt+K')\n    frame.GetMenuBar().Append(menu, '&Options')",
+          "after": "    commands = menu.Append(wx.ID_ANY, MESSAGES.text('menu.find') + '\\tCtrl+Shift+P')\n    settings = menu.Append(wx.ID_ANY, MESSAGES.text('menu.keyboard') + '\\tCtrl+Alt+K')\n    language = menu.Append(wx.ID_ANY, MESSAGES.text('menu.language'))\n    frame.GetMenuBar().Append(menu, MESSAGES.text('menu.options'))\n    from .command_registry import CommandSpec\n    register_menu_command(frame, CommandSpec('options.interface_language',\n        MESSAGES.text('locale.command_label')), language)"
+        },
+        {
+          "before": "    frame.Bind(wx.EVT_MENU, lambda event: show_keyboard_settings(frame, manager), settings)\n    manager.activate_loaded()",
+          "after": "    frame.Bind(wx.EVT_MENU, lambda event: show_keyboard_settings(frame, manager), settings)\n    from .interface_language import show_interface_language\n    frame.Bind(wx.EVT_MENU, lambda event: show_interface_language(frame, manager), language)\n    manager.activate_loaded()"
+        },
+        {
+          "before": "    if manager.load_notice:\n        wx.CallAfter(frame.report, manager.load_notice)\n    return manager",
+          "after": "    if manager.load_notice:\n        wx.CallAfter(frame.report, manager.load_notice)\n    if manager.locale_notice:\n        wx.CallAfter(frame.report, manager.locale_notice)\n    return manager"
+        },
+        {
+          "before": "choices=[CONTEXT_NAMES.get(value, value) for value in self.contexts]",
+          "after": "choices=[manager.text(CONTEXT_MESSAGE_KEYS[value])\n            if value in CONTEXT_MESSAGE_KEYS else value for value in self.contexts]"
+        },
+        {
+          "before": "self.manager.text('keyboard.import_title'), wildcard='Keymap JSON (*.json)|*.json',",
+          "after": "self.manager.text('keyboard.import_title'),\n                                wildcard=self.manager.text('keyboard.file_filter') + ' (*.json)|*.json',"
+        },
+        {
+          "before": "wildcard='Keymap JSON (*.json)|*.json', style=wx.FD_SAVE)",
+          "after": "wildcard=self.manager.text('keyboard.file_filter') + ' (*.json)|*.json', style=wx.FD_SAVE)"
+        }
+      ],
+      "inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/test_interface_localization.py",
+      "before": null,
+      "after": "09fb452312f2be8b0c9e02ac158f4f68d6a079b3",
+      "sha256": "25ba62315146e35dca7de83ba43139a30e70e0ed8da1098cce99f31aa87ca39a",
+      "bytes": 20733,
+      "operations": [],
+      "inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_interface_language.py",
+      "before": null,
+      "after": "7fa808b414e02de1e14eae2a0b5189bb3a24b791",
+      "sha256": "099e142c0b30793adbc538dafc58c908b46dad89c9aeadeb95c20691ac4b00a9",
+      "bytes": 14208,
+      "operations": [],
+      "inverse_verified": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "after": "99c73597f0c024a19804281bf56c113d0cf38319",
+      "sha256": "d4874e8c1b98838bb27e1e9fdf7a1c7e2773b82db6e94443c44488c68940cb50",
+      "bytes": 83608,
+      "operations": [
+        {
+          "before": "from .keyboard_preferences import MAX_BYTES as MAX_KEYMAP_BYTES, validate_keymap",
+          "after": "from .keyboard_preferences import MAX_BYTES as MAX_KEYMAP_BYTES, validate_keymap\nfrom .interface_localization import (PREFERENCE_FILENAME as INTERFACE_PREFERENCE,\n    MAX_PREFERENCE_BYTES as MAX_INTERFACE_PREFERENCE_BYTES, validate_preference as validate_interface_preference)"
+        },
+        {
+          "before": "    'keyboard-shortcuts.json': (MAX_KEYMAP_BYTES, validate_keymap),",
+          "after": "    'keyboard-shortcuts.json': (MAX_KEYMAP_BYTES, validate_keymap),\n    INTERFACE_PREFERENCE: (MAX_INTERFACE_PREFERENCE_BYTES, validate_interface_preference),"
+        }
+      ],
+      "inverse_verified": true,
+      "readback_exact": true
+    }
+  ],
+  "contracts": {
+    "new_cases": 73,
+    "new_functions": 26,
+    "english_messages": 82,
+    "tests": {
+      "tests/test_interface_localization.py": {
+        "count": 57,
+        "functions": {
+          "test_stdlib_english_boundary_substitutes_user_data_after_message_selection": 3,
+          "test_complete_candidate_cannot_claim_application_activation_or_change_saved_choice": 2,
+          "test_incomplete_or_ambiguous_pack_is_refused_before_any_activation": 14,
+          "test_candidate_admission_uses_actual_bounded_plain_file": 3,
+          "test_actual_preference_first_read_save_reopen_and_noop": 1,
+          "test_actual_competing_file_change_cannot_be_overwritten": 3,
+          "test_original_cancellation_before_publication_preserves_file_and_owned_stage": 4,
+          "test_real_root_replacement_or_native_denial_retains_ownership": 1,
+          "test_preference_load_rejects_actual_unsafe_shape_without_modification": 2,
+          "test_existing_library_writer_blocks_preference_save": 1,
+          "test_original_publication_error_reports_actual_committed_state": 2,
+          "test_actual_complete_backup_and_restore_preserve_passive_request_and_originals": 4,
+          "test_resigned_invalid_locale_sidecar_is_refused_by_actual_restore": 8,
+          "test_actual_backup_blocks_first_preference_save_and_retains_absence": 1,
+          "test_returning_observer_cannot_publish_changed_stage_or_remove_a_new_owner": 6,
+          "test_unavailable_pack_identity_is_passive_but_fabricated_catalog_identity_is_refused": 2
+        }
+      },
+      "tests/ui/test_interface_language.py": {
+        "count": 16,
+        "functions": {
+          "test_actual_registry_preserves_old_bindings_and_registers_locale_before_caption_changes": 1,
+          "test_current_keyboard_constructor_uses_messages_and_distinct_english_mnemonics": 1,
+          "test_locale_form_defaults_to_close_and_only_offers_active_english": 1,
+          "test_actual_save_reopen_and_passive_candidate_review_do_not_change_keymap_or_source": 1,
+          "test_scope_revocation_after_native_file_choice_prevents_candidate_admission": 5,
+          "test_current_save_refuses_revoked_scope_without_writing_either_root": 3,
+          "test_competing_preference_is_preserved_by_real_handler_cas": 1,
+          "test_destroyed_status_and_parent_cannot_replace_scope_failure_or_write": 1,
+          "test_partial_native_constructor_failure_destroys_only_its_owned_dialog": 1,
+          "test_restored_unavailable_request_is_explicit_english_and_preserved_until_save": 1
+        }
+      }
+    },
+    "required_companions": {
+      "tests/ui/test_keyboard_manager.py": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30"
+    },
+    "bounds": {
+      "preference_bytes": 4096,
+      "pack_bytes": 524288,
+      "message_bytes": 4096
+    }
+  },
+  "current_owners": {
+    "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "src/carr_library/language_qualification/catalog.py": "4bcab32d9b2539c64a9e7d7045a8767858fa4e7c",
+    "src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md": "caea8c5a8a5698971d75a565cba9a5a9c00b411f",
+    "src/carr_library/keyboard_preferences.py": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+    "src/carr_library/ui/command_registry.py": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+    "src/carr_library/ui/builtin_keyboard_commands.py": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78",
+    "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+    "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "src/carr_library/preferences.py": "cc60a9d30c5b3d9d89490036c06534520f95dea6",
+    "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a"
+  },
+  "source_finding_corrections": {
+    "stage_after_returning_observer": "Fresh root authority first, original stage identity and held exact raw bytes next, root/destination CAS last; no callback after these guards. Both actual replacement and actual new preference controls are retained.",
+    "catalog_membership": "Typed preference must name an actual canonical entry; unavailable pack identity remains passive and whole-English fallback does not rewrite it.",
+    "presentation": "Both file-filter captions use the resolver while extensions remain machine data; context labels are resolved at constructor time; existing reset mnemonic collisions are repaired without changing visible labels."
+  },
+  "requirement_scope": {
+    "satisfies": "V3-10 initial English and a concrete current-owner foundation for V3-15 language-independent construction-time messages, typed preference and complete-pack admission on the bounded keyboard/locale surface.",
+    "remaining": [
+      "Application-wide message and domain-error presentation migration",
+      "Complete Ukrainian/Slovak messages, accessible text and installed help",
+      "Per-language plural/number/layout and linguistic review",
+      "All 135 language-specific capability and resource qualification",
+      "Actual native keyboard/NVDA and physical-device acceptance for the integrated build"
+    ],
+    "non_english_activation": "REFUSED while any source-declared unconverted surface remains; only exact built-in English can be saved as active.",
+    "data_boundary": "Source quotations, paths, user projects, voices, evidence, command IDs and keymap version 1 remain data and retain their owners."
+  },
+  "peers": {
+    "core_and_backup_root": "2c10c491e313bf1333cf3b017105cf6802f71414",
+    "core_fixtures": "7bc395930c06a749115219d1f728891946b56337",
+    "ui_keyboard_fixture": "817b4a98625e8d738cedec8f4ae54a87b6832b6f",
+    "plan_seed": "5aea57eeb44127eb4170630c3e2b34dd7180adab"
+  },
+  "execution": {
+    "source": "NOT_RUN",
+    "installed": "NOT_RUN",
+    "native_keyboard": "PENDING_EXISTING_OWNER_EXTENSION",
+    "non_english_ui": "NOT_IMPLEMENTED",
+    "nvda": "NOT_RUN",
+    "linguistic_quality": "NOT_RUN"
+  },
+  "supersedes": "719ec154d501e497013416bc1b42be8aa4a588c6"
+}

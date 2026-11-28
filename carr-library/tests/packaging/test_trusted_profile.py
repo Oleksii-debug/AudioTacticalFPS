@@ -56,7 +56,7 @@ def prepared(tmp_path, monkeypatch):
     wheels = bundle / "wheelhouse"
     wheels.mkdir()
     shared = ["shared" + str(i) for i in range(3)]
-    core = ["base" + str(i) for i in range(14)] + shared
+    core = ["base" + str(i) for i in range(15)] + shared
     trusted = shared + ["trusted" + str(i) for i in range(3)]
     paths, notices = {}, {}
     for name in sorted(set(core) | set(trusted) | {"universal-research-library"}):
@@ -114,7 +114,7 @@ def test_reseal_preserves_every_source_byte_and_reaches_real_installer(prepared)
               for p in prepared.bundle.rglob("*") if p.is_file()}
     result = profile.attach_trusted_client(prepared.bundle, prepared.output)
     assert result["status"] == "PASS" and result["native_execution"] == "NOT_RUN"
-    assert result["dependencies"] == 20 and result["trusted_dependencies"] == 6
+    assert result["dependencies"] == 21 and result["trusted_dependencies"] == 6
     assert before == {p.relative_to(prepared.bundle).as_posix(): p.read_bytes()
                       for p in prepared.bundle.rglob("*") if p.is_file()}
     after = json.loads((prepared.output / "bundle-manifest.json").read_bytes())

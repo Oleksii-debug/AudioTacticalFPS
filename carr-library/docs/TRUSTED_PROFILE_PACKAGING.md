@@ -10,7 +10,7 @@ python -I -B packaging/add_trusted_client.py --bundle path-to-generic-bundle --o
 
 Select a new destination outside the input bundle. The adapter performs no downloads, dependency resolution, installation or native execution.
 
-It binds the current core lock, trusted lock, dependency review, generic builder and offline verifier to their reviewed source identities. It requires the exact 17 core and six trusted dependencies with three compatible overlaps: 20 dependency wheels plus one original application wheel. The sealed install lock, SBOM, source receipt, Windows wheel hashes and retained license members must agree.
+It binds the current core lock, trusted lock, dependency review, generic builder and offline verifier to their reviewed source identities. The current target requires exactly 18 core and six trusted dependencies with three compatible overlaps: 21 dependency wheels plus one original application wheel. The additional core component is the reviewed `py3langid==0.4.0` OCR language detector. The sealed install lock, SBOM, source receipt, Windows wheel hashes and retained license members must agree. An immutable older baseline keeps its own 17-core/20-dependency inventory and its own source-bound adapter; the current target's counts are not imposed on that baseline.
 
 Only after those checks does the adapter copy the declared original inventory, add the exact `trusted-client-dependencies.json` bytes and set `bundled_trusted_client: true`. It rechecks copied bytes, the original manifest and inputs, and verifies the new bundle. It preserves the application wheel, source commit/tree and application-source receipt.
 

@@ -67,6 +67,13 @@ class TrustStatusDialog(wx.Dialog):
         self.text.SetName('License and update status')
         layout.Add(self.text, 1, wx.EXPAND | wx.ALL, 8)
         self.buttons = []
+        if controller.update_endpoint is not None:
+            self.background_checks = wx.CheckBox(self,
+                label='Check the configured update source while idle; never download automatically')
+            self.background_checks.SetName('Allow idle signed-update checks')
+            self.background_checks.SetValue(controller.background_update_checks)
+            self.background_checks.Bind(wx.EVT_CHECKBOX, self.on_background_checks)
+            layout.Add(self.background_checks, 0, wx.ALL, 8)
         actions = wx.BoxSizer(wx.HORIZONTAL)
         def add(label, callback):
             button = wx.Button(self, label=label)
@@ -81,6 +88,8 @@ class TrustStatusDialog(wx.Dialog):
             add('Check renewal now', self.on_refresh)
         if controller.updates is not None:
             add('Check offline update repository', self.on_update)
+            if controller.update_endpoint is not None:
+                add('Check configured website for updates', self.on_online_update)
             if controller.provisioning is not None:
                 add('Prepare update host', self.on_prepare_host)
         actions.Add(wx.Button(self, wx.ID_CANCEL, label='Close'), 0, wx.ALL, 5)
@@ -110,6 +119,36 @@ class TrustStatusDialog(wx.Dialog):
             lambda: self.controller.check_renewal(cancelled=self.frame.cancel_event.is_set),
             done=self.frame.report,
             failed=lambda error: self.frame.report('Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.'))
+
+    def on_background_checks(self, event=None):
+        if not self._current():
+            return
+        enabled = bool(self.background_checks.GetValue())
+        if enabled and wx.MessageBox(
+                'Allow at most one signed metadata check each hour while this application is idle? '
+                'Only the configured update site is contacted. No package is downloaded or installed, '
+                'and the setting does not change license renewal.',
+                'Allow idle update checks', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+            self.background_checks.SetValue(False)
+            return
+        if not self._current():
+            return
+        self.EndModal(wx.ID_OK)
+        def finished(value):
+            install_update_check_timer(self.frame)
+            self.frame.report('Idle update checks are enabled.' if value else 'Update checks remain manual.')
+        _run_update_job(self.frame, self.controller, 'Save update-check consent',
+            lambda cancelled, progress: self.controller.set_background_update_checks(
+                enabled, accepted=enabled, cancelled=cancelled), done=finished)
+
+    def on_online_update(self, event=None):
+        if not self._current() or self.controller.update_endpoint is None:
+            return
+        repository = self.controller.update_endpoint
+        self.EndModal(wx.ID_OK)
+        _run_update_job(self.frame, self.controller, 'Check configured signed update',
+            lambda cancelled, progress: self.controller.check_repository(repository, cancelled=cancelled),
+            done=lambda release: show_update_review(self.frame, self.controller, repository, release))
 
     def on_prepare_host(self, event=None):
         if not self._current() or self.controller.provisioning is None:
@@ -163,8 +202,8 @@ def show_update_review(frame, controller, repository, release):
     text.SetName('Verified update details')
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
     buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-    dialog.FindWindow(wx.ID_OK).SetLabel('Download verified package')
-    dialog.FindWindow(wx.ID_OK).SetName('Download verified package')
+    dialog.FindWindow(wx.ID_OK).SetLabel('Download or resume verified package')
+    dialog.FindWindow(wx.ID_OK).SetName('Download or resume verified package')
     layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
     dialog.SetSizer(layout)
     text.SetFocus()
@@ -173,10 +212,18 @@ def show_update_review(frame, controller, repository, release):
             return
     finally:
         dialog.Destroy()
-    _run_update_job(frame, controller, 'Prepare signed update package',
-        lambda cancelled, progress: controller.download_review(repository, release, cancelled=cancelled),
-        done=lambda package: show_prepared_update(frame, controller, repository, package),
-        current=current)
+    def download(cancelled, progress):
+        package = controller.download_review(repository, release,
+            cancelled=cancelled, progress=progress)
+        progress(package.release.length, package.release.length, 'Signed package verified and saved')
+        # The current shared presenter distinguishes a committed verified result
+        # from a cancellation requested after publication.
+        return {'status': 'verified', 'package': package}
+
+    _run_update_job(frame, controller, 'Download or resume signed update',
+        download,
+        done=lambda result: show_prepared_update(frame, controller, repository, result['package']),
+        current=current, progress_unit='bytes')
 
 
 def _display_status(frame, controller, value=None):
@@ -219,7 +266,12 @@ def install_trust_actions(frame):
     frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), item)
     register_menu_command(frame, CommandSpec('delivery.trust_status',
                           'License and signed updates', 'main', ''), item)
+    update_item = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, 'Check for updates / Update')
+    frame.Bind(wx.EVT_MENU, lambda event: show_trust_status(frame), update_item)
+    register_menu_command(frame, CommandSpec('delivery.update',
+                          'Check for updates / Update', 'main', ''), update_item)
     frame._trust_actions_installed = True
+    install_update_check_timer(frame)
     controller = getattr(frame, 'trust_controller', None)
     if controller is None or controller.refresh is None:
         return
@@ -258,7 +310,7 @@ def _update_scope_current(frame, controller):
     return current
 
 
-def _run_update_job(frame, controller, title, operation, *, done, current=None):
+def _run_update_job(frame, controller, title, operation, *, done, current=None, progress_unit='items'):
     """Use only the current host worker and its cancellation/delivery boundary."""
     current = current or _update_scope_current(frame, controller)
     if not current():
@@ -270,8 +322,28 @@ def _run_update_job(frame, controller, title, operation, *, done, current=None):
     def work():
         if stopped():
             raise TrustError('The update review is no longer current.')
-        # Offline preparation does not claim byte progress or network transfer.
-        return operation(stopped, lambda *args: None)
+        from ..progress import report_progress
+        from ..security.updates import UpdateCancelled
+        observed = [None, 0]
+
+        def received(completed, total, phase=None):
+            # Bytes are observed before TUF verification: the shared presenter
+            # caps them at99. Only the returned verified receipt can finish.
+            try:
+                if observed[0] == total and completed < observed[1]:
+                    report_progress(completed=completed, total=None, phase=phase,
+                        total_changed_reason='The site restarted the unverified download prefix.')
+                report_progress(completed=completed, total=total, phase=phase)
+                observed[:] = [total, completed]
+            except Exception:
+                # An unavailable progress observer cannot cancel a transfer or
+                # hide a package that was already verified and published.
+                pass
+
+        try:
+            return operation(stopped, received)
+        except UpdateCancelled as error:
+            raise InterruptedError(str(error)) from error
 
     def failed(error):
         if not current():
@@ -282,9 +354,11 @@ def _run_update_job(frame, controller, title, operation, *, done, current=None):
                          + value['configuration'] + '\nSHA256: ' + value['configuration_sha256'])
         else:
             frame.report('Update operation stopped: ' + str(error)
-                         + '\nThe installed application and previously verified package are retained.')
+                         + '\nThe installed application and previously verified package are retained. '
+                         'A paused download keeps only an unverified private prefix; Download or resume verifies the whole signed target.')
     return frame.run_job(title, work,
-        done=lambda value: done(value) if current() else None, failed=failed)
+        done=lambda value: done(value) if current() else None, failed=failed,
+        progress_unit=progress_unit)
 
 
 def show_prepared_update(frame, controller, repository, package):
@@ -448,3 +522,67 @@ def run_update_aware_desktop(desktop, frame):
                     raise
                 # Keep the original native-loop exception as the primary error.
                 original.update_handoff_cleanup_error = error
+
+
+def install_update_check_timer(frame):
+    """Optional metadata checks on the one existing idle host worker."""
+    if getattr(frame, '_update_check_timer_installed', False):
+        return
+    frame._update_check_timer_installed = True
+    timer = wx.Timer(frame)
+    frame.update_check_timer = timer
+    window_id = frame.GetId()
+    def tick(event=None):
+        controller = getattr(frame, 'trust_controller', None)
+        if (controller is None or getattr(frame, '_closing', False)
+                or getattr(frame, 'working', False)
+                or not controller.background_update_due()):
+            return
+        current = _update_scope_current(frame, controller)
+        if not current():
+            return
+        try:
+            if not controller.reserve_background_update_check():
+                return
+        except (TrustError, OSError):
+            controller._notice = 'Idle update checks stopped because their current configuration could not be verified.'
+            return
+        def done(release):
+            if current():
+                # Retain a readable status; never open a modal, move focus,
+                # download a target or ask running work to close in the timer.
+                controller.record_background_update(release)
+        def failed(error):
+            if current():
+                controller._notice = 'The idle update check was unavailable. The next check remains bounded; manual checking and local work stay available.'
+        # Borrow the same serial executor without run_job's focus-changing
+        # foreground status. A user job may queue behind this at most60-second
+        # metadata check; its admission or root change cooperatively stops us.
+        from time import monotonic
+        deadline = monotonic() + 60
+        def background():
+            if not current() or getattr(frame, 'working', False):
+                raise InterruptedError('The host is no longer idle.')
+            return controller.check_background_repository(
+                cancelled=lambda: (not current() or getattr(frame, 'working', False)
+                    or frame.cancel_event.is_set() or monotonic() >= deadline))
+        try:
+            future = frame.executor.submit(background)
+        except RuntimeError:
+            return
+        frame.update_check_future = future
+        def settled(value):
+            try:
+                release = value.result()
+            except BaseException as error:
+                wx.CallAfter(failed, error)
+            else:
+                wx.CallAfter(done, release)
+        future.add_done_callback(settled)
+    def closed(event):
+        if event.GetId() == window_id:
+            timer.Stop()
+        event.Skip()
+    frame.Bind(wx.EVT_TIMER, tick, timer)
+    frame.Bind(wx.EVT_WINDOW_DESTROY, closed)
+    timer.Start(60000)

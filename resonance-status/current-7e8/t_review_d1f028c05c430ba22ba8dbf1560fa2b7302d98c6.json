@@ -1,0 +1,202 @@
+{
+  "schema": "carr-current-calibre-live-stage-component/1",
+  "status": "STATIC_NOT_RUN_PENDING_INDEPENDENT_PEER",
+  "base_source": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+  "composed_after": {
+    "chm": "df74ed25bbd0bd9aff595723d39c4f2fb0f0b751",
+    "chm_peer": "119ba745a4c77b43347fd26f7cda19bdbf4dbc03",
+    "existing_gates": "1b0912fd0cb4c8be174f76c9f823e05ba9ed2439",
+    "existing_gate_peer": "24e9b03757a8eb0132f0247b97b2018e444ba6f2"
+  },
+  "actual_failure": "4b9d47e98f57a0fa958ba1a2a9001efc028f244e",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+      "after": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "bytes": 21059,
+      "sha256": "abd1d4647b175231f621b4bb1f96836620ff6fac0b41bf3ae985d9e86f606677",
+      "operations": [
+        {
+          "old": "def _stage_usage(stage, maximum, deadline):\n    # Reuse the complete bounded no-follow traversal already used by Office.\n    from .office import _stage_usage as check\n    try:\n        check(stage, maximum, deadline)\n",
+          "new": "def _stage_usage(stage, maximum, deadline, *, live=False):\n    # Reuse the complete bounded no-follow traversal already used by Office.\n    from .office import _stage_usage as check\n    try:\n        check(stage, maximum, deadline, live=live)\n"
+        },
+        {
+          "old": "    from .adapters import _remaining\n    with TemporaryFile() as stdout, TemporaryFile() as stderr:\n",
+          "new": "    from .adapters import _remaining\n    from .office import _stage_file\n    with TemporaryFile() as stdout, TemporaryFile() as stderr:\n"
+        },
+        {
+          "old": "                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:\n                    raise ConversionError('Selected Calibre output exceeded its text budget.')\n                _stage_usage(stage, stage_limit, deadline)\n",
+          "new": "                if output is not None:\n                    try:\n                        info = _stage_file(output, live=True)\n                    except FileNotFoundError:\n                        pass\n                    else:\n                        if info.st_size > output_limit:\n                            raise ConversionError('Selected Calibre output exceeded its text budget.')\n                _stage_usage(stage, stage_limit, deadline, live=True)\n"
+        },
+        {
+          "old": "            if process.returncode:\n                raise ConversionUnavailable('Selected Calibre could not convert this unprotected document (exit '\n",
+          "new": "            process.wait()\n            # The selected leader has exited; the parent still owns its descendants.\n            _stage_usage(stage, stage_limit, deadline)\n            if process.returncode:\n                raise ConversionUnavailable('Selected Calibre could not convert this unprotected document (exit '\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "before": "7e28a5918f66e38c23d63fbdd522cc3841e4454e",
+      "after": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "bytes": 24852,
+      "sha256": "8f0f8608b55b2055140b95dc82f930105795c8b6b8304fef7c4ff68d5c50dfc6",
+      "operations": [
+        {
+          "kind": "append_only",
+          "old": "",
+          "new": "\n\n@pytest.mark.parametrize('boundary', [\n    'live-directory', 'live-output', 'live-permission', 'strict-after-exit',\n])\ndef test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child(\n        tmp_path, monkeypatch, boundary):\n    import subprocess\n    import time\n    from types import SimpleNamespace\n    from carr_library.audio import jobs\n    from carr_library.conversion import calibre, office\n\n    stage = tmp_path / 'owned-live-stage'\n    stage.mkdir()\n    source, output = stage / 'source', stage / 'calibre-reading.txt'\n    source.write_bytes(b'Unchanged retained source.')\n    output.write_bytes(b'Controlled derivative.')\n    transient, final_transient = stage / 'transient', stage / 'final-transient'\n    transient.mkdir()\n    release = stage / 'release'\n    original_root = stage.stat().st_dev, stage.stat().st_ino\n    children, streams, phases, released, changes, actual_errors = [], [], [], [], [], []\n    permission = PermissionError(errno.EACCES, 'Original live metadata refusal')\n    real_popen, real_usage = subprocess.Popen, office._stage_usage\n    real_checked, real_regular = office.checked_directory, office.regular_file\n    real_descriptor = jobs._windows_descriptor\n    code = (\n        'from pathlib import Path; import sys,time\\n'\n        'release=Path(sys.argv[1]); deadline=time.monotonic()+15\\n'\n        'while not release.exists():\\n'\n        ' if time.monotonic()>=deadline: raise RuntimeError(\"Parent did not finish live observation\")\\n'\n        ' time.sleep(.005)\\n'\n        \"sys.stdout.buffer.write(b'released\\\\n')\\n\"\n    )\n\n    def spawn(*args, **options):\n        child = real_popen(*args, **options)\n        children.append(child)\n        streams.extend(options[name] for name in ('stdout', 'stderr'))\n        assert options['stdin'] == subprocess.DEVNULL\n        return child\n\n    def checked(path, **options):\n        selected = Path(path).absolute()\n        if children and children[0].poll() is None and selected == transient:\n            if boundary == 'live-permission':\n                raise permission\n            if boundary == 'live-directory' and not changes:\n                transient.rmdir()\n                changes.append('directory')\n        if (boundary == 'strict-after-exit' and released\n                and selected == final_transient and not changes):\n            final_transient.rmdir()\n            changes.append('final-directory')\n        try:\n            return real_checked(path, **options)\n        except ValueError as error:\n            if selected in (transient, final_transient):\n                actual_errors.append(error)\n            raise\n\n    def remove_output(path):\n        text = str(path)\n        if text.startswith('\\\\\\\\?\\\\'):\n            text = text[4:]\n        if (boundary == 'live-output' and children and children[0].poll() is None\n                and Path(text).absolute() == output and not changes):\n            output.unlink()\n            changes.append('output')\n\n    def regular(path):\n        remove_output(path)\n        return real_regular(path)\n\n    def descriptor(path, access, **options):\n        remove_output(path)\n        return real_descriptor(path, access, **options)\n\n    def usage(root, maximum, deadline, *, live=False):\n        phases.append(dict(live=live, started=bool(children),\n                           exited=bool(children) and children[0].poll() is not None))\n        result = real_usage(root, maximum, deadline, live=live)\n        if children and not released:\n            release.write_bytes(b'Parent completed the real live observation.')\n            assert children[0].wait(timeout=10) == 0\n            released.append(True)\n            if boundary == 'strict-after-exit':\n                final_transient.mkdir()\n        return result\n\n    # Preserve the real global Popen class and any cached Windows subclass bases.\n    monkeypatch.setattr(calibre, 'subprocess', SimpleNamespace(**{\n        **vars(subprocess), 'Popen': spawn}))\n    monkeypatch.setattr(office, '_stage_usage', usage)\n    monkeypatch.setattr(office, 'checked_directory', checked)\n    monkeypatch.setattr(office, 'regular_file', regular)\n    monkeypatch.setattr(calibre, 'regular_file', regular)\n    monkeypatch.setattr(jobs, '_windows_descriptor', descriptor)\n    try:\n        args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', code, str(release)]\n        options = dict(environment=calibre._environment(stage, Path(sys.executable).resolve().parent),\n                       output=output, output_limit=1024, stage_limit=4096)\n        if boundary == 'live-permission':\n            with pytest.raises(PermissionError) as caught:\n                calibre._run(args, stage, time.monotonic() + 20, **options)\n            assert caught.value is permission and released == []\n        elif boundary == 'strict-after-exit':\n            with pytest.raises(ValueError) as caught:\n                calibre._run(args, stage, time.monotonic() + 20, **options)\n            assert caught.value is actual_errors[-1]\n            assert caught.value.args == ('The project directory does not exist.',)\n            assert changes == ['final-directory'] and released == [True]\n            assert phases[-1] == dict(live=False, started=True, exited=True)\n        else:\n            raw, warnings = calibre._run(args, stage, time.monotonic() + 20, **options)\n            assert raw == b'released\\n' and warnings is False\n            assert changes == [boundary.removeprefix('live-')] and released == [True]\n            assert phases[-1] == dict(live=False, started=True, exited=True)\n            if boundary == 'live-directory':\n                assert actual_errors and not transient.exists()\n            else:\n                assert not output.exists()\n        assert phases[0] == dict(live=False, started=False, exited=False)\n        assert any(row['live'] and row['started'] for row in phases)\n        assert len(children) == 1 and children[0].poll() is not None\n        assert not _alive(children[0].pid)\n        assert len(streams) == 2 and all(stream.closed for stream in streams)\n        assert source.read_bytes() == b'Unchanged retained source.'\n        assert (stage.stat().st_dev, stage.stat().st_ino) == original_root\n    finally:\n        for child in children:\n            if child.poll() is None:\n                child.kill()\n            child.wait()\n",
+          "occurrences": 1
+        }
+      ],
+      "whole": {
+        "cases": 26,
+        "function_count": 9,
+        "functions": {
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner": 3,
+          "test_process_observation_race_does_not_hide_other_read_errors": 4,
+          "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit": 4,
+          "test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete": 1,
+          "test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held": 2,
+          "test_private_input_rejects_unbound_or_aliased_actual_files_before_yield": 5,
+          "test_private_input_preserves_final_cancellation_and_releases_real_handles": 2,
+          "test_actual_service_holds_private_native_guard_until_existing_owner_returns": 1,
+          "test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child": 4
+        }
+      },
+      "old_cases": 22,
+      "old_functions": 8,
+      "old_complete_prefix_exact": true
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "before": "2592764b6cbcf450a3c669d8f7694d34e5f36ea9",
+      "after": "29929f2ce3176355318455bd015d540f823287c1",
+      "bytes": 42750,
+      "sha256": "0c76210b5f76537860791a9de8c946575b8a92ce909988ad7f6bb258ccdbbe2a",
+      "operations": [
+        {
+          "old": "    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage, private_input_lease\n",
+          "new": "    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage, private_input_lease\n    from carr_library.conversion.office import _stage_file\n"
+        },
+        {
+          "old": "            _stage_usage(stage, stage_limit, deadline)\n            if os.path.lexists(output) and regular_file(output).st_size > budget.max_text_bytes:\n                raise ConversionError('Selected Calibre output exceeded its text budget.')\n",
+          "new": "            live = any(row['phase'] == 'diagnostic_chm' and row['constructed']\n                       and not observer.settled(row) for row in observer.rows)\n            _stage_usage(stage, stage_limit, deadline, live=live)\n            try:\n                info = _stage_file(output, live=live)\n            except FileNotFoundError:\n                pass\n            else:\n                if info.st_size > budget.max_text_bytes:\n                    raise ConversionError('Selected Calibre output exceeded its text budget.')\n"
+        },
+        {
+          "old": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+          "new": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "before": "25c0898f0907408437a6a955f05243439844bb5e",
+      "after": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+      "bytes": 54289,
+      "sha256": "3423e32e08e5df5527c2ef3cd02f7a8f3c3c42f6e6c8d95d2f39b6e20c184e8d",
+      "operations": [
+        {
+          "old": "a5ac71393e436ecaf4df0fcbaa4fdec60715415d",
+          "new": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed"
+        },
+        {
+          "old": "2592764b6cbcf450a3c669d8f7694d34e5f36ea9",
+          "new": "29929f2ce3176355318455bd015d540f823287c1"
+        },
+        {
+          "old": "7e28a5918f66e38c23d63fbdd522cc3841e4454e",
+          "new": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6"
+        },
+        {
+          "old": "[\"test_inner_converter_keeps_descendant_in_existing_outer_owner\",\"test_process_observation_race_does_not_hide_other_read_errors\",\"test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit\",\"test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete\",\"test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held\",\"test_private_input_rejects_unbound_or_aliased_actual_files_before_yield\",\"test_private_input_preserves_final_cancellation_and_releases_real_handles\",\"test_actual_service_holds_private_native_guard_until_existing_owner_returns\"]",
+          "new": "[\"test_inner_converter_keeps_descendant_in_existing_outer_owner\",\"test_process_observation_race_does_not_hide_other_read_errors\",\"test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit\",\"test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete\",\"test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held\",\"test_private_input_rejects_unbound_or_aliased_actual_files_before_yield\",\"test_private_input_preserves_final_cancellation_and_releases_real_handles\",\"test_actual_service_holds_private_native_guard_until_existing_owner_returns\",\"test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child\"]"
+        },
+        {
+          "old": "\"tests/conversion/test_calibre_process_ownership.py\":22",
+          "new": "\"tests/conversion/test_calibre_process_ownership.py\":26"
+        },
+        {
+          "old": "Require all three source whole modules and 115 cases",
+          "new": "Require all three source whole modules and 119 cases"
+        },
+        {
+          "old": "Require all three isolated installed whole modules and 115 cases",
+          "new": "Require all three isolated installed whole modules and 119 cases"
+        },
+        {
+          "old": "assert len(expected) == 3 and sum(expected.values()) == 115",
+          "new": "assert len(expected) == 3 and sum(expected.values()) == 119"
+        },
+        {
+          "old": "'portable_cases_per_mode':115,",
+          "new": "'portable_cases_per_mode':119,"
+        }
+      ]
+    }
+  ],
+  "cause_assessment": {
+    "observation": "Exact S selected installed worker returned2 and service reported ValueError('The project directory does not exist.'). Inner failing line is not exposed. Original source104+installed104 and native Pandoc3+3 passes remain separate.",
+    "concrete_mismatch": "S and the first T Calibre draft delegated Office's traversal without live=True while the native child was still active. The actual current Office policy admits only independently verified transient disappearance in live mode.",
+    "qualification": "This source caller mismatch is independently established. It is not claimed to be the sole cause of the observed native failure; actual composed-head eight-format acceptance remains required."
+  },
+  "semantics": {
+    "stage_observation": "Default preflight remains strict; only active Calibre polling delegates live=True to the already reviewed Office traversal.",
+    "output_observation": "Uses existing Office _stage_file(output,live=True), catching only FileNotFoundError. Existing unsafe path/type/link/permission refusals and finite size checks remain.",
+    "final_boundary": "Explicit selected-leader wait precedes a fresh strict stage audit. The outer parent service._invoke remains the owner that stops every descendant. The new comment does not confuse these boundaries.",
+    "input_and_core": "Original user-source copy, selected runtime/core leases and accepted private CHM FILE_READ_ATTRIBUTES0x80/FILE_SHARE_READ guard remain exact.",
+    "diagnostic": "Before actual diagnostic Job construction and after verified settlement, stage/output checks remain strict. live=True derives only from an actually constructed diagnostic_chm row with unsettled native handles/streams; no fixed timing guess or fallback.",
+    "final_output_validation": "Existing calibre_records strict output size/single-link/UTF8/hash/provenance validation is unchanged.",
+    "failures": "Original non-ConversionError objects continue to propagate; no broad OSError/ValueError catch or document substitution."
+  },
+  "regression": {
+    "module": "tests/conversion/test_calibre_process_ownership.py",
+    "cases": 26,
+    "functions": 9,
+    "old_complete_prefix": 22,
+    "addition": {
+      "test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child": 4
+    },
+    "controls": [
+      "Actual transient directory removal between enumeration and current checked_directory lookup is admitted only in the live phase.",
+      "Actual output removal immediately before current payload/native metadata read is permitted as a transient live observation; later final conversion validation remains strict.",
+      "Original PermissionError is propagated unchanged and actual child/stdout/stderr are settled.",
+      "Actual new directory is removed during the final post-leader audit, producing the real original checked_directory ValueError rather than converting it to optional absence."
+    ],
+    "ownership": "Real subprocess.Popen is retained globally. A module-local namespace only observes creation; real child/release marker, binary stdout, real metadata and original cleanup execute.",
+    "original_boundaries": "Original retained source bytes and root dev/ino remain unchanged; exact child termination and closed stdout/stderr are asserted.",
+    "reused_owner_controls": {
+      "source": "src/carr_library/conversion/office.py",
+      "git_blob": "789b362329970564229bc9dc669c57059953c28a",
+      "test": "tests/conversion/test_office_selection.py",
+      "test_git_blob": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "cases": 68,
+      "functions": 25,
+      "changes": "NONE"
+    }
+  },
+  "gate": {
+    "selected_wholes": 3,
+    "cases_per_mode": 119,
+    "from_cases": 115,
+    "case_map": {
+      "tests/conversion/test_calibre_selection.py": 71,
+      "tests/conversion/test_calibre_process_ownership.py": 26,
+      "tests/conversion/test_selected_adapters.py": 22
+    },
+    "five_new_chm_names": "Retained unchanged from the accepted22-case prefix; only the one new four-case function is appended.",
+    "source_and_installed": "Both existing strict routes retain their order, jobs1 and zero-fail/zero-skip requirements.",
+    "policy_and_limits": "Every existing operation deadline, whole600, step/job timeout, native eight-format obligation, owner cleanup and firewall policy remains unchanged."
+  },
+  "validation": {
+    "exact_blob_readbacks": true,
+    "complete_forward_inverse": true,
+    "parser_or_pytest": "NOT_RUN",
+    "actual_native": "NOT_RUN"
+  },
+  "peer_requests": {
+    "fixture_and_current_API": "progress_completion",
+    "source_and_gate": "root"
+  },
+  "refs_changed": false
+}

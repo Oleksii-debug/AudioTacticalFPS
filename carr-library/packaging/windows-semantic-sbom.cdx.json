@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "version": 4,
+  "version": 5,
   "serialNumber": "urn:uuid:088bfc82-2a87-4b12-9b37-57ca494d21b7",
   "metadata": {
     "timestamp": "2026-11-27T00:30:52.722541Z",
@@ -32,6 +32,10 @@
       {
         "name": "carr:sync-additions",
         "value": "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12; Windows CPython 3.11 graph exported offline by uv 0.13.9; SHA256 and license expressions verified from the admitted wheels; prior inventory retained"
+      },
+      {
+        "name": "carr:automatic-ocr-language-addition",
+        "value": "Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0."
       }
     ]
   },
@@ -813,6 +817,44 @@
           }
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "py3langid@0.4.0",
+      "name": "py3langid",
+      "version": "0.4.0",
+      "purl": "pkg:pypi/py3langid@0.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:artifact",
+          "value": "py3langid-0.4.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:artifact:size_bytes",
+          "value": "4600605"
+        },
+        {
+          "name": "carr:upstream:commit",
+          "value": "3b99caf00d0dcbc9416a9d06f8e5b690e919a74e"
+        },
+        {
+          "name": "carr:model:sha256",
+          "value": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1090,7 +1132,8 @@
         "carr-academic-bibtexparser@2.1.0",
         "carr-academic-pylatexenc@2.11",
         "carr-academic-quickjs-ng@0.18.0.2",
-        "cryptography-3@50.0.2"
+        "cryptography-3@50.0.2",
+        "py3langid@0.4.0"
       ]
     },
     {
@@ -1131,6 +1174,12 @@
     },
     {
       "ref": "pycparser-4@3.12"
+    },
+    {
+      "ref": "py3langid@0.4.0",
+      "dependsOn": [
+        "numpy-23@2.3.5"
+      ]
     }
   ]
 }

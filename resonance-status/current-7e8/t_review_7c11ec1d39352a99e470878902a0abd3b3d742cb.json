@@ -1,0 +1,29 @@
+{
+  "schema": "carr-current-voice-menu-fixture-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "path": "carr-library/tests/ui/test_engine_settings.py",
+  "before": "31c9069b81c086088b2059429fbf264416cea7c0",
+  "after": "7dbe5c70ffccbc29717f9011f597912782428ff1",
+  "source": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+  "operation": {
+    "before": "def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install(tmp_path, monkeypatch):\n    from carr_library.ui import keyboard_settings\n    menu = SimpleNamespace(items=[])\n    def append(identifier, caption):\n        item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)\n        menu.items.append(item)\n        return item\n    menu.Append = append\n    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,\n        GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())\n    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))\n    registered, show = Mock(), Mock()\n    monkeypatch.setattr(keyboard_settings, 'register_menu_command', registered)\n    monkeypatch.setattr(ui, 'show_engine_settings', show)\n    action = ui.install_engine_settings_actions(frame)\n    assert ui.install_engine_settings_actions(frame) is action\n    assert len(menu.items) == registered.call_count == 1\n    assert registered.call_args.args[1].command_id == 'engines.local'\n    show.assert_not_called()\n    action()\n    show.assert_called_once_with(frame)\n\n",
+    "after": "def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install(tmp_path, monkeypatch):\n    from carr_library.ui import keyboard_settings, voice_profiles\n    menu = SimpleNamespace(items=[])\n    def append(identifier, caption):\n        item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)\n        menu.items.append(item)\n        return item\n    menu.Append = append\n    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,\n        GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())\n    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))\n    registered, show, voice_show = Mock(), Mock(), Mock()\n    monkeypatch.setattr(keyboard_settings, 'register_menu_command', registered)\n    monkeypatch.setattr(ui, 'show_engine_settings', show)\n    monkeypatch.setattr(voice_profiles, 'show_voice_profiles', voice_show)\n    action = ui.install_engine_settings_actions(frame)\n    assert ui.install_engine_settings_actions(frame) is action\n    assert len(menu.items) == registered.call_count == 2\n    assert [call.args[1].command_id for call in registered.call_args_list] == [\n        'engines.local', 'engines.voice_profiles']\n    show.assert_not_called()\n    voice_show.assert_not_called()\n    action()\n    show.assert_called_once_with(frame)\n    frame.voice_profile_actions()\n    voice_show.assert_called_once_with(frame)\n\n"
+  },
+  "inventory": {
+    "cases": 6,
+    "functions": 6,
+    "unchanged": true
+  },
+  "checks": [
+    "Exact one existing test-body replacement; complete forward and inverse reconstructed both blobs.",
+    "Current install_engine_settings_actions has the exact two semantic registrations in order, preserves idempotence, and binds both real closures without opening either modal.",
+    "Existing old-handler forwarding assertion retained; new voice handler forwarding and independent no-open assertions agree with the actual function.",
+    "All five other test bodies and all six test names remain byte-identical."
+  ],
+  "not_run": [
+    "Python compilation/pytest",
+    "native menus",
+    "acoustic or device evidence"
+  ]
+}

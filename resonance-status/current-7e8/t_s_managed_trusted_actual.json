@@ -1,0 +1,662 @@
+{
+  "schema": "carr-exact-s-managed-and-trusted-actual/1",
+  "status": "ACTUAL_CLOSED_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a"
+  },
+  "records": [
+    {
+      "run_id": 46163144808,
+      "job_id": 141034721373,
+      "name": "Windows x64 / real standard setup A-to-B and rollback",
+      "source_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:03:26Z",
+      "completed_at": "2026-11-28T17:18:33Z",
+      "closed_log": {
+        "bytes": 167971,
+        "sha256": "97b1e4c1bece46559863f4ca8072cc9271fd733a7ee62c6173e8ccb9c5279e45"
+      },
+      "checkout_verified": true,
+      "strict_whole_executions": [
+        {
+          "status": "PASS",
+          "path": "tests/security/test_managed_registration.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_managed_launch_boundary.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_managed_update_native_policy.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_native_checks.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.45
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_windows_bundle.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 3.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_local_audio_setup.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_standard_installer.py",
+          "passed": 98,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 18.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_managed_installation.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 51.81
+        }
+      ],
+      "strict_completions": [
+        "Required suites complete: 8; passed=8; failed=0"
+      ],
+      "actual_completed_stdout_json": [
+        {
+          "target": "Windows x64",
+          "use_scope": "private-local-installation",
+          "dlls": [
+            "msvcp140.dll",
+            "msvcp140_1.dll"
+          ],
+          "files": 8,
+          "bytes": 871194,
+          "manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+          "source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+          "native_execution": "NOT_RUN"
+        },
+        {
+          "schema": 1,
+          "version": "6.7.4",
+          "archive_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+          "publisher": "Pyrsys B.V.",
+          "iscc_sha256": "f02fa0e5f237b47d7ed1edae9b991866ec94fe02af61eb6a73e94f92fe8e0604",
+          "upstream_signature": "Valid"
+        },
+        {
+          "schema": 1,
+          "toolchain": {
+            "version": "0.14.1",
+            "archive_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+            "archive_bytes": 82229343,
+            "binary_sha256": "1ddf230367e07738c4a769eae66c1db7469e37bd520e81c86356453d0db2b9fd",
+            "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip"
+          },
+          "source_sha256": {
+            "launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+            "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+            "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+            "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+            "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+          },
+          "target": "x86_64-windows-gnu",
+          "pe": {
+            "schema": 1,
+            "file": "ResearchLibrary.exe",
+            "bytes": 14336,
+            "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+            "machine": "x86_64",
+            "subsystem": "windows-gui",
+            "aslr": true,
+            "high_entropy_aslr": true,
+            "dep": true,
+            "timestamp": 1215799725,
+            "imports": [
+              "KERNEL32.dll",
+              "USER32.dll",
+              "SHELL32.dll"
+            ],
+            "reproducible_build_marker": true,
+            "embedded_as_invoker": true,
+            "certificate_table_present": false,
+            "authenticode_signed": false,
+            "windows_execution_verified": false,
+            "nvda_verified": false
+          },
+          "release_status": "unsigned-private-candidate"
+        },
+        {
+          "schema": 1,
+          "status": "passed",
+          "checks": [
+            "unicode-spaces-fixed-argv-offline-optional-runtimes",
+            "read-only-ready-probe",
+            "fixed-installation-check",
+            "child-exit-status-propagated",
+            "extra-arguments-rejected",
+            "incomplete-state-preserved-without-reinstall",
+            "missing-runtime-does-not-search-path",
+            "fresh-package-reuses-fixed-offline-installer",
+            "research-data-sentinel-preserved"
+          ],
+          "check_count": 9,
+          "launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+          "synthetic_child_sha256": "728ed3b035141e87a80b23436ef45fdfc8e7d47f633cdbc734cc6741ff8b4bcc",
+          "native_launcher_execution_verified": true,
+          "actual_python_installation_verified": false,
+          "nvda_verified": false,
+          "authenticode_verified": false
+        },
+        {
+          "target": "Windows x64 / CPython 3.11",
+          "wheels": 18,
+          "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-a\\core-base",
+          "manifest_sha256": "b058667b9689cd0bf0aa10c49dc206f8acb2e0c15888dc1919740602c5fe544e"
+        },
+        {
+          "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-a\\core-bundle",
+          "manifest_sha256": "927e4dbd4886222e7303fc706c376be42982765a68b93c7dd338a671784bc623",
+          "native_runtime": {
+            "target": "Windows x64",
+            "use_scope": "private-local-installation",
+            "dlls": [
+              "msvcp140.dll",
+              "msvcp140_1.dll"
+            ],
+            "files": 8,
+            "bytes": 871194,
+            "manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+            "source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+            "native_execution": "NOT_RUN"
+          },
+          "native_windows_execution": "NOT_RUN"
+        },
+        {
+          "bundle_manifest_sha256": "927e4dbd4886222e7303fc706c376be42982765a68b93c7dd338a671784bc623",
+          "payload_files": 365,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev1",
+          "required_runtime_files": 297,
+          "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+          "source_tree": "7113483d1d6287ed60c5115704232d66f7dde501",
+          "wheel_sha256": "87c7be68e47f1655d691c93f44ceb0125f27af62bf570dc2f227c30de486ae04"
+        },
+        {
+          "schema": 1,
+          "toolchain": {
+            "version": "0.14.1",
+            "archive_sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+            "archive_bytes": 82229343,
+            "binary_sha256": "1ddf230367e07738c4a769eae66c1db7469e37bd520e81c86356453d0db2b9fd",
+            "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip"
+          },
+          "source_sha256": {
+            "launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+            "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+            "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+            "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+            "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+          },
+          "target": "x86_64-windows-gnu",
+          "pe": {
+            "schema": 1,
+            "file": "ResearchLibrary.exe",
+            "bytes": 14336,
+            "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+            "machine": "x86_64",
+            "subsystem": "windows-gui",
+            "aslr": true,
+            "high_entropy_aslr": true,
+            "dep": true,
+            "timestamp": 1215799725,
+            "imports": [
+              "KERNEL32.dll",
+              "USER32.dll",
+              "SHELL32.dll"
+            ],
+            "reproducible_build_marker": true,
+            "embedded_as_invoker": true,
+            "certificate_table_present": false,
+            "authenticode_signed": false,
+            "windows_execution_verified": false,
+            "nvda_verified": false
+          },
+          "release_status": "unsigned-private-candidate"
+        },
+        {
+          "schema": 1,
+          "status": "passed",
+          "checks": [
+            "unicode-spaces-fixed-argv-offline-optional-runtimes",
+            "read-only-ready-probe",
+            "fixed-installation-check",
+            "child-exit-status-propagated",
+            "extra-arguments-rejected",
+            "incomplete-state-preserved-without-reinstall",
+            "missing-runtime-does-not-search-path",
+            "fresh-package-reuses-fixed-offline-installer",
+            "research-data-sentinel-preserved"
+          ],
+          "check_count": 9,
+          "launcher_sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+          "synthetic_child_sha256": "728ed3b035141e87a80b23436ef45fdfc8e7d47f633cdbc734cc6741ff8b4bcc",
+          "native_launcher_execution_verified": true,
+          "actual_python_installation_verified": false,
+          "nvda_verified": false,
+          "authenticode_verified": false
+        },
+        {
+          "target": "Windows x64 / CPython 3.11",
+          "wheels": 18,
+          "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-b\\core-base",
+          "manifest_sha256": "3ae6d8cc766bf5dd0188279ffca820f9e99129b1c365d4f542302986116b920a"
+        },
+        {
+          "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-b\\core-bundle",
+          "manifest_sha256": "137c96e99e9d72b09c5432497b6dca539ffe5c982f99fb882c53bef57734452f",
+          "native_runtime": {
+            "target": "Windows x64",
+            "use_scope": "private-local-installation",
+            "dlls": [
+              "msvcp140.dll",
+              "msvcp140_1.dll"
+            ],
+            "files": 8,
+            "bytes": 871194,
+            "manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+            "source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+            "native_execution": "NOT_RUN"
+          },
+          "native_windows_execution": "NOT_RUN"
+        },
+        {
+          "bundle_manifest_sha256": "137c96e99e9d72b09c5432497b6dca539ffe5c982f99fb882c53bef57734452f",
+          "payload_files": 468,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 399,
+          "source_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+          "source_tree": "123c8caca1a18fe676430fda7a8f35d0e8716d0a",
+          "wheel_sha256": "9fd9dd57729a048883bce8116636060f5851319be8af2dc27b3f8a571ea19d84"
+        },
+        {
+          "installed_host": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+          "version": "0.2.0.dev3"
+        },
+        {
+          "actual_backup_restore": "PASS",
+          "actual_inno": "PASS",
+          "actual_windows_registration": "PASS",
+          "actual_windows_vault": "PASS",
+          "authenticode": "NOT_CLAIMED",
+          "full_wrapper_rollback": "PASS",
+          "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+          "live_app_exclusion": "PASS",
+          "nvda": "NOT_RUN",
+          "production_publisher": "NOT_CONFIGURED",
+          "repair": "PASS",
+          "schema": 1,
+          "setup_a_sha256": "4e6506397f9e003192ffc384eeed85cb1a92bbac91422a45f82229063669bb16",
+          "setup_b_sha256": "f223b6479b71007c041875c6bd4dceae14f48fd41be093f17003a32e43356cca",
+          "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+          "source_b": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+          "status": "PASS",
+          "target_sha256": "9aaea638a9de6cf1dd84125dfdaad9df1dc7087963515fd53cfb0e80dfba01ee",
+          "uninstall": "PASS",
+          "update": "PASS",
+          "user_source_preserved": "PASS"
+        }
+      ],
+      "installed_identity_rows": [],
+      "errors": [],
+      "artifact": {
+        "id": 15273102661,
+        "name": "managed-update-5dd4e257bb67639da6fc178e66db3745bd609f97-1",
+        "bytes": 86872,
+        "digest": "sha256:3ec661abee6ca5e41c4c84ce97825d89b2a6baa9b546a48441c3120e5f53633d"
+      },
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163144808/job/141034721373"
+    },
+    {
+      "run_id": 46163144783,
+      "job_id": 141034721779,
+      "name": "Signed client / windows-2022 / CPython 3.11",
+      "source_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:23Z",
+      "completed_at": "2026-11-28T17:07:49Z",
+      "closed_log": {
+        "bytes": 114036,
+        "sha256": "52e20fe43b44ccd4b63949cdec297f15a142b3b7cf71f08497fd3e0e5c3106d2"
+      },
+      "checkout_verified": true,
+      "strict_whole_executions": [
+        {
+          "status": "PASS",
+          "path": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.59
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.66
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.52
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.62
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.06
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_updates.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.08
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 6.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_installation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 13.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_windows_vault.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.48
+        }
+      ],
+      "strict_completions": [
+        "Required suites complete: 11; passed=11; failed=0",
+        "Required suites complete: 1; passed=1; failed=0"
+      ],
+      "actual_completed_stdout_json": [
+        {
+          "status": "PASS",
+          "checks": [
+            "Actual desktop Help exposes the signed client status",
+            "Signed status uses the existing configurable keyboard registry",
+            "Repeated module installation does not duplicate the Help command",
+            "Native Help event reaches the status action",
+            "Default status is a named native read-only multiline control",
+            "Private default shows perpetual operation and no fake authority actions",
+            "Terms and profile are readable before accepting",
+            "Import requires explicit native checkbox acceptance",
+            "Native acceptance event enables import",
+            "Reviewed signed grant is durably verified"
+          ],
+          "nvda": "NOT_RUN",
+          "production_authority": "NOT_CONFIGURED",
+          "production_installer_upgrade": "NOT_RUN",
+          "ui_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\trust_status.py"
+        }
+      ],
+      "installed_identity_rows": [],
+      "errors": [],
+      "artifact": {
+        "id": 15271814922,
+        "name": "trusted-client-windows-2022-5dd4e257bb67639da6fc178e66db3745bd609f97",
+        "bytes": 9275,
+        "digest": "sha256:f05cfc24bcd1a09cff501d02019060dfa754029f26a461abb3b62b38d8c04bcb"
+      },
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163144783/job/141034721779"
+    },
+    {
+      "run_id": 46163144783,
+      "job_id": 141034722063,
+      "name": "Signed client / ubuntu-24.04 / CPython 3.11",
+      "source_commit": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:17:36Z",
+      "completed_at": "2026-11-28T17:18:12Z",
+      "closed_log": {
+        "bytes": 103742,
+        "sha256": "74ec2d3c6cc2dc05ef591a02402818cdacec3de0a84db8bcdf241dd721e46b33"
+      },
+      "checkout_verified": true,
+      "strict_whole_executions": [
+        {
+          "status": "PASS",
+          "path": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.13
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.61
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.87
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.59
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_updates.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.74
+        },
+        {
+          "status": "PASS",
+          "path": "tests/security/test_installation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.83
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 4.05
+        }
+      ],
+      "strict_completions": [
+        "Required suites complete: 11; passed=11; failed=0"
+      ],
+      "actual_completed_stdout_json": [],
+      "installed_identity_rows": [],
+      "errors": [],
+      "artifact": {
+        "id": 15273231337,
+        "name": "trusted-client-ubuntu-24.04-5dd4e257bb67639da6fc178e66db3745bd609f97",
+        "bytes": 7850,
+        "digest": "sha256:b4f62e53945ad1010e9acd1975feca5aba4e5f2130d339007fcc93655e9908c5"
+      },
+      "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163144783/job/141034722063"
+    }
+  ],
+  "summary": {
+    "jobs": 3,
+    "strict_whole_executions": 31,
+    "passed_repeats": 710,
+    "failed": 0,
+    "skipped": 0,
+    "actual_managed_installer": "PASS",
+    "actual_signed_client_windows_ui_checks": 10
+  },
+  "scope": [
+    "Closed metadata and direct checkout output agree on exact S; parsed completed stdout excludes echoed workflow commands.",
+    "Managed installer uses its existing declared A665acf2c1fdb5a30a05ef31c482eb02dcaf1e141 and exact S B. Actual Inno update, repair, wrapper rollback, live-app exclusion, Windows registration/vault, backup/restore, uninstall and source preservation PASS.",
+    "This managed-wrapper lane is distinct from configured Apply's immutable R1 A-to-current-B lane; no result is transferred to that still-required run.",
+    "Trusted client Windows/Linux strict suites pass; Windows actual native signed status and explicit acceptance form has10 checks. Production authority/publisher/signing and NVDA are not supplied.",
+    "No source/installed duplicate count is inferred where the lane prints no isolated installed identity rows. Future integrated commit still requires its own applicable execution."
+  ]
+}

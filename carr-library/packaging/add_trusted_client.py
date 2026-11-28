@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 INPUT_BLOBS = {
     "build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
     "install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
-    "windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
     "trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
     "trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
 }
@@ -102,9 +102,9 @@ def attach_trusted_client(bundle, output):
                 raise ValueError("The reviewed trusted dependency overlaps conflict.")
             hashes = prior_hashes.intersection(hashes)
         merged[name] = (version, hashes)
-    if (len(core) != 17 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3
-            or len(merged) != 20):
-        raise ValueError("The exact current core17/trusted6 union is required.")
+    if (len(core) != 18 or len(trusted) != 6 or len(set(core).intersection(trusted)) != 3
+            or len(merged) != 21):
+        raise ValueError("The exact current core18/trusted6 union is required.")
 
     installed = read_lock(bundle / "install.lock")
     selected, application = {}, None
@@ -136,13 +136,13 @@ def attach_trusted_client(bundle, output):
     pairs = [(builder["canonicalize_name"](row["name"]), row["version"]) for row in components]
     refs = [row.get("bom-ref") for row in components]
     if (bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != "1.5"
-            or len(components) != 20 or len(set(pairs)) != 20
+            or len(components) != 21 or len(set(pairs)) != 21
             or set(pairs) != {(name, row[0]) for name, row in merged.items()}
             or any(type(value) is not str or not value for value in refs)
-            or len(set(refs)) != 20):
-        raise ValueError("The exact current twenty-component SBOM is required.")
+            or len(set(refs)) != 21):
+        raise ValueError("The exact current twenty-one-component SBOM is required.")
     graph = bom.get("dependencies", [])
-    if (type(graph) is not list or len(graph) != 20
+    if (type(graph) is not list or len(graph) != 21
             or {row.get("ref") for row in graph} != set(refs)
             or any(type(row.get("dependsOn")) is not list
                    or not set(row["dependsOn"]).issubset(refs) for row in graph)):
@@ -198,7 +198,7 @@ def attach_trusted_client(bundle, output):
     return {"status": "PASS", "output": str(output),
             "manifest_sha256": hashlib.sha256(sealed_raw).hexdigest(),
             "source_commit": manifest["source_commit"], "source_tree": manifest["source_tree"],
-            "dependencies": 20, "trusted_dependencies": 6,
+            "dependencies": 21, "trusted_dependencies": 6,
             "application_source_unchanged": True, "native_execution": "NOT_RUN"}
 
 

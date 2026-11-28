@@ -64,7 +64,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.service": {
         "relative": "carr_library/conversion/service.py",
-        "git_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be"
+        "git_blob": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5"
     },
     "carr_library.conversion.office": {
         "relative": "carr_library/conversion/office.py",
@@ -72,7 +72,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.worker": {
         "relative": "carr_library/conversion/worker.py",
-        "git_blob": "f095f56ad5352730a81471235362f1fcd3d535b8"
+        "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad"
     },
     "carr_library.conversion.models": {
         "relative": "carr_library/conversion/models.py",
@@ -84,7 +84,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.adapters": {
         "relative": "carr_library/conversion/adapters.py",
-        "git_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd"
+        "git_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad"
     },
     "carr_library.extract.document_formats": {
         "relative": "carr_library/extract/document_formats.py",
@@ -100,15 +100,15 @@ MODULE_PINS = {
     },
     "carr_library.extract.page_ocr": {
         "relative": "carr_library/extract/page_ocr.py",
-        "git_blob": "59898013025d896862dbb14e3931ad88500a9014"
+        "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437"
     },
     "carr_library.ingest.worker": {
         "relative": "carr_library/ingest/worker.py",
-        "git_blob": "28936731768f4ee57e6e9568bf4fafc26d4eedaa"
+        "git_blob": "96318bf135f8df81028323c0dbcd4685827c8cef"
     },
     "carr_library.ingest.pipeline": {
         "relative": "carr_library/ingest/pipeline.py",
-        "git_blob": "26a89507b7ba4dcb61a986753b17bd07a3a8591e"
+        "git_blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3"
     },
     "carr_library.catalog.intake": {
         "relative": "carr_library/catalog/intake.py",
@@ -140,14 +140,14 @@ MODULE_PINS = {
     },
     "carr_library.conversion.calibre": {
         "relative": "carr_library/conversion/calibre.py",
-        "git_blob": "7c3d56910b1b192a84841fbad9f62e59868df73d"
+        "git_blob": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed"
     },
     "carr_library.audio.model_manifest": {
         "relative": "carr_library/audio/model_manifest.py",
         "git_blob": "9e2cb3346ff5439e35427bb1ba46236d093fe53d"
     }
 }
-PREPARER_BLOB = 'bfbb67a112036703d8a20502e8e19b35dcdc1d5c'
+PREPARER_BLOB = '60a8559e7ce34f568d05806947fe64e01cc9ce76'
 ACCEPTANCE_BLOB = '497549f2aead724fc42231594578a6476e69a180'
 FORMATS = ('.azw', '.azw3', '.chm', '.djvu', '.lit', '.mobi', '.prc', '.tcr')
 TEXT = 'Synthetic selected-format reading document. Exact source remains separate.'
@@ -492,8 +492,9 @@ def diagnose_chm_failure(error, root, calibre, selected, selected_before,
     """Capture a fresh fixed CHM command only after the observed failed family."""
     from carr_library.audio.capture_process import run_process, wait_for_cleanup
     from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
-    from carr_library.audio.jobs import file_identity, regular_file, verified_reader
-    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage
+    from carr_library.audio.jobs import file_identity, regular_file
+    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage, private_input_lease
+    from carr_library.conversion.office import _stage_file
     from carr_library.conversion.models import ConversionBudget, ConversionError
     from carr_library.operations.models import ResourceRequest
     expected = ('The existing document reader could not produce a complete derivative. '
@@ -559,11 +560,20 @@ def diagnose_chm_failure(error, root, calibre, selected, selected_before,
             if lease.cancelled():
                 return True
             remaining()
-            _stage_usage(stage, stage_limit, deadline)
-            if os.path.lexists(output) and regular_file(output).st_size > budget.max_text_bytes:
-                raise ConversionError('Selected Calibre output exceeded its text budget.')
+            live = any(row['phase'] == 'diagnostic_chm' and row['constructed']
+                       and not observer.settled(row) for row in observer.rows)
+            _stage_usage(stage, stage_limit, deadline, live=live)
+            try:
+                info = _stage_file(output, live=live)
+            except FileNotFoundError:
+                pass
+            else:
+                if info.st_size > budget.max_text_bytes:
+                    raise ConversionError('Selected Calibre output exceeded its text budget.')
             return False
-        with verified_reader(source, expected_identity=file_identity(regular_file(source))):
+        with private_input_lease(source, expected_identity=file_identity(regular_file(source)),
+                expected_sha256=source_before['sha256'], maximum_bytes=budget.max_source_bytes,
+                cancelled=check):
             observer.phase = 'diagnostic_chm'
             try:
                 try:

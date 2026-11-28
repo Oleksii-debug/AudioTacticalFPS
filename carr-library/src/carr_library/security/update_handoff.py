@@ -142,10 +142,14 @@ class OwnerUpdateConfiguration:
         relative_path(repository['target'])
         self.endpoint = repository['endpoint']
         self.target = repository['target']
-        if (self.endpoint is not None or repository['tls_ca_pem'] is not None
-                or type(repository['timeout']) is not int
-                or not 1 <= repository['timeout'] <= 3600):
-            raise TrustError('This explicit Apply integration accepts only a selected offline repository.')
+        if self.endpoint is not None:
+            from .update_http_worker import _endpoint
+            _endpoint(self.endpoint)
+        if (type(repository['timeout']) is not int or not 1 <= repository['timeout'] <= 3600
+                or repository['tls_ca_pem'] is not None and
+                (self.endpoint is None or type(repository['tls_ca_pem']) is not str
+                 or not 1 <= len(repository['tls_ca_pem']) <= 16384)):
+            raise TrustError('Invalid explicit update transport configuration.')
         anchor = value['anchor']
         if type(anchor) is not dict or set(anchor) != {'reference', 'binding', 'profile_id'}:
             raise TrustError('Invalid protected update anchor configuration.')
@@ -308,11 +312,48 @@ class OwnerUpdateConfiguration:
         return executable, _supervisor_environment(venv_python), current
 
     def client(self):
-        return LocalRepositoryClient(self.work / 'download-cache' / 'offline', self.policy)
+        repository = self.value['repository']
+        return ConfiguredRepositoryClient(self.work / 'download-cache', self.policy,
+            endpoint=self.endpoint, timeout=repository['timeout'], ca_pem=repository['tls_ca_pem'])
 
     def anchor(self):
         from .anchors import WindowsVaultAnchor
         return WindowsVaultAnchor(**self.anchor_arguments)
+
+
+class ConfiguredRepositoryClient:
+    """One TUF policy, explicit offline import, and an optional configured site."""
+    def __init__(self, cache, policy, *, endpoint=None, timeout=1800, ca_pem=None):
+        if type(timeout) not in (int, float) or not 1 <= timeout <= 3600:
+            raise TrustError('Invalid signed-update transfer deadline.')
+        if endpoint is None and ca_pem is not None:
+            raise TrustError('TLS trust requires an explicitly configured HTTPS repository.')
+        self.policy, self.endpoint = policy, endpoint
+        root = directory(cache, create=True)
+        self.local = LocalRepositoryClient(root / 'offline', policy)
+        self.online = None
+        if endpoint is not None:
+            from .update_transport import HttpsRepositoryClient
+            self.online = HttpsRepositoryClient(root / 'online', policy, endpoint=endpoint,
+                                                timeout=timeout, ca_pem=ca_pem)
+
+    def _client(self, repository):
+        if type(repository) is str and repository.startswith(('https:', 'http:')):
+            if self.online is None or repository != self.endpoint:
+                raise TrustError('The selected website is not configured for this installation.')
+            return self.online
+        return self.local
+
+    def check(self, repository, target, *, cancelled=lambda: False):
+        return self._client(repository).check(repository, target, cancelled=cancelled)
+
+    def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False, progress=None):
+        client = self._client(repository)
+        options = dict(reviewed_sha256=reviewed_sha256, cancelled=cancelled)
+        if client is self.online:
+            options['progress'] = progress
+        return client.download(repository, target, **options)
+
 
 
 def _copy_snapshot_file(source, target, expected, *, maximum, cancelled):
@@ -642,7 +683,7 @@ class ManagedUpdateHandoffService:
         parent = directory(config.work / 'handoffs', create=True)
         path = parent / uuid.uuid4().hex
         path.mkdir(mode=0o700)
-        retained = capture_offline_repository(client, fresh,
+        retained = capture_offline_repository(client._client(repository), fresh,
                                              path / 'repository', cancelled=stopped)
         request = {'schema': 1, 'nonce': uuid.uuid4().hex, 'created_at': int(time.time()),
                    'repository': str(retained), 'release': asdict(package.release),

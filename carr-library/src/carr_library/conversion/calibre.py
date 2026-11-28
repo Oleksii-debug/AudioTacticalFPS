@@ -35,6 +35,79 @@ def _cancel(cancelled):
         raise InterruptedError('Selected book conversion cancelled.')
 
 
+
+@contextmanager
+def private_input_lease(path, *, expected_identity, expected_sha256, maximum_bytes,
+                        cancelled=lambda: False):
+    """Guard only the fixed private source through the settled native family.
+
+    CHMLib opens its Windows input for exclusive reading. A metadata-only
+    descriptor permits that open while denying writes and deletion. Actual
+    payload readers hash before and after the family, without overlapping it.
+    The original user-source copy and selected runtime readers are unchanged.
+    """
+    from ..audio.jobs import _windows_descriptor
+    from ..native_file_metadata import stream_change_time
+
+    path = Path(path)
+    if (not path.is_absolute() or path.suffix not in CALIBRE_SUFFIXES
+            or path.name != 'source' + path.suffix
+            or type(expected_sha256) is not str or not _HASH.fullmatch(expected_sha256)
+            or type(maximum_bytes) is not int or maximum_bytes <= 0):
+        raise ConversionError('Invalid private Calibre input binding.')
+    _cancel(cancelled)
+    before = regular_file(path)
+    if (before.st_nlink != 1 or not 0 < before.st_size <= maximum_bytes
+            or file_identity(before) != expected_identity):
+        raise ConversionError('The private Calibre input changed before admission.')
+    with ExitStack() as owned:
+        if os.name == 'nt':
+            # Existing descriptor helper: noninheritable, OPEN_REPARSE_POINT,
+            # FILE_READ_ATTRIBUTES for ChangeTime, FILE_SHARE_READ.
+            # No data read/write/delete access is granted by this handle.
+            descriptor = _windows_descriptor(path, 0x80, share=0x1)
+            try:
+                held = os.fdopen(descriptor, 'rb')
+            except BaseException:
+                os.close(descriptor)
+                raise
+            owned.enter_context(held)
+        else:
+            held = owned.enter_context(verified_reader(path, expected_identity=expected_identity))
+        native_time = stream_change_time(held)
+
+        def current():
+            actual, named = os.fstat(held.fileno()), regular_file(path)
+            if (actual.st_nlink != 1 or named.st_nlink != 1
+                    or file_identity(actual) != expected_identity
+                    or file_identity(named) != expected_identity
+                    or stream_change_time(held) != native_time):
+                raise ConversionError('The private Calibre input changed during native conversion.')
+
+        def verify():
+            _cancel(cancelled)
+            current()
+            digest, count = sha256(), 0
+            with verified_reader(path, expected_identity=expected_identity) as payload:
+                while True:
+                    _cancel(cancelled)
+                    block = payload.read(min(1024 * 1024, before.st_size + 1 - count))
+                    if not block:
+                        break
+                    count += len(block)
+                    if count > before.st_size:
+                        raise ConversionError('The private Calibre input exceeded its admitted bytes.')
+                    digest.update(block)
+            _cancel(cancelled)
+            current()
+            if count != before.st_size or digest.hexdigest() != expected_sha256:
+                raise ConversionError('The private Calibre input checksum changed.')
+
+        verify()
+        yield
+        verify()
+
+
 def _layout(path):
     path = Path(path)
     if not path.is_absolute() or path.name not in ('ebook-convert', 'ebook-convert.exe'):
@@ -243,11 +316,11 @@ def _environment(stage, root):
     return env
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_usage(stage, maximum, deadline, *, live=False):
     # Reuse the complete bounded no-follow traversal already used by Office.
     from .office import _stage_usage as check
     try:
-        check(stage, maximum, deadline)
+        check(stage, maximum, deadline, live=live)
     except ConversionError as error:
         raise ConversionError(str(error).replace('LibreOffice', 'Calibre')) from error
 
@@ -260,6 +333,7 @@ def _run(args, stage, deadline, *, environment, output=None, output_limit=0, sta
     This function deliberately never creates a new POSIX session.
     """
     from .adapters import _remaining
+    from .office import _stage_file
     with TemporaryFile() as stdout, TemporaryFile() as stderr:
         _remaining(deadline)
         _stage_usage(stage, stage_limit, deadline)
@@ -271,12 +345,21 @@ def _run(args, stage, deadline, *, environment, output=None, output_limit=0, sta
                 _remaining(deadline)
                 if any(os.fstat(stream.fileno()).st_size > MAX_LOG_BYTES for stream in (stdout, stderr)):
                     raise ConversionError('Selected Calibre diagnostics exceeded their byte budget.')
-                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
-                    raise ConversionError('Selected Calibre output exceeded its text budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                if output is not None:
+                    try:
+                        info = _stage_file(output, live=True)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if info.st_size > output_limit:
+                            raise ConversionError('Selected Calibre output exceeded its text budget.')
+                _stage_usage(stage, stage_limit, deadline, live=True)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
+            process.wait()
+            # The selected leader has exited; the parent still owns its descendants.
+            _stage_usage(stage, stage_limit, deadline)
             if process.returncode:
                 raise ConversionUnavailable('Selected Calibre could not convert this unprotected document (exit '
                                             + str(process.returncode) + ').')
