@@ -1,0 +1,5954 @@
+{
+  "schema": "carr.canonical-source-runtime-observation/1",
+  "status": "COMPLETED_FAILURE_EXACT_SOURCE_EXECUTION_OBSERVED",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
+    "tracked_leaf_files": 2185,
+    "branch": "carr/canonical-source-runtime-2410-20261128-d3a"
+  },
+  "execution": {
+    "run_id": 46160204571,
+    "job_id": 141025625053,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T17:05:40Z",
+    "completed_at": "2026-11-28T18:17:38Z",
+    "source_step_started_at": "2026-11-28T17:12:35Z",
+    "source_step_completed_at": "2026-11-28T18:17:29Z",
+    "workflow_path": ".github/workflows/carr-canonical-source-runtime.yml",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46160204571/job/141025625053"
+  },
+  "raw_completed_job_log": {
+    "utf8_bytes": 6065969,
+    "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+    "independently_fetched_by": [
+      "root",
+      "capacity_measurements",
+      "durable_native_composition",
+      "durable_payload_composition"
+    ]
+  },
+  "runtime": {
+    "suites": 550,
+    "modules": 548,
+    "case_starts": 14082,
+    "passed": 14050,
+    "failed": 32,
+    "skipped": 0,
+    "qualified_owners": 567,
+    "function_keys": 6439,
+    "qualified_counter_sha256": "5b739a7dafa236b6faa823bbd574bcc4331f7f4a3ef75bf3b030ec5c92aac38b",
+    "suite_counts_exact": true,
+    "qualified_counts_exact": true,
+    "no_unknown_markers": true,
+    "failed_summary_rows": 32,
+    "passed_suites": 533,
+    "failed_suites": 17,
+    "all_selected_suites_executed": true,
+    "suite_timeout_observed": false,
+    "source_unique_cases": 13196,
+    "expected_directory_overlap_cases": 886,
+    "module_leaf_counter": {
+      "module_owners": 548,
+      "function_keys": 6439,
+      "compact_sorted_json_bytes": 455601,
+      "sha256": "93b6baef739c8ebe1da0755d4ed45c20f6ea62fc981f943a94da21d5afb7f435"
+    },
+    "qualified_counter_framing": "Compact recursively sorted JSON {qualified_module_or_class:{leaf_function:weighted_count}}, UTF-8, no trailing LF.",
+    "qualified_counter_bytes": 457011
+  },
+  "source_output_measurement": {
+    "kind": "NORMALIZED_COMPLETED_LOG_OBSERVATION_NOT_ARCHIVE_MEMBER_BYTES",
+    "raw_log_lines": {
+      "first": 6612,
+      "last": 63234
+    },
+    "timestamp_prefix_removed_lf": {
+      "bytes": 3471318,
+      "sha256": "21cc1ac3d21cf703eab94ff52d53b2d129205610c495418e7fa7283d6b9bfe20"
+    },
+    "timestamp_and_ansi_removed_lf": {
+      "bytes": 3469998,
+      "sha256": "97e2d2bb57e51f67f1171bbb6eb9f26076ba43f1a294205a3bd8a4c70f4d1cd2"
+    },
+    "first_line": "============================= test session starts =============================",
+    "last_line": "Required suites complete: 550; passed=533; failed=17",
+    "reader_member_limit_bytes": 4194304,
+    "limit_change": "NOT_JUSTIFIED"
+  },
+  "complete_before_binding": {
+    "installed_package_files": 498,
+    "phase": "before",
+    "population": "source",
+    "receipt_sha256": "0976e4cbd44acceca0448bd8b85cf8cbb8976843537ba6a7ac4bc5478b934ca9",
+    "source_commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "source_tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
+    "status": "PASS",
+    "tracked_files": 2185
+  },
+  "collection": {
+    "schema": "carr.actual-integration-collection-observation/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "test_bodies_executed": false,
+    "summary": {
+      "all_selectors": 19,
+      "plan_sha256": "87295a79b84e356399058a06e1540856b8d97fa0d1a5112c0e22f487d97f2033",
+      "required_collected_cases": 531,
+      "required_failed": [],
+      "required_selectors": 19,
+      "run_attempt": 1,
+      "run_id": 46160204571,
+      "runtime_acceptance": "NOT_RUN",
+      "schema": "carr.integration-collection-summary/1",
+      "source_commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+      "status": "COLLECTED_NOT_EXECUTED",
+      "test_bodies_executed": false,
+      "test_files": 662
+    },
+    "payload": {
+      "bytes": 50864,
+      "runtime_acceptance": "NOT_RUN",
+      "schema": "carr.integration-collection-payload/1",
+      "sha256": "c43c93cb797f65820ed297f7922859338c40d8eadbddd77b5d92c4dd3384839d"
+    },
+    "qualified_owners": 20,
+    "function_identities": 315,
+    "all_662_plan_blobs_independently_match_actual_source_tree": true,
+    "all_19_module_counters_equal_prior_actual_collected_identities": true,
+    "rows": [
+      {
+        "case_count": 21,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.assistant.test_translation_structure": {
+            "test_accepted_structured_chunks_resume_without_repeating_remote_calls": 1,
+            "test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections": 1,
+            "test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts": 1,
+            "test_current_metadata_change_requires_recapture_before_structured_submission": 1,
+            "test_exact_markdown_boundaries_and_literal_code_survive_real_job_export": 1,
+            "test_fence_like_line_with_info_does_not_resume_translation_inside_code": 1,
+            "test_library_batch_preserves_selected_order_and_revalidates_original_authority": 1,
+            "test_observer_exception_cannot_relabel_or_repeat_durable_structured_output": 1,
+            "test_retained_document_labels_cannot_diverge_before_preview_or_paid_work": 2,
+            "test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request": 1,
+            "test_source_structure_and_literal_budget_are_checked_before_combined_allocation": 1,
+            "test_structured_receipts_remain_bound_to_current_live_ledger": 2,
+            "test_structured_schema_cannot_drop_source_context_after_library_revocation": 1,
+            "test_structured_section_exports_restore_source_joins_without_rewriting_receipts": 2,
+            "test_typed_structure_and_receipts_reject_rehashed_inconsistent_state": 4
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.assistant.test_translation_structure": {
+            "test_accepted_structured_chunks_resume_without_repeating_remote_calls": 1,
+            "test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections": 1,
+            "test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts": 1,
+            "test_current_metadata_change_requires_recapture_before_structured_submission": 1,
+            "test_exact_markdown_boundaries_and_literal_code_survive_real_job_export": 1,
+            "test_fence_like_line_with_info_does_not_resume_translation_inside_code": 1,
+            "test_library_batch_preserves_selected_order_and_revalidates_original_authority": 1,
+            "test_observer_exception_cannot_relabel_or_repeat_durable_structured_output": 1,
+            "test_retained_document_labels_cannot_diverge_before_preview_or_paid_work": 2,
+            "test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request": 1,
+            "test_source_structure_and_literal_budget_are_checked_before_combined_allocation": 1,
+            "test_structured_receipts_remain_bound_to_current_live_ledger": 2,
+            "test_structured_schema_cannot_drop_source_context_after_library_revocation": 1,
+            "test_structured_section_exports_restore_source_joins_without_rewriting_receipts": 2,
+            "test_typed_structure_and_receipts_reject_rehashed_inconsistent_state": 4
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/assistant/test_translation_structure.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 26,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.assistant.test_typed_local_tools": {
+            "test_actual_conversion_uses_owned_worker_broker_and_retained_provenance": 1,
+            "test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry": 2,
+            "test_conversion_never_adopts_an_existing_unrelated_output": 1,
+            "test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render": 1,
+            "test_evidence_discovery_uses_current_authenticated_notebook_without_copying_quotes": 1,
+            "test_external_source_is_rejected_before_any_adapter": 2,
+            "test_master_restriction_reuses_studio_validation": 1,
+            "test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority": 1,
+            "test_new_tools_reject_extra_authority_and_coercions": 9,
+            "test_pcm_inspection_holds_exact_bytes_without_starting_output": 1,
+            "test_reader_does_not_retarget_a_changed_revision": 1,
+            "test_reader_never_reads_another_workspaces_original": 1,
+            "test_reader_uses_exact_current_scope_and_never_creates_a_search_selection": 1,
+            "test_resealed_wrong_reader_text_is_refused_by_existing_complete_backup": 1,
+            "test_result_budget_and_cancel_leave_no_claimed_completed_step": 1,
+            "test_voice_inventory_and_audio_plan_do_not_synthesize_or_load_a_player": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.assistant.test_typed_local_tools": {
+            "test_actual_conversion_uses_owned_worker_broker_and_retained_provenance": 1,
+            "test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry": 2,
+            "test_conversion_never_adopts_an_existing_unrelated_output": 1,
+            "test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render": 1,
+            "test_evidence_discovery_uses_current_authenticated_notebook_without_copying_quotes": 1,
+            "test_external_source_is_rejected_before_any_adapter": 2,
+            "test_master_restriction_reuses_studio_validation": 1,
+            "test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority": 1,
+            "test_new_tools_reject_extra_authority_and_coercions": 9,
+            "test_pcm_inspection_holds_exact_bytes_without_starting_output": 1,
+            "test_reader_does_not_retarget_a_changed_revision": 1,
+            "test_reader_never_reads_another_workspaces_original": 1,
+            "test_reader_uses_exact_current_scope_and_never_creates_a_search_selection": 1,
+            "test_resealed_wrong_reader_text_is_refused_by_existing_complete_backup": 1,
+            "test_result_budget_and_cancel_leave_no_claimed_completed_step": 1,
+            "test_voice_inventory_and_audio_plan_do_not_synthesize_or_load_a_player": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/assistant/test_typed_local_tools.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 57,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.assistant.test_workflow_templates": {
+            "test_batch_expands_only_selected_typed_steps_in_reviewed_order": 1,
+            "test_cancellation_after_inventory_refuses_a_real_state_write": 1,
+            "test_cancelled_template_snapshot_does_not_publish_completion": 1,
+            "test_collection_budget_counts_real_file_bytes_and_record_count": 1,
+            "test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks": 1,
+            "test_complete_backup_restores_inert_templates_without_inspecting_literal_paths": 1,
+            "test_create_only_racing_same_bytes_remain_another_publishers_change": 1,
+            "test_denied_optional_template_root_is_not_treated_as_absent": 1,
+            "test_draft_budget_is_checked_before_building_the_complete_expansion": 1,
+            "test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot": 2,
+            "test_existing_native_guards_refuse_template_publication": 2,
+            "test_export_import_creates_new_identity_without_saved_scope": 1,
+            "test_import_rejects_authority_or_invalid_shape_before_saving": 10,
+            "test_import_uses_shared_strict_json_parser": 4,
+            "test_loaded_workflow_requires_fresh_preview_and_separate_actual_run": 1,
+            "test_manifest_keeps_independent_template_and_existing_job_budgets": 3,
+            "test_name_collision_cannot_overwrite_another_template": 1,
+            "test_native_guard_release_failure_keeps_exact_committed_receipt": 2,
+            "test_only_exact_private_uncommitted_scratch_is_excluded": 1,
+            "test_post_commit_directory_sync_failure_preserves_exact_change_receipt": 2,
+            "test_reading_empty_templates_never_creates_a_store_or_job": 1,
+            "test_real_hard_link_is_refused_before_template_import": 1,
+            "test_rehashed_backup_cannot_import_template_scope": 1,
+            "test_replaced_library_identity_cannot_retarget_existing_store": 1,
+            "test_restored_interactive_template_retains_no_dispatch_authority": 1,
+            "test_saved_and_returned_arguments_do_not_alias_the_input_plan": 1,
+            "test_saved_job_reuse_discards_old_approval_without_opening_old_paths": 1,
+            "test_schedule_review_does_not_interpret_template_ids_as_jobs": 1,
+            "test_template_inventory_never_ignores_unrecognized_or_aliased_state": 4,
+            "test_template_write_cannot_change_actual_backup_inventory": 2,
+            "test_two_instances_require_exact_revision_for_save_remove_and_export": 1,
+            "test_unknown_or_linked_template_entries_never_disappear_from_backup": 4
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.assistant.test_workflow_templates": {
+            "test_batch_expands_only_selected_typed_steps_in_reviewed_order": 1,
+            "test_cancellation_after_inventory_refuses_a_real_state_write": 1,
+            "test_cancelled_template_snapshot_does_not_publish_completion": 1,
+            "test_collection_budget_counts_real_file_bytes_and_record_count": 1,
+            "test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks": 1,
+            "test_complete_backup_restores_inert_templates_without_inspecting_literal_paths": 1,
+            "test_create_only_racing_same_bytes_remain_another_publishers_change": 1,
+            "test_denied_optional_template_root_is_not_treated_as_absent": 1,
+            "test_draft_budget_is_checked_before_building_the_complete_expansion": 1,
+            "test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot": 2,
+            "test_existing_native_guards_refuse_template_publication": 2,
+            "test_export_import_creates_new_identity_without_saved_scope": 1,
+            "test_import_rejects_authority_or_invalid_shape_before_saving": 10,
+            "test_import_uses_shared_strict_json_parser": 4,
+            "test_loaded_workflow_requires_fresh_preview_and_separate_actual_run": 1,
+            "test_manifest_keeps_independent_template_and_existing_job_budgets": 3,
+            "test_name_collision_cannot_overwrite_another_template": 1,
+            "test_native_guard_release_failure_keeps_exact_committed_receipt": 2,
+            "test_only_exact_private_uncommitted_scratch_is_excluded": 1,
+            "test_post_commit_directory_sync_failure_preserves_exact_change_receipt": 2,
+            "test_reading_empty_templates_never_creates_a_store_or_job": 1,
+            "test_real_hard_link_is_refused_before_template_import": 1,
+            "test_rehashed_backup_cannot_import_template_scope": 1,
+            "test_replaced_library_identity_cannot_retarget_existing_store": 1,
+            "test_restored_interactive_template_retains_no_dispatch_authority": 1,
+            "test_saved_and_returned_arguments_do_not_alias_the_input_plan": 1,
+            "test_saved_job_reuse_discards_old_approval_without_opening_old_paths": 1,
+            "test_schedule_review_does_not_interpret_template_ids_as_jobs": 1,
+            "test_template_inventory_never_ignores_unrecognized_or_aliased_state": 4,
+            "test_template_write_cannot_change_actual_backup_inventory": 2,
+            "test_two_instances_require_exact_revision_for_save_remove_and_export": 1,
+            "test_unknown_or_linked_template_entries_never_disappear_from_backup": 4
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/assistant/test_workflow_templates.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 60,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.audio.test_managed_playback_queue": {
+            "test_actual_owned_copies_cursor_controls_restart_and_inert_review": 1,
+            "test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue": 3,
+            "test_actual_staged_bytes_are_checked_before_native_identity_is_accepted": 2,
+            "test_append_rehashes_earlier_new_asset_after_copying_later_input": 1,
+            "test_cancellation_after_final_flush_preserves_previous_queue": 1,
+            "test_cancellation_before_copy_keeps_existing_queue_and_external_sources": 1,
+            "test_changed_header_or_foreign_relative_name_never_becomes_an_asset": 1,
+            "test_changed_owned_bytes_refuse_review_and_complete_backup": 1,
+            "test_clear_keeps_original_owned_pcm_but_commits_empty_inert_queue": 1,
+            "test_complete_backup_different_root_rebackup_and_inert_copies": 1,
+            "test_conflicting_windows_never_replace_another_committed_cursor": 1,
+            "test_create_move_then_error_is_acknowledged_by_owned_inode_not_equal_bytes": 1,
+            "test_create_only_equal_byte_competitor_is_not_our_committed_receipt": 1,
+            "test_cross_store_review_and_project_identity_do_not_grant_write_authority": 1,
+            "test_explicit_legacy_labels_hashes_and_historical_cursor_keep_distinct_evidence": 1,
+            "test_explicit_resume_uses_current_player_and_preserves_entire_queue": 1,
+            "test_failed_replacement_preserves_prior_state_and_never_reports_success": 1,
+            "test_final_shared_publisher_callback_refuses_a_substituted_stage_after_flush": 2,
+            "test_forged_cursor_evidence_is_rejected_before_playback": 7,
+            "test_import_bindings_fail_before_queue_publication": 5,
+            "test_metadata_checkpoint_reuses_verified_pins_without_rehashing_audio": 1,
+            "test_native_change_time_is_part_of_review_and_each_player_restart": 1,
+            "test_new_asset_pin_is_rechecked_after_the_last_metadata_cancellation_callback": 2,
+            "test_optional_queue_lookup_permission_is_not_an_empty_queue": 1,
+            "test_optional_queue_lookup_under_regular_file_is_not_absence": 1,
+            "test_outer_guard_release_failure_retains_exact_committed_queue": 2,
+            "test_owned_asset_sync_failure_requires_successful_directory_sync_on_retry": 1,
+            "test_owned_stage_and_parent_are_rechecked_after_last_external_callback": 9,
+            "test_project_queue_and_existing_global_queue_keep_separate_schemas_and_bytes": 1,
+            "test_project_queue_authority_is_explicit_before_any_namespace_or_runtime": 3,
+            "test_project_snapshot_includes_playlist_even_without_rendered_audio": 1,
+            "test_replacement_sync_failure_returns_the_exact_committed_receipt": 1,
+            "test_staged_queue_copy_uses_the_explicit_current_library_resource_broker": 1,
+            "test_unknown_external_position_stays_unknown_across_restart": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.audio.test_managed_playback_queue": {
+            "test_actual_owned_copies_cursor_controls_restart_and_inert_review": 1,
+            "test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue": 3,
+            "test_actual_staged_bytes_are_checked_before_native_identity_is_accepted": 2,
+            "test_append_rehashes_earlier_new_asset_after_copying_later_input": 1,
+            "test_cancellation_after_final_flush_preserves_previous_queue": 1,
+            "test_cancellation_before_copy_keeps_existing_queue_and_external_sources": 1,
+            "test_changed_header_or_foreign_relative_name_never_becomes_an_asset": 1,
+            "test_changed_owned_bytes_refuse_review_and_complete_backup": 1,
+            "test_clear_keeps_original_owned_pcm_but_commits_empty_inert_queue": 1,
+            "test_complete_backup_different_root_rebackup_and_inert_copies": 1,
+            "test_conflicting_windows_never_replace_another_committed_cursor": 1,
+            "test_create_move_then_error_is_acknowledged_by_owned_inode_not_equal_bytes": 1,
+            "test_create_only_equal_byte_competitor_is_not_our_committed_receipt": 1,
+            "test_cross_store_review_and_project_identity_do_not_grant_write_authority": 1,
+            "test_explicit_legacy_labels_hashes_and_historical_cursor_keep_distinct_evidence": 1,
+            "test_explicit_resume_uses_current_player_and_preserves_entire_queue": 1,
+            "test_failed_replacement_preserves_prior_state_and_never_reports_success": 1,
+            "test_final_shared_publisher_callback_refuses_a_substituted_stage_after_flush": 2,
+            "test_forged_cursor_evidence_is_rejected_before_playback": 7,
+            "test_import_bindings_fail_before_queue_publication": 5,
+            "test_metadata_checkpoint_reuses_verified_pins_without_rehashing_audio": 1,
+            "test_native_change_time_is_part_of_review_and_each_player_restart": 1,
+            "test_new_asset_pin_is_rechecked_after_the_last_metadata_cancellation_callback": 2,
+            "test_optional_queue_lookup_permission_is_not_an_empty_queue": 1,
+            "test_optional_queue_lookup_under_regular_file_is_not_absence": 1,
+            "test_outer_guard_release_failure_retains_exact_committed_queue": 2,
+            "test_owned_asset_sync_failure_requires_successful_directory_sync_on_retry": 1,
+            "test_owned_stage_and_parent_are_rechecked_after_last_external_callback": 9,
+            "test_project_queue_and_existing_global_queue_keep_separate_schemas_and_bytes": 1,
+            "test_project_queue_authority_is_explicit_before_any_namespace_or_runtime": 3,
+            "test_project_snapshot_includes_playlist_even_without_rendered_audio": 1,
+            "test_replacement_sync_failure_returns_the_exact_committed_receipt": 1,
+            "test_staged_queue_copy_uses_the_explicit_current_library_resource_broker": 1,
+            "test_unknown_external_position_stays_unknown_across_restart": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/audio/test_managed_playback_queue.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 42,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.audio.test_media_conversion": {
+            "test_actual_formats_decode_and_export_without_altering_original": 13,
+            "test_actual_video_extraction_uses_explicit_selected_audio_stream": 1,
+            "test_cancel_after_last_publication_reports_durable_completion": 1,
+            "test_cancellation_between_items_preserves_first_output_and_resumes_only_pending": 1,
+            "test_changed_input_bytes_are_refused_before_new_output": 2,
+            "test_current_host_refusal_precedes_new_media_runtime_or_state": 2,
+            "test_current_run_pause_control_is_acknowledged_without_reusing_old_control": 1,
+            "test_export_carries_the_parent_selected_before_a_later_native_confirmation": 1,
+            "test_invalid_encoding_fields_are_rejected": 6,
+            "test_matching_result_after_directory_sync_failure_is_resynced_before_resume": 1,
+            "test_media_export_rejects_copy_time_hash_change_without_publishing": 1,
+            "test_media_original_copy_passes_exact_reviewed_hash_before_publication": 1,
+            "test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners": 1,
+            "test_metadata_presets_are_inert_typed_and_never_overwrite": 1,
+            "test_native_codec_rate_is_an_explicit_choice": 2,
+            "test_pending_family_cleanup_keeps_staging_and_resource_lease_alive": 1,
+            "test_playlist_and_video_without_audio_are_not_silent_audio_defaults": 1,
+            "test_readonly_output_verification_does_not_require_the_optional_runtime": 1,
+            "test_shared_item_deadline_includes_all_probe_and_decode_steps": 1,
+            "test_source_link_is_not_imported_as_an_independent_original": 1,
+            "test_verified_completed_media_replay_needs_no_new_authority_capacity_or_runtime": 1,
+            "test_verified_output_changed_before_receipt_publication_is_refused": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.audio.test_media_conversion": {
+            "test_actual_formats_decode_and_export_without_altering_original": 13,
+            "test_actual_video_extraction_uses_explicit_selected_audio_stream": 1,
+            "test_cancel_after_last_publication_reports_durable_completion": 1,
+            "test_cancellation_between_items_preserves_first_output_and_resumes_only_pending": 1,
+            "test_changed_input_bytes_are_refused_before_new_output": 2,
+            "test_current_host_refusal_precedes_new_media_runtime_or_state": 2,
+            "test_current_run_pause_control_is_acknowledged_without_reusing_old_control": 1,
+            "test_export_carries_the_parent_selected_before_a_later_native_confirmation": 1,
+            "test_invalid_encoding_fields_are_rejected": 6,
+            "test_matching_result_after_directory_sync_failure_is_resynced_before_resume": 1,
+            "test_media_export_rejects_copy_time_hash_change_without_publishing": 1,
+            "test_media_original_copy_passes_exact_reviewed_hash_before_publication": 1,
+            "test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners": 1,
+            "test_metadata_presets_are_inert_typed_and_never_overwrite": 1,
+            "test_native_codec_rate_is_an_explicit_choice": 2,
+            "test_pending_family_cleanup_keeps_staging_and_resource_lease_alive": 1,
+            "test_playlist_and_video_without_audio_are_not_silent_audio_defaults": 1,
+            "test_readonly_output_verification_does_not_require_the_optional_runtime": 1,
+            "test_shared_item_deadline_includes_all_probe_and_decode_steps": 1,
+            "test_source_link_is_not_imported_as_an_independent_original": 1,
+            "test_verified_completed_media_replay_needs_no_new_authority_capacity_or_runtime": 1,
+            "test_verified_output_changed_before_receipt_publication_is_refused": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/audio/test_media_conversion.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 42,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.audio.test_recording": {
+            "test_actual_cancel_discards_incomplete_capture": 1,
+            "test_actual_capture_backup_delete_original_root_restore_and_verify": 1,
+            "test_actual_capture_holds_shared_media_and_resource_admission_until_completion": 1,
+            "test_actual_graceful_stop_finalizes_short_pcm": 1,
+            "test_actual_pcm_publication_is_verified_and_reopenable": 1,
+            "test_actual_retake_retains_originals_and_uses_current_managed_sound_assets": 1,
+            "test_backup_checks_copied_recording_against_its_receipt_before_publication": 1,
+            "test_backup_preserves_unverified_original_without_decoding_it": 2,
+            "test_backup_rejects_unknown_recording_state_instead_of_omitting_it": 1,
+            "test_bad_pcm_and_changed_runtime_do_not_publish": 1,
+            "test_capture_admission_is_exclusive_and_released_after_failure": 1,
+            "test_capture_and_pending_cleanup_are_excluded_from_complete_backup": 1,
+            "test_capture_limits_are_validated_before_opening_any_device": 5,
+            "test_device_cannot_inject_another_stream_or_external_source": 4,
+            "test_device_inventory_excludes_video_and_preserves_unique_microphone_identity": 1,
+            "test_listing_rejects_malformed_audio_receipts_without_opening_saved_pcm": 5,
+            "test_new_capture_never_overwrites_an_existing_identity": 1,
+            "test_observer_failure_cannot_erase_valid_recording": 1,
+            "test_pcm_validation_cancellation_uses_the_shared_bounded_wave_reader": 1,
+            "test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_locks": 1,
+            "test_receipt_does_not_grant_external_path_authority": 1,
+            "test_receipt_write_failure_keeps_an_inert_original_in_backup": 1,
+            "test_recording_manifest_limits_fail_before_opening_payload_files": 3,
+            "test_recording_receipt_validation_is_pure_and_rejects_incomplete_limits": 1,
+            "test_retake_binding_cannot_be_changed_or_backed_up": 2,
+            "test_unknown_device_and_early_stop_do_not_launch_any_capture": 1,
+            "test_unverified_original_listing_is_read_only_and_never_probes_audio": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.audio.test_recording": {
+            "test_actual_cancel_discards_incomplete_capture": 1,
+            "test_actual_capture_backup_delete_original_root_restore_and_verify": 1,
+            "test_actual_capture_holds_shared_media_and_resource_admission_until_completion": 1,
+            "test_actual_graceful_stop_finalizes_short_pcm": 1,
+            "test_actual_pcm_publication_is_verified_and_reopenable": 1,
+            "test_actual_retake_retains_originals_and_uses_current_managed_sound_assets": 1,
+            "test_backup_checks_copied_recording_against_its_receipt_before_publication": 1,
+            "test_backup_preserves_unverified_original_without_decoding_it": 2,
+            "test_backup_rejects_unknown_recording_state_instead_of_omitting_it": 1,
+            "test_bad_pcm_and_changed_runtime_do_not_publish": 1,
+            "test_capture_admission_is_exclusive_and_released_after_failure": 1,
+            "test_capture_and_pending_cleanup_are_excluded_from_complete_backup": 1,
+            "test_capture_limits_are_validated_before_opening_any_device": 5,
+            "test_device_cannot_inject_another_stream_or_external_source": 4,
+            "test_device_inventory_excludes_video_and_preserves_unique_microphone_identity": 1,
+            "test_listing_rejects_malformed_audio_receipts_without_opening_saved_pcm": 5,
+            "test_new_capture_never_overwrites_an_existing_identity": 1,
+            "test_observer_failure_cannot_erase_valid_recording": 1,
+            "test_pcm_validation_cancellation_uses_the_shared_bounded_wave_reader": 1,
+            "test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_locks": 1,
+            "test_receipt_does_not_grant_external_path_authority": 1,
+            "test_receipt_write_failure_keeps_an_inert_original_in_backup": 1,
+            "test_recording_manifest_limits_fail_before_opening_payload_files": 3,
+            "test_recording_receipt_validation_is_pure_and_rejects_incomplete_limits": 1,
+            "test_retake_binding_cannot_be_changed_or_backed_up": 2,
+            "test_unknown_device_and_early_stop_do_not_launch_any_capture": 1,
+            "test_unverified_original_listing_is_read_only_and_never_probes_audio": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/audio/test_recording.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 17,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.audio.test_recording_controls": {
+            "test_actual_child_cannot_replace_part_after_held_pcm_hash": 2,
+            "test_actual_pause_retains_exact_quiescent_part_bytes_and_monotone_progress": 1,
+            "test_cancelled_paused_take_preserves_existing_original_bytes": 1,
+            "test_crash_segment_bytes_roundtrip_passively_and_unadmitted_segment_refuses_backup": 1,
+            "test_default_capture_never_opens_output_and_keeps_exact_current_receipt_variants": 1,
+            "test_initial_pause_timeout_never_opens_input_or_publishes_empty_audio": 1,
+            "test_input_and_output_pending_owners_both_hold_current_stage_and_admission": 1,
+            "test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner": 8,
+            "test_recording_studio_reference_cannot_reseal_a_different_part_hash": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.audio.test_recording_controls": {
+            "test_actual_child_cannot_replace_part_after_held_pcm_hash": 2,
+            "test_actual_pause_retains_exact_quiescent_part_bytes_and_monotone_progress": 1,
+            "test_cancelled_paused_take_preserves_existing_original_bytes": 1,
+            "test_crash_segment_bytes_roundtrip_passively_and_unadmitted_segment_refuses_backup": 1,
+            "test_default_capture_never_opens_output_and_keeps_exact_current_receipt_variants": 1,
+            "test_initial_pause_timeout_never_opens_input_or_publishes_empty_audio": 1,
+            "test_input_and_output_pending_owners_both_hold_current_stage_and_admission": 1,
+            "test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner": 8,
+            "test_recording_studio_reference_cannot_reseal_a_different_part_hash": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/audio/test_recording_controls.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 8,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.e2e.test_search_pages_cli": {
+            "test_cli_continuation_refuses_changed_query_without_partial_json": 1,
+            "test_cli_empty_window_is_continuable_and_never_false_completion": 1,
+            "test_cli_pages_all_twenty_five_explicitly_selected_libraries": 1,
+            "test_isolated_cli_reopens_and_reaches_every_retained_source_segment": 1,
+            "test_paging_flags_without_search_create_no_library": 4
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.e2e.test_search_pages_cli": {
+            "test_cli_continuation_refuses_changed_query_without_partial_json": 1,
+            "test_cli_empty_window_is_continuable_and_never_false_completion": 1,
+            "test_cli_pages_all_twenty_five_explicitly_selected_libraries": 1,
+            "test_isolated_cli_reopens_and_reaches_every_retained_source_segment": 1,
+            "test_paging_flags_without_search_create_no_library": 4
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/e2e/test_search_pages_cli.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 25,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.e2e.test_source_file": {
+            "test_archived_bound_topic_is_rechecked_before_native_launch": 1,
+            "test_authority_is_rechecked_between_preparation_and_launch": 3,
+            "test_cancel_after_copy_verification_removes_only_the_new_copy": 1,
+            "test_cancel_before_preparation_creates_no_viewing_copy": 1,
+            "test_cancellation_is_rechecked_at_the_native_launch_boundary": 1,
+            "test_changed_view_copy_is_rejected_at_native_launch": 3,
+            "test_docx_copy_retains_format_and_is_not_citation_approval": 1,
+            "test_exact_retained_original_is_opened_as_a_separate_private_copy": 1,
+            "test_foreign_scope_or_stale_selection_rejected_before_reading_assets": 1,
+            "test_invalid_retained_source_is_never_launched": 6,
+            "test_launcher_failure_is_readable_and_keeps_source_unchanged": 1,
+            "test_metadata_change_preserves_selected_historical_source": 1,
+            "test_pdf_preview_can_open_original_without_granting_review": 1,
+            "test_view_directory_symlink_is_rejected": 1,
+            "test_viewer_edits_never_change_the_original_and_are_not_overwritten": 2
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.e2e.test_source_file": {
+            "test_archived_bound_topic_is_rechecked_before_native_launch": 1,
+            "test_authority_is_rechecked_between_preparation_and_launch": 3,
+            "test_cancel_after_copy_verification_removes_only_the_new_copy": 1,
+            "test_cancel_before_preparation_creates_no_viewing_copy": 1,
+            "test_cancellation_is_rechecked_at_the_native_launch_boundary": 1,
+            "test_changed_view_copy_is_rejected_at_native_launch": 3,
+            "test_docx_copy_retains_format_and_is_not_citation_approval": 1,
+            "test_exact_retained_original_is_opened_as_a_separate_private_copy": 1,
+            "test_foreign_scope_or_stale_selection_rejected_before_reading_assets": 1,
+            "test_invalid_retained_source_is_never_launched": 6,
+            "test_launcher_failure_is_readable_and_keeps_source_unchanged": 1,
+            "test_metadata_change_preserves_selected_historical_source": 1,
+            "test_pdf_preview_can_open_original_without_granting_review": 1,
+            "test_view_directory_symlink_is_rejected": 1,
+            "test_viewer_edits_never_change_the_original_and_are_not_overwritten": 2
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/e2e/test_source_file.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 7,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.e2e.test_streamed_source_import": {
+            "test_actual_over_64_mib_source_imports_without_the_legacy_byte_api": 1,
+            "test_explicit_streamed_import_uses_real_worker_receipt_and_independent_quote": 1,
+            "test_pdf_and_streamed_request_allowances_remain_separate": 1,
+            "test_profile_is_frozen_in_the_supervising_attempt": 1,
+            "test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted": 1,
+            "test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text": 1,
+            "test_whole_original_proof_is_rechecked_after_same_size_late_change": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.e2e.test_streamed_source_import": {
+            "test_actual_over_64_mib_source_imports_without_the_legacy_byte_api": 1,
+            "test_explicit_streamed_import_uses_real_worker_receipt_and_independent_quote": 1,
+            "test_pdf_and_streamed_request_allowances_remain_separate": 1,
+            "test_profile_is_frozen_in_the_supervising_attempt": 1,
+            "test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted": 1,
+            "test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text": 1,
+            "test_whole_original_proof_is_rechecked_after_same_size_late_change": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/e2e/test_streamed_source_import.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 18,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.ingest.test_scan_pagination": {
+            "test_actual_5003_files_all_reachable_beyond_old_global_limit": 1,
+            "test_actual_directory_larger_than_twenty_thousand_entries_is_not_dropped": 1,
+            "test_cancelled_page_does_not_consume_saved_continuation": 1,
+            "test_continuation_requires_same_explicit_roots_and_recursion": 1,
+            "test_cursor_pure_validation_never_reads_archived_paths": 1,
+            "test_duplicate_scope_uses_caller_lookup_and_page_local_bytes": 1,
+            "test_expired_page_after_real_snapshot_keeps_exact_continuation_retryable": 1,
+            "test_hardlinks_and_reparse_policy_still_fail_closed": 1,
+            "test_nested_and_overlapping_explicit_roots_are_not_repeated": 1,
+            "test_no_recursive_scan_reports_subfolder_without_opening_it": 1,
+            "test_page_guards_remain_explicit_and_before_file_reads": 6,
+            "test_rejected_basename_remains_an_inert_cursor_position": 1,
+            "test_replaced_directory_refuses_old_position_without_opening_new_files": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.ingest.test_scan_pagination": {
+            "test_actual_5003_files_all_reachable_beyond_old_global_limit": 1,
+            "test_actual_directory_larger_than_twenty_thousand_entries_is_not_dropped": 1,
+            "test_cancelled_page_does_not_consume_saved_continuation": 1,
+            "test_continuation_requires_same_explicit_roots_and_recursion": 1,
+            "test_cursor_pure_validation_never_reads_archived_paths": 1,
+            "test_duplicate_scope_uses_caller_lookup_and_page_local_bytes": 1,
+            "test_expired_page_after_real_snapshot_keeps_exact_continuation_retryable": 1,
+            "test_hardlinks_and_reparse_policy_still_fail_closed": 1,
+            "test_nested_and_overlapping_explicit_roots_are_not_repeated": 1,
+            "test_no_recursive_scan_reports_subfolder_without_opening_it": 1,
+            "test_page_guards_remain_explicit_and_before_file_reads": 6,
+            "test_rejected_basename_remains_an_inert_cursor_position": 1,
+            "test_replaced_directory_refuses_old_position_without_opening_new_files": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/ingest/test_scan_pagination.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 68,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.operations.test_resources": {
+            "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+            "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+            "test_actual_process_contention_has_no_overlapping_admission": 1,
+            "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+            "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+            "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+            "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+            "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+            "test_exclusive_configured_gpus_and_device_ids": 1,
+            "test_failed_publication_releases_native_lock": 1,
+            "test_lock_leaf_disappears_during_local_asset_check": 2,
+            "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+            "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+            "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+            "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+            "test_owned_lock_still_refuses_a_disappeared_path": 1,
+            "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+            "test_policy_persistence_cannot_invalidate_live_work": 1,
+            "test_real_free_disk_and_same_volume_commitments": 1,
+            "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+            "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+            "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+            "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+            "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+            "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+            "test_request_above_policy_never_waits_or_starts": 1,
+            "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+            "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+            "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+            "test_unheld_lock_inspection_errors_never_become_absence": 4,
+            "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+            "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+            "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+            "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1,
+            "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.operations.test_resources": {
+            "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+            "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+            "test_actual_process_contention_has_no_overlapping_admission": 1,
+            "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+            "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+            "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+            "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+            "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+            "test_exclusive_configured_gpus_and_device_ids": 1,
+            "test_failed_publication_releases_native_lock": 1,
+            "test_lock_leaf_disappears_during_local_asset_check": 2,
+            "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+            "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+            "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+            "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+            "test_owned_lock_still_refuses_a_disappeared_path": 1,
+            "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+            "test_policy_persistence_cannot_invalidate_live_work": 1,
+            "test_real_free_disk_and_same_volume_commitments": 1,
+            "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+            "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+            "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+            "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+            "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+            "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+            "test_request_above_policy_never_waits_or_starts": 1,
+            "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+            "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+            "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+            "test_unheld_lock_inspection_errors_never_become_absence": 4,
+            "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+            "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+            "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+            "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1,
+            "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/operations/test_resources.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 19,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.packaging.test_native_launcher": {
+            "test_actual_mutation_during_capture_is_rejected": 1,
+            "test_announced_launcher_requires_complete_manifest_and_python": 1,
+            "test_bundle_seals_both_exact_files_and_rejects_tampering": 1,
+            "test_changed_executable_is_not_certified_by_old_evidence": 1,
+            "test_different_current_source_is_rejected": 1,
+            "test_directory_instead_of_native_executable_is_rejected": 1,
+            "test_duplicate_json_fields_are_rejected": 1,
+            "test_exact_executable_and_evidence_snapshots_are_returned": 1,
+            "test_existing_installation_is_preserved": 1,
+            "test_input_replacement_after_capture_cannot_change_sealed_bytes": 1,
+            "test_invalid_native_launcher_flag_is_rejected": 1,
+            "test_invalid_toolchain_claims_are_rejected": 1,
+            "test_launcher_and_evidence_must_be_supplied_together": 1,
+            "test_missing_or_unknown_source_fields_are_rejected": 1,
+            "test_native_launcher_requires_bundled_python": 1,
+            "test_other_executable_name_is_rejected": 1,
+            "test_oversized_executable_and_report_are_rejected": 1,
+            "test_unannounced_native_files_are_rejected": 1,
+            "test_wrong_pe_subsystem_is_rejected": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.packaging.test_native_launcher.NativeLauncherAdmissionTests": {
+            "test_actual_mutation_during_capture_is_rejected": 1,
+            "test_changed_executable_is_not_certified_by_old_evidence": 1,
+            "test_different_current_source_is_rejected": 1,
+            "test_directory_instead_of_native_executable_is_rejected": 1,
+            "test_duplicate_json_fields_are_rejected": 1,
+            "test_exact_executable_and_evidence_snapshots_are_returned": 1,
+            "test_invalid_toolchain_claims_are_rejected": 1,
+            "test_missing_or_unknown_source_fields_are_rejected": 1,
+            "test_other_executable_name_is_rejected": 1,
+            "test_oversized_executable_and_report_are_rejected": 1,
+            "test_wrong_pe_subsystem_is_rejected": 1
+          },
+          "tests.packaging.test_native_launcher.NativeLauncherBundleTests": {
+            "test_announced_launcher_requires_complete_manifest_and_python": 1,
+            "test_bundle_seals_both_exact_files_and_rejects_tampering": 1,
+            "test_existing_installation_is_preserved": 1,
+            "test_input_replacement_after_capture_cannot_change_sealed_bytes": 1,
+            "test_invalid_native_launcher_flag_is_rejected": 1,
+            "test_launcher_and_evidence_must_be_supplied_together": 1,
+            "test_native_launcher_requires_bundled_python": 1,
+            "test_unannounced_native_files_are_rejected": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/packaging/test_native_launcher.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 20,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.search.test_source_pagination": {
+            "test_cancelled_page_preserves_previous_selection_and_cursor_retry": 1,
+            "test_catalog_only_edition_is_allowed_without_an_active_source_revision": 1,
+            "test_changed_original_is_a_hard_integrity_error": 1,
+            "test_character_budget_does_not_load_next_oversized_source": 1,
+            "test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions": 5,
+            "test_empty_candidate_windows_are_not_reported_as_exhaustion": 6,
+            "test_mismatched_active_asset_is_not_silently_filtered_from_complete_search": 1,
+            "test_one_source_more_than_one_hundred_matches_and_reopen": 1,
+            "test_presentation_deduplicates_adjacent_page_boundary": 1,
+            "test_real_601_edition_catalog_all_results_reachable_and_exact": 1,
+            "test_strict_cursor_shape_and_current_authorization": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.search.test_source_pagination": {
+            "test_cancelled_page_preserves_previous_selection_and_cursor_retry": 1,
+            "test_catalog_only_edition_is_allowed_without_an_active_source_revision": 1,
+            "test_changed_original_is_a_hard_integrity_error": 1,
+            "test_character_budget_does_not_load_next_oversized_source": 1,
+            "test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions": 5,
+            "test_empty_candidate_windows_are_not_reported_as_exhaustion": 6,
+            "test_mismatched_active_asset_is_not_silently_filtered_from_complete_search": 1,
+            "test_one_source_more_than_one_hundred_matches_and_reopen": 1,
+            "test_presentation_deduplicates_adjacent_page_boundary": 1,
+            "test_real_601_edition_catalog_all_results_reachable_and_exact": 1,
+            "test_strict_cursor_shape_and_current_authorization": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/search/test_source_pagination.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 11,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.spelling.test_component": {
+            "test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload": 1,
+            "test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract": 4,
+            "test_optional_builder_refuses_wrong_input_before_creating_output": 1,
+            "test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs": 1,
+            "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended": 2,
+            "test_repack_refuses_unreviewed_input_without_creating_an_output": 1,
+            "test_source_lock_and_runtime_manifest_pin_the_same_derived_component": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.spelling.test_component": {
+            "test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload": 1,
+            "test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract": 4,
+            "test_optional_builder_refuses_wrong_input_before_creating_output": 1,
+            "test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs": 1,
+            "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended": 2,
+            "test_repack_refuses_unreviewed_input_without_creating_an_output": 1,
+            "test_source_lock_and_runtime_manifest_pin_the_same_derived_component": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/spelling/test_component.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 37,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.storage.test_canonical_common_backup": {
+            "test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent": 1,
+            "test_canonical_progress_mapping_preserves_choices_without_admitting_voice": 4,
+            "test_common_manifest_cannot_mix_authorities_or_hide_foreign_names": 7,
+            "test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database": 2,
+            "test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes": 2,
+            "test_declared_foreign_bytes_are_still_hash_checked": 2,
+            "test_distinct_canonical_progress_schema_is_exact_and_bounded": 11,
+            "test_empty_common_v4_inventory_is_a_valid_checked_snapshot": 1,
+            "test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state": 4,
+            "test_restore_budget_counts_both_live_readers_and_exact_original_archive": 2,
+            "test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.storage.test_canonical_common_backup": {
+            "test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent": 1,
+            "test_canonical_progress_mapping_preserves_choices_without_admitting_voice": 4,
+            "test_common_manifest_cannot_mix_authorities_or_hide_foreign_names": 7,
+            "test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database": 2,
+            "test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes": 2,
+            "test_declared_foreign_bytes_are_still_hash_checked": 2,
+            "test_distinct_canonical_progress_schema_is_exact_and_bounded": 11,
+            "test_empty_common_v4_inventory_is_a_valid_checked_snapshot": 1,
+            "test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state": 4,
+            "test_restore_budget_counts_both_live_readers_and_exact_original_archive": 2,
+            "test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/storage/test_canonical_common_backup.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 13,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.storage.test_recording_backup": {
+            "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+            "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+            "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1,
+            "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+            "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+            "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+            "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+            "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+            "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+            "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.storage.test_recording_backup": {
+            "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+            "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+            "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1,
+            "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+            "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+            "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+            "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+            "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+            "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+            "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/storage/test_recording_backup.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 21,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.test_transcription_job_binding": {
+            "test_cancelled_or_timed_out_worker_keeps_log_until_owned_shutdown": 2,
+            "test_changed_definition_pin_refuses_before_execution_archival_or_launch": 1,
+            "test_definition_pin_rejects_invalid_hash_before_reading_job": 4,
+            "test_exact_definition_pin_uses_current_bootstrap_and_accepts_real_protocol": 1,
+            "test_export_rechecks_copied_bytes_against_accepted_receipt_before_publication": 1,
+            "test_final_diagnostic_bound_catches_real_child_bytes_written_after_last_poll_check": 2,
+            "test_owned_family_is_settled_before_completion_and_regular_log_close": 1,
+            "test_preallocated_job_identity_is_validated_before_runtime_review": 6,
+            "test_preallocated_prepare_never_adopts_or_overwrites_existing_job": 2,
+            "test_preallocated_prepare_retains_exact_identity_and_existing_random_default": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.test_transcription_job_binding": {
+            "test_cancelled_or_timed_out_worker_keeps_log_until_owned_shutdown": 2,
+            "test_changed_definition_pin_refuses_before_execution_archival_or_launch": 1,
+            "test_definition_pin_rejects_invalid_hash_before_reading_job": 4,
+            "test_exact_definition_pin_uses_current_bootstrap_and_accepts_real_protocol": 1,
+            "test_export_rechecks_copied_bytes_against_accepted_receipt_before_publication": 1,
+            "test_final_diagnostic_bound_catches_real_child_bytes_written_after_last_poll_check": 2,
+            "test_owned_family_is_settled_before_completion_and_regular_log_close": 1,
+            "test_preallocated_job_identity_is_validated_before_runtime_review": 6,
+            "test_preallocated_prepare_never_adopts_or_overwrites_existing_job": 2,
+            "test_preallocated_prepare_retains_exact_identity_and_existing_random_default": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/test_transcription_job_binding.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      },
+      {
+        "case_count": 19,
+        "collection_exit": 0,
+        "collection_failures": [],
+        "functions": {
+          "tests.ui.test_media_conversion": {
+            "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+            "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+            "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+            "test_folder_selection_refuses_hardlinked_original": 1,
+            "test_installer_registers_one_shared_command_with_no_default_collision": 2,
+            "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+            "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+            "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+            "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+            "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+            "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+            "test_pause_and_stop_target_only_current_running_media_job": 1,
+            "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+            "test_readonly_output_verification_never_requires_runtime_selection": 1,
+            "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+            "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+            "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1
+          }
+        },
+        "process_exit": 0,
+        "qualified_functions": {
+          "tests.ui.test_media_conversion": {
+            "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+            "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+            "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+            "test_folder_selection_refuses_hardlinked_original": 1,
+            "test_installer_registers_one_shared_command_with_no_default_collision": 2,
+            "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+            "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+            "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+            "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+            "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+            "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+            "test_pause_and_stop_target_only_current_running_media_job": 1,
+            "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+            "test_readonly_output_verification_never_requires_runtime_selection": 1,
+            "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+            "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+            "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1
+          }
+        },
+        "required": true,
+        "schema": "carr.integration-collection/1",
+        "selector": "tests/ui/test_media_conversion.py",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:05:41Z",
+      "completed_at": "2026-11-28T17:05:42Z"
+    },
+    {
+      "number": 2,
+      "name": "Enable complete reviewed Git history on the Windows runner",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:05:42Z",
+      "completed_at": "2026-11-28T17:05:43Z"
+    },
+    {
+      "number": 3,
+      "name": "Check out the exact event commit",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:05:43Z",
+      "completed_at": "2026-11-28T17:05:54Z"
+    },
+    {
+      "number": 4,
+      "name": "Check out the reviewed maintenance generation A",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:05:54Z",
+      "completed_at": "2026-11-28T17:06:03Z"
+    },
+    {
+      "number": 5,
+      "name": "Check out the unchanged original generation O",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:03Z",
+      "completed_at": "2026-11-28T17:06:12Z"
+    },
+    {
+      "number": 6,
+      "name": "Set up native x64 CPython",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:12Z",
+      "completed_at": "2026-11-28T17:06:12Z"
+    },
+    {
+      "number": 7,
+      "name": "Compile the exact source and regression entrypoints",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:12Z",
+      "completed_at": "2026-11-28T17:06:20Z"
+    },
+    {
+      "number": 8,
+      "name": "Install the actual desktop package in a fresh environment",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:20Z",
+      "completed_at": "2026-11-28T17:06:50Z"
+    },
+    {
+      "number": 9,
+      "name": "Prepare the separate exact code-only spelling component",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:50Z",
+      "completed_at": "2026-11-28T17:06:52Z"
+    },
+    {
+      "number": 10,
+      "name": "Bind the complete selected source and installed desktop payload",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:52Z",
+      "completed_at": "2026-11-28T17:06:55Z"
+    },
+    {
+      "number": 11,
+      "name": "Check the installed application through its self-test entrypoint",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:55Z",
+      "completed_at": "2026-11-28T17:06:57Z"
+    },
+    {
+      "number": 12,
+      "name": "Check the installed offline OCR catalogue and console entrypoint",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:57Z",
+      "completed_at": "2026-11-28T17:06:57Z"
+    },
+    {
+      "number": 13,
+      "name": "Exercise native academic references and reading controls",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:06:57Z",
+      "completed_at": "2026-11-28T17:07:00Z"
+    },
+    {
+      "number": 14,
+      "name": "Exercise native advanced query builder and source search",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:07:00Z",
+      "completed_at": "2026-11-28T17:07:04Z"
+    },
+    {
+      "number": 15,
+      "name": "Retain explicit core-only fallback and offline startup coverage",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:07:04Z",
+      "completed_at": "2026-11-28T17:07:06Z"
+    },
+    {
+      "number": 16,
+      "name": "Match production dependencies before required source suites",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:07:06Z",
+      "completed_at": "2026-11-28T17:07:19Z"
+    },
+    {
+      "number": 17,
+      "name": "Collect the exact repaired source test identities",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:07:19Z",
+      "completed_at": "2026-11-28T17:07:23Z"
+    },
+    {
+      "number": 18,
+      "name": "Prove fixed PowerShell native classification before bundle work",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:07:23Z",
+      "completed_at": "2026-11-28T17:08:29Z"
+    },
+    {
+      "number": 19,
+      "name": "Prepare the verified OCR engine before its required source regression",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:08:29Z",
+      "completed_at": "2026-11-28T17:10:29Z"
+    },
+    {
+      "number": 20,
+      "name": "Exercise actual managed OCR with Unicode Windows paths",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:10:29Z",
+      "completed_at": "2026-11-28T17:10:54Z"
+    },
+    {
+      "number": 21,
+      "name": "Require Windows OCR script models and reviewed publication boundaries early",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:10:54Z",
+      "completed_at": "2026-11-28T17:12:06Z"
+    },
+    {
+      "number": 22,
+      "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:12:06Z",
+      "completed_at": "2026-11-28T17:12:24Z"
+    },
+    {
+      "number": 23,
+      "name": "Exercise only the explicit synthetic local-planning HTTP fixture",
+      "conclusion": "success",
+      "started_at": "2026-11-28T17:12:24Z",
+      "completed_at": "2026-11-28T17:12:35Z"
+    },
+    {
+      "number": 24,
+      "name": "Run required integrated source workflows",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T17:12:35Z",
+      "completed_at": "2026-11-28T18:17:29Z"
+    },
+    {
+      "number": 25,
+      "name": "Require exact protected source regression inventory",
+      "conclusion": "skipped",
+      "started_at": "2026-11-28T18:17:29Z",
+      "completed_at": "2026-11-28T18:17:29Z"
+    },
+    {
+      "number": 26,
+      "name": "Require unchanged complete source and installed package after source execution",
+      "conclusion": "skipped",
+      "started_at": "2026-11-28T18:17:29Z",
+      "completed_at": "2026-11-28T18:17:29Z"
+    },
+    {
+      "number": 27,
+      "name": "Preserve exact source runtime evidence",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:17:29Z",
+      "completed_at": "2026-11-28T18:17:31Z"
+    },
+    {
+      "number": 51,
+      "name": "Post Set up native x64 CPython",
+      "conclusion": "skipped",
+      "started_at": "2026-11-28T18:17:31Z",
+      "completed_at": "2026-11-28T18:17:31Z"
+    },
+    {
+      "number": 52,
+      "name": "Post Check out the unchanged original generation O",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:17:31Z",
+      "completed_at": "2026-11-28T18:17:32Z"
+    },
+    {
+      "number": 53,
+      "name": "Post Check out the reviewed maintenance generation A",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:17:32Z",
+      "completed_at": "2026-11-28T18:17:34Z"
+    },
+    {
+      "number": 54,
+      "name": "Post Check out the exact event commit",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:17:34Z",
+      "completed_at": "2026-11-28T18:17:36Z"
+    },
+    {
+      "number": 55,
+      "name": "Complete job",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:17:36Z",
+      "completed_at": "2026-11-28T18:17:36Z"
+    }
+  ],
+  "suite_verdicts": [
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_audio_runtime.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_player.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_playback_controls.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_audio_boundaries.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/audio/test_playback.py",
+      "passed": 40,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/audio/test_audio_signal_measurements.py",
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_narration_plan.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_windows_fsync.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_provider_transport_contract.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_audio_publication.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_extended_effects.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_managed_projects.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_ffmpeg.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_music.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_production.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_project_backup.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_narration_text.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_studio.py",
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_api_connections.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_provider_gateway.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_provider_transport_boundaries.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_audio_cli.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_audio_bundle.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_offline_runtime_policy.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_install_bytecode.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_offline_startup.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "bootstrap/semantic_compat/test_probe.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_application.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_result_presentation.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_model_manifest.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_batch_scan.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_import_center.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_epub_import.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_document_formats_text.py",
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_document_formats_xml.py",
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_batches.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_epub_ordered.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_ebook_reader.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ebook_reader.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_epub_navigation.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_ebook_contents.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_extended_document_workflows.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_epub_reading_desk.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_epub_library.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ebook_dialog.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_research_workflows.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_catalog_insights_workflow.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_retained_source_search_integrity.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_advanced_research_search.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_current_topic_scope.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_notebook_research_workflow.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_nested_search_clock_budget.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_application_atomic_gate.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_search_operation_budget.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_application_atomic_docx_gate.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_semantic_fallback_status.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_semantic_cache.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_worker_isolated_launch.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_semantic_cache_boundary.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_export_destination.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_academic_document_export.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_source_file.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_clipping_visibility.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_data_directory_containment.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_model_catalog.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_library_backup.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_boundary.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_library_backup_reading_state.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_crash_backup.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_metadata_backup_roundtrip.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_context.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_topic_tree.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_recovery_and_verify.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_academic_migration.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_schema_identity.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/research/test_csl_author_boundaries.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_csl.py",
+      "passed": 79,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_custom_csl.py",
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_documents.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/assistant",
+      "passed": 845,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_custom_workbench.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_academic_workflow.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_finish_label_integrity.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_printed_label_integrity.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_catalog_panel_acceptance.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_bibliography.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_catalog_reports.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_catalog_tools.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/acquisition/test_providers.py",
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/acquisition/test_acquisition_security.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/research/test_academic_library.py",
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/acquisition/test_acquisition_cli.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_native_acquisition.py",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/acquisition/test_acquisition_workflow.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_catalog_tools_dialog.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_insights_budget.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_v2_recovery.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_catalog_composition.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_saved_topic_query.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_evidence_export.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_file_export.py",
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/research/test_review_matrix.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_academic_documents.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_bibliographic_locators.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_binary_file_export.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_literature_matrix.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_topic_search_runtime.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/research/test_notebook_search.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_outline_export.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_ris_apply.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_quality.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_topic_literature_matrix.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_literature_matrix.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_bibliography_import.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_catalog_quality.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_academic_tools.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_reading_state.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_literal_long_source.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_thematic_work_diversity.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_literal_v2_composition.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_advanced_search.py",
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_desktop_query_jobs.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_scope_labels.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_desktop_handlers.py",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_reading_desk.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_research_actions.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_notebook_search_actions.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reading_desk_actions.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_desktop_result_modes.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/probe_advanced_query_builder.py",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_academic_export_handler.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reader_keymap_context.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_command_registry.py",
+      "passed": 110,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_keyboard_manager.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_keyboard_preferences.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_evidence_drafts.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/probe_workspace_shell.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_evidence_draft_recovery.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_academic_library_dialog.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/accessibility/test_pr71_catalog_scope_ux.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_source_open_handler.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_reference_exchange.py",
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/research/test_outline_export.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_academic_workflows.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_academic_actions.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_research_search_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/probe_catalog_insights_actions.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_query_manager.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_query_manager_actions.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_federated_independent.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_federated.py",
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_federated_epub.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_saved_query_v4_upgrade.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_research_workflow_roundtrip.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_bibliography_workbench.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_authorized_action.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_pdf_mapping_contradiction.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_research_schema.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_finish_pdf_authority.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_federated_search.py",
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_ci_check.py",
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_finish_workspace_integrity.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_docx_hidden_styles.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_application_metadata_integrity.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_windows_bundle.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_native_checks.py",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_native_launcher.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_txt_replay_registration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_literal_unicode_memory.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_federated_labels.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_search_deadline.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_narration.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_narration_editor.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_save_all.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_save_all_current_drafts.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_shared_progress.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_operation_progress.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_progress.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_productivity.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_source_wheel.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_source_binding_review.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_v3_compatibility.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_languages.py",
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_model_cli.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_model_store.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_terminal_replay_registration.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_runtime_identity.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_managed_ocr.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ocr_language_dialog.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ocr_options.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ocr_selection.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_ocr_model_manager.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_import_metadata_shape.py",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_delivery_archive.py",
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_audio_backup.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_runtime.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_reading_state.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_csl_contexts.py",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_citation_styles_jobs.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_content_revalidation.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_export_publication_boundary.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_export_no_clobber.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_unified_audio.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_complete_pending_backup.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_pending_backup_ocr.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/language_qualification",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_delivery_contract.py",
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_google_translation_gateway.py",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/audio/test_windows_process.py",
+      "passed": 13,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_pending_integration.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_backup_receipt.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_pack_path_binding.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_export_destination_approval.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_supplied_asr_preparer.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/catalog/test_ris_apply_v4.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_conversion.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_ocr_packs.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_conversion_ui.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/transcription/test_supplied_worker_bridge.py",
+      "passed": 82,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_worker_publication_boundary.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/transcription/test_pr99_host.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_regeneration.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_transcription_receipt.py",
+      "passed": 112,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_transcription_service.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/transcription/test_v5_worker_profile.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_transcription_v43_dialog.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_transcription_backup.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_progress_view.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/transcription/test_profile_cli.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_state_json_reader.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_publication_config_compatibility.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_canonical_publication_binding.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_supplied_transcription_backup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_operations_cli.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_facade.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_heavy_admission.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_policy.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_state.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_transcription_admission.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_legacy_reading_import.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_resources.py",
+      "passed": 68,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_scoped_pronunciation.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_engine_settings.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_operations_dialog.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_pronunciation_preview.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reading_import.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_reading_backup.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording_process.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording_monitor.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_portable_policy_location.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_recording_dialog.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_google_translation_v3.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_translation_advanced.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_standard_installer.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_local_audio_setup.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_standard_library_qualification.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_anchor_locking.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_canonical_boundary.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_controller.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_entitlements.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_idle_renewal.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_independent_review_boundaries.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_publication_integrity.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_refresh.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_update_polling.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_updates.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_current_host_adoption.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_installation.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_worker_publication.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_word_profile.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_installation_lease.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_integrated_profile.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_component_notices.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_about_dialog.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_word_citations_dialog.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording_pause.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_domain_admission.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_audio_admission.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/search/test_search_pagination.py",
+      "passed": 71,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_search_paging.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_search_continuation.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_state_portability.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_capacity_query_shapes.py",
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_scan_continuation.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_streaming_pdf.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_scan_continuation.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/e2e/test_large_pdf_original.py",
+      "passed": 4,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_large_pdf_scan_continuation.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_standard_system_helper.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_production_integrity.py",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_export_change_time.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_live_speech.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_live_reading.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_live_reading_backup.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_live_reading_admission.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_selected_adapters.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_office_selection.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_worker_owned_family.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_streamed_text_attestation.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_streamed_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_standard_update.py",
+      "passed": 94,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_streamed_ingest.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_streamed_text.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_streamed_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_pdf_review_cancellation.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_streamed_source_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_input_asset_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_clips.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_clip_render.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_effect_editing.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_master_effects.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_canonical_project_import.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_streamed_source_backup.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_publication_acceptance.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_publication_fsync.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_effect_editing.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_publication.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_legacy_studio_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_native_probe_policy.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_cleanup_wait.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_publication.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_incremental_snapshots.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_incremental_cli.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_live_playback.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/ui/test_live_playback_controls.py",
+      "passed": 7,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_live_playback_ffmpeg.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_reading_preparation.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_narration_preparation.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_preparation_backup.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_batch_models.py",
+      "passed": 64,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_incremental_backup.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_audio_batch_backup.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/citations/test_word_com.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_audio_batch_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_batches.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_audio_batch_admission.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_assistant_interactive.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/operations/test_audio_batch_facade.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_translation_scopes.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_media_overlay.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_publication_state.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_playback_processing.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_media_overlay.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_recorded_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_pacing.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reader_appearance.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_appearance.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_paced_reading.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_paced_reader_hooks.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_export_reconciliation.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_request_cleanup.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_interactive_tools.py",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_interactive_service.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_derived_tools.py",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_translation_advanced.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_translation.py",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_audio_batches.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_transcription_compatibility.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/transcription/test_legacy_history_cli.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_legacy_transcription_recovery.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_transcription_recovery.py",
+      "passed": 156,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_clip_input_ownership.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_translation_scopes.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_clip_consolidation.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_retained_playlist.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_legacy_adapters.py",
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_playlist_player_boundary.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_playlist_session.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_playback_queue_backup.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_playback_queue.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_book_duration_cli.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_book_duration.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_publish_new_digest.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_canonical_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_checkpoint_publication.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_dialog_lifecycle.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_local_assistant.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_local_llm.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_planning_handlers.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_planning_runtime.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_production_bridge.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_state_validation.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_workflow_templates.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_workflow_template_handlers.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_workflow_template_binding.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_workflow_template_cli.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_files_cancellation.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_import_publication_point.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_operations_policy.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_provider_credential_echo.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_provider_profile_import.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_provider_recovery.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_audio_cli_resources.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_progress_compatibility.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_native_checks_manifest.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/audio/test_native_sapi.py",
+      "passed": 52,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_speech_punctuation.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_book_duration_backup.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_speech_punctuation.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_speech_punctuation_backup.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_topic_crash_recovery.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_topic_state.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_legacy_reader_session.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_reader_session_backup.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_legacy_reader_session.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_progress_concurrency.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/assistant/test_topic_tools.py",
+      "passed": 53,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_progress_registered_voices.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_historical_asr_cache_policy.py",
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_local_voice_helper.py",
+      "passed": 77,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_atomic_state_publication.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_ffmpeg_process_boundaries.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_save_actions_routes.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_progress_numeric_limits.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_audio_studio_keyboard.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_office_workspace.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_model_pack_manifest_identity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_explicit_text_encoding.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_transcription_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_transcription_tools.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_assistant_transcription.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_chm_html_recovery.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_completed_speech_checkpoint.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_canonical_process_signal.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_audio_acquisition.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_local_audio_download.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_pending_completion_binding.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_canonical_presentation.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_transcription_recovery.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_sapi_host_admission.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_keyboard_registration_compatibility.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_music_controls.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_office_stage_races.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_canonical_worker_backup.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_email_metadata.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_canonical_export_import_choices.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_import_replay_identity.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/extract/test_odf_print_layout.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_generated_backup_authority.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_dordiai_discovery.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_standard_health.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_studio_controls.py",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_studio_controls.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_dordiai_preservation.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_execution_deadline.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_scheduling_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_scheduling_handlers.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_scheduling.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_translation_structure.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_typed_local_tools.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_transcription_preallocation.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_book_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_book_duration_cli.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_book_plans.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_capture_ownership.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_job_integrity.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_managed_playback_queue.py",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_book_batch.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_measured_book_audio.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_model_inventory.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_native_process_compatibility.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/audio/test_owned_audio_processes.py",
+      "passed": 27,
+      "failed": 6,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_playback_configuration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_playback_devices.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_media_conversion.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_book_duration.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording_compatibility.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "passed": 8,
+      "failed": 3,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/conversion/test_calibre_selection.py",
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_canonical_core_integration.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_recording_controls.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/audio/test_publication_cleanup.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_large_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_search_pages_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/ingest/test_source_profile_compatibility.py",
+      "passed": 24,
+      "failed": 3,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_worker_process_ownership.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/language_qualification/test_catalog.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/language_qualification/test_ui.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_app_slot_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "passed": 3,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_local_audio_setup_source_lock.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_managed_launch_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_managed_update_native_policy.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/packaging/test_native_launcher_bundle.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_book_source.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_speech_normalization.py",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/e2e/test_import_scan_pages.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ingest/test_scan_pagination.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/reader/test_streamed_source_view.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_federated_pagination.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_managed_registration.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_windows_vault.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/spelling/test_component.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/spelling/test_handlers.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/spelling/test_reader_hook.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/spelling/test_session.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/spelling/test_spellcheck.py",
+      "passed": 36,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/security/test_managed_installation.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/search/test_source_pagination.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_book_audio_backup.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_incremental_backup_cli.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/storage/test_canonical_common_backup.py",
+      "passed": 35,
+      "failed": 2,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_legacy_ui_preferences.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_optional_backup_roots.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_publication_migration.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_backup_repository.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_recording_backup.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_scoped_locator_capacity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_translation_structure_backup.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "FAIL",
+      "selector": "tests/storage/test_scan_pages_backup.py",
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/sync/test_cli.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/sync/test_service_commit_boundaries.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/sync/test_service.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_open_existing_library.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/sync/test_vault.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_supplied_transcription_cli.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_transcription_job_binding.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/storage/test_media_conversion_backup.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_translation_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/test_transcription_exports.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_backup_capacity.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_import_scan_pages.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_book_batch_dialog.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_large_source_import.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_desktop_evidence_jobs.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_incremental_backup_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_media_conversion.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_playback_controls.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_measured_book_dialog.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_source_launch.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_speech_preparation.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_speech_preparation_hooks.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_managed_playback_queue.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/ui/test_translation_structure.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "selector": "tests/assistant/test_transcription_boundaries.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  ],
+  "failures": [
+    {
+      "node": "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[opening]",
+      "message": "IndexError: list index out of range"
+    },
+    {
+      "node": "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[closing]",
+      "message": "IndexError: list index out of range"
+    },
+    {
+      "node": "tests/audio/test_audio_signal_measurements.py::test_actual_running_ffmpeg_process_is_terminated_by_cancellation",
+      "message": "assert ([])"
+    },
+    {
+      "node": "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools",
+      "message": "AssertionError: assert frozenset({'a...onvert', ...}) == frozenset({'a...atalog', ...})"
+    },
+    {
+      "node": "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[False]",
+      "message": "AssertionError: assert [('terminate-...se-job', 101)] == [('terminate-...ses', 0), ...]"
+    },
+    {
+      "node": "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[True]",
+      "message": "AssertionError: assert [('terminate-...se-job', 101)] == [('terminate-...ses', 0), ...]"
+    },
+    {
+      "node": "tests/transcription/test_supplied_worker_bridge.py::test_actual_child_timeout_is_failed_and_original_remains",
+      "message": "assert 'time allowance' in \"[WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\\\\\Users\\\\\\\\RUNNER~1\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\carr-engine-input-6wys7x23\\\\\\\\stdin.bin'\""
+    },
+    {
+      "node": "tests/search/test_search_pagination.py::test_explicit_character_budget_stops_before_second_source",
+      "message": "ValueError: One source page exceeds the configured search character budget."
+    },
+    {
+      "node": "tests/e2e/test_large_pdf_original.py::test_large_pending_aggregate_budget_fails_before_copying_original",
+      "message": "Failed: The aggregate budget must reject before original bytes are copied."
+    },
+    {
+      "node": "tests/e2e/test_large_pdf_original.py::test_original_view_verification_failure_preserves_a_foreign_copy_replacement",
+      "message": "TypeError: test_original_view_verification_failure_preserves_a_foreign_copy_replacement.<locals>.replaced() got an unexpected keyword argument 'cancelled'"
+    },
+    {
+      "node": "tests/ui/test_live_playback_controls.py::test_unavailable_runtime_refuses_changed_playback_until_explicit_reset",
+      "message": "AttributeError: 'LiveReadingDialog' object has no attribute 'playback_volume'"
+    },
+    {
+      "node": "tests/audio/test_native_sapi.py::test_native_engine_stop_waits_for_existing_job_accounting",
+      "message": "AssertionError: assert ['terminate-f...se-empty-job'] == ['terminate-f...ive', 0), ...]"
+    },
+    {
+      "node": "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools",
+      "message": "AssertionError: assert frozenset({'a...onvert', ...}) == frozenset({'a...atalog', ...})"
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]",
+      "message": "AssertionError: A returned operation still owned a live descendant."
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity]",
+      "message": "AssertionError: A returned operation still owned a live descendant."
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech]",
+      "message": "PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-engine-input-6ir3mj15\\\\stdin.bin'"
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg]",
+      "message": "AssertionError: A returned operation still owned a live descendant."
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity]",
+      "message": "AssertionError: A returned operation still owned a live descendant."
+    },
+    {
+      "node": "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech]",
+      "message": "PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-engine-input-8kzjpcoj\\\\stdin.bin'"
+    },
+    {
+      "node": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[completed-leader]",
+      "message": "AssertionError: An inner Calibre-style child escaped the existing native family."
+    },
+    {
+      "node": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[diagnostic-cap]",
+      "message": "AssertionError: An inner Calibre-style child escaped the existing native family."
+    },
+    {
+      "node": "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[adapter-timeout]",
+      "message": "AssertionError: An inner Calibre-style child escaped the existing native family."
+    },
+    {
+      "node": "tests/ingest/test_source_profile_compatibility.py::test_publication_identity_rejects_crossed_profile_version[large-as-legacy]",
+      "message": "Failed: DID NOT RAISE <class 'ValueError'>"
+    },
+    {
+      "node": "tests/ingest/test_source_profile_compatibility.py::test_small_page_budget_preserves_current_cursor_schema_and_saved_child",
+      "message": "assert b'{\"batch_id\"...08dd9b773\"}\\n' == b'{\"batch_id\"...08dd9b773\"}\\n'"
+    },
+    {
+      "node": "tests/ingest/test_source_profile_compatibility.py::test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement",
+      "message": "assert (b'{\"batch_id\"...f58a98688\"}\\n' == b'{\"batch_id\"...f58a98688\"}\\n'"
+    },
+    {
+      "node": "tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views",
+      "message": "AttributeError: 'SearchPage' object has no attribute 'scope_editions'"
+    },
+    {
+      "node": "tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits",
+      "message": "AssertionError: {\"phase\": \"fixture-construction\", \"books\": 16, \"requested_books\": 16, \"seconds\": 0.2329658999997264}"
+    },
+    {
+      "node": "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[False]",
+      "message": "assert (0 == 1)"
+    },
+    {
+      "node": "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[True]",
+      "message": "ValueError: Spelling review could not finish within its worker limits. Check the dictionary or review a smaller passage. Audio worker exceeded its time allowance; completed chunks remain reusable."
+    },
+    {
+      "node": "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common]",
+      "message": "AssertionError: assert (False)"
+    },
+    {
+      "node": "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common]",
+      "message": "AssertionError: assert (False)"
+    },
+    {
+      "node": "tests/storage/test_scan_pages_backup.py::test_declared_scan_summary_is_revalidated_against_hashed_batch_records",
+      "message": "AssertionError: Regex pattern did not match."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15275321638,
+      "node_id": "MDg6QXJ0aWZhY3QxNTI3NTMyMTYzOA==",
+      "name": "carr-canonical-source-runtime-2410279de7b1fe8f6c06acc4a6d6343a3d044591-1",
+      "size_in_bytes": 585965,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638/zip",
+      "expired": false,
+      "digest": "sha256:8cb84f5d060dced1dcc6a280e7201cbca1bbac5ab8351a1ab3612462a2f67f0a",
+      "created_at": "2026-11-28T18:17:31Z",
+      "updated_at": "2026-11-28T18:17:31Z",
+      "expires_at": "2026-12-05T18:17:29Z",
+      "workflow_run": {
+        "id": 46160204571,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+        "head_sha": "2410279de7b1fe8f6c06acc4a6d6343a3d044591"
+      }
+    }
+  ],
+  "archive_read": "NOT_RUN; artifact identity and digest are API metadata.",
+  "after_binding": "SKIPPED_AFTER_SOURCE_FAILURE",
+  "protected_inventory_step": "SKIPPED_AFTER_SOURCE_FAILURE; root independently reconciled all 550 suite populations and the exact 14,082 qualified CASE_START Counter.",
+  "source_revision_limit": "This immutable 2410 run predates subsequent topic/native observation, retained Windows member/constructor cleanup, private CI owner and later observed-fixture repairs. No result is transferred to a successor.",
+  "repair_disposition": {
+    "already_reviewed_source_fixtures": {
+      "weighted_failures": 8,
+      "modules": [
+        "tests/audio/test_playback.py",
+        "tests/audio/test_audio_signal_measurements.py",
+        "tests/assistant/test_topic_tools.py",
+        "tests/audio/test_windows_process.py",
+        "tests/audio/test_native_sapi.py"
+      ],
+      "components": [
+        "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
+        "d076cace0ed999b9b615929a7610302b3b233396"
+      ],
+      "status": "SOURCE_REPAIR_ONLY_SUCCESSOR_EXECUTION_REQUIRED"
+    },
+    "shared_windows_owner": {
+      "weighted_failures": 10,
+      "modules": [
+        "tests/audio/test_owned_audio_processes.py",
+        "tests/conversion/test_calibre_process_ownership.py",
+        "tests/transcription/test_supplied_worker_bridge.py"
+      ],
+      "current_owner_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+      "normal_member_component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+      "constructor_component": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
+      "status": "ALL_CALL_PATHS_REACH_REVIEWED_SHARED_SETTLEMENT_SUCCESSOR_EXECUTION_REQUIRED",
+      "causal_limit": "The historical stdin.bin handle holder and the exact cause of each historical failure remain unresolved. The constructor correction does not prove that previously successful launches took a constructor-failure path. Original retained process handles and immediate completion observations remain mandatory."
+    },
+    "newly_observed_repair_scope": {
+      "weighted_failures": 14,
+      "modules": [
+        "tests/search/test_search_pagination.py",
+        "tests/e2e/test_large_pdf_original.py",
+        "tests/ui/test_live_playback_controls.py",
+        "tests/ingest/test_source_profile_compatibility.py",
+        "tests/packaging/test_library_corpus_benchmark.py",
+        "tests/spelling/test_spellcheck.py",
+        "tests/storage/test_canonical_common_backup.py",
+        "tests/storage/test_scan_pages_backup.py"
+      ],
+      "status": "REPAIR_COMPONENTS_UNDER_REVIEW_NO_SUCCESSOR_PASS_CLAIM"
+    }
+  },
+  "independent_reconciliation": {
+    "root": "COMPLETE",
+    "capacity_measurements": "COMPLETE; identical qualified Counter and separately framed module/leaf Counter.",
+    "native_and_payload_log_identity": "MATCHED",
+    "no_unknown_case_markers": true
+  },
+  "full_main_acceptance": "NOT_CLAIMED",
+  "full_platform": "NOT_QUALIFIED",
+  "qualification_limit": "The actual source execution failed. Neither successful prerequisite steps nor complete case collection qualify the full application, installed package, final cohort or external engines."
+}

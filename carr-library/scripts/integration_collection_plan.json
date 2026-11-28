@@ -62,6 +62,14 @@
       "required": true
     },
     {
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_large_pdf_original.py",
+      "required": true
+    },
+    {
       "selector": "tests/e2e/test_search_pages_cli.py",
       "required": true
     },
@@ -78,6 +86,10 @@
       "required": true
     },
     {
+      "selector": "tests/ingest/test_source_profile_compatibility.py",
+      "required": true
+    },
+    {
       "selector": "tests/operations/test_resources.py",
       "required": true
     },
@@ -86,7 +98,15 @@
       "required": true
     },
     {
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "required": true
+    },
+    {
       "selector": "tests/packaging/test_native_launcher.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_search_pagination.py",
       "required": true
     },
     {
@@ -98,6 +118,10 @@
       "required": true
     },
     {
+      "selector": "tests/spelling/test_spellcheck.py",
+      "required": true
+    },
+    {
       "selector": "tests/storage/test_canonical_common_backup.py",
       "required": true
     },
@@ -106,7 +130,19 @@
       "required": true
     },
     {
+      "selector": "tests/storage/test_scan_pages_backup.py",
+      "required": true
+    },
+    {
       "selector": "tests/test_transcription_job_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_supplied_worker_bridge.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_live_playback_controls.py",
       "required": true
     },
     {
@@ -277,7 +313,7 @@
     "tests/citations/test_streamed_text_attestation.py": "d044f474054fb39d0e1db074c317631dcaafde27",
     "tests/citations/test_text_attestation.py": "775a17f374a0eee44adf68cfb9586a656ee60e89",
     "tests/citations/test_word_com.py": "29cf039e6b79bd24a0cac3389effa68125c7015f",
-    "tests/conversion/test_calibre_process_ownership.py": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+    "tests/conversion/test_calibre_process_ownership.py": "fb2749990a814a9b2d564d91b71d689bf6303ec4",
     "tests/conversion/test_calibre_selection.py": "4681f495be0407d1cab4d8f42fc81df4c58705eb",
     "tests/conversion/test_canonical_presentation.py": "43c7deca244c7b484c2ef8b060139140b272314a",
     "tests/conversion/test_chm_html_recovery.py": "c15efc48983acec69279a55c68d1368783e67a7a",
@@ -324,7 +360,7 @@
     "tests/e2e/test_import_worker_publication.py": "014e57e729ff9d3cf00c158cabc699baa5804feb",
     "tests/e2e/test_import_worker.py": "d36e31add67d749785b055d2a63141e2362a2c7b",
     "tests/e2e/test_large_import_cli.py": "0e4d85641f3aa0e85cf0b2a53d5d381be4455eb3",
-    "tests/e2e/test_large_pdf_original.py": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+    "tests/e2e/test_large_pdf_original.py": "24d33d8b0388b4cd76bbd6a2698552f36957bad2",
     "tests/e2e/test_large_pdf_scan_continuation.py": "5498c73a2302e88d53b8c160a4b3ab1452df50f8",
     "tests/e2e/test_large_source_fixture.py": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
     "tests/e2e/test_managed_ocr_import.py": "ef6525077b15009a89d38542032b201d8491b198",
@@ -406,7 +442,7 @@
     "tests/ingest/test_retained_assets.py": "edd45add5f532d08788b4c799695a47556ea7bce",
     "tests/ingest/test_scan_continuation.py": "b3cc6b515f46eb84b35de0c6c106c3d3b477a284",
     "tests/ingest/test_scan_pagination.py": "56739009c1f3adb6b2e79777c17991d65b4bf2dd",
-    "tests/ingest/test_source_profile_compatibility.py": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+    "tests/ingest/test_source_profile_compatibility.py": "1f1eead6f607b2fa3b49c981e6138446cbd6c777",
     "tests/ingest/test_streamed_ingest.py": "28eac1dc89d1066d9829f26ccbb8efa1c49947b1",
     "tests/ingest/test_streamed_text.py": "758c1d87d6db0aec96da6046e0833f8dbbd6757a",
     "tests/ingest/test_streaming_pdf.py": "7a5b7e8f4ea740cbe2a76716d48de85953771856",
@@ -531,7 +567,7 @@
     "tests/search/test_literal_scoped.py": "063290714c8a3efb0e685c81a89cccfbe6008316",
     "tests/search/test_literal_unicode_memory.py": "611409d816da765f753c9a1f50f793cddfbdaaa6",
     "tests/search/test_literal_v2_composition.py": "2d0329d5abebedf70fd07fcb03dfa5a3a9aef93e",
-    "tests/search/test_search_pagination.py": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+    "tests/search/test_search_pagination.py": "cad332e434597eee7523f7281057351312b315d1",
     "tests/search/test_semantic_cache_boundary.py": "be38323b642ee8e6c2bdb367e80514cd8a82f546",
     "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
     "tests/search/test_semantic_window_page_ranking.py": "0b3a81d9678faae735ef973b7d651144bb2c8f54",
@@ -573,7 +609,7 @@
     "tests/spelling/test_handlers.py": "91a2dfd948d87e35a94f75d38994ff8545698bc7",
     "tests/spelling/test_reader_hook.py": "40580716fe247cb62968a9662bb2c5f52f2c0744",
     "tests/spelling/test_session.py": "1f03be38576b917f7304e142d8ad7a53b340cc5f",
-    "tests/spelling/test_spellcheck.py": "d89668f669cd23a6f807283d5ade87ce009662d3",
+    "tests/spelling/test_spellcheck.py": "8ed09f73c4a915d830fb553694e891f27b62696a",
     "tests/storage/test_academic_migration.py": "f3cce4b0f3791b37e41a81ea01d721cbdc3873b7",
     "tests/storage/test_atomic_state_publication.py": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
     "tests/storage/test_atomic_v2.py": "e28595a819652bbd2531b3a46ce0b85ddcf6a52d",
@@ -592,7 +628,7 @@
     "tests/storage/test_backup_v3_compatibility.py": "30d80a244b319f4098e1bbe360c1ce455f2f1c34",
     "tests/storage/test_book_audio_backup.py": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
     "tests/storage/test_book_duration_backup.py": "c9cbf6e4511bd454ff547f6648d5626059212906",
-    "tests/storage/test_canonical_common_backup.py": "0c9fe584b8a534f32bf4ffd46e623d8e65f25278",
+    "tests/storage/test_canonical_common_backup.py": "e2420920571f711c14808ee365ff99e0e52679b0",
     "tests/storage/test_catalog_composition.py": "c627543505addb5cfba418d21fbe4a71c8bac1c5",
     "tests/storage/test_complete_pending_backup.py": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
     "tests/storage/test_crash_backup.py": "1e61da6457677758a5dffd365fb577b58ada96a3",
@@ -631,7 +667,7 @@
     "tests/storage/test_research_schema.py": "3d3896eaed6cc8ef84e8529754b50df415793efa",
     "tests/storage/test_revisions.py": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
     "tests/storage/test_saved_query_v4_upgrade.py": "9caebd8f5fd462de5e07f6c7ed23b4d0c2d831ff",
-    "tests/storage/test_scan_pages_backup.py": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+    "tests/storage/test_scan_pages_backup.py": "e00deb82f8b74801278e2d724ee2f00ff71401c6",
     "tests/storage/test_schema_boundary.py": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
     "tests/storage/test_scoped_locator_capacity.py": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
     "tests/storage/test_seal_integrity.py": "7d59fc861845b8f1cc4513441cb51ce3c370f650",
@@ -713,7 +749,7 @@
     "tests/ui/test_legacy_studio_import.py": "d5a368f36197a8092eaf0cacd62223cf7695eff2",
     "tests/ui/test_legacy_transcription_recovery.py": "0072ac96777062a7eab2751f8ee591116f075ab6",
     "tests/ui/test_literature_matrix.py": "563416c5c5364af8d687465ce38bdb02f2160e68",
-    "tests/ui/test_live_playback_controls.py": "649c0f921acea26292fbaad2d5660aee3309b747",
+    "tests/ui/test_live_playback_controls.py": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e",
     "tests/ui/test_live_reading.py": "00507fe051bc6fdea0ad2dc11f78c485fe6ce4f3",
     "tests/ui/test_managed_playback_queue.py": "e44137506e05f9cd5c6a9eb193e19c6494ef24f2",
     "tests/ui/test_measured_book_dialog.py": "62413802b19d8c049cd54141a18a32d73db5fe3b",

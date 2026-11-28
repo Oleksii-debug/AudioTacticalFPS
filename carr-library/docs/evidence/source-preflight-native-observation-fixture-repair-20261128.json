@@ -1,0 +1,428 @@
+{
+  "schema": "carr-source-preflight-native-observation-fixture-repair/1",
+  "status": "SOURCE_GO_NOT_EXECUTED",
+  "base": {
+    "commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
+    "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
+    "leaf_count": 2195
+  },
+  "scope": {
+    "modified": [
+      "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "carr-library/tests/ui/test_live_playback_controls.py"
+    ],
+    "added": [
+      "carr-library/docs/evidence/source-preflight-native-observation-fixture-repair-20261128.json"
+    ],
+    "deleted": [],
+    "application_files_changed": 0,
+    "workflow_or_oracle_files_changed": 0,
+    "refs_mutated": false,
+    "runs_launched": false
+  },
+  "actual_evidence": {
+    "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
+    "workflow": ".github/workflows/carr-canonical-source-runtime.yml",
+    "run_id": 46160204571,
+    "job_id": 141025625053,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "raw_utf8_bytes": 6065969,
+    "raw_sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+    "raw_line_convention": "One-based split on LF after removing only each leading ISO UTC timestamp and its following space; CR at line end does not add a line.",
+    "assigned_suite_receipts": [
+      "FAIL: tests/transcription/test_supplied_worker_bridge.py: junit_passed=82, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/ui/test_live_playback_controls.py: junit_passed=7, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=6, skipped=0, pytest_exit=1",
+      "FAIL: tests/conversion/test_calibre_process_ownership.py: junit_passed=8, failed=3, skipped=0, pytest_exit=1"
+    ],
+    "assigned_cases": {
+      "passed": 124,
+      "failed": 11,
+      "skipped": 0,
+      "total": 135
+    },
+    "observations": [
+      {
+        "module": "tests.ui.test_live_playback_controls",
+        "case": "test_unavailable_runtime_refuses_changed_playback_until_explicit_reset",
+        "line_range": [
+          42004,
+          42032
+        ],
+        "actual": "AttributeError: LiveReadingDialog has no playback_volume at reset_playback; fixture bypasses __init__ with object.__new__."
+      },
+      {
+        "module": "tests.conversion.test_calibre_process_ownership",
+        "cases": [
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner[completed-leader]",
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner[diagnostic-cap]",
+          "test_inner_converter_keeps_descendant_in_existing_outer_owner[adapter-timeout]"
+        ],
+        "line_range": [
+          56677,
+          56685
+        ],
+        "actual": "Post-return bare-PID _alive checks were true for PIDs5872,7376,1736. No retained original identity was recorded by these historical checks."
+      },
+      {
+        "module": "tests.audio.test_owned_audio_processes",
+        "cases": [
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]",
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity]",
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg]",
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity]"
+        ],
+        "line_range": [
+          55799,
+          55811
+        ],
+        "actual": "Post-return bare-PID _running assertions were true. The later strict same-handle observer is already retained in the current base."
+      },
+      {
+        "module": "tests.audio.test_owned_audio_processes",
+        "cases": [
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech]",
+          "test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech]"
+        ],
+        "line_range": [
+          55743,
+          55780
+        ],
+        "actual": "TemporaryDirectory cleanup raised WinError32 while unlinking carr-engine-input-*/stdin.bin. The actual holder is not identified by this traceback."
+      },
+      {
+        "module": "tests.transcription.test_supplied_worker_bridge",
+        "case": "test_actual_child_timeout_is_failed_and_original_remains",
+        "line_range": [
+          31826,
+          31839
+        ],
+        "actual": "The failed status assertion passed, but last_error contained WinError32 for stdin.bin instead of the expected time allowance message. The actual holder is unobserved."
+      }
+    ],
+    "independent_artifact_zip_read": false,
+    "separate_complete_observed_record": {
+      "commit": "1985b13291a0d80418b3f69acc69e056e7f809ed",
+      "path": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
+      "git_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c",
+      "scope": "Root-owned complete550-suite reconciliation; this repair evidence covers only the assigned11 failures."
+    }
+  },
+  "current_source_disposition": {
+    "historical_windows_owner": {
+      "git_blob": "487d73bed9e2c691dc7cc6980a2fb9ef2b6a4959",
+      "sha256": "bdc3a9cf81890f8c1173cf658147d7a545b9985e6739b03c0dc0e6cff8733e58",
+      "contract": "Bulk TerminateJobObject, leader wait, then ActiveProcesses zero; no retained descendant HANDLE wait."
+    },
+    "current_windows_owner": {
+      "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+      "utf8_bytes": 19644,
+      "sha256": "3503f80fdd09c7a6851a90dfbc441318a3da0c035ae8449991c6e8770700d675"
+    },
+    "current_normal_repair": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+    "current_constructor_repair": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
+    "current_ci_parent_repair": "e0648004199fbeb98071d99ffe97bc9955487048",
+    "routes": [
+      {
+        "scope": "Calibre3",
+        "chain": [
+          "capture_process.run_process alias",
+          "recording_process.run_process finally",
+          "recording_process._stop_owned",
+          "windows_process.settle_job"
+        ],
+        "ownership": "legacy._run uses a normal inner Popen without breakaway; the actual outer runner owns the existing inherited Job. The new observer verifies exact membership instead of assuming it."
+      },
+      {
+        "scope": "FFmpeg/identity4",
+        "chain": [
+          "ffmpeg.run_ffmpeg or ffmpeg_identity",
+          "capture_process.stop_owned_process",
+          "ingest.worker._stop",
+          "recording_process._stop_owned",
+          "windows_process.settle_job"
+        ],
+        "ownership": "Settlement occurs while explicit diagnostic streams and outer staging/admission scopes remain held."
+      },
+      {
+        "scope": "speech2",
+        "chain": [
+          "engines._run finally",
+          "engines._stop",
+          "recording_process._stop_owned",
+          "windows_process.settle_job"
+        ],
+        "ownership": "The finally runs inside the input/diagnostic stream context and before the input TemporaryDirectory exits."
+      },
+      {
+        "scope": "supplied-worker timeout1",
+        "chain": [
+          "transcription.TranscriptionService.run",
+          "transcription_host.run_process",
+          "engines._run finally",
+          "engines._stop",
+          "recording_process._stop_owned",
+          "windows_process.settle_job"
+        ],
+        "ownership": "The same existing family boundary precedes stdin.bin cleanup. The original time-allowance assertion and all83 module cases remain unchanged."
+      }
+    ],
+    "interpretation": "All10 assigned process failure paths reach the repaired shared normal owner in the current base. This is source-path coverage, not an observed successor PASS. No separate cleanup bypass was established in this bounded read.",
+    "constructor_limit": "117 protects constructor failures; the reported already-returned launches do not establish that its path caused these historical failures.",
+    "ci_limit": "e064 settles the outer CI suite family and does not substitute for each operation's own native settlement.",
+    "stdin_holder": "UNKNOWN; no speculative ASR product change or retry swallowing is made.",
+    "da87_source_crosscheck": {
+      "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+      "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c",
+      "rows": [
+        {
+          "path": "carr-library/src/carr_library/audio/windows_process.py",
+          "da87": "487d73bed9e2c691dc7cc6980a2fb9ef2b6a4959",
+          "current": "15810511907b21a11f9fa15ed1de3de9e59af4dd"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "da87": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+          "current": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/recording_process.py",
+          "da87": "356ec9ba8362173e11a04647329c0386ced49ad9",
+          "current": "356ec9ba8362173e11a04647329c0386ced49ad9"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+          "da87": "57beac582bc87e9a81595dc4c3fe9dc5b207016c",
+          "current": "57beac582bc87e9a81595dc4c3fe9dc5b207016c"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/capture_process.py",
+          "da87": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+          "current": "6b010742dec50f801b1f37b86c5425d8e88d01b0"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/worker.py",
+          "da87": "50d5ac4c5d98ab4f7b17aaa0f91492c9122e6283",
+          "current": "50d5ac4c5d98ab4f7b17aaa0f91492c9122e6283"
+        },
+        {
+          "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+          "da87": "e12b19b542a61d06f992cc48c7e5bdd98d80214b",
+          "current": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+        },
+        {
+          "path": "carr-library/scripts/ci_check.py",
+          "da87": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+          "current": "05c0b40b54085965ed8cae8741138a6631e1d659"
+        }
+      ],
+      "scope": "Source identities only. Its newer actual failure proof belongs to the separately retained run; no runtime result is transferred to3ad."
+    }
+  },
+  "changes": {
+    "ui": {
+      "reason": "The real LiveReadingDialog constructor always creates playback volume, balance, PCM budget and preparation-time controls. The headless fixture omitted all four.",
+      "repair": "Create those controls with the real constructor's defaults. Existing cases now check enabled state for all four, explicit volume/balance reset, retention of chosen64MiB/30-second budgets, and refusal to reset while worker/session ownership exists.",
+      "preserved": "All original assertions, five function identities and eight parameterized cases; no UI product change."
+    },
+    "calibre": {
+      "reason": "The historical Windows post-return observer reopened a PID, so it did not prove the original descendant's state.",
+      "repair": "Use the existing recording_process launcher seam only to retain the outer owner. At the runner's existing check callback after leader exit and before cleanup, open the descendant once, bind PID/creation time and exact existing Job membership, and require it live before cleanup.",
+      "completion": "The first statement after run_process returns reads WaitForSingleObject(original_handle,0). That result is decisive; no acceptance polling, delay, PID reopening or post-return grace is introduced.",
+      "cleanup": "Always close the retained observation handle. Emergency termination/wait is permitted only in finally for a previously verified exact original handle and cannot alter the preceding failed completion assertion.",
+      "unknown_identity": "Open, identity, membership or wait uncertainty remains a visible failure. An unverified foreign identity is never terminated.",
+      "preserved": "All three mode identities,15-second operation allowance, inner deadline/cap predicates, adapter settled output and immediate original-descendant completion. POSIX _alive behavior and its eight dedicated cases remain byte-identical."
+    }
+  },
+  "source_bindings": {
+    "before": {
+      "carr-library/tests/conversion/test_calibre_process_ownership.py": {
+        "git_blob": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+        "utf8_bytes": 8079,
+        "sha256": "5e1cf1e9e130e5dda9163f32c421a332886255e344d60dd96199036270dc2dea"
+      },
+      "carr-library/tests/ui/test_live_playback_controls.py": {
+        "git_blob": "649c0f921acea26292fbaad2d5660aee3309b747",
+        "utf8_bytes": 5151,
+        "sha256": "6e7d93c90be1cb2dbe41798117a0c4deaea3c108a5a55dfafde70427527c4eda"
+      }
+    },
+    "after": {
+      "carr-library/tests/conversion/test_calibre_process_ownership.py": {
+        "git_blob": "fb2749990a814a9b2d564d91b71d689bf6303ec4",
+        "utf8_bytes": 13169,
+        "sha256": "f98d40e6f0235c5ac2914f7bd8ff7a154c912819752e8575bd051e152f1d7280"
+      },
+      "carr-library/tests/ui/test_live_playback_controls.py": {
+        "git_blob": "69723ae8c3e2e763b032239a8e5c21a8ad1c215e",
+        "utf8_bytes": 6141,
+        "sha256": "9e636ea694c4dede651061e10fd4503018f22bf0390fe83501991f6e2ef39322"
+      }
+    },
+    "current_owners": {
+      "carr-library/src/carr_library/audio/windows_process.py": {
+        "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+        "utf8_bytes": 19644,
+        "sha256": "3503f80fdd09c7a6851a90dfbc441318a3da0c035ae8449991c6e8770700d675"
+      },
+      "carr-library/src/carr_library/audio/engines.py": {
+        "git_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+        "utf8_bytes": 65819,
+        "sha256": "1def34c0500448b59538f130455333b31636bf79233b3615461f6c670a0f12d6"
+      },
+      "carr-library/src/carr_library/audio/recording_process.py": {
+        "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9",
+        "utf8_bytes": 14385,
+        "sha256": "00662b35ac627ee0e8c782341087935225bf4858f6b5d8eedca27c15c9ea1732"
+      },
+      "carr-library/src/carr_library/audio/capture_process.py": {
+        "git_blob": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+        "utf8_bytes": 3191,
+        "sha256": "65b5cdded46b315f9ddea401713b6eab2e24e6293734f6724aee6dfa85ba9242"
+      },
+      "carr-library/src/carr_library/audio/ffmpeg.py": {
+        "git_blob": "57beac582bc87e9a81595dc4c3fe9dc5b207016c",
+        "utf8_bytes": 34950,
+        "sha256": "4b9fe0da4972083f3cd04250aea06d8df375ede4e34b78e4a3588ed597a29f3d"
+      },
+      "carr-library/src/carr_library/ingest/worker.py": {
+        "git_blob": "50d5ac4c5d98ab4f7b17aaa0f91492c9122e6283",
+        "utf8_bytes": 62003,
+        "sha256": "e334e2b8fc28507dd77b132a6f2a2c79ea4e120061ba15fc56b7718f044fb997"
+      },
+      "carr-library/src/carr_library/conversion/legacy.py": {
+        "git_blob": "4e252cfe4b5a78dac257514b2bc5fbf5e5eb0c5b",
+        "utf8_bytes": 34246,
+        "sha256": "955d732ae4d6702a593c3d9f747b9de8b17c587445d8c268b40412a0f5a92c90"
+      },
+      "carr-library/src/carr_library/transcription.py": {
+        "git_blob": "b1cb2288a5dc2f0b1c02500668d90c218194875c",
+        "utf8_bytes": 68583,
+        "sha256": "96fa866a211833b0b803d67cbd0179a724e781db9138fdbd6c40d47343442c5c"
+      },
+      "carr-library/src/carr_library/transcription_host.py": {
+        "git_blob": "06d816dd2325e33718b27386e7ff01f84b7eec45",
+        "utf8_bytes": 12746,
+        "sha256": "169928513d05a169c4a714200dbd6a3b2cc55f1c782b119140043824536366da"
+      },
+      "carr-library/src/carr_library/ui/live_reading.py": {
+        "git_blob": "432ecf649c6a8700e7c7572dec1f296d288f2196",
+        "utf8_bytes": 40320,
+        "sha256": "4727269c4801a31cf1fff20ebecb318d200f5c9f42bc97605d436c699d83f02e"
+      },
+      "carr-library/src/carr_library/audio/playback_processing.py": {
+        "git_blob": "059dc4c3edb3a442c346c05a7493ac86c70e664f",
+        "utf8_bytes": 16156,
+        "sha256": "95f71e63edf404c3fdbeb01e9e913981683ca97f3c0dbc74598196bba16f40fa"
+      },
+      "carr-library/src/carr_library/audio/capture_types.py": {
+        "git_blob": "1817e3819a34e174c06f7546142486d8fc6f6066",
+        "utf8_bytes": 1824,
+        "sha256": "00c0c3d98709787a71ac83974f6737700cc18398629c40a8c5097562e0f9f65c"
+      }
+    },
+    "unchanged_tests": {
+      "carr-library/tests/transcription/test_supplied_worker_bridge.py": "c2536d290c531bbddaad9766d445f1869f97fbfa",
+      "carr-library/tests/audio/test_owned_audio_processes.py": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+    }
+  },
+  "population": {
+    "status": "SOURCE_IDENTITIES_RETAINED_RUNTIME_NOT_RUN",
+    "counters_before": {
+      "carr-library/tests/conversion/test_calibre_process_ownership.py": {
+        "test_inner_converter_keeps_descendant_in_existing_outer_owner": 3,
+        "test_process_observation_race_does_not_hide_other_read_errors": 4,
+        "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit": 4
+      },
+      "carr-library/tests/ui/test_live_playback_controls.py": {
+        "test_playback_controls_require_verified_runtime_and_idle_request": 3,
+        "test_unavailable_runtime_refuses_changed_playback_until_explicit_reset": 1,
+        "test_native_voice_pitch_stays_disabled_while_independent_playback_pitch_is_available": 1,
+        "test_explicit_read_snapshots_controls_before_background_work_or_later_ui_changes": 1,
+        "test_reset_cannot_change_owned_or_prepared_request_settings": 2
+      }
+    },
+    "counters_after": {
+      "carr-library/tests/conversion/test_calibre_process_ownership.py": {
+        "test_inner_converter_keeps_descendant_in_existing_outer_owner": 3,
+        "test_process_observation_race_does_not_hide_other_read_errors": 4,
+        "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit": 4
+      },
+      "carr-library/tests/ui/test_live_playback_controls.py": {
+        "test_playback_controls_require_verified_runtime_and_idle_request": 3,
+        "test_unavailable_runtime_refuses_changed_playback_until_explicit_reset": 1,
+        "test_native_voice_pitch_stays_disabled_while_independent_playback_pitch_is_available": 1,
+        "test_explicit_read_snapshots_controls_before_background_work_or_later_ui_changes": 1,
+        "test_reset_cannot_change_owned_or_prepared_request_settings": 2
+      }
+    },
+    "cases_before": 19,
+    "cases_after": 19,
+    "functions_before": 8,
+    "functions_after": 8,
+    "added_cases": 0,
+    "removed_cases": 0
+  },
+  "review": {
+    "checkpoint_tree": "f41cc0257ca67cffccaad8eb7c37e57d45a5764a",
+    "independent_peer": "/root/durable_payload_composition",
+    "verdict": "SOURCE_GO_NOT_EXECUTED",
+    "inverse_hunks": [
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    value.playback_tempo, value.playback_pitch = Control('1'), Control('0')\n",
+        "after": "    value.playback_tempo, value.playback_pitch = Control('1'), Control('0')\n    value.playback_volume, value.playback_pan = Control('1'), Control('0')\n    value.playback_mib, value.playback_timeout = Control('256'), Control('120')\n"
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    assert value.playback_pitch.enabled is enabled\n    assert value.playback_reset.enabled is idle\n",
+        "after": "    assert value.playback_pitch.enabled is enabled\n    for control in (value.playback_volume, value.playback_pan,\n                    value.playback_mib, value.playback_timeout):\n        assert control.enabled is enabled\n    assert value.playback_reset.enabled is idle\n"
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    value.playback_tempo.ChangeValue('1.5')\n    value.read(play=False)\n    assert prepared == []",
+        "after": "    value.playback_tempo.ChangeValue('1.5')\n    value.playback_volume.ChangeValue('.5')\n    value.playback_pan.ChangeValue('-.25')\n    value.playback_mib.ChangeValue('64')\n    value.playback_timeout.ChangeValue('30')\n    value.read(play=False)\n    assert prepared == []"
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    assert value.playback_tempo.GetValue() == '1.5'\n    value.reset_playback()\n    assert value._playback_settings() == PlaybackSettings()\n",
+        "after": "    assert value.playback_tempo.GetValue() == '1.5'\n    assert value.playback_volume.GetValue() == '.5' and value.playback_pan.GetValue() == '-.25'\n    value.reset_playback()\n    assert value._playback_settings() == PlaybackSettings()\n    controls, budget = value._additional_playback_settings()\n    assert controls.original and controls.volume == 1 and controls.pan == 0\n    assert budget.max_output_bytes == 64 * 1024**2 and budget.timeout == 30\n"
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    value.playback_tempo.ChangeValue('2')\n    if owner == 'worker':",
+        "after": "    value.playback_tempo.ChangeValue('2')\n    value.playback_volume.ChangeValue('.5')\n    value.playback_pan.ChangeValue('-.25')\n    if owner == 'worker':"
+      },
+      {
+        "path": "carr-library/tests/ui/test_live_playback_controls.py",
+        "before": "    assert value.playback_tempo.GetValue() == '2' and notices == []\n",
+        "after": "    assert value.playback_tempo.GetValue() == '2' and notices == []\n    assert value.playback_volume.GetValue() == '.5' and value.playback_pan.GetValue() == '-.25'\n"
+      },
+      {
+        "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+        "before": "def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, mode):\n    import carr_library\n    package_root = str(Path(carr_library.__file__).resolve().parent.parent)\n    ready = tmp_path / 'descendant.pid'\n    child = (\n        \"import pathlib,subprocess,sys,time\\n\"\n        \"p=subprocess.Popen([sys.executable,'-I','-B','-c','import time; time.sleep(12)'])\\n\"\n        \"pathlib.Path(sys.argv[1]).write_text(str(p.pid))\\n\"\n        \"mode=sys.argv[2]\\n\"\n        \"if mode=='diagnostic-cap':\\n\"\n        \" sys.stdout.buffer.write(b'x'*300000);sys.stdout.buffer.flush();time.sleep(8)\\n\"\n        \"elif mode=='adapter-timeout': time.sleep(8)\\n\"\n    )\n    outer = (\n        \"import pathlib,sys,time\\n\"\n        \"sys.path.insert(0,sys.argv[1])\\n\"\n        \"from carr_library.conversion.legacy import _run\\n\"\n        \"stage=pathlib.Path(sys.argv[2]);mode=sys.argv[3]\\n\"\n        \"real=time.monotonic;deadline=real()+5\\n\"\n        \"if mode=='adapter-timeout':\\n\"\n        \" time.monotonic=lambda: deadline if (stage/'descendant.pid').is_file() else real()\\n\"\n        \"try:\\n\"\n        \" _run([sys.executable,'-I','-B','-c',sys.argv[4],str(stage/'descendant.pid'),mode],\"\n        \"stage,deadline,\"\n        \"maximum=262144,stage_limit=2097152)\\n\"\n        \"except (ValueError,TimeoutError):\\n\"\n        \" assert mode!='completed-leader'\\n\"\n        \"else: assert mode=='completed-leader'\\n\"\n        \"assert (stage/'descendant.pid').is_file()\\n\"\n        \"print('adapter settled')\\n\"\n    )\n    args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', outer,\n            package_root, str(tmp_path), mode, child]\n    try:\n        result = run_process(args, owned_tree=True, cwd=tmp_path, watch=(tmp_path,),\n            budget=AudioBudget(timeout=15, max_log_bytes=1024 * 1024,\n                               max_output_bytes=2 * 1024 * 1024))\n    except AudioCleanupPending as error:\n        wait_for_cleanup(error)\n        raise\n    assert 'adapter settled' in result.stdout.decode('utf-8')\n    pid = int(ready.read_text())\n    assert not _alive(pid), 'An inner Calibre-style child escaped the existing native family.'\n",
+        "after": "def test_inner_converter_keeps_descendant_in_existing_outer_owner(tmp_path, monkeypatch, mode):\n    import carr_library\n    package_root = str(Path(carr_library.__file__).resolve().parent.parent)\n    ready = tmp_path / 'descendant.pid'\n    child = (\n        \"import pathlib,subprocess,sys,time\\n\"\n        \"p=subprocess.Popen([sys.executable,'-I','-B','-c','import time; time.sleep(12)'])\\n\"\n        \"pathlib.Path(sys.argv[1]).write_text(str(p.pid))\\n\"\n        \"mode=sys.argv[2]\\n\"\n        \"if mode=='diagnostic-cap':\\n\"\n        \" sys.stdout.buffer.write(b'x'*300000);sys.stdout.buffer.flush();time.sleep(8)\\n\"\n        \"elif mode=='adapter-timeout': time.sleep(8)\\n\"\n    )\n    outer = (\n        \"import pathlib,sys,time\\n\"\n        \"sys.path.insert(0,sys.argv[1])\\n\"\n        \"from carr_library.conversion.legacy import _run\\n\"\n        \"stage=pathlib.Path(sys.argv[2]);mode=sys.argv[3]\\n\"\n        \"real=time.monotonic;deadline=real()+5\\n\"\n        \"if mode=='adapter-timeout':\\n\"\n        \" time.monotonic=lambda: deadline if (stage/'descendant.pid').is_file() else real()\\n\"\n        \"try:\\n\"\n        \" _run([sys.executable,'-I','-B','-c',sys.argv[4],str(stage/'descendant.pid'),mode],\"\n        \"stage,deadline,\"\n        \"maximum=262144,stage_limit=2097152)\\n\"\n        \"except (ValueError,TimeoutError):\\n\"\n        \" assert mode!='completed-leader'\\n\"\n        \"else: assert mode=='completed-leader'\\n\"\n        \"assert (stage/'descendant.pid').is_file()\\n\"\n        \"print('adapter settled')\\n\"\n    )\n    args = [str(Path(sys.executable).resolve()), '-I', '-B', '-c', outer,\n            package_root, str(tmp_path), mode, child]\n    observation = {}\n    selected = {}\n    if os.name == 'nt':\n        from ctypes import wintypes\n        from carr_library.audio import recording_process\n\n        kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n        signatures = {\n            'OpenProcess': ((wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE),\n            'GetProcessId': ((wintypes.HANDLE,), wintypes.DWORD),\n            'GetProcessTimes': ((wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME),\n                                ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),\n                                ctypes.POINTER(wintypes.FILETIME)), wintypes.BOOL),\n            'IsProcessInJob': ((wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)),\n                              wintypes.BOOL),\n            'WaitForSingleObject': ((wintypes.HANDLE, wintypes.DWORD), wintypes.DWORD),\n            'TerminateProcess': ((wintypes.HANDLE, wintypes.UINT), wintypes.BOOL),\n            'CloseHandle': ((wintypes.HANDLE,), wintypes.BOOL),\n        }\n        for name, (arguments, result_type) in signatures.items():\n            function = getattr(kernel, name)\n            function.argtypes, function.restype = arguments, result_type\n        started = []\n        original_start = recording_process._start_process\n\n        def start(*arguments, **keywords):\n            process = original_start(*arguments, **keywords)\n            started.append(process)\n            return process\n\n        def identity(handle):\n            created, exited, system, user = (wintypes.FILETIME() for _ in range(4))\n            if not kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),\n                                          ctypes.byref(system), ctypes.byref(user)):\n                raise ctypes.WinError(ctypes.get_last_error())\n            stamp = (created.dwHighDateTime << 32) | created.dwLowDateTime\n            pid = int(kernel.GetProcessId(handle))\n            assert pid > 0 and stamp > 0\n            return pid, stamp\n\n        def observe_before_cleanup():\n            if not started or started[0].poll() is None or selected:\n                return False\n            # The normal runner calls check() after the outer leader exits and\n            # before its finally settles the existing Job. No extra wait or\n            # delay is introduced, and the completed record is now closed.\n            assert len(started) == 1 and started[0].returncode == 0 and ready.is_file()\n            pid = int(ready.read_text())\n            handle = kernel.OpenProcess(0x00101001, False, pid)\n            if not handle:\n                raise ctypes.WinError(ctypes.get_last_error())\n            selected['handle'] = handle\n            selected['identity'] = identity(handle)\n            assert selected['identity'][0] == pid\n            job = started[0]._carr_job\n            assert job is not None and job.handle is not None\n            belongs = wintypes.BOOL()\n            if not kernel.IsProcessInJob(handle, job.handle, ctypes.byref(belongs)):\n                raise ctypes.WinError(ctypes.get_last_error())\n            assert belongs.value, 'The recorded descendant is not in the exact existing Job.'\n            selected['verified'] = True\n            assert kernel.WaitForSingleObject(handle, 0) == 258, \\\n                'The original descendant must be live before the owning operation settles it.'\n            return False\n\n        monkeypatch.setattr(recording_process, '_start_process', start)\n        observation['cancelled'] = observe_before_cleanup\n    try:\n        try:\n            result = run_process(args, owned_tree=True, cwd=tmp_path, watch=(tmp_path,),\n                budget=AudioBudget(timeout=15, max_log_bytes=1024 * 1024,\n                                   max_output_bytes=2 * 1024 * 1024), **observation)\n            returned_wait = (kernel.WaitForSingleObject(selected['handle'], 0)\n                             if os.name == 'nt' and 'handle' in selected else None)\n        except AudioCleanupPending as error:\n            wait_for_cleanup(error)\n            raise\n        assert 'adapter settled' in result.stdout.decode('utf-8')\n        pid = int(ready.read_text())\n        if os.name == 'nt':\n            assert selected.get('verified') and selected['identity'][0] == pid\n            assert returned_wait == 0, \\\n                'An inner Calibre-style child escaped the existing native family.'\n            assert identity(selected['handle']) == selected['identity']\n        else:\n            assert not _alive(pid), 'An inner Calibre-style child escaped the existing native family.'\n    finally:\n        if os.name == 'nt' and 'handle' in selected:\n            handle = selected['handle']\n            try:\n                if selected.get('verified'):\n                    state = kernel.WaitForSingleObject(handle, 0)\n                    if state == 258:\n                        # Emergency teardown of this verified original handle\n                        # cannot turn the preceding immediate assertion into PASS.\n                        stopped = kernel.TerminateProcess(handle, 1)\n                        if not stopped and kernel.WaitForSingleObject(handle, 0) != 0:\n                            raise ctypes.WinError(ctypes.get_last_error())\n                        assert kernel.WaitForSingleObject(handle, 5000) == 0\n                    else:\n                        assert state == 0\n            finally:\n                if not kernel.CloseHandle(handle):\n                    raise ctypes.WinError(ctypes.get_last_error())\n"
+      }
+    ],
+    "inverse_reconstructs_both_complete_files": true,
+    "scope": "Exact two test files, retained19-case population, full current owner paths and meaningful original-handle/current-control semantics."
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "installed_tests": "NOT_RUN",
+    "native_cases": "NOT_RUN",
+    "models_or_vendor_runtime": "NOT_QUALIFIED"
+  },
+  "limits": [
+    "No actual result from2410,da87 or a0cc is transferred to this successor.",
+    "The retained-handle Calibre observation removes a concrete identity ambiguity; it does not establish historical PID reuse.",
+    "The supplied-worker stdin holder and historical speech cleanup cause remain unobserved. Their strict checks require fresh execution of the current shared barrier.",
+    "No process-product, main workflow, source/installed oracle, reader controls or runtime target is changed in this component.",
+    "These Python executable fixtures do not qualify Calibre binaries, document-format correctness, acoustic models, physical playback or NVDA."
+  ]
+}

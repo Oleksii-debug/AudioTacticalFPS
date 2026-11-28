@@ -105,7 +105,10 @@ def test_declared_scan_summary_is_revalidated_against_hashed_batch_records(tmp_p
     create_backup(app, archive)
     path = archive / 'manifest.json'
     metadata = json.loads(path.read_bytes())
+    # Keep the forged summary internally valid so the independent hashed
+    # batch comparison, rather than the enclosing schema check, rejects it.
     metadata['pending']['scan_pages'][0]['has_continuation'] = False
+    metadata['pending']['scan_pages'][0]['next_batch_id'] = None
     raw = (json.dumps(metadata, sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n').encode('utf-8')
     path.write_bytes(raw)
     # Even a caller-supplied replacement manifest checksum cannot make its
