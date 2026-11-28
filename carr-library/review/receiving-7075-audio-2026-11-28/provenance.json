@@ -1,0 +1,261 @@
+{
+  "schema": "carr-exact-head-terminal-audio-receiving/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160084904,
+  "run_attempt": 1,
+  "event": "pull_request",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "job_id": 141025262608,
+  "job_conclusion": "failure",
+  "job_started_at": "2026-11-28T15:29:07Z",
+  "job_completed_at": "2026-11-28T15:32:11Z",
+  "raw_log": {
+    "file": "job-141025262608.log",
+    "blob": "f25b9c549b0a79ba13001200c7116b97862ef795",
+    "chars": 177352,
+    "bytes": 177358,
+    "lines": 1382,
+    "sha256": "3e699c92ea3fcd2af16f14a7911987bcf02e6bd56448f498bb8995ef9f8059e7",
+    "retention": "Exact decoded terminal-log string including BOM/CRLF, hashed as UTF-8. This is not an archive-member byte claim."
+  },
+  "native_effects": {
+    "status": "PASS",
+    "checks": 200,
+    "emitted_pass_lines": 200,
+    "trace": "native-effects-complete.txt",
+    "trace_blob": "c3733d0c89000cf02b84424af118ce45f7892356",
+    "actual_report": {
+      "cancellation": "PASS",
+      "checks": 200,
+      "master_chain": "PASS",
+      "master_mix": "PASS",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "preset_file_roundtrip": "PASS",
+      "preset_native_picker": "NOT_RUN",
+      "role_chain": "PASS",
+      "signal_rendering": "NOT_RUN",
+      "status": "PASS",
+      "typed_parameters": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "diagnostic_phases": [
+      "DIAG: effect-dialog routing child visit-start",
+      "DIAG: effect-dialog routing child child-captured",
+      "DIAG: effect-dialog routing child destroy-request",
+      "DIAG: effect-dialog routing child destroy-return",
+      "DIAG: effect-dialog routing child outer-modal-returned",
+      "DIAG: effect-dialog routing child child-destroyed",
+      "DIAG: effect-dialog routing parent visit-start",
+      "DIAG: effect-dialog routing parent child-captured",
+      "DIAG: effect-dialog routing parent destroy-request",
+      "DIAG: effect-dialog routing parent destroy-return",
+      "DIAG: effect-dialog routing parent outer-modal-returned",
+      "DIAG: effect-dialog routing parent child-destroyed",
+      "DIAG: effect-dialog music child visit-start",
+      "DIAG: effect-dialog music child child-captured",
+      "DIAG: effect-dialog music child destroy-request",
+      "DIAG: effect-dialog music child destroy-return",
+      "DIAG: effect-dialog music child outer-modal-returned",
+      "DIAG: effect-dialog music child child-destroyed",
+      "DIAG: effect-dialog music parent visit-start",
+      "DIAG: effect-dialog music parent child-captured",
+      "DIAG: effect-dialog music parent destroy-request",
+      "DIAG: effect-dialog music parent destroy-return",
+      "DIAG: effect-dialog music parent outer-modal-returned",
+      "DIAG: effect-dialog music parent child-destroyed"
+    ],
+    "actual_direct_destroy_visits": [
+      "routing child",
+      "routing parent",
+      "music child",
+      "music parent"
+    ],
+    "each_visit_observed_child_destruction": true,
+    "ui_blob": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+    "probe_blob": "3228b029a658ccbdd3487df1301824de83da0751",
+    "visit_deadline_seconds": 15,
+    "watchdog_seconds": 60,
+    "scope": "Actual installed native controls and destruction ordering; no signal-rendering or NVDA inference from this probe."
+  },
+  "failure": {
+    "step": 9,
+    "subprobe": "scripts/windows_reader_appearance_smoke.py",
+    "probe_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+    "first_failed_label": "existing playback controls unchanged",
+    "failing_expression": "len(live.controls) == 10",
+    "later_exception": "AssertionError: native appearance flow settled",
+    "trace": "native-appearance-failure.txt",
+    "trace_blob": "85b51d914c60852e118ef7ca0280bb6284e6b8af",
+    "trace_sha256": "9baa1a617b390641632e6273d868d5faa4ed7d84eaf2377dc432404b4c8e5318",
+    "lines": 57,
+    "diagnosis": "The current UI retains ten original controls and adds four voice-preference actions. Its preceding exact14-key live-reader acceptance passed all47 checks. This unchanged appearance predicate still expects ten; a separate one-hunk fixture correction is SOURCE_REVIEWED/NOT_RUN, not present in this head."
+  },
+  "actual_scopes": {
+    "sapi_studio": {
+      "status": "PASS",
+      "checks": 23
+    },
+    "physical_output": {
+      "manual_listening": "NOT_RUN",
+      "reason": "Windows reports no audio output device.",
+      "status": "UNAVAILABLE"
+    },
+    "silence_qc": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "recording": {
+      "status": "PASS",
+      "checks": 49,
+      "actual_ffmpeg_synthetic_capture": true,
+      "actual_pause_resume": true,
+      "physical_microphone": "NOT_RUN",
+      "physical_monitoring": "NOT_RUN"
+    },
+    "clip_controls": {
+      "status": "PASS",
+      "checks": 26,
+      "native_file_picker": "NOT_RUN"
+    },
+    "live_reader": {
+      "status": "PASS",
+      "checks": 47,
+      "actual_sapi_pcm": {
+        "frames": 59988,
+        "sample_rate": 24000,
+        "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+        "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+        "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+        "controlled_frames": 39992,
+        "pause_frames": 6000,
+        "paused_speech_frames": 59988,
+        "paused_pcm_sha256": "f05a3c8befb41ffc0925680fd24c03b28a4e11b740924b0b59558aa1aa1e9c72"
+      },
+      "physical_playback": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    "media_overlay": {
+      "status": "PASS",
+      "checks": 45,
+      "actual_publication_pcm": {
+        "epub": {
+          "frames": 8000,
+          "sample_rate": 16000,
+          "pcm_sha256": "ecf46945a22a54d24df0ad1a87487786d9d6c59f335b351e6e69d56569725785",
+          "publication_sha256": "2c5903c151f06ba5b64a4209e563f3e05de156fdcd950f1dcf21596da71c77ef"
+        },
+        "daisy": {
+          "frames": 8000,
+          "sample_rate": 16000,
+          "pcm_sha256": "ecf46945a22a54d24df0ad1a87487786d9d6c59f335b351e6e69d56569725785",
+          "publication_sha256": "69bb4e9fe3b98feb751fe6a313ee39ae6c6c9e83b3216c35dcb150f905d4c038"
+        }
+      },
+      "third_party_interoperability": "NOT_RUN"
+    },
+    "playback_controls": {
+      "status": "PASS",
+      "checks": 19,
+      "actual_ffmpeg_pcm": "EXECUTED",
+      "physical_playback": "NOT_RUN"
+    },
+    "media_conversion": {
+      "status": "PASS",
+      "checks": 30,
+      "actual_ffmpeg": "PASS",
+      "physical_audio": "NOT_RUN"
+    },
+    "temporary_desktop_reading": {
+      "status": "PASS",
+      "checks": 35,
+      "unique_checks": 35,
+      "origins": 8,
+      "all_origins_match_exact_head": true,
+      "cleanup": "QUIESCENT",
+      "metrics": {
+        "sapi": {
+          "channels": 1,
+          "frames": 58068,
+          "sample_rate": 24000,
+          "source_end": 28,
+          "source_sha256": "9c7fa101f7b3db0608d59c8ce2279672fc7ef266ef1a48d5af4c1d9b8e44b3ee",
+          "source_start": 0
+        }
+      },
+      "actual_clipboard": "EXECUTED_SYNTHETIC_TEXT",
+      "hotkey_registration": "EXECUTED",
+      "hotkey_dispatch": "SYNTHETIC_NATIVE_EVENT",
+      "tray_set_remove": "EXECUTED",
+      "tray_object_deletion": "REQUESTED_THROUGH_WX",
+      "physical_keyboard": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "manual_nvda": "NOT_RUN"
+    },
+    "native_book": {
+      "status": "PASS",
+      "checks": 51
+    },
+    "native_schedule": "PASS",
+    "native_queue12": "PASS",
+    "native_legacy_queue12": "PASS",
+    "native_templates": "PASS",
+    "native_translation_fragments9": "PASS",
+    "native_structured_translation": "PASS",
+    "strict_installed_loopback": {
+      "status": "PASS",
+      "modules": 2,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "verdict_lines": [
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.98",
+        "PASS: tests/loopback/test_provider_transcription_http.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.42"
+      ],
+      "actual_namespace_proofs": 2,
+      "declared_python": 391
+    },
+    "strict_source94": "SKIPPED",
+    "new9_portable_modal_order_cases": "NOT_RUN_IN_THIS_AUDIO_JOB",
+    "installed_backup": "SKIPPED",
+    "native_stt29": "SKIPPED",
+    "broader_regressions": "SKIPPED",
+    "final_installed_smoke": "SKIPPED",
+    "later_step9_speech_preparation_and_publication_subprobes": "NOT_REACHED_AFTER_APPEARANCE_FAILURE"
+  },
+  "source_identity": {
+    "declared_python": 391,
+    "application_python": 376,
+    "bootstrap_python": 15,
+    "declared_packages": 27,
+    "inventory_file": "declared-python-source-inventory.json",
+    "origin_proof_file": "native-reading-current-head-origin-proof.json",
+    "product_delta_vs4201_and534": "Only ui/audio_effects.py changes to7c92; exact full391 mapping retained.",
+    "distinction": "Inventory rows are committed-source declarations; two actual completed-log messages independently verify installed/source identity."
+  },
+  "artifact_metadata": [
+    {
+      "id": 15269710269,
+      "name": "carr-audio-70755413df569550ceb751543714e82b26ae4a5d-1",
+      "size_in_bytes": 33999,
+      "digest": "sha256:51961be16de50e8e90ac58532f1d69c0f35a040d97aac69e65c1288ea3d3cb71",
+      "created_at": "2026-11-28T15:32:07Z",
+      "expires_at": "2026-12-05T15:32:06Z",
+      "expired": false
+    }
+  ],
+  "artifact_content_downloaded": false,
+  "normalized_json": {
+    "file": "emitted-json.json",
+    "records": 21,
+    "origin": "Parsed from terminal stdout; no original archive-member byte assertion."
+  },
+  "overall_verdict": "FAIL",
+  "limits": [
+    "All exact scopes belong only to70755413; no prior failure is relabelled and no successor execution is inferred.",
+    "Functional native/actual generated PCM and controlled local transport do not establish physical microphone/output, acoustic quality, word alignment or NVDA acceptance.",
+    "The9 newly appended modeled UI owner cases still require source/installed execution; native200 is separately actual and complete."
+  ]
+}

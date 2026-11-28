@@ -1,0 +1,57 @@
+2026-11-28T15:31:08.2288571Z PASS: actual Windows wx controls
+2026-11-28T15:31:08.2290141Z PASS: installed source carr_library.reader.appearance
+2026-11-28T15:31:08.2293458Z PASS: installed source carr_library.ui.reader_appearance
+2026-11-28T15:31:08.2294558Z PASS: installed source carr_library.ui.paced_reading
+2026-11-28T15:31:08.4466219Z PASS: enabled named button button
+2026-11-28T15:31:08.4879657Z PASS: actual modal appearance
+2026-11-28T15:31:08.4880284Z PASS: enabled named button Choose font...
+2026-11-28T15:31:08.5209953Z PASS: native handler Choose font...
+2026-11-28T15:31:08.5210732Z PASS: enabled named button Text colour...
+2026-11-28T15:31:08.5242351Z PASS: native handler Text colour...
+2026-11-28T15:31:08.5251099Z PASS: enabled named button Save appearance
+2026-11-28T15:31:08.5854908Z PASS: native handler Save appearance
+2026-11-28T15:31:08.5887693Z PASS: reviewed native font and zoom saved
+2026-11-28T15:31:08.5888770Z PASS: editable and original styles both applied
+2026-11-28T15:31:08.5889393Z PASS: enabled named button Close
+2026-11-28T15:31:08.5940364Z PASS: native handler Close
+2026-11-28T15:31:08.5944767Z PASS: native handler button
+2026-11-28T15:31:08.6183391Z PASS: native text and selected offsets unchanged
+2026-11-28T15:31:08.6184166Z PASS: reading project exact bytes unchanged
+2026-11-28T15:31:08.6190014Z PASS: any existing autosave preserves the same text
+2026-11-28T15:31:08.6190642Z PASS: enabled named button button
+2026-11-28T15:31:08.6629861Z PASS: actual paced-reading modal
+2026-11-28T15:31:08.6806967Z PASS: enabled named button Start / resume
+2026-11-28T15:31:08.6845770Z PASS: native handler Start / resume
+2026-11-28T15:31:08.6846227Z PASS: first group is actually shown before any timer advance
+2026-11-28T15:31:08.7747393Z PASS: enabled named button Pause
+2026-11-28T15:31:08.7755460Z PASS: native handler Pause
+2026-11-28T15:31:08.7758067Z PASS: native pacing timer stops on Pause
+2026-11-28T15:31:08.7759294Z PASS: pacing highlights exact original source offsets
+2026-11-28T15:31:08.7759780Z PASS: enabled named button Next
+2026-11-28T15:31:08.7769607Z PASS: native handler Next
+2026-11-28T15:31:08.7770052Z PASS: enabled named button Previous
+2026-11-28T15:31:08.7778399Z PASS: native handler Previous
+2026-11-28T15:31:08.7779146Z PASS: manual next and previous preserve the source group
+2026-11-28T15:31:08.7780217Z PASS: enabled named button Stop and rewind
+2026-11-28T15:31:08.7785521Z PASS: native handler Stop and rewind
+2026-11-28T15:31:08.7786295Z PASS: Stop restores the previous reader selection
+2026-11-28T15:31:08.7787024Z PASS: pacing never changes saved or pending text
+2026-11-28T15:31:08.7787949Z PASS: enabled named button Close
+2026-11-28T15:31:08.7810159Z PASS: native handler Close
+2026-11-28T15:31:08.7810921Z PASS: native handler button
+2026-11-28T15:31:08.8060305Z PASS: enabled named button button
+2026-11-28T15:31:08.8094850Z PASS: native handler button
+2026-11-28T15:31:08.8095530Z PASS: editable reader completed native appearance flow
+2026-11-28T15:31:08.8175716Z PASS: saved reader and source remain identical
+2026-11-28T15:31:08.9002437Z FAIL: existing playback controls unchanged
+2026-11-28T15:31:08.9039175Z PASS: live reader closed through its current owner
+2026-11-28T15:31:09.0043876Z [31;1mTraceback (most recent call last):[0m
+2026-11-28T15:31:09.0070416Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 318, in main[0m
+2026-11-28T15:31:09.0088606Z [31;1m    return run_native()[0m
+2026-11-28T15:31:09.0094277Z [31;1m           ^^^^^^^^^^^^[0m
+2026-11-28T15:31:09.0099124Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 292, in run_native[0m
+2026-11-28T15:31:09.0102908Z [31;1m    check('native appearance flow settled', state['phase'] == 'done' and not failures)[0m
+2026-11-28T15:31:09.0107372Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 39, in check[0m
+2026-11-28T15:31:09.0110927Z [31;1m    raise AssertionError(name)[0m
+2026-11-28T15:31:09.0115225Z [31;1mAssertionError: native appearance flow settled[0m
+2026-11-28T15:31:09.0488468Z ##[error]Process completed with exit code 1.

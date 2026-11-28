@@ -1,0 +1,22 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+  "preimage_blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+  "candidate_blob": "bd050c081dd1a0a8fca0b9161f067230dbc841c2",
+  "preimage_sha256": "f88c919a215ebbca1e8421646f65017dd2ab474efbdfd4dbf57d228ab1ee7657",
+  "candidate_sha256": "3a31705c80b84852f708f14a66ecd68e4609ed3d8ac16b517c00f364c3cf0304",
+  "hunks": [
+    {
+      "oldLine": 108,
+      "newLine": 108,
+      "old": "                              if window.GetTitle() == 'Long-silence review criteria')",
+      "new": "                              if window.GetTitle() == 'Long-silence review criteria'\n                              and window.GetParent() is studio.dialog and window.IsModal())"
+    },
+    {
+      "oldLine": 117,
+      "newLine": 118,
+      "old": "                press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))",
+      "new": "                button_id = wx.ID_CANCEL if cancel else wx.ID_OK\n                buttons = [control for control in descendants(dialog)\n                           if isinstance(control, wx.Button) and control.GetId() == button_id\n                           and wx.GetTopLevelParent(control) is dialog]\n                assert len(buttons) == 1, 'The current criteria modal must own one exact action button.'\n                press(buttons[0])"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "base_head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "candidate_tree": "52a2c390865e00523e9f69feeb008471a6b2bcc9",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "preimage": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "successor": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+      "sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed",
+      "bytes": 30213,
+      "inverse_hunks": 5
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "preimage": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "successor": "44fb3b049c221dfc50047deee04462ef350620a7",
+      "sha256": "33917f362c1784bfbf2ef71779e23607658d23ceb5d44c906fcc68d6447db248",
+      "bytes": 24101,
+      "inverse_hunks": 1
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "preimage": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+      "successor": "3228b029a658ccbdd3487df1301824de83da0751",
+      "sha256": "32578d52d1de230f30c9e02d90545209d85397fd048f52e3173969b4cfb47e14",
+      "bytes": 41559,
+      "inverse_hunks": 7
+    }
+  ],
+  "basis": {
+    "actual_failure_tree": "345b0c422cd3d4f9d0c9668bd7d1e3d9ff77e916",
+    "actual_trace": "7e7c2996c6edb176d5f0ce7394630e13f7871db9",
+    "independent_api_analysis_tree": "956b9770e0860aef8a6235fe4bc426c0aea33efb"
+  },
+  "source_findings": [
+    "The editor-owned dialog tracks only its exact active child object and native ID.",
+    "Destroy revokes logical currentness immediately, ends that child, and defers native parent destruction until the actual child ShowModal call has returned or unwound.",
+    "No CallAfter or timer substitutes for the child-return boundary.",
+    "A failed EndModal leaves the request unacknowledged and retryable; acknowledgment is set only after success, so a successful call is not replayed while ShowModal remains active.",
+    "The raw native cleanup predicate can finish destruction after logical revocation, while user-result predicates reject the revoked owner.",
+    "The state is named destroy_accepted because a successful native Destroy request does not alone prove physical deletion.",
+    "The no-active-child route retains the native return value and permits a refused native destroy request to be retried.",
+    "No global modal enumeration or new worker, player, runtime owner, or store is introduced."
+  ],
+  "test_findings": {
+    "full_old_16878_character_prefix_exact": true,
+    "planned_new_cases": 9,
+    "cases": [
+      "accepted child return after revocation",
+      "cancelled child return",
+      "raised child operation preserves error identity",
+      "no-child native False result and successful retry",
+      "changed child identity is not ended",
+      "deleted child is not ended",
+      "reentrant child refused before native ShowModal",
+      "ordinary parent retains the original ShowModal return contract",
+      "transient native EndModal failure remains retryable and successful retry is not repeated"
+    ],
+    "explicit_event_order": [
+      "end-child",
+      "modal-returned",
+      "native-destroy-parent"
+    ],
+    "execution": "NOT_RUN"
+  },
+  "native_findings": {
+    "original_69_assertion_and_check_lines_exact": true,
+    "expected_dynamic_checks": 200,
+    "visit_seconds": 15,
+    "watchdog_threshold_seconds": 60,
+    "direct_child_and_parent_destroy_scenarios_preserved": true,
+    "diagnostics": "Only fixed scenario phase labels and a faulthandler stack dump on the existing watchdog failure; no additional success predicates or changed deadlines.",
+    "execution": "NOT_RUN"
+  },
+  "primary_sources": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/toplvcmn.cpp",
+      "git_blob": "a8b06470aaba7aa02800f177a84a7fb744474375",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/toplvcmn.cpp",
+      "complete_bytes_equal_previously_reviewed_v3_2_8_1": true
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/dialog.cpp",
+      "git_blob": "c835076db58f96fd8e902edaff143baba2675f27",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/dialog.cpp",
+      "complete_bytes_equal_previously_reviewed_v3_2_8_1": true
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/evtloopcmn.cpp",
+      "git_blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/evtloopcmn.cpp",
+      "complete_bytes_equal_previously_reviewed_v3_2_8_1": true
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "include/wx/evtloop.h",
+      "git_blob": "257b7574dcbc0bf271a0da8eda32f839d6f4c587",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/include/wx/evtloop.h",
+      "complete_bytes_equal_previously_reviewed_v3_2_8_1": true
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/appbase.cpp",
+      "git_blob": "4c30c5fd3de955d8e59340d4fe1c940301f87cbf",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/appbase.cpp",
+      "complete_bytes_equal_previously_reviewed_v3_2_8_1": true
+    }
+  ],
+  "preservation": {
+    "exact_inverse_recovers_all_three_preimages": true,
+    "all_old_test_bytes_retained": true,
+    "unrelated_fields_effects_engine_budgets_and_native_predicates_unchanged": true
+  },
+  "limits": [
+    "No actual success transfers from4201 or534a, both of which have an observed native-effects watchdog failure.",
+    "The precise historical native blocking subtype was not printed; the upstream API mismatch is established by source.",
+    "The Python-owned dialog override is not claimed to intercept arbitrary recursive C++ parent destruction.",
+    "Actual current source/installed tests and unchanged200 native checks remain required; physical playback and NVDA remain separately unqualified."
+  ],
+  "reviewed_at_utc": "2026-11-28 15:22:42 UTC"
+}

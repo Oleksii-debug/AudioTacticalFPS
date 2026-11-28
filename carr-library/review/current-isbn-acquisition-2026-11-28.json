@@ -1,0 +1,204 @@
+{
+  "schema": "carr-reviewed-component/1",
+  "date": "2026-11-28",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "component": "Exact ISBN lookup through the existing Crossref acquisition owner",
+  "source_tree": "21fa2516445db1e57dec1416c72bcc4e07142468",
+  "receiving_base": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "required_prior_component": {
+    "name": "OpenAlex",
+    "tree": "31dd02655f82be8ae90176471162f03a8716f477"
+  },
+  "file_count": 13,
+  "source_files": 7,
+  "test_files": 5,
+  "documentation_files": 1,
+  "reference_sources": [
+    {
+      "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-metadata-retrieval/",
+      "purpose": "Official Crossref REST retrieval/filter contract."
+    },
+    {
+      "url": "https://github.com/CrossRef/rest-api-doc",
+      "purpose": "Official work-list, ISBN filter, rows and public API documentation."
+    }
+  ],
+  "scope": [
+    "Reuse normalize_isbn/_isbn_key; validate ISBN checksum and ISBN-10/978-ISBN-13 equivalence.",
+    "One explicit Crossref works request with filter isbn and rows=10; accept only unique actual DOI records whose deposited ISBN matches.",
+    "Preserve the current acquisition lookup mutex, SafeTransport, request/time/response limits, preview authority, selected-copy rights and library/workspace freshness.",
+    "No automatic first match, DOI followup, universal book coverage, public query, file download, cache authority or source/quotation verification is inferred."
+  ],
+  "tests": {
+    "planned_added_cases": 64,
+    "breakdown": {
+      "parser": 34,
+      "transport_boundary": 4,
+      "actual_service": 5,
+      "portable_ui": 7,
+      "native_ui": 1,
+      "cli": 13
+    },
+    "old_test_prefixes_exact": true,
+    "portable_ui_nodes": [
+      "test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults",
+      "test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save",
+      "test_isbn_late_reply_cannot_restore_revoked_selection_or_consent",
+      "test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review"
+    ],
+    "native_ui_nodes": [
+      "test_windows_native_isbn_choice_keeps_explicit_selection_focus_and_same_worker"
+    ],
+    "native_requires": "Windows wx; controlled provider response; actual current dialog and existing 8-second test bound; no Office/network/NVDA qualification.",
+    "portable_ui_test_functions": 4,
+    "portable_ui_nodes_are_function_selectors": true
+  },
+  "peer": {
+    "agent": "/root/voice_reading",
+    "tree": "b8b49f25cc641cc9125f438802de6ca4997566ef",
+    "blob": "a3e735df026ce55f9aacad67bd6b1256891dec95",
+    "source": "CLEAR",
+    "tests": "CLEAR",
+    "scope": "All seven source diffs and all five appended test blocks, current API/approval/source/cache/lifetime contracts.",
+    "execution": "NOT_RUN"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/acquisition/models.py",
+      "before_git_blob": "b2121e1814a5af530dc3662ff411dd32a6581619",
+      "after_git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+      "before_sha256": "3f47b24ddcf805dbe0530ff4667b065e79c187b457c8d8d4f4f5592819345042",
+      "after_sha256": "d028ac0a5d5a723b8ed79c95a7be9df1a18cfd25113a5c9fe8ab523524813b4a",
+      "before_bytes": 10517,
+      "after_bytes": 12491,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/providers.py",
+      "before_git_blob": "eac9305aabb74ac8183d69d3b3c2fffc10c42860",
+      "after_git_blob": "89e2ff6ae87c1bc04d13cdb0c1509e999b0b23d8",
+      "before_sha256": "d7f2c11d423591925b31596a04c3f9cc3c108665212063f6db620c6cea9bb5fd",
+      "after_sha256": "d38ffbfddc0e9e0dc5ce374eef7fbd2d546cfd5aafca1723ddb452f4c9ed4e7c",
+      "before_bytes": 26970,
+      "after_bytes": 29966,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/service.py",
+      "before_git_blob": "a139c32aeb6e21ca0a2c33f77b8a07c05fe91e55",
+      "after_git_blob": "8b16d85d2875dd55e19d36f7162c48a313fd916c",
+      "before_sha256": "613de310c6ab043552cbf83427354c4a13607f9283af2ee62747699b804b1ca6",
+      "after_sha256": "a7af3921b734e935d0aa2c4828c12a50b29e041036f686ea7d9911b0d139b794",
+      "before_bytes": 21828,
+      "after_bytes": 24333,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before_git_blob": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "after_git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "before_sha256": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5",
+      "after_sha256": "dfbb89ecac6b8696470ce9073c095db92357b7cced1c8aacaacf782749aad8dc",
+      "before_bytes": 81965,
+      "after_bytes": 82362,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/cli.py",
+      "before_git_blob": "3e12447b985f4d2dc2f0d825fa0e733ac8ff3cd4",
+      "after_git_blob": "19a9df00b0d673c7e854696213f5d2c017b745b4",
+      "before_sha256": "9796cd27973f162390752d87c894f218fae0c7151b362ef4fe2e87cee5883d9b",
+      "after_sha256": "6aa0b9139b5208facd22137f11b912fe6cb2b4e379aec9242578ad9a17d49a09",
+      "before_bytes": 4813,
+      "after_bytes": 8103,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "before_git_blob": "f5c7da411569cfabed560530997f77a2f0580740",
+      "after_git_blob": "74ddaae7760dc84ee90d77ea51ea25910a4a0037",
+      "before_sha256": "b8f7813794256568f4dff2c5fce6c2efd4cab7b1525d6d56ccabe25b0ff4cca3",
+      "after_sha256": "6cf6965293eba166ba3e46f88e2a9f9380f9a98543796cb5dac6f3762f81ff0d",
+      "before_bytes": 19812,
+      "after_bytes": 19944,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/acquisition_dialog.py",
+      "before_git_blob": "4c9c779f6801bd87c066e3adcb23e0822b60e335",
+      "after_git_blob": "5af5dc4ee646cc9a2cc2635c4358836718705795",
+      "before_sha256": "d5446616668bbd23af2a9ddc41cd189943ccbe173fdd83d6bb22ac0bb5ee1a29",
+      "after_sha256": "282e7aafe866a7737e755d47fcfd8400c114ef089d5f01eda060f57e2630aa45",
+      "before_bytes": 32508,
+      "after_bytes": 35877,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_providers.py",
+      "before_git_blob": "e2197c30ea8a13307ee37d60c93794e9b9063a31",
+      "after_git_blob": "b7d6d2d987898400e1d90b4bb91fb19b969a0509",
+      "before_sha256": "b658b81e7b37a7879157ac7afcd231ac65e1c97a563d7afca7fca94022697248",
+      "after_sha256": "15019129e1e1169068c25bba6b78d49fe8847ec2e25bb829681306ef3da9a9df",
+      "before_bytes": 27687,
+      "after_bytes": 34287,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_security.py",
+      "before_git_blob": "4d3ace1b9d7f3ff6a5ae2a21610cce994a6d33c3",
+      "after_git_blob": "80463f5cd35887a19fac426b2a1b22372fa64c96",
+      "before_sha256": "cf968ecd0a5c264d90034de92e16a1b5306313c5dfd467215edace1ccdab560d",
+      "after_sha256": "8db8efdecdff03cf703808ce7bb0514c7ebe5980c76ad7e3fedd3dd047d67b7e",
+      "before_bytes": 27015,
+      "after_bytes": 29559,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_workflow.py",
+      "before_git_blob": "b98201fb37627719f282902f9f94b1cea01e2329",
+      "after_git_blob": "07d5d6dd7d3059d7a6878ea90d4be0a84f30aa29",
+      "before_sha256": "f60cb199ea20eefbeba38139462b46a3328e6745ced961197dbf57c8f2960231",
+      "after_sha256": "b6f726f845e5e3e5cc23c42e2363fbe96dc67d1bb814d166d08751dbd218d452",
+      "before_bytes": 21150,
+      "after_bytes": 27201,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_acquisition.py",
+      "before_git_blob": "5b2f6e82d5cb9bb77fb825337550b64e5435d7bf",
+      "after_git_blob": "cba7e0f087226fc5d43f5326fc261bce785b9296",
+      "before_sha256": "48b3f6cbb989be9e26f8c278495674d8abb265252a4dc75eec60c54299ff36e2",
+      "after_sha256": "82cb0601c7b951a6a6ab95467dc310b7239ec1b873c9f42d02eb4ad5c5891570",
+      "before_bytes": 41744,
+      "after_bytes": 51135,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_cli.py",
+      "before_git_blob": "844362022927f44cf20a3b720155d6364f6b47fd",
+      "after_git_blob": "c950cf97e23479ab4afa110fd0622d442c90dc3d",
+      "before_sha256": "353399157c47a744a66ff02e2438d87c2813c19f492fdd2b9d6f003b219bec8f",
+      "after_sha256": "84b4a7c29478c90a84b5ba46625ff2b93482162bb22aedfbb94aded07a6486f9",
+      "before_bytes": 6897,
+      "after_bytes": 12435,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/docs/ACADEMIC_ACQUISITION.md",
+      "before_git_blob": "a75ce402b736b892cd8ce7508aacacaac95efa13",
+      "after_git_blob": "e6497d253b7731109be1d4ba4ba21443364bb1e2",
+      "before_sha256": "7bc53ce8c9d07e1bb0dd43202c3bd2acf9c56954b683f3c1dc9a0380e5d8d5db",
+      "after_sha256": "8aabdf95e5aa490c6fe5904d8db879b471d564cc05a72c1fb85fd53b920d41a1",
+      "before_bytes": 10186,
+      "after_bytes": 13001,
+      "inverse_exact": true
+    }
+  ],
+  "claims": {
+    "actual_CI_pass": false,
+    "actual_public_provider_call": false,
+    "actual_native_execution": false,
+    "rights_or_quality_qualification": false
+  }
+}

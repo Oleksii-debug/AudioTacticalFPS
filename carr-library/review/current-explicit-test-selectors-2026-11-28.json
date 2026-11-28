@@ -1,0 +1,144 @@
+{
+  "schema": "carr-ci-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "problem": "The existing strict runner accepts paths only; seven explicit portable acquisition nodes would otherwise be treated as nonexistent filenames.",
+  "change": "Split a single bounded ASCII test-function suffix from an existing contained Python file; preserve exact default path behavior, installed identity checking, offline policy, strict pass/skip/xfail gates and timeout. The loopback allowlist still requires its exact complete module path and does not admit node forms.",
+  "planned_cases": 5,
+  "changes": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "preimage": "1cdddc8c3dacac7288622e4f7d18c32648bd4268",
+      "sha256": "0933b45b7e809fca588892b427a23380e882f0f42e1d7b46cfd0380db96db218",
+      "bytes": 17171,
+      "inverse": [
+        {
+          "start": 13,
+          "removed": [
+            "import re"
+          ],
+          "added": []
+        },
+        {
+          "start": 307,
+          "removed": [
+            "    relative, separator, node = suite.partition('::')",
+            "    if separator and re.fullmatch(r'test_[A-Za-z0-9_]{1,160}', node) is None:",
+            "        print(f'FAIL: invalid required test function selector: {suite}', flush=True)",
+            "        return False",
+            "    path = (ROOT / relative).resolve()",
+            "    if (not path.is_relative_to(ROOT) or not path.exists()",
+            "            or (separator and (not path.is_file() or path.suffix != '.py'))):"
+          ],
+          "added": [
+            "    path = (ROOT / suite).resolve()",
+            "    if not path.is_relative_to(ROOT) or not path.exists():"
+          ]
+        },
+        {
+          "start": 316,
+          "removed": [
+            "    selected = str(path) + (separator + node if separator else '')"
+          ],
+          "added": []
+        },
+        {
+          "start": 349,
+          "removed": [
+            "                '--', selected,"
+          ],
+          "added": [
+            "                '--', str(path),"
+          ]
+        },
+        {
+          "start": 374,
+          "removed": [
+            "    parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally a single ::test_function, relative to carr-library')"
+          ],
+          "added": [
+            "    parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "preimage": "ec20c5f908d67ada48d3ca0ac2d19e1e3456bfa6",
+      "sha256": "47a642db173d1e6d9b3751e310bd52d32f6e0dd1d6ad99217ee19ccef91bfc39",
+      "bytes": 41518,
+      "inverse": [
+        {
+          "start": 733,
+          "removed": [
+            "",
+            "class ExplicitFunctionSelectorTests(unittest.TestCase):",
+            "    run_fixture = CIEntrypointTests.run_fixture",
+            "",
+            "    def test_actual_selected_function_keeps_parameters_and_offline_policy_without_native_skip(self):",
+            "        source = \"\"\"import pytest, socket",
+            "@pytest.mark.parametrize('value', [1, 2])",
+            "def test_portable(value):",
+            "    assert value in (1, 2)",
+            "    with pytest.raises(OSError, match='disabled during offline verification'):",
+            "        socket.getaddrinfo('example.invalid', 443)",
+            "def test_native():",
+            "    pytest.skip('This separately selected native prerequisite is unavailable here.')",
+            "def test_unselected_failure():",
+            "    assert False",
+            "\"\"\"",
+            "        result = self.run_fixture(source, 'test_sample.py::test_portable')",
+            "        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)",
+            "        self.assertIn('junit_passed=2, failed=0, skipped=0', result.stdout)",
+            "",
+            "    def test_actual_missing_function_never_becomes_an_empty_pass(self):",
+            "        result = self.run_fixture('def test_present(): assert True\\n',",
+            "                                  'test_sample.py::test_missing')",
+            "        self.assertEqual(result.returncode, 1)",
+            "        self.assertIn('passed=0', result.stdout)",
+            "",
+            "    def test_actual_selected_skip_and_failure_are_still_red(self):",
+            "        for statement in (\"import pytest; pytest.skip('selected missing prerequisite')\",",
+            "                          \"assert False\"):",
+            "            with self.subTest(statement=statement):",
+            "                result = self.run_fixture('def test_selected(): ' + statement + '\\n',",
+            "                                          'test_sample.py::test_selected')",
+            "                self.assertEqual(result.returncode, 1)",
+            "                self.assertIn('FAIL: test_sample.py::test_selected:', result.stdout)",
+            "",
+            "    def test_invalid_or_outside_selectors_never_start_a_test_process(self):",
+            "        spec = importlib.util.spec_from_file_location('_selector_runner', SCRIPT)",
+            "        runner = importlib.util.module_from_spec(spec)",
+            "        spec.loader.exec_module(runner)",
+            "        with tempfile.TemporaryDirectory() as folder:",
+            "            root = Path(folder) / 'root'",
+            "            root.mkdir()",
+            "            (root / 'test_sample.py').write_text('def test_present(): assert True\\n', encoding='utf-8')",
+            "            (root.parent / 'outside.py').write_text('raise AssertionError()\\n', encoding='utf-8')",
+            "            with mock.patch.object(runner, 'ROOT', root), mock.patch.object(",
+            "                    runner, '_run_test_process', side_effect=AssertionError('Invalid selector started a child')):",
+            "                for selection in ('test_sample.py::', 'test_sample.py::test_present::other',",
+            "                                  'test_sample.py::test_present[case]', 'test_sample.py::--help',",
+            "                                  'test_sample.py::test_present/../../outside',",
+            "                                  'test_sample.py::test_é', '../outside.py::test_present',",
+            "                                  '.::test_present', 'missing.py::test_present'):",
+            "                    with self.subTest(selection=selection), contextlib.redirect_stdout(io.StringIO()):",
+            "                        self.assertFalse(runner.run_suite(selection))",
+            "",
+            "    def test_function_selection_does_not_expand_explicit_loopback_authority(self):",
+            "        source = 'def test_selected(): assert True\\n'",
+            "        result = self.run_fixture(source, '--allow-loopback',",
+            "            'tests/loopback/test_provider_transcription_http.py::test_selected',",
+            "            fixture_path='tests/loopback/test_provider_transcription_http.py')",
+            "        self.assertEqual(result.returncode, 1)",
+            "        self.assertIn('numeric loopback is limited', result.stdout)",
+            "",
+            ""
+          ],
+          "added": []
+        }
+      ]
+    }
+  ],
+  "execution": "NOT_RUN",
+  "base": "Final STT runner1cdddc8c; original STT loopback addition retained unchanged."
+}

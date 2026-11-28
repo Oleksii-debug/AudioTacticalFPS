@@ -1,0 +1,143 @@
+{
+  "schema": "carr-exact-head-terminal-audio-receiving/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "parent": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "run_id": 46158219036,
+  "run_attempt": 1,
+  "event": "pull_request",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "job_id": 141019460665,
+  "job_conclusion": "failure",
+  "job_started_at": "2026-11-28T15:08:13Z",
+  "job_completed_at": "2026-11-28T15:11:33Z",
+  "raw_log": {
+    "file": "job-141019460665.log",
+    "blob": "3ee31990e8dbca88264033ae60fda89e6a10bf31",
+    "chars": 133720,
+    "bytes": 133726,
+    "sha256": "64a9943050bc74f93d041c569c2b82a04ff9ddcfe2886eeef6d5325cf0e9e105",
+    "lines": 975,
+    "retention": "Exact decoded terminal-log string including BOM/CRLF; UTF-8 byte/hash accounting. This is not a ZIP-member byte claim."
+  },
+  "failed_native_effects": {
+    "step": 8,
+    "probe_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+    "required_dynamic_checks": 200,
+    "emitted_pass_lines": 196,
+    "last_pass": "native routing child Destroy revokes accepted values",
+    "actual_failure": {
+      "status": "FAIL",
+      "reason": "The native effects probe exceeded 60 seconds.",
+      "nvda": "NOT_RUN"
+    },
+    "local_15_second_diagnostic_emitted": false,
+    "watchdog_seconds": 60,
+    "trace_file": "native-effects-timeout.txt",
+    "trace_blob": "7e7c2996c6edb176d5f0ce7394630e13f7871db9",
+    "trace_sha256": "3137948f81ac915afbd667a7df20941adc23b5cd835c2f4f8a55642fc709d657",
+    "cause_limit": "The scheduling-only probe successor still stalls in the parent-destruction visit. This trace establishes the boundary and global timeout, not the precise native assertion/hang subtype. The 196 PASS lines are partial execution toward 200, not proof that all historical 196 predicates ran."
+  },
+  "actual_scopes": {
+    "installed_sapi_studio": {
+      "status": "PASS",
+      "checks": 23
+    },
+    "physical_output": {
+      "manual_listening": "NOT_RUN",
+      "reason": "Windows reports no audio output device.",
+      "status": "UNAVAILABLE"
+    },
+    "installed_silence_qc": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "new_installed_temporary_reading": {
+      "status": "PASS",
+      "schema": "carr-native-live-desktop-controls/1",
+      "checks": 35,
+      "unique_checks": 35,
+      "origins": 8,
+      "all_origins_match_exact_head": true,
+      "cleanup": "QUIESCENT",
+      "metrics": {
+        "sapi": {
+          "channels": 1,
+          "frames": 58068,
+          "sample_rate": 24000,
+          "source_end": 28,
+          "source_sha256": "9c7fa101f7b3db0608d59c8ce2279672fc7ef266ef1a48d5af4c1d9b8e44b3ee",
+          "source_start": 0
+        }
+      },
+      "physical_keyboard": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "tray_deletion": "REQUESTED_THROUGH_WX; no independent notification-area acknowledgement inferred"
+    },
+    "old_capture_clip_live47": "SKIPPED",
+    "strict_source_94": "SKIPPED",
+    "installed_backup": "SKIPPED",
+    "native_book": {
+      "status": "PASS",
+      "checks": 51
+    },
+    "native_schedule": "PASS",
+    "native_queue12": "PASS",
+    "native_legacy_queue12": "PASS",
+    "native_templates": "PASS",
+    "native_translation_fragments9": "PASS",
+    "native_structured_translation": "PASS",
+    "strict_installed_loopback": {
+      "status": "PASS",
+      "module_count": 2,
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "actual_verdict_lines": [
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.81",
+        "PASS: tests/loopback/test_provider_transcription_http.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.89"
+      ],
+      "actual_declared_inventory_proofs": 2,
+      "declared_python": 391
+    },
+    "native_stt29": "SKIPPED",
+    "broader_regressions": "SKIPPED",
+    "final_installed_smoke": "SKIPPED"
+  },
+  "source_identity": {
+    "declared_python": 391,
+    "application_python": 376,
+    "bootstrap_python": 15,
+    "declared_packages": 27,
+    "all_391_blob_ids_match_parent": true,
+    "inventory_file": "declared-python-source-inventory.json",
+    "origin_proof_file": "native-reading-current-head-origin-proof.json",
+    "distinction": "Inventory rows are derived from exact committed package declarations; the completed log independently emitted two installed/source namespace proofs."
+  },
+  "artifact_metadata": [
+    {
+      "id": 15269160750,
+      "name": "carr-audio-534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9-1",
+      "size_in_bytes": 25921,
+      "digest": "sha256:fcc546122963eaa1653b369a5b7412da27383d407fb432c4aab6fe04f3927029",
+      "created_at": "2026-11-28T15:11:30Z",
+      "expires_at": "2026-12-05T15:11:30Z",
+      "expired": false
+    }
+  ],
+  "artifact_content_downloaded": false,
+  "normalized_json": {
+    "file": "emitted-json.json",
+    "records": 15,
+    "origin": "Parsed from completed stdout; no assertion of original artifact member bytes."
+  },
+  "successor_status": "A separate reviewed UI ownership correction is SOURCE_REVIEWED/NOT_RUN and is not present in this tested head.",
+  "overall_verdict": "FAIL",
+  "limits": [
+    "No PASS transfer from 4201 or to a successor.",
+    "The unavailable physical device is reported separately from functional native and actual generated PCM checks.",
+    "No paid provider, private engine/model, acoustic quality or NVDA qualification is inferred."
+  ]
+}

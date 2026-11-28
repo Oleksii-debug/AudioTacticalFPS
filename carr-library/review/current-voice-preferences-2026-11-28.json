@@ -1,0 +1,68 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "HOLD_FOR_INDEPENDENT_REVIEW_NOT_RUN",
+  "base_head": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "scope": "Explicit local voice favorites and per-language defaults through current live reader/store; no new registry or engine",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "preimage": "d662c558f7f446c82310dd3472211d8a5427b0bf",
+      "sha256": "375f5f784cea263b30fdd7e1cd0fda4c3a8d19663cb221fc1a545b9288b61ad5",
+      "bytes": 38704
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "preimage": "2722b4046894da24cb967ae167903d7ea9b44e86",
+      "sha256": "7012a0f6dc0c31dc59f43ab9a9eac741b1d90714fca33f3a2ce613991b1a5d52",
+      "bytes": 39054
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "preimage": "9ad7bea82edd8a63fbda67c31c9f54f322cdc6e6",
+      "sha256": "bfb2238e12c4a76915355f25edcc4803ab63263d9c0b7a9e689b6d4b71ccba85",
+      "bytes": 21798
+    },
+    {
+      "path": "carr-library/tests/reader/test_voice_preferences.py",
+      "preimage": null,
+      "sha256": "d119d2850dd39ea1b75bd347557f99e4e6f6ff233dd7fd4aff310ef715f20e77",
+      "bytes": 5985
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "preimage": "6b2e953305c87c99206ab1a3c5688b7c6b61f9c7",
+      "sha256": "c49be4471ebc8eab4713ddc4321ffc11e2e3dfce1c21c32d85bbcd5c4ff2c0d8",
+      "bytes": 19371
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "preimage": "9b4c8259d789f71eeed8fde586df3c0e4c5c828a",
+      "sha256": "f1c43bf481f6f44b7e7b8816dc6ddda95aad1fc824d0b52b9a03898c3adcd0f7",
+      "bytes": 8905
+    }
+  ],
+  "cases": {
+    "new_reader_preferences": 20,
+    "ui_appended": 3,
+    "backup_appended": 2
+  },
+  "native": {
+    "script": "scripts/windows_live_reading_smoke.py",
+    "old_checks": 41,
+    "added_checks": 6,
+    "planned_checks": 47,
+    "watchdog": "old 90 seconds unchanged"
+  },
+  "compatibility": [
+    "Default unused store bytes stay schema1; schema2 occurs only on explicit save.",
+    "Cursor updates preserve preferences under the existing writer; stale preference saves refuse by compare-and-set.",
+    "Current identity and availability must match; no fallback or autoplay.",
+    "Both existing test files are exact prefixes."
+  ],
+  "execution": "NOT_RUN",
+  "external_qualification": {
+    "physical_audio": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "NVDA": "NOT_RUN"
+  }
+}

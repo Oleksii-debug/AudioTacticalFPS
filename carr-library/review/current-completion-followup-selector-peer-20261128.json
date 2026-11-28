@@ -1,0 +1,169 @@
+{
+  "schema": "carr-current-completion-followup-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer_scope": "Independent selector, failure-propagation, timeout, origin/receipt and inverse review; no source execution.",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "component_tree": "490ff12efcfa7bc8917d67b58be911cb5652c82c",
+  "files": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "sha": "6c37088d4d6053edba43fad9e24cd398fa722b88"
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "sha": "2f6105d188f6d58c978787eac49e073d9f023fde"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha": "0458f86701421fa32347b9d7ce3c9f5824ed65ac"
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "sha": "d7a532d7abbc1968f7719b2682aa50396f6f2d4a"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "sha": "074cd0e3046fa5e4ecee2249ba58935e87ceaf92"
+    },
+    {
+      "path": "carr-library/scripts/ocr_acceptance_serial_suites.json",
+      "sha": "647613e18507551221fee979869ca9ce57b10ef8"
+    }
+  ],
+  "inverse_verification": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_blob": "0c33976ebb46f26e3fc5be742342ba127eda02e4",
+      "after_blob": "2f6105d188f6d58c978787eac49e073d9f023fde",
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before_blob": "a72523ec6d955f95fd4efdb9716b11e6e8b06cd7",
+      "after_blob": "0458f86701421fa32347b9d7ce3c9f5824ed65ac",
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "before_blob": "bec478a3ea75693280f957012275ba92d16da9ae",
+      "after_blob": "6c37088d4d6053edba43fad9e24cd398fa722b88",
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before_blob": "ebfa8d608ba31346a1a4a56a33057d7450f89848",
+      "after_blob": "074cd0e3046fa5e4ecee2249ba58935e87ceaf92",
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/ocr_acceptance_serial_suites.json",
+      "added": true
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "before_blob": "e8b15460e6c97f13dabdbfb5f0a789a53f54a1cb",
+      "after_blob": "d7a532d7abbc1968f7719b2682aa50396f6f2d4a",
+      "inverse_exact": true
+    }
+  ],
+  "selections": {
+    "main": {
+      "before": 245,
+      "after": 247,
+      "ordered_old_prefix_exact": true,
+      "existing_directory_selectors": [
+        "tests/assistant",
+        "tests/language_qualification"
+      ],
+      "parallel": 243,
+      "serial": 4
+    },
+    "portable": {
+      "before": 188,
+      "after": 190,
+      "ordered_old_prefix_exact": true,
+      "parallel": 188,
+      "serial": 2,
+      "unique_selector_guard": 190
+    },
+    "focused": {
+      "before": 33,
+      "after": 35,
+      "ordered_old_prefix_exact": true,
+      "parallel": 27,
+      "serial": 8
+    },
+    "audio": {
+      "before": 81,
+      "after": 83,
+      "ordered_old_prefix_exact": true
+    },
+    "additions_only": [
+      "tests/audio/test_silence_review.py",
+      "tests/ui/test_silence_review.py"
+    ],
+    "bundle_required_test_names": {
+      "before": 158,
+      "after": 160,
+      "all_old_names_preserved": true,
+      "added": [
+        "test_current_completed_render_is_inspected_without_engine_or_output_mutation",
+        "test_actual_completed_pcm_flows_through_current_studio_worker_and_saved_report"
+      ]
+    }
+  },
+  "scheduling": {
+    "serial_catalogue": [
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_ocr_runtime.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/extract/test_page_ocr.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/storage/test_pending_backup_ocr.py",
+      "tests/extract/test_ocr_profile_union.py"
+    ],
+    "complete_disjoint_partition": true,
+    "ordinary_then_ocr": true,
+    "power_shell": "Both LASTEXITCODE values are captured immediately after their own pipeline; either nonzero fails the step after both groups.",
+    "bash": "Existing set -euo pipefail is retained; each pipeline records nonzero through an explicit OR branch, then either group fails the step.",
+    "per_suite_and_product_limits": "UNCHANGED",
+    "preserved_minutes": {
+      "focused_step": 20,
+      "focused_job": 70,
+      "main_source_step": 30,
+      "main_job": 150,
+      "portable_step": 20,
+      "full_bundle_step": 60,
+      "audio_job": 40
+    }
+  },
+  "identity_and_prerequisites": {
+    "existing_checkout_wheel_RECORD_namespace_and_after_checks": "UNCHANGED",
+    "windows_fixture_font": "Exact previously reviewed a134a391fde47153d69dfed52da8df61965818de helper remains required before identity/tests.",
+    "main_linux": "Adds only the selected tesseract-ocr-ukr prerequisite.",
+    "old_native_guards": "All existing live41/effects182/OCR28+26/six-origin predicates retained."
+  },
+  "native_silence_binding": {
+    "script_blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+    "source_argument": ".",
+    "installed_argument": "--expect-installed",
+    "schema": "carr-native-silence-review/1",
+    "unique_checks": 26,
+    "check_derivation": "18 single checks plus two uniquely prefixed criteria checks on each of four actual visits.",
+    "criteria_visits": [
+      "criteria-cancel",
+      "completed-review",
+      "resource-cancel",
+      "native-destroy"
+    ],
+    "origins": 8,
+    "origins_equal_before_after": true,
+    "actual_current_pcm": "EXECUTED is required by the receipt predicate, not asserted as already executed.",
+    "full_bundle": "Host CARR_FFMPEG removal precedes the new command; current bundled runtime activation and resolved executable samefile proof run in the same process, then exact probe argv is forwarded.",
+    "physical_listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "documentation": "Keeps d9ad failures and isolated six-case raster success scoped to their own heads; no earlier result qualifies the successor.",
+  "execution": "NOT_RUN"
+}

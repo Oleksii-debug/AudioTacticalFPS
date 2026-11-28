@@ -1,0 +1,18 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "audio_render",
+  "verdict": "CLEAR",
+  "tree": "7cb745b1695320cdc3685a4fbc3371e69f659ebf",
+  "path": "carr-library/src/carr_library/audio/publishing.py",
+  "preimage": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+  "candidate": "8a43ce086e3eb66b12360cb91600b7958ecc8667",
+  "inverse_exact": true,
+  "findings": [
+    "Explicit caller cancellation retains first precedence.",
+    "The unchanged operation-wide elapsed-time condition is checked before lease.cancelled(), whose waiting callback includes the same deadline.",
+    "A known expired operation now raises its established TimeoutError instead of being misclassified as PublicationCancelled by the broker callback.",
+    "No deadline value, source/output guard, owner lifetime or test bytes changed."
+  ],
+  "actual_failure_trace": "49685d51 (locate_project/root full trace evidence; no new runtime performed by this reviewer)"
+}

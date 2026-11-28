@@ -1,0 +1,64 @@
+{
+  "schema": "carr-receiving-availability/1",
+  "status": "TERMINAL_CANCELLED_LOGS_UNAVAILABLE",
+  "recorded_at_utc": "2026-11-28 15:07:17 UTC",
+  "head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "run_id": 46150847048,
+  "run_attempt": 1,
+  "run_status": "completed",
+  "run_conclusion": "cancelled",
+  "jobs": [
+    {
+      "id": 140996943047,
+      "name": "windows-2022 / windows-semantic / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T13:41:23Z",
+      "completed_at": "2026-11-28T14:56:23Z"
+    },
+    {
+      "id": 140996943170,
+      "name": "windows-2022 / windows / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T13:42:57Z",
+      "completed_at": "2026-11-28T14:57:57Z"
+    },
+    {
+      "id": 140996943201,
+      "name": "ubuntu-24.04 / portable / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T13:50:38Z",
+      "completed_at": "2026-11-28T15:05:38Z"
+    }
+  ],
+  "first_semantic_evidence_tree": "9e55ea5f99cbe08581657b4373d15d7eec80954d",
+  "attempts": [
+    {
+      "job_id": 140996943047,
+      "when": "2026-11-28T14:56:52.9567370Z",
+      "result": "404 BlobNotFound",
+      "raw_bytes_received": false,
+      "receipt": "windows-semantic-log-unavailable.json"
+    },
+    {
+      "job_id": 140996943047,
+      "when": "2026-11-28T15:05:57.7533172Z",
+      "result": "404 BlobNotFound",
+      "raw_bytes_received": false,
+      "receipt": "windows-semantic-log-final-unavailable.json"
+    },
+    {
+      "job_id": 140996943201,
+      "when": "2026-11-28T15:05:57.4020877Z",
+      "result": "404 BlobNotFound",
+      "raw_bytes_received": false,
+      "receipt": "linux-log-unavailable.json"
+    }
+  ],
+  "artifact_count": 0,
+  "archive_bytes_received": false,
+  "qualification": "No source/installed/native test-count or success claim; Windows desktop log receiving is separately owned by audio_render.",
+  "further_log_requests": "No further retries planned without new availability evidence."
+}

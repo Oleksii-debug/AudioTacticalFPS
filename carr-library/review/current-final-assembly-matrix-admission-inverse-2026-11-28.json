@@ -1,0 +1,27 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "changes": [
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "before_git_blob": "f3a57591b79873f9f9e40f48a2509c91a2cf4491",
+      "after_git_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9",
+      "hunks": [
+        {
+          "before": "      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n",
+          "after": "      - carr-library/docs/CANONICAL_CONVERGENCE_FINAL_20261127.md\n      # Reviewed final assemblies require retained-corpus evidence on that exact head.\n      - carr-library/review/current-final-source-assembly-*.json\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before_git_blob": "b3647912ad39015afe5e7d32f4585c9b24d86386",
+      "after_git_blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+      "hunks": [
+        {
+          "before": "      - .github/workflows/carr-large-sources.yml\n",
+          "after": "      # Reviewed final assemblies require actual large-source evidence on that exact head.\n      - carr-library/review/current-final-source-assembly-*.json\n      - .github/workflows/carr-large-sources.yml\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "source_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "failure": {
+    "commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+    "run": 46140970775,
+    "job": 140966593551,
+    "reason": "Historical A and current B core-lock assertion both hardcoded17; current B correctly has18 after additive pinned detector.",
+    "runtime_execution": "NOT_REACHED",
+    "log_sha256": "eedea458d661a9bc8c8dd3393aa2cfe5ea211b77cbd0c26a69d9352d579a6062",
+    "log_bytes": 150860,
+    "artifact_id": 15261489996,
+    "artifact_sha256": "b560d93530fac7899b6cc083a5ce4b99ac22b98160959d0de34ce00f7afaa311",
+    "artifact_bytes": 14202
+  },
+  "fix": "Preserve exact historical A17; require exact current B18. Update receipt/comment to current B54 semantic inventory. Do not remove the count predicate, historical source, native lifecycle gates or deadlines.",
+  "status": "SOURCE_REVIEWED_NOT_RERUN",
+  "changed_path": ".github/workflows/carr-managed-update.yml"
+}

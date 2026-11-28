@@ -1,0 +1,30 @@
+{
+  "schema": "carr-exact-text-inverse/1",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "files": [
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "before_blob": "ba79cf4035020bbbcfa425f6808644b2b16f99ff",
+      "after_blob": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "inverse": [
+        {
+          "before": "def test_manual_override_and_automatic_model_pool_bound():\n    assert Config(languages='ukr').automatic_languages is False\n    assert Config(languages='eng+ukr+slk', automatic_languages=True).automatic_languages\n    with pytest.raises(ValueError, match='at most eight'):\n        Config(languages='+'.join('model' + str(index) for index in range(9)), automatic_languages=True)\n\n\n",
+          "after": "def test_manual_override_and_automatic_model_pool_bound():\n    assert Config(languages='ukr').automatic_languages is False\n    assert Config(languages='eng+ukr+slk', automatic_languages=True).automatic_languages\n    with pytest.raises(ValueError, match='at most 8'):\n        Config(languages='+'.join('model' + str(index) for index in range(9)), automatic_languages=True)\n\n\n"
+        }
+      ],
+      "roundtrip_exact": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "before_blob": "50ac27429073845334a80bfb82be7db6de568794",
+      "after_blob": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "inverse": [
+        {
+          "before": "        assert observation['model_sha256'] == language_detection.MODEL_SHA256\n        assert observation['document']['language'] == 'en', observation\n        candidates = [part for part in observation['regions'] if part['status'] == 'ocr_candidate']\n        diagnostic = {key: observation.get(key) for key in\n                      ('status', 'detail', 'document_selection', 'region_inventory_truncated')}\n        diagnostic['regions'] = [\n            {key: part.get(key) for key in ('status', 'selection', 'selected_model',\n                                          'mean_first_pass_ocr_confidence')}\n            for part in observation['regions']]\n        assert candidates and all(part['selected_model'] == 'eng' for part in candidates), diagnostic\n        assert all(part['raw_text'].strip() and part['raw_tsv'] and part['blocks']\n                   and part['crop_rgb_sha256'] for part in candidates)\n        assert all(part['coordinate_frame'] == 'source_render_pixels_top_left' for part in candidates)\n",
+          "after": "        assert observation['model_sha256'] == language_detection.MODEL_SHA256\n        assert observation['document']['language'] == 'en', observation\n        candidates = [part for part in observation['regions'] if part['status'] == 'ocr_candidate']\n        assert candidates and all(part['selected_model'] == 'eng' for part in candidates)\n        assert all(part['raw_text'].strip() and part['raw_tsv'] and part['blocks']\n                   and part['crop_rgb_sha256'] for part in candidates)\n        assert all(part['coordinate_frame'] == 'source_render_pixels_top_left' for part in candidates)\n"
+        }
+      ],
+      "roundtrip_exact": true
+    }
+  ]
+}

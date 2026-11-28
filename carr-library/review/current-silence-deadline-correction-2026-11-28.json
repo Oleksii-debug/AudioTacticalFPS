@@ -1,0 +1,45 @@
+{
+  "schema": "carr-observed-qc-deadline-correction/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "source": {
+    "path": "carr-library/src/carr_library/audio/publishing.py",
+    "git_blob": "8a43ce086e3eb66b12360cb91600b7958ecc8667",
+    "sha256": "333a128e7012bebb0509323f3a89f01e95825eca9462b23b4c1a42466e6cf1e9",
+    "bytes": 79431
+  },
+  "actual_failure": {
+    "run_id": 46144576490,
+    "job_id": 140977678176,
+    "source": "890passed/1failed/0skipped in35modules",
+    "installed": "890passed/1failed/0skipped in35modules",
+    "trace_tree": "d17c215d3e4bbc7a3080fb78108f4a2b8b89d73d",
+    "trace_blob": "49685d510088cf5dcb289012975fcac2d0e8aa79",
+    "node": "tests/audio/test_silence_review.py::test_deadline_remains_active_through_final_source_verification",
+    "observed": "PublicationCancelled occurred where the original test requires the unchanged selected-time-budget TimeoutError."
+  },
+  "diagnosis": "inspect_silence's broker cancellation callback includes its own selected elapsed-time limit. The old check asked lease.cancelled before checking that same elapsed limit, masking its operation deadline as a user cancellation.",
+  "correction": "Retain explicit caller cancellation first, check the same elapsed > self.timeout bound second, then check the same lease cancellation. No deadline, resource, source, output, cancellation or native ownership guard is removed.",
+  "verification": {
+    "full_blob_readback": "EXACT",
+    "inverse": "EXACT to08ea9ccc",
+    "tests": "All original50 tests/assertions/deadlines byte-identical; the actually failing case is the regression.",
+    "execution": "NOT_RUN"
+  },
+  "peers": [
+    {
+      "reviewer": "audio_render",
+      "verdict": "CLEAR",
+      "scope": "Exact order change and callback cause; original deadlines/owner/output/tests unchanged."
+    },
+    {
+      "reviewer": "root",
+      "verdict": "APPROVED_NARROW_CORRECTION",
+      "scope": "Explicit caller cancellation, same elapsed deadline, then lease cancellation; no test weakening."
+    }
+  ],
+  "limits": [
+    "Observed prior failures remain retained; this reviewed successor still requires actual source/installed/native execution.",
+    "The independent native criteria-control probe repair is a separate component."
+  ]
+}

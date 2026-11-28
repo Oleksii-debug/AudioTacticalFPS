@@ -1,0 +1,384 @@
+{
+  "schema": "carr-current-completion-followup-assembly/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "parent_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "parent_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "canonical_input_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "canonical_ref": "carr-library",
+  "policy_blobs": {
+    "AGENTS.md": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1": {
+    "updated_at": "2026-11-27T16:44:15Z",
+    "body_sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84"
+  },
+  "components": [
+    {
+      "name": "readerFix",
+      "tree": "28f39dc8dd79fe93d205daaa74e667a446905166",
+      "files": 3
+    },
+    {
+      "name": "ocrFix",
+      "tree": "10261274f3b3f319df24dfb359245f17cb647765",
+      "files": 6
+    },
+    {
+      "name": "ocrTestsFix",
+      "tree": "014ee197f1f1122f2d4c852a1d3f13f5449cb975",
+      "files": 4
+    },
+    {
+      "name": "managedFix",
+      "tree": "9d615596665db44bc7a92b0399a4d67b20543402",
+      "files": 2
+    },
+    {
+      "name": "managedPeer",
+      "tree": "9ad60498fd1e2ff183edaea58b6294c9a4b651c2",
+      "files": 1
+    },
+    {
+      "name": "utf8Fix",
+      "tree": "c3816adf6ac0d51c8089a4336b39e334928f43b3",
+      "files": 2
+    },
+    {
+      "name": "utf8Peer",
+      "tree": "3a67d9f3f4210a28b74df689056d999c97e37dfc",
+      "files": 1
+    },
+    {
+      "name": "ocrTestsPeer",
+      "tree": "e0ec63ea50ef6dd113d0a6d462b65c4c72854efb",
+      "files": 1
+    },
+    {
+      "name": "qcFinal",
+      "tree": "205b4b8dc4c422f9909d03d2bdd3b99e4def8a8a",
+      "files": 11
+    },
+    {
+      "name": "qcPeer",
+      "tree": "4a03dc3e34822c6149d7f7f88f97f7c2efc42885",
+      "files": 1
+    },
+    {
+      "name": "ciNativePeer",
+      "tree": "6ef890ec88893fadbed361a99a1afc76198e513f",
+      "files": 1
+    },
+    {
+      "name": "ciSelectorPeer",
+      "tree": "dd67b8efad5c2033672468b77281c359302a1dac",
+      "files": 1
+    },
+    {
+      "name": "rootFinal",
+      "tree": "490ff12efcfa7bc8917d67b58be911cb5652c82c",
+      "files": 9
+    }
+  ],
+  "composition": {
+    "component_paths": 42,
+    "modified_existing": 17,
+    "added": 25,
+    "overrides": [
+      {
+        "path": ".github/workflows/carr-current-completion.yml",
+        "reason": "Root preserves the OCR font prerequisite while adding the reviewed suite partition and native QC gates."
+      }
+    ],
+    "source_app_python_files": 366,
+    "declared_python_files_including_existing_bootstrap": 381
+  },
+  "requirements": {
+    "retained_first_candidate": [
+      "V3-01 automatic offline language identification and regional OCR alternatives",
+      "V3-03 sentence, paragraph and section live-reading pauses",
+      "V3-05 current typed ten-band graphic EQ"
+    ],
+    "new": "V3-20 bounded long-silence inspection of current completed audio with exact source-bound create-only export"
+  },
+  "observed_repairs": [
+    "Keep historical managed-update A at17 dependencies and current B at18.",
+    "Use existing RenderCancelled expectation in the new reader cancellation case.",
+    "Prepare exact DejaVu font and patch current discover_ocr_runtime/run_ocr seams in modeled failure fixtures.",
+    "Match the detector's existing 'at most eight' message; retain diagnostic context for positive regional candidates.",
+    "Explicitly emit and decode UTF-8 in the real nested CI fixture without changing production runner or assertions.",
+    "Install the selected Ukrainian OCR model in Linux MAIN.",
+    "Run the same actual OCR selector subset serially after ordinary suites without changing deadlines or skipping either group."
+  ],
+  "required_focused_suites": [
+    "tests/extract/test_ocr_language_detection.py",
+    "tests/extract/test_ocr_language_regions.py",
+    "tests/extract/test_automatic_ocr_native.py",
+    "tests/conversion/test_automatic_ocr.py",
+    "tests/ingest/test_automatic_ocr_persistence.py",
+    "tests/storage/test_automatic_ocr_backup.py",
+    "tests/packaging/test_ocr_language_detector_inventory.py",
+    "tests/extract/test_ocr_evidence_fidelity.py",
+    "tests/extract/test_ocr_languages.py",
+    "tests/extract/test_ocr_runtime.py",
+    "tests/ui/test_ocr_language_dialog.py",
+    "tests/ui/test_ocr_options.py",
+    "tests/ingest/test_publication_config_compatibility.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/conversion/test_conversion.py",
+    "tests/conversion/test_selected_adapters.py",
+    "tests/e2e/test_managed_ocr_import.py",
+    "tests/reader/test_live_speech.py",
+    "tests/ui/test_live_reading.py",
+    "tests/storage/test_live_reading_backup.py",
+    "tests/audio/test_extended_effects.py",
+    "tests/audio/test_effect_editing.py",
+    "tests/ui/test_audio_effect_editing.py",
+    "tests/reader/test_live_playback_controls.py",
+    "tests/ui/test_reader_playback_controls.py",
+    "tests/audio/test_playback_processing.py",
+    "tests/audio/test_playback_configuration.py",
+    "tests/packaging/test_windows_bundle.py",
+    "tests/packaging/test_ci_check.py",
+    "tests/extract/test_page_ocr.py",
+    "tests/extract/test_ocr_profile_union.py",
+    "tests/ui/test_ocr_selection.py",
+    "tests/storage/test_pending_backup_ocr.py",
+    "tests/audio/test_silence_review.py",
+    "tests/ui/test_silence_review.py"
+  ],
+  "required_native": {
+    "live_reading": 41,
+    "effect_controls": 182,
+    "ocr_source": 28,
+    "ocr_installed": 26,
+    "silence_source": 26,
+    "silence_installed": 26,
+    "silence_origins": 8
+  },
+  "first_candidate_evidence": {
+    "branch": "carr/receiving-current-completion-20261128",
+    "commit": "b72f1223cea34e118ae7a42670529d5a34874fd3",
+    "qualification": "Exact d9ad failures and successes plus separately labeled unchanged-product fc1 diagnostic only; none qualify this successor."
+  },
+  "external_acceptance": {
+    "manual_nvda": "NOT_RUN",
+    "physical_input_output": "NOT_RUN",
+    "listening_and_language_quality": "NOT_CLAIMED",
+    "owner_engine_credentials_and_authority": "SEPARATE_OWNER_INPUT",
+    "redistribution_and_signing": "SEPARATE_RELEASE_GATES"
+  },
+  "source_patch": [
+    {
+      "path": "carr-library/review/d9ad-reader-cancellation-fixture-2026-11-28/inverse-hunks.json",
+      "blob_sha": "961d4f957ecefba6b0ece2d1768a29c472c0f850",
+      "component": "readerFix"
+    },
+    {
+      "path": "carr-library/review/d9ad-reader-cancellation-fixture-2026-11-28/review.json",
+      "blob_sha": "c09fff7c45751787898aba34764bb2b232c84f40",
+      "component": "readerFix"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "blob_sha": "b51f4405fe7d20ce40e29606d79ce8ccb8f5c7ff",
+      "component": "readerFix"
+    },
+    {
+      "path": ".github/scripts/carr_prepare_test_font.py",
+      "blob_sha": "a134a391fde47153d69dfed52da8df61965818de",
+      "component": "ocrFix"
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "blob_sha": "2f6105d188f6d58c978787eac49e073d9f023fde",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/review/current-ocr-prerequisite-fixtures-2026-11-28.json",
+      "blob_sha": "85b4254f09113be157bb8175847e06f844674e1a",
+      "component": "ocrFix"
+    },
+    {
+      "path": "carr-library/review/current-ocr-prerequisite-fixtures-inverse-2026-11-28.json",
+      "blob_sha": "e6a419832a3d9644bf84b27774c8e76f39007e72",
+      "component": "ocrFix"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "blob_sha": "18005ac8a79f55da7c3d6d8954aed400ab757504",
+      "component": "ocrFix"
+    },
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "blob_sha": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "component": "ocrFix"
+    },
+    {
+      "path": "carr-library/review/automatic-ocr-first-receiving-inverse-2026-11-28.json",
+      "blob_sha": "23bbb5863da94a3c769b9e6a804dcef356b8d517",
+      "component": "ocrTestsFix"
+    },
+    {
+      "path": "carr-library/review/automatic-ocr-first-receiving-repair-2026-11-28.json",
+      "blob_sha": "6c87908b6c7dce573b3e9ff34816fc90a44eba26",
+      "component": "ocrTestsFix"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "blob_sha": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "component": "ocrTestsFix"
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "blob_sha": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "component": "ocrTestsFix"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "blob_sha": "4a3d9493c8d551fdd101d97327a907101d80b3df",
+      "component": "managedFix"
+    },
+    {
+      "path": "carr-library/review/d9ad-managed-update-inventory-repair-20261128.json",
+      "blob_sha": "a6fef35ab7220f4a50821d2aca48a6d78fe4273f",
+      "component": "managedFix"
+    },
+    {
+      "path": "carr-library/review/d9ad-managed-update-inventory-audio-peer-20261128.json",
+      "blob_sha": "8b7915a05b282ecfa8e3fd29b72bba14493d3977",
+      "component": "managedPeer"
+    },
+    {
+      "path": "carr-library/review/installed-ci-fixture-locale-repair-2026-11-28.json",
+      "blob_sha": "ec39df1409bd0b945e02aa7c8a9cf095f01bb191",
+      "component": "utf8Fix"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "blob_sha": "89ee1ac625aeae12ec4052b2b263ae2e6db888d5",
+      "component": "utf8Fix"
+    },
+    {
+      "path": "carr-library/review/current-d9ad-ci-fixture-utf8-peer-2026-11-28.json",
+      "blob_sha": "81d8ce233738b0b2fa124ce9e8a3d2247687c598",
+      "component": "utf8Peer"
+    },
+    {
+      "path": "carr-library/review/d9ad-ocr-test-diagnostics-audio-peer-20261128.json",
+      "blob_sha": "c276f11063d311a486a5ad60839a4324715614c2",
+      "component": "ocrTestsPeer"
+    },
+    {
+      "path": "carr-library/README.md",
+      "blob_sha": "fe3568168097edd34ae879db79cd662bd713db8f",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "blob_sha": "3afd25b2fcfcaf5a1bf4f91c27e5f1c6bb43b7cb",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/review/current-silence-qc-2026-11-28.json",
+      "blob_sha": "fa4a60cdc12804a78027007b8d4ec7c7a4356c3f",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/review/current-silence-qc-inverse-2026-11-28.json",
+      "blob_sha": "dce767edfced3db4b9d4a1bd038c52d2758831e9",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "blob_sha": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob_sha": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "blob_sha": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_silence.py",
+      "blob_sha": "c2eafed2af881288008c7491daf2eacbaf5d54b8",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob_sha": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "blob_sha": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "blob_sha": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "component": "qcFinal"
+    },
+    {
+      "path": "carr-library/review/current-silence-core-native-peer-2026-11-28.json",
+      "blob_sha": "1793fe1af7e870851b2591dc2014a5f9bc6375a4",
+      "component": "qcPeer"
+    },
+    {
+      "path": "carr-library/review/current-silence-ci-native-binding-peer-2026-11-28.json",
+      "blob_sha": "0196c3a743d65916b04ce549343610638df35ee2",
+      "component": "ciNativePeer"
+    },
+    {
+      "path": "carr-library/review/current-completion-followup-selector-peer-20261128.json",
+      "blob_sha": "89ced3b252d41208659ae63acbdb45015a73c27a",
+      "component": "ciSelectorPeer"
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "blob_sha": "6c37088d4d6053edba43fad9e24cd398fa722b88",
+      "component": "rootFinal"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob_sha": "0458f86701421fa32347b9d7ce3c9f5824ed65ac",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "blob_sha": "d7a532d7abbc1968f7719b2682aa50396f6f2d4a",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/review/current-completion-followup-root-inverse-20261128.json",
+      "blob_sha": "f8188bbe9d6f6ada7d720d1dfcdcb7b15e98c84e",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/review/current-completion-followup-root-review-20261128.json",
+      "blob_sha": "52795e75b2318cf137b968341ccd616f7758e0d4",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/review/current-silence-root-ui-peer-20261128.json",
+      "blob_sha": "6f001f627b7b926704406be322774b26b60e337c",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "blob_sha": "074cd0e3046fa5e4ecee2249ba58935e87ceaf92",
+      "component": "rootFinal"
+    },
+    {
+      "path": "carr-library/scripts/ocr_acceptance_serial_suites.json",
+      "blob_sha": "647613e18507551221fee979869ca9ce57b10ef8",
+      "component": "rootFinal"
+    }
+  ]
+}

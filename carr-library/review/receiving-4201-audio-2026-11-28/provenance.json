@@ -1,0 +1,188 @@
+{
+  "schema": "carr-completed-audio-receiving/1",
+  "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "run_id": 46155821024,
+  "job_id": 141012136976,
+  "event": "pull_request",
+  "attempt": 1,
+  "workflow": ".github/workflows/carr-audio.yml",
+  "workflow_blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+  "conclusion": "failure",
+  "raw_log": {
+    "chars": 133853,
+    "bytes": 133859,
+    "sha256": "73a0b4edb8f8f8371df77771d08c834594bf3abcbeae7e19f010af2f9b294aa4",
+    "blob": "45d792bfbfbe4d1cc6f18e31a4d6ec8cab2277a5",
+    "kind": "Exact decoded text returned by terminal GitHub job-log tool; UTF-8 bytes including original BOM/CRLF"
+  },
+  "failure": {
+    "step": 8,
+    "probe": "scripts/windows_audio_effects_smoke.py",
+    "tested_blob": "8112763f0961a75b776c658fb8a200d2a096951e",
+    "expected_dynamic_checks": 200,
+    "observed_pass_lines_before_failure": 196,
+    "last_pass": "native routing child Destroy revokes accepted values",
+    "reason": "The native effects probe exceeded 60 seconds.",
+    "trace_blob": "3a52205f60cc071d186af725c0be6fc49de6f710",
+    "cause_limit": "The exact native modal subtype/cause is not printed. A later source review separately identifies the probe's inactive-before-return15s ProcessIdle/deadline path; no product failure is inferred."
+  },
+  "scopes": {
+    "actual_sapi_studio": {
+      "status": "PASS",
+      "checks": 23
+    },
+    "installed_silence_native": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "installed_effect_native": {
+      "status": "FAIL",
+      "expected_checks": 200
+    },
+    "installed_temporary_desktop_native": {
+      "status": "PASS",
+      "mode": "installed",
+      "checks": 35,
+      "unique_checks": 35,
+      "cleanup": "QUIESCENT",
+      "origin_count": 8,
+      "all_eight_origins_match_current_commit": true,
+      "metrics": {
+        "sapi": {
+          "channels": 1,
+          "frames": 58068,
+          "sample_rate": 24000,
+          "source_end": 28,
+          "source_sha256": "9c7fa101f7b3db0608d59c8ce2279672fc7ef266ef1a48d5af4c1d9b8e44b3ee",
+          "source_start": 0
+        }
+      }
+    },
+    "old_live_reading_native47": {
+      "status": "NOT_RUN",
+      "reason": "Step9 skipped after effect failure; no transfer from prior heads."
+    },
+    "strict_audio_source94": {
+      "status": "NOT_RUN",
+      "reason": "Step11 skipped."
+    },
+    "installed_backup_receipt": {
+      "status": "NOT_RUN",
+      "reason": "Step12 skipped."
+    },
+    "book_duration_native": {
+      "status": "PASS"
+    },
+    "queue_native": {
+      "status": "PASS",
+      "checks": 12
+    },
+    "legacy_queue_native": {
+      "status": "PASS",
+      "checks": 12
+    },
+    "translation_native_visits": [
+      {
+        "status": "PASS",
+        "adapter": "google-translation-v2",
+        "synthetic_provider_requests": 2
+      },
+      {
+        "status": "PASS",
+        "adapter": "libretranslate-local",
+        "synthetic_provider_requests": 2
+      }
+    ],
+    "strict_installed_loopback": {
+      "status": "PASS",
+      "suites": [
+        {
+          "line": 886,
+          "verdict": "PASS",
+          "selector": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": "0",
+          "elapsed_seconds": 14.49
+        },
+        {
+          "line": 921,
+          "verdict": "PASS",
+          "selector": "tests/loopback/test_provider_transcription_http.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": "0",
+          "elapsed_seconds": 2.36
+        }
+      ],
+      "total_passed": 47,
+      "failures": 0,
+      "skips": 0,
+      "full_namespace_identity_messages": [
+        "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files",
+        "PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files"
+      ]
+    },
+    "native_provider_transcription29": {
+      "status": "NOT_RUN",
+      "reason": "Step15 skipped; its16-case HTTP transport suite separately passed."
+    },
+    "broader_regressions": {
+      "status": "NOT_RUN",
+      "reason": "Step16 skipped."
+    }
+  },
+  "namespace": {
+    "source_derived_declared_packages": 27,
+    "source_derived_declared_python": 391,
+    "source_derived_application_python": 376,
+    "source_derived_bootstrap_python": 15,
+    "actual_installed_verification_messages": 2,
+    "full_map_kind": "Committed source declarations and Git blob identities, not fabricated installed file-hash output."
+  },
+  "physical": {
+    "output_device": {
+      "manual_listening": "NOT_RUN",
+      "reason": "Windows reports no audio output device.",
+      "status": "UNAVAILABLE"
+    },
+    "keyboard": "NOT_RUN",
+    "playback": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "tray_deletion": "REQUESTED_THROUGH_WX; actual SetIcon/RemoveIcon API calls executed, no external shell-observation claim."
+  },
+  "artifact_metadata": [
+    {
+      "id": 15268435344,
+      "name": "carr-audio-4201e3d1111d3992e27f178d9a5146b9d55683f1-1",
+      "size_in_bytes": 25931,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15268435344",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15268435344/zip",
+      "expired": false,
+      "created_at": "2026-11-28T14:54:42Z",
+      "expires_at": "2026-12-05T14:54:41Z",
+      "updated_at": "2026-11-28T14:54:42Z",
+      "digest": "sha256:45eebcc8c0185f2df9d6fb3135aae7bb0fcb22bda03fbe971cf0993ad6075b54",
+      "workflow_run": {
+        "id": 46155821024,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/v3-acceptance-current-20261128",
+        "head_sha": "4201e3d1111d3992e27f178d9a5146b9d55683f1"
+      }
+    }
+  ],
+  "artifact_contents_downloaded": false,
+  "emitted_json_kind": "JSON objects parsed from completed log and stored normalized; not claimed to be exact archive member bytes.",
+  "source_repair": {
+    "package": "8a3c4400fd35043de3bec313b4df5af7c6b6c4a7",
+    "status": "SOURCE_REVIEWED",
+    "execution": "NOT_RUN",
+    "preserves": "All200 native checks, original15s visit budget and60s watchdog."
+  },
+  "verdict": "Whole audio workflow remainsFAIL. The exact completed native35 and other named scopes remain valid scoped evidence; no source/full-suite/physical/NVDA promotion."
+}

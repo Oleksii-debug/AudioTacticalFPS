@@ -1,0 +1,49 @@
+{
+  "schema": "carr-current-observed-qc-fixes/1",
+  "parent_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "head_input_tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "failure_receipts": {
+    "audio": {
+      "run": 46144576487,
+      "job": 140977678077,
+      "result": "FAIL",
+      "observed": "Four native prechecks then wrong modal action lookup; source83 gate not reached."
+    },
+    "focused_linux": {
+      "run": 46144576490,
+      "job": 140977678176,
+      "result": "FAIL",
+      "source": {
+        "passed": 890,
+        "failed": 1,
+        "skipped": 0
+      },
+      "installed": {
+        "passed": 890,
+        "failed": 1,
+        "skipped": 0
+      },
+      "observed": "Selected silence deadline is masked by the lease cancellation predicate; old33 required suites pass each mode."
+    }
+  },
+  "repairs": {
+    "native": {
+      "tree": "2fc03613ae54ae1ddf9a7147056a1c7d77e8cdbc",
+      "blob": "bd050c081dd1a0a8fca0b9161f067230dbc841c2",
+      "scope": "Exact live criteria modal and unique descendant standard action; existing enabled/event predicates unchanged.",
+      "root_peer": "CLEAR",
+      "voice_peer": "CLEAR",
+      "checks": 26,
+      "watchdog_seconds": 180
+    },
+    "deadline": {
+      "tree": "f3bc0b9019ab35f90401169686f7e0a27d970ea5",
+      "blob": "8a43ce086e3eb66b12360cb91600b7958ecc8667",
+      "scope": "Caller cancellation, same selected elapsed deadline, then lease cancellation; unchanged test asserts TimeoutError.",
+      "root_peer": "CLEAR",
+      "audio_peer_tree": "63b8e4c7d866a6d7d6ac0b5022a7eb1204562ba8"
+    }
+  },
+  "qualification": "Fresh exact successor runs required. No product budget, timeout, assertion or user-facing control is relaxed."
+}

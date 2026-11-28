@@ -1,0 +1,581 @@
+{
+  "schema": "carr-native-live-reading-control-audit/1",
+  "status": "SOURCE_REVIEWED_NO_ADDITIONAL_CORRECTION",
+  "execution": "NOT_RUN_BY_THIS_AUDIT",
+  "source_commit": "70755413df569550ceb751543714e82b26ae4a5d",
+  "source_tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "recorded_at_utc": "2026-11-28 15:36:29 UTC",
+  "scope": "All .py blobs under carr-library/scripts and carr-library/tests/ui/native* or probe*, read from this exact tree rather than default branch.",
+  "files_inspected": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a"
+    },
+    {
+      "path": "carr-library/scripts/benchmark_semantic_cache.py",
+      "git_blob": "898b05e37b5a50c018567e35c44ef71f1393535d"
+    },
+    {
+      "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "git_blob": "497549f2aead724fc42231594578a6476e69a180"
+    },
+    {
+      "path": "carr-library/scripts/ci_audio_check.py",
+      "git_blob": "3ef73f2932b3d4df0294117a09aae38e0584e04f"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+    },
+    {
+      "path": "carr-library/scripts/daisy_schema_acceptance.py",
+      "git_blob": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e"
+    },
+    {
+      "path": "carr-library/scripts/epubcheck_acceptance.py",
+      "git_blob": "b80af61269d6c4ca6229ce9ea7a13a8973717db0"
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "git_blob": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905"
+    },
+    {
+      "path": "carr-library/scripts/long_audio_benchmark.py",
+      "git_blob": "46db08e036f089cb3727999249ab5375b5b99c8f"
+    },
+    {
+      "path": "carr-library/scripts/ocr_catalog_smoke.py",
+      "git_blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2"
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "git_blob": "d22d172ee6904097b2ffc1cebeed03fc5bda580e"
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "git_blob": "bef41d77b934540e37ad64624f69279d15a3c802"
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "git_blob": "6392a8d4e603cea5c2dafc05f6b83da980e9174f"
+    },
+    {
+      "path": "carr-library/scripts/verify_offline.py",
+      "git_blob": "d84f633f904f80edd63650c3b692280487732bf6"
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "git_blob": "5c15a13059193578a785ab977918a90626d1b5e0"
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "git_blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e"
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "git_blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "git_blob": "3228b029a658ccbdd3487df1301824de83da0751"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_smoke.py",
+      "git_blob": "ac993204aec57a2c14b0bde76a401671ec03f1a0"
+    },
+    {
+      "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+      "git_blob": "ad3829008213f9dc11b26a24ca3f76c33a874b7f"
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "git_blob": "9b65f142caf509675fa3c8e858fa6f9770ddc92f"
+    },
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "git_blob": "68f5da607f059542ac020edc9cc6037491f10728"
+    },
+    {
+      "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+      "git_blob": "80b43301bd8fea7a0023eb3a5acb055d3df5f7fc"
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "git_blob": "608ee143c243eb3d129b3980678df1cead6ae041"
+    },
+    {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "git_blob": "c0b4706a6ad788580aa8f05c7658afb760144188"
+    },
+    {
+      "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+      "git_blob": "77a34d7b94386f6c262a917a648442adaaf94e41"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "git_blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+      "git_blob": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1"
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "git_blob": "9c31064dbb562c510a51977b950fe2b674ad36d7"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "git_blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "git_blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+      "git_blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+      "git_blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+      "git_blob": "3346863a11b1a2e0ebcef187021067892992fe44"
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "git_blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7"
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+      "git_blob": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921"
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "git_blob": "e0939e2878aad22e30924020b37f610462f6db60"
+    },
+    {
+      "path": "carr-library/scripts/windows_progress_smoke.py",
+      "git_blob": "3c232864ecec69e6777b0e746527c7a410b1d672"
+    },
+    {
+      "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+      "git_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329"
+    },
+    {
+      "path": "carr-library/scripts/windows_publication_smoke.py",
+      "git_blob": "d38cbe899a9556745d1c588999f699d65db7d2fd"
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "git_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d"
+    },
+    {
+      "path": "carr-library/scripts/windows_recording_smoke.py",
+      "git_blob": "f2e11d71e5b421711a96a53e4c21adcab5a36036"
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "git_blob": "473d989a3af4a2c0fc81a44a49791355f05ebd11"
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "git_blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c"
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "git_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "git_blob": "bd050c081dd1a0a8fca0b9161f067230dbc841c2"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "git_blob": "bd60d200bd38dfd80d5c5ea7d232f47ebdac6b9b"
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_smoke.py",
+      "git_blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6"
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+      "git_blob": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8"
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "git_blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254"
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "git_blob": "f5859d555829e8186487811a16b26a020a1b79b8"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_smoke.py",
+      "git_blob": "36a5eedab29b80a8c59ceaa93709c1802ef7288f"
+    },
+    {
+      "path": "carr-library/tests/ui/native_catalog_tools_smoke.py",
+      "git_blob": "53d29f8b4816238456c1c6375b79f193840d7063"
+    },
+    {
+      "path": "carr-library/tests/ui/native_document_formats_smoke.py",
+      "git_blob": "bea82feb59a19138b5d946a5a9950476c5928b46"
+    },
+    {
+      "path": "carr-library/tests/ui/native_ebook_reader_smoke.py",
+      "git_blob": "bfd9ac8f900ee6ce939600d689546797d0e6433e"
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_drafts_smoke.py",
+      "git_blob": "a7ef69727a916a29028f6b7ecf0a4355674bbe46"
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_pages_smoke.py",
+      "git_blob": "b27e9998350a053f56a7dd19e5c43c855bb78240"
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "git_blob": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea"
+    },
+    {
+      "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+      "git_blob": "a14da51e452274ad5fda7a5c0b16e2ec16396231"
+    },
+    {
+      "path": "carr-library/tests/ui/native_notebook_search_smoke.py",
+      "git_blob": "8a8830046719410492a88813f720a3673dd7bac8"
+    },
+    {
+      "path": "carr-library/tests/ui/native_operations_smoke.py",
+      "git_blob": "4323a83bad828c82f4eabe11d73835285147c90d"
+    },
+    {
+      "path": "carr-library/tests/ui/native_reader_keymap_smoke.py",
+      "git_blob": "45bcb63a6bc82767010678ec8033d677131c3b5a"
+    },
+    {
+      "path": "carr-library/tests/ui/native_reading_desk_smoke.py",
+      "git_blob": "91dcc1b3cb8660349618c5e4162e407332e7f3b5"
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "git_blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324"
+    },
+    {
+      "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+      "git_blob": "466bf8cb7876ff72784b42ca919695eef43914df"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_query_builder.py",
+      "git_blob": "e7325194added5c23a522e053dfac56e5b19e467"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_search_native.py",
+      "git_blob": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "git_blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_native.py",
+      "git_blob": "c96bfacf9f5d3bf161acb13a204c56daf3c58cfd"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_panel.py",
+      "git_blob": "12dac155920eb2749d93dc073032568035142d52"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_ebook_native.py",
+      "git_blob": "86ee349e64a0693fe63475246ca18bdded01d659"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_evidence_panel.py",
+      "git_blob": "c43eb3d0ced7617f16b558016cc916cbad5dc3cb"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "git_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_native_topic_reordering.py",
+      "git_blob": "dc23a6925a9e3ed988295750a2eb5784faef06ed"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_page_context_dialog.py",
+      "git_blob": "779bd9cc7a3467ea733887ef199a31ded2634410"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_paged_search_panel.py",
+      "git_blob": "adbe94ede217bb51b53644ea51851992293810b0"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+      "git_blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "git_blob": "e19265eadfa1dc24b324a714a18ae24228f2493b"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "git_blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "git_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_topic_panel.py",
+      "git_blob": "eb9bd1e29d243d3093bb8d5e52a3b9c10f93fb21"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_verified_clipboard.py",
+      "git_blob": "3d385d6299b6271f3f1e476885b6f1db3c806f86"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_workspace_shell.py",
+      "git_blob": "783b69b3d34e4cd5a9d78a816c1407efff14c795"
+    }
+  ],
+  "search": [
+    "LiveReadingDialog",
+    "show_live_reader",
+    "live.controls",
+    "live_reading imports",
+    "multiline len(controls or buttons) compared with 10",
+    "nearby ten-number contexts"
+  ],
+  "exact_matches": [
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "sha": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+      "rows": [
+        {
+          "line": 77,
+          "text": "    original_input, original_reader = reading_input.show_reading_input, live_reading.show_live_reader"
+        },
+        {
+          "line": 323,
+          "text": "        live_reading.show_live_reader = lambda parent, root, text, **options: original_reader("
+        },
+        {
+          "line": 355,
+          "text": "        second = live_reading.LiveReadingDialog(frame, library.root, 'Another temporary source.',"
+        },
+        {
+          "line": 379,
+          "text": "        reading_input.show_reading_input, live_reading.show_live_reader = original_input, original_reader"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "sha": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+      "rows": [
+        {
+          "line": 34,
+          "text": "    from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets"
+        },
+        {
+          "line": 345,
+          "text": "        window = LiveReadingDialog(frame, app.root, source, title=page.title,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "sha": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+      "rows": [
+        {
+          "line": 27,
+          "text": "    from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets"
+        },
+        {
+          "line": 213,
+          "text": "                check('existing playback controls unchanged', len(live.controls) == 10)"
+        },
+        {
+          "line": 242,
+          "text": "                press(live.controls['close'])"
+        },
+        {
+          "line": 288,
+          "text": "            live = LiveReadingDialog(frame, root, source, registry=NoVoiceAccess(),"
+        }
+      ]
+    }
+  ],
+  "detailed_matches": [
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "sha": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+      "expressions": [],
+      "importRows": [
+        {
+          "line": 23,
+          "text": "    'carr_library.ui.live_reading', 'carr_library.ui.productivity',"
+        },
+        {
+          "line": 53,
+          "text": "    from carr_library.ui import reading_input, live_reading, live_desktop_controls"
+        },
+        {
+          "line": 77,
+          "text": "    original_input, original_reader = reading_input.show_reading_input, live_reading.show_live_reader"
+        },
+        {
+          "line": 323,
+          "text": "        live_reading.show_live_reader = lambda parent, root, text, **options: original_reader("
+        },
+        {
+          "line": 355,
+          "text": "        second = live_reading.LiveReadingDialog(frame, library.root, 'Another temporary source.',"
+        },
+        {
+          "line": 379,
+          "text": "        reading_input.show_reading_input, live_reading.show_live_reader = original_input, original_reader"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "sha": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+      "expressions": [],
+      "importRows": [
+        {
+          "line": 31,
+          "text": "    from carr_library.ui import live_reading as reading_module"
+        },
+        {
+          "line": 34,
+          "text": "    from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "sha": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+      "expressions": [
+        {
+          "expression": "len(live.controls) == 10",
+          "line": 213
+        }
+      ],
+      "importRows": [
+        {
+          "line": 27,
+          "text": "    from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "sha": "473d989a3af4a2c0fc81a44a49791355f05ebd11",
+      "expressions": [],
+      "importRows": [
+        {
+          "line": 22,
+          "text": "    from carr_library.ui.live_reading import native_offset, selected_source_offsets"
+        },
+        {
+          "line": 142,
+          "text": "                              ('normalize', 'spelling', 'appearance', 'paced_reading', 'live_reading', 'speech_preparation')))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "sha": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+      "expressions": [],
+      "importRows": [
+        {
+          "line": 26,
+          "text": "    from carr_library.ui.live_reading import native_offset, selected_source_offsets"
+        },
+        {
+          "line": 147,
+          "text": "                    check('existing read-aloud action is retained', 'live_reading' in controls)"
+        }
+      ]
+    }
+  ],
+  "current_production": {
+    "path": "carr-library/src/carr_library/ui/live_reading.py",
+    "git_blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+    "lines": [
+      192,
+      206
+    ],
+    "control_keys": [
+      "voices",
+      "read",
+      "prepare",
+      "play",
+      "pause",
+      "stop",
+      "seek",
+      "resume",
+      "where",
+      "favorite",
+      "voice_default",
+      "use_voice_default",
+      "clear_voice_default",
+      "close"
+    ]
+  },
+  "finding": {
+    "known_stale_assertion": {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "git_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+      "line": 213,
+      "text": "check('existing playback controls unchanged', len(live.controls) == 10)",
+      "repair_owner": "audio_render; independently assigned before this audit"
+    },
+    "other_dialog_probes": [
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "git_blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+        "lines": [
+          99,
+          104
+        ],
+        "finding": "Already requires the exact current fourteen keys and named native wx.Button controls."
+      },
+      {
+        "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+        "git_blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+        "finding": "Current named controls and both dialog construction paths; no total-count assumption."
+      }
+    ],
+    "helper_only_imports": [
+      "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "carr-library/scripts/windows_spellcheck_smoke.py"
+    ],
+    "additional_correction_required": false
+  },
+  "limits": [
+    "No source or workflow was edited.",
+    "No new test/native result is claimed.",
+    "Unrelated numeric ten constants were inspected in context and retained.",
+    "The assigned known appearance repair is outside this audit artifact."
+  ]
+}

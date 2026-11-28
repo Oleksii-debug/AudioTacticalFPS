@@ -1,0 +1,56 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+  "preimage": "8112763f0961a75b776c658fb8a200d2a096951e",
+  "result": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+  "preimage_sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+  "result_sha256": "ac08d4ef0d64a406ee3bd3e84f5dbcb0392e6b79f6b631ad1718ab94e3bb7cd6",
+  "full_readback_exact": true,
+  "inverse_exact": true,
+  "observed": {
+    "run": 46155821024,
+    "job": 141012136976,
+    "conclusion": "failure",
+    "failure_step": 8,
+    "evidence_tree": "8580f30fe1f33ad843be647d853825f89104cbb8",
+    "raw_blob": "45d792bfbfbe4d1cc6f18e31a4d6ec8cab2277a5",
+    "raw_bytes": 133859,
+    "raw_sha256": "73a0b4edb8f8f8371df77771d08c834594bf3abcbeae7e19f010af2f9b294aa4",
+    "trace_blob": "3a52205f60cc071d186af725c0be6fc49de6f710",
+    "last_pass": "native routing child Destroy revokes accepted values",
+    "last_pass_time": "2026-11-28T14:52:39.2719380Z",
+    "watchdog_failure_time": "2026-11-28T14:53:37.8304926Z",
+    "pass_lines_before_watchdog": 196,
+    "new_native_reading_scope": "Separate later installed desktop-reading step passed35 unique checks; the whole audio job remainsFAIL."
+  },
+  "cause_limit": "The exact fixture source proves its15-second deadline/ProcessIdle poll was only scheduled after show_effect_editor returned, so that mechanism was inactive while its nested modal waited. This localizes a fixture control-flow omission; the historical trace does not prove which wx modal/deletion implementation detail caused the stall, nor a product lifetime failure.",
+  "changes": [
+    "Start the same one poll/timer chain before entering the real editor, allowing its unchanged ProcessIdle/deadline behavior during nested modal execution.",
+    "Remove the old after-return timer start; the existing auxiliary loop still waits for actual native destruction if needed.",
+    "On recorded failure or the same15-second deadline, cancel only the captured current-identity child and owner modals, child first; failure remains recorded and is raised."
+  ],
+  "preserved": {
+    "assertion_and_check_lines": 69,
+    "all_old_lines_exact": true,
+    "planned_dynamic_checks": 200,
+    "visit_seconds": 15,
+    "watchdog_seconds": 60,
+    "direct_parent_destroy": true,
+    "exact_draft_unchanged_predicate": true,
+    "native_event_identity": true,
+    "active_revoked_before_timer_cleanup": true,
+    "product_source_unchanged": true
+  },
+  "peer": {
+    "agent": "voice_reading",
+    "tree": "2534182f4598a3ab1cb478eed5416afa908b4441",
+    "blob": "d23381a97750ee4ebd373ae992b90b17c8a064d5",
+    "status": "CLEAR",
+    "scope": "exact inverse, native API, timer/deadline ordering, captured object identity, assertions",
+    "primary_api_limit": "Peer inspected wxWidgets ProcessIdle implementation: it delegates to wxTheApp and does not require this auxiliary loop to be running; loop.Exit remains guarded by IsRunning."
+  },
+  "qualification": "No successor execution claimed. Keep every existing200-check native acceptance and the unchanged60-second watchdog required."
+}

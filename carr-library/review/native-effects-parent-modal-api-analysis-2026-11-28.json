@@ -1,0 +1,90 @@
+{
+  "schema": "carr-native-modal-api-analysis/1",
+  "status": "CONCRETE_API_BOUNDARY_RUNTIME_SUBTYPE_UNPROVEN",
+  "reviewer": "voice_reading",
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "inspected_probe": {
+    "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+    "git_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3"
+  },
+  "inspected_product": {
+    "path": "carr-library/src/carr_library/ui/audio_effects.py",
+    "git_blob": "273dda103df8858c40c0b68b027a12c06f742ce0"
+  },
+  "actual_failure": {
+    "evidence_tree": "345b0c422cd3d4f9d0c9668bd7d1e3d9ff77e916",
+    "inspected_trace_blob": "7e7c2996c6edb176d5f0ce7394630e13f7871db9",
+    "raw_log_blob": "3ee31990e8dbca88264033ae60fda89e6a10bf31",
+    "last_successful_scenario": "native routing child Destroy revokes accepted values",
+    "terminal_reason": "The native effects probe exceeded 60 seconds.",
+    "printed_15_second_diagnostic": false,
+    "printed_native_assertion_subtype": false
+  },
+  "primary_sources": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "src/common/toplvcmn.cpp",
+      "git_blob": "a8b06470aaba7aa02800f177a84a7fb744474375",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/common/toplvcmn.cpp",
+      "finding": "wxTopLevelWindowBase::Destroy queues delayed destruction, then hides the window when another top-level window is visible."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "src/msw/dialog.cpp",
+      "git_blob": "c835076db58f96fd8e902edaff143baba2675f27",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/msw/dialog.cpp",
+      "finding": "A modal dialog's Show(false) asks its own modal event loop to Exit before hiding; EndModal uses Hide."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "src/common/evtloopcmn.cpp",
+      "git_blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/common/evtloopcmn.cpp",
+      "finding": "wxEventLoopBase::Exit requires IsRunning before scheduling exit; ProcessIdle forwards to the application."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "include/wx/evtloop.h",
+      "git_blob": "257b7574dcbc0bf271a0da8eda32f839d6f4c587",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/include/wx/evtloop.h",
+      "finding": "IsRunning is defined by equality with the currently active event loop."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "src/common/appbase.cpp",
+      "git_blob": "4c30c5fd3de955d8e59340d4fe1c940301f87cbf",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/common/appbase.cpp",
+      "finding": "The application's idle path calls DeletePendingObjects, which deletes queued objects synchronously."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8.1",
+      "path": "src/common/wincmn.cpp",
+      "git_blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/common/wincmn.cpp",
+      "finding": "DestroyChildren invokes immediate base destruction on each child; IsBeingDeleted for a top-level window does not simply inherit its parent's flag."
+    }
+  ],
+  "conclusion": "The direct Python call to destroy a still-modal parent while its child ShowModal is active reaches an upstream current-loop precondition. The earlier probe idle-chain patch does not by itself make that parent-loop exit valid.",
+  "bounded_repair_constraints": [
+    "Revoke only the exact owned parent before any child unwind, so stale values and outer refresh/report remain suppressed.",
+    "End only the registered exact active child, with its captured native identity.",
+    "Perform underlying native parent destruction only after that exact child ShowModal has returned; CallAfter or a timer alone does not prove this boundary.",
+    "Keep repeated Destroy idempotent and keep cleanup able to delete the logically revoked but still-owned native parent.",
+    "Retain the existing direct native behavior for the no-active-child path.",
+    "Do not enumerate or destroy unrelated dialogs; no new global owner, executor or framework.",
+    "Do not claim a Python override intercepts all recursive C++ destruction.",
+    "Preserve all200 native predicates, the15-second visit allowance and60-second global watchdog; actual rerun remains required."
+  ],
+  "limits": [
+    "Source tracing establishes an API mismatch, not the exclusive dynamic location or subtype of the observed watchdog failure.",
+    "No product mutation was performed by this reviewer.",
+    "Any owner-local correction needs separate source/test peer review and actual native execution."
+  ],
+  "recorded_at_utc": "2026-11-28 15:17:29 UTC"
+}

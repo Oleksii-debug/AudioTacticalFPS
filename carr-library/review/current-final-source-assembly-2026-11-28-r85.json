@@ -1,0 +1,97 @@
+{
+  "schema": "carr-current-reader-appearance-fixture-assembly/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "parent_commit": "70755413df569550ceb751543714e82b26ae4a5d",
+  "parent_tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "governing_inputs": {
+    "instructions": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization_project": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_agent_project": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1_body": {
+    "sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84",
+    "bytes": 5003,
+    "updated_at": "2026-11-27T16:44:15Z"
+  },
+  "observed_failure": {
+    "head": "70755413df569550ceb751543714e82b26ae4a5d",
+    "run": 46160084904,
+    "job": 141025262608,
+    "complete_receipt_tree": "a4bd2cb8b40567cbf9ec38cae26f66b5743bd5fc",
+    "raw_blob": "f25b9c549b0a79ba13001200c7116b97862ef795",
+    "raw_sha256": "3e699c92ea3fcd2af16f14a7911987bcf02e6bd56448f498bb8995ef9f8059e7",
+    "raw_bytes": 177358,
+    "trace_blob": "85b51d914c60852e118ef7ca0280bb6284e6b8af",
+    "failure": "The current native reader opens and the appearance probe fails its stale ten-control predicate. The failure trace does not print a numeric observed count.",
+    "separate_results_on_that_head": {
+      "effects_native_checks": 200,
+      "live_reader_native_checks": 47,
+      "qualification": "PASS on parent707 only; no later-head result is transferred."
+    }
+  },
+  "repair": {
+    "component_tree": "fb520126bc695293a0cb25be1284e4a01b520823",
+    "peer_tree": "466b72ab1662abe33bebef908b051e60298092b1",
+    "bounded_audit_tree": "b242ef0bb64e9bb58562a5ace596f85610a3e8c6",
+    "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+    "before": {
+      "sha256": "6652a0858171d44193d7c6ce2d3c590648ec5dbc270c44ad245c1a6b97b23bbe",
+      "bytes": 15201
+    },
+    "after": {
+      "sha256": "7a2951ff8b3ea287005f51a44e88163269c3180d825395c15b72a72b6c19471a",
+      "bytes": 15436
+    },
+    "one_hunk_inverse_verified": true,
+    "behavior": "Require the exact current fourteen control keys, retaining all ten original controls and all four explicitly added favorite/default-voice controls.",
+    "audit": "All87 Python blobs in the declared native/probe scope were read at parent707; no additional stale ten-control predicate was found."
+  },
+  "preserved": {
+    "check_labels": 28,
+    "visit_deadline_seconds": 75,
+    "watchdog_seconds": 90,
+    "all_other_probe_bytes": true,
+    "all_application_runtime_and_test_sources": true,
+    "all_ci_inventories_and_limits": true,
+    "application_python_modules": 376,
+    "declared_python_modules": 391,
+    "changed_existing_paths": 1,
+    "all_parent_paths_retained": true,
+    "unselected_parent_paths": 1540
+  },
+  "execution": {
+    "this_successor": "NOT_RUN",
+    "required": "Fresh source, isolated installed, native Windows, installer and both retained-source matrices. The unique final assembly admits both existing matrix workflows.",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "real_office": "NOT_RUN"
+  },
+  "selected": [
+    {
+      "path": "carr-library/review/current-live-reader-probe-control-audit-2026-11-28.json",
+      "before": null,
+      "after": "5488f11163d5962994f008490caab9b67558d821"
+    },
+    {
+      "path": "carr-library/review/current-reader-appearance-control-inventory-inverse-2026-11-28.json",
+      "before": null,
+      "after": "3cf580090baf3cef5340ff7ac6ae9884239ba6f0"
+    },
+    {
+      "path": "carr-library/review/current-reader-appearance-control-inventory-repair-2026-11-28.json",
+      "before": null,
+      "after": "8ea44f9b6e33601abb4654cdf4d78f7474f4b4a1"
+    },
+    {
+      "path": "carr-library/review/native-reader-appearance-controls-peer-2026-11-28.json",
+      "before": null,
+      "after": "0077091b1ac91e681f87627649f4405582888297"
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "before": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+      "after": "5bcbb76a03c0ce700312592f300cce77d59b788c"
+    }
+  ]
+}

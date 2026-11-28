@@ -1,0 +1,49 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+  "preimage": "8112763f0961a75b776c658fb8a200d2a096951e",
+  "result": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+  "hunks": [
+    {
+      "oldLine": 489,
+      "newLine": 489,
+      "old": "",
+      "new": "        def unwind_owned_modals():\n            for window, identity in (*captured, *owners):\n                if audio_effects._native_window_current(window, identity) and window.IsModal():\n                    window.EndModal(wx.ID_CANCEL)\n",
+      "oldCount": 0,
+      "newCount": 5
+    },
+    {
+      "oldLine": 493,
+      "newLine": 498,
+      "old": "",
+      "new": "                if failures:\n                    unwind_owned_modals()",
+      "oldCount": 0,
+      "newCount": 2
+    },
+    {
+      "oldLine": 497,
+      "newLine": 504,
+      "old": "",
+      "new": "                unwind_owned_modals()",
+      "oldCount": 0,
+      "newCount": 1
+    },
+    {
+      "oldLine": 505,
+      "newLine": 513,
+      "old": "",
+      "new": "        # The child ShowModal is nested inside the real editor. Keep the same\n        # idle/deadline chain active while either modal is still waiting.\n        timers.append(wx.CallLater(1, poll_destroy))",
+      "oldCount": 0,
+      "newCount": 3
+    },
+    {
+      "oldLine": 509,
+      "newLine": 520,
+      "old": "                timers.append(wx.CallLater(1, poll_destroy))",
+      "new": "",
+      "oldCount": 1,
+      "newCount": 0
+    }
+  ],
+  "inverse_exact": true
+}

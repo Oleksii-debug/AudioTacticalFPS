@@ -1,0 +1,235 @@
+{
+  "schema": "carr-corpus-complete-run-index/1",
+  "recorded_at_utc": "2026-11-28 15:05:44 UTC",
+  "source_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "run_id": 46150847019,
+  "run_status": "completed",
+  "conclusion": "success",
+  "required_jobs": [
+    {
+      "id": 140996942834,
+      "name": "Actual corpus and scoped validation contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:41:19Z",
+      "completed_at": "2026-11-28T13:41:55Z"
+    },
+    {
+      "id": 140997104368,
+      "name": "ubuntu-24.04 / 1000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T14:09:20Z",
+      "completed_at": "2026-11-28T14:10:13Z"
+    },
+    {
+      "id": 140997104381,
+      "name": "ubuntu-24.04 / 50000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:49:00Z",
+      "completed_at": "2026-11-28T14:51:09Z"
+    },
+    {
+      "id": 140997104384,
+      "name": "ubuntu-24.04 / 10000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:58:15Z",
+      "completed_at": "2026-11-28T14:04:51Z"
+    },
+    {
+      "id": 140997104398,
+      "name": "windows-2022 / 50000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:43:52Z",
+      "completed_at": "2026-11-28T15:01:35Z"
+    },
+    {
+      "id": 140997104400,
+      "name": "windows-2022 / 10000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:50:30Z",
+      "completed_at": "2026-11-28T13:57:51Z"
+    },
+    {
+      "id": 140997104406,
+      "name": "windows-2022 / 1000 retained books and 20 actual source segments per book",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T13:56:37Z",
+      "completed_at": "2026-11-28T13:58:14Z"
+    }
+  ],
+  "strict_contracts": {
+    "job_id": 140996942834,
+    "modules": 2,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_measurements": [
+    {
+      "job_id": 140997104368,
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "books": 1000,
+      "source_segments": 20000,
+      "distinct_originals": 1000,
+      "source_bytes": 4772000,
+      "search_hits": 1000,
+      "result_pages": 41,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 22.958954229,
+      "parent_process_peak_rss_bytes": 64139264,
+      "phase_sampled_peak_private_file_bytes": 196635302,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    },
+    {
+      "job_id": 140997104406,
+      "platform": "Windows-10-10.0.20348-SP0",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "books": 1000,
+      "source_segments": 20000,
+      "distinct_originals": 1000,
+      "source_bytes": 4772000,
+      "search_hits": 1000,
+      "result_pages": 41,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 48.29276189999996,
+      "parent_process_peak_rss_bytes": 116154368,
+      "phase_sampled_peak_private_file_bytes": 196643491,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    },
+    {
+      "job_id": 140997104384,
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "books": 10000,
+      "source_segments": 200000,
+      "distinct_originals": 10000,
+      "source_bytes": 47720000,
+      "search_hits": 10000,
+      "result_pages": 401,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 364.866632411,
+      "parent_process_peak_rss_bytes": 88641536,
+      "phase_sampled_peak_private_file_bytes": 591783652,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    },
+    {
+      "job_id": 140997104400,
+      "platform": "Windows-10-10.0.20348-SP0",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "books": 10000,
+      "source_segments": 200000,
+      "distinct_originals": 10000,
+      "source_bytes": 47720000,
+      "search_hits": 10000,
+      "result_pages": 401,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 376.5056048,
+      "parent_process_peak_rss_bytes": 122691584,
+      "phase_sampled_peak_private_file_bytes": 591800030,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    },
+    {
+      "job_id": 140997104381,
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "books": 50000,
+      "source_segments": 1000000,
+      "distinct_originals": 50000,
+      "source_bytes": 238600000,
+      "search_hits": 50000,
+      "result_pages": 2001,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 3700.799393968,
+      "parent_process_peak_rss_bytes": 193613824,
+      "phase_sampled_peak_private_file_bytes": 2349757021,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    },
+    {
+      "job_id": 140997104398,
+      "platform": "Windows-10-10.0.20348-SP0",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "books": 50000,
+      "source_segments": 1000000,
+      "distinct_originals": 50000,
+      "source_bytes": 238600000,
+      "search_hits": 50000,
+      "result_pages": 2001,
+      "source_samples": 12,
+      "public_import_samples": 12,
+      "search_cancellation": "PASS",
+      "worker_recovery": "PASS",
+      "complete_library_backup": "PASS",
+      "elapsed_seconds": 4594.896991,
+      "parent_process_peak_rss_bytes": 182439936,
+      "phase_sampled_peak_private_file_bytes": 2349748825,
+      "ten_source_module_hashes_match": true,
+      "ten_installed_origins": true,
+      "harness_hash_matches": true
+    }
+  ],
+  "evidence": [
+    {
+      "tree": "fe749f0c83a964799062562eaaf4852f9feb1afd",
+      "scope": "Contracts, Windows1k, Linux10k and Windows10k full decoded logs/printed reports/source reference"
+    },
+    {
+      "tree": "d75d0d3caaefe1122c7036b1efed721772bf7ee4",
+      "scope": "Linux1k full decoded log/printed report"
+    },
+    {
+      "tree": "1edd8d07bdcc0ba0df1090d4d96ebd490ac263f7",
+      "scope": "Linux50k full decoded log/printed report"
+    },
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/capacity-final/",
+      "scope": "Windows50k full decoded log/printed report plus final run/jobs/artifacts"
+    }
+  ],
+  "scope_limits": [
+    "Only this exact d735 head and emitted installed/harness identities are qualified by this run; no 4201 execution is inferred.",
+    "All books contain distinct actual retained synthetic originals and twenty source segments; catalog construction uses the declared typed direct registration route, not 50k supervised import calls.",
+    "Each profile separately measures twelve real public imports and owned-worker cancellation/recovery.",
+    "All exact result hits are visited; source-open and public-import samples remain twelve and are not described as all-book UI traversal.",
+    "No semantic model inference, real-book/language quality, native UI/NVDA, worker/native network trace, cold-storage restart or complete-machine backup measurement.",
+    "RSS is parent-process high-water only; logical disk measurements are declared phase samples, not transient disk peaks.",
+    "Artifact identities come from API/upload logs; raw ZIP bytes were not received."
+  ]
+}

@@ -1,0 +1,1381 @@
+﻿2026-11-28T15:29:07.8757122Z Current runner version: '2.338.2'
+2026-11-28T15:29:07.8781143Z ##[group]Runner Image Provisioner
+2026-11-28T15:29:07.8781895Z Hosted Compute Agent
+2026-11-28T15:29:07.8782384Z Version: 20261111.635
+2026-11-28T15:29:07.8782931Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T15:29:07.8783594Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T15:29:07.8784166Z Worker ID: {9e037f98-75e7-4558-9ff1-adb6b00b6b99}
+2026-11-28T15:29:07.8784809Z Region: northcentralus
+2026-11-28T15:29:07.8785288Z Cloud: Azure
+2026-11-28T15:29:07.8785726Z ##[endgroup]
+2026-11-28T15:29:07.8786898Z ##[group]Operating System
+2026-11-28T15:29:07.8787429Z Microsoft Windows Server 2022
+2026-11-28T15:29:07.8787968Z 10.0.20348
+2026-11-28T15:29:07.8788405Z Datacenter
+2026-11-28T15:29:07.8788843Z ##[endgroup]
+2026-11-28T15:29:07.8789304Z ##[group]Runner Image
+2026-11-28T15:29:07.8790312Z Image: windows-2022
+2026-11-28T15:29:07.8790810Z Version: 20261123.376.1
+2026-11-28T15:29:07.8792196Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T15:29:07.8793619Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T15:29:07.8794464Z ##[endgroup]
+2026-11-28T15:29:07.8795457Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T15:29:07.8798284Z Contents: read
+2026-11-28T15:29:07.8798786Z Metadata: read
+2026-11-28T15:29:07.8799283Z ##[endgroup]
+2026-11-28T15:29:07.8801412Z Secret source: Actions
+2026-11-28T15:29:07.8802174Z Cache mode: write
+2026-11-28T15:29:07.8803100Z Prepare workflow directory
+2026-11-28T15:29:07.9242545Z Prepare all required actions
+2026-11-28T15:29:07.9295070Z Getting action download info
+2026-11-28T15:29:08.1673104Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T15:29:08.2736572Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T15:29:08.4124844Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T15:29:08.6237682Z Complete job name: Windows / actual SAPI / FFmpeg / native Studio
+2026-11-28T15:29:08.7958251Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T15:29:08.7959744Z with:
+2026-11-28T15:29:08.7960273Z   ref: 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:29:08.7960867Z   persist-credentials: false
+2026-11-28T15:29:08.7961383Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:29:08.7965075Z   token: ***
+2026-11-28T15:29:08.7965470Z   ssh-strict: true
+2026-11-28T15:29:08.7965905Z   ssh-user: git
+2026-11-28T15:29:08.7966329Z   clean: true
+2026-11-28T15:29:08.7966749Z   sparse-checkout-cone-mode: true
+2026-11-28T15:29:08.7967238Z   fetch-depth: 1
+2026-11-28T15:29:08.7967638Z   fetch-tags: false
+2026-11-28T15:29:08.7968036Z   show-progress: true
+2026-11-28T15:29:08.7968514Z   lfs: false
+2026-11-28T15:29:08.7968896Z   submodules: false
+2026-11-28T15:29:08.7969300Z   set-safe-directory: true
+2026-11-28T15:29:08.7969789Z   allow-unsafe-pr-checkout: false
+2026-11-28T15:29:08.7970469Z env:
+2026-11-28T15:29:08.7970945Z   PYTHONUTF8: 1
+2026-11-28T15:29:08.7971368Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:29:08.7971810Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:29:08.7972250Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:29:08.7972679Z   DO_NOT_TRACK: 1
+2026-11-28T15:29:08.7973096Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:29:08.7973528Z ##[endgroup]
+2026-11-28T15:29:08.9555918Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:29:08.9558670Z ##[group]Getting Git version info
+2026-11-28T15:29:08.9559711Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T15:29:09.0345370Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T15:29:09.3865998Z git version 2.56.1.windows.1
+2026-11-28T15:29:09.3911805Z ##[endgroup]
+2026-11-28T15:29:09.3929488Z Temporarily overriding HOME='D:\a\_temp\d3a9dbbc-56d6-4b97-b10c-7bfe44445eea' before making global git config changes
+2026-11-28T15:29:09.3931842Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:29:09.3942901Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:29:09.4545784Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T15:29:09.4549636Z ##[group]Determining repository object format
+2026-11-28T15:29:09.4551860Z ##[endgroup]
+2026-11-28T15:29:09.4553292Z ##[group]Initializing the repository
+2026-11-28T15:29:09.4561588Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:29:09.5211174Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T15:29:09.5257078Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:29:09.5845190Z ##[endgroup]
+2026-11-28T15:29:09.5846276Z ##[group]Disabling automatic garbage collection
+2026-11-28T15:29:09.5853701Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T15:29:09.6145669Z ##[endgroup]
+2026-11-28T15:29:09.6146881Z ##[group]Setting up auth
+2026-11-28T15:29:09.6147909Z Removing SSH command configuration
+2026-11-28T15:29:09.6157578Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:29:09.6462331Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:29:10.9104108Z Removing HTTP extra header
+2026-11-28T15:29:10.9115136Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:29:10.9419364Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:29:11.3881709Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:29:11.3890675Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:29:11.4193740Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:29:11.8696284Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T15:29:11.9010150Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:11.9314755Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:11.9662961Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:11.9961901Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:12.0269865Z ##[endgroup]
+2026-11-28T15:29:12.0270597Z ##[group]Fetching the repository
+2026-11-28T15:29:12.0287410Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:29:13.8313621Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:29:13.8314433Z  * branch            70755413df569550ceb751543714e82b26ae4a5d -> FETCH_HEAD
+2026-11-28T15:29:13.8357243Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 70755413df569550ceb751543714e82b26ae4a5d^{object}
+2026-11-28T15:29:13.8682078Z 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:29:13.8715355Z ##[endgroup]
+2026-11-28T15:29:13.8715968Z ##[group]Determining the checkout info
+2026-11-28T15:29:13.8716575Z ##[endgroup]
+2026-11-28T15:29:13.8722873Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T15:29:13.9070355Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T15:29:13.9367321Z ##[group]Checking out the ref
+2026-11-28T15:29:13.9376009Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:29:14.2681824Z Note: switching to '70755413df569550ceb751543714e82b26ae4a5d'.
+2026-11-28T15:29:14.2682590Z 
+2026-11-28T15:29:14.2682912Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T15:29:14.2684314Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T15:29:14.2685175Z state without impacting any branches by switching back to a branch.
+2026-11-28T15:29:14.2685456Z 
+2026-11-28T15:29:14.2685668Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T15:29:14.2686158Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T15:29:14.2686480Z 
+2026-11-28T15:29:14.2686666Z   git switch -c <new-branch-name>
+2026-11-28T15:29:14.2686877Z 
+2026-11-28T15:29:14.2686997Z Or undo this operation with:
+2026-11-28T15:29:14.2687211Z 
+2026-11-28T15:29:14.2687354Z   git switch -
+2026-11-28T15:29:14.2687510Z 
+2026-11-28T15:29:14.2687787Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T15:29:14.2688147Z 
+2026-11-28T15:29:14.2688521Z HEAD is now at 7075541 Close the exact effect child before destroying its native modal owner
+2026-11-28T15:29:14.2800053Z ##[endgroup]
+2026-11-28T15:29:14.3209938Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T15:29:14.3497955Z 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:29:14.3533497Z ##[group]Removing auth
+2026-11-28T15:29:14.3534108Z Removing SSH command configuration
+2026-11-28T15:29:14.3542986Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:29:14.3847575Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:29:14.8284917Z Removing HTTP extra header
+2026-11-28T15:29:14.8294438Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:29:14.8597405Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:29:15.3133019Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:29:15.3142657Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:29:15.3401764Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:29:15.3404213Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:29:15.3405341Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:29:15.3406878Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:29:15.3441599Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:29:15.3702868Z D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:15.3740903Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b8b19abe\-7165\-4c8b\-b953\-cef836e055b2\.config
+2026-11-28T15:29:15.4043332Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:29:15.4301469Z D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:15.4340394Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b8b19abe\-7165\-4c8b\-b953\-cef836e055b2\.config
+2026-11-28T15:29:15.4669973Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:29:15.4927541Z /github/runner_temp/git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:15.4961791Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b8b19abe\-7165\-4c8b\-b953\-cef836e055b2\.config
+2026-11-28T15:29:15.5258412Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:29:15.5515079Z /github/runner_temp/git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config
+2026-11-28T15:29:15.5549420Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b8b19abe\-7165\-4c8b\-b953\-cef836e055b2\.config
+2026-11-28T15:29:15.5851629Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:29:16.0267428Z Removing credentials config 'D:\a\_temp\git-credentials-b8b19abe-7165-4c8b-b953-cef836e055b2.config'
+2026-11-28T15:29:16.0278639Z ##[endgroup]
+2026-11-28T15:29:16.0646738Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T15:29:16.0647257Z with:
+2026-11-28T15:29:16.0647610Z   python-version: 3.11
+2026-11-28T15:29:16.0647908Z   architecture: x64
+2026-11-28T15:29:16.0648196Z   check-latest: false
+2026-11-28T15:29:16.0650471Z   token: ***
+2026-11-28T15:29:16.0650851Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T15:29:16.0651363Z   update-environment: true
+2026-11-28T15:29:16.0651681Z   allow-prereleases: false
+2026-11-28T15:29:16.0651997Z   freethreaded: false
+2026-11-28T15:29:16.0652275Z env:
+2026-11-28T15:29:16.0652523Z   PYTHONUTF8: 1
+2026-11-28T15:29:16.0652849Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:29:16.0653132Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:29:16.0653402Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:29:16.0653720Z   DO_NOT_TRACK: 1
+2026-11-28T15:29:16.0654000Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:29:16.0654472Z ##[endgroup]
+2026-11-28T15:29:16.2123076Z ##[group]Installed versions
+2026-11-28T15:29:16.2242512Z Successfully set up CPython (3.11.9)
+2026-11-28T15:29:16.2243469Z ##[endgroup]
+2026-11-28T15:29:16.2494152Z ##[group]Run New-Item -ItemType Directory -Force audio-ci-results | Out-Null
+2026-11-28T15:29:16.2495109Z [36;1mNew-Item -ItemType Directory -Force audio-ci-results | Out-Null[0m
+2026-11-28T15:29:16.2495744Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T15:29:16.2496343Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2496787Z [36;1mpython -m pip install pytest==9.0.2 --only-binary=:all:[0m
+2026-11-28T15:29:16.2497212Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2497797Z [36;1mpython -m pip install --no-deps .[0m
+2026-11-28T15:29:16.2498186Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2498643Z [36;1m$audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'[0m
+2026-11-28T15:29:16.2499124Z [36;1mNew-Item -ItemType Directory -Force $audioRoot | Out-Null[0m
+2026-11-28T15:29:16.2500307Z [36;1m$pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-11-28T15:29:16.2501312Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2501739Z [36;1m$archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'[0m
+2026-11-28T15:29:16.2502211Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-11-28T15:29:16.2503094Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }[0m
+2026-11-28T15:29:16.2503969Z [36;1m$audioBin = Join-Path $audioRoot 'audio-runtime'[0m
+2026-11-28T15:29:16.2504610Z [36;1mpython packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native[0m
+2026-11-28T15:29:16.2505190Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2505610Z [36;1m$binary = Join-Path $audioBin 'ffmpeg.exe'[0m
+2026-11-28T15:29:16.2506109Z [36;1m"CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T15:29:16.2506694Z [36;1m$audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-11-28T15:29:16.2507139Z [36;1mgit rev-parse HEAD[0m
+2026-11-28T15:29:16.2507437Z [36;1m& $binary -version[0m
+2026-11-28T15:29:16.2507856Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:29:16.2668566Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:29:16.2669001Z env:
+2026-11-28T15:29:16.2669283Z   PYTHONUTF8: 1
+2026-11-28T15:29:16.2669604Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:29:16.2669925Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:29:16.2670236Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:29:16.2670600Z   DO_NOT_TRACK: 1
+2026-11-28T15:29:16.2670909Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:29:16.2671314Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:29:16.2671857Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:29:16.2672380Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:29:16.2672882Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:29:16.2673330Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:29:16.2673726Z ##[endgroup]
+2026-11-28T15:29:20.8881404Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T15:29:21.0411317Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T15:29:21.1429876Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T15:29:21.1476256Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T15:29:21.4488480Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 6))
+2026-11-28T15:29:21.4546023Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T15:29:21.5468476Z      ---------------------------------------- 4.0/4.0 MB 48.3 MB/s  0:00:00
+2026-11-28T15:29:21.7411352Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 183))
+2026-11-28T15:29:21.7481523Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T15:29:21.9080691Z      ---------------------------------------- 12.6/12.6 MB 79.1 MB/s  0:00:00
+2026-11-28T15:29:22.1175626Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 256))
+2026-11-28T15:29:22.1269810Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T15:29:22.2218157Z      ---------------------------------------- 7.3/7.3 MB 74.6 MB/s  0:00:00
+2026-11-28T15:29:22.2650476Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 340))
+2026-11-28T15:29:22.2695036Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T15:29:22.3229078Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 343))
+2026-11-28T15:29:22.3275442Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T15:29:22.4477418Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 346))
+2026-11-28T15:29:22.4530515Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T15:29:22.5135560Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-11-28T15:29:22.5485163Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 369))
+2026-11-28T15:29:22.5526677Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T15:29:22.6044590Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 372))
+2026-11-28T15:29:22.6090566Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T15:29:22.6728489Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 375))
+2026-11-28T15:29:22.6796345Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T15:29:22.9004484Z      ---------------------------------------- 16.5/16.5 MB 74.3 MB/s  0:00:00
+2026-11-28T15:29:22.9500250Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 405))
+2026-11-28T15:29:22.9550675Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T15:29:23.0105772Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T15:29:23.0157882Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T15:29:23.0732671Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T15:29:23.0805847Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T15:29:23.2917278Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-11-28T15:29:23.2987017Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T15:29:23.3614837Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-11-28T15:29:23.5001353Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T15:29:23.5507277Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T15:29:23.5961777Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T15:29:23.6001974Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T15:29:23.6530256Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 421))
+2026-11-28T15:29:23.6613214Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T15:29:23.7302484Z      ---------------------------------------- 4.6/4.6 MB 68.9 MB/s  0:00:00
+2026-11-28T15:29:23.7665128Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 425))
+2026-11-28T15:29:23.7708452Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-11-28T15:29:23.9875527Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, py3langid, cffi, cryptography
+2026-11-28T15:29:36.8052424Z 
+2026-11-28T15:29:36.8071241Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T15:29:38.1382527Z Collecting pytest==9.0.2
+2026-11-28T15:29:38.2887562Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T15:29:38.3399175Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-11-28T15:29:38.3450226Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-28T15:29:38.4052381Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-11-28T15:29:38.4100391Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T15:29:38.4781168Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-11-28T15:29:38.4829207Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T15:29:38.5322726Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-11-28T15:29:38.5366594Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T15:29:38.5873249Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-11-28T15:29:38.5918218Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T15:29:38.6210540Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T15:29:38.6789126Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T15:29:38.7050464Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-28T15:29:38.7265302Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T15:29:38.7506919Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T15:29:38.7777538Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T15:29:39.0108790Z    ---------------------------------------- 1.3/1.3 MB 4.5 MB/s  0:00:00
+2026-11-28T15:29:39.0977780Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, pytest
+2026-11-28T15:29:42.0908758Z 
+2026-11-28T15:29:42.0925561Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-11-28T15:29:43.1695998Z Processing .\.
+2026-11-28T15:29:43.1726270Z   Installing build dependencies: started
+2026-11-28T15:29:45.6166175Z   Installing build dependencies: finished with status 'done'
+2026-11-28T15:29:45.6179356Z   Getting requirements to build wheel: started
+2026-11-28T15:29:47.6072712Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T15:29:47.6100753Z   Preparing metadata (pyproject.toml): started
+2026-11-28T15:29:48.0778354Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T15:29:48.0838909Z Building wheels for collected packages: universal-research-library
+2026-11-28T15:29:48.0859596Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T15:29:49.2770537Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T15:29:49.2837610Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2195793 sha256=d50ba06ffe8fd732e7c67e0b8af94e72ae24049ddb67d84fd56ac4ce881188b5
+2026-11-28T15:29:49.2839184Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-rpsjtfe8\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T15:29:49.2923778Z Successfully built universal-research-library
+2026-11-28T15:29:49.3109602Z Installing collected packages: universal-research-library
+2026-11-28T15:29:53.1082036Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T15:30:08.6291811Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-11-28T15:30:08.6776291Z 70755413df569550ceb751543714e82b26ae4a5d
+2026-11-28T15:30:08.7163050Z ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+2026-11-28T15:30:08.7163695Z built with gcc 16.2.0 (Rev6, Built by MSYS2 project)
+2026-11-28T15:30:08.7172433Z configuration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-lcms2 --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-libsnappy --enable-zlib --enable-libcurl --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-sdl2 --enable-vapoursynth --enable-libaribb24 --enable-libaribcaption --enable-libdav1d --enable-libdavs2 --enable-liblcevc-dec --enable-libopenjpeg --enable-libquirc --enable-libuavs3d --enable-libxevd --enable-libzvbi --enable-libastcenc --enable-liboapv --enable-libqrencode --enable-librav1e --enable-libsvtav1 --enable-libvvenc --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxavs2 --enable-libxeve --enable-libxvid --enable-libaom --enable-libjxl --enable-libsvtjpegxs --enable-libvpx --enable-mediafoundation --enable-libass --enable-frei0r --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-liblensfun --enable-libopencolorio --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-vulkan --enable-libplacebo --enable-opencl --enable-libcdio --enable-openal --enable-libgme --enable-libmodplug --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libshine --enable-libtheora --enable-libtwolame --enable-libvo-amrwbenc --enable-libcodec2 --enable-libilbc --enable-libgsm --enable-liblc3 --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-ladspa --enable-libbs2b --enable-libflite --enable-libmysofa --enable-librubberband --enable-libsoxr --enable-chromaprint --enable-whisper
+2026-11-28T15:30:08.7184837Z libavutil      61. 19.100 / 61. 19.100
+2026-11-28T15:30:08.7185361Z libavcodec     63. 24.100 / 63. 24.100
+2026-11-28T15:30:08.7185846Z libavformat    63. 16.100 / 63. 16.100
+2026-11-28T15:30:08.7186320Z libavdevice    63.  5.100 / 63.  5.100
+2026-11-28T15:30:08.7186760Z libavfilter    12.  8.100 / 12.  8.100
+2026-11-28T15:30:08.7187246Z libswscale     10.  5.100 / 10.  5.100
+2026-11-28T15:30:08.7187721Z libswresample   7.  6.100 /  7.  6.100
+2026-11-28T15:30:08.7188030Z 
+2026-11-28T15:30:08.7188216Z Exiting with exit code 0
+2026-11-28T15:30:08.7609738Z ##[group]Run python -I scripts/windows_audio_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audio.txt
+2026-11-28T15:30:08.7610685Z [36;1mpython -I scripts/windows_audio_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audio.txt[0m
+2026-11-28T15:30:08.7611282Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:08.7650366Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:30:08.7650836Z env:
+2026-11-28T15:30:08.7651091Z   PYTHONUTF8: 1
+2026-11-28T15:30:08.7651429Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:30:08.7651718Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:30:08.7651994Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:30:08.7652305Z   DO_NOT_TRACK: 1
+2026-11-28T15:30:08.7652583Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:30:08.7652952Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:08.7653433Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:30:08.7654039Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:08.7654500Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:08.7655014Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:08.7655516Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:30:08.7655924Z ##[endgroup]
+2026-11-28T15:30:33.1691854Z {"status": "PASS", "checks": ["actual SAPI synthesis", "actual FFmpeg music and stereo render", "measured duration and clipping", "chapter, subtitle and stem output", "immutable source", "verified complete output reused without resynthesis", "explicit scene and music choices keep the original master path disabled", "actual extension render reuses every unchanged SAPI speech object", "scene processing preserves exact programme frames and the unaffected chapter", "actual independent mono stem and right-only stereo stem preserve routing", "actual exported MIDI carries the selected three-four meter and D-minor key", "extension render preserves the original completed output and exact spoken source", "actual Windows Credential Manager round-trip and destination isolation", "actual local assistant to SAPI/FFmpeg production and verified resume", "native Studio named controls", "real editable script focus", "native voice list", "native plan preview", "project save and readback", "native playback device, position and status controls", "native retained queue append/clear and persisted readback without device playback", "native A�B, segment and sleep controls; standalone project and rendered original unchanged", "native assistant plan preview, actual scoped execution and budget controls"], "sapi_voices_available": 2, "distinct_voices_used": 2, "duration_seconds": 11.133, "measurements": {"peak": 0.730438232421875, "clipped": false, "frames": 534384, "sample_rate": 48000, "channels": 2, "duration_seconds": 11.133, "integrated_lufs": -20.63, "true_peak_dbfs": -2.73, "loudness_range_lu": 2.0, "measurement": "FFmpeg loudnorm input measurements"}, "extension_measurements": {"frames": 534384, "sample_rate": 48000, "master_sha256": "e8be63af5e8d5dd47d118b3118b9871ba8fe92d41c022c34572f5a851b6c7614", "midi_sha256": "1eaa2c04006c6c5ef2ba0184f78cc161a467f76402f1df30e95aef6748916ef1", "left_stem_channels": 1, "right_stem_channels": 2, "music_direction": {"genre": "classical", "instrumentation": "strings", "key": "D", "mode": "minor", "meter": "3/4", "intensity": 0.4, "fade_in": 0.05, "fade_out": 0.05}, "scene_mix": 0.5, "speech_resynthesized": false}, "manual_nvda": "NOT_RUN", "physical_playback_device": "NOT_RUN", "neural_music": "NOT_RUN", "native_ukrainian_slovak_quality": "NOT_RUN"}
+2026-11-28T15:30:33.2740859Z ##[group]Run python -I tests/audio/native_playback_probe.py 2>&1 | Tee-Object audio-ci-results/native-playback.txt
+2026-11-28T15:30:33.2741739Z [36;1mpython -I tests/audio/native_playback_probe.py 2>&1 | Tee-Object audio-ci-results/native-playback.txt[0m
+2026-11-28T15:30:33.2742289Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:33.2776582Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:30:33.2777043Z env:
+2026-11-28T15:30:33.2777303Z   PYTHONUTF8: 1
+2026-11-28T15:30:33.2777568Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:30:33.2777844Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:30:33.2778101Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:30:33.2778386Z   DO_NOT_TRACK: 1
+2026-11-28T15:30:33.2778642Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:30:33.2778987Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.2779538Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:30:33.2780115Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.2780565Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.2780998Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.2781466Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:30:33.2781843Z ##[endgroup]
+2026-11-28T15:30:33.6680485Z {"manual_listening": "NOT_RUN", "reason": "Windows reports no audio output device.", "status": "UNAVAILABLE"}
+2026-11-28T15:30:33.7397025Z ##[group]Run python -I -B scripts/windows_studio_silence_smoke.py --expect-installed --report audio-ci-results/native-silence-review.json 2>&1 | Tee-Object audio-ci-results/native-silence-review.txt
+2026-11-28T15:30:33.7398391Z [36;1mpython -I -B scripts/windows_studio_silence_smoke.py --expect-installed --report audio-ci-results/native-silence-review.json 2>&1 | Tee-Object audio-ci-results/native-silence-review.txt[0m
+2026-11-28T15:30:33.7399188Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:33.7433323Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:30:33.7433775Z env:
+2026-11-28T15:30:33.7434012Z   PYTHONUTF8: 1
+2026-11-28T15:30:33.7434270Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:30:33.7434547Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:30:33.7434799Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:30:33.7435071Z   DO_NOT_TRACK: 1
+2026-11-28T15:30:33.7435313Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:30:33.7435766Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.7436239Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:30:33.7436701Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.7437189Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.7437760Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:33.7438204Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:30:33.7438585Z ##[endgroup]
+2026-11-28T15:30:35.9111996Z PASS: current renderer produced actual bounded PCM
+2026-11-28T15:30:36.2381080Z PASS: actual Studio exposes both named review actions
+2026-11-28T15:30:36.2562943Z PASS: criteria-cancel: native criteria expose two named bounded text fields
+2026-11-28T15:30:36.2568477Z PASS: criteria-cancel: actual native criteria retain selected sample values
+2026-11-28T15:30:36.2785998Z PASS: native criteria Cancel starts no inspection
+2026-11-28T15:30:36.2920821Z PASS: completed-review: native criteria expose two named bounded text fields
+2026-11-28T15:30:36.2923617Z PASS: completed-review: actual native criteria retain selected sample values
+2026-11-28T15:30:36.7050799Z PASS: the existing Studio executor performed the actual review
+2026-11-28T15:30:36.7053162Z PASS: exact native finding uses half-open measured PCM frames
+2026-11-28T15:30:36.7055492Z PASS: scripted pause is timing context rather than a defect verdict
+2026-11-28T15:30:36.7060963Z PASS: native result exposes readable seconds, frames and exact source digest
+2026-11-28T15:30:36.7062815Z PASS: actual same-library reservation covers the scan
+2026-11-28T15:30:36.7327967Z PASS: completed review releases its existing reservation
+2026-11-28T15:30:37.1682935Z PASS: current approved writer saved the exact displayed review
+2026-11-28T15:30:37.1683863Z PASS: native saved-report status distinguishes committed output
+2026-11-28T15:30:37.1684522Z PASS: inspection and export did not re-synthesize
+2026-11-28T15:30:37.2616629Z PASS: resource-cancel: native criteria expose two named bounded text fields
+2026-11-28T15:30:37.2619540Z PASS: resource-cancel: actual native criteria retain selected sample values
+2026-11-28T15:30:37.4196371Z PASS: native Cancel keeps no partial review and preserves the other reservation
+2026-11-28T15:30:37.4763374Z PASS: native cancellation leaves all review leases released
+2026-11-28T15:30:37.5273592Z PASS: source, completed receipts and PCM remain byte-identical
+2026-11-28T15:30:37.5274785Z PASS: review never starts playback
+2026-11-28T15:30:37.6160789Z PASS: native-destroy: native criteria expose two named bounded text fields
+2026-11-28T15:30:37.6161876Z PASS: native-destroy: actual native criteria retain selected sample values
+2026-11-28T15:30:37.7826820Z PASS: direct native Destroy revokes the request without stale widget delivery
+2026-11-28T15:30:37.8352834Z PASS: native Destroy leaves no review reservation
+2026-11-28T15:30:37.8767249Z {"actual_current_pcm": "EXECUTED", "audio_quality": "NOT_CLAIMED", "checks": ["current renderer produced actual bounded PCM", "actual Studio exposes both named review actions", "criteria-cancel: native criteria expose two named bounded text fields", "criteria-cancel: actual native criteria retain selected sample values", "native criteria Cancel starts no inspection", "completed-review: native criteria expose two named bounded text fields", "completed-review: actual native criteria retain selected sample values", "the existing Studio executor performed the actual review", "exact native finding uses half-open measured PCM frames", "scripted pause is timing context rather than a defect verdict", "native result exposes readable seconds, frames and exact source digest", "actual same-library reservation covers the scan", "completed review releases its existing reservation", "current approved writer saved the exact displayed review", "native saved-report status distinguishes committed output", "inspection and export did not re-synthesize", "resource-cancel: native criteria expose two named bounded text fields", "resource-cancel: actual native criteria retain selected sample values", "native Cancel keeps no partial review and preserves the other reservation", "native cancellation leaves all review leases released", "source, completed receipts and PCM remain byte-identical", "review never starts playback", "native-destroy: native criteria expose two named bounded text fields", "native-destroy: actual native criteria retain selected sample values", "direct native Destroy revokes the request without stale widget delivery", "native Destroy leaves no review reservation"], "manual_nvda": "NOT_RUN", "metrics": {"channels": 2, "frames": 1800, "intervals": [{"context": "within-scripted-pause", "duration_seconds": 0.125, "end_frame": 1400, "end_seconds": 0.175, "scripted_pause_overlap_frames": 1000, "start_frame": 400, "start_seconds": 0.05}], "master_sha256": "0a7d1d2a556a5b3d889da656623087b4f9a232f1c7485d99944be2ed5a4d6413", "report_sha256": "6322cf8a84956133e1814448bc33f93fc93ad408eacdadce51e582a445ec5b19", "review_sha256": "6322cf8a84956133e1814448bc33f93fc93ad408eacdadce51e582a445ec5b19", "sample_rate": 8000}, "mode": "installed", "native_controls": "EXECUTED", "native_destination_picker": "CONTROLLED_RESPONSE_NOT_QUALIFIED", "origins": {"carr_library.audio.ffmpeg": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\ffmpeg.py", "sha256": "0cb30cfc8fc7f93a0eaf6624d2d86b332804519a436d684ae239e6fdfc4a98bc", "size": 35992}, "carr_library.audio.jobs": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py", "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9", "size": 29504}, "carr_library.audio.models": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\models.py", "sha256": "447ab89c716a4170d71281b02bf0c538b1ac44d53fc363901a806f9734c2d6e3", "size": 29192}, "carr_library.audio.publishing": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\publishing.py", "sha256": "333a128e7012bebb0509323f3a89f01e95825eca9462b23b4c1a42466e6cf1e9", "size": 79431}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.research.export_file": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\research\\export_file.py", "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46", "size": 17836}, "carr_library.ui.audio_silence": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_silence.py", "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6", "size": 4822}, "carr_library.ui.audio_studio": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py", "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2", "size": 124685}}, "origins_after": {"carr_library.audio.ffmpeg": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\ffmpeg.py", "sha256": "0cb30cfc8fc7f93a0eaf6624d2d86b332804519a436d684ae239e6fdfc4a98bc", "size": 35992}, "carr_library.audio.jobs": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py", "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9", "size": 29504}, "carr_library.audio.models": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\models.py", "sha256": "447ab89c716a4170d71281b02bf0c538b1ac44d53fc363901a806f9734c2d6e3", "size": 29192}, "carr_library.audio.publishing": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\publishing.py", "sha256": "333a128e7012bebb0509323f3a89f01e95825eca9462b23b4c1a42466e6cf1e9", "size": 79431}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.research.export_file": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\research\\export_file.py", "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46", "size": 17836}, "carr_library.ui.audio_silence": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_silence.py", "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6", "size": 4822}, "carr_library.ui.audio_studio": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py", "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2", "size": 124685}}, "physical_playback": "NOT_RUN", "schema": "carr-native-silence-review/1", "speech_quality": "NOT_CLAIMED", "status": "PASS"}
+2026-11-28T15:30:37.8799622Z 
+2026-11-28T15:30:38.0063075Z ##[group]Run python -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-effect-controls.txt
+2026-11-28T15:30:38.0064090Z [36;1mpython -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-effect-controls.txt[0m
+2026-11-28T15:30:38.0064750Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:38.0099787Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:30:38.0100241Z env:
+2026-11-28T15:30:38.0100534Z   PYTHONUTF8: 1
+2026-11-28T15:30:38.0100819Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:30:38.0101106Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:30:38.0101348Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:30:38.0101633Z   DO_NOT_TRACK: 1
+2026-11-28T15:30:38.0101882Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:30:38.0102220Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:38.0102794Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:30:38.0103266Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:38.0103712Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:38.0104152Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:38.0104614Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:30:38.0104982Z ##[endgroup]
+2026-11-28T15:30:38.4402196Z PASS: actual Windows wx controls
+2026-11-28T15:30:38.4410499Z PASS: effect implementation loaded from installed package
+2026-11-28T15:30:38.4812479Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.4813775Z PASS: named role selector
+2026-11-28T15:30:38.4815423Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.4817341Z PASS: Unicode role selection is retained
+2026-11-28T15:30:38.4820852Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.4841886Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.5128125Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.5130332Z PASS: named effect selector
+2026-11-28T15:30:38.5134483Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.5136571Z PASS: selected typed effect kind
+2026-11-28T15:30:38.5140044Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.5154620Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.5443262Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.5444899Z PASS: named parameter dialog
+2026-11-28T15:30:38.5469811Z PASS: every numeric control has its name, unit and bounds
+2026-11-28T15:30:38.5473673Z PASS: numeric control is editable
+2026-11-28T15:30:38.5475852Z PASS: numeric control is editable
+2026-11-28T15:30:38.5478251Z PASS: numeric control is editable
+2026-11-28T15:30:38.5480371Z PASS: numeric control is editable
+2026-11-28T15:30:38.5482168Z PASS: numeric control is editable
+2026-11-28T15:30:38.5483706Z PASS: numeric control is editable
+2026-11-28T15:30:38.5485800Z PASS: numeric control is editable
+2026-11-28T15:30:38.5486911Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.5488842Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.5491459Z PASS: native modal sequence completed
+2026-11-28T15:30:38.5492605Z PASS: no effect modal remains after return
+2026-11-28T15:30:38.5494486Z PASS: confirmed dialog returns the selected role and typed Effect
+2026-11-28T15:30:38.5496096Z PASS: typed parameters match the actual edited controls
+2026-11-28T15:30:38.5750245Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.5751048Z PASS: named role selector
+2026-11-28T15:30:38.5756048Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.5757162Z PASS: Unicode role selection is retained
+2026-11-28T15:30:38.5758246Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.5784521Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.5798538Z PASS: native modal sequence completed
+2026-11-28T15:30:38.5799309Z PASS: no effect modal remains after return
+2026-11-28T15:30:38.5799708Z PASS: Cancel returns no effect from role
+2026-11-28T15:30:38.6067798Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.6069617Z PASS: named role selector
+2026-11-28T15:30:38.6077798Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.6085633Z PASS: Unicode role selection is retained
+2026-11-28T15:30:38.6087667Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.6092734Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.6383260Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.6383973Z PASS: named effect selector
+2026-11-28T15:30:38.6387066Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.6390467Z PASS: selected typed effect kind
+2026-11-28T15:30:38.6391425Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.6409572Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.6420830Z PASS: native modal sequence completed
+2026-11-28T15:30:38.6422637Z PASS: no effect modal remains after return
+2026-11-28T15:30:38.6423443Z PASS: Cancel returns no effect from effect
+2026-11-28T15:30:38.6692481Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.6694474Z PASS: named role selector
+2026-11-28T15:30:38.6696734Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.6698988Z PASS: Unicode role selection is retained
+2026-11-28T15:30:38.6700408Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.6718061Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.7019646Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.7032707Z PASS: named effect selector
+2026-11-28T15:30:38.7034238Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.7038216Z PASS: selected typed effect kind
+2026-11-28T15:30:38.7041043Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.7043788Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.7320404Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.7331340Z PASS: named parameter dialog
+2026-11-28T15:30:38.7334256Z PASS: every numeric control has its name, unit and bounds
+2026-11-28T15:30:38.7342518Z PASS: numeric control is editable
+2026-11-28T15:30:38.7344078Z PASS: numeric control is editable
+2026-11-28T15:30:38.7348363Z PASS: numeric control is editable
+2026-11-28T15:30:38.7351604Z PASS: numeric control is editable
+2026-11-28T15:30:38.7353148Z PASS: numeric control is editable
+2026-11-28T15:30:38.7355888Z PASS: numeric control is editable
+2026-11-28T15:30:38.7357188Z PASS: numeric control is editable
+2026-11-28T15:30:38.7358330Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.7359332Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.7361100Z PASS: native modal sequence completed
+2026-11-28T15:30:38.7363171Z PASS: no effect modal remains after return
+2026-11-28T15:30:38.7365534Z PASS: Cancel returns no effect from parameters
+2026-11-28T15:30:38.7630912Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.7636375Z PASS: named role selector
+2026-11-28T15:30:38.7640701Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.7643798Z PASS: Unicode role selection is retained
+2026-11-28T15:30:38.7647689Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.7653423Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.7944058Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.7945391Z PASS: named effect selector
+2026-11-28T15:30:38.7956081Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:38.7959896Z PASS: selected typed effect kind
+2026-11-28T15:30:38.7962825Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.7972251Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.8257991Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:38.8260036Z PASS: named parameter dialog
+2026-11-28T15:30:38.8260942Z PASS: every numeric control has its name, unit and bounds
+2026-11-28T15:30:38.8268113Z PASS: numeric control is editable
+2026-11-28T15:30:38.8269449Z PASS: numeric control is editable
+2026-11-28T15:30:38.8269893Z PASS: numeric control is editable
+2026-11-28T15:30:38.8270858Z PASS: numeric control is editable
+2026-11-28T15:30:38.8275687Z PASS: numeric control is editable
+2026-11-28T15:30:38.8279440Z PASS: numeric control is editable
+2026-11-28T15:30:38.8282512Z PASS: numeric control is editable
+2026-11-28T15:30:38.8285681Z PASS: actual enabled native dialog button
+2026-11-28T15:30:38.8287821Z PASS: native dialog button dispatch
+2026-11-28T15:30:38.8294900Z PASS: native modal sequence completed
+2026-11-28T15:30:38.8297789Z PASS: no effect modal remains after return
+2026-11-28T15:30:38.8300226Z PASS: invalid numeric entry is rejected after native confirmation
+2026-11-28T15:30:38.8892008Z PASS: named native chain window
+2026-11-28T15:30:38.8894582Z PASS: native role and effect-order controls
+2026-11-28T15:30:38.8897351Z PASS: preset actions are named and require explicit apply
+2026-11-28T15:30:38.9200378Z PASS: effect role receives actual native keyboard focus
+2026-11-28T15:30:38.9202777Z PASS: selected Unicode role has two effects
+2026-11-28T15:30:38.9205828Z PASS: first effect cannot move above the chain
+2026-11-28T15:30:38.9219889Z PASS: native bypass retains the selected step
+2026-11-28T15:30:38.9233787Z PASS: native reorder changes position and retains bypass
+2026-11-28T15:30:38.9505633Z PASS: editing shows the previously selected numeric value
+2026-11-28T15:30:38.9816963Z PASS: native edit keeps bypass and changes only numeric settings
+2026-11-28T15:30:39.0442718Z PASS: native add inserts one selected typed effect
+2026-11-28T15:30:39.0456798Z PASS: native removal affects only the selected step
+2026-11-28T15:30:39.0475016Z PASS: master has a distinct actual native target
+2026-11-28T15:30:39.0475872Z PASS: dry wet control is named and enabled only for master
+2026-11-28T15:30:39.0480763Z PASS: invalid master mix keeps the actual modal open
+2026-11-28T15:30:39.0497378Z PASS: native master chain has actual bypass and order controls
+2026-11-28T15:30:39.0532783Z PASS: native chain confirmation settled
+2026-11-28T15:30:39.0534512Z PASS: native apply returns a validated script
+2026-11-28T15:30:39.0540940Z PASS: accepted typed chain keeps order, settings and bypass
+2026-11-28T15:30:39.0541591Z PASS: unselected native role remains unchanged
+2026-11-28T15:30:39.0542684Z PASS: native master apply retains typed mix, order and bypass
+2026-11-28T15:30:39.0544612Z PASS: native chain retains exact spoken source
+2026-11-28T15:30:39.0684145Z PASS: actual bounded preset file roundtrip preserves typed chain
+2026-11-28T15:30:39.1224114Z PASS: named native chain window
+2026-11-28T15:30:39.1234759Z PASS: native role and effect-order controls
+2026-11-28T15:30:39.1236620Z PASS: preset actions are named and require explicit apply
+2026-11-28T15:30:39.1557774Z PASS: effect role receives actual native keyboard focus
+2026-11-28T15:30:39.1558659Z PASS: selected Unicode role has two effects
+2026-11-28T15:30:39.1559330Z PASS: first effect cannot move above the chain
+2026-11-28T15:30:39.1575023Z PASS: native bypass retains the selected step
+2026-11-28T15:30:39.1587905Z PASS: native reorder changes position and retains bypass
+2026-11-28T15:30:39.1851043Z PASS: editing shows the previously selected numeric value
+2026-11-28T15:30:39.2165110Z PASS: native edit keeps bypass and changes only numeric settings
+2026-11-28T15:30:39.2792795Z PASS: native add inserts one selected typed effect
+2026-11-28T15:30:39.2806480Z PASS: native removal affects only the selected step
+2026-11-28T15:30:39.2835264Z PASS: master has a distinct actual native target
+2026-11-28T15:30:39.2836151Z PASS: dry wet control is named and enabled only for master
+2026-11-28T15:30:39.2842074Z PASS: invalid master mix keeps the actual modal open
+2026-11-28T15:30:39.2864044Z PASS: native master chain has actual bypass and order controls
+2026-11-28T15:30:39.2887804Z PASS: native chain confirmation settled
+2026-11-28T15:30:39.2888557Z PASS: native cancel discards pending chain result
+2026-11-28T15:30:39.2892052Z PASS: native cancel leaves the source draft without edits
+2026-11-28T15:30:39.3101852Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:39.3108500Z PASS: named role selector
+2026-11-28T15:30:39.3128933Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:39.3134455Z PASS: Unicode role selection is retained
+2026-11-28T15:30:39.3135140Z PASS: actual enabled native dialog button
+2026-11-28T15:30:39.3136001Z PASS: native dialog button dispatch
+2026-11-28T15:30:39.3413973Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:39.3416060Z PASS: named effect selector
+2026-11-28T15:30:39.3431850Z PASS: one native choice list retains its exact Unicode inventory
+2026-11-28T15:30:39.3435030Z PASS: selected typed effect kind
+2026-11-28T15:30:39.3438478Z PASS: actual enabled native dialog button
+2026-11-28T15:30:39.3455908Z PASS: native dialog button dispatch
+2026-11-28T15:30:39.3725199Z PASS: one modal belongs to the synthetic parent
+2026-11-28T15:30:39.3726240Z PASS: named parameter dialog
+2026-11-28T15:30:39.3729268Z PASS: every numeric control has its name, unit and bounds
+2026-11-28T15:30:39.3730257Z PASS: numeric control is editable
+2026-11-28T15:30:39.3730678Z PASS: numeric control is editable
+2026-11-28T15:30:39.3731476Z PASS: numeric control is editable
+2026-11-28T15:30:39.3741237Z PASS: numeric control is editable
+2026-11-28T15:30:39.3743139Z PASS: numeric control is editable
+2026-11-28T15:30:39.3744848Z PASS: numeric control is editable
+2026-11-28T15:30:39.3749482Z PASS: numeric control is editable
+2026-11-28T15:30:39.3750505Z PASS: numeric control is editable
+2026-11-28T15:30:39.3752136Z PASS: numeric control is editable
+2026-11-28T15:30:39.3753442Z PASS: numeric control is editable
+2026-11-28T15:30:39.3754693Z PASS: actual enabled native dialog button
+2026-11-28T15:30:39.3755445Z PASS: native dialog button dispatch
+2026-11-28T15:30:39.3758433Z PASS: native modal sequence completed
+2026-11-28T15:30:39.3759041Z PASS: no effect modal remains after return
+2026-11-28T15:30:39.3759626Z PASS: native ten-band EQ confirms all bounded numeric gains
+2026-11-28T15:30:39.3762111Z PASS: graphic band labels retain decimal centre and frequency units
+2026-11-28T15:30:39.4353039Z PASS: extension targets retain legacy roles/master before scenes
+2026-11-28T15:30:39.4677916Z PASS: native routing dialog exposes named route, stem and pan controls
+2026-11-28T15:30:39.4687177Z PASS: native routing selection keeps explicit left mono centered choice
+2026-11-28T15:30:39.4972504Z PASS: routing acceptance updates only the selected role
+2026-11-28T15:30:39.4992480Z PASS: native scene target exposes independent settings
+2026-11-28T15:30:39.5403245Z PASS: native music dialog exposes every named typed choice
+2026-11-28T15:30:39.5405563Z PASS: music directions require explicit activation
+2026-11-28T15:30:39.5436114Z PASS: native selected music directions and transition fields remain exact
+2026-11-28T15:30:39.5598488Z PASS: native scene music returns its typed bounded direction
+2026-11-28T15:30:39.5913266Z PASS: scene effect uses existing effect-kind chooser
+2026-11-28T15:30:39.6226678Z PASS: scene effect numeric controls carry existing bounds
+2026-11-28T15:30:39.6594548Z PASS: native extension Apply returns version four without implicit master processing
+2026-11-28T15:30:39.6597068Z PASS: native selected routing and scene effects persist in returned plan
+2026-11-28T15:30:39.6598430Z PASS: native edits preserve every source event and the other scene
+2026-11-28T15:30:39.6599641Z DIAG: effect-dialog routing child visit-start
+2026-11-28T15:30:39.7146574Z DIAG: effect-dialog routing child child-captured
+2026-11-28T15:30:39.7147934Z DIAG: effect-dialog routing child destroy-request
+2026-11-28T15:30:39.7159013Z DIAG: effect-dialog routing child destroy-return
+2026-11-28T15:30:39.7192632Z DIAG: effect-dialog routing child outer-modal-returned
+2026-11-28T15:30:39.7247157Z DIAG: effect-dialog routing child child-destroyed
+2026-11-28T15:30:39.7316156Z PASS: native routing child Destroy revokes accepted values
+2026-11-28T15:30:39.7318192Z DIAG: effect-dialog routing parent visit-start
+2026-11-28T15:30:39.7746196Z DIAG: effect-dialog routing parent child-captured
+2026-11-28T15:30:39.7746959Z DIAG: effect-dialog routing parent destroy-request
+2026-11-28T15:30:39.7757077Z DIAG: effect-dialog routing parent destroy-return
+2026-11-28T15:30:39.7794995Z DIAG: effect-dialog routing parent outer-modal-returned
+2026-11-28T15:30:39.7829792Z DIAG: effect-dialog routing parent child-destroyed
+2026-11-28T15:30:39.7937899Z PASS: native routing parent Destroy revokes accepted values
+2026-11-28T15:30:39.7938557Z DIAG: effect-dialog music child visit-start
+2026-11-28T15:30:39.8553737Z DIAG: effect-dialog music child child-captured
+2026-11-28T15:30:39.8554360Z DIAG: effect-dialog music child destroy-request
+2026-11-28T15:30:39.8568761Z DIAG: effect-dialog music child destroy-return
+2026-11-28T15:30:39.8613762Z DIAG: effect-dialog music child outer-modal-returned
+2026-11-28T15:30:39.8630459Z DIAG: effect-dialog music child child-destroyed
+2026-11-28T15:30:39.8718133Z PASS: native music child Destroy revokes accepted values
+2026-11-28T15:30:39.8719039Z DIAG: effect-dialog music parent visit-start
+2026-11-28T15:30:39.9361323Z DIAG: effect-dialog music parent child-captured
+2026-11-28T15:30:39.9362603Z DIAG: effect-dialog music parent destroy-request
+2026-11-28T15:30:39.9370964Z DIAG: effect-dialog music parent destroy-return
+2026-11-28T15:30:39.9411304Z DIAG: effect-dialog music parent outer-modal-returned
+2026-11-28T15:30:39.9431833Z DIAG: effect-dialog music parent child-destroyed
+2026-11-28T15:30:39.9658519Z PASS: native music parent Destroy revokes accepted values
+2026-11-28T15:30:39.9665384Z PASS: no native callback failed
+2026-11-28T15:30:39.9686501Z {"cancellation": "PASS", "checks": 200, "master_chain": "PASS", "master_mix": "PASS", "native_controls": "PASS", "nvda": "NOT_RUN", "preset_file_roundtrip": "PASS", "preset_native_picker": "NOT_RUN", "role_chain": "PASS", "signal_rendering": "NOT_RUN", "status": "PASS", "typed_parameters": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-11-28T15:30:40.0787933Z ##[group]Run python -I -B scripts/windows_recording_smoke.py --ffmpeg $env:CARR_FFMPEG 2>&1 | Tee-Object audio-ci-results/native-recording.txt
+2026-11-28T15:30:40.0788949Z [36;1mpython -I -B scripts/windows_recording_smoke.py --ffmpeg $env:CARR_FFMPEG 2>&1 | Tee-Object audio-ci-results/native-recording.txt[0m
+2026-11-28T15:30:40.0789582Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0790132Z [36;1mpython -I -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object audio-ci-results/native-clip-editor.txt[0m
+2026-11-28T15:30:40.0790688Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0791454Z [36;1mpython -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-live-reading.txt[0m
+2026-11-28T15:30:40.0792022Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0792709Z [36;1mpython -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-recorded-reading.txt[0m
+2026-11-28T15:30:40.0793290Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0793894Z [36;1mpython -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-playback-controls.txt[0m
+2026-11-28T15:30:40.0794511Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0795125Z [36;1mpython -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-media-conversion.txt[0m
+2026-11-28T15:30:40.0795743Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0796324Z [36;1mpython -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-reader-appearance.txt[0m
+2026-11-28T15:30:40.0796930Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0797722Z [36;1mpython -I -B scripts/windows_speech_preparation_smoke.py --native --output audio-ci-results/native-speech-preparation.json 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt[0m
+2026-11-28T15:30:40.0798521Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0799103Z [36;1mpython -I -B scripts/windows_publication_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audiobook-metadata.txt[0m
+2026-11-28T15:30:40.0799651Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:30:40.0833012Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:30:40.0833474Z env:
+2026-11-28T15:30:40.0833725Z   PYTHONUTF8: 1
+2026-11-28T15:30:40.0834007Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:30:40.0834273Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:30:40.0834524Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:30:40.0834814Z   DO_NOT_TRACK: 1
+2026-11-28T15:30:40.0835056Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:30:40.0835400Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:40.0835885Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:30:40.0836365Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:40.0836812Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:40.0837239Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:30:40.0837685Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:30:40.0838087Z ##[endgroup]
+2026-11-28T15:30:40.7847365Z PASS: installed exact source: carr_library.audio.capture_process
+2026-11-28T15:30:40.7850746Z PASS: installed exact source: carr_library.audio.recording
+2026-11-28T15:30:40.7854698Z PASS: installed exact source: carr_library.audio.recording_monitor
+2026-11-28T15:30:40.7857517Z PASS: installed exact source: carr_library.audio.playback_devices
+2026-11-28T15:30:40.7859176Z PASS: installed exact source: carr_library.ui.recording_dialog
+2026-11-28T15:30:41.3568298Z PASS: opening the dialog does not discover or capture
+2026-11-28T15:30:41.3570212Z PASS: recording progress has a native accessible gauge
+2026-11-28T15:30:41.3581264Z PASS: pause and resume are named native controls without initial authority
+2026-11-28T15:30:41.3584519Z PASS: native dry monitoring is off and has no selected output
+2026-11-28T15:30:41.3588381Z PASS: recording controls have a native scrolling keyboard container
+2026-11-28T15:30:41.3892598Z PASS: native focus reaches Refresh microphones
+2026-11-28T15:30:41.3946360Z PASS: native key dispatch: Refresh microphones
+2026-11-28T15:30:41.7021489Z PASS: single discovered input is not automatically selected
+2026-11-28T15:30:41.7024199Z PASS: Start remains disabled until explicit selection
+2026-11-28T15:30:41.7322139Z PASS: native focus reaches Microphone device (explicit selection required)
+2026-11-28T15:30:41.7323722Z PASS: native key dispatch: Microphone device (explicit selection required)
+2026-11-28T15:30:41.7953072Z PASS: native focus reaches Start recording
+2026-11-28T15:30:41.7954021Z PASS: native key dispatch: Start recording
+2026-11-28T15:30:42.7342742Z PASS: native capture segment has no overlapping input family
+2026-11-28T15:30:42.9532493Z PASS: actual FFmpeg reports recorded PCM while UI remains responsive
+2026-11-28T15:30:42.9842515Z PASS: native focus reaches Pause recording
+2026-11-28T15:30:42.9844200Z PASS: native key dispatch: Pause recording
+2026-11-28T15:30:43.2083419Z PASS: Pause is acknowledged only after the actual owned input family closes
+2026-11-28T15:30:43.3618494Z PASS: paused time adds no PCM and opens no replacement input
+2026-11-28T15:30:43.3619411Z PASS: prepared recording device and monitoring choices stay frozen
+2026-11-28T15:30:43.3928033Z PASS: native focus reaches Resume recording
+2026-11-28T15:30:43.3929374Z PASS: native key dispatch: Resume recording
+2026-11-28T15:30:43.7269024Z PASS: native capture segment has no overlapping input family
+2026-11-28T15:30:43.9253422Z PASS: Resume reopens one actual input segment while the first remains closed
+2026-11-28T15:30:43.9563409Z PASS: native focus reaches Stop and save recording
+2026-11-28T15:30:43.9564386Z PASS: native key dispatch: Stop and save recording
+2026-11-28T15:30:44.7047585Z PASS: Stop finalizes and verifies an actual retained recording
+2026-11-28T15:30:44.7048451Z PASS: Stop reports retained completion
+2026-11-28T15:30:44.7049081Z PASS: native pause/resume retains two exact contiguous frame ranges
+2026-11-28T15:30:44.7228369Z PASS: native focus reaches Start recording
+2026-11-28T15:30:44.7229742Z PASS: native key dispatch: Start recording
+2026-11-28T15:30:45.6743255Z PASS: native capture segment has no overlapping input family
+2026-11-28T15:30:45.9270346Z PASS: native focus reaches Cancel unfinished recording
+2026-11-28T15:30:45.9271562Z PASS: native key dispatch: Cancel unfinished recording
+2026-11-28T15:30:46.0881608Z PASS: Cancel removes unfinished audio and preserves prior original
+2026-11-28T15:30:46.0883554Z PASS: Cancel is announced distinctly
+2026-11-28T15:30:46.1143970Z PASS: native focus reaches Start recording
+2026-11-28T15:30:46.1145156Z PASS: native key dispatch: Start recording
+2026-11-28T15:30:46.9102178Z PASS: native capture segment has no overlapping input family
+2026-11-28T15:30:47.1462554Z PASS: native focus reaches Stop and save recording
+2026-11-28T15:30:47.1463304Z PASS: native key dispatch: Stop and save recording
+2026-11-28T15:30:47.2211305Z PASS: Escape closes only after active capture cleanup
+2026-11-28T15:30:47.3112898Z PASS: native family quiescence releases the recording device reservation
+2026-11-28T15:30:47.3558090Z PASS: closing preserves exactly the verified original
+2026-11-28T15:30:47.3939704Z {
+2026-11-28T15:30:47.3940605Z   "status": "PASS",
+2026-11-28T15:30:47.3941377Z   "checks": [
+2026-11-28T15:30:47.3942807Z     "installed exact source: carr_library.audio.capture_process",
+2026-11-28T15:30:47.3944192Z     "installed exact source: carr_library.audio.recording",
+2026-11-28T15:30:47.3949419Z     "installed exact source: carr_library.audio.recording_monitor",
+2026-11-28T15:30:47.3951231Z     "installed exact source: carr_library.audio.playback_devices",
+2026-11-28T15:30:47.3951961Z     "installed exact source: carr_library.ui.recording_dialog",
+2026-11-28T15:30:47.3952638Z     "opening the dialog does not discover or capture",
+2026-11-28T15:30:47.3953399Z     "recording progress has a native accessible gauge",
+2026-11-28T15:30:47.3954926Z     "pause and resume are named native controls without initial authority",
+2026-11-28T15:30:47.3956721Z     "native dry monitoring is off and has no selected output",
+2026-11-28T15:30:47.3959539Z     "recording controls have a native scrolling keyboard container",
+2026-11-28T15:30:47.3961858Z     "native focus reaches Refresh microphones",
+2026-11-28T15:30:47.3963186Z     "native key dispatch: Refresh microphones",
+2026-11-28T15:30:47.3964295Z     "single discovered input is not automatically selected",
+2026-11-28T15:30:47.3965828Z     "Start remains disabled until explicit selection",
+2026-11-28T15:30:47.3966984Z     "native focus reaches Microphone device (explicit selection required)",
+2026-11-28T15:30:47.3968514Z     "native key dispatch: Microphone device (explicit selection required)",
+2026-11-28T15:30:47.3969596Z     "native focus reaches Start recording",
+2026-11-28T15:30:47.3971323Z     "native key dispatch: Start recording",
+2026-11-28T15:30:47.3972948Z     "native capture segment has no overlapping input family",
+2026-11-28T15:30:47.3974387Z     "actual FFmpeg reports recorded PCM while UI remains responsive",
+2026-11-28T15:30:47.3976491Z     "native focus reaches Pause recording",
+2026-11-28T15:30:47.3978305Z     "native key dispatch: Pause recording",
+2026-11-28T15:30:47.3980166Z     "Pause is acknowledged only after the actual owned input family closes",
+2026-11-28T15:30:47.3980966Z     "paused time adds no PCM and opens no replacement input",
+2026-11-28T15:30:47.3981619Z     "prepared recording device and monitoring choices stay frozen",
+2026-11-28T15:30:47.3982223Z     "native focus reaches Resume recording",
+2026-11-28T15:30:47.3982778Z     "native key dispatch: Resume recording",
+2026-11-28T15:30:47.3983305Z     "native capture segment has no overlapping input family",
+2026-11-28T15:30:47.3984017Z     "Resume reopens one actual input segment while the first remains closed",
+2026-11-28T15:30:47.3984653Z     "native focus reaches Stop and save recording",
+2026-11-28T15:30:47.3985190Z     "native key dispatch: Stop and save recording",
+2026-11-28T15:30:47.3985878Z     "Stop finalizes and verifies an actual retained recording",
+2026-11-28T15:30:47.3986510Z     "Stop reports retained completion",
+2026-11-28T15:30:47.3987184Z     "native pause/resume retains two exact contiguous frame ranges",
+2026-11-28T15:30:47.3987830Z     "native focus reaches Start recording",
+2026-11-28T15:30:47.3988332Z     "native key dispatch: Start recording",
+2026-11-28T15:30:47.3988903Z     "native capture segment has no overlapping input family",
+2026-11-28T15:30:47.3989519Z     "native focus reaches Cancel unfinished recording",
+2026-11-28T15:30:47.3990102Z     "native key dispatch: Cancel unfinished recording",
+2026-11-28T15:30:47.3990968Z     "Cancel removes unfinished audio and preserves prior original",
+2026-11-28T15:30:47.3991722Z     "Cancel is announced distinctly",
+2026-11-28T15:30:47.3992363Z     "native focus reaches Start recording",
+2026-11-28T15:30:47.3992828Z     "native key dispatch: Start recording",
+2026-11-28T15:30:47.3993469Z     "native capture segment has no overlapping input family",
+2026-11-28T15:30:47.3994131Z     "native focus reaches Stop and save recording",
+2026-11-28T15:30:47.3994747Z     "native key dispatch: Stop and save recording",
+2026-11-28T15:30:47.3995388Z     "Escape closes only after active capture cleanup",
+2026-11-28T15:30:47.3996119Z     "native family quiescence releases the recording device reservation",
+2026-11-28T15:30:47.3996884Z     "closing preserves exactly the verified original"
+2026-11-28T15:30:47.3997697Z   ],
+2026-11-28T15:30:47.3998076Z   "actual_native_keys": true,
+2026-11-28T15:30:47.3998592Z   "actual_ffmpeg_synthetic_capture": true,
+2026-11-28T15:30:47.3999132Z   "actual_pause_resume": true,
+2026-11-28T15:30:47.3999672Z   "monitoring_controls": "EXECUTED_DEFAULT_OFF",
+2026-11-28T15:30:47.4000242Z   "physical_monitoring": "NOT_RUN",
+2026-11-28T15:30:47.4000711Z   "audio_runtime": {
+2026-11-28T15:30:47.4001167Z     "ffmpeg": {
+2026-11-28T15:30:47.4001731Z       "path": "D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe",
+2026-11-28T15:30:47.4002673Z       "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+2026-11-28T15:30:47.4003507Z     }
+2026-11-28T15:30:47.4003835Z   },
+2026-11-28T15:30:47.4004258Z   "physical_microphone": "NOT_RUN",
+2026-11-28T15:30:47.4004742Z   "nvda": "NOT_RUN",
+2026-11-28T15:30:47.4005162Z   "audio_listening": "NOT_RUN"
+2026-11-28T15:30:47.4005627Z }
+2026-11-28T15:30:47.7119096Z PASS: edit: named controls in shown owned modal
+2026-11-28T15:30:47.7688083Z PASS: invalid duration retains owned modal
+2026-11-28T15:30:47.8020099Z PASS: numeric field retains native focus on the next event turn
+2026-11-28T15:30:47.8053102Z PASS: native edit
+2026-11-28T15:30:47.8731951Z PASS: move: named controls in shown owned modal
+2026-11-28T15:30:47.8756964Z PASS: native move
+2026-11-28T15:30:47.9406925Z PASS: duration: named controls in shown owned modal
+2026-11-28T15:30:47.9431421Z PASS: native duration
+2026-11-28T15:30:48.0202689Z PASS: remove: named controls in shown owned modal
+2026-11-28T15:30:48.0237095Z PASS: native remove
+2026-11-28T15:30:48.0862782Z PASS: preview: named controls in shown owned modal
+2026-11-28T15:30:48.0884892Z PASS: native preview
+2026-11-28T15:30:48.1511883Z PASS: copy: named controls in shown owned modal
+2026-11-28T15:30:48.1536179Z PASS: native copy
+2026-11-28T15:30:48.2148442Z PASS: cut: named controls in shown owned modal
+2026-11-28T15:30:48.2171072Z PASS: native cut
+2026-11-28T15:30:48.2799435Z PASS: paste: named controls in shown owned modal
+2026-11-28T15:30:48.2823530Z PASS: native paste
+2026-11-28T15:30:48.3473249Z PASS: split: named controls in shown owned modal
+2026-11-28T15:30:48.3498792Z PASS: native split
+2026-11-28T15:30:48.4128349Z PASS: join: named controls in shown owned modal
+2026-11-28T15:30:48.4166285Z PASS: native join
+2026-11-28T15:30:48.4808351Z PASS: consolidate: named controls in shown owned modal
+2026-11-28T15:30:48.4837616Z PASS: native consolidate
+2026-11-28T15:30:48.5498728Z PASS: cancel: named controls in shown owned modal
+2026-11-28T15:30:48.5528231Z PASS: native cancel
+2026-11-28T15:30:48.5533217Z {"status": "PASS", "checks": ["edit: named controls in shown owned modal", "invalid duration retains owned modal", "numeric field retains native focus on the next event turn", "native edit", "move: named controls in shown owned modal", "native move", "duration: named controls in shown owned modal", "native duration", "remove: named controls in shown owned modal", "native remove", "preview: named controls in shown owned modal", "native preview", "copy: named controls in shown owned modal", "native copy", "cut: named controls in shown owned modal", "native cut", "paste: named controls in shown owned modal", "native paste", "split: named controls in shown owned modal", "native split", "join: named controls in shown owned modal", "native join", "consolidate: named controls in shown owned modal", "native consolidate", "cancel: named controls in shown owned modal", "native cancel"], "actual_pcm_processing": "SEPARATE_STRICT_SUITE", "native_file_picker": "NOT_RUN", "manual_nvda": "NOT_RUN", "playback_device_acceptance": "NOT_RUN"}
+2026-11-28T15:30:49.4075415Z PASS: pause and live-reader modules are actually installed
+2026-11-28T15:30:49.5230841Z PASS: named read-only native source control
+2026-11-28T15:30:49.5234881Z PASS: all fourteen live reading and preference actions are native and named
+2026-11-28T15:30:49.5248205Z PASS: native emoji and newline selection identifies exact source
+2026-11-28T15:30:49.5249434Z PASS: native Unicode cursor roundtrip 0
+2026-11-28T15:30:49.5250093Z PASS: native Unicode cursor roundtrip 7
+2026-11-28T15:30:49.5250582Z PASS: native Unicode cursor roundtrip 8
+2026-11-28T15:30:49.5251343Z PASS: native Unicode cursor roundtrip 11
+2026-11-28T15:30:49.5252102Z PASS: native Unicode cursor roundtrip 38
+2026-11-28T15:30:49.5252627Z PASS: native Unicode cursor roundtrip 78
+2026-11-28T15:30:49.5253199Z PASS: native reading range includes whole book
+2026-11-28T15:30:49.5253939Z PASS: three native local pause controls start at the legacy zero defaults
+2026-11-28T15:30:49.9351237Z PASS: actual installed English SAPI voice enumerated
+2026-11-28T15:30:49.9352863Z PASS: voice enumeration requires explicit selection
+2026-11-28T15:30:49.9361138Z PASS: unsupported SAPI pitch control stays disabled
+2026-11-28T15:30:49.9361797Z PASS: independent playback pitch remains available for SAPI
+2026-11-28T15:30:50.3521382Z PASS: native favorite button persists the exact selected local voice
+2026-11-28T15:30:50.3522176Z PASS: saving a voice preference neither synthesizes nor plays
+2026-11-28T15:30:50.7694005Z PASS: native language default binds the current selected voice identity
+2026-11-28T15:30:50.7707187Z PASS: using the saved language default selects only that exact voice
+2026-11-28T15:30:50.8179102Z PASS: clearing the saved language default leaves no implicit fallback
+2026-11-28T15:30:51.2550303Z PASS: native favorite removal is persisted without starting playback
+2026-11-28T15:30:51.2810270Z PASS: actual native keyboard focus reaches selected voice
+2026-11-28T15:30:53.0428191Z PASS: actual SAPI utterance became prepared PCM
+2026-11-28T15:30:53.0468206Z PASS: measured PCM and exact spoken source digest
+2026-11-28T15:30:53.0469084Z PASS: prepared excerpt highlights exact native source range
+2026-11-28T15:30:53.0469918Z PASS: preparing does not start a device or advance cursor
+2026-11-28T15:30:53.0489633Z PASS: actual SAPI PCM receives independent FFmpeg playback controls
+2026-11-28T15:30:53.0490532Z PASS: stretched reader labels original-time mapping as estimated
+2026-11-28T15:30:53.0509360Z PASS: preparation retains controlled PCM and keeps exact original source
+2026-11-28T15:30:53.1431192Z PASS: stop retains only the last completed text cursor
+2026-11-28T15:30:53.1431964Z PASS: stop releases private utterance PCM
+2026-11-28T15:30:53.1432534Z PASS: stop releases independent playback PCM
+2026-11-28T15:30:53.1459599Z PASS: book resume is exact source-bound
+2026-11-28T15:30:53.2311273Z PASS: speech resource reservation is released
+2026-11-28T15:30:53.2627125Z PASS: restored cursor uses exact native character position
+2026-11-28T15:30:53.2631941Z PASS: where-am-I is exposed through named native status
+2026-11-28T15:30:53.2647342Z PASS: invalid local pause is refused before a new native worker starts
+2026-11-28T15:30:53.9247369Z PASS: actual selected SAPI completes paced preparation
+2026-11-28T15:30:53.9267144Z PASS: actual sentence pause has exact rounded PCM frames
+2026-11-28T15:30:53.9268380Z PASS: actual selected speech stays nonempty before exact zero PCM
+2026-11-28T15:30:53.9268910Z PASS: pause assembly retains exact source range without playback or cursor advance
+2026-11-28T15:30:53.9922858Z PASS: paced stop preserves typed settings and only the completed source cursor
+2026-11-28T15:30:54.0699088Z PASS: paced stop releases actual native preparation and all shared leases
+2026-11-28T15:30:54.0965184Z PASS: native checkpoint restore recovers pauses without activation
+2026-11-28T15:30:54.1000681Z PASS: native modal exits only after reader owners settle
+2026-11-28T15:30:54.1034200Z PASS: immutable source remains byte-identical after the native workflow
+2026-11-28T15:30:54.1064100Z {"status": "PASS", "checks": ["pause and live-reader modules are actually installed", "named read-only native source control", "all fourteen live reading and preference actions are native and named", "native emoji and newline selection identifies exact source", "native Unicode cursor roundtrip 0", "native Unicode cursor roundtrip 7", "native Unicode cursor roundtrip 8", "native Unicode cursor roundtrip 11", "native Unicode cursor roundtrip 38", "native Unicode cursor roundtrip 78", "native reading range includes whole book", "three native local pause controls start at the legacy zero defaults", "actual installed English SAPI voice enumerated", "voice enumeration requires explicit selection", "unsupported SAPI pitch control stays disabled", "independent playback pitch remains available for SAPI", "native favorite button persists the exact selected local voice", "saving a voice preference neither synthesizes nor plays", "native language default binds the current selected voice identity", "using the saved language default selects only that exact voice", "clearing the saved language default leaves no implicit fallback", "native favorite removal is persisted without starting playback", "actual native keyboard focus reaches selected voice", "actual SAPI utterance became prepared PCM", "measured PCM and exact spoken source digest", "prepared excerpt highlights exact native source range", "preparing does not start a device or advance cursor", "actual SAPI PCM receives independent FFmpeg playback controls", "stretched reader labels original-time mapping as estimated", "preparation retains controlled PCM and keeps exact original source", "stop retains only the last completed text cursor", "stop releases private utterance PCM", "stop releases independent playback PCM", "book resume is exact source-bound", "speech resource reservation is released", "restored cursor uses exact native character position", "where-am-I is exposed through named native status", "invalid local pause is refused before a new native worker starts", "actual selected SAPI completes paced preparation", "actual sentence pause has exact rounded PCM frames", "actual selected speech stays nonempty before exact zero PCM", "pause assembly retains exact source range without playback or cursor advance", "paced stop preserves typed settings and only the completed source cursor", "paced stop releases actual native preparation and all shared leases", "native checkpoint restore recovers pauses without activation", "native modal exits only after reader owners settle", "immutable source remains byte-identical after the native workflow"], "actual_sapi_pcm": {"frames": 59988, "sample_rate": 24000, "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52", "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0", "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795", "controlled_frames": 39992, "pause_frames": 6000, "paused_speech_frames": 59988, "paused_pcm_sha256": "f05a3c8befb41ffc0925680fd24c03b28a4e11b740924b0b59558aa1aa1e9c72"}, "native_controls": "EXECUTED", "physical_playback": "NOT_RUN", "nvda": "NOT_RUN", "word_alignment": "NOT_CLAIMED", "language_quality": "NOT_CLAIMED"}
+2026-11-28T15:30:54.6372270Z PASS: selected real FFmpeg exists
+2026-11-28T15:30:58.5499356Z PASS: native named read-only text epub
+2026-11-28T15:30:58.5500236Z PASS: thirteen named native reader actions epub
+2026-11-28T15:30:58.9675666Z PASS: actual verified PCM prepared epub
+2026-11-28T15:30:58.9713708Z PASS: exact full publication identity epub
+2026-11-28T15:30:58.9714398Z PASS: native exact Unicode interval epub
+2026-11-28T15:30:58.9716040Z PASS: whole measured interval has native selection epub
+2026-11-28T15:30:58.9716703Z PASS: preparation starts no output device epub
+2026-11-28T15:30:59.0484442Z PASS: resource reservations released epub
+2026-11-28T15:30:59.9284866Z PASS: actual independent recorded-reader controls epub
+2026-11-28T15:30:59.9285944Z PASS: deferred native playback keeps both PCM owners epub
+2026-11-28T15:30:59.9286782Z PASS: recorded-reader source mapping is labelled estimated epub
+2026-11-28T15:30:59.9597379Z PASS: actual native chapter keyboard focus epub
+2026-11-28T15:30:59.9654182Z PASS: native next chapter selects exact measured text epub
+2026-11-28T15:30:59.9657739Z PASS: navigation does not start output epub
+2026-11-28T15:30:59.9658298Z PASS: accessible where-am-I names actual chapter epub
+2026-11-28T15:31:00.0437301Z PASS: exact-source position saved epub
+2026-11-28T15:31:00.0437899Z PASS: stop preserves prepared PCM for replay epub
+2026-11-28T15:31:00.0438400Z PASS: stop releases both playback verification readers epub
+2026-11-28T15:31:00.0692132Z PASS: native named read-only text daisy
+2026-11-28T15:31:00.0692735Z PASS: thirteen named native reader actions daisy
+2026-11-28T15:31:00.4852812Z PASS: actual verified PCM prepared daisy
+2026-11-28T15:31:00.4888069Z PASS: exact full publication identity daisy
+2026-11-28T15:31:00.4888874Z PASS: native exact Unicode interval daisy
+2026-11-28T15:31:00.4889644Z PASS: whole measured interval has native selection daisy
+2026-11-28T15:31:00.4890430Z PASS: preparation starts no output device daisy
+2026-11-28T15:31:00.5744598Z PASS: resource reservations released daisy
+2026-11-28T15:31:01.4160807Z PASS: actual independent recorded-reader controls daisy
+2026-11-28T15:31:01.4162018Z PASS: deferred native playback keeps both PCM owners daisy
+2026-11-28T15:31:01.4162970Z PASS: recorded-reader source mapping is labelled estimated daisy
+2026-11-28T15:31:01.4474737Z PASS: actual native chapter keyboard focus daisy
+2026-11-28T15:31:01.4526055Z PASS: native next chapter selects exact measured text daisy
+2026-11-28T15:31:01.4526863Z PASS: navigation does not start output daisy
+2026-11-28T15:31:01.4527355Z PASS: accessible where-am-I names actual chapter daisy
+2026-11-28T15:31:01.5043486Z PASS: exact-source position saved daisy
+2026-11-28T15:31:01.5044490Z PASS: stop preserves prepared PCM for replay daisy
+2026-11-28T15:31:01.5045009Z PASS: stop releases both playback verification readers daisy
+2026-11-28T15:31:01.9231089Z PASS: new load released old owned PCM
+2026-11-28T15:31:01.9232196Z PASS: new load released old independent playback PCM
+2026-11-28T15:31:01.9232938Z PASS: exact publication cursor restored after another book
+2026-11-28T15:31:01.9233423Z PASS: restored native text is exact
+2026-11-28T15:31:01.9233890Z PASS: restore starts no output device
+2026-11-28T15:31:01.9593412Z PASS: modal exits only after actual owners settle
+2026-11-28T15:31:01.9596301Z PASS: final private PCM removed after close
+2026-11-28T15:31:01.9632290Z PASS: both original publications remain byte-identical
+2026-11-28T15:31:01.9702149Z {"status": "PASS", "checks": ["selected real FFmpeg exists", "native named read-only text epub", "thirteen named native reader actions epub", "actual verified PCM prepared epub", "exact full publication identity epub", "native exact Unicode interval epub", "whole measured interval has native selection epub", "preparation starts no output device epub", "resource reservations released epub", "actual independent recorded-reader controls epub", "deferred native playback keeps both PCM owners epub", "recorded-reader source mapping is labelled estimated epub", "actual native chapter keyboard focus epub", "native next chapter selects exact measured text epub", "navigation does not start output epub", "accessible where-am-I names actual chapter epub", "exact-source position saved epub", "stop preserves prepared PCM for replay epub", "stop releases both playback verification readers epub", "native named read-only text daisy", "thirteen named native reader actions daisy", "actual verified PCM prepared daisy", "exact full publication identity daisy", "native exact Unicode interval daisy", "whole measured interval has native selection daisy", "preparation starts no output device daisy", "resource reservations released daisy", "actual independent recorded-reader controls daisy", "deferred native playback keeps both PCM owners daisy", "recorded-reader source mapping is labelled estimated daisy", "actual native chapter keyboard focus daisy", "native next chapter selects exact measured text daisy", "navigation does not start output daisy", "accessible where-am-I names actual chapter daisy", "exact-source position saved daisy", "stop preserves prepared PCM for replay daisy", "stop releases both playback verification readers daisy", "new load released old owned PCM", "new load released old independent playback PCM", "exact publication cursor restored after another book", "restored native text is exact", "restore starts no output device", "modal exits only after actual owners settle", "final private PCM removed after close", "both original publications remain byte-identical"], "actual_publication_pcm": {"epub": {"frames": 8000, "sample_rate": 16000, "pcm_sha256": "ecf46945a22a54d24df0ad1a87487786d9d6c59f335b351e6e69d56569725785", "publication_sha256": "2c5903c151f06ba5b64a4209e563f3e05de156fdcd950f1dcf21596da71c77ef"}, "daisy": {"frames": 8000, "sample_rate": 16000, "pcm_sha256": "ecf46945a22a54d24df0ad1a87487786d9d6c59f335b351e6e69d56569725785", "publication_sha256": "69bb4e9fe3b98feb751fe6a313ee39ae6c6c9e83b3216c35dcb150f905d4c038"}}, "native_controls": "EXECUTED", "physical_playback": "NOT_RUN", "nvda": "NOT_RUN", "word_alignment": "NOT_CLAIMED", "language_quality": "NOT_CLAIMED", "third_party_interoperability": "NOT_RUN"}
+2026-11-28T15:31:02.2367650Z PASS: the prepared reviewed local FFmpeg runtime is available
+2026-11-28T15:31:02.2368359Z PASS: the actual installed playback core is used
+2026-11-28T15:31:02.3084210Z PASS: owned native modal and Unicode source label
+2026-11-28T15:31:02.3085509Z PASS: six typed numeric controls have accessible names
+2026-11-28T15:31:02.3087119Z PASS: all eight actions are real named native buttons
+2026-11-28T15:31:03.5790493Z PASS: actual FFmpeg PCM has the exact independent speed frame mapping
+2026-11-28T15:31:03.5791547Z PASS: typed requested pitch volume and balance survived native controls
+2026-11-28T15:31:03.5797541Z PASS: prepared PCM is pinned without automatic playback
+2026-11-28T15:31:03.5798380Z PASS: original-time endpoints remain inclusive with an honest qualification
+2026-11-28T15:31:03.5799198Z PASS: prepared fields freeze until explicit New settings
+2026-11-28T15:31:03.5853255Z PASS: seeking before explicit Play is rejected through native status
+2026-11-28T15:31:03.6076128Z PASS: discard waits for owned Stop then releases private PCM
+2026-11-28T15:31:03.6076686Z PASS: New settings re-enables all six typed fields
+2026-11-28T15:31:03.6100634Z PASS: second preparation starts as an owned background operation
+2026-11-28T15:31:03.6108510Z PASS: Close waits for the actual background operation
+2026-11-28T15:31:03.6280385Z PASS: native Close settles file and worker owners before returning
+2026-11-28T15:31:03.6283113Z PASS: the exact original queue is restored without an automatic start
+2026-11-28T15:31:03.6284086Z PASS: the source recording is byte-identical
+2026-11-28T15:31:03.7087876Z PASS: preparation released the shared resource reservation
+2026-11-28T15:31:03.7103445Z {"status": "PASS", "checks": ["the prepared reviewed local FFmpeg runtime is available", "the actual installed playback core is used", "owned native modal and Unicode source label", "six typed numeric controls have accessible names", "all eight actions are real named native buttons", "actual FFmpeg PCM has the exact independent speed frame mapping", "typed requested pitch volume and balance survived native controls", "prepared PCM is pinned without automatic playback", "original-time endpoints remain inclusive with an honest qualification", "prepared fields freeze until explicit New settings", "seeking before explicit Play is rejected through native status", "discard waits for owned Stop then releases private PCM", "New settings re-enables all six typed fields", "second preparation starts as an owned background operation", "Close waits for the actual background operation", "native Close settles file and worker owners before returning", "the exact original queue is restored without an automatic start", "the source recording is byte-identical", "preparation released the shared resource reservation"], "actual_ffmpeg_pcm": "EXECUTED", "actual_wx_controls": "EXECUTED", "physical_playback": "NOT_RUN", "nvda": "NOT_RUN", "word_alignment": "NOT_CLAIMED"}
+2026-11-28T15:31:03.9718031Z PASS: actual Windows wx controls
+2026-11-28T15:31:03.9718942Z PASS: media UI comes from the installed package
+2026-11-28T15:31:04.2687571Z PASS: owned real media modal
+2026-11-28T15:31:04.2688295Z PASS: all eight output settings have distinct accessible names
+2026-11-28T15:31:04.2688838Z PASS: actual typed audio choices and bitrate spin
+2026-11-28T15:31:04.2690122Z PASS: distinct native media action mnemonics
+2026-11-28T15:31:04.2692424Z PASS: enabled named media button: inspect
+2026-11-28T15:31:04.2716377Z PASS: native media command dispatch: inspect
+2026-11-28T15:31:05.2542371Z PASS: actual FFprobe inspection retains Unicode original
+2026-11-28T15:31:05.2550455Z PASS: inspection does not silently prepare or start
+2026-11-28T15:31:05.2561934Z PASS: enabled named media button: apply
+2026-11-28T15:31:05.2661226Z PASS: native media command dispatch: apply
+2026-11-28T15:31:05.2662186Z PASS: native choices become the exact typed 24-bit FLAC request
+2026-11-28T15:31:05.2662887Z PASS: enabled named media button: prepare
+2026-11-28T15:31:05.2693261Z PASS: native media command dispatch: prepare
+2026-11-28T15:31:06.3104378Z PASS: Prepare retains sources and freezes all output controls without conversion
+2026-11-28T15:31:06.3105435Z PASS: prepared title and source preserve exact Unicode
+2026-11-28T15:31:06.3106078Z PASS: enabled named media button: start
+2026-11-28T15:31:06.3118830Z PASS: native media command dispatch: start
+2026-11-28T15:31:07.8366404Z PASS: actual FFmpeg conversion and complete decode accepted one exact output
+2026-11-28T15:31:07.8624470Z PASS: original bytes stay unchanged and native resources are quiescent
+2026-11-28T15:31:07.8625640Z PASS: enabled named media button: new
+2026-11-28T15:31:07.8664770Z PASS: native media command dispatch: new
+2026-11-28T15:31:07.8868438Z PASS: New unlocks controls without changing the saved complete job
+2026-11-28T15:31:07.8873826Z PASS: enabled named media button: inspect
+2026-11-28T15:31:07.8897144Z PASS: native media command dispatch: inspect
+2026-11-28T15:31:07.9142992Z PASS: enabled named media button: close
+2026-11-28T15:31:07.9160297Z PASS: native media command dispatch: close
+2026-11-28T15:31:07.9161439Z PASS: closing retains native controls until the active operation settles
+2026-11-28T15:31:07.9189987Z PASS: close completed only after operation cancellation was acknowledged
+2026-11-28T15:31:07.9347111Z {"status": "PASS", "checks": ["actual Windows wx controls", "media UI comes from the installed package", "owned real media modal", "all eight output settings have distinct accessible names", "actual typed audio choices and bitrate spin", "distinct native media action mnemonics", "enabled named media button: inspect", "native media command dispatch: inspect", "actual FFprobe inspection retains Unicode original", "inspection does not silently prepare or start", "enabled named media button: apply", "native media command dispatch: apply", "native choices become the exact typed 24-bit FLAC request", "enabled named media button: prepare", "native media command dispatch: prepare", "Prepare retains sources and freezes all output controls without conversion", "prepared title and source preserve exact Unicode", "enabled named media button: start", "native media command dispatch: start", "actual FFmpeg conversion and complete decode accepted one exact output", "original bytes stay unchanged and native resources are quiescent", "enabled named media button: new", "native media command dispatch: new", "New unlocks controls without changing the saved complete job", "enabled named media button: inspect", "native media command dispatch: inspect", "enabled named media button: close", "native media command dispatch: close", "closing retains native controls until the active operation settles", "close completed only after operation cancellation was acknowledged"], "actual_ffmpeg": "PASS", "physical_audio": "NOT_RUN", "nvda": "NOT_RUN", "scope": "Actual installed Windows media controls, synthetic PCM conversion and lifecycle."}
+2026-11-28T15:31:08.2288571Z PASS: actual Windows wx controls
+2026-11-28T15:31:08.2290141Z PASS: installed source carr_library.reader.appearance
+2026-11-28T15:31:08.2293458Z PASS: installed source carr_library.ui.reader_appearance
+2026-11-28T15:31:08.2294558Z PASS: installed source carr_library.ui.paced_reading
+2026-11-28T15:31:08.4466219Z PASS: enabled named button button
+2026-11-28T15:31:08.4879657Z PASS: actual modal appearance
+2026-11-28T15:31:08.4880284Z PASS: enabled named button Choose font...
+2026-11-28T15:31:08.5209953Z PASS: native handler Choose font...
+2026-11-28T15:31:08.5210732Z PASS: enabled named button Text colour...
+2026-11-28T15:31:08.5242351Z PASS: native handler Text colour...
+2026-11-28T15:31:08.5251099Z PASS: enabled named button Save appearance
+2026-11-28T15:31:08.5854908Z PASS: native handler Save appearance
+2026-11-28T15:31:08.5887693Z PASS: reviewed native font and zoom saved
+2026-11-28T15:31:08.5888770Z PASS: editable and original styles both applied
+2026-11-28T15:31:08.5889393Z PASS: enabled named button Close
+2026-11-28T15:31:08.5940364Z PASS: native handler Close
+2026-11-28T15:31:08.5944767Z PASS: native handler button
+2026-11-28T15:31:08.6183391Z PASS: native text and selected offsets unchanged
+2026-11-28T15:31:08.6184166Z PASS: reading project exact bytes unchanged
+2026-11-28T15:31:08.6190014Z PASS: any existing autosave preserves the same text
+2026-11-28T15:31:08.6190642Z PASS: enabled named button button
+2026-11-28T15:31:08.6629861Z PASS: actual paced-reading modal
+2026-11-28T15:31:08.6806967Z PASS: enabled named button Start / resume
+2026-11-28T15:31:08.6845770Z PASS: native handler Start / resume
+2026-11-28T15:31:08.6846227Z PASS: first group is actually shown before any timer advance
+2026-11-28T15:31:08.7747393Z PASS: enabled named button Pause
+2026-11-28T15:31:08.7755460Z PASS: native handler Pause
+2026-11-28T15:31:08.7758067Z PASS: native pacing timer stops on Pause
+2026-11-28T15:31:08.7759294Z PASS: pacing highlights exact original source offsets
+2026-11-28T15:31:08.7759780Z PASS: enabled named button Next
+2026-11-28T15:31:08.7769607Z PASS: native handler Next
+2026-11-28T15:31:08.7770052Z PASS: enabled named button Previous
+2026-11-28T15:31:08.7778399Z PASS: native handler Previous
+2026-11-28T15:31:08.7779146Z PASS: manual next and previous preserve the source group
+2026-11-28T15:31:08.7780217Z PASS: enabled named button Stop and rewind
+2026-11-28T15:31:08.7785521Z PASS: native handler Stop and rewind
+2026-11-28T15:31:08.7786295Z PASS: Stop restores the previous reader selection
+2026-11-28T15:31:08.7787024Z PASS: pacing never changes saved or pending text
+2026-11-28T15:31:08.7787949Z PASS: enabled named button Close
+2026-11-28T15:31:08.7810159Z PASS: native handler Close
+2026-11-28T15:31:08.7810921Z PASS: native handler button
+2026-11-28T15:31:08.8060305Z PASS: enabled named button button
+2026-11-28T15:31:08.8094850Z PASS: native handler button
+2026-11-28T15:31:08.8095530Z PASS: editable reader completed native appearance flow
+2026-11-28T15:31:08.8175716Z PASS: saved reader and source remain identical
+2026-11-28T15:31:08.9002437Z FAIL: existing playback controls unchanged
+2026-11-28T15:31:08.9039175Z PASS: live reader closed through its current owner
+2026-11-28T15:31:09.0043876Z [31;1mTraceback (most recent call last):[0m
+2026-11-28T15:31:09.0070416Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 318, in main[0m
+2026-11-28T15:31:09.0088606Z [31;1m    return run_native()[0m
+2026-11-28T15:31:09.0094277Z [31;1m           ^^^^^^^^^^^^[0m
+2026-11-28T15:31:09.0099124Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 292, in run_native[0m
+2026-11-28T15:31:09.0102908Z [31;1m    check('native appearance flow settled', state['phase'] == 'done' and not failures)[0m
+2026-11-28T15:31:09.0107372Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_reader_appearance_smoke.py", line 39, in check[0m
+2026-11-28T15:31:09.0110927Z [31;1m    raise AssertionError(name)[0m
+2026-11-28T15:31:09.0115225Z [31;1mAssertionError: native appearance flow settled[0m
+2026-11-28T15:31:09.0488468Z ##[error]Process completed with exit code 1.
+2026-11-28T15:31:09.0635425Z ##[group]Run python -I -B scripts/windows_live_desktop_controls_smoke.py --expect-installed --report 'audio-ci-results/native-live-desktop-installed.json' 2>&1 | Tee-Object 'audio-ci-results/native-live-desktop-installed.txt'
+2026-11-28T15:31:09.0636904Z [36;1mpython -I -B scripts/windows_live_desktop_controls_smoke.py --expect-installed --report 'audio-ci-results/native-live-desktop-installed.json' 2>&1 | Tee-Object 'audio-ci-results/native-live-desktop-installed.txt'[0m
+2026-11-28T15:31:09.0637919Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:31:09.0642688Z [36;1mpython -I -B -c "import json,pathlib; root=pathlib.Path('audio-ci-results'); rows=[(mode,json.loads((root/('native-live-desktop-'+mode+'.json')).read_text(encoding='utf-8'))) for mode in ['installed']]; assert len(rows)==1 and all(x['schema']=='carr-native-live-desktop-controls/1' and x['status']=='PASS' and x['mode']==mode and x['cleanup']=='QUIESCENT' and len(x['checks'])==len(set(x['checks']))==35 and set(x['origins'])==set(['carr_library.ui.reading_input','carr_library.ui.live_desktop_controls','carr_library.ui.live_reading','carr_library.ui.productivity','carr_library.ui.audio_effects','carr_library.reader.live_speech','carr_library.audio.engines','carr_library.operations.broker']) and x['origins']==x['origins_after'] and x['metrics']['sapi']['frames']>0 and x['metrics']['sapi']['sample_rate']>0 and x['metrics']['sapi']['channels'] in (1,2) and x['metrics']['sapi']['source_start']==0 and x['metrics']['sapi']['source_end']>0 and len(x['metrics']['sapi']['source_sha256'])==64 and x['native_clipboard']=='EXECUTED_SYNTHETIC_TEXT' and x['native_hotkey_registration']=='EXECUTED' and x['hotkey_dispatch']=='SYNTHETIC_NATIVE_EVENT' and x['native_tray_set_remove']=='EXECUTED' and x['tray_object_deletion']=='REQUESTED_THROUGH_WX' and x['existing_desktop_worker']=='EXECUTED' and x['actual_sapi_pcm']=='EXECUTED' and x['physical_keyboard']=='NOT_RUN' and x['physical_playback']=='NOT_RUN' and x['manual_nvda']=='NOT_RUN' for mode,x in rows); print(json.dumps(dict(schema='carr-live-desktop-required-native/1',status='PASS',reports=[x for _,x in rows],physical_keyboard='NOT_RUN',physical_playback='NOT_RUN',manual_nvda='NOT_RUN'),sort_keys=True))" 2>&1 | Tee-Object 'audio-ci-results/native-live-desktop-required-summary.json'[0m
+2026-11-28T15:31:09.0647386Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:31:09.0680551Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:31:09.0680846Z env:
+2026-11-28T15:31:09.0681007Z   PYTHONUTF8: 1
+2026-11-28T15:31:09.0681193Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:31:09.0681368Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:31:09.0681546Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:31:09.0681726Z   DO_NOT_TRACK: 1
+2026-11-28T15:31:09.0681890Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:31:09.0682149Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:09.0682540Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:31:09.0682924Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:09.0683254Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:09.0683593Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:09.0683953Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:31:09.0684236Z ##[endgroup]
+2026-11-28T15:31:10.2757108Z PASS: actual desktop exposes one named temporary reading menu action
+2026-11-28T15:31:10.2761681Z PASS: temporary route begins with no source cursor history
+2026-11-28T15:31:10.2873909Z PASS: manual entry uses four named native buttons and editable Unicode text
+2026-11-28T15:31:10.2875522Z PASS: clipboard watch begins off without a read request
+2026-11-28T15:31:10.3458891Z PASS: explicit Paste reads the exact native Unicode clipboard text
+2026-11-28T15:31:10.3461747Z PASS: clipboard capture uses only the existing desktop executor
+2026-11-28T15:31:11.3931523Z PASS: watch stages a changed candidate without changing chosen text or speaking
+2026-11-28T15:31:11.3945979Z PASS: only explicit Use selects the watched candidate
+2026-11-28T15:31:11.3948289Z PASS: turning watch off revokes its pending generation
+2026-11-28T15:31:11.4661633Z PASS: temporary reader has exact text identity without book location or history authority
+2026-11-28T15:31:11.4670730Z PASS: native tray and global controls are named and initially inactive
+2026-11-28T15:31:11.4673691Z PASS: temporary text cannot restore any saved source cursor
+2026-11-28T15:31:11.4690709Z PASS: real global-key conflict rolls back only this readers successful registrations
+2026-11-28T15:31:11.4693400Z PASS: conflicting foreign registration remains owned by its original window
+2026-11-28T15:31:11.4711058Z PASS: four nonreserved global keys are registered to the current native window
+2026-11-28T15:31:11.4749975Z PASS: global Read preserves explicit current voice selection
+2026-11-28T15:31:11.4929400Z PASS: actual wx tray icon is installed only after explicit selection
+2026-11-28T15:31:11.4930246Z PASS: native tray menu exposes only current reader controls
+2026-11-28T15:31:11.5028008Z PASS: native minimize retains an installed tray route back to the reader
+2026-11-28T15:31:11.5207987Z PASS: Show restores the exact current native window after source revocation
+2026-11-28T15:31:11.5228865Z PASS: revoked source still refuses new reading
+2026-11-28T15:31:11.9257929Z PASS: temporary reader discovers actual current SAPI voices
+2026-11-28T15:31:12.5730046Z PASS: actual selected SAPI PCM is prepared through the existing ephemeral session
+2026-11-28T15:31:12.6774940Z PASS: global Stop settles actual preparation and releases its retained temporary PCM
+2026-11-28T15:31:12.6775810Z PASS: completed temporary preparation and Stop leave cursor history absent
+2026-11-28T15:31:12.6820749Z PASS: manual and clipboard reading preserve the active original source bytes
+2026-11-28T15:31:12.6846310Z PASS: explicit global-key disable releases every current registration
+2026-11-28T15:31:12.6946186Z PASS: normal reader Close releases actual keys and requests its own tray deletion
+2026-11-28T15:31:12.6956130Z PASS: normal modal exit makes all four actual native keys available again
+2026-11-28T15:31:12.7456448Z PASS: second reader starts without inherited session controls or speech
+2026-11-28T15:31:12.7533408Z PASS: second native reader independently owns its selected controls
+2026-11-28T15:31:12.7557066Z PASS: direct native Destroy revokes only its reader and settles the current owner
+2026-11-28T15:31:12.7565807Z PASS: direct Destroy leaves every actual selected global key available
+2026-11-28T15:31:12.7566917Z PASS: neither native visit records temporary text or cursor history
+2026-11-28T15:31:12.7585178Z PASS: loaded current-owner module bytes are unchanged by both native visits
+2026-11-28T15:31:12.7899333Z {"actual_sapi_pcm": "EXECUTED", "checks": ["actual desktop exposes one named temporary reading menu action", "temporary route begins with no source cursor history", "manual entry uses four named native buttons and editable Unicode text", "clipboard watch begins off without a read request", "explicit Paste reads the exact native Unicode clipboard text", "clipboard capture uses only the existing desktop executor", "watch stages a changed candidate without changing chosen text or speaking", "only explicit Use selects the watched candidate", "turning watch off revokes its pending generation", "temporary reader has exact text identity without book location or history authority", "native tray and global controls are named and initially inactive", "temporary text cannot restore any saved source cursor", "real global-key conflict rolls back only this readers successful registrations", "conflicting foreign registration remains owned by its original window", "four nonreserved global keys are registered to the current native window", "global Read preserves explicit current voice selection", "actual wx tray icon is installed only after explicit selection", "native tray menu exposes only current reader controls", "native minimize retains an installed tray route back to the reader", "Show restores the exact current native window after source revocation", "revoked source still refuses new reading", "temporary reader discovers actual current SAPI voices", "actual selected SAPI PCM is prepared through the existing ephemeral session", "global Stop settles actual preparation and releases its retained temporary PCM", "completed temporary preparation and Stop leave cursor history absent", "manual and clipboard reading preserve the active original source bytes", "explicit global-key disable releases every current registration", "normal reader Close releases actual keys and requests its own tray deletion", "normal modal exit makes all four actual native keys available again", "second reader starts without inherited session controls or speech", "second native reader independently owns its selected controls", "direct native Destroy revokes only its reader and settles the current owner", "direct Destroy leaves every actual selected global key available", "neither native visit records temporary text or cursor history", "loaded current-owner module bytes are unchanged by both native visits"], "cleanup": "QUIESCENT", "existing_desktop_worker": "EXECUTED", "hotkey_dispatch": "SYNTHETIC_NATIVE_EVENT", "manual_nvda": "NOT_RUN", "metrics": {"sapi": {"channels": 1, "frames": 58068, "sample_rate": 24000, "source_end": 28, "source_sha256": "9c7fa101f7b3db0608d59c8ce2279672fc7ef266ef1a48d5af4c1d9b8e44b3ee", "source_start": 0}}, "mode": "installed", "native_clipboard": "EXECUTED_SYNTHETIC_TEXT", "native_hotkey_registration": "EXECUTED", "native_tray_set_remove": "EXECUTED", "origins": {"carr_library.audio.engines": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py", "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19", "size": 46509}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.reader.live_speech": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\live_speech.py", "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a", "size": 39139}, "carr_library.ui.audio_effects": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_effects.py", "sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed", "size": 30213}, "carr_library.ui.live_desktop_controls": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_desktop_controls.py", "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e", "size": 10167}, "carr_library.ui.live_reading": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_reading.py", "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac", "size": 41392}, "carr_library.ui.productivity": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\productivity.py", "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24", "size": 15709}, "carr_library.ui.reading_input": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\reading_input.py", "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0", "size": 14837}}, "origins_after": {"carr_library.audio.engines": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py", "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19", "size": 46509}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.reader.live_speech": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\live_speech.py", "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a", "size": 39139}, "carr_library.ui.audio_effects": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_effects.py", "sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed", "size": 30213}, "carr_library.ui.live_desktop_controls": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_desktop_controls.py", "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e", "size": 10167}, "carr_library.ui.live_reading": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_reading.py", "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac", "size": 41392}, "carr_library.ui.productivity": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\productivity.py", "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24", "size": 15709}, "carr_library.ui.reading_input": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\reading_input.py", "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0", "size": 14837}}, "physical_keyboard": "NOT_RUN", "physical_playback": "NOT_RUN", "schema": "carr-native-live-desktop-controls/1", "status": "PASS", "tray_object_deletion": "REQUESTED_THROUGH_WX"}
+2026-11-28T15:31:12.7920071Z 
+2026-11-28T15:31:12.8882633Z {"manual_nvda": "NOT_RUN", "physical_keyboard": "NOT_RUN", "physical_playback": "NOT_RUN", "reports": [{"actual_sapi_pcm": "EXECUTED", "checks": ["actual desktop exposes one named temporary reading menu action", "temporary route begins with no source cursor history", "manual entry uses four named native buttons and editable Unicode text", "clipboard watch begins off without a read request", "explicit Paste reads the exact native Unicode clipboard text", "clipboard capture uses only the existing desktop executor", "watch stages a changed candidate without changing chosen text or speaking", "only explicit Use selects the watched candidate", "turning watch off revokes its pending generation", "temporary reader has exact text identity without book location or history authority", "native tray and global controls are named and initially inactive", "temporary text cannot restore any saved source cursor", "real global-key conflict rolls back only this readers successful registrations", "conflicting foreign registration remains owned by its original window", "four nonreserved global keys are registered to the current native window", "global Read preserves explicit current voice selection", "actual wx tray icon is installed only after explicit selection", "native tray menu exposes only current reader controls", "native minimize retains an installed tray route back to the reader", "Show restores the exact current native window after source revocation", "revoked source still refuses new reading", "temporary reader discovers actual current SAPI voices", "actual selected SAPI PCM is prepared through the existing ephemeral session", "global Stop settles actual preparation and releases its retained temporary PCM", "completed temporary preparation and Stop leave cursor history absent", "manual and clipboard reading preserve the active original source bytes", "explicit global-key disable releases every current registration", "normal reader Close releases actual keys and requests its own tray deletion", "normal modal exit makes all four actual native keys available again", "second reader starts without inherited session controls or speech", "second native reader independently owns its selected controls", "direct native Destroy revokes only its reader and settles the current owner", "direct Destroy leaves every actual selected global key available", "neither native visit records temporary text or cursor history", "loaded current-owner module bytes are unchanged by both native visits"], "cleanup": "QUIESCENT", "existing_desktop_worker": "EXECUTED", "hotkey_dispatch": "SYNTHETIC_NATIVE_EVENT", "manual_nvda": "NOT_RUN", "metrics": {"sapi": {"channels": 1, "frames": 58068, "sample_rate": 24000, "source_end": 28, "source_sha256": "9c7fa101f7b3db0608d59c8ce2279672fc7ef266ef1a48d5af4c1d9b8e44b3ee", "source_start": 0}}, "mode": "installed", "native_clipboard": "EXECUTED_SYNTHETIC_TEXT", "native_hotkey_registration": "EXECUTED", "native_tray_set_remove": "EXECUTED", "origins": {"carr_library.audio.engines": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py", "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19", "size": 46509}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.reader.live_speech": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\live_speech.py", "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a", "size": 39139}, "carr_library.ui.audio_effects": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_effects.py", "sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed", "size": 30213}, "carr_library.ui.live_desktop_controls": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_desktop_controls.py", "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e", "size": 10167}, "carr_library.ui.live_reading": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_reading.py", "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac", "size": 41392}, "carr_library.ui.productivity": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\productivity.py", "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24", "size": 15709}, "carr_library.ui.reading_input": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\reading_input.py", "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0", "size": 14837}}, "origins_after": {"carr_library.audio.engines": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py", "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19", "size": 46509}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb", "size": 21965}, "carr_library.reader.live_speech": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\live_speech.py", "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a", "size": 39139}, "carr_library.ui.audio_effects": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_effects.py", "sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed", "size": 30213}, "carr_library.ui.live_desktop_controls": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_desktop_controls.py", "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e", "size": 10167}, "carr_library.ui.live_reading": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_reading.py", "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac", "size": 41392}, "carr_library.ui.productivity": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\productivity.py", "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24", "size": 15709}, "carr_library.ui.reading_input": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\reading_input.py", "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0", "size": 14837}}, "physical_keyboard": "NOT_RUN", "physical_playback": "NOT_RUN", "schema": "carr-native-live-desktop-controls/1", "status": "PASS", "tray_object_deletion": "REQUESTED_THROUGH_WX"}], "schema": "carr-live-desktop-required-native/1", "status": "PASS"}
+2026-11-28T15:31:12.9541739Z ##[group]Run $probeFailures = 0
+2026-11-28T15:31:12.9542094Z [36;1m$probeFailures = 0[0m
+2026-11-28T15:31:12.9542566Z [36;1mpython -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-book-batch.txt[0m
+2026-11-28T15:31:12.9543087Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9543727Z [36;1mpython -I -B scripts/windows_assistant_schedule_smoke.py --output audio-ci-results/native-schedule.json 2>&1 | Tee-Object audio-ci-results/native-schedule.txt[0m
+2026-11-28T15:31:12.9544380Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9545076Z [36;1mpython -I -B scripts/windows_managed_queue_smoke.py --native --output audio-ci-results/native-managed-queue.json 2>&1 | Tee-Object audio-ci-results/native-managed-queue.txt[0m
+2026-11-28T15:31:12.9545755Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9546443Z [36;1mpython -I -B scripts/windows_legacy_playlist_smoke.py --native --output audio-ci-results/native-legacy-queue.json 2>&1 | Tee-Object audio-ci-results/native-legacy-queue.txt[0m
+2026-11-28T15:31:12.9547101Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9547725Z [36;1mpython -I -B scripts/windows_assistant_templates_smoke.py --output audio-ci-results/native-templates.json 2>&1 | Tee-Object audio-ci-results/native-templates.txt[0m
+2026-11-28T15:31:12.9548349Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9548854Z [36;1mpython -I -B tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object audio-ci-results/native-large-source.txt[0m
+2026-11-28T15:31:12.9549365Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9549967Z [36;1mpython -I -B scripts/windows_translation_smoke.py --output audio-ci-results/native-translation.json 2>&1 | Tee-Object audio-ci-results/native-translation.txt[0m
+2026-11-28T15:31:12.9550577Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9551257Z [36;1mpython -I -B scripts/windows_translation_smoke.py --local --output audio-ci-results/native-local-translation.json 2>&1 | Tee-Object audio-ci-results/native-local-translation.txt[0m
+2026-11-28T15:31:12.9551932Z [36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+2026-11-28T15:31:12.9552372Z [36;1mif ($probeFailures -ne 0) { throw "$probeFailures required installed native probes failed." }[0m
+2026-11-28T15:31:12.9585234Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:31:12.9585547Z env:
+2026-11-28T15:31:12.9585729Z   PYTHONUTF8: 1
+2026-11-28T15:31:12.9585916Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:31:12.9586114Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:31:12.9586302Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:31:12.9586502Z   DO_NOT_TRACK: 1
+2026-11-28T15:31:12.9586676Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:31:12.9586960Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:12.9587357Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:31:12.9587743Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:12.9588097Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:12.9588445Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:12.9588955Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:31:12.9589261Z ##[endgroup]
+2026-11-28T15:31:13.6426953Z PASS: actual Windows wx
+2026-11-28T15:31:13.6429423Z PASS: installed product module
+2026-11-28T15:31:14.3625773Z PASS: shared Audio command registration is idempotent
+2026-11-28T15:31:14.4494848Z PASS: explicit voice starts unselected
+2026-11-28T15:31:14.4496617Z PASS: review field is real named readonly text
+2026-11-28T15:31:14.4498757Z PASS: Unicode retained titles in native list
+2026-11-28T15:31:14.5308267Z PASS: enabled owned button down
+2026-11-28T15:31:14.5309006Z PASS: focused native button down
+2026-11-28T15:31:14.5323008Z PASS: native event dispatched down
+2026-11-28T15:31:14.5325079Z PASS: order is exact and selected identity retained
+2026-11-28T15:31:14.6238728Z PASS: enabled owned button preview
+2026-11-28T15:31:14.6240281Z PASS: focused native button preview
+2026-11-28T15:31:14.6719147Z PASS: native event dispatched preview
+2026-11-28T15:31:14.7333931Z PASS: native preview complete without synthesis
+2026-11-28T15:31:14.7648806Z PASS: native preview complete without synthesis
+2026-11-28T15:31:14.7649930Z PASS: enabled owned button prepare
+2026-11-28T15:31:14.7652038Z PASS: focused native button prepare
+2026-11-28T15:31:14.8009830Z PASS: native event dispatched prepare
+2026-11-28T15:31:15.3287151Z PASS: native prepare creates current managed projects only
+2026-11-28T15:31:15.3747419Z PASS: native prepare creates current managed projects only
+2026-11-28T15:31:15.3748343Z PASS: enabled owned button run
+2026-11-28T15:31:15.3750183Z PASS: focused native button run
+2026-11-28T15:31:15.4110703Z PASS: native event dispatched run
+2026-11-28T15:31:22.8970673Z PASS: actual native Run returned accepted independent exports
+2026-11-28T15:31:22.9214254Z PASS: actual native Run returned accepted independent exports
+2026-11-28T15:31:22.9215534Z PASS: enabled owned button run
+2026-11-28T15:31:22.9217348Z PASS: focused native button run
+2026-11-28T15:31:22.9577247Z PASS: native event dispatched run
+2026-11-28T15:31:25.9916651Z PASS: native resume verifies existing production without new synthesis
+2026-11-28T15:31:26.0652298Z PASS: enabled owned button duration_review
+2026-11-28T15:31:26.0652798Z PASS: focused native button duration_review
+2026-11-28T15:31:26.1050276Z PASS: native event dispatched duration_review
+2026-11-28T15:31:26.6751066Z PASS: actual measured preview retained without synthesis or publication
+2026-11-28T15:31:26.6769118Z PASS: native measured setting change revokes old approval
+2026-11-28T15:31:26.7683159Z PASS: enabled owned button duration_review
+2026-11-28T15:31:26.7683655Z PASS: focused native button duration_review
+2026-11-28T15:31:26.8037157Z PASS: native event dispatched duration_review
+2026-11-28T15:31:27.3572100Z PASS: actual re-review pins changed measured duration
+2026-11-28T15:31:27.3795073Z PASS: actual re-review pins changed measured duration
+2026-11-28T15:31:27.3795920Z PASS: enabled owned button duration_publish
+2026-11-28T15:31:27.3796985Z PASS: focused native button duration_publish
+2026-11-28T15:31:27.4166108Z PASS: native event dispatched duration_publish
+2026-11-28T15:31:28.6097644Z PASS: native measured Publish has a verified exact PCM archive
+2026-11-28T15:31:28.6098237Z PASS: native completed publication exposes retained receipt
+2026-11-28T15:31:28.6935344Z PASS: enabled owned button close
+2026-11-28T15:31:28.6937748Z PASS: focused native button close
+2026-11-28T15:31:28.6941836Z PASS: native event dispatched close
+2026-11-28T15:31:28.6942717Z PASS: close waits for actual worker acknowledgement
+2026-11-28T15:31:28.7408512Z PASS: actual native book window destroyed
+2026-11-28T15:31:28.7411003Z PASS: immutable retained original bytes unchanged
+2026-11-28T15:31:28.7411890Z PASS: complete native state sequence
+2026-11-28T15:31:28.7419211Z {"status": "PASS", "checks": 51, "native_order": "PASS", "native_prepare": "PASS", "actual_ffmpeg_receipt_reuse": "PASS", "native_close_settlement": "PASS", "native_measured_pcm": "PASS", "voice_quality": "NOT_QUALIFIED", "nvda": "NOT_RUN"}
+2026-11-28T15:31:29.1438672Z Native schedule opening current assistant.
+2026-11-28T15:31:29.2039134Z Native schedule installed controls ready.
+2026-11-28T15:31:29.2163690Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": true, "run": false, "schedule": false, "schedules": true}, "modal": [], "phase": 0, "status": "LOCAL ONLY. Nothing executes until you review the plan and choose Run."}
+2026-11-28T15:31:29.2580156Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": true, "run": true, "schedule": true, "schedules": true}, "modal": [], "phase": 1, "status": "LOCAL ONLY � no remote services or charges.\n\n{\n  \"schema\": \"carr-assistant-plan/1\",\n  \"scope\": {\n    \"workspace_id\": null,\n    \"input_roots\": [],\n    \"output_root\": null,\n    \"allow_create\": true,\n    \"allow_full_backup\": false,\n    \"max_steps\": 128,\n    \"max_files\": 5000,\n    \"max_seconds\": 3600.0,\n    \"max_bytes\": 1073741824\n  },\n  \"steps\": [\n    {\n      \"tool\": \"library.create\",\n      \"arguments\": {\n        \"name\": \"Native scheduled once\"\n      }\n    }\n  ],\n  \"summary\": \"1. library.create: {\\\"name\\\": \\\"Native scheduled once\\\"}\"\n}\n\nChoose Run to authorize these operations inside these directories."}
+2026-11-28T15:31:29.2887085Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": false, "run": false, "schedule": false, "schedules": false}, "modal": ["Assistant schedule time"], "phase": 2, "status": "Reading the exact saved plan for schedule review."}
+2026-11-28T15:31:29.3195954Z Native schedule state: {"enabled": {"disarm": false, "pause": true, "preview": false, "run": false, "schedule": false, "schedules": false}, "modal": [], "phase": 3, "status": "Saving the reviewed concrete UTC window; no execution."}
+2026-11-28T15:31:29.3820570Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": true, "run": true, "schedule": true, "schedules": true}, "modal": [], "phase": 3, "status": "Job 9818d1a27361438fac3128640a930f9b: saved UTC time 2026-11-28T15:31:37.287356+00:00; expires 2026-11-28T15:32:37.287356+00:00.\nNothing ran or was armed. Open Local schedules, review the exact plan and explicitly arm it for this assistant window. Closing this window disarms it."}
+2026-11-28T15:31:29.4880816Z Native schedule state: {"enabled": {"disarm": false, "pause": true, "preview": false, "run": false, "schedule": false, "schedules": false}, "job_state": "queued", "modal": [], "phase": 4, "schedule_message": "", "schedule_state": "pending", "status": "Reading saved local schedules and their exact approved plans."}
+2026-11-28T15:31:29.5434685Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": false, "run": false, "schedule": false, "schedules": false}, "job_state": "queued", "modal": ["Assistant local schedules"], "phase": 4, "schedule_message": "", "schedule_state": "pending", "status": "Reading saved local schedules and their exact approved plans."}
+2026-11-28T15:31:29.5990055Z Native schedule state: {"enabled": {"disarm": false, "pause": true, "preview": false, "run": false, "schedule": false, "schedules": false}, "job_state": "queued", "modal": [], "phase": 5, "schedule_message": "", "schedule_state": "pending", "status": "Applying the explicitly selected local schedule action."}
+2026-11-28T15:31:29.6707508Z Native schedule state: {"enabled": {"disarm": true, "pause": false, "preview": true, "run": true, "schedule": true, "schedules": true}, "job_state": "queued", "modal": [], "phase": 5, "schedule_message": "", "schedule_state": "pending", "status": "Armed for one attempt in this window: 9818d1a27361438fac3128640a930f9b. Closing or Disarm removes this foreground permission."}
+2026-11-28T15:31:37.6938921Z Native schedule state: {"enabled": {"disarm": true, "pause": true, "preview": false, "run": false, "schedule": false, "schedules": false}, "job_state": "queued", "modal": [], "phase": 5, "schedule_message": "", "schedule_state": "pending", "status": "Armed for one attempt in this window: 9818d1a27361438fac3128640a930f9b. Closing or Disarm removes this foreground permission."}
+2026-11-28T15:31:37.7755215Z Native schedule state: {"enabled": {"disarm": true, "pause": true, "preview": false, "run": false, "schedule": false, "schedules": false}, "job_state": "running", "modal": [], "phase": 5, "schedule_message": "A single scheduled attempt was admitted; completion is not yet confirmed.", "schedule_state": "dispatching", "status": "0/1: library.create"}
+2026-11-28T15:31:37.9067409Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": true, "run": true, "schedule": true, "schedules": true}, "job_state": "complete", "modal": [], "phase": 5, "schedule_message": "The existing assistant verified all scheduled operations.", "schedule_state": "complete", "status": "complete: 1 of 1 verified operations.\n[\n  {\n    \"workspace\": \"29d320680ba0540fab4351905e9ac7b8\",\n    \"name\": \"Native scheduled once\",\n    \"artifacts\": []\n  }\n]\nAll selected operations completed and returned artifacts were verified."}
+2026-11-28T15:31:37.9687764Z Native schedule state: {"enabled": {"disarm": false, "pause": false, "preview": true, "run": true, "schedule": true, "schedules": true}, "job_state": "complete", "modal": [], "phase": 6, "schedule_message": "The existing assistant verified all scheduled operations.", "schedule_state": "complete", "status": "complete: 1 of 1 verified operations.\n[\n  {\n    \"workspace\": \"29d320680ba0540fab4351905e9ac7b8\",\n    \"name\": \"Native scheduled once\",\n    \"artifacts\": []\n  }\n]\nAll selected operations completed and returned artifacts were verified."}
+2026-11-28T15:31:39.1964902Z Native schedule assistant returned; phase: 6
+2026-11-28T15:31:39.2034729Z {"schema": "carr-native-assistant-schedule/1", "status": "PASS", "installed_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\assistant_dialog.py", "native_controls": true, "exact_scope_review": true, "saved_without_running": true, "separately_armed_foreground": true, "ordinary_job_complete": true, "repeated_timer_did_not_repeat": true, "remote_model": "NOT_RUN", "os_scheduler_installed": false, "nvda": "NOT_RUN"}
+2026-11-28T15:31:39.5582986Z PASS: exact installed queue core and native handlers
+2026-11-28T15:31:39.5583514Z PASS: actual Windows wx controls
+2026-11-28T15:31:40.1811692Z PASS: three explicit native persistence actions
+2026-11-28T15:31:40.2975376Z PASS: restore installs retained relative queue without autoplay
+2026-11-28T15:31:40.2976600Z PASS: current output remains an explicit choice
+2026-11-28T15:31:40.4700951Z PASS: native save commits typed independent playback preferences
+2026-11-28T15:31:40.5011293Z PASS: Save All waits for actual durable queue completion
+2026-11-28T15:31:40.5018935Z PASS: native close waits for the current Save All operation
+2026-11-28T15:31:40.6899484Z PASS: close follows the actual committed cursor
+2026-11-28T15:31:40.6900207Z PASS: original selected WAV and narration remain unchanged
+2026-11-28T15:31:41.7413303Z PASS: complete backup restores queue and cursor under a different root
+2026-11-28T15:31:41.7413838Z PASS: all native callbacks settled without exception
+2026-11-28T15:31:41.7421253Z {"status": "PASS", "checks": ["exact installed queue core and native handlers", "actual Windows wx controls", "three explicit native persistence actions", "restore installs retained relative queue without autoplay", "current output remains an explicit choice", "native save commits typed independent playback preferences", "Save All waits for actual durable queue completion", "native close waits for the current Save All operation", "close follows the actual committed cursor", "original selected WAV and narration remain unchanged", "complete backup restores queue and cursor under a different root", "all native callbacks settled without exception"], "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "native_events": "PASS", "durable_queue": "PASS", "cursor_fixture": "synthetic_saved_frames", "audio_output": "NOT_RUN", "physical_audio": "NOT_RUN", "nvda": "NOT_RUN"}
+2026-11-28T15:31:42.0554968Z PASS: exact installed migration and current native UI
+2026-11-28T15:31:42.0555736Z PASS: actual Windows wx controls
+2026-11-28T15:31:42.2587530Z PASS: native Playback page is uniquely reachable
+2026-11-28T15:31:42.6438859Z PASS: native cancellation creates no new managed project
+2026-11-28T15:31:43.9254797Z PASS: native explicit review imports once into a new managed project
+2026-11-28T15:31:43.9689234Z PASS: real retained queue keeps exact labels, order and historical cursor
+2026-11-28T15:31:43.9689931Z PASS: import itself starts no playback and applies no old controls
+2026-11-28T15:31:44.1160442Z PASS: native Restore uses the same existing player without autoplay
+2026-11-28T15:31:44.1161189Z PASS: current output remains a separate explicit choice
+2026-11-28T15:31:44.1162230Z PASS: old queue and original PCM remain unchanged
+2026-11-28T15:31:44.1163441Z PASS: raw old output declaration survives only as provenance
+2026-11-28T15:31:44.1169238Z PASS: all actual native callbacks settled without exception
+2026-11-28T15:31:44.1173947Z {"status": "PASS", "checks": ["exact installed migration and current native UI", "actual Windows wx controls", "native Playback page is uniquely reachable", "native cancellation creates no new managed project", "native explicit review imports once into a new managed project", "real retained queue keeps exact labels, order and historical cursor", "import itself starts no playback and applies no old controls", "native Restore uses the same existing player without autoplay", "current output remains a separate explicit choice", "old queue and original PCM remain unchanged", "raw old output declaration survives only as provenance", "all actual native callbacks settled without exception"], "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "native_events": "PASS", "saved_cursor": "historical_fixture", "audio_output": "NOT_RUN", "physical_audio": "NOT_RUN", "nvda": "NOT_RUN"}
+2026-11-28T15:31:46.6730647Z {"schema": "carr-native-assistant-templates/1", "installed_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\assistant_dialog.py", "native_controls": true, "native_save_rename_load": true, "saved_without_scope_or_approval": true, "separate_fresh_scope_preview_and_run": true, "model_inference": "NOT_RUN", "nvda": "NOT_RUN", "status": "PASS", "exact_bytes_backup_restore": true, "restored_scope_inert": true, "ordinary_job_complete": true}
+2026-11-28T15:31:48.6841863Z {"status": "PASS", "exact_fragments": 3, "checks": ["native named numeric profile control", "native focus and Tab to import action", "real existing frame worker and owned import child", "controls disabled until settlement", "captured byte allowance", "canonical request and completed result", "original-byte verified quotation", "unchanged original", "owned native close and destruction"], "file_picker": "NOT_RUN", "manual_nvda": "NOT_RUN"}
+2026-11-28T15:31:49.4053725Z Native translation phase: 0
+2026-11-28T15:31:49.5738405Z Native translation phase: 1
+2026-11-28T15:31:49.6986010Z Native translation phase: 2
+2026-11-28T15:31:49.7590714Z Native translation phase: 3
+2026-11-28T15:31:50.0429232Z Native translation phase: 4
+2026-11-28T15:31:50.1095817Z Native translation modal returned; phase: 5
+2026-11-28T15:31:50.1189730Z {"schema": "carr-native-translation-smoke/1", "status": "PASS", "installed_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\providers.py", "native_controls": true, "native_retained_document_selection": true, "structured_export": true, "synthetic_provider_requests": 2, "exact_reviewed_pair": "en->uk", "source_immutable": true, "quotation_authority": false, "derivative_hashes": {"bilingual.txt": "f32a6b7353b79cfe49703cf5631478e903d09b7216672ed1f7afdd7bf2522cd9", "original.txt": "12a7bc3776e8e41b194c9140aa53191ae4b1152d8763c0e44ef25b9834e1e5de", "structured-bilingual.html": "e2ae56996e85077c503687195be079dac9647bf358bf9e2c621a386643881ee7", "structured-translation.json": "a36fe3d28840b5d9e0fe9d6cb794fe2c216622172a6e6905974d9c32ca036540", "translated.txt": "b690c8de087fca9f41854e6d67fecb7232624dcdad4aec8c0552b5bed2b63066", "translation.narration.json": "c9dabdc211968ef9106680e06123ac9961f549726366c541e490326287428da0"}, "approval_and_folder_picker": "injected explicit synthetic decisions", "actual_google_api": "NOT_RUN", "actual_credential_vault": "NOT_RUN", "nvda": "NOT_RUN", "adapter": "google-translation-v2", "local_runtime_inference": "NOT_RUN", "local_model_identity": "NOT_ATTESTED", "transport": "Injected synthetic responses; actual loopback transport has a separate strict suite"}
+2026-11-28T15:31:50.9203427Z Native translation phase: 0
+2026-11-28T15:31:51.0748476Z Native translation phase: 1
+2026-11-28T15:31:51.1996438Z Native translation phase: 2
+2026-11-28T15:31:51.2621699Z Native translation phase: 3
+2026-11-28T15:31:51.5901200Z Native translation phase: 4
+2026-11-28T15:31:51.6573751Z Native translation modal returned; phase: 5
+2026-11-28T15:31:51.6661495Z {"schema": "carr-native-translation-smoke/1", "status": "PASS", "installed_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\providers.py", "native_controls": true, "native_retained_document_selection": true, "structured_export": true, "synthetic_provider_requests": 2, "exact_reviewed_pair": "en->uk", "source_immutable": true, "quotation_authority": false, "derivative_hashes": {"bilingual.txt": "f32a6b7353b79cfe49703cf5631478e903d09b7216672ed1f7afdd7bf2522cd9", "original.txt": "12a7bc3776e8e41b194c9140aa53191ae4b1152d8763c0e44ef25b9834e1e5de", "structured-bilingual.html": "e2ae56996e85077c503687195be079dac9647bf358bf9e2c621a386643881ee7", "structured-translation.json": "45501aec5c1457ae0cc9ddd410085fdcd572ca6c5138d43b193f3b2142bbfdca", "translated.txt": "b690c8de087fca9f41854e6d67fecb7232624dcdad4aec8c0552b5bed2b63066", "translation.narration.json": "c9dabdc211968ef9106680e06123ac9961f549726366c541e490326287428da0"}, "approval_and_folder_picker": "injected explicit synthetic decisions", "actual_google_api": "NOT_RUN", "actual_credential_vault": "NOT_RUN", "nvda": "NOT_RUN", "adapter": "libretranslate-local", "local_runtime_inference": "NOT_RUN", "local_model_identity": "NOT_ATTESTED", "transport": "Injected synthetic responses; actual loopback transport has a separate strict suite"}
+2026-11-28T15:31:51.7988127Z ##[group]Run python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object audio-ci-results/local-translation-http.txt
+2026-11-28T15:31:51.7989823Z [36;1mpython -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_provider_transcription_http.py 2>&1 | Tee-Object audio-ci-results/local-translation-http.txt[0m
+2026-11-28T15:31:51.7990760Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T15:31:51.8029433Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T15:31:51.8029812Z env:
+2026-11-28T15:31:51.8030029Z   PYTHONUTF8: 1
+2026-11-28T15:31:51.8030268Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:31:51.8030514Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:31:51.8030734Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:31:51.8030970Z   DO_NOT_TRACK: 1
+2026-11-28T15:31:51.8031289Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:31:51.8031599Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:51.8032039Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:31:51.8032486Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:51.8032884Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:51.8033263Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:31:51.8033668Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:31:51.8034215Z ##[endgroup]
+2026-11-28T15:31:52.1456845Z RUN: required suite: tests/loopback/test_translation_local_adapter.py
+2026-11-28T15:32:04.0745699Z PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files
+2026-11-28T15:32:04.0747018Z ============================= test session starts =============================
+2026-11-28T15:32:04.0749690Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-11-28T15:32:04.0751328Z cachedir: .pytest_cache
+2026-11-28T15:32:04.0753677Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T15:32:04.0755444Z configfile: pyproject.toml
+2026-11-28T15:32:04.0757873Z collecting ... collected 31 items
+2026-11-28T15:32:04.0759396Z 
+2026-11-28T15:32:04.0762077Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes0] PASSED [  3%]
+2026-11-28T15:32:04.0767791Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes1] PASSED [  6%]
+2026-11-28T15:32:04.0769459Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes2] PASSED [  9%]
+2026-11-28T15:32:04.0771493Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes3] PASSED [ 12%]
+2026-11-28T15:32:04.0774961Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes4] PASSED [ 16%]
+2026-11-28T15:32:04.0777997Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes5] PASSED [ 19%]
+2026-11-28T15:32:04.0779541Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes6] PASSED [ 22%]
+2026-11-28T15:32:04.0781033Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes7] PASSED [ 25%]
+2026-11-28T15:32:04.0782711Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes8] PASSED [ 29%]
+2026-11-28T15:32:04.0786798Z tests/loopback/test_translation_local_adapter.py::test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation PASSED [ 32%]
+2026-11-28T15:32:04.0788510Z tests/loopback/test_translation_local_adapter.py::test_pair_direction_glossary_price_and_credentials_are_refused_before_local_execution PASSED [ 35%]
+2026-11-28T15:32:04.0790423Z tests/loopback/test_translation_local_adapter.py::test_local_typed_request_cannot_be_sent_with_a_google_request_or_remote_permission PASSED [ 38%]
+2026-11-28T15:32:04.0791708Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[missing-en] PASSED [ 41%]
+2026-11-28T15:32:04.0792828Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[missing-auto] PASSED [ 45%]
+2026-11-28T15:32:04.0794017Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[hash-en] PASSED [ 48%]
+2026-11-28T15:32:04.0796661Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[hash-auto] PASSED [ 51%]
+2026-11-28T15:32:04.0798127Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[direction-en] PASSED [ 54%]
+2026-11-28T15:32:04.0801258Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[direction-auto] PASSED [ 58%]
+2026-11-28T15:32:04.0803189Z tests/loopback/test_translation_local_adapter.py::test_accepted_local_response_keeps_pre_request_inventory_even_if_cache_disappears PASSED [ 61%]
+2026-11-28T15:32:04.0804824Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[302] PASSED [ 64%]
+2026-11-28T15:32:04.0806185Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[401] PASSED [ 67%]
+2026-11-28T15:32:04.0807587Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[500] PASSED [ 70%]
+2026-11-28T15:32:04.0809822Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"one","translatedText":"two"}] PASSED [ 74%]
+2026-11-28T15:32:04.0812506Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":NaN}}] PASSED [ 77%]
+2026-11-28T15:32:04.0814751Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":true}}] PASSED [ 80%]
+2026-11-28T15:32:04.0816440Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok"}] PASSED [ 83%]
+2026-11-28T15:32:04.0817916Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":101}}] PASSED [ 87%]
+2026-11-28T15:32:04.0819978Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"../en","confidence":90}}] PASSED [ 90%]
+2026-11-28T15:32:04.0822258Z tests/loopback/test_translation_local_adapter.py::test_local_structured_job_cannot_drop_its_immutable_source_context PASSED [ 93%]
+2026-11-28T15:32:04.0824598Z tests/loopback/test_translation_local_adapter.py::test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority PASSED [ 96%]
+2026-11-28T15:32:04.0826154Z tests/loopback/test_translation_local_adapter.py::test_actual_cli_local_review_queue_run_and_offline_export PASSED [100%]
+2026-11-28T15:32:04.0827255Z 
+2026-11-28T15:32:04.0828731Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-wvti4b7e\junit.xml -
+2026-11-28T15:32:04.0829545Z ============================= slowest 5 durations =============================
+2026-11-28T15:32:04.0831727Z 2.47s call     tests/loopback/test_translation_local_adapter.py::test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority
+2026-11-28T15:32:04.0833596Z 0.59s call     tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[hash-en]
+2026-11-28T15:32:04.0836370Z 0.54s call     tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[missing-en]
+2026-11-28T15:32:04.0838868Z 0.54s call     tests/loopback/test_translation_local_adapter.py::test_actual_cli_local_review_queue_run_and_offline_export
+2026-11-28T15:32:04.0840170Z 0.54s call     tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[direction-en]
+2026-11-28T15:32:04.0841102Z ============================= 31 passed in 11.46s =============================
+2026-11-28T15:32:04.1005634Z PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.98
+2026-11-28T15:32:04.1009255Z RUN: required suite: tests/loopback/test_provider_transcription_http.py
+2026-11-28T15:32:06.5262192Z PASS: isolated installed package bytes match this exact source checkout; 391 declared Python files
+2026-11-28T15:32:06.5264512Z ============================= test session starts =============================
+2026-11-28T15:32:06.5265383Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-11-28T15:32:06.5266480Z cachedir: .pytest_cache
+2026-11-28T15:32:06.5268915Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T15:32:06.5270670Z configfile: pyproject.toml
+2026-11-28T15:32:06.5271686Z collecting ... collected 16 items
+2026-11-28T15:32:06.5271977Z 
+2026-11-28T15:32:06.5275205Z tests/loopback/test_provider_transcription_http.py::test_actual_loopback_receives_exact_multipart_and_returns_bounded_json PASSED [  6%]
+2026-11-28T15:32:06.5276608Z tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[202] PASSED [ 12%]
+2026-11-28T15:32:06.5278021Z tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[302] PASSED [ 18%]
+2026-11-28T15:32:06.5279401Z tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[413] PASSED [ 25%]
+2026-11-28T15:32:06.5281010Z tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[429] PASSED [ 31%]
+2026-11-28T15:32:06.5282150Z tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[500] PASSED [ 37%]
+2026-11-28T15:32:06.5283951Z tests/loopback/test_provider_transcription_http.py::test_actual_http_requires_json_type_for_transcription[text/plain] PASSED [ 43%]
+2026-11-28T15:32:06.5285702Z tests/loopback/test_provider_transcription_http.py::test_actual_http_requires_json_type_for_transcription[audio/wav] PASSED [ 50%]
+2026-11-28T15:32:06.5286964Z tests/loopback/test_provider_transcription_http.py::test_actual_http_requires_json_type_for_transcription[text/html] PASSED [ 56%]
+2026-11-28T15:32:06.5289550Z tests/loopback/test_provider_transcription_http.py::test_actual_http_enforces_declared_response_bounds_and_completion[invalid] PASSED [ 62%]
+2026-11-28T15:32:06.5292672Z tests/loopback/test_provider_transcription_http.py::test_actual_http_enforces_declared_response_bounds_and_completion[8388609] PASSED [ 68%]
+2026-11-28T15:32:06.5294730Z tests/loopback/test_provider_transcription_http.py::test_actual_http_enforces_declared_response_bounds_and_completion[truncated] PASSED [ 75%]
+2026-11-28T15:32:06.5296026Z tests/loopback/test_provider_transcription_http.py::test_actual_http_caps_undeclared_body_before_json_acceptance PASSED [ 81%]
+2026-11-28T15:32:06.5297277Z tests/loopback/test_provider_transcription_http.py::test_actual_http_cancellation_after_send_keeps_uncertain_charge PASSED [ 87%]
+2026-11-28T15:32:06.5298660Z tests/loopback/test_provider_transcription_http.py::test_cancelled_before_send_never_opens_actual_http PASSED [ 93%]
+2026-11-28T15:32:06.5301583Z tests/loopback/test_provider_transcription_http.py::test_actual_http_escaped_credential_response_is_never_accepted PASSED [100%]
+2026-11-28T15:32:06.5302635Z 
+2026-11-28T15:32:06.5304863Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-079uzp5r\junit.xml -
+2026-11-28T15:32:06.5305656Z ============================= slowest 5 durations =============================
+2026-11-28T15:32:06.5308105Z 0.10s call     tests/loopback/test_provider_transcription_http.py::test_actual_http_caps_undeclared_body_before_json_acceptance
+2026-11-28T15:32:06.5309215Z 0.09s call     tests/loopback/test_provider_transcription_http.py::test_actual_http_requires_json_type_for_transcription[text/html]
+2026-11-28T15:32:06.5312205Z 0.09s call     tests/loopback/test_provider_transcription_http.py::test_actual_loopback_receives_exact_multipart_and_returns_bounded_json
+2026-11-28T15:32:06.5313881Z 0.08s setup    tests/loopback/test_provider_transcription_http.py::test_actual_loopback_receives_exact_multipart_and_returns_bounded_json
+2026-11-28T15:32:06.5315422Z 0.07s call     tests/loopback/test_provider_transcription_http.py::test_actual_http_rejections_never_redirect_retry_or_publish[413]
+2026-11-28T15:32:06.5317804Z ============================= 16 passed in 2.05s ==============================
+2026-11-28T15:32:06.5334829Z PASS: tests/loopback/test_provider_transcription_http.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.42
+2026-11-28T15:32:06.5335827Z Required suites complete: 2; passed=2; failed=0
+2026-11-28T15:32:06.6060349Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T15:32:06.6060770Z with:
+2026-11-28T15:32:06.6061025Z   name: carr-audio-70755413df569550ceb751543714e82b26ae4a5d-1
+2026-11-28T15:32:06.6061342Z   path: carr-library/audio-ci-results/
+2026-11-28T15:32:06.6061595Z   if-no-files-found: warn
+2026-11-28T15:32:06.6061793Z   retention-days: 7
+2026-11-28T15:32:06.6061983Z   compression-level: 6
+2026-11-28T15:32:06.6062182Z   overwrite: false
+2026-11-28T15:32:06.6062385Z   include-hidden-files: false
+2026-11-28T15:32:06.6062586Z   archive: true
+2026-11-28T15:32:06.6062749Z env:
+2026-11-28T15:32:06.6062900Z   PYTHONUTF8: 1
+2026-11-28T15:32:06.6063073Z   PYTHONUNBUFFERED: 1
+2026-11-28T15:32:06.6063257Z   HF_HUB_OFFLINE: 1
+2026-11-28T15:32:06.6063430Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T15:32:06.6063614Z   DO_NOT_TRACK: 1
+2026-11-28T15:32:06.6063786Z   CARR_LONG_AUDIO_TESTS: 1
+2026-11-28T15:32:06.6064101Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:32:06.6064493Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T15:32:06.6064896Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:32:06.6065251Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:32:06.6065599Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T15:32:06.6065971Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T15:32:06.6066278Z ##[endgroup]
+2026-11-28T15:32:06.7803756Z With the provided path, there will be 30 files uploaded
+2026-11-28T15:32:06.7808535Z Artifact name is valid!
+2026-11-28T15:32:06.7809883Z Root directory input is valid!
+2026-11-28T15:32:07.0378767Z Uploading artifact: carr-audio-70755413df569550ceb751543714e82b26ae4a5d-1.zip
+2026-11-28T15:32:07.0413669Z Beginning upload of artifact content to blob storage
+2026-11-28T15:32:07.2610901Z Uploaded bytes 33999
+2026-11-28T15:32:07.2968183Z Finished uploading artifact content to blob storage!
+2026-11-28T15:32:07.2969771Z SHA256 digest of uploaded artifact is 51961be16de50e8e90ac58532f1d69c0f35a040d97aac69e65c1288ea3d3cb71
+2026-11-28T15:32:07.2970530Z Finalizing artifact upload
+2026-11-28T15:32:07.6616501Z Artifact carr-audio-70755413df569550ceb751543714e82b26ae4a5d-1 successfully finalized. Artifact ID 15269710269
+2026-11-28T15:32:07.6618418Z Artifact carr-audio-70755413df569550ceb751543714e82b26ae4a5d-1 has been successfully uploaded! Final size is 33999 bytes. Artifact ID is 15269710269
+2026-11-28T15:32:07.6624476Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46160084904/artifacts/15269710269
+2026-11-28T15:32:07.6980194Z Post job cleanup.
+2026-11-28T15:32:07.8901266Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T15:32:07.9263293Z git version 2.56.1.windows.1
+2026-11-28T15:32:07.9321844Z Temporarily overriding HOME='D:\a\_temp\9223fa54-cd03-45ba-8402-5f239193316c' before making global git config changes
+2026-11-28T15:32:07.9323004Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:32:07.9333304Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T15:32:07.9652957Z Removing SSH command configuration
+2026-11-28T15:32:07.9671734Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:32:07.9983954Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T15:32:08.4860672Z Removing HTTP extra header
+2026-11-28T15:32:08.4871447Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:32:08.5185690Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T15:32:09.0097692Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:32:09.0110888Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:32:09.0431507Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T15:32:09.5862013Z Cleaning up orphan processes

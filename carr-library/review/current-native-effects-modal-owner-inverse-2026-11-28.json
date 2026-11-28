@@ -1,0 +1,134 @@
+{
+  "schema": "carr-literal-inverse/1",
+  "base_head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "source_tree": "52a2c390865e00523e9f69feeb008471a6b2bcc9",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "before_blob": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "after_blob": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+      "before_sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+      "after_sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed",
+      "before_bytes": 27292,
+      "after_bytes": 30213,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true,
+      "hunks": [
+        {
+          "oldLine": 133,
+          "newLine": 133,
+          "old": "        return window.GetId() == identity and not window.IsBeingDeleted()",
+          "new": "        return (not getattr(window, '_carr_effect_destroy_requested', False)\n                and window.GetId() == identity and not window.IsBeingDeleted())",
+          "oldCount": 1,
+          "newCount": 2
+        },
+        {
+          "oldLine": 138,
+          "newLine": 139,
+          "old": "",
+          "new": "def _effect_editor_dialog(wx, parent, **options):\n    \"\"\"Unwind the exact active child before destroying its modal owner.\"\"\"\n    class EffectEditorDialog(wx.Dialog):\n        def __init__(self, *args, **kwargs):\n            self._carr_effect_child = None\n            self._carr_effect_child_end_requested = False\n            self._carr_effect_destroy_requested = False\n            self._carr_effect_destroy_accepted = False\n            super().__init__(*args, **kwargs)\n            self._carr_effect_identity = self.GetId()\n\n        def _finish_effect_destroy(self):\n            if self._carr_effect_destroy_accepted:\n                return True\n            try:\n                if self.GetId() != self._carr_effect_identity:\n                    return False\n                if self.IsBeingDeleted():\n                    self._carr_effect_destroy_accepted = True\n                    return True\n            except (RuntimeError, ReferenceError):\n                self._carr_effect_destroy_accepted = True\n                return True\n            result = super().Destroy()\n            self._carr_effect_destroy_accepted = bool(result)\n            return result\n\n        def Destroy(self):\n            self._carr_effect_destroy_requested = True\n            active_child = self._carr_effect_child\n            if active_child is None:\n                return self._finish_effect_destroy()\n            child, identity = active_child\n            if (not self._carr_effect_child_end_requested\n                    and _native_window_current(child, identity) and child.IsModal()):\n                child.EndModal(wx.ID_CANCEL)\n                self._carr_effect_child_end_requested = True\n            return True\n\n        def _show_effect_child(self, child):\n            if self._carr_effect_destroy_requested:\n                return wx.ID_CANCEL\n            if self._carr_effect_child is not None:\n                raise RuntimeError('An effect editor child is already active.')\n            self._carr_effect_child = (child, child.GetId())\n            self._carr_effect_child_end_requested = False\n            try:\n                return child.ShowModal()\n            finally:\n                self._carr_effect_child = None\n                self._carr_effect_child_end_requested = False\n                if self._carr_effect_destroy_requested:\n                    # The child's ShowModal has returned: the owner's modal\n                    # loop is current again. A queued callback alone cannot\n                    # establish this ordering.\n                    self._finish_effect_destroy()\n\n    return EffectEditorDialog(parent, **options)\n\n\ndef _show_effect_child(parent, dialog):\n    show = getattr(parent, '_show_effect_child', None)\n    return dialog.ShowModal() if show is None else show(dialog)\n\n",
+          "oldCount": 0,
+          "newCount": 65
+        },
+        {
+          "oldLine": 170,
+          "newLine": 236,
+          "old": "        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+          "new": "        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 239,
+          "newLine": 305,
+          "old": "        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+          "new": "        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 270,
+          "newLine": 336,
+          "old": "    dialog = wx.Dialog(parent, title='Role and master effect chains', size=(900, 780),",
+          "new": "    dialog = _effect_editor_dialog(wx, parent, title='Role and master effect chains', size=(900, 780),",
+          "oldCount": 1,
+          "newCount": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "before_blob": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "after_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+      "before_sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+      "after_sha256": "33917f362c1784bfbf2ef71779e23607658d23ceb5d44c906fcc68d6447db248",
+      "before_bytes": 16888,
+      "after_bytes": 24101,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true,
+      "hunks": [
+        {
+          "oldLine": 374,
+          "newLine": 374,
+          "old": "",
+          "new": "\n\n@pytest.fixture\ndef modal_loop_contract():\n    \"\"\"Model wx's active-modal-loop rule; native visits remain separate gates.\"\"\"\n    events, active = [], []\n\n    class Dialog:\n        serial = 1000\n\n        def __init__(self, parent=None, **options):\n            Dialog.serial += 1\n            self.identity = Dialog.serial\n            self.parent = parent\n            self.deleted = False\n            self.modal = False\n            self.callback = lambda: None\n            self.result = 1\n            self.native_results = []\n            self.native_calls = 0\n            self.ends = []\n            self.shown = 0\n\n        def GetId(self):\n            if self.deleted:\n                raise RuntimeError('The exact native dialog has been deleted.')\n            return self.identity\n\n        def IsBeingDeleted(self):\n            return self.deleted\n\n        def IsModal(self):\n            return self.modal\n\n        def EndModal(self, code):\n            assert active and active[-1] is self, 'Only the active modal loop may exit.'\n            self.ends.append(code)\n            events.append(('end-child', self))\n\n        def ShowModal(self):\n            self.shown += 1\n            self.modal = True\n            active.append(self)\n            try:\n                self.callback()\n                return self.result\n            finally:\n                assert active[-1] is self\n                active.pop()\n                self.modal = False\n                events.append(('modal-returned', self))\n\n        def Destroy(self):\n            assert not active or active[-1] is self, 'Native owner Destroy cannot exit an inactive loop.'\n            self.native_calls += 1\n            events.append(('native-destroy', self))\n            result = self.native_results.pop(0) if self.native_results else True\n            if result:\n                self.deleted = True\n            return result\n\n    wx = SimpleNamespace(Dialog=Dialog, ID_OK=1, ID_CANCEL=0)\n    owner = audio_effects._effect_editor_dialog(wx, None, title='Exact effect owner')\n    owner.modal = True\n    active.append(owner)\n    return SimpleNamespace(wx=wx, owner=owner, events=events, active=active)\n\n\n@pytest.mark.parametrize('outcome', ['accepted', 'cancelled', 'raised'])\ndef test_nested_owner_destroy_waits_for_exact_child_return_and_revokes_values(modal_loop_contract, outcome):\n    model = modal_loop_contract\n    owner = model.owner\n    child = model.wx.Dialog(owner)\n    identity = owner.GetId()\n    original_failure = RuntimeError('The child operation failed.')\n    if outcome == 'cancelled':\n        child.result = model.wx.ID_CANCEL\n\n    def destroy_owner():\n        assert owner.Destroy() is True\n        assert owner.Destroy() is True\n        assert owner.native_calls == 0\n        assert child.ends == [model.wx.ID_CANCEL]\n        assert not audio_effects._native_window_current(owner, identity)\n        if outcome == 'raised':\n            raise original_failure\n\n    child.callback = destroy_owner\n    if outcome == 'raised':\n        with pytest.raises(RuntimeError) as raised:\n            audio_effects._show_effect_child(owner, child)\n        assert raised.value is original_failure\n    else:\n        returned = audio_effects._show_effect_child(owner, child)\n        assert returned == child.result\n        assert not audio_effects._native_window_current(owner, identity)\n    assert model.events == [('end-child', child), ('modal-returned', child), ('native-destroy', owner)]\n    assert owner.native_calls == 1 and owner.deleted\n    assert child.ends == [model.wx.ID_CANCEL]\n    assert owner.Destroy() is True and owner.native_calls == 1\n    later = model.wx.Dialog(owner)\n    assert audio_effects._show_effect_child(owner, later) == model.wx.ID_CANCEL\n    assert later.shown == 0\n\n\ndef test_owner_without_active_child_preserves_native_destroy_result_and_retry(modal_loop_contract):\n    owner = modal_loop_contract.owner\n    owner.native_results = [False, True]\n    assert owner.Destroy() is False\n    assert owner.native_calls == 1 and not owner.deleted\n    assert owner.Destroy() is True\n    assert owner.native_calls == 2 and owner.deleted\n    assert owner.Destroy() is True and owner.native_calls == 2\n\n\n@pytest.mark.parametrize('change', ['identity', 'deleted'])\ndef test_owner_destroy_does_not_end_replaced_or_deleted_child_modal(modal_loop_contract, change):\n    model = modal_loop_contract\n    owner, child = model.owner, model.wx.Dialog(model.owner)\n\n    def revoke_child():\n        if change == 'identity':\n            child.identity += 1\n        else:\n            child.deleted = True\n        assert owner.Destroy() is True\n        assert owner.native_calls == 0 and child.ends == []\n\n    child.callback = revoke_child\n    audio_effects._show_effect_child(owner, child)\n    assert child.ends == []\n    assert model.events == [('modal-returned', child), ('native-destroy', owner)]\n    assert owner.native_calls == 1\n\n\ndef test_nested_effect_owner_rejects_reentrant_child_before_native_entry(modal_loop_contract):\n    model = modal_loop_contract\n    owner = model.owner\n    child, unexpected = model.wx.Dialog(owner), model.wx.Dialog(owner)\n\n    def reenter():\n        with pytest.raises(RuntimeError, match='already active'):\n            audio_effects._show_effect_child(owner, unexpected)\n        assert unexpected.shown == 0\n        assert owner.native_calls == 0\n\n    child.callback = reenter\n    assert audio_effects._show_effect_child(owner, child) == model.wx.ID_OK\n    assert owner.native_calls == 0 and child.ends == []\n    assert owner.Destroy() is True and owner.native_calls == 1\n\n\ndef test_effect_child_on_ordinary_parent_keeps_original_showmodal_contract(modal_loop_contract):\n    model = modal_loop_contract\n    parent = SimpleNamespace()\n    child = model.wx.Dialog(parent)\n    child.result = 17\n    assert audio_effects._show_effect_child(parent, child) == 17\n    assert child.shown == 1 and child.ends == []\n\n\n\ndef test_child_endmodal_failure_keeps_revoked_owner_retryable_until_return(modal_loop_contract):\n    model = modal_loop_contract\n    owner, child = model.owner, model.wx.Dialog(model.owner)\n    original = child.EndModal\n    original_failure = RuntimeError('Native EndModal has not completed.')\n    attempts = []\n\n    def fail_once(code):\n        attempts.append(code)\n        if len(attempts) == 1:\n            raise original_failure\n        return original(code)\n\n    child.EndModal = fail_once\n\n    def request_and_retry():\n        with pytest.raises(RuntimeError) as raised:\n            owner.Destroy()\n        assert raised.value is original_failure\n        assert owner.native_calls == 0 and not owner.deleted\n        assert not audio_effects._native_window_current(owner, owner.GetId())\n        assert child.ends == []\n        assert owner.Destroy() is True\n        assert owner.Destroy() is True\n        assert attempts == [model.wx.ID_CANCEL, model.wx.ID_CANCEL]\n        assert child.ends == [model.wx.ID_CANCEL] and owner.native_calls == 0\n\n    child.callback = request_and_retry\n    audio_effects._show_effect_child(owner, child)\n    assert model.events == [('end-child', child), ('modal-returned', child), ('native-destroy', owner)]\n    assert owner.deleted and owner.native_calls == 1\n",
+          "oldCount": 0,
+          "newCount": 194
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+      "after_blob": "3228b029a658ccbdd3487df1301824de83da0751",
+      "before_sha256": "ac08d4ef0d64a406ee3bd3e84f5dbcb0392e6b79f6b631ad1718ab94e3bb7cd6",
+      "after_sha256": "32578d52d1de230f30c9e02d90545209d85397fd048f52e3173969b4cfb47e14",
+      "before_bytes": 41048,
+      "after_bytes": 41559,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true,
+      "hunks": [
+        {
+          "oldLine": 431,
+          "newLine": 431,
+          "old": "",
+          "new": "        def phase(name):\n            print('DIAG: effect-dialog', kind, target, name, flush=True)\n\n        phase('visit-start')\n",
+          "oldCount": 0,
+          "newCount": 5
+        },
+        {
+          "oldLine": 452,
+          "newLine": 457,
+          "old": "",
+          "new": "                phase('child-captured')",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 455,
+          "newLine": 461,
+          "old": "                    event.Skip()\n                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)\n                (child if target == 'child' else owner).Destroy()",
+          "new": "                        phase('child-destroyed')\n                    event.Skip()\n                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)\n                phase('destroy-request')\n                (child if target == 'child' else owner).Destroy()\n                phase('destroy-return')",
+          "oldCount": 3,
+          "newCount": 6
+        },
+        {
+          "oldLine": 519,
+          "newLine": 528,
+          "old": "",
+          "new": "            phase('outer-modal-returned')",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 785,
+          "newLine": 795,
+          "old": "",
+          "new": "            try:\n                import faulthandler\n                faulthandler.dump_traceback(all_threads=True)\n            except BaseException:\n                pass",
+          "oldCount": 0,
+          "newCount": 5
+        }
+      ]
+    }
+  ]
+}
