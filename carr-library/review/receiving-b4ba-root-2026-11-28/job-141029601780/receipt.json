@@ -1,0 +1,45 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "source_tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "run_id": 46161494219,
+  "job_id": 141029601780,
+  "job_name": "Windows / encrypted snapshot and native transfer",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T17:09:39Z",
+  "completed_at": "2026-11-28T17:13:35Z",
+  "raw": {
+    "sha256": "1c1c04cdd060e4c7481a8bcacc66d86fd147336561ddc0ceb234c92bfb3f7591",
+    "bytes": 38703
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 0,
+    "passed_cases": 0,
+    "failed_cases": 0,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [
+    "1 failed, 412 passed in 187.76s (0:03:07)"
+  ],
+  "actual_failure_lines": [
+    "E       AttributeError: 'DesktopFrame' object has no attribute 'GetMenuBar'",
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

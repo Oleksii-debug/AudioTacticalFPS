@@ -1,0 +1,230 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "status": "TERMINAL_CANCELLED_LOG_UNAVAILABLE",
+  "recorded_at_utc": "2026-11-28 17:18:41 UTC",
+  "run_id": 46158214649,
+  "run_attempt": 1,
+  "job_id": 141019444461,
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "os": "windows-semantic",
+  "actual_job_metadata": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T16:02:31Z",
+    "completed_at": "2026-11-28T17:17:32Z",
+    "observed_elapsed_seconds": 4501
+  },
+  "run_status_at_receiving": {
+    "status": "completed",
+    "conclusion": "cancelled"
+  },
+  "workflow": {
+    "git_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+    "configured_job_timeout_minutes": 70,
+    "configured_source_step_timeout_minutes": 20
+  },
+  "source_reference": {
+    "scaffold_tree": "d172081a4045be22f9275725de4e1043f52a97ea",
+    "status": "SOURCE_REFERENCE_NOT_RUNTIME_QUALIFICATION",
+    "expected_selectors": 65,
+    "declared_python_files": 391
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-11-28T16:02:32Z",
+      "completed_at": "2026-11-28T16:02:33Z"
+    },
+    {
+      "name": "Check out the exact selected source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-11-28T16:02:33Z",
+      "completed_at": "2026-11-28T16:02:42Z"
+    },
+    {
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-11-28T16:02:42Z",
+      "completed_at": "2026-11-28T16:02:42Z"
+    },
+    {
+      "name": "Prepare actual portable OCR and audio tools",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 4,
+      "started_at": "2026-11-28T16:02:42Z",
+      "completed_at": "2026-11-28T16:02:42Z"
+    },
+    {
+      "name": "Install the reviewed profile and build one exact application wheel",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-11-28T16:02:42Z",
+      "completed_at": "2026-11-28T16:03:25Z"
+    },
+    {
+      "name": "Prepare the admitted Windows OCR runtime and original model bytes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-11-28T16:03:25Z",
+      "completed_at": "2026-11-28T16:05:05Z"
+    },
+    {
+      "name": "Prepare the exact Windows FFmpeg runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-11-28T16:05:05Z",
+      "completed_at": "2026-11-28T16:05:18Z"
+    },
+    {
+      "name": "Prepare the exact public OCR fixture font",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-11-28T16:05:18Z",
+      "completed_at": "2026-11-28T16:05:19Z"
+    },
+    {
+      "name": "Verify all committed wheel payload and installed RECORD before tests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-11-28T16:05:19Z",
+      "completed_at": "2026-11-28T16:05:30Z"
+    },
+    {
+      "name": "Require every current source suite without skips or expected failures",
+      "status": "in_progress",
+      "conclusion": null,
+      "number": 10,
+      "started_at": "2026-11-28T16:05:30Z",
+      "completed_at": null
+    },
+    {
+      "name": "Require the same exact installed suites without checkout imports",
+      "status": "pending",
+      "conclusion": null,
+      "number": 11,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Require explicit synthetic transcription loopback in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 12,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise current native reading, effect controls and OCR in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 13,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Inspect actual completed audio and native silence controls in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 14,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise current native reviewed transcription in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 15,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise Word citation and endnote controls in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 16,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise temporary reading and owned desktop controls in both origins",
+      "status": "pending",
+      "conclusion": null,
+      "number": 17,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Require complete native receipts for every added control",
+      "status": "pending",
+      "conclusion": null,
+      "number": 18,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Reverify exact source, wheel payload and installed RECORD after execution",
+      "status": "pending",
+      "conclusion": null,
+      "number": 19,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Retain bounded public execution receipts",
+      "status": "pending",
+      "conclusion": null,
+      "number": 20,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "pending",
+      "conclusion": null,
+      "number": 39,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Check out the exact selected source",
+      "status": "pending",
+      "conclusion": null,
+      "number": 40,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "log": {
+    "received": false,
+    "request_after_terminal": true,
+    "request_completed_at_utc": "2026-11-28 17:17:52 UTC",
+    "error_code": "NOT_FOUND",
+    "actual_error": "GitHub API error 404: ﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:d1e51145-601e-0032-3d5c-7f98f3000000\nTime:2026-11-28T17:17:52.2486768Z</Message></Error>",
+    "raw_log_sha256": null,
+    "actual_source_cases": null,
+    "actual_installed_cases": null
+  },
+  "artifacts_reported": 0,
+  "qualification": [
+    "Observed 75 minutes 1 second; configured job 70 minutes and source step 20 minutes. Cancellation initiator, stalled child, and the discrepancy remain unestablished.",
+    "Terminal job metadata retains source step 10 as in_progress and later steps as pending; this does not identify the last test or prove a test failure.",
+    "Setup and pre-execution identity step conclusions are metadata only. Emitted inventories, JUnit rows, native predicates and actual test totals were not received.",
+    "All three jobs are now terminal cancelled, but each earlier receipt remains an independent historical observation.",
+    "No counts are borrowed from the separate contracts workflow or any other source head/profile. No product or test change is inferred from unavailable logs."
+  ]
+}

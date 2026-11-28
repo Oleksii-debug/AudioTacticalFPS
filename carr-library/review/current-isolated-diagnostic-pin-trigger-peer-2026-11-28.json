@@ -1,0 +1,371 @@
+{
+  "schema": "carr-isolated-diagnostic-pin-trigger-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "recorded_at_utc": "2026-11-28 17:24:12 UTC",
+  "scope": "Independent immutable source/test-pin and branch-trigger isolation review. Detailed setup/control review is separately owned by voice_reading.",
+  "reviewed_component_tree": "2f9f43b291b75cfff1e5a92699469d434fb4e511",
+  "workflow": {
+    "path": ".github/workflows/carr-isolated-diagnostic.yml",
+    "git_blob": "b5279a6ea7954f4336b9a4bd44a82449aa8bad12",
+    "utf8_bytes": 15532
+  },
+  "plan": {
+    "path": "carr-library/review/current-isolated-source-diagnostic-2026-11-28.json",
+    "git_blob": "39a6115e70fb6b086e70c6f0acc751fded411631"
+  },
+  "immutable_test_target": {
+    "commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+    "required_focused_list": {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "git_blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad",
+      "unique_selectors": 68
+    },
+    "selection_manifest_blob": "53aa188e18f9b1a8420901fa4d24f91590a3b2e7"
+  },
+  "matrix": {
+    "jobs": 20,
+    "source_executions": 20,
+    "installed_followups": 4,
+    "common_diagnostic_sources": 16,
+    "current_changed_sources": 4,
+    "all_test_pins_equal_exact_target": true,
+    "all_selected_paths_in_focused68": true,
+    "all_rows_equal_plan": true,
+    "rows": [
+      {
+        "key": "reader-test-live-playback-controls",
+        "suite": "tests/reader/test_live_playback_controls.py",
+        "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-reader-playback-controls",
+        "suite": "tests/ui/test_reader_playback_controls.py",
+        "blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-playback-processing",
+        "suite": "tests/audio/test_playback_processing.py",
+        "blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-playback-configuration",
+        "suite": "tests/audio/test_playback_configuration.py",
+        "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-silence-review",
+        "suite": "tests/audio/test_silence_review.py",
+        "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-silence-review",
+        "suite": "tests/ui/test_silence_review.py",
+        "blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "e2e-test-provider-transcription",
+        "suite": "tests/e2e/test_provider_transcription.py",
+        "blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-provider-transcription",
+        "suite": "tests/ui/test_provider_transcription.py",
+        "blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "reader-test-voice-preferences",
+        "suite": "tests/reader/test_voice_preferences.py",
+        "blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-production-extensions",
+        "suite": "tests/audio/test_production_extensions.py",
+        "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-music-directions",
+        "suite": "tests/audio/test_music_directions.py",
+        "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "audio-test-audio-backup",
+        "suite": "tests/audio/test_audio_backup.py",
+        "blob": "084110b74be6742b51b00466ae33137566bb1818",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "packaging-test-word-binding-inventory",
+        "suite": "tests/packaging/test_word_binding_inventory.py",
+        "blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-reading-input",
+        "suite": "tests/ui/test_reading_input.py",
+        "blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-live-desktop-controls",
+        "suite": "tests/ui/test_live_desktop_controls.py",
+        "blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-productivity",
+        "suite": "tests/ui/test_productivity.py",
+        "blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+        "group": "suspect-common-source",
+        "installed": false,
+        "origin": "source"
+      },
+      {
+        "key": "ui-test-desktop-handlers",
+        "suite": "tests/ui/test_desktop_handlers.py",
+        "blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+        "group": "changed-r87-source-and-installed",
+        "installed": true,
+        "origin": "source-and-installed"
+      },
+      {
+        "key": "storage-test-publication-migration",
+        "suite": "tests/storage/test_publication_migration.py",
+        "blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+        "group": "changed-r87-source-and-installed",
+        "installed": true,
+        "origin": "source-and-installed"
+      },
+      {
+        "key": "reader-test-reading-desk",
+        "suite": "tests/reader/test_reading_desk.py",
+        "blob": "31b0fe693ddbeff962bfda34e63f943a74dedeb1",
+        "group": "changed-r87-source-and-installed",
+        "installed": true,
+        "origin": "source-and-installed"
+      },
+      {
+        "key": "storage-test-backup-pending-integration",
+        "suite": "tests/storage/test_backup_pending_integration.py",
+        "blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+        "group": "changed-r87-source-and-installed",
+        "installed": true,
+        "origin": "source-and-installed"
+      }
+    ]
+  },
+  "additive_scope": {
+    "new_paths": [
+      {
+        "path": ".github/workflows/carr-isolated-diagnostic.yml",
+        "git_blob": "b5279a6ea7954f4336b9a4bd44a82449aa8bad12",
+        "absent_in_base": true
+      },
+      {
+        "path": "carr-library/review/current-isolated-source-diagnostic-2026-11-28.json",
+        "git_blob": "39a6115e70fb6b086e70c6f0acc751fded411631",
+        "absent_in_base": true
+      }
+    ],
+    "modified_base_paths": 0,
+    "deletions": 0,
+    "product_or_candidate_reference_mutations": "NONE"
+  },
+  "new_trigger": {
+    "push_branch": "carr/diagnostic-1cb5-20261128",
+    "paths": [
+      ".github/workflows/carr-isolated-diagnostic.yml",
+      "carr-library/review/current-isolated-source-diagnostic-2026-11-28.json"
+    ],
+    "manual_workflow_dispatch": true,
+    "pull_request_trigger": false,
+    "permissions": "contents: read",
+    "persist_credentials": false,
+    "concurrency": "carr-isolated-diagnostic-${{ github.sha }}",
+    "cancel_in_progress": false
+  },
+  "existing_workflow_push_isolation": {
+    "examined": 11,
+    "matching_diagnostic_branch": 0,
+    "rows": [
+      {
+        "path": ".github/workflows/carr-audio.yml",
+        "git_blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "git_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-academic-interchange-*",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-capacity.yml",
+        "git_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-current-completion.yml",
+        "git_blob": "f08963b8b3a987a3e88499b1bab4e2fa9c965031",
+        "push_branch_patterns": [
+          "carr/v3-acceptance-current-*",
+          "carr/current-completion-evaluation-20261128",
+          "carr-library"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-large-sources.yml",
+        "git_blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "git_blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-publication.yml",
+        "git_blob": "5fc1cd56b36d81b06141a3842e443fb085fc16e6",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "git_blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "git_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "push_branch_patterns": [
+          "carr-library",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "git_blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+        "push_branch_patterns": [
+          "carr/finish-desktop-20261126",
+          "carr/academic-research-e021-20261126",
+          "carr/academic-workbench-20261126",
+          "carr-library",
+          "carr/academic-research-workbench",
+          "carr/academic-search-20261126",
+          "carr/notebook-release-ascii-e021-20261126",
+          "carr/v3-local-studio-20261126-a4f9",
+          "carr/v3-acceptance-*"
+        ],
+        "diagnostic_branch_matches": []
+      }
+    ],
+    "reason": "For the planned push to the separate diagnostic branch, every existing workflow rejects the branch filter regardless of its path filter. Creating a future PR or requesting a manual dispatch would be a separate event outside this push-only conclusion."
+  },
+  "identity_checks": [
+    "Checkout hardpins 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8.",
+    "Before setup, git rev-parse HEAD and HEAD^{tree} must equal exact source/tree pins.",
+    "The selected module must match the constrained tests/...py shape, its exact committed blob and membership of the unique68-selector inventory.",
+    "The diagnostic receipt records the orchestration SHA separately from source SHA/tree/test blob.",
+    "Existing verify_current_install executes before/after and its exact receipt comparison remains; no replacement namespace or test runner is added."
+  ],
+  "resolved_draft_defect": {
+    "superseded_tree": "e6fbd941ad10e5b6846a8cf65502c863b657156e",
+    "superseded_workflow": "ab076878350b528025224917c5a0850cf56fb20c",
+    "finding": "A replacement-string expansion inserted setup inside the PowerShell test-path regex, leaving a malformed duplicate block.",
+    "final": "Corrected b5279a6e has the full anchored regex, one portable setup step and one profile-install step. Root reports the malformed draft was never dispatched."
+  },
+  "limits": [
+    "No YAML/PowerShell/pytest runtime execution is claimed by this source review.",
+    "An isolated module success would not qualify its concurrent combined-suite behavior or replace any required whole-head gate.",
+    "No historical PASS, native hardware, actual Office, human NVDA or language-quality qualification is transferred.",
+    "This review does not change product source, workflow files or any references."
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "carr-terminal-workflow-receipt/1",
+  "status": "TERMINAL_CANCELLED_ALL_THREE_PROFILES_LOGS_UNAVAILABLE",
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "run_id": 46158214649,
+  "run_attempt": 1,
+  "run_status": "completed",
+  "run_conclusion": "cancelled",
+  "recorded_at_utc": "2026-11-28 17:18:41 UTC",
+  "jobs": [
+    {
+      "job_id": 141019444206,
+      "name": "ubuntu-24.04 / portable / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T15:32:12Z",
+      "completed_at": "2026-11-28T16:47:12Z",
+      "elapsed_seconds": 4500,
+      "last_metadata_in_progress_step": [
+        {
+          "number": 10,
+          "name": "Require every current source suite without skips or expected failures"
+        }
+      ],
+      "raw_log_received": false,
+      "actual_source_cases": null,
+      "actual_installed_cases": null
+    },
+    {
+      "job_id": 141019444441,
+      "name": "windows-2022 / windows / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T15:43:09Z",
+      "completed_at": "2026-11-28T16:58:09Z",
+      "elapsed_seconds": 4500,
+      "last_metadata_in_progress_step": [
+        {
+          "number": 10,
+          "name": "Require every current source suite without skips or expected failures"
+        }
+      ],
+      "raw_log_received": false,
+      "actual_source_cases": null,
+      "actual_installed_cases": null
+    },
+    {
+      "job_id": 141019444461,
+      "name": "windows-2022 / windows-semantic / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T16:02:31Z",
+      "completed_at": "2026-11-28T17:17:32Z",
+      "elapsed_seconds": 4501,
+      "last_metadata_in_progress_step": [
+        {
+          "number": 10,
+          "name": "Require every current source suite without skips or expected failures"
+        }
+      ],
+      "raw_log_received": false,
+      "actual_source_cases": null,
+      "actual_installed_cases": null
+    }
+  ],
+  "artifact_count": 0,
+  "configured_limits": {
+    "job_minutes": 70,
+    "source_step_minutes": 20
+  },
+  "prior_receipts": {
+    "linux_tree": "73183726b68f11e648804f2390ebecf2ef1b33bf",
+    "desktop_tree": "7ad10d7cc4dcd2c9e9eb233f0478a2ede4f50b5f"
+  },
+  "limits": [
+    "The three post-terminal log requests independently returned 404 BlobNotFound. No raw bytes, last-suite identity, or cancellation initiator was received.",
+    "The run-level final status does not alter the earlier as-received snapshots.",
+    "This is absence of diagnostic evidence, not passing or failing application qualification."
+  ]
+}

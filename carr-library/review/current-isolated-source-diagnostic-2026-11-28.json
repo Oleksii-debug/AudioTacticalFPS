@@ -1,0 +1,180 @@
+{
+  "schema": "carr-isolated-source-diagnostic-plan/1",
+  "status": "PREPARED_NOT_RUN",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "orchestration_branch": "carr/diagnostic-1cb5-20261128",
+  "selection_manifest_blob": "53aa188e18f9b1a8420901fa4d24f91590a3b2e7",
+  "motivation": "Repeated source-group cancellation with unavailable terminal logs leaves no stalled-module identity. Isolating named modules into jobs exposes that identity independently of log retrieval.",
+  "selection": [
+    {
+      "suite": "tests/reader/test_live_playback_controls.py",
+      "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "reader-test-live-playback-controls"
+    },
+    {
+      "suite": "tests/ui/test_reader_playback_controls.py",
+      "blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-reader-playback-controls"
+    },
+    {
+      "suite": "tests/audio/test_playback_processing.py",
+      "blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-playback-processing"
+    },
+    {
+      "suite": "tests/audio/test_playback_configuration.py",
+      "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-playback-configuration"
+    },
+    {
+      "suite": "tests/audio/test_silence_review.py",
+      "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-silence-review"
+    },
+    {
+      "suite": "tests/ui/test_silence_review.py",
+      "blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-silence-review"
+    },
+    {
+      "suite": "tests/e2e/test_provider_transcription.py",
+      "blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "e2e-test-provider-transcription"
+    },
+    {
+      "suite": "tests/ui/test_provider_transcription.py",
+      "blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-provider-transcription"
+    },
+    {
+      "suite": "tests/reader/test_voice_preferences.py",
+      "blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "reader-test-voice-preferences"
+    },
+    {
+      "suite": "tests/audio/test_production_extensions.py",
+      "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-production-extensions"
+    },
+    {
+      "suite": "tests/audio/test_music_directions.py",
+      "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-music-directions"
+    },
+    {
+      "suite": "tests/audio/test_audio_backup.py",
+      "blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "audio-test-audio-backup"
+    },
+    {
+      "suite": "tests/packaging/test_word_binding_inventory.py",
+      "blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "packaging-test-word-binding-inventory"
+    },
+    {
+      "suite": "tests/ui/test_reading_input.py",
+      "blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-reading-input"
+    },
+    {
+      "suite": "tests/ui/test_live_desktop_controls.py",
+      "blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-live-desktop-controls"
+    },
+    {
+      "suite": "tests/ui/test_productivity.py",
+      "blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "group": "suspect-common-source",
+      "installed": false,
+      "key": "ui-test-productivity"
+    },
+    {
+      "suite": "tests/ui/test_desktop_handlers.py",
+      "blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+      "group": "changed-r87-source-and-installed",
+      "installed": true,
+      "key": "ui-test-desktop-handlers"
+    },
+    {
+      "suite": "tests/storage/test_publication_migration.py",
+      "blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+      "group": "changed-r87-source-and-installed",
+      "installed": true,
+      "key": "storage-test-publication-migration"
+    },
+    {
+      "suite": "tests/reader/test_reading_desk.py",
+      "blob": "31b0fe693ddbeff962bfda34e63f943a74dedeb1",
+      "group": "changed-r87-source-and-installed",
+      "installed": true,
+      "key": "reader-test-reading-desk"
+    },
+    {
+      "suite": "tests/storage/test_backup_pending_integration.py",
+      "blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+      "group": "changed-r87-source-and-installed",
+      "installed": true,
+      "key": "storage-test-backup-pending-integration"
+    }
+  ],
+  "counts": {
+    "source_jobs": 20,
+    "installed_followups": 4,
+    "common_suspect_modules": 16,
+    "changed_source_modules": 4,
+    "required_focused_inventory": 68
+  },
+  "bounds": {
+    "os": "ubuntu-24.04",
+    "profile": "portable",
+    "max_parallel": 3,
+    "job_minutes": 35,
+    "each_test_step_minutes": 12,
+    "existing_ci_suite_timeout_seconds": 600
+  },
+  "reused": {
+    "workflow_blob": "f08963b8b3a987a3e88499b1bab4e2fa9c965031",
+    "ci_helper_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "setup": "The current portable prerequisite/profile/wheel setup and full before/after391-file verification are retained from the current focused workflow; Windows-only runtime setup is not selected on this Linux diagnostic.",
+    "native_ownership": "Unchanged existing suite supervisor and native family cleanup; no cleanup bypass or deadline relaxation."
+  },
+  "limits": [
+    "This workflow is diagnostic, not a replacement for any required source/installed/native/matrix gate.",
+    "The orchestrating commit differs from the immutable checked-out source; both identities are recorded explicitly.",
+    "Historical completion rows are used only to prioritize diagnosis, not transferred as current PASS.",
+    "Independent jobs use one selector at a time; success does not establish concurrent combined-suite behavior.",
+    "No private engine/model/voice, paid API, physical-device, Office or human NVDA qualification is asserted.",
+    "The product branch and all its tracked source/test/workflow files remain unchanged."
+  ]
+}

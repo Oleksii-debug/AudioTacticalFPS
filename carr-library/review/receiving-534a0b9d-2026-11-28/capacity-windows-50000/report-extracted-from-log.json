@@ -1,0 +1,284 @@
+{
+  "schema": "carr-library-corpus-measurement/1",
+  "status": "PASS",
+  "recorded_at_utc": "2026-11-28T16:23:55.870235+00:00",
+  "source_commit": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "source_modules": {
+    "carr_library.application": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py",
+      "sha256": "dfbb89ecac6b8696470ce9073c095db92357b7cced1c8aacaacf782749aad8dc"
+    },
+    "carr_library.storage.revisions": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\storage\\revisions.py",
+      "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9"
+    },
+    "carr_library.ingest.pipeline": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ingest\\pipeline.py",
+      "sha256": "d75bd47ec198b086dbfedccf3dc363b49fa89c1890f3356bc8e4f12e0ba24507"
+    },
+    "carr_library.ingest.retained_assets": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ingest\\retained_assets.py",
+      "sha256": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6"
+    },
+    "carr_library.search.pagination": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\search\\pagination.py",
+      "sha256": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8"
+    },
+    "carr_library.catalog.read_views": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\catalog\\read_views.py",
+      "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+    },
+    "carr_library.reader.reading_desk": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\reading_desk.py",
+      "sha256": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8"
+    },
+    "carr_library.reader.source_file": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\source_file.py",
+      "sha256": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79"
+    },
+    "carr_library.library_backup": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\library_backup.py",
+      "sha256": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1"
+    },
+    "carr_library.backup_capacity": {
+      "path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\backup_capacity.py",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+    }
+  },
+  "harness_sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+  "environment": {
+    "platform": "Windows-10-10.0.20348-SP0",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "sqlite": "3.45.1",
+    "logical_cpus": 4,
+    "process_peak_rss_method": "OS process high-water working set/RSS",
+    "network": "Parent and startup Python sockets denied; worker/native egress not established",
+    "model_inference": "NOT_RUN",
+    "vram": "NOT_MEASURED; no model loaded"
+  },
+  "profile": {
+    "books": 50000,
+    "segments_per_book": 20,
+    "sampled_imports": 12,
+    "source_samples": 12,
+    "result_page_size": 25,
+    "total_timeout_seconds": 7200.0
+  },
+  "disk_samples": [
+    {
+      "phase": "constructed-corpus",
+      "files": 50002,
+      "logical_bytes": 1095519850
+    },
+    {
+      "phase": "search-and-source-opening",
+      "files": 50016,
+      "logical_bytes": 1095598594
+    },
+    {
+      "phase": "after-public-imports",
+      "files": 50040,
+      "logical_bytes": 1095614846
+    },
+    {
+      "phase": "after-worker-recovery",
+      "files": 50044,
+      "logical_bytes": 1161559161
+    },
+    {
+      "phase": "complete-library-backup-and-restore",
+      "files": 100076,
+      "logical_bytes": 2349740638
+    }
+  ],
+  "claims": {
+    "real_book_quality": "NOT_MEASURED",
+    "semantic_inference": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "distribution": "NOT_ESTABLISHED"
+  },
+  "elapsed_seconds": 3618.9636743,
+  "fixture": {
+    "books": 50000,
+    "source_segments": 1000000,
+    "distinct_originals": 50000,
+    "source_bytes": 238600000,
+    "construction_seconds": 505.4035637,
+    "full_integrity_seconds": 16.016087200000015,
+    "method": "Existing Catalog/register_batch, RetainedAssets and Storage.stage_revision; 250 books/transaction; full Storage.check.",
+    "supervised_import_throughput": "NOT_MEASURED_BY_FIXTURE_CONSTRUCTION"
+  },
+  "catalog": {
+    "books": 50000,
+    "pages": 101,
+    "latency": {
+      "observations": 101,
+      "minimum_seconds": 0.003306099999917933,
+      "p50_seconds": 0.00863389999994979,
+      "p95_seconds": 0.012595600000054219,
+      "maximum_seconds": 0.014991399999985333,
+      "total_seconds": 0.8527698000006012,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    }
+  },
+  "scope_isolation": "PASS",
+  "search": {
+    "exact_hits": 50000,
+    "result_pages": 2001,
+    "latency": {
+      "observations": 2001,
+      "minimum_seconds": 0.7942321999998967,
+      "p50_seconds": 1.0856628000001365,
+      "p95_seconds": 1.1954637000000048,
+      "maximum_seconds": 1.2752262999999857,
+      "total_seconds": 2170.5283576,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "reopen_with_saved_cursor": {
+      "observations": 1,
+      "minimum_seconds": 15.969105799999852,
+      "p50_seconds": 15.969105799999852,
+      "p95_seconds": 15.969105799999852,
+      "maximum_seconds": 15.969105799999852,
+      "total_seconds": 15.969105799999852,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "ordering": "Exact source order; all hits visited, no sampling or duplicate counting",
+    "semantic_inference": "NOT_RUN"
+  },
+  "source_open": {
+    "sampled_books": 12,
+    "source_page": {
+      "observations": 12,
+      "minimum_seconds": 0.004904699999769946,
+      "p50_seconds": 0.013012299999900279,
+      "p95_seconds": 0.023225700000239158,
+      "maximum_seconds": 0.023225700000239158,
+      "total_seconds": 0.16797919999953592,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "original_view_preparation": {
+      "observations": 12,
+      "minimum_seconds": 0.04554409999991549,
+      "p50_seconds": 0.054538099999717815,
+      "p95_seconds": 0.05972299999984898,
+      "maximum_seconds": 0.05972299999984898,
+      "total_seconds": 0.6485838999992666,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "external_viewer": "NOT_LAUNCHED"
+  },
+  "search_cancellation": {
+    "status": "PASS",
+    "request_to_return_seconds": 0.00010270000029777293,
+    "cooperative_checks": 15,
+    "earlier_selection_preserved": true,
+    "exact_cursor_retry": true
+  },
+  "public_import": {
+    "latency": {
+      "observations": 12,
+      "minimum_seconds": 31.974052499999743,
+      "p50_seconds": 32.14880000000039,
+      "p95_seconds": 32.28186340000002,
+      "maximum_seconds": 32.28186340000002,
+      "total_seconds": 385.72264750000113,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "sampled_imports": 12,
+    "route": "Actual LibraryApp.import_file, strict UTF-8 intake, journal, full publication validation",
+    "input": "Distinct two-segment UTF-8 documents at the declared existing corpus size",
+    "books_per_second": 0.031110436677172202
+  },
+  "worker_recovery": {
+    "status": "PASS",
+    "operation_seconds": 32.781226499999775,
+    "cancellation_seconds": 0.02167250000002241,
+    "observed_checkpoints": 5,
+    "reopen_seconds": 16.036197600000378,
+    "resume_seconds": 49.821725100000094,
+    "external_original_removed": true,
+    "same_job": true,
+    "actual_owned_worker": true,
+    "exact_source_quote": true
+  },
+  "startup": {
+    "latency": {
+      "observations": 3,
+      "minimum_seconds": 16.198718999999983,
+      "p50_seconds": 16.271641300000283,
+      "p95_seconds": 16.431544799999756,
+      "maximum_seconds": 16.431544799999756,
+      "total_seconds": 48.90190510000002,
+      "quantiles": "nearest rank; inspect observation count before interpreting tails"
+    },
+    "fresh_process": true,
+    "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+    "native_window": "NOT_RUN"
+  },
+  "complete_library_backup": {
+    "status": "PASS",
+    "capacity_profile": "large-source-v1",
+    "manifest_sha256": "a75328f101878ff7f3e7ff13cf517eb22ad813b37436ab0db58fca95f1d976c7",
+    "catalog": {
+      "libraries": [
+        "b000a7ba0a724010a30ac3c91cf9e693",
+        "d8857e7fe04f4d98ba55e009482edff3"
+      ],
+      "editions": 50014,
+      "ordered_identity_sha256": "c93ec238e53b1048fd82df5f3c64501a820468166fb827a3ba4cf72ec952cd8d"
+    },
+    "original_fixture_library_removed": true,
+    "restored_root_differs": true,
+    "all_manifest_files_verified": true,
+    "source_open": {
+      "sampled_books": 12,
+      "source_page": {
+        "observations": 12,
+        "minimum_seconds": 0.004955500000050961,
+        "p50_seconds": 0.012907099999665661,
+        "p95_seconds": 0.0232189000003018,
+        "maximum_seconds": 0.0232189000003018,
+        "total_seconds": 0.165925600000719,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "original_view_preparation": {
+        "observations": 12,
+        "minimum_seconds": 0.04571310000028461,
+        "p50_seconds": 0.05134279999992941,
+        "p95_seconds": 0.06563390000019353,
+        "maximum_seconds": 0.06563390000019353,
+        "total_seconds": 0.6323344000006728,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "external_viewer": "NOT_LAUNCHED"
+    },
+    "fresh_restored_startup": {
+      "latency": {
+        "observations": 3,
+        "minimum_seconds": 16.205449700000372,
+        "p50_seconds": 16.318806100000074,
+        "p95_seconds": 16.345333299999766,
+        "maximum_seconds": 16.345333299999766,
+        "total_seconds": 48.86958910000021,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "fresh_process": true,
+      "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+      "native_window": "NOT_RUN"
+    },
+    "snapshot_inventory": {
+      "files": 50033,
+      "logical_bytes": 1188180921
+    },
+    "backup_seconds": 123.49716330000001,
+    "verify_seconds": 42.1578727000001,
+    "restore_seconds": 135.89941139999974,
+    "scope": "Complete current library state; external models/credentials and whole-machine backup are not included."
+  },
+  "parent_process_peak_rss_bytes": 183152640,
+  "phase_sampled_peak_private_file_bytes": 2349740638,
+  "disk_peak_method": "Logical file bytes at declared phase boundaries; transient high-water disk is not claimed",
+  "complete_machine_backup": "NOT_MEASURED_BY_THIS_CORPUS_PROBE"
+}

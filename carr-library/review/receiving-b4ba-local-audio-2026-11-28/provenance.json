@@ -1,0 +1,178 @@
+{
+  "schema": "carr-local-audio-receiving/1",
+  "status": "TERMINAL_CANCELLED_LOG_UNAVAILABLE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "run_id": 46161494200,
+  "job_id": 141029600946,
+  "attempt": 1,
+  "event": "pull_request",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "job_name": "Windows / actual SAPI / FFmpeg / native Studio",
+  "job_status": "completed",
+  "job_conclusion": "cancelled",
+  "run_status": "completed",
+  "run_conclusion": "cancelled",
+  "started_at": "2026-11-28T16:37:54Z",
+  "completed_at": "2026-11-28T17:22:55Z",
+  "duration_seconds_from_job_timestamps": 2701,
+  "workflow": {
+    "path": ".github/workflows/carr-audio.yml",
+    "blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+    "declared_job_minutes": 40,
+    "declared_source_step_minutes": 10,
+    "note": "Published allowances are recorded as source facts. Their relationship to the observed cancellation is not proven by metadata alone."
+  },
+  "native_step_metadata": [
+    {
+      "name": "Verify real offline SAPI output, native controls and OS credential vault",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-11-28T16:38:47Z",
+      "completed_at": "2026-11-28T16:39:07Z"
+    },
+    {
+      "name": "Check native player controls or record the unavailable audio device",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-11-28T16:39:07Z",
+      "completed_at": "2026-11-28T16:39:08Z"
+    },
+    {
+      "name": "Inspect completed audio through the installed native Studio",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-11-28T16:39:08Z",
+      "completed_at": "2026-11-28T16:39:11Z"
+    },
+    {
+      "name": "Exercise the installed native effect parameter dialogs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-11-28T16:39:11Z",
+      "completed_at": "2026-11-28T16:39:13Z"
+    },
+    {
+      "name": "Exercise installed native capture, clip and audiobook controls",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-11-28T16:39:13Z",
+      "completed_at": "2026-11-28T16:39:36Z"
+    },
+    {
+      "name": "Exercise installed temporary reading and owned desktop controls",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-11-28T16:39:36Z",
+      "completed_at": "2026-11-28T16:39:39Z"
+    }
+  ],
+  "source_step_metadata": {
+    "name": "Require recording state and native-control contracts without skips",
+    "status": "in_progress",
+    "conclusion": null,
+    "number": 11,
+    "started_at": "2026-11-28T16:39:39Z",
+    "completed_at": null
+  },
+  "source_note": "Step11 still reports in_progress after the whole job/run completed cancelled. No completed source verdict, case count, skip count or failing selector is available.",
+  "later_step_metadata": [
+    {
+      "name": "Require exact installed backup receipt integrity without skips",
+      "status": "pending",
+      "conclusion": null,
+      "number": 12,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise installed book, structured translation and schedule windows",
+      "status": "pending",
+      "conclusion": null,
+      "number": 13,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Require actual numeric-loopback translation transport",
+      "status": "pending",
+      "conclusion": null,
+      "number": 14,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Exercise installed native reviewed transcription without a paid API",
+      "status": "pending",
+      "conclusion": null,
+      "number": 15,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Run provider safety, source integrity and audio recovery regressions",
+      "status": "pending",
+      "conclusion": null,
+      "number": 16,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Verify the installed library still works",
+      "status": "pending",
+      "conclusion": null,
+      "number": 17,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Preserve audio evidence without recordings or runtime payloads",
+      "status": "pending",
+      "conclusion": null,
+      "number": 18,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "log": {
+    "available": false,
+    "http_status": 404,
+    "service_code": "BlobNotFound",
+    "request_after_terminal": true,
+    "raw_log": null,
+    "response_file": "log-unavailable.json"
+  },
+  "artifacts": {
+    "file": "artifacts.json",
+    "observed": []
+  },
+  "actual_test_counts": null,
+  "actual_native_check_counts": null,
+  "emitted_native_records": null,
+  "actual_runtime_origin_inventory": null,
+  "expected_only": {
+    "source_suite_selectors": 94,
+    "declared_python_files": 391,
+    "native_counts": {
+      "effects": 200,
+      "live_reader": 47,
+      "appearance": 28,
+      "temporary_reader": 35,
+      "silence_review": 26
+    },
+    "note": "Expected source/probe values are not substituted for emitted records or completed test verdicts."
+  },
+  "available_scope": "The API establishes the exact run/job head, terminal cancelled conclusions, timestamps and recorded step statuses. It does not supply the unavailable log's contents.",
+  "cause": "UNKNOWN. No cancellation initiator, timeout subtype, blocked native call, unbounded child, or infrastructure explanation is established.",
+  "physical_device_scope": "NOT_QUALIFIED",
+  "nvda_scope": "NOT_RUN",
+  "predecessor_results": "No native or unit-test PASS is transferred from707 or another head.",
+  "changes": "None. No source/ref change and no CI cancellation performed."
+}
