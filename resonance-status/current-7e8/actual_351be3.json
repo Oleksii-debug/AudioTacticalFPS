@@ -1,0 +1,123 @@
+{
+  "schema": "carr-current-regression-actual/1",
+  "status": "LINUX_PASS_WINDOWS_TESTS_PASS_AGGREGATOR_FAIL_NATIVE_FAIL",
+  "source": {
+    "commit": "351be3f3c44ed175de1c5333f9b4880fd2568536",
+    "tree": "3ba3f0e9b734030d2673a8ddc4b00422d4f71ad2",
+    "parent": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "branch": "carr/canonical-fixes-20261128-5a9e",
+    "files": 1363,
+    "live_changes": 7,
+    "records": 12,
+    "full_tree_equal": true,
+    "readback": true,
+    "manifest": "9a688a77c03879ef0d778b54bcb1d4feadd68931",
+    "runtime": "NOT_RUN"
+  },
+  "run_id": 46142323278,
+  "workflow": "33a6602c8420e1ed80071a5d479819d461e99a33",
+  "results": [
+    {
+      "mode": "linux",
+      "job_id": 140970780888,
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "started_at": "2026-11-28T11:58:42Z",
+      "completed_at": "2026-11-28T11:59:13Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46142323278/job/140970780888",
+      "log_utf8": {
+        "bytes": 88870,
+        "sha256": "50a913733c268e7857f3581b39dcbddd24af0103f8280293579c66d4e297e580"
+      },
+      "actual_whole_results": [
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.27",
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.11"
+      ],
+      "installed_identity_messages": 2,
+      "commit_lines": [
+        "351be3f3c44ed175de1c5333f9b4880fd2568536",
+        "HEAD is now at 351be3f fix: adapt Office live metadata and bounded ASCII mapping to current owners",
+        "351be3f3c44ed175de1c5333f9b4880fd2568536"
+      ],
+      "limits": "Source and installed whole suites plus final source pins/count validation passed."
+    },
+    {
+      "mode": "windows",
+      "job_id": 140970780860,
+      "job_status": "completed",
+      "job_conclusion": "failure",
+      "started_at": "2026-11-28T11:59:28Z",
+      "completed_at": "2026-11-28T12:00:47Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46142323278/job/140970780860",
+      "log_utf8": {
+        "bytes": 86857,
+        "sha256": "9e17b4620174a21e8cb8f19ec15754bac42061f57dd7735b9709fa3cbbefbf10"
+      },
+      "actual_whole_results": [
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.41",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.06",
+        "PASS: tests/conversion/test_office_selection.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.39",
+        "PASS: tests/search/test_literal_unicode_memory.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.83"
+      ],
+      "installed_identity_messages": 2,
+      "commit_lines": [
+        "351be3f3c44ed175de1c5333f9b4880fd2568536",
+        "HEAD is now at 351be3f fix: adapt Office live metadata and bounded ASCII mapping to current owners",
+        "351be3f3c44ed175de1c5333f9b4880fd2568536"
+      ],
+      "limits": "All four actual whole suites passed; final count-parser failed on CRLF before its after-source hash loop. Overall job is FAIL."
+    },
+    {
+      "mode": "native",
+      "job_id": 140970780690,
+      "job_status": "completed",
+      "job_conclusion": "failure",
+      "started_at": "2026-11-28T11:59:18Z",
+      "completed_at": "2026-11-28T12:03:20Z",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46142323278/job/140970780690",
+      "log_utf8": {
+        "bytes": 79105,
+        "sha256": "c0166af1da259a4c25743d775221cacb228ec88b3fb1329893bf57eb31904db1"
+      },
+      "actual_whole_results": [],
+      "installed_identity_messages": 0,
+      "commit_lines": [
+        "351be3f3c44ed175de1c5333f9b4880fd2568536",
+        "HEAD is now at 351be3f fix: adapt Office live metadata and bounded ASCII mapping to current owners",
+        "351be3f3c44ed175de1c5333f9b4880fd2568536"
+      ],
+      "limits": "Pinned runtime preparation completed; both native reports FAIL with nine checks and zero formats. This count does not prove a specific failure stage. Saved report must be read."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15262975634,
+      "name": "carr-current-office-native-351be3f3c44ed175de1c5333f9b4880fd2568536-1",
+      "size": 16246,
+      "digest": "sha256:ccc4558c0bd68ba5af8f6cfeeea4ca834aebb0583523b5902c0190e52904a4d3",
+      "expired": false
+    },
+    {
+      "id": 15262330923,
+      "name": "carr-canonical-regressions-ubuntu-24.04-351be3f3c44ed175de1c5333f9b4880fd2568536-1",
+      "size": 6704,
+      "digest": "sha256:f36d3561fa2cc1f0bc6aee0edd78411dfa5e0339740fb2c615d13e3991f6f6ee",
+      "expired": false
+    },
+    {
+      "id": 15262152327,
+      "name": "carr-canonical-regressions-windows-2022-351be3f3c44ed175de1c5333f9b4880fd2568536-1",
+      "size": 6578,
+      "digest": "sha256:c65d38cf1dbca8fedf3fc30aff040031de3260d1d1b9770704f5ddd690372f00",
+      "expired": false
+    }
+  ],
+  "nonclaims": [
+    "No Windows whole-job PASS.",
+    "No actual Office format PASS.",
+    "No source transfer to later commits.",
+    "No 2M throughput, language quality, manual NVDA or physical audio qualification."
+  ]
+}

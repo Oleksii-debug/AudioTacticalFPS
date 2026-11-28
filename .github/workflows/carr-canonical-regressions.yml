@@ -98,7 +98,7 @@ jobs:
               raw = (root / (mode + '.txt')).read_bytes()
               assert len(raw) <= 16 * 1024**2
               text = raw.decode('utf-8', 'strict')
-              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)$', text, re.M)
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
               assert len(rows) == 2 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
               assert text.count('Required suites complete: 2; passed=2; failed=0') == 1
               if mode == 'installed':
@@ -239,6 +239,22 @@ jobs:
                      '--mode', mode, '--report', str(report)]
           code = ci._run_test_process(command, env=dict(os.environ), cwd=root, timeout=900)
           if code:
+              # The exact helper already creates a bounded data-only report.
+              # Preserve the failed child exit while exposing its stored cause.
+              try:
+                  diagnostic_raw = report.read_bytes()
+                  assert len(diagnostic_raw) <= 256 * 1024
+                  failure = json.loads(diagnostic_raw.decode('utf-8', 'strict'))
+                  fields = ('schema', 'result', 'mode', 'stage', 'checks', 'error',
+                            'cleanup_errors', 'verification_errors', 'native_owners')
+                  diagnostic = {key: failure[key] for key in fields if key in failure}
+                  diagnostic['child_exit'] = code
+                  diagnostic['report_sha256'] = hashlib.sha256(diagnostic_raw).hexdigest()
+                  print('CURRENT_OFFICE_FAILURE ' + json.dumps(diagnostic, ensure_ascii=True), flush=True)
+              except Exception as diagnostic_error:
+                  print(json.dumps({'child_exit': code, 'diagnostic_read_error':
+                      type(diagnostic_error).__name__, 'message': str(diagnostic_error)[:2000]},
+                      ensure_ascii=True), flush=True)
               raise SystemExit(code)
           assert report.stat().st_size <= 256 * 1024
           result = json.loads(report.read_text(encoding='utf-8'))
@@ -296,6 +312,22 @@ jobs:
                      '--mode', mode, '--report', str(report)]
           code = ci._run_test_process(command, env=dict(os.environ), cwd=root, timeout=900)
           if code:
+              # The exact helper already creates a bounded data-only report.
+              # Preserve the failed child exit while exposing its stored cause.
+              try:
+                  diagnostic_raw = report.read_bytes()
+                  assert len(diagnostic_raw) <= 256 * 1024
+                  failure = json.loads(diagnostic_raw.decode('utf-8', 'strict'))
+                  fields = ('schema', 'result', 'mode', 'stage', 'checks', 'error',
+                            'cleanup_errors', 'verification_errors', 'native_owners')
+                  diagnostic = {key: failure[key] for key in fields if key in failure}
+                  diagnostic['child_exit'] = code
+                  diagnostic['report_sha256'] = hashlib.sha256(diagnostic_raw).hexdigest()
+                  print('CURRENT_OFFICE_FAILURE ' + json.dumps(diagnostic, ensure_ascii=True), flush=True)
+              except Exception as diagnostic_error:
+                  print(json.dumps({'child_exit': code, 'diagnostic_read_error':
+                      type(diagnostic_error).__name__, 'message': str(diagnostic_error)[:2000]},
+                      ensure_ascii=True), flush=True)
               raise SystemExit(code)
           assert report.stat().st_size <= 256 * 1024
           result = json.loads(report.read_text(encoding='utf-8'))
